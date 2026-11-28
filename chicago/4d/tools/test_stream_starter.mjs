@@ -215,6 +215,40 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
     && !/projects add-iam-policy-binding[^\n]*FIREBASE_PROJECT/.test(setupSrc), 'setup touches the Firebase project only to let the starter sign the pass');
 }
 
+// ---- T-3795: the owner's list of sessions (the visitors page) ---------------------------
+{
+  const t0 = Date.parse('2026-11-28T10:00:00Z');
+  const iso = (min) => new Date(t0 + min * 60000).toISOString();
+  const ledger = { month: '2026-11', sessions: {
+    a: { start: iso(0), ready: iso(1), end: iso(30), ended: 'idle', connected: 18, year: '1904', spot: true, gpu: 'l4', zone: 'us-central1-a', uid: 'u1', by: 'player' },
+    b: { start: iso(40), ready: iso(41), year: '1871', spot: true, gpu: 'l4', uid: 'u2', by: 'player' },
+    c: { start: iso(-300), end: iso(-180), ended: 'nonsense', year: '1835', spot: false, by: 'admin' },
+  } };
+  const now = t0 + 70 * 60000;
+  const rep = lib.sessionsReport(ledger, now);
+  ok(rep.rows.map((x) => x.name).join() === 'b,a,c', 'sessions are listed newest first');
+  const [b, a, c] = rep.rows;
+  ok(a.hours === 0.5 && a.cost === 0.38 && a.waitSeconds === 60 && a.connectedMinutes === 18 && a.ended === 'idle' && !a.live, 'an ended session: length, cost, wait, time connected, how it ended');
+  ok(b.live && b.ended === '' && Math.abs(b.hours - 0.5) < 1e-9, 'a live session runs to now');
+  ok(c.cost === 2.1 && c.ended === '' && c.uid === '', 'on demand at its own rate; an unknown ending is left blank; no uid before names were kept');
+  ok(rep.totals.sessions === 3 && rep.totals.live === 1 && rep.totals.people === 2 && rep.totals.cap === lib.SPEND_CAP, 'the month\'s totals');
+  ok(Math.abs(rep.totals.dollars - lib.usage(ledger, now).dollars) < 0.01, 'the report\'s cost is the cost the cap is checked against');
+  ok(lib.goneEnding({ start: iso(0) }, t0 + 7200e3) === 'limit' && lib.goneEnding({ start: iso(0) }, t0 + 3600e3) === 'gone', 'a machine found gone at two hours hit the limit; earlier, it went early');
+  ok(lib.sameToken('ab'.repeat(24), 'ab'.repeat(24)) && !lib.sameToken('ab'.repeat(24), 'ac'.repeat(24)) && !lib.sameToken('', '') && !lib.sameToken('ab', 'abc'), 'the machine\'s token is checked whole');
+  ok(lib.starterURL('chicago-stream-starter-1018543092614.us-central1.run.app') === 'https://chicago-stream-starter-1018543092614.us-central1.run.app'
+    && lib.starterURL('evil.example') === '' && lib.starterURL('x.run.app.evil.example') === '', 'only a Cloud Run host is handed to the machine');
+  const body = lib.machineBody({ project: 'p', zone: 'us-central1-a', name: 'n', year: '1904', token: 't', player: 'x', starter: 'https://s.run.app' });
+  ok(body.metadata.items.some((i) => i.key === 'starter-url' && i.value === 'https://s.run.app'), 'the machine is told where to report its end');
+  const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  ok(/'GET \/sessions'[\s\S]*?if \(!p\.admin\) return \[403/.test(srv), 'only an admin reads the sessions');
+  ok(/'POST \/ended'[\s\S]*?sameToken\(token, m\.token\)/.test(srv), 'a machine reports only its own end, by its session token');
+  ok(/uid: p\.uid, by:/.test(srv) && !/email: p\.email[^\n]*by:/.test(srv), 'the ledger keeps the player\'s account id, not their address');
+  const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
+  ok(/connected=\$\(\(connected \+ 30\)\)/.test(sess) && /"\$STARTER\/ended"/.test(sess) && sess.indexOf('$STARTER/ended') < sess.indexOf('-X DELETE'), 'the machine counts time connected and reports before it deletes itself');
+  const vis = fs.readFileSync(path.join(STREAM, '../../renderers/web/js/visitors.js'), 'utf8');
+  ok(/fetchSessions\(/.test(vis) && /\/sessions/.test(vis) && Object.keys(lib.ENDINGS).length === 6 && lib.ENDINGS.every((k) => new RegExp(`\\b${k}:`).test(vis)), 'the visitors page shows the sessions and words every ending');
+}
+
 // ---- The launch page's cloud button ------------------------------------------------------
 const { startCloud } = await import('../renderers/web/portal/launch-access.js');
 const account = { idToken: async () => 'T' };

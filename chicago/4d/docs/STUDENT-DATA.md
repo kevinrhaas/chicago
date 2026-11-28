@@ -60,6 +60,13 @@ Delete my saved data removes the person's own rights and waitlist rows (their cl
 with them), and the owner removes any on request. Letting someone in from the waitlist removes
 their waitlist row.
 
+Cloud play sessions (T-3795) are kept by the cloud starter, not in Firestore: one file a month
+in the `chicago-stream` project's private storage bucket. Each session records the player's
+account id (no address or name), the year, when it started, was ready and ended, how it ended,
+how many minutes someone was connected, the machine and its zone. That is what the starter
+counts the month's spending against, and the owner's visitors page names each account from the
+visitor list. A deleted account shows as "a deleted account".
+
 Firebase's own sign-in service holds the account itself (email, and the Google or Microsoft
 link). Firebase Analytics counts page views and the `login` and `enter_year` events with no
 email. Neither is sold, shared or used for advertising, and no third party reads any of it.
