@@ -1517,7 +1517,7 @@ function decimate(b, k) {
 /** A tube along a branch polyline. Bark v runs along the wood at the bark's own
  *  scale: one tile per circumference and a half, so a trunk and a twig carry
  *  furrows of the same size. */
-function tube(buf, b, sides, barkTile, tint, flexOf) {
+function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
   if (sides < 3) return;
   const n = b.pts.length;
   // A frame per node, carried along the polyline so the seams do not twist.
@@ -1533,26 +1533,33 @@ function tube(buf, b, sides, barkTile, tint, flexOf) {
     // The root flare: the bottom of a trunk widens into its buttresses.
     if (b.order === 0 && i === 0) r *= 1.55;
     else if (b.order === 0 && i === 1) r *= 1.08;
+    else if (closeWood && b.order > 0 && i === 0) r *= 1.12;
+    else if (closeWood && b.order > 0 && i === 1) r *= 1.035;
     if (i > 0) vAcc += len(sub(b.pts[i], b.pts[i - 1])) / Math.max(0.05, 2 * Math.PI * r * 1.5);
     rings.push({ p: b.pts[i], u, w, r, v: vAcc });
   }
-  // Each segment maps its own stretch of bark into the tile: v restarts so the
-  // tile never needs to repeat inside the atlas, and the segments are short
-  // enough (growSkeleton's steps) that the stretch stays near one tile.
+  // Fold the accumulated length inside its atlas tile. Adjacent segments use
+  // exactly the same UV at their shared ring: furrows no longer restart at
+  // every joint. Reflection stays inside this species' tile without new faces.
+  const barkV = (v) => 1 - Math.abs(1 - ((v % 2 + 2) % 2));
   for (let i = 0; i < n - 1; i++) {
     const A = rings[i];
     const B = rings[i + 1];
-    const span = Math.max(0.25, Math.min(1, B.v - A.v));
     const base = buf.count;
-    for (const [ring, vv] of [[A, 0], [B, span]]) {
+    for (const ring of [A, B]) {
       const flex = flexOf(ring.p);
       for (let s = 0; s <= sides; s++) {
         const a = (s / sides) * Math.PI * 2;
         const nrm = add(mul(ring.u, Math.cos(a)), mul(ring.w, Math.sin(a)));
-        const p = add(ring.p, mul(nrm, ring.r));
+        // Full's close bole has uneven buttresses; the second ring eases back
+        // into the trunk. Root positions and the rest of the skeleton stay put.
+        const buttress = closeWood && b.order === 0 && i < 2
+          ? 1 + (ring === rings[0] ? 0.12 : ring === rings[1] ? 0.035 : 0)
+            * (Math.sin(a * 3 + 0.4) + Math.sin(a * 5 - 0.7) * 0.45) : 1;
+        const p = add(ring.p, mul(nrm, ring.r * buttress));
         // Darker low on the bole and on the underside of a limb.
         const ao = 0.72 + 0.28 * clamp01((p[1] + 1.5) / 6) * (0.80 + 0.20 * (nrm[1] * 0.5 + 0.5));
-        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, vv), flex);
+        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, barkV(ring.v)), flex);
       }
     }
     for (let s = 0; s < sides; s++) {
@@ -1659,13 +1666,16 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   const [u0, u1, v0, v1] = LEAF_CROP[tile] ?? FULL_TILE;
   const cardN = norm(cross(side, t));
   const n = norm(add(mul(outward, 0.78), mul(cardN, 0.22 * (rnd() < 0.5 ? 1 : -1))));
-  const quad = (root, across, width, height) => {
+  const quad = (root, across, width, height, along = t) => {
     const base = buf.count;
+    const faceN = buf.sprays
+      ? norm(add(mul(outward, 0.78), mul(norm(cross(across, along)), 0.22))) : n;
     for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
       const cu = flip ? 0.5 - tu : tu - 0.5;
       const cv = tv - 0.15;
-      const p = add(root, add(mul(across, cu * width), mul(t, cv * height)));
-      const cornerN = norm(add(n, add(mul(across, cu * 0.36), mul(t, (tv - 0.5) * 0.28))));
+      const p = add(root, add(mul(across, cu * width), mul(along, cv * height)));
+      const cornerN = norm(add(faceN,
+        add(mul(across, cu * 0.36), mul(along, (tv - 0.5) * 0.28))));
       buf.vert(p, cornerN, colour, atlasUV(LEAF_GRID, tile, tu, tv), flex + tv * 0.18);
     }
     buf.tri(base, base + 1, base + 2);
@@ -1682,10 +1692,10 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   const twig = { pts: [at, tip], rad: [Math.min(0.008, size * 0.006), 0], pointTip: true };
   tube(buf.sprays.wood, twig, 3, buf.sprays.barkTile, buf.sprays.tint,
     (p) => p === at ? buf.sprays.flexOf(p) : flex + 0.15 * 0.18);
-  for (const [along, turn] of [[0.12, -0.38], [0.55, 0.31], [1, -0.12]]) {
+  for (const [along, turn, pitch] of [[0.12, -0.55, -0.38], [0.55, 0.48, 0.32], [1, -0.24, -0.16]]) {
     const root = add(at, mul(shoot, along));
     const across = norm(add(side, mul(cardN, turn)));
-    quad(root, across, w * k, h * k);
+    quad(root, across, w * k, h * k, norm(add(t, mul(cardN, pitch))));
   }
 }
 
@@ -1808,7 +1818,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     // (T-3429: a bare elm's far limbs keep the far stride, so its branches seat on them.)
     const k = (lod === 'far' || lod === 'distant') && b.order > 0 && !(wintry && lod === 'far') ? stride * 2 : stride;
     const drawnB = k > 1 ? decimate(b, k) : b;
-    tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf);
+    tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, fullSprays && !coarse);
     drawnWood.push(drawnB);
   }
 
