@@ -90,7 +90,8 @@ READ = """(async () => {
   let gl = '';
   try { const x = document.createElement('canvas').getContext('webgl2'); const d = x.getExtension('WEBGL_debug_renderer_info'); gl = x.getParameter(d.UNMASKED_RENDERER_WEBGL); } catch (e) { gl = String(e); }
   return { raf_per_s: +(n / 3).toFixed(1), gap_median_ms: +gaps[gaps.length >> 1].toFixed(1), gap_p90_ms: +gaps[Math.floor(gaps.length * 0.9)].toFixed(1),
-    town_fps: s.fps, draw_calls: s.drawCalls, triangles: s.triangles, dpr: devicePixelRatio, css: [innerWidth, innerHeight], gl };
+    town_fps: s.fps, draw_calls: s.drawCalls, triangles: s.triangles, dpr: devicePixelRatio, css: [innerWidth, innerHeight], gl,
+    visibility: document.visibilityState, focus: document.hasFocus() };
 })()"""
 
 
@@ -110,6 +111,15 @@ def main():
     print("page:", t.get("url", "")[:80].split("#")[0])
     c = CDP(t["webSocketDebuggerUrl"])
     print("standing:", json.dumps(evaluate(c, READ)))
+    # The same count on an empty page beside it: whether the browser itself paces every page slowly.
+    try:
+        blank = json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{PORT}/json/new?about:blank", method="PUT")))
+        b = CDP(blank["webSocketDebuggerUrl"])
+        time.sleep(1)
+        print("empty page:", json.dumps(evaluate(b, READ)))
+        urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{blank['id']}")
+    except Exception as e:
+        print("empty page probe failed:", e)
     c.call("Profiler.enable")
     c.call("Profiler.setSamplingInterval", interval=500)
     c.call("Profiler.start")
