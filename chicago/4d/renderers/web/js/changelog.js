@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3325, ts: '2026-11-28T13:40:51.984Z', date: 'Nov 28, 2026, 7:40 AM CT', title: 'Hair detail scales with your computer', kind: 'feature',
+    items: [
+      'Near hairstyles gain fine overlapping strands and gentle movement. Tied period hair stays restrained, with hair kept beneath hats.',
+      'Hair detail and movement stay within shared crowd limits. Light keeps simpler stable hairstyles, and children\'s hair caps fit clear of their heads. Original photographic likenesses remain in place.',
+    ] },
+  { v: 3324, ts: '2026-11-28T13:40:51.984Z', date: 'Nov 28, 2026, 7:40 AM CT', title: 'Natural photo faces and historical likenesses', kind: 'feature',
+    items: [
+      'Known portraits now appear on the matching 1904 residents. Dorothy and Alice May Stirling have separate owner-chosen likenesses and period reference portraits; stand-ins are labelled. Generic adults and children retain their photographic faces.',
+      '64 new adult and 48 child period references join the existing face library. Historical NPCs follow their existing community and year context; Settings offers the full diverse adult face library independently.',
+      'Photographic skin blends across foreheads, cheeks, necks and exposed bodies, with softer child skin detail and more natural eyes and expressions. Known portraits retain their individual identities.',
+    ] },
   { v: 3323, ts: '2026-11-28T10:43:27.988Z', date: 'Nov 28, 2026, 4:43 AM CT', title: 'Natural trees through the seasons', kind: 'improvement',
     items: [
       'Trees have rounded foliage, warmer backlit leaves and finer close twigs in Full.',
