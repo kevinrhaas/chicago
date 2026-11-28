@@ -2797,6 +2797,7 @@ async function boot() {
   const streetFurniture = await createStreetFurniture({
     dataBase: layerBase('street_furniture'), sceneId: loaded.scene.id ?? YEAR, terrain, confidence,
     problems: layerProblems('street_furniture'), levelAt: streetGrid.offsetAt ?? null, ...detailOpts(),
+    floorAt: (e, n) => api.contextCity?.floorHeight?.(e, n) ?? null,
   });
   scene3d.add(streetFurniture.group);
   api.streetFurniture = streetFurniture;
@@ -4731,7 +4732,7 @@ async function boot() {
           : smoothGround ?? ((e, n) => profiledGroundHeight(terrain, decks, e, n)),
         footprints: () => footprints, visitor: () => walker.state,
         // Kevin, 2026-11-17: a team waits for a horse in its way (riding.js obstacles).
-        obstacles: () => api.riding?.obstacles?.() ?? [],
+        obstacles: () => [...(api.riding?.obstacles?.() ?? []), ...(api.horseRailway?.obstacles?.() ?? [])],
         interactions, detail: detailLevel, problems,
         // T-3542: every memory-saving device (a phone, an integrated-GPU computer, Light) takes
         // a row's lighter horse, vehicle and driver; it no longer means no team at all.
@@ -4766,6 +4767,25 @@ async function boot() {
       });
       if (api.townTransport) scene3d.add(api.townTransport.group);
     } catch (error) { problems.push(`town transport: ${error.message}`); }
+  }
+
+  // T-3806 (owner, 2026-11-27: "1871 horse railways: tracks and running horse cars"): the
+  // horse-railway tracks on the 1871 streets, and the cars on the double lines near the eye
+  // (horse-railway-1871.js). Read without holding up the boot.
+  api.horseRailway = null;
+  if (String(YEAR) === '1871') {
+    import('./horse-railway-1871.js').then(({ mountHorseRailway1871 }) => mountHorseRailway1871({
+      dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
+      detail: () => detailLevel,
+      height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
+      humans: () => api.humans ?? null,
+      hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
+      date: () => world.sunDate ?? null,
+      hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
+      visitor: () => (walker.state.flying ? null : walker.state),
+      blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
+    })).then((rail) => { if (rail) { api.horseRailway = rail; scene3d.add(rail.group); } })
+      .catch((error) => { problems.push(`horse railways: ${error.message}`); });
   }
 
   // T-3560 (owner, 2026-11-17: "definite prioritize the horse riding"): a saddle horse near
@@ -6906,6 +6926,8 @@ async function boot() {
                 release: (id) => api.townTransport?.stageRelease?.(id) },
               // T-3560: saddle horses for the castmates who ride (Wells, the surgeon's mate, 1812).
               horses: { create: (spec) => api.riding?.stageHorse?.(spec) ?? null },
+              // T-3815: a team's load alight (the fire night), drawn by the Great Fire once it is up.
+              burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null },
               // The adults jaunts (2026-11-15): weapons in the hand, and the guns' flash and smoke.
               fight: humanFight, blood: humanBlood,
               // The burning of the fort (2026-11-16): its buildings' fire, smoke and fall, and the
@@ -7077,7 +7099,7 @@ async function boot() {
   }
   // T-3413: a face fitted to a portrait of the person, for their card's Likeness section. The
   // file is the one the humans layer reads (assets/humans/web/hm08_variation_persons.json), read once.
-  let humanPersons = null;
+  let humanPersons = null, humanPhotoReferences = null;
   function personFace(id) {
     // The asset base, as humans.js reads it: data/ when published, assets/ in the source tree.
     const base = resolveBases().assetBase;
@@ -7087,7 +7109,22 @@ async function boot() {
     // T-3491: and how he looks (`looks`), for the card's Looks section.
     // T-3508: the base goes back even with no face, for a card's own portrait (Shabbona's).
     // T-3522: and what they wear today (`dress.worn`), a row of that section; T-3553: in this season.
-    return humanPersons.then((d) => { const r = d?.persons?.[id]; return { face: r?.face ?? null, looks: r?.looks ? { ...r.looks, worn: (r?.dress?.seasons?.[api.season?.current ?? 'summer']?.worn ?? r?.dress?.worn) ?? '' } : null, base: String(base) }; });
+    humanPhotoReferences ??= fetch(new URL('humans/web/photo_faces/historical/review.json',base))
+      .then(r=>r.ok?r.json():null).catch(()=>null);
+    return Promise.all([humanPersons,humanPhotoReferences]).then(([d,photos])=>{
+      const r=d?.persons?.[id],photo=photos?.faces?.find(f=>f.id===id&&f.historical?.scene===String(YEAR));
+      let looks = r?.looks ? { ...r.looks, worn: (r?.dress?.seasons?.[api.season?.current ?? 'summer']?.worn ?? r?.dress?.worn) ?? '' } : null;
+      if(looks&&photo?.historical?.shape_mode==='new_photo_fit'){
+        const h=photo.historical;
+        looks={...looks,grade:'reconstructed',basis:h.limits.join(' '),
+          complexion:{...looks.complexion,value:'owner-chosen reference model'},
+          hair:{...looks.hair,value:h.hair_style?.colour?.replaceAll('_',' ')??looks.hair.value,drawn:h.hair_style?.colour??looks.hair.drawn},
+          eyes:{...looks.eyes,value:'matched to the reference model'},
+          reference:{image:`humans/web/photo_faces/historical/${id}_reference.jpg`,title:h.stand_in.label,
+            artist:'owner-chosen model',date:'1904 styling',page_url:photo.source_url,why:h.stand_in.card_note}};
+      }
+      return{face:r?.face??null,looks,base:String(base)};
+    });
   }
   // A nearby occupied driver can be inspected as soon as its model is ready.
   // Warm only the existing card code/metadata; never open Navigator or acquire a model.
@@ -8302,6 +8339,8 @@ async function boot() {
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })(),
     });
     api.townTransport?.refreshInteractions();
+    // T-3806: the horse cars on their runs (their own clock, the scene's hour).
+    api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.

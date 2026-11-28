@@ -1,3 +1,69 @@
+## T-3806 — The 1871 horse railways: tracks and running horse cars (27 November 2026)
+
+`tools/lay_horse_railways_1871.py` lays every line the 1871 directory (Edwards, p. 53) and
+Andreas (v. 2 pp. 119-121, v. 3 p. 164) name onto the 1871 street plan:
+`data/transport/horse_railways_1871.json`, 16 sections, about 37.5 km, each section graded
+and located. State, Randolph, Madison and Clark are double track and carry running cars;
+the single-track branches are track only. `renderers/web/js/horse-railway-1871.js` draws the
+strap rails as street decals per 256 m cell and runs closed cars (two horses, a driver and a
+conductor from the people pipeline) on a reconstructed headway, near the camera only, capped
+per tier (light: 2 cars, one horse each). No car runs from 22:00 on 8 October 1871 through the
+fire. The car, its livery and the timetable are reconstructed under
+`L-1871-horse-railways-3806`. Not drawn yet: fire-warped rails, cars on single-track lines.
+
+## T-3804 — 1871 street walls round the jaunt stops, matched to the period views (28 November 2026)
+
+Owner request, 27 November 2026: photo-match the streets round the 1871 jaunt stops, "photographic
+match perfect with 1871". The generated city filled each downtown block with rows facing one street,
+so Lake Street east of Clark, Washington beside Crosby's and a dozen other faces showed side walls
+and gaps, and the fronts' storeys and styles came from the whole city's mix.
+`tools/build_1871_street_walls.py` writes `data/context/1871/street_walls.json` for the 70 block faces
+the directory calibration (T-3803) covers: a profile per street read from the public-domain period
+views (Carbutt's Lake Street east from Clark, Clark Street north from Washington, Booksellers' Row on
+State and the Chamber of Commerce card; the Crosby's Opera House card), 364 generated shop fronts
+restyled to their street (four or five storeys; stone, brick or painted brick; round, segmental or
+corniced heads; iron piers or a segmental iron arcade; bracketed or heavy cornices; some mansards
+with dormers and iron balconies), 95 added attached fronts closing the gaps, and four named buildings:
+the St. James Hotel (State, NW corner of Washington, with a Washington Street wing to Crosby's),
+McVicker's Theatre (Madison beside the Tribune, from Andreas's p. 598 engraving: colonnade, balcony,
+corniced hoods, belvedere, lettered cornice), the brick block west of Crosby's, and the long marble
+front on Clark facing the Court House square. `city-context.js` applies the file at load (stand-ins
+and detail alike); `city-fronts.js` builds the new forms inside the detail rings; a named building
+letters its name along its frieze (`city-signs-1871.js`) and its card carries its identity, place and
+form with their grades. The window bay rule (`shopDims`, one bay per ~2.9 m) is unchanged. Recorded
+under the new `L-1871-street-walls`; new source `andreas_1885_v2_mcvickers_theatre_plate`. No
+reference view was solved: the street views show generated fronts, not identified lots, so the match
+is by profile, read against the views by eye in the before/after side-by-sides.
+Phone (light) at the six stops, triangles before → after: Lake and Clark 713k → 749k, Clark north 1.237M → 1.263M,
+LaSalle 930k → 965k, Crosby's 820k → 882k, St. James 1.137M → 1.196M, McVicker's 1.198M → 1.257M, all within
+the 1.305M light ceiling; draw calls unchanged. McVicker's has the least headroom (48k).
+
+## T-3807 — 1871 street surfaces round the jaunt stops (28 November 2026)
+
+The ground round the 1871 jaunt stops is matched to the photographs and the paving
+specification (renderers/web/js/street-surfaces-1871.js, liberty `L-1871-street-dress-3807`).
+The Nicholson block is repainted as Andreas describes it (vol. 2 pp. 56-57): rows of three-inch
+pine blocks across the street with gravel-and-tar cells between them, grey-brown and worn, and a
+24 x 8 m "grime" tile multiplied over the paved roadways in the shader (wheel tracks, dung, wet,
+straw, mended patches), so the dung does not repeat every two metres. Stone-flag walks with
+stone kerbs are laid over the plank walks on thirteen frontages the photographs show (Lake
+Street, Crosby's, the Sherman House, the Court House square, the Chamber of Commerce, State
+Street, the Tribune); stone crosswalks over the paved streets round the stops (the generator
+lays plank crossings over dirt streets only); a gutter strip along every kerb; about one
+frontage in four raised one or two 0.17 m risers with steps at each end, handed back to
+city-context.js as floors so the walker climbs them; and trodden yard ground over the South
+Division's business blocks, the Court House square's lawn kept.
+
+Cost, measured with the published mirror (Playwright, SwiftShader): seven more draws at a
+stand at Full and Light (court house: 472 -> 479 desktop, 291 -> 298 phone); one new texture
+(the grime, 768 x 256 at Full, 384 x 128 at Light) and the flags and yard tiles (512 or 256 px
+each). The stone flag frontages, the crosswalk rule and the steps' placement are
+reconstructions; the paving extents are T-3685's and unchanged. Not done: the Samuels blocks on
+Lake east of Clark are drawn like the worn ones (one material per surface); dirt-street dung is
+painted in the dirt tile, not the grime.
+T-3805's lamps, hydrants, alarm boxes and goods stand on a raised stretch's top, not in it:
+`createStreetFurniture` reads the walk floors (`floorAt`, the context city's `floorHeight`).
+
 ## T-3805 — 1871 street furniture round the jaunt stops (27 November 2026)
 
 Owner request, 27 November 2026: photo-match the streets round the 1871 jaunt stops. Within the
@@ -114,6 +180,34 @@ the visitor's own read and delete of `visitors`, `visits` and `bugs` (`isSelf`) 
 the delete reports "could not be deleted just now". The Firebase sign-in account itself is
 removed by the owner on request. Tested with a fake Firestore in `tools/test_sign_in.mjs`; no
 live delete was run.
+
+## 2026-11-27 — Photo forehead, skin and expression correction (T-3762)
+
+The owner's native-app review rejected side-face blotches, a visible face/forehead transition, exaggerated child skin detail and Sarah Grey's eyes/mouth. Earlier visual-ready language below is superseded. The photo renderer now accepts each atlas's bounded face mask, extending coverage over the upper forehead; the offline writer keeps photographic features inside the measured landmark hull and fills unpictured forehead/face edges from a feature-free field of that same reference’s skin. Feature-excluded lighting estimates reduce studio shading before the town lights the face. Original source photographs, existing curated historical heads and child head/eye geometry remain protected. The owner-requested Dorothy stand-in lip refinement is the only intentional head refit. Existing selection tones are pinned separately from relit albedo so improved display does not reshuffle NPC face identities.
+
+Fictional child albedos also soften dense skin pigment contrast toward their own skin field, protecting all measured eye, brow and lip landmarks. Real person photographs retain their source pigment. Added pores, lines and grain now scale with age and are reduced over photographic skin, including the previously unscaled grain term. Photographic lips retain their pictured parting without a second stock shadow. A person noticing the visitor gives a small resting smile; greetings stay moderate. The Grey full-skin maps remain unchanged, with bounded warm-neutral photographic eye whites and softer corner shading. These changes add no texture or geometry: the same three crowd sheets and one globally resident-or-loading nearby page retain their existing budget. Focused guards protect skin features, original sources, fitted heads and existing assignments. Delivery requires ordinary-material native views and complete combined-tree project and published desktop/mobile gates; release evidence binds those results to the exact source tree. Diagnostic material-injection images are excluded from release evidence. Physical-GPU timing remains unmeasured.
+
+The final owner review also rejected dark Frances Glessner skin and oversized Dorothy lips. The r185 scene-environment path had ignored per-material sky intensity; a shader uniform now restores the intended skin/eye fill without taking ownership of the shared environment or adding a pass. Frances alone receives a recorded skin-only scan-contrast calibration. Monochrome scans use a warm neutral sclera prior instead of reusing scan exposure as eye-white albedo. Dorothy alone gets finer lip volume/height and a narrower painted lip-height registration; raw photographs and all other fitted heads stay unchanged.
+
+## 2026-11-27 — Scalable hair prototype (T-3792)
+
+The existing hair-card renderer now has a separate quality/motion controller. A critically damped spring responds to a small reconstructed breeze and body movement, with root-pinned outward tip displacement, hat clipping and stationary facial hair. Period updos are restrained. Near photographic bun styles gain fine overlapping cards; the existing cap remains the crowd silhouette. Full admits at most 16 near heads and 220,000 optional hair-card triangles, Balanced 12 and 72,000, and Light adds no such layers or motion. The triangle bound covers existing and new near scalp/facial cards. Caps, full likeness skins and the existing Light tails remain in the body LOD budget; parked allocations are separate from rendered triangles. Per-body motion uniforms and materials are released with the body; original Grey head fits and full photo skins stay intact.
+
+Native tier comparisons exposed cap/skull intersections on children (up to 1.15 mm on the reviewed Light head). A sliced build now gives the existing child cap 2.5 mm of clearance while preserving its indices, UVs and vertex count, and the child's head/eye geometry and proportions. Strand edges use the renderer's existing MSAA with a deterministic cutoff when MSAA is off. The analytical spring, subdivision, motion limits, teleport recovery, independent heads, complete near-card budgets, child-cap clearance and lifecycle tests pass locally. Native visual comparisons, the complete project gate, published desktop/mobile checks and phone upload-release measurements qualify the combined delivery with T-3762. No physical-GPU frame-rate result is claimed. See docs/HAIR-QUALITY.md.
+
+## 2026-11-26 — Natural photo faces, historical NPC context and diverse visitor choices (T-3762)
+
+The photo catalogs now retain the original 256 adult and sixteen child references and add 64 adult and 48 child companions, including the owner-approved sixteen period faces: 320 adult and 64 child choices in total. Default NPCs use their existing community/card facts and scene context; unknown town appearances retain the documented European-majority reconstruction, while the 1812 camps retain their Indigenous context. A reference pool is an artistic reconstruction, never a new biographical ancestry claim. The Settings creator independently offers every compatible adult photo face across all four new reference pools and the original choices; complexion and NPC defaults do not restrict those choices.
+
+Colour photographs supply matching face, neck and exposed-body colour. Monochrome portraits use the same calibrated edge as their surrounding skin. Source lip/brow/pigment detail is preserved without a second stock paint layer, and measured iris transfer now reproduces blue/grey channels instead of capping them to the stock brown texture. The female frontal hairline follows the varied forehead while retaining the native cap texture, period crown/bun and strand shader; no hair triangles or textures are added. Existing curated historical heads, Grey full skins, child proportions and exact person/year bindings remain protected. New head fits use an analytic, independently derivative-checked solver; imports and baking stay offline.
+
+The final close-up review corrects forehead-cap penetration and recalculates compressed cap normals in float precision. Photo eye whites retain their measured tone without a second stock-eye darkening, with the same sky-fill scale as photographic skin. For the new fictional references only, offline albedo preparation fills isolated source hair intruding above the eyebrows from the same face’s surrounding skin; original photographs and eyebrows are preserved. No hair triangles, textures or eye geometry are added.
+
+Twenty adult, four child and two named detail pages stay on disk behind one globally shared resident-or-loading page. The crowd edges remain 1024/512/256 pixels, with total added face textures below 13 MiB including mipmaps. This is a memory bound, not a real-GPU frame-rate certification. The moving-frame measurement suppresses only unmeasured software draws during tier preparation; its driven timings, verification and ceilings remain unchanged. Import/rebuild commands and source/before/applied review are in docs/PHOTO-FACE-PILOT.md.
+
+## 2026-11-26 — Named photographic faces and Stirling models (T-3762)
+
+Twenty own-person archive portraits and five labelled staff stand-ins are mapped to their exact 1904 people on the existing fitted heads. The two Grey skin sheets remain intact. Separate owner-chosen period references for Dorothy Sterling and Alice May Stirling supply two new fitted heads and textures, explicitly labelled stand-ins; their stored portraits omit modern clothing/backgrounds. All 29 references are accounted for in coverage.json; 28 have active casts (including the Grey full skins), and the retained Kate Ryan reference is prepared without introducing a new actor. Generic adult/child assignments continue in all four years. Three compact crowd sheets share one nearby detail page, below 13 MiB conservative added face-texture memory. Source/before/applied review: tools/historical_photo_review.html. Single-view depth and hair remain reconstructed; real low-power GPU timing remains outstanding.
 
 
 - **2026-11-27 — T-3748/T-3760, Light fix working source:** seasonal flora and the current 3,543-record 1871 grown handoff are composed on the fully gated Core3bdf source. A local software-renderer prototype kept triangles/calls unchanged and reduced Light frame time about25% against its warm controls, with a small colour change in the sampled view. This is not calibrated hardware acceptance. The earlier actual EPYC7763/4 Light miss remains held; fresh whole Native, actual failed-profile revalidation, seasonal browser evidence, committed preflight and final current-head CI remain required. Full/Balanced physical lighting and all current planting data are retained.
