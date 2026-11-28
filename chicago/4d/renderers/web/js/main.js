@@ -4630,13 +4630,16 @@ async function boot() {
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
         ...(api.humans.records ?? []).map((r) => r.appearance?.asset_id)].filter(Boolean))] });
     scene3d.add(api.crowd.group);
-    // T-3812 (the owner, 2026-11-27: "street talk"): people near the visitor say short things
-    // aloud now and then, and answer a greeting, in the stock voice for their kind (street-talk.js).
+    // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
+    // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
+    // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
+    // for their kind (street-talk.js).
     if (daysScene === '1904') {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
-          humans: api.humans, hour: sunHour, season: () => api.humans?.season ?? null,
+          humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
+          ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open.
           busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open,
