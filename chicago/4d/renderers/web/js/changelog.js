@@ -1,4 +1,35 @@
 export const CHANGELOG = [ // newest first
+  { v: 3334, ts: '2026-11-28T17:55:30.559Z', date: 'Nov 28, 2026, 11:55 AM CT', title: 'People right beside you are drawn whole sooner', kind: 'fix',
+    items: [
+      'Walking up to a household on its front steps, the people nearest you are now dressed first, instead of after the far crowd.',
+      'On a phone the two maids at 1619 Prairie waited over a minute as rough grey shapes.',
+    ] },
+  { v: 3333, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '2130 Prairie\'s front wall rises beside its tower', kind: 'improvement',
+    items: [
+      'The north part of 2130 Prairie\'s front now rises as stone wall to the tower\'s eave, as both photographs show, under its own slate roof.',
+    ] },
+  { v: 3332, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '1871\'s DeKoven Street houses show their street numbers', kind: 'feature',
+    items: [
+      'The O\'Leary cottage at No. 137 and its neighbours at 133, 134 and 135 carry painted numbers on their front doors.',
+      'Only numbers the period\'s sources print are shown; landmarks known by name and corner show none.',
+    ] },
+  { v: 3331, ts: '2026-11-28T15:11:12.032Z', date: 'Nov 28, 2026, 9:11 AM CT', title: 'The fire\'s West Side stops show the buildings they name', kind: 'feature',
+    items: [
+      'St. Paul\'s is a white frame church with a cupola, burning, with Bateham\'s mills and kindling piles behind.',
+      'Parmelee\'s new brick stable stands empty at Jackson and Franklin; Wright\'s livery stable burns at State and Kinzie.',
+      'The Sherman House stop now faces the Sherman House.',
+    ] },
+  { v: 3330, ts: '2026-11-28T14:53:38.890Z', date: 'Nov 28, 2026, 8:53 AM CT', title: 'One ticket, one builder: a live claim can\'t be overridden', kind: 'fix',
+    items: [
+      'Nothing in the town changed. Two builders took the same ticket 33 seconds apart this morning and built one stable twice.',
+      'Overriding a stale branch warning no longer overrides another builder\'s fresh claim. Taking a live claim now needs its own flag and a written reason.',
+    ] },
+  { v: 3329, ts: '2026-11-28T14:39:28.535Z', date: 'Nov 28, 2026, 8:39 AM CT', title: 'Horse cars run on the 1871 city\'s street railways', kind: 'feature',
+    items: [
+      'Tracks run down State, Randolph, Madison, Clark and every branch line the sources name.',
+      'Closed horse cars, painted for each company, run the four main lines with a driver and conductor.',
+      'No cars run on the night of the Great Fire.',
+    ] },
   { v: 3328, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: 'A runaway team and burning loads on the fire night', kind: 'feature',
     items: [
       'At the Court House, a runaway team gallops along Washington Street, and the people in the street jump out of its way.',

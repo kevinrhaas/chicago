@@ -88,13 +88,23 @@ for _ in $(seq 1 120); do
   sleep 3
 done
 
-# Idle watch: nobody connected for ten minutes ends the session.
+# Idle watch: nobody connected for ten minutes ends the session. It counts the time someone was
+# connected, and before the machine goes it tells the starter when and why (T-3795: the owner's
+# list of sessions on the visitors page), proving itself with its own session token.
+STARTER=$(md instance/attributes/starter-url || true)
+[[ "$STARTER" =~ ^https://[a-z0-9.-]+\.run\.app$ ]] || STARTER=""
 idle=0
+connected=0
 while sleep 30; do
-  if [ "$(ss -Htn state established '( sport = :443 )' | wc -l)" -gt 0 ]; then idle=0; else idle=$((idle + 30)); fi
+  if [ "$(ss -Htn state established '( sport = :443 )' | wc -l)" -gt 0 ]; then idle=0; connected=$((connected + 30)); else idle=$((idle + 30)); fi
   if [ "$idle" -ge 600 ]; then
     echo "idle ten minutes: ending the session"
     guest ready 0
+    if [ -n "$STARTER" ]; then
+      curl -sf -m 15 -X POST -H 'Content-Type: application/json' \
+        --data "{\"name\":\"$NAME\",\"token\":\"$TOKEN\",\"reason\":\"idle\",\"connected\":$connected}" \
+        "$STARTER/ended" >/dev/null || true
+    fi
     tok=$(md instance/service-accounts/default/token | jq -r .access_token)
     curl -sf -X DELETE -H "Authorization: Bearer $tok" \
       "https://compute.googleapis.com/compute/v1/projects/$PROJECT/zones/$ZONE/instances/$NAME" >/dev/null || poweroff

@@ -767,6 +767,10 @@ step "The 1835 town's ten wagons' rows are what their layer writes: one district
   node tools/lay_driven_wagons_1835.mjs --check
 step "1871's Sunday wagons go round their blocks as lay_driven_1871.mjs writes them, on streets their turns fit (T-3690)" \
   node tools/lay_driven_1871.mjs --check
+step "1871's horse railways are what lay_horse_railways_1871.py writes from their sources onto the 1871 street plan (T-3806)" \
+  python3 tools/lay_horse_railways_1871.py --check
+step "1871's horse railways: the cars' runs, timetable, hours, track cells and car hold (T-3806)" \
+  node tools/test_horse_railway_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -1444,6 +1448,14 @@ selftest "the house-number check refuses a number shown twice, a second 1800 for
   python3 tools/place_prairie_1904_house_numbers.py --self-test
 step "the house numbers read left to right from the street, sit on their doors through each house's placement, in one draw (T-3737)" \
   node tools/test_house_numbers.mjs
+
+# T-3738. ...and 1871's: the old street number each named building's own record reads from its
+# sources (the four DeKoven Street houses round the O'Learys'), on its front door's top rail; no
+# number for a building known only by name and corner, nor for an unnamed context front.
+step "the 1871 house numbers are each building's own record's reading, on its front door (T-3738)" \
+  python3 tools/place_1871_house_numbers.py --check
+selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
+  python3 tools/place_1871_house_numbers.py --self-test
 
 # T-3488. ...and the back and side yards behind them: a back door and its steps on each house's
 # rear wall, a paved terrace at their foot, walks to the coach house, the alley and the front, drying
