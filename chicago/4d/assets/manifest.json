@@ -275,6 +275,36 @@
       "phase_id": "tower_1869_1871",
       "structure_id": "chicago_water_tower_1871"
     },
+    "clinton_mather_drug_store_1871__store_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 242960,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "5f96eed79b71deb0c626ed83e6c2d3772093c29b950d9d47b3dc58e308e034bd",
+      "kind": "generated",
+      "phase_id": "store_1871",
+      "structure_id": "clinton_mather_drug_store_1871"
+    },
+    "clinton_mather_se_row_1871__row_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 424988,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "58eea54621b4ad60ddbfb78aa6e0ffdae15c3f8379bf3f8640a5d8a747529c01",
+      "kind": "generated",
+      "phase_id": "row_1871",
+      "structure_id": "clinton_mather_se_row_1871"
+    },
+    "clinton_street_row_1871__row_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 559384,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "ef1ae2f27f72dcc917149f7fe2683fe2a5a32102f7fdd3446c0cea7187a16df9",
+      "kind": "generated",
+      "phase_id": "row_1871",
+      "structure_id": "clinton_street_row_1871"
+    },
     "clybourn_cabins__log_1824.glb": {
       "archetype": "log_dwelling",
       "baked_ao": false,

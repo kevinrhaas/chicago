@@ -185,6 +185,42 @@ function treeCard(t, doc) {
   // T-3686: another year's file names its own trees and notes (data/street_trees/1871.json).
   const own = doc.card ?? null;
   const file = `data/street_trees/${doc.scene ?? '1904'}.json`;
+  // T-3846: a tree of a named ground carries that ground's own card (data/street_trees/1871.json `grounds`).
+  const ground = t.ground ? doc.grounds?.[t.ground] : null;
+  if (ground) {
+    return {
+      id: t.id,
+      sidecar: {
+        name: ground.name,
+        phase: null,
+        change_note: ground.note,
+        placement: {
+          symbolic_location: ground.structure ?? null,
+          position_confidence: ground.position_tier ?? 'reconstructed',
+          position_sources: [],
+          position_note: `Its spot in the grounds is our reconstruction. ${ground.liberty ?? ''}`.trim(),
+        },
+        attributes: {
+          species: {
+            value: sp.common ?? 'tree', confidence: 'reconstructed',
+            sources: [], note: 'The account does not say what kind the trees were; drawn as the street trees\' elm.',
+          },
+          trees: {
+            value: `${ground.trees ?? ''} trees in the grounds`.trim(), confidence: ground.tier ?? 'inferred',
+            sources: ground.sources ?? [], note: ground.note,
+          },
+          position: {
+            value: `${Math.round(t.e * 10) / 10} E, ${Math.round(t.n * 10) / 10} N`,
+            confidence: ground.position_tier ?? 'reconstructed', sources: [],
+            note: `Its spot in the grounds is our reconstruction. ${ground.liberty ?? ''}`.trim(),
+          },
+        },
+        citations: [],
+        research_doc: null,
+        research_note: `Tree ${t.id} of ${file} (T-3846). ${ground.liberty ?? ''}`.trim(),
+      },
+    };
+  }
   if (own) {
     return {
       id: t.id,
@@ -279,7 +315,8 @@ export async function createStreetTrees({
     problems.push(`street trees: ${err.message} — no parkway tree is drawn`);
     return out;
   }
-  const trees = doc.trees ?? [];
+  // T-3846: a named ground's trees (the Huntoon Place's grove) are drawn with the street trees.
+  const trees = [...(doc.trees ?? []), ...(doc.ground_trees ?? [])];
   out.records = trees;
   stats.trees = trees.length;
   stats.young = trees.filter((t) => t.kind === 'young').length;

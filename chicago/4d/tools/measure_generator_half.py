@@ -731,8 +731,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # Bateham's two mills, match factory and kindling yard, Roelle's works, Huntoon's house,
 # Parmelee's stable and Wright's livery stable, on the same archetype, restaling on none
 # of the shared rows.
+# 1162 -> 1165 on 2026-11-28 (T-3846): the drug store at Clinton and Mather, the row north of
+# it and the frame row on the south-east corner, on the same archetype.
 STATED = {
-    "assets": 1162,
+    "assets": 1165,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

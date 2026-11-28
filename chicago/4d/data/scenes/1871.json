@@ -38,6 +38,9 @@
     "batehams_yard_1871",
     "roelle_works_1871",
     "huntoon_house_1871",
+    "clinton_mather_drug_store_1871",
+    "clinton_street_row_1871",
+    "clinton_mather_se_row_1871",
     "parmelee_stables_1871",
     "wrights_stable_1871"
   ],
@@ -241,9 +244,9 @@
       "label": "The foot of the State Street viaduct, looking at the corner of Kinzie Street",
       "short": "State and Kinzie",
       "glyph": "street",
-      "local_e": 835.0,
-      "local_n": 210.0,
-      "yaw_deg": 12.6
+      "local_e": 816.0,
+      "local_n": 226.0,
+      "yaw_deg": 48.4
     },
     {
       "id": "fire_water_works",
