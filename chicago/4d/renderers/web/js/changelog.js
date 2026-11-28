@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3338, ts: '2026-11-28T22:40:37.429Z', date: 'Nov 28, 2026, 4:40 PM CT', title: 'Crowds fill the streets on the fire night', kind: 'feature',
+    items: [
+      'At every Great Fire stop, the streets ahead of the fire fill with people fleeing with bundles, bedding and trunks.',
+      'Near the fire they run, and sightseers push the other way along the opposite sidewalk.',
+    ] },
   { v: 3337, ts: '2026-11-28T21:01:34.437Z', date: 'Nov 28, 2026, 3:01 PM CT', title: '2140 Prairie\'s round tower now stands on its corner', kind: 'fix',
     items: [
       'The Tucker/Smith house\'s round tower moved about two metres to the Prairie and 22nd Street corner, where both old photographs show it.',
