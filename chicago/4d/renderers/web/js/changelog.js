@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3334, ts: '2026-11-28T17:55:30.559Z', date: 'Nov 28, 2026, 11:55 AM CT', title: 'People right beside you are drawn whole sooner', kind: 'fix',
+    items: [
+      'Walking up to a household on its front steps, the people nearest you are now dressed first, instead of after the far crowd.',
+      'On a phone the two maids at 1619 Prairie waited over a minute as rough grey shapes.',
+    ] },
   { v: 3333, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '2130 Prairie\'s front wall rises beside its tower', kind: 'improvement',
     items: [
       'The north part of 2130 Prairie\'s front now rises as stone wall to the tower\'s eave, as both photographs show, under its own slate roof.',
