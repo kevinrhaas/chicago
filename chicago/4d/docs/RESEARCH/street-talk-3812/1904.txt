@@ -169,3 +169,194 @@ cook remark | They're bringing the coal in. Close the kitchen windows or we'll a
 cook remark summer | Too hot to light the stove, and the family wants a roast.
 cook remark fall | Apples from the country. Pies for a week.
 cook remark winter | A good hot soup tonight. They'll all come in frozen.
+
+## conversations
+# T-3812 round 2. The owner, 2026-11-28: "I want to overhear their conversations ... they
+# should be conversations not just a one off line. So if a person says something to another,
+# they should have a conversation around that topic and as I get closer I could hear them
+# discussing". Two people the day has chatting together talk one of these through, turn by
+# turn (renderers/web/js/street-talk.js). Written for the pairs a household puts together most
+# (a 2026-11-28 count of co-talking household members in data/humans/inside_1904.json: gent and
+# maid, cook and maid, lady and maid, gent and lady, maid and manservant, two maids first).
+# A turn in a recorded remark's words is that recording (no new clip). Two of one kind: the
+# second speaks in the kind's other voice (street:<kind>2).
+#
+#   ### <id> <voiceA>+<voiceB>[@time] [season]
+#   A | words        (turns alternate, A first, at least four)
+#   B | words
+
+### home-downtown gent+maid@evening
+A | A long day downtown. I'm glad to be home.
+B | Welcome home, sir. Shall I take your coat?
+A | Thank you. Is the mistress at home?
+B | In the library, sir. Dinner is at seven.
+A | Then I've time for the paper. Bring it in, would you?
+
+### last-dishes cook+maid@evening
+A | That's the last of the dishes. My feet are finished.
+B | Sit down, then. I'll put the kettle on.
+A | Bless you. Is the missus still in the parlor?
+B | With callers. She'll want tea again at nine, see if she doesn't.
+A | Then we'll have ours first.
+
+### broken-plates cook+maid
+A | That girl has broken two plates this week. Two!
+B | The new one? She's frightened half to death of the missus.
+A | Frightened or not, those were the good blue plates.
+B | I'll show her how to stack them. I broke a cup myself my first week.
+A | You did, and I never let you forget it.
+
+### dinner-twelve cook+maid@afternoon
+A | Dinner for twelve tonight, and the fish not come yet.
+B | I'll lay the table first and then run and see about it.
+A | And polish the fish knives. The missus will look.
+B | She always looks. She counts the forks, too.
+A | So would you, with silver that dear.
+
+### dinner-out lady+maid@evening
+A | Lay out the blue silk for tonight, and my mother's garnets.
+B | Yes, ma'am. Is it the Kimballs' dinner?
+A | It is. And see the children have their supper before we go.
+B | Nurse has them bathed already, ma'am.
+A | Good. Then I may dress in peace.
+
+### theater-fire gent+lady
+A | Since the Iroquois fire, I won't take my family to any theater that can't show me its exits.
+B | Nor should you. Six hundred people, and most of them women and children.
+A | They say the exit doors were locked, and the rest opened inward.
+B | I still dream about it. All those mothers at the matinee.
+A | We'll have music at home this winter. Let the theaters prove themselves.
+
+### north-side gent+lady
+A | Some of the Avenue has gone up to the North Side. Let them. We were here first.
+B | The Palmers went years ago. And now I hear the Fields may build up there.
+A | Marshall Field? He'll never leave Prairie Avenue. Mark my words.
+B | The trains are so dirty here, though. The curtains are never clean.
+A | Then we'll wash them more often. We are not moving.
+
+### stockyards-wind gent+lady
+A | When the wind comes from the southwest, you can smell the stockyards from here.
+B | Close the windows, then. I'll not have it in the drawing room.
+A | It's the smell of money, my dear. Half the city lives on it.
+B | Then half the city may smell it. I prefer roses.
+
+### stable-gossip maid+manservant
+A | All the maids on the Avenue know what goes on in every house. The ladies have no idea.
+B | And the coachmen know where every gentleman goes after dark.
+A | You'd never tell, though.
+B | Not for a dollar. For two, perhaps.
+A | Get away with you! Cook's watching from the window.
+
+### threw-shoe maid+manservant
+A | You're covered in mud. What happened?
+B | That bay mare threw a shoe on the way back from Michigan Avenue.
+A | With the mistress in the carriage?
+B | With the mistress, the young ladies and three hatboxes. I walked her home.
+A | No wonder she came in in such a temper.
+
+### last-tray maid+maid@evening
+A | One more tray up the back stairs and then I'll put my feet up.
+B | You said that an hour ago.
+A | An hour ago it was the coal. Now it's the young ladies' cocoa.
+B | Leave it to me, I'm going up anyway.
+A | You're an angel. I'll do your boots tomorrow.
+
+### theater-drive manservant+maid@evening
+A | One more drive tonight, to the theater and back, then my supper.
+B | The theater? After the Iroquois?
+A | The master says the Grand is safe. New doors, he says.
+B | I'd not go in for a week's wages.
+A | Nor I. I'll wait outside with the horses.
+
+### letter-home maid+maid
+A | I sent half my wages home to my mother in County Mayo.
+B | Half! I send a third, and my mother writes I'm not to send so much.
+A | Mine has my four brothers still at home. And the roof wants mending.
+B | You'll be bringing one of them over next.
+A | Michael, in the spring, if I can save the passage.
+
+### iceman-floor cook+manservant
+A | Ice man's here. Mind the floor, he always drips on my clean floor.
+B | I'll carry it in myself, then. Give him the tongs.
+A | You're a good man. Wipe your boots first, though.
+B | My boots are clean. I've only been in the stable.
+A | That's exactly what I mean.
+
+### chop-same cook+gent
+A | Will you have the chop again tonight, sir, or the fish?
+B | The chop. You know how I like it.
+A | Twenty years, sir, I know how you like it.
+B | Then why do you ask me every evening?
+A | Because one evening you'll say the fish, and I'll be ready.
+
+### menu-twelve cook+lady
+A | For tomorrow it'll be soup, fish, the saddle of mutton and a pudding, ma'am, if that suits.
+B | Not the mutton. Mrs. Glessner served mutton last week.
+A | A capon, then, with oyster stuffing?
+B | Yes, the capon. And ice cream after. The children love it.
+A | I'll send for ice this afternoon.
+
+### master-temper lady+manservant
+A | Is my husband in a better humor today?
+B | The master's in a temper, ma'am. Something about the price of steel.
+A | Then drive slowly, and don't mention the automobile again.
+B | I won't, ma'am. It frightened the horses something terrible yesterday.
+A | And frightened him more, I think.
+
+### automobile-again gent+manservant
+A | That automobile went by again. Frightened every horse from Sixteenth to Eighteenth Street.
+B | Another automobile. The horses hate them, and so do I.
+A | My son says we shall all have one in ten years.
+B | Then I'll be out of work, sir. Nobody grooms a motor.
+A | Don't fret. I'll keep the horses as long as I live.
+
+### reading-class lady+lady
+A | The reading class meets on Monday. I haven't finished the chapter.
+B | Nor have I. Mrs. Glessner will have read it twice.
+A | She reads everything twice. And makes notes.
+B | I'll say I found the ending too sad to finish.
+A | That's what you said last time.
+
+### engaged-new-york young_lady+lady
+A | Did you hear? She's engaged, and to a man from New York.
+B | From New York! Her mother must be beside herself.
+A | She says they'll live on Fifth Avenue and summer at Newport.
+B | Then we shall never see her again. The East swallows them all.
+A | Mother, you said that about Cousin Ellen, and she writes every week.
+
+### pennant young_man+maid
+A | The White Sox will take the pennant this year. You'll see.
+B | You said that last year, sir.
+A | Last year we had no pitching. This year we have Altrock.
+B | Is that a man or a horse?
+A | He's a pitcher! Never mind. I'll take you to a game.
+
+### new-novel young_lady+maid
+A | I've read every book in the house twice. I need a new one.
+B | There's a parcel come from McClurg's, miss. I put it in your room.
+A | You angel! Is it the new Mrs. Wharton?
+B | I couldn't say, miss. It's heavy enough for two.
+
+### bicycle-lake young_lady+gent@evening
+A | May I ride my bicycle along the lake tomorrow, Father?
+B | Not alone. Take your brother, and keep off the boulevard.
+A | He'll want to race. He always wants to race.
+B | Then let him win, and come home in one piece.
+
+### dance-club young_man+lady@evening
+A | There's a dance at the Calumet Club on Saturday. I mean to go.
+B | Then you'll dance with the girls nobody asks, and not only the pretty ones.
+A | Mother! I always do.
+B | Then you'll have no trouble at all.
+
+### kitchen-raid young_man+cook@evening
+A | Is there any of that cake left from dinner?
+B | There is, and it's for the master's luncheon tomorrow.
+A | Just a slice. He'll never know.
+B | He'll know. I'll know. Go on, then, a thin one.
+
+### st-louis young_lady+young_man
+A | I want to go to the Fair in St. Louis, but Father says it's too hot.
+B | Half the fellows from school are going to the Fair in St. Louis this summer.
+A | Then you must ask him for both of us. He listens to you.
+B | He listens to Mother. Ask her at breakfast.
