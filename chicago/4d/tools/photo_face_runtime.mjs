@@ -56,7 +56,7 @@ export function runtimeOf(review, reviewBytes) {
   lib.faces = review.faces.map((f) => {
     const face = pick(f, FACE_KEYS);
     if (face.eyes) face.eyes = pick(face.eyes, EYE_KEYS);
-    if (face.hair_projection) face.hair_projection = pick(face.hair_projection, ['u', 'v', 'hairline_v', 'fallback_gain']);
+    if (face.hair_projection) face.hair_projection = pick(face.hair_projection, ['u', 'v', 'hairline_v', 'hairline_reliable', 'fallback_gain']);
     const tone = face.tone_rgb, selectionTone = face.selection_tone_rgb, out = round(face);
     out.tone_rgb = tone;
     if (selectionTone) out.selection_tone_rgb = selectionTone;

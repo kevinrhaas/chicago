@@ -46,6 +46,7 @@ import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { fitEyePivots } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { HairBudget } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
@@ -836,7 +837,7 @@ export class HumanActor {
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
-    dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null });
+    dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true });
     if (this.variation?.photoFace) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
@@ -893,6 +894,9 @@ export class HumanActor {
     if (hair?.face?.morphTargetDictionary && Object.keys(hair.face.morphTargetDictionary).length) faces.push(hair.face);
     // T-3639: the pieces skinned to the same bones share one skeleton, so each figure's bone
     // matrices are computed and uploaded once a frame, not once per piece (human-skeletons.js).
+    // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
+    // exist so every piece receives the same compensated inverse binds.
+    fitEyePivots(scene);
     shareSkeletons(scene);
     const mixer = new THREE.AnimationMixer(scene);
     mixer.addEventListener('finished', (ev) => { if (ev.action === this.body?.oneShot) this.endGesture(); });

@@ -81,6 +81,9 @@ function figure() {
   const fitted=cap.geometry;fitPhotoHairline(root,face);assert.equal(cap.geometry,fitted,'repeated dressing allocates no geometry');
   const child=figure();assert.equal(fitPhotoHairline(child.root,{...face,population:'child'}),null);
   const known=figure();assert.equal(fitPhotoHairline(known.root,{...face,historical:{shape_mode:'existing_fit'}}),null,'curated historical hair is preserved');
+  const hidden=figure(),hiddenCap=hidden.cap.geometry;
+  assert.equal(fitPhotoHairline(hidden.root,{...face,hair_projection:{...face.hair_projection,hairline_reliable:false}}),null,'a hat-obscured forehead cannot drive the hairline');
+  assert.equal(hidden.cap.geometry,hiddenCap,'unpictured hair allocates no fitted geometry');
   let disposed=false;fitted.addEventListener('dispose',()=>{disposed=true;});original.dispose();assert(disposed,'the source cap releases its fitted geometry');
 }
 
@@ -184,6 +187,18 @@ function figure() {
   const t2 = growHair({ hair: cap, root, style: tied, lod: 2, seed: 'a' });
   assert(t2 && t2.grown.tail === CARDS.lods[2].tail && t2.grown.scalp === 0, 'LOD2 grows the tail alone');
   assert.equal(growHair({ hair: cap, root, style: { ...tied, tail_cm: 0 }, lod: 2, seed: 'a' }), null, 'no tail, nothing at LOD2');
+}
+
+// Photo defaults use the portrait's one facial layer. Visitors keep explicit choices.
+{
+  const style={cut:'short_side_part_1904',colour:'dark_brown',facial:['moustache','brows_straight']};
+  for(const visitor of [false,true]){
+    const {root}=figure();root.userData.chiPhotoFace={id:'photo-facial-layer-test',customize_colour:visitor};
+    const done=dressHair(root,{lod:0,person:'photo-facial-layer-test',year:1904,style});
+    assert.equal(done.grown.facial.moustache>0,visitor,'only a visitor-selected moustache grows over a photograph');
+    assert(!done.grown.facial.brows_straight,'photographed eyebrows stay a single layer');
+    assert.deepEqual(style.facial,['moustache','brows_straight'],'the appearance table remains immutable');
+  }
 }
 
 // 2. dressHair: one skinned sibling of the cap, no texture, its card vertices skinned to the
@@ -475,6 +490,10 @@ assert.equal(hairFor(null, 1812), null, 'the 1812 private grows no strand hair u
   const triangles=lightSpecs.meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
   assert(triangles<=1600,'the existing small spectacle geometry budget also bounds Light');
   assert(lightSpecs.meshes.every(m=>!m.material.map),'spectacles add no texture');
+  const multiView=figure().root;multiView.userData.chiLikenessSkin={spectacles:reference.spectacles};
+  const multiSpecs=dressSpectacles(multiView,{lod:2,person:reference.person_id});
+  assert.equal(multiSpecs?.meshes.length,2,'a full-head multi-view skin retains Alice’s separate period spectacles');
+  assert.equal(multiSpecs.meshes.reduce((n,m)=>n+m.geometry.index.count/3,0),triangles,'the full-head path adds no spectacle geometry');
   assert.equal(dressSpectacles(light,{lod:3,person:reference.person_id}),null,'the far silhouette still has no spectacle geometry');
   assert.equal(dressSpectacles(figure().root, { lod: 2, person: 'glessner_john_j' }), null, 'none far off');
   assert.equal(dressSpectacles(figure().root, { lod: 0, person: 'rc_flynn_mary' }), null, 'none for someone without');

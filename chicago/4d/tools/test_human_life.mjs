@@ -67,6 +67,32 @@ const world = (o) => o.getWorldPosition(new THREE.Vector3());
 const facing = (head) => new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
 const ang = (a, b) => Math.acos(Math.min(1, a.dot(b) / a.length() / b.length())) * 180 / Math.PI;
 
+// T-3836: near attention is binocular, from the eyes' height. The two rays meet
+// near the attended depth instead of staying parallel a full eye-width apart.
+{
+  for (const distance of [.6, 1.2, 8]) {
+    const r = await rig('bardwell_otis_1835', 1, 'idle');
+    r.root.updateMatrixWorld(true);
+    const eyes = ['eye_l', 'eye_r'].map(r.bone);
+    const localForward = eyes.map(b => new THREE.Vector3(0,0,1).applyQuaternion(r.root.getWorldQuaternion(new THREE.Quaternion()))
+      .applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()));
+    const mid = world(eyes[0]).add(world(eyes[1])).multiplyScalar(.5);
+    const ahead = new THREE.Vector3(0,0,1).applyQuaternion(r.root.getWorldQuaternion(new THREE.Quaternion()));
+    const point = mid.clone().addScaledVector(ahead, distance);
+    const life = createHumanLife({id:'binocular-attention',scene:r.scene}); life.attend(point, 20);
+    for (let i=0;i<180;i++) { life.unwind(); r.mixer.update(1/60); life.apply(1/60,{state:'working',root:r.root,viewer:point}); }
+    r.root.updateMatrixWorld(true);
+    const intercepts = eyes.map((b,i) => {
+      const origin = world(b), direction = localForward[i].clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()));
+      assert(ang(direction,point.clone().sub(origin)) < 2.5, 'each eye looks toward the attended point');
+      return origin.addScaledVector(direction,point.clone().sub(origin).dot(ahead)/direction.dot(ahead));
+    });
+    const gap = intercepts[0].distanceTo(intercepts[1]);
+    assert(gap < .003, `binocular rays meet at ${distance} m (${(gap*1000).toFixed(2)} mm apart)`);
+    console.log(`T-3836: binocular focus at ${distance} m, ${(gap*1000).toFixed(2)} mm separation: PASS`);
+  }
+}
+
 for (const [asset, lod, clip] of [['bardwell_otis_1835', 0, 'idle_natural_v1'], ['bardwell_otis_1835', 3, 'idle'], ['c4d_fixture', 1, 'idle']]) {
   const r = await rig(asset, lod, clip);
   const head = r.bone('head'), feet = ['ball_l', 'ball_r', 'foot_l', 'foot_r'].map(r.bone);

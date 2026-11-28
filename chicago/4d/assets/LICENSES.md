@@ -3672,3 +3672,23 @@ T-3762: the first child page’s 512-pixel light derivative uses the same cleare
 ```text
 humans/web/photo_faces/children/page_00_face_light.jpg
 ```
+
+## Revised Stirling six-view stand-ins — T-3848
+
+The owner supplied revised Dorothy and Alice likeness models on 28 November 2026 and explicitly requested their project application and period reference derivatives. Sources `owner_stirling_dorothy_turnaround_2026_11_28` and `owner_stirling_alice_turnaround_2026_11_28` record clearance for that requested reuse. The retained PNGs are generated period derivatives, not original uploads or historical photographs; unseen angles, neutral expression and period styling are reconstructed. The derived JPEGs retain that permission and the existing CC0 MakeHuman/Toigo body skin attribution for unpictured margins. Model cards and receipts are original project renders; they contain no additional third-party asset. Literal inventory:
+
+```
+authored/humans/stirling_turnarounds_3848/dorothy_period.png
+authored/humans/stirling_turnarounds_3848/alice_period.png
+authored/humans/stirling_turnarounds_3848/SOURCE.json
+humans/web/likeness/pa1904_stirling_william_r_c1900_dorothy_sterling_skin.jpg
+humans/web/likeness/pa1904_stirling_william_r_c1900_dorothy_sterling_front.jpg
+humans/web/portraits/pa1904_stirling_william_r_c1900_dorothy_sterling_portrait.jpg
+humans/web/portraits/pa1904_stirling_william_r_c1900_dorothy_sterling_model.jpg
+humans/web/portraits/pa1904_stirling_william_r_c1900_dorothy_sterling_model.json
+humans/web/likeness/pa1904_stirling_william_r_c1900_alice_m_sterling_skin.jpg
+humans/web/likeness/pa1904_stirling_william_r_c1900_alice_m_sterling_front.jpg
+humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_portrait.jpg
+humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.jpg
+humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
+```

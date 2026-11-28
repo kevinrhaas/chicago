@@ -15,6 +15,182 @@ import photo_reference_fit as R
 
 
 class ImportBoundaries(unittest.TestCase):
+    def test_photo_eyelids_continue_neighbouring_skin_gradient(self):
+        H,W=100,180;points=np.zeros((478,2))
+        yy=np.arange(H)[:,None,None]
+        skin=np.broadcast_to(np.array([.6,.4,.3])[None,None,:]+yy*np.array([.002,.0015,.0012]),(H,W,3)).copy()
+        photo=skin.copy()
+        for (rim,_,_),cx in zip(P.B.EYE_RIMS,(55,125)):
+            angle=np.linspace(0,2*np.pi,len(rim),endpoint=False)
+            points[list(rim)]=np.stack([cx+15*np.cos(angle),50+8*np.sin(angle)],axis=1)
+            mask=Image.new('1',(W,H));P.ImageDraw.Draw(mask).polygon([tuple(points[i])for i in rim],fill=1)
+            photo[np.asarray(mask)]=[.05,.15,.5]
+        before=photo.copy();clean=P.B.skin_around_eyes(photo,points,pad_px=6)
+        # The boundary samples sit two rows outside the fill. Their maximum
+        # offset on this linear fixture is 2*.002; a flat fill loses the gradient.
+        np.testing.assert_allclose(clean,skin,atol=.004000001,rtol=0,
+                                   err_msg='Eye pixels must be replaced by the existing skin gradient, not one pale lid colour')
+        np.testing.assert_array_equal(photo,before,'The source photograph remains untouched')
+
+    def test_stirling_lace_boundaries_keep_the_observed_face(self):
+        for person in ('pa1904_stirling_william_r_c1900_dorothy_sterling',
+                       'pa1904_stirling_william_r_c1900_alice_m_sterling'):
+            rec=json.loads((P.B.SKINS/(person+'.json')).read_text());self.assertIs(rec.get('lid_skin'),True,'Moving eyelids must contain skin rather than another photographic eye');rec['line_up']=False
+            sheet=np.asarray(Image.open(P.ROOT/rec['sheet']['scan']).convert('RGB'),np.float32)/255
+            head=P.B.fitted_head(person)
+            views,*_=P.B.read_views(rec,sheet,head)
+            self.assertEqual(len(views),6)
+            for view in views:
+                if view['pts'] is None:continue
+                for i in (4,13,14,168):
+                    x,y=np.rint(view['pts'][i]).astype(int)
+                    # A profile-tip landmark may sit two pixels outside the
+                    # photographed silhouette; this checks clothing exclusion,
+                    # rather than asserting exact detector coordinates.
+                    self.assertTrue(view['head'][y-2:y+3,x-2:x+3].any(),
+                                    f'{person} {view["name"]}: lace detection removed facial landmark {i}')
+            # The actual upper-lid texels must match neighbouring photographed
+            # skin. The rejected bake put dark iris/lash pixels on these same
+            # moving vertices, producing a second eye above each real globe.
+            tex=np.asarray(Image.open(P.ROOT/rec['texture']['file']).convert('RGB'),float)/255
+            cleaned={view['name']:P.B.skin_around_eyes(view['img'],view['pts'],P.B.EYE_SHUT_PX)
+                     for view in views if view['pts'] is not None};rect=P.B.RECTS[0]
+            u0,v0,u1,v1=rect['uv'];x0,y0,x1,y1=rect['px']
+            for i in (158,159,160,385,386,387):
+                side='left' if head['X'][head['mp'][i],0]>0 else 'right'
+                # The bake combines the front and visible-side photographs.
+                # Their gradients differ slightly under the brow; the result
+                # must stay within that skin palette, rather than one flat tint.
+                palette=np.array([P.B.sample(cleaned[view['name']],view['pts'][[i]])[0]
+                                  for view in views if view['pts'] is not None
+                                  and (view['name']=='front' or view['side']==side)])
+                u,v=head['uv'][head['mp'][i]]
+                x=round(x0+(u-u0)/(u1-u0)*(x1-x0));y=round(y0+(v-v0)/(v1-v0)*(y1-y0))
+                self.assertTrue(((tex[y,x]>=palette.min(0)-15/255)&(tex[y,x]<=palette.max(0)+15/255)).all(),
+                                f'{person}: upper lid {i} left its photographed skin gradient')
+
+    def test_pale_studio_ground_does_not_become_a_rectangular_head(self):
+        H,W=180,160
+        ground=np.broadcast_to(np.linspace(.85,.94,W)[None,:,None],(H,W,3)).copy()
+        yy,xx=np.mgrid[:H,:W];head=((xx-80)/36)**2+((yy-85)/60)**2<1
+        ground[head]=[.7,.48,.35];ground[65:70,65:70]=.9
+        mask=P.B.figure_mask(ground,True)
+        self.assertTrue(mask[65:70,65:70].all(),'interior openings stay inside the head')
+        self.assertFalse(mask[:,:8].any());self.assertFalse(mask[:,-8:].any())
+        self.assertLess(np.count_nonzero(mask^head),20)
+
+    def test_profile_registration_uses_fitted_pose_and_ignores_hidden_cheek(self):
+        rng=np.random.default_rng(3848)
+        X=rng.uniform([-.07,-.1,-.04],[.07,.1,.08],(80,3))
+        pose={'yaw_deg':-88.,'pitch_deg':2.,'nod_deg':-4.}
+        head={'X':X,'mp':dict(enumerate(range(len(X)))),'side_pose':pose}
+        for turn,roll in ((-88.,-4.),(88.,4.)):
+            expected=np.r_[np.radians([turn,2,roll]),1800.,250.,230.]
+            pts=P.B.project(X,expected,np.zeros(3))[0]
+            hidden=X[:,0]*(1 if turn<0 else -1)<=-.003
+            pts[hidden]+=1000
+            cam,miss,fit=P.B.fitted_profile_camera(head,pts,turn,np.zeros(3))
+            np.testing.assert_allclose(cam,expected,atol=1e-6)
+            self.assertLess(miss,1e-6)
+            self.assertFalse(hidden[fit['rows']].any())
+
+    def test_patterned_collar_boundary_belongs_to_its_own_sheet_panel(self):
+        self.assertEqual(P.B.clothing_cut_row({'crop_px':[8,34,504,504],'clothing_below_px':452}),418)
+        self.assertEqual(P.B.clothing_cut_row({'crop_px':[8,546,504,1016],'clothing_below_px':950}),404)
+        self.assertIsNone(P.B.clothing_cut_row({'crop_px':[0,0,500,500]}))
+        with self.assertRaises(ValueError):P.B.clothing_cut_row({'crop_px':[0,100,500,600],'clothing_below_px':50})
+
+    def test_upright_reference_pose_does_not_tilt_to_hide_a_bad_head_fit(self):
+        camera=np.array([.8,.1,.3,1,0,0])
+        np.testing.assert_allclose(P.F.profile_camera_prior(camera,1,.1),[-2,1])
+        np.testing.assert_allclose(P.F.profile_camera_prior(camera,1,.1,.05),[-2,1,6])
+        self.assertEqual(P.F.profile_camera_prior(np.array([1,0,0,1,0,0]),1,.1,.05),[0,0,0])
+        with self.assertRaises(ValueError):P.F.profile_camera_prior(camera,1,.1,0)
+
+    def test_six_view_turns_keep_three_quarter_coverage_and_existing_profiles(self):
+        self.assertEqual(P.B.view_turn_deg({'name':'left45','turn_deg':-45},88),-45)
+        self.assertEqual(P.B.view_turn_deg({'name':'right45','turn_deg':45},88),45)
+        self.assertEqual(P.B.view_turn_deg({'name':'left','turn_deg':-85},88),-88)
+        self.assertEqual(P.B.view_turn_deg({'name':'right','turn_deg':85},88),88)
+        self.assertEqual(P.B.view_turn_deg({'name':'left','turn_deg':-85},0),-85)
+
+    def test_reconstructed_native_lips_do_not_restore_saturated_pink(self):
+        rgb=np.array([[[.5,.22,.10],[.5,.085,.07]]]);before=rgb.copy();result=P.body_lip_albedo(rgb)
+        np.testing.assert_array_equal(result[0,0],rgb[0,0],'skin keeps its existing hue')
+        self.assertGreater(result[0,1,1]/result[0,1,0],rgb[0,1,1]/rgb[0,1,0]*1.5)
+        np.testing.assert_allclose(result@np.array([.3,.59,.11]),rgb@np.array([.3,.59,.11]),atol=1e-12)
+        np.testing.assert_array_equal(rgb,before)
+
+    def test_archive_hair_palette_survives_skin_calibration_without_scan_shadows(self):
+        photo=np.full((30,30,3),3,dtype=np.uint8);before=photo.copy()
+        body=np.broadcast_to(np.array([160,116,91],dtype=np.uint8),photo.shape).copy()
+        skin=np.ones((30,30));hair=np.zeros((30,30));hair[10:20,8:22]=1
+        detail=np.full((30,30),.03);detail[:,15:]=5
+        for colour in ([.44,.41,.36],[.08,.05,.03]):
+            for gain in ([2,1.4,.8],[1.4,.9,.6]):
+                result=P.archive_hair_albedo(photo,body,skin,hair,detail,colour,gain)
+                np.testing.assert_array_equal(result[hair==0],body[hair==0])
+                actual=P.L.linear(result[hair==1])*gain
+                self.assertTrue((actual>=np.array(colour)*.77).all(),'paper shadows cannot turn grey hair black')
+                self.assertTrue((actual<=np.array(colour)*1.25).all())
+                np.testing.assert_allclose(np.mean(actual,axis=0),colour,rtol=.04,atol=.002)
+        np.testing.assert_array_equal(photo,before)
+
+    def test_monochrome_lips_keep_body_palette_and_bounded_photo_detail(self):
+        mask=np.zeros((30,30));mask[10:20,5:25]=1
+        photo=np.full((30,30,3),5,dtype=np.uint8);photo[:,15:]=230
+        body=np.broadcast_to(np.array([170,107,96],dtype=np.uint8),photo.shape).copy()
+        before=photo.copy();result=P.monochrome_lip_albedo(photo,body,mask,[.4,.3,.2])
+        np.testing.assert_array_equal(result[mask==0],photo[mask==0])
+        ratio=P.L.linear(result[mask==1])/P.L.linear(body[mask==1])
+        self.assertGreater(ratio.min(),.78);self.assertLess(ratio.max(),1.12)
+        self.assertLess(np.ptp(ratio,axis=1).max(),.025,'lip pigment keeps the body palette')
+        self.assertGreater(np.ptp(result[mask==1,0]),10,'source luminance detail remains bounded, not erased')
+        np.testing.assert_array_equal(photo,before)
+
+    def test_unobserved_photo_pixels_cannot_leak_into_skin_blend(self):
+        rng=np.random.default_rng(3839);shape=(160,160,3)
+        covered=np.zeros(shape[:2],bool);covered[30:130,30:130]=True
+        for tone in ([180,139,114],[87,58,42]):
+            skin=np.broadcast_to(np.array(tone,dtype=np.uint8),shape).copy()
+            photo=skin.copy();photo[covered]=np.clip(photo[covered].astype(int)+20,0,255)
+            other=photo.copy();other[~covered]=rng.integers(0,256,(np.count_nonzero(~covered),3),dtype=np.uint8)
+            np.testing.assert_array_equal(P.blend_face_photo(photo,skin,covered),P.blend_face_photo(other,skin,covered))
+            np.testing.assert_array_equal(P.blend_face_photo(photo,skin,covered)[~covered],skin[~covered],'unpictured skin is exactly the calibrated body skin')
+
+    def test_texture_landmark_correction_cannot_change_the_head_fit_points(self):
+        points=[[20.,30.] for _ in range(478)];before=copy.deepcopy(points)
+        corrected=P.texture_landmarks(points,{'landmark_overrides':{'70':[24.,42.]}},(100,100))
+        self.assertEqual(corrected[70],[24.,42.]);self.assertEqual(points,before)
+        for overrides in ({'478':[1,2]},{'70':[-1,2]},{'70':[1,100]},{'70':[1,float('nan')]},{'oops':[1,2]}):
+            with self.assertRaises(ValueError):P.texture_landmarks(points,{'landmark_overrides':overrides},(100,100))
+
+    def test_archive_lighting_and_grain_are_not_skin_complexion(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_01_10')
+        points=np.array(entry['landmarks']);yy,xx=np.indices((313,313));rng=np.random.default_rng(3839)
+        light=np.exp((xx-156)*.012)*rng.uniform(.75,1.25,(313,313))
+        photo=Image.fromarray(P.L.srgb8(np.array([.32,.24,.19])*light[...,None]));before=np.array(photo)
+        result=P.L.linear(np.array(P.archive_skin_albedo(photo,points)))
+        distance,_,_,margin,_,_=P.skin_support(P.L.linear(before),points,colour_limits=False)
+        skin=(distance>margin*2)&(yy>points[468,1])&(yy<points[2,1])
+        self.assertGreater(skin.sum(),100)
+        self.assertLess(result[skin,0].std()/result[skin,0].mean(),(P.L.linear(before)[skin,0].std()/P.L.linear(before)[skin,0].mean())*.5)
+        np.testing.assert_allclose(np.median(result[skin,1]/result[skin,0]),.24/.32,rtol=.03)
+        np.testing.assert_array_equal(np.array(photo),before)
+
+    def test_archive_cleanup_preserves_photographed_moustache(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_01_10')
+        points=np.asarray(entry['landmarks']);rgb=np.broadcast_to([.4,.27,.18],(313,313,3)).copy()
+        eye=np.linalg.norm(points[468]-points[473]);x=round(points[61,0]);y=round(points[2,1]-eye*.04)
+        shadow=round(points[291,0]+eye*.1)
+        rgb[y-2:y+3,shadow-2:shadow+3]*=.7
+        rgb[y-2:y+3,x-2:x+3]=.01;im=Image.fromarray(P.L.srgb8(rgb));before=np.array(im)
+        kept=np.array(P.restore_archive_skin(im,points,.2,['moustache']))
+        np.testing.assert_array_equal(kept[y-2:y+3,x-2:x+3],before[y-2:y+3,x-2:x+3])
+        cleaned=np.array(P.restore_archive_skin(im,points,.2))
+        self.assertGreater(cleaned[y,x,0],kept[y,x,0])
+        self.assertGreater(kept[y,shadow,0],before[y,shadow,0]+5,'surrounding scan shadow cannot survive as a rectangular moustache box')
+
     def test_monochrome_scan_exposure_is_not_eye_white_albedo(self):
         import historical_photo_shape as H
         entry={'sex':'female','historical':{'monochrome':True,'stand_in':{'label':'STAND-IN'},
@@ -41,12 +217,25 @@ class ImportBoundaries(unittest.TestCase):
         x,y=np.int64(points[50]);region=np.s_[y-4:y+5,x-4:x+5]
         self.assertLess(after[region][:,:,0].std(),before[region][:,:,0].std()*.5)
         self.assertLess(abs(float(after[region][:,:,0].mean()-before[region][:,:,0].mean())),10)
-        for i in (70,300,33,263,0,17,98,327):
+        for i in (70,300,33,263,0,17):
             x,y=np.int64(points[i]);np.testing.assert_array_equal(after[y,x],before[y,x])
         np.testing.assert_array_equal(np.asarray(photo),before)
         self.assertIs(P.restore_archive_skin(photo,points,1),photo)
         for value in (-.1,1.1,True,float('nan'),'smooth'):
             with self.assertRaises(ValueError):P.restore_archive_skin(photo,points,value)
+
+    def test_nasal_scan_shadows_cannot_be_preserved_as_extra_dark_nostrils(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_01_10')
+        points=np.asarray(entry['landmarks']);held=points.copy();tone=np.array([.4,.27,.18])
+        rgb=np.broadcast_to(tone,(313,313,3)).copy()
+        for i in (98,327,2):
+            x,y=np.int64(points[i]);rgb[y-2:y+3,x-2:x+3]=tone*.025
+        photo=Image.fromarray(P.L.srgb8(rgb));before=np.asarray(photo).copy()
+        after=P.L.linear(np.asarray(P.restore_archive_skin(photo,points,.1)))
+        for i in (98,327,2):
+            x,y=np.int64(points[i]);self.assertGreater(after[y,x,0],tone[0]*.85,'cast shadows must not survive as black landmark dots')
+        np.testing.assert_array_equal(points,held,'the fitted anatomical landmarks stay fixed')
+        np.testing.assert_array_equal(np.asarray(photo),before,'the reference photograph stays intact')
 
     def test_lip_registration_tightens_painted_bounds_without_moving_other_features(self):
         target=np.array([[.90,.5],[.94,.5],[.92,.46],[.92,.54],[.84,.5]])
