@@ -1,0 +1,85 @@
+{
+ "ticket": "T-3816",
+ "what": "The fire night's crowd in the streets (renderers/web/js/fire-crowd.js), drawn by the crowd layer (crowd.js, T-3555): people fleeing laden, running near the front and sightseers going the other way on every street within the far reach of the eye, on the middle tier's shared bodies (with a baked run) and the far tier's cards, their loads one instanced piece a kind. Measured at the Great Fire's Crosby's Opera House stop (Washington Street east of State, 02:20, looking east down the street the crowd flees along), Full and Light, desktop and phone.",
+ "budgets": {
+  "people_in_reach": "the crowd layer's own caps (T-3555): Full 160 middle + 1400 cards, Light 60 + 500; the source asks for no more than the caps hold, and draws a share of its people by detail (TIER_SHARE: Full 1, Balanced 0.8, Light 0.55)",
+  "draw_calls": "the layer's own: one per shared body, one for all cards, one per load kind (three)",
+  "cpu_ms_per_frame": "the fire night's own allowance, above the town's (T-3555: 1.2 ms Full desktop, 0.3 ms Light): at most 1.8 ms on Full desktop and 0.5 ms on Light, read in the page as update(1/60) x120 on this container. The fire night carries five to ten times the town's people in reach; a crowd of 600 or more in the tiers writes its cards and loads every other frame (HALF_RATE_FROM) to hold it there",
+  "read_ms": "the source's read, every READ_S (2.5 s) or a move of READ_MOVE_M: 10 ms Full, 4 ms Light at a fresh place; kept (no work) while the minute and the eye stand still within MEMO_M (8 m), as at a jaunt's stop",
+  "memory": "nothing at spawn: the source is empty without a fire time, and the bodies load only when the fire is on. With it on, the layer's own GPU and buffers are 5.3 MiB Full, 2.9 MiB Light (census bytes); the year doors' memory ceilings (tools/memory_ceilings.json) are read at spawn and are unchanged"
+ },
+ "method": "tools/qa_fire_crowd_t3816.mjs: the source tree served locally, Chromium with SwiftShader (software GL) on a 4-core cloud container, /1871/ booted, the fire set to the stop's hour, the eye stood at the view, 45 rounds of 4 frames and 0.5 s to let the bodies load and the cards bake. Per-frame cost is the crowd layer's update() itself timed in the page over 120 calls of 1/60 s (as T-3555's rows); counts from the layer's census; draws and triangles are the whole scene's from renderer.info. A JS profile of the 120 calls (QA_PROFILE) put the update's own loop at about a third, the walkers' placement and ground heights next.",
+ "measured": {
+  "on": "2026-11-28",
+  "machine": "cloud container, 4 cores, SwiftShader"
+ },
+ "rows": [
+  {
+   "view": "Crosby's stop, 02:20, local_e 871.5, local_n -395.3, yaw 90",
+   "device": "desktop 1280x800",
+   "tier": "full",
+   "source_people": 1560,
+   "middle_instanced": 132,
+   "far_cards": 958,
+   "loads_drawn": 264,
+   "shared_bodies_ready": 9,
+   "crowd_cpu_ms_per_frame": 1.718,
+   "read_ms": 11.9,
+   "source_read_ms": 9.5,
+   "layer_mib": 5.29,
+   "scene_draws": 172,
+   "scene_triangles": 1586924
+  },
+  {
+   "view": "Crosby's stop, 02:20, local_e 871.5, local_n -395.3, yaw 90",
+   "device": "desktop 1280x800",
+   "tier": "light",
+   "source_people": 560,
+   "middle_instanced": 24,
+   "far_cards": 346,
+   "loads_drawn": 117,
+   "shared_bodies_ready": 10,
+   "crowd_cpu_ms_per_frame": 0.445,
+   "read_ms": 5.8,
+   "source_read_ms": 3.7,
+   "layer_mib": 2.93,
+   "scene_draws": 135,
+   "scene_triangles": 975908
+  },
+  {
+   "view": "Crosby's stop, 02:20, local_e 871.5, local_n -395.3, yaw 90",
+   "device": "phone 390x780 (its own detail, Light)",
+   "tier": "light",
+   "source_people": 560,
+   "middle_instanced": 27,
+   "far_cards": 371,
+   "loads_drawn": 124,
+   "shared_bodies_ready": 10,
+   "crowd_cpu_ms_per_frame": 0.485,
+   "read_ms": 4.2,
+   "source_read_ms": 2.6,
+   "layer_mib": 2.93,
+   "scene_draws": 114,
+   "scene_triangles": 768603,
+   "note": "read before the every-other-frame cards (HALF_RATE_FROM applies only from 600 in the tiers, which Light's caps do not reach here)"
+  },
+  {
+   "view": "Court House stop, 01:30, local_e 580, local_n -408, yaw 317",
+   "device": "desktop 1280x800",
+   "tier": "full",
+   "source_people": 1560,
+   "middle_instanced": 74,
+   "far_cards": 1179,
+   "loads_drawn": 213,
+   "shared_bodies_ready": 10,
+   "crowd_cpu_ms_per_frame": 1.709,
+   "read_ms": 14.1,
+   "source_read_ms": 12.1,
+   "layer_mib": 5.29,
+   "scene_draws": 392,
+   "scene_triangles": 2612585,
+   "note": "read before the every-other-frame cards"
+  }
+ ],
+ "not_measured": "a real device's frame time: software GL takes seconds a frame here. Bill Tyre's class of PC (UHD 630) and phones are held by the caps and the Light share; the dev preview is where a frame-time reading on a device belongs."
+}
