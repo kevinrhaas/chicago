@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3333, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '2130 Prairie\'s front wall rises beside its tower', kind: 'improvement',
+    items: [
+      'The north part of 2130 Prairie\'s front now rises as stone wall to the tower\'s eave, as both photographs show, under its own slate roof.',
+    ] },
+  { v: 3332, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '1871\'s DeKoven Street houses show their street numbers', kind: 'feature',
+    items: [
+      'The O\'Leary cottage at No. 137 and its neighbours at 133, 134 and 135 carry painted numbers on their front doors.',
+      'Only numbers the period\'s sources print are shown; landmarks known by name and corner show none.',
+    ] },
   { v: 3331, ts: '2026-11-28T15:11:12.032Z', date: 'Nov 28, 2026, 9:11 AM CT', title: 'The fire\'s West Side stops show the buildings they name', kind: 'feature',
     items: [
       'St. Paul\'s is a white frame church with a cupola, burning, with Bateham\'s mills and kindling piles behind.',
