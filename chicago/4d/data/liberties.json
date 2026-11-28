@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1280,
+  "count": 1281,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -3539,7 +3539,7 @@
     },
     {
       "id": "rothschild_house_2112_prairie_coach_house",
-      "name": "2112 S. Prairie Avenue — the alley building of the house at 2112"
+      "name": "2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses"
     },
     {
       "id": "sauganash_hotel",
@@ -36129,18 +36129,6 @@
         },
         {
           "domain": "structure",
-          "structure": "rothschild_house_2112_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "rothschild_house_2112_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "tucker_smith_house_2140_prairie_alley_building",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -36169,7 +36157,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `rothschild_house_2112_prairie_coach_house.draft_1904.form.draft_elevation`, `rothschild_house_2112_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
+          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -36189,7 +36177,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "2112, the Max M. Rothschild house, by later work (the S11 package), which refined it in place on the K01 frontage kit under `“2112 Prairie, the Max M. Rothschild house, refined from the district draft onto K01: its plan, canted stone bay and mansard off the 1911 sheet, its pale stone front, round-arched door, round-headed lights and stone-cheeked stoop off the early-1890s street photograph, everything neither shows the kits'”`, under the same id; its draft attributes are gone (its alley building is still this draft's, 's)."
+          "text": "2112, the Max M. Rothschild house, by later work (the S11 package), which refined it in place on the K01 frontage kit under `“2112 Prairie, the Max M. Rothschild house, refined from the district draft onto K01: its plan, canted stone bay and mansard off the 1911 sheet, its pale stone front, round-arched door, round-headed lights and stone-cheeked stoop off the early-1890s street photograph, everything neither shows the kits'”`, under the same id; its draft attributes are gone (its alley building is now 's, below)."
         },
         {
           "label": "Retired in part",
@@ -36210,6 +36198,10 @@
         {
           "label": "Retired in part",
           "text": "2100's alley building, the Sherman wagon house and stable, by earlier work, which refined it in place on the K12 coach-house kit under `“The Sherman wagon house and stable behind 2100 Prairie, built from the K12 kit as one rectangle under the hip and deck the 1911 sheet draws, its openings the kit's”`, under the same id 2100 Prairie Avenue (the Sherman house): the brick wagon house and stable on the alley under a hip and deck, as one rectangle under the hip and deck the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2112's alley building, the Rothschild barn, by earlier work, which refined it in place on the K12 coach-house kit under `“The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks”`, under the same id 2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses, as one rectangle between two party walls on the outline and window marks the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Retired in part",
@@ -36590,11 +36582,11 @@
         }
       ],
       "recorded": "2026-11-26",
-      "revised": "2026-11-27",
+      "revised": "2026-11-28",
       "fields": [
         {
           "label": "Decision",
-          "text": "2140 Prairie Avenue (the S17A package) is no longer a district draft. It stands, under the draft's own id (2140 Prairie Avenue — the Tucker/Smith house, a red brick corner mansion banded in stone, its round corner tower, polygonal tower and square tower under crested slate caps), as a k01 frontage record built by the k01 emit generator: two storeys of K03 pressed red brick on a pale Lemont-limestone basement, banded in stone at the second floor and the chamber lights' springing, under a deep stone cornice on blocks and a K05 slated mansard with three gabled dormers and iron cresting round its deck; a round tower at the Prairie/22nd Street corner, a polygonal tower on the 22nd Street flank near the rear and a square tower on the Prairie front's north part, each under a slated cap stopped at a crested deck; K06 two-over-two sash under K09 corniced hoods; a K07 door and stoop in the Prairie front's second bay; the sheet's '3SB' brick range behind, on K01's rear wing under a flat deck. **What is read, not invented.** From sheet 35 of the 1911 Sanborn at full size (0.1858 m a pixel): the main body's 13.38 m depth and 18.59 m front (columns 672.5-744.5, rows 1559-1659), the street line 4.8 m before it; the mansard's dashed line all round; '3S.B.'; the round tower's circle at the south-east corner (centre column 741, row 1667, about 2.3 m in radius); the canted projection on the 22nd Street wall (columns 680-698, about 3.2 m out); the projection on the Prairie front's north part (rows 1574-1599, about 1.2 m proud); the glass room before the door's bay (rows 1622-1634); the '3SB' rear range (columns 644-672.5, rows 1586-1622); the lot lines. From the two Chicagology photographs ([2140 S. Prairie Ave. (Tucker / Smith house).] Photograph from the south-east…, [2140 S. Prairie Ave. (Tucker / Smith house).] Photograph of the house from the…, forms only, check required): the red brick and its pale stone bands and basement; the storeys' heights, read by proportion on the round tower, the nearest wall, at about 86 px a metre in the second (not through a solved camera); the tall principal lights and the chamber lights; the deep cornice on blocks round every wall and tower; the mansard and its gabled dormers; the cresting; the tall stack beside the round tower; the three towers' plans as the sheet draws them and their caps. **One roof state.** The register asks for ONE 1904 state of the towers. The 1898 plate (Art Institute's quarter- century volume) and the second photograph (after 1890) show them flat-topped inside iron cresting; the first photograph (after 1890) and the Tribune's 1928 photograph show the later spires, and none of them is dated before July 1904. The district draft declared the first state for that reason (`“The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”`), and this refine keeps it: a view dated by July 1904 showing the spires replaces it. **What is invented.** The principal floor (1.65 m, where K07's stair solves its nine risers) and the storey heights beyond the photographs' proportion; the walls' thickness; the stone's quarry; the roof's deck pitch; the north flank's, the rear's and the rear range's windows, the range's three storeys and flat deck; the second stack; the gutters and downpipes; the kits' sash, hoods and door; the stoop; the yard's flagged walk. **What is built otherwise than the evidence, and why.** The round tower stands on the 22nd Street wall, its centre 1.3 m out and 10.78 m from the rear, its ring stopping 0.3 m short of the Prairie front's plane, where the sheet's circle stands across the corner about 1.95 m further east and 1.7 m past the front: K08 builds a round tower on one wall, clear of its end, and a many-sided ring across the corner fails the K08 kit's gate (its lights are wider than a face). Its cap is K08's two-stage cone, a steep slate stage to a ledge and a low top, where the second photograph draws a crested deck. The square tower is a K08 projection under a K01 mansard crown, its walls stopped 0.15 m under the main eave on the crown's soffit. The stack beside the round tower stands on the deck just inside the curb (K01 refuses a stack astride the curb), where the photographs' rises from the wall. The rear wall's south half (about 0.7 m further in on the sheet) and the cut south-west corner are built square. The second street dormer over the north stretch is not built (the square tower's crown stands where the kit would set it). Not built in this piece: the columned porch, its exterior stair and the glass room, the dormers' crocketed gables and the towers' gabled faces, the stacks' pots, the round-arched heads and carved hoods of the lights, the rear range's fittings, the corner's iron fence."
+          "text": "2140 Prairie Avenue (the S17A package) is no longer a district draft. It stands, under the draft's own id (2140 Prairie Avenue — the Tucker/Smith house, a red brick corner mansion banded in stone, its round corner tower, polygonal tower and square tower under crested slate caps), as a k01 frontage record built by the k01 emit generator: two storeys of K03 pressed red brick on a pale Lemont-limestone basement, banded in stone at the second floor and the chamber lights' springing, under a deep stone cornice on blocks and a K05 slated mansard with three gabled dormers and iron cresting round its deck; a round tower at the Prairie/22nd Street corner, a polygonal tower on the 22nd Street flank near the rear and a square tower on the Prairie front's north part, each under a slated cap stopped at a crested deck; K06 two-over-two sash under K09 corniced hoods; a K07 door and stoop in the Prairie front's second bay; the sheet's '3SB' brick range behind, on K01's rear wing under a flat deck. **What is read, not invented.** From sheet 35 of the 1911 Sanborn at full size (0.1858 m a pixel): the main body's 13.38 m depth and 18.59 m front (columns 672.5-744.5, rows 1559-1659), the street line 4.8 m before it; the mansard's dashed line all round; '3S.B.'; the round tower's circle at the south-east corner (centre column 741, row 1667, about 2.3 m in radius); the canted projection on the 22nd Street wall (columns 680-698, about 3.2 m out); the projection on the Prairie front's north part (rows 1574-1599, about 1.2 m proud); the glass room before the door's bay (rows 1622-1634); the '3SB' rear range (columns 644-672.5, rows 1586-1622); the lot lines. From the two Chicagology photographs ([2140 S. Prairie Ave. (Tucker / Smith house).] Photograph from the south-east…, [2140 S. Prairie Ave. (Tucker / Smith house).] Photograph of the house from the…, forms only, check required): the red brick and its pale stone bands and basement; the storeys' heights, read by proportion on the round tower, the nearest wall, at about 86 px a metre in the second (not through a solved camera); the tall principal lights and the chamber lights; the deep cornice on blocks round every wall and tower; the mansard and its gabled dormers; the cresting; the tall stack beside the round tower; the three towers' plans as the sheet draws them and their caps. **One roof state.** The register asks for ONE 1904 state of the towers. The 1898 plate (Art Institute's quarter- century volume) and the second photograph (after 1890) show them flat-topped inside iron cresting; the first photograph (after 1890) and the Tribune's 1928 photograph show the later spires, and none of them is dated before July 1904. The district draft declared the first state for that reason (`“The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”`), and this refine keeps it: a view dated by July 1904 showing the spires replaces it. **What is invented.** The principal floor (1.65 m, where K07's stair solves its nine risers) and the storey heights beyond the photographs' proportion; the walls' thickness; the stone's quarry; the roof's deck pitch; the north flank's, the rear's and the rear range's windows, the range's three storeys and flat deck; the second stack; the gutters and downpipes; the kits' sash, hoods and door; the stoop; the yard's flagged walk. **What is built otherwise than the evidence, and why.** The round tower stands across the corner (K08's round tower across its corner), its axis where both photographs put it on later work's joint fit, 0.38 m behind the Prairie front's plane and 0.8 m inside the 22nd Street wall; the sheet's circle agrees along the flank but stands 2.1 m further south, 1.3 m out of the wall, and the photographs are followed (the record's note gives the reading). Its cap is K08's two-stage cone, a steep slate stage to a ledge and a low top, where the second photograph draws a crested deck. The square tower is a K08 projection under a K01 mansard crown, its walls stopped 0.15 m under the main eave on the crown's soffit. The stack beside the round tower stands on the deck just inside the curb (K01 refuses a stack astride the curb), where the photographs' rises from the wall. The rear wall's south half (about 0.7 m further in on the sheet) and the cut south-west corner are built square. The second street dormer over the north stretch is not built (the square tower's crown stands where the kit would set it). Not built in this piece: the columned porch, its exterior stair and the glass room, the dormers' crocketed gables and the towers' gabled faces, the stacks' pots, the round-arched heads and carved hoods of the lights, the rear range's fittings, the corner's iron fence."
         },
         {
           "label": "How to resolve",
@@ -36615,6 +36607,10 @@
         {
           "label": "Revised",
           "text": "2026-11-27 (T-3771) — the door's kit, the stoop's width and its landing left this entry's covers: T-3771 built the columned porch and its stair there off the second photograph, so they are read now, not invented (`L-k01-2140-tucker-3771` says what of their numbers is still proportion)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-28 (T-3800) — the round tower no longer stands 2 m west of the corner on the flank: K08 now sets a round tower across its house's corner, and it stands at the photographs' axis."
         }
       ],
       "work_refs": [
@@ -36622,9 +36618,11 @@
         "T-1928",
         "T-1837",
         "T-1929",
+        "T-3800",
         "T-3771",
         "T-3772",
-        "T-1945"
+        "T-1945",
+        "T-3799"
       ]
     },
     {
@@ -75720,7 +75718,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-11-28",
       "fields": [
         {
           "label": "Decision",
@@ -75731,12 +75729,24 @@
           "text": "every line. They are what such a person might say on this street in 1904, kept to the town's own business (callers and calling days, carriages and the first automobiles, the Illinois Central's smoke, the stockyards on a southwest wind, the Iroquois Theater fire of December 1903, the St. Louis fair, servants' half days, the coal and ice men) and to things the tales and asks libraries already record; none is a quotation or anything a source says a person said. The voices are chosen by ear and shared by everyone of a kind: none is a recording of anyone, or claims to be how a particular person sounded. The 9 m reach, the 16-34 s between remarks and the 150 s before the same person speaks again unasked are listening choices."
         },
         {
+          "label": "Conversations (revised 2026-11-28)",
+          "text": "the owner: *\"they deliver a line very loud and it like it's directed at me, I want to overhear their conversations and it should use the same distance algorithm for close up far away and they should be conversations not just a one off line\"*. Nobody now speaks to the visitor unasked: a greeting is answered only when the visitor greets. Two people the day has standing together in a chat (the walkthrough's human days code `chats`) talk one of 26 written conversations for their two voices through, four to six turns, each turn from the speaker's own place, panned in space and as loud as the street's other sounds at that distance (level × (1 − d / 22 m)^1.5, the wheels' and hooves' falloff), and the day keeps them at it until it ends. The conversations are written for the pairs households put together most (gentleman and maid, cook and maid, lady and maid, gentleman and lady, maid and manservant, two maids, and the young people with each of the others), most of them for the evening hours when households come out to talk; 19 of their turns are lines already recorded. When both are of one kind the second speaks in a second stock voice (maid, lady)."
+        },
+        {
+          "label": "Invented",
+          "text": "every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices."
+        },
+        {
           "label": "Re-opens on",
           "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded."
         },
         {
           "label": "Recorded",
           "text": "2026-11-27."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-28."
         }
       ],
       "work_refs": [
@@ -82000,6 +82010,63 @@
       "work_refs": [
         "T-1937",
         "T-1935",
+        "T-1842"
+      ]
+    },
+    {
+      "id": "L-k12-2112-barn-1937",
+      "title": "The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks",
+      "section": "per_subject",
+      "subjects": [
+        "rothschild_house_2112_prairie",
+        "rothschild_house_2112_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "rothschild_house_2112_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "rothschild_house_2112_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "rothschild_house_2112_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the district draft's alley building behind 2112 Prairie Avenue is refined in place, under its own id 2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”), facing the alley on its west (alley side: west), under the kit's gable, with a party wall at both ends (east end: party), as 1824's (“The brick stable on the alley behind 1824 Prairie, built from the K12 kit on the outline the 1911 sheet draws, its window mark and both party walls”) and 2011's (“The brick stable behind 2011 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”) stables are. **What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, by darkness centroids through the sheet's fitted similarity: one plain two-storey brick rectangle on the alley line, 8.62 m deep (columns 474.00 and 520.36) and 14.50 m between its own wall lines (rows 1208.0 and 1286.0), lettered AUTO, with no roof line, wing or porch; the key's fire-wall sign at the alley end of its north and its south wall; two of the key's window marks on the alley wall, centred 2.69 m and 11.43 m south of the north wall line. Its north wall line is the one the sheet draws once with 2108 and 2110's shared coach house; its south wall stands 0.37 m from 2120's alley building. The draft had fitted a 13.0 x 8.5 m rectangle short of both end walls; it is gone. **The date.** The 1911 sheet and the census's carry-back (present as mapped), with the Chicago Daily Tribune's classified of 31 May 1910 ('2112 Prairie-av., brick barn' to rent; image record nps-2112-tribune-1910-05-31-brick-barn-to-rent, not yet a source record); the range claims 1904 and no more. **What is invented.**"
+        },
+        {
+          "label": "The north end, 0.25 m",
+          "text": "2108 and 2110's committed record takes its length from the Glessner House post (two 25 ft halves) and stands its south face 0.25 m north of the sheet's line, so this building's north face is carried on to that face, back to back as the sheet draws them, and it stands 14.75 m long, not 14.50. The roof: the kit's 40-degree gable, its ridge along the alley between the two party walls (the sheet draws none); the party walls' parapets and their 0.5 m returns past both eaves. The use for 1904 (a stable and coach house; AUTO is the 1911 use). The split of the two storeys into the kit's 3.6 m carriage room and 2.7 m loft. Every opening but the two marks' places: on the alley, a carriage bay 3.0 m clear between the marks under the loft hatch and hoist, a man door, a loft sash over each mark and over the door; on the yard, a door toward the house and three stable sash, a loft sash over each. The kit's 1.8 m basement, its brick colour and 13-inch walls, its slate. **What is not.** The outline, its place, the two storeys, the brick, the two party walls and the two window marks' places are the sheet's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a view down the alley, a permit, or the Rothschild estate's papers would place the carriage door and the roof; the barn's 1910 rental notice or a later conversion permit might give its size."
+        },
+        {
+          "label": "Covers",
+          "text": "`rothschild_house_2112_prairie_coach_house.as_standing_1904.form.coach_house`, `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.stories`, `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
         "T-1842"
       ]
     },

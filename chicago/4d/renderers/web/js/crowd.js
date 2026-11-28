@@ -672,6 +672,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   group.name = 'crowd';
   const store = humans?.assets ?? null;
   const bodies = new Map();         // assetId -> { status, body, mesh, attrs, row }
+  // T-3553: metres to the nearest person drawn in each dress, as last sorted: the rank its
+  // shared body waits by to be worked as cloth (humans.js `acquire`), beside the figures'.
+  const nearestOf = new Map();
   const rows = new Map();           // assetId -> atlas row
   for (const id of assetIds) if (id && !rows.has(id)) rows.set(id, rows.size);
   let shown = true, disposed = false;
@@ -851,7 +854,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     b = { status: 'loading', body: null, mesh: null, attrs: null, baked: false };
     bodies.set(id, b);
     if (!store) { b.status = 'failed'; return b; }
-    store.acquire(id, 3).then(async (gltf) => {
+    store.acquire(id, 3, () => nearestOf.get(id) ?? Infinity).then(async (gltf) => {
       if (disposed || bodies.get(id) !== b) return;
       const textures = new Set();
       gltf.scene.traverse((o) => { const m = o.material; for (const x of Array.isArray(m) ? m : [m]) if (x?.map) textures.add(x.map); });
@@ -1100,6 +1103,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (p.tv > 0 || p.v > 0) order.push(p);
         }
         order.sort((a, b) => a.d - b.d);
+        nearestOf.clear();
+        for (const p of order) if (p.tv > 0 && !nearestOf.has(p.assetId)) nearestOf.set(p.assetId, p.d);
         // The hand-over: the nearest not built inside the near edge, HAND_PER_SORT a sort, are
         // built where they stand (not from high in the air: a visitor flying over the town walks
         // up to no one; FLY_HAND_M). T-3553: more than one a sort, so a street come to at once (a jaunt's arrival,
