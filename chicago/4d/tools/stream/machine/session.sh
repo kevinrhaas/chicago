@@ -3,13 +3,14 @@
 #
 # The starter put the session on the machine's metadata: chicago-url (the year to open) and
 # session-token (the secret in the player's link). This script
-#   1. writes a Caddyfile for https://<external ip with dashes>.sslip.io: the link
-#      ?k=<token> sets a cookie and every later request must carry it, so the stream answers
+#   1. writes a Caddyfile for the session's clean address, https://<year>-<four letters>.play.
+#      chicago.polecat.live (play-host, which the starter names in Cloud DNS), and for
+#      https://<external ip with dashes>.sslip.io, the fallback: the link ?k=<token> sets a cookie and every later request must carry it, so the stream answers
 #      only the player who was handed the link;
 #   2. starts Chromium in the Selkies streamer with the GPU, opening the town at that year
 #      (the player signs in inside the stream, as on any device: the machine holds no sign-in);
-#   3. sets the guest attribute chicago/ready=1 once the stream answers through HTTPS, which the
-#      starter reads to hand back the link;
+#   3. sets the guest attributes chicago/host (the address that answered) and chicago/ready=1 once
+#      the stream answers through HTTPS, which the starter reads to hand back the link;
 #   4. deletes its own machine after ten minutes with nobody connected. Google deletes it after
 #      two hours in any case (maxRunDuration, set by the starter).
 set -uo pipefail
@@ -29,17 +30,37 @@ URL="$URL?look=drag"
 PASS=$(md instance/attributes/sign-in-pass || true)
 [[ "$PASS" =~ ^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$ ]] && URL="$URL#cloud-signin=$PASS"
 IP=$(md instance/network-interfaces/0/access-configs/0/external-ip)
-HOST="${IP//./-}.sslip.io"
+SSLIP="${IP//./-}.sslip.io"
+# Clean address (the owner, 2026-11-28): used when the starter's record for it points here, asked
+# of the zone's own name servers so no resolver can hold an early "no such name". It is
+# usually out before the machine has booted; a minute without it means the sslip.io name.
+PLAY=$(md instance/attributes/play-host || true)
+[[ "$PLAY" =~ ^[0-9]{4}-[a-z0-9]{4}\.[a-z0-9.-]+\.[a-z]+$ ]] || PLAY=""
+named() {
+  local ns
+  ns=$(dig +short NS "${PLAY#*.}" | head -1)
+  [ -n "$ns" ] && [ "$(dig +short +norecurse @"$ns" "$PLAY" A | head -1)" = "$IP" ]
+}
+SITES=$SSLIP
+HOST=$SSLIP
+if [ -n "$PLAY" ] && command -v dig >/dev/null; then
+  for _ in $(seq 1 20); do
+    if named; then SITES="$PLAY, $SSLIP"; HOST=$PLAY; break; fi
+    sleep 3
+  done
+fi
+echo "serving on $SITES"
 NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 PROJECT=$(md project/project-id)
 guest ready 0
+guest host ""
 
 cat > /etc/caddy/Caddyfile <<EOF
 {
 	admin off
 }
-$HOST {
+$SITES {
 	@enter query k=$TOKEN
 	handle @enter {
 		header Set-Cookie "chicago_stream=$TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=7200"
@@ -80,10 +101,16 @@ docker run -d --name town "${GPU[@]}" "${LOCK[@]}" \
   -p 127.0.0.1:3000:3000 --shm-size=2g \
   lscr.io/linuxserver/chromium:latest
 
-# Ready once the certificate is issued and the streamer answers through the gate.
-for _ in $(seq 1 120); do
-  if curl -sf -o /dev/null --resolve "$HOST:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$HOST/"; then
-    guest ready 1; echo "session ready on $HOST"; break
+# Ready once the certificate is issued and the streamer answers through the gate. Should the
+# clean name's certificate not come within two minutes while the sslip.io one has, that one is
+# handed out instead.
+answers() { curl -sf -o /dev/null --resolve "$1:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$1/"; }
+for i in $(seq 1 120); do
+  if answers "$HOST"; then
+    guest host "$HOST"; guest ready 1; echo "session ready on $HOST"; break
+  fi
+  if [ "$HOST" != "$SSLIP" ] && [ "$i" -ge 40 ] && answers "$SSLIP"; then
+    HOST=$SSLIP; guest host "$HOST"; guest ready 1; echo "no certificate for $PLAY: session ready on $HOST"; break
   fi
   sleep 3
 done

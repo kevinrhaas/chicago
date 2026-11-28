@@ -5,8 +5,11 @@
 #
 #   Docker + the NVIDIA container toolkit   the town's browser runs in a container with the GPU
 #   lscr.io/linuxserver/chromium            Chromium inside the Selkies web streamer (WebSockets)
-#   Caddy                                   HTTPS (a certificate for <ip>.sslip.io) and the
-#                                           per-session gate in front of the streamer
+#   Caddy                                   HTTPS (a certificate for the session's
+#                                           play.chicago.polecat.live name, or <ip>.sslip.io)
+#                                           and the per-session gate in front of the streamer
+#   dig                                     to see the session's name is out before Caddy asks
+#                                           for its certificate
 #   chicago-stream.service                  runs session.sh at every boot of a session machine
 set -euxo pipefail
 exec > >(tee -a /var/log/chicago-provision.log) 2>&1
@@ -23,7 +26,7 @@ if [ "$GPU" = 1 ]; then
 fi
 
 apt-get update
-apt-get install -y ca-certificates curl gnupg jq
+apt-get install -y ca-certificates curl gnupg jq dnsutils
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release; echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
