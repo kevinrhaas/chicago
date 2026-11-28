@@ -1,0 +1,24 @@
+{
+ "structure_id": "second_presbyterian_church_1936_michigan",
+ "source_id": "newberry_sloan_second_presbyterian_street",
+ "library_image": "a19-nby-sloan-2ndpres-street",
+ "photo": "../../sources/assets/second_presbyterian_sloan_t3837/sloan_2ndpres_street.jpg",
+ "image_px": [
+  1269,
+  1600
+ ],
+ "principal_px": [
+  634.5,
+  1187.8
+ ],
+ "focal_px": 2066.8,
+ "eye": [
+  121.71,
+  -31.96,
+  1.6
+ ],
+ "yaw_deg": 290.25,
+ "sky": "overcast",
+ "scene": "1904",
+ "solve": "Fitted for T-3837 to Sloan's photograph (the Prairie library's 1269 x 1600 px copy a19-nby-sloan-2ndpres-street), in the record's frame: u east toward Michigan Avenue, the east front at u 32.34; v north from the nave's south face, the tower a 7.8 m square about (28.37, 1.56), its faces at u 24.47 / 32.27 and v -2.34 / 5.46 (HABS IL-328 sheet 2 at its feet bar). WHERE IT STANDS: the tower's east face reads 175 px wide (x 555-730 at its parapet) and its south face only 38 px (x 517-555), so the camera is almost in line with the south face and well east of the front: it looks west-north-west along East Twentieth Street from its south walk east of Michigan Avenue. The street at the bottom of the print is 20th Street running west (its kerbs converge left of the hall's gable), and the tall building on the right stands on 20th Street's north side east of Michigan, hiding the north half of the east front. THE FIT: a level pinhole (the tower's angles stand vertical in the print), principal x at the print's centre, least squares on six points: the parapet's south-east (555, 392), south-west (517, 450) and north-east (730, 422) corners at one unknown height, the east gable's apex at the HABS ridge of 26.7 m over v 10.92 (832, 662), and the tower's east-face angles at grade (575, 1227) and (712, 1218). It returns focal 2067 px, eye (121.7, -32.0, 1.6), yaw 290.25 degrees, horizon y 1187.8, and the parapet at 37.7 m (the T-2982 draft had read about 38 m off the same print). Residuals are 2-11 px; the largest are the grade points, which the angle buttresses hide, and the south-west parapet corner, on a face seen nearly edge-on. CHECKS NOT FITTED: the render of the draft from this camera put the east gable's apex within 6 px and the hall's gable at x 230-330 where the print has it; the spire's finial tip falls within about 15 px of the print's. Distance is the weakest number: a square-on face fixes focal over distance, and the depth comes from the south face's foreshortening. LIGHT: an overcast winter day, no cast shadows; the south faces read a little lighter than the east ones. sky: overcast."
+}
