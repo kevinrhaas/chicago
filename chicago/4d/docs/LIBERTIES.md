@@ -47362,6 +47362,16 @@ lot lines; then the houses' `lot_s_m` and this cut move together.
 **Ticket:** T-3785 (piece 1 of T-1945).
 **Recorded:** 2026-11-27 (T-3785).
 
+### L-1871-street-dress-3807 — The 1871 streets round the jaunt stops: the wood block as specified, stone-flag walks and crosswalks, gutters, steps between walks at different grades, and yard ground behind the fronts
+
+**Decision:** T-3807 dresses the ground round the 1871 jaunt stops (the detail rings, `data/context/1871/detail-rings.json`, within their full radius) to the period photographs and the paving specification. The paving extents are T-3685's and are not moved (`L-1871-street-surfaces`).
+**What it stands on:** the Nicholson pavement's make, from Andreas, *History of Chicago* vol. 2 (`andreas_1885_v2`), pp. 56-57: three-inch pine blocks six inches deep set on end in rows across the street on a flooring of inch boards, the inch-wide cells between rows filled with gravel and tar, the worn pine holding "a coating of fine gravel" and spreading to close the joints; and the Board of Public Works' 1871 report (`chicago_public_works_1871`), p. 22, on Clark and Lake "completely worn out in many places" and p. 23 on the Samuels blocks rammed with Joliet gravel; Andreas p. 58, "nearly all of pine", for the city's 561 miles of sidewalk. The stone walks follow the photographs that show them, each named on its frontage in `STONE_FLAG_FRONTAGES` (`renderers/web/js/street-surfaces-1871.js`): Lake Street east from Clark (`nypl_carbutt_lake_street_east_from_clark_stereo`, pale walks and a pale crosswalk), Crosby's Opera House (`loc_stereo_1s47902_crosbys_opera_house`, a broad jointed stone walk and kerb), the Sherman House (`loc_stereo_1s12371_sherman_house`), the Court House square (`loc_stereo_1s12325_court_house`, flagged walk, stone kerb and a stone crosswalk at the corner, Nicholson block in the foreground), the Chamber of Commerce (`nypl_carbutt_140_chamber_of_commerce`), State Street's marble fronts (`nypl_carbutt_booksellers_row_state_street_stereo`; the Field and Leiter plate in `andreas_1885_v2`) and the Tribune (the Tribune plate in `andreas_1885_v2`).
+**What is reconstructed:** every tile is painted in the browser from a seeded generator, bounded by those pictures and the specification and copied from none of them: the blocks' tones (grey-brown weathered pine), their lengths (6 to 12 inches) and wear; the street's grime (wheel-polished tracks, dung and wet down the horse paths, straw, patches worn out and mended with muck), whose lanes are placed 2 m and 6 m either side of the line on every paved street alike; the limestone flags' sizes and tone; dung on the dirt streets. Which frontages are flagged is read from the photographs for the fronts they show and extended along the same block faces; every other walk round the stops stays plank. Every crossing within the rings that crosses a wood-block or boulder street is drawn as a stone crosswalk (the photographs show them at Clark and Washington and on Lake Street; the rest are inferred from those). The gutters (a 0.6 m strip of wet muck along every kerb round the stops) are reconstructed. **The steps between walks at different grades are reconstructed in place:** Chicago raised its grade from 1856 and the walks of raised and unraised lots stood at different heights, but no source places any one step in 1871, so each walk round the stops is cut into frontages 7 to 22 m long from a seed of its id, about one in four (never two together) stands one or two risers of 0.17 m above its neighbours, and a step leads up and down at each end; the walker climbs them. The yard ground (trodden earth, cinders, chips and straw) is laid over the South Division's business blocks, from Franklin Street to Michigan Avenue and the river to about Jackson Street, where the cupola view of about 1858 shows the backs of lots as bare yards and sheds (a visual reference only, rights unchecked); the Court House square's lawn inside its walks keeps its grass.
+**How to resolve:** a dated photograph of a given frontage settles its walk (stone or plank) and any step in it; the Board's annual reports for 1856-1870, which order the raising of named streets and walks, would place the steps; a street-by-street record of crosswalks would replace the rule that every paved crossing round the stops is stone.
+**Ticket:** T-3807.
+**Review:** `renderers/web/js/street-surfaces-1871.js` (`STONE_FLAG_FRONTAGES`, `YARD_GROUND`, `gradeSteps`, `paintSurface`, `paintGrime`), `renderers/web/js/city-context.js` (the floors).
+**Recorded:** 2026-11-28 (T-3807).
+
 ### L-1871-street-dress-3805 — The 1871 street dress round the jaunt stops: fire-alarm boxes, hydrants, Lake Street's telegraph poles, goods on the walks, barbers' poles and a tobacconist's figure
 
 **Decision:** the owner, 2026-11-27: "do more street improvements to the areas around the jaunt stops ... use period photos to infer and reconstruct the street scape, businessess, street furniture etc. ... make it photographic match perfect with 1871". Round every 1871 jaunt stop (the detail rings, `data/context/1871/detail-rings.json`) the walks get the furniture the pictures and the city's records show.
@@ -47415,11 +47425,25 @@ one thing at one corner at one hour; all the carriers are unnamed figures.
 **How to resolve:** a photograph or engraving of a street on the fire night with people carrying
 goods (the period's engravings are artists' composites), or a first-hand account placing one
 family's goods at one stop, to stage that family by name.
-**Ticket:** T-3814.
+**The runaway and the loads alight (T-3815, 2026-11-28):** read: Horace White saw "a horse came
+tearing down the avenue, with the wreck of a buggy at his heels ... he made his way, by some means,
+through the crowd, and disappeared, without doing any injury that I could see. This was the only
+runaway I saw" (Andreas vol. 2 p. 730); Alexander Frear, going "toward the St. James Hotel", saw "a
+runaway truck" and "Loads of goods passed us, repeatedly, that were burning on the trucks" (p. 736).
+Reconstructed: that the one runaway is an express wagon's team on Washington Street at the Court
+House stop, west from Dearborn, its teamster left standing where it got away from him; its canter
+and then 9.5 m/s gallop; the two loads alight (a household's goods) and their lanes, on Washington
+Street and up Clark Street past the Sherman House; their flames, drawn as the city fire's own small
+fire over the load; and the people in the street stepping out of the way, which White's words allow
+and the staging holds everywhere (nobody comes within 2 m of a moving team). Frear's runaway
+"dashed her to the ground", a woman kneeling in the street: that is not staged in any telling.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
-stops' `carry`, `teams`, `props`), `renderers/web/js/stage-props.js` (GOODS),
-`renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`, `loadFrame`).
-**Recorded:** 2026-11-27 (T-3814).
+stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
+`renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
+`loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
+(`createTeamsterAssembly` `loose`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -47474,6 +47498,118 @@ of the row nearer 1904, ingested as a source, would settle 213's storey count an
 **Ticket:** T-3782 (piece 2 of T-1939, the X01 package of T-1837).
 **Review:** `docs/RESEARCH/k01-213-215-e20th-3782/README.md`.
 **Recorded:** 2026-11-27 (T-3782).
+
+### L-1871-horse-railways-3806 — The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines
+
+**Decision:** the owner, 2026-11-27 (T-3806): *"1871 horse railways: tracks and running horse cars on the State, Madison, Randolph and North Side lines"*. `tools/lay_horse_railways_1871.py` lays sixteen sections of track (about 37 km) on the context city's streets (`data/transport/horse_railways_1871.json`): the Chicago City Railway's State Street (Lake Street to Twenty-second, double; on to the plan's end, single), Twenty-second Street and the Archer road; the West Division Railway's Randolph and Madison streets to the western limits (double), Blue Island Avenue to Twelfth, Milwaukee Avenue, Clinton and Jefferson from Randolph to Van Buren and Van Buren west to Wood; the North Chicago City Railway's Clark Street from Lake Street over the Clark Street bridge to Division (double) and on to Fullerton (single), Division Street and Clybourn Avenue, Chicago Avenue west of Clark and Larrabee Street. `renderers/web/js/horse-railway-1871.js` draws two strap rails on each track, flush with the paving, and runs closed horse cars on the four double lines (State, Randolph, Madison, Clark) at Edwards' headways: a car a minute on State Street, about every two and a half minutes on Randolph, every five on Madison and about every three on Clark. Each car is a pair of the driven teams' horses in collars and traces, a driver standing on the front platform with the reins and a conductor on the back one; at each end of its run it stops at a stub, the horses are walked round to the other end and it goes back over a crossover onto the other track. Only the cars near the visitor are built. No car runs before half past five in the morning or after midnight, nor on the fire night from ten o'clock Sunday, nor on the Monday.
+**Not invented:** which streets had lines in 1871 and where they ran, as far as each section's sources say: Edwards' 1871 directory's timetable (`edwards_chicago_directory_1871`, printed p. 53), Andreas (`andreas_1885_v2` pp. 119-121, the lines and their dates, Clark Street "laid double to Division Street; beyond that, a single track to Fullerton Avenue"), Colbert and Chamberlin (`colbert_chamberlin_1871_great_conflagration` p. 99, the rails "on State from Lake Street south"), Sheahan and Upton (p. 54, the "common starting point on State street"); that there was no Wells Street line until 1875 (`andreas_1886_v3` p. 164); that the cars could not run through the crowds on the fire nights and that North Side cars were run up to Graceland for safety (`andreas_1885_v2` pp. 706, 747), and that the rails were warped by the fire (p. 753; Colbert p. 389).
+**Liberties within it:** double track on State Street (inferred from the one-minute headway; first laid single in 1859), on Randolph and Madison (reconstructed); every terminal stub and crossover, and where each line turns back downtown (State cars at Lake Street, Randolph and Madison cars at State Street, Clark cars at Lake Street over the bridge, on Edwards' "for Lake"); the turnouts on the single lines (about every fourth block); the gauge (4 ft 8 1/2 in) and the strap rail's width and polish; the extent of Milwaukee Avenue, Clinton and Jefferson; the car (its size, seven windows, clerestory and platforms, in the Troy builders' pattern), each company's colours and lettering, the pair of horses, the driver and the conductor (anonymous figures in the people layer's 1904 and 1835 dress), the pace (about five miles an hour) and the stops only at the ends of the runs; Sunday's service as the weekday timetable's; the hours of service; the hour the service stopped on the fire night. Cars run only on the four double lines; the single lines carry track alone. Cottage Grove Avenue, the Little Fort road, Sedgwick Street north of Division, Robey and Wood streets are not on the context plan, so their track stops where the plan's streets do; the warped rails of the burnt district are not drawn.
+**Re-opens on:** a period map of the street railways (the companies' own, or an atlas that prints the tracks); a photograph of an 1860s Chicago horse car or the companies' car orders; a statement of the 1871 gauge or the hours of service; an account of where the downtown cars laid over.
+**Ticket:** T-3806.
+**Review:** `python3 tools/lay_horse_railways_1871.py --check`, `node tools/test_horse_railway_1871.mjs`.
+**Recorded:** 2026-11-27 (T-3806).
+
+### L-person-photo-deployment-3762 — Named photographic faces and the Stirling references
+
+**Decision:** the owner requested applying every existing usable person photograph, then supplied separate likeness models for Dorothy Sterling (the younger daughter, age 19 in 1904) and Alice May Stirling (older daughter, age 20), and requested stored period face portraits without modern clothing/backgrounds. Bind each source to its exact existing person and scene. Twenty own-person portraits and five previously labelled staff stand-ins receive photographic texture on their existing fitted heads. The two Grey skin sheets remain intact. Dorothy and Alice receive two new fitted heads and photographic textures from separately edited period reference models; neither is represented as a historical photograph.
+**Not invented:** existing person IDs, scene membership, ages and household links; archive identities/credits and retained source hashes; the owner's two reference choices; the 25 existing fitted heads, body/stature values and child proportions remain unchanged. No living person is identified from a picture.
+**Reconstructed:** colours of monochrome archive portraits, unseen profile depth, hair/clothing and differences between photographic and scene ages. Broad archive lighting is reduced offline so it is not drawn again as a moving sun. Existing eye placement and resting lids remain with the 25 reviewed heads. The two owner references are edited with image generation into 1904 studio portraits and neutral texture companions: updos, collars, background, neutral expressions and eyes without spectacles are edited. Alice's wire spectacles are period reconstruction. Chosen blue/hazel iris tones and bounded resting lids are visual rendering decisions. The original modern photographs remain outside published assets; their SHA-256 values remain in the source records.
+**Budget:** three crowd sheets and one globally shared nearby detail page across generic adults, children and named people; at most 13 MiB conservative added RGBA8 texture memory including mipmaps. Other pages remain on disk. Original body/scene texture costs and image/driver overhead are outside this bound. Added spectacles use the existing bounded geometry path. No hardware frame-rate claim is made from software rendering.
+**Left out on purpose:** substituting another person's photograph, backdating scene presence, George Pullman in 1904, replacing the Grey full skins with a frontal atlas, generating details in archive portraits, or declaring a perfect likeness/profile from one view.
+**Re-opens on:** better source photographs, real profiles, owner visual corrections and full-town measurements on a real low-power GPU. The Ira Couch candidate remains uncleared and is not imported.
+**Ticket:** T-3762.
+**Recorded:** 2026-11-26.
+
+### L-person-photo-display-3762 — Skin white balance and softer eyes
+
+**Decision:** following the owner's review of actual app faces as too dark, orange and harsh around the eyes, reduce the shared base skin maps' colour cast halfway toward linear RGB `[0.60, 0.40, 0.30]` at the original base luminance. Apply the same gain through the existing face and body uniforms, then retain each person's recorded complexion tint. Colour reference photographs and the Grey full skin sheets retain their own colour. Increase the existing skin/eye environment fill and soften corner shading and corneal highlights. No texture, light, draw call or demographic record is added.
+**Reconstructed:** the display white point, its half-strength blend and material response are visual calibration, bounded by same-pose renders in the actual town. They do not establish anyone's complexion from a monochrome photograph, name or social role, or change documented identities. The stronger neutral correction was rejected because it looked grey.
+**Unchanged:** source pixels, head fits, body proportions, recorded eye colours, complexion distinctions and the globally bounded nearby texture cache.
+**Re-opens on:** owner visual feedback, calibrated colour photographs and observations on real target GPUs. Software-rendered stills do not establish a hardware frame-rate result.
+**Ticket:** T-3762.
+**Recorded:** 2026-11-27.
+
+
+### L-photo-population-reference-pools-3762 — appearance references and NPC context
+
+**Decision:** Owner steering, 26 November 2026: use the approved sixteen natural period references in
+the existing library, keep variety, align default NPC appearances with their existing
+historical community/year/neighborhood context, and keep the visitor creator broadly
+diverse. Source `synthetic_photo_reference_pools_3762` records 64 original fictional
+references and the explicit briefs behind their four artistic pools. The original 256
+unclassified adult choices remain available to visitors. This is not an ancestry classifier.
+`tools/human_variation_kit.py` reads the existing compiled community and explicit Community
+or People card facts; unknown town residents take the existing European-majority
+reconstruction, while 1812 camps retain their recorded Indigenous context. A pool is a
+reconstructed rendering choice, not a newly attested racial/ethnic fact. No surname, face
+photo or occupation determines ancestry. Personal portraits override this choice. Existing
+community populations, household memberships, scene dates and historical counts are not
+changed to match the library. Visitor face choices are independent of all NPC pool rules.
+Colour references also supply matching neck/exposed-skin colour; a second stock lip/pigment
+layer is suppressed over the photo. New fictional heads include frontal outline landmarks.
+The reference-estimated female hairline moves only the existing cap, keeping its texture,
+bun and crown; unseen profile/hair depth remains reconstructed. Children retain their
+approved head geometry. The additional catalog pages remain on disk behind the same one
+resident-or-loading detail page and the same fixed GPU memory ceilings.
+
+**T-3762 rendering supplement:** measured photo iris transfer now permits the full channel
+gain needed to turn the shared dark-brown iris texture into its reference colour. The old
+maximum of three suppressed blue/grey eyes. Photo brows suppress the second painted stock
+shadow. New fictional reference albedos reduce broad studio illumination by a smooth scalar
+gain anchored at the cheeks before the 3D model is lit; chroma and fine detail are retained,
+original source pixels preserved, and no missing facial detail is generated. New fitted
+heads use the existing hm08 constraints with an independently derivative-checked analytic
+solver; existing curated portrait values remain protected.
+
+**T-3762 child companions:** the same fictional-reference source preserves two additional
+unchanged sheets (32 child/teen references, four ages of each sex in each of the four
+creation briefs). They join the original sixteen. Children select within the same existing
+community context as adults; no adult morph or eye repositioning is transferred. The child
+crowd edge is explicitly held at 512 pixels, so these extra disk pages do not raise the
+shared texture budget. Colour and unseen appearance remain reconstructed.
+
+**Ticket:** T-3762.
+**Recorded:** 2026-11-26.
+
+**Toddler coverage:** sixteen further fictional companions in the same source (boys and
+girls of two and six in each background) close the youngest resolved-age fallback gap.
+The child catalog totals 64 entries in four disk detail pages; the 512-pixel crowd edge,
+one global resident-or-loading slot, recorded/seeded ages and child geometry are unchanged.
+
+### L-photo-face-surface-review-3762 — Forehead clearance and photographic eye fill
+
+**Decision:** The native frontal cap keeps 3.8 mm of reconstructed ease above the fitted forehead, using existing triangles and the existing period hair. Normals accumulate in float precision before normalization so the published compressed geometry retains valid lighting. Photographic eyes retain their source-measured muted whites; their environment fill uses the photographic skin scale, without another stock-eye darkening. New fictional reference albedos fill connected dark hair intrusions above the brows with that face’s nearby skin. Original photos, freckles and eyebrows are preserved; the native hairstyle remains reconstructed. No geometry is changed on child heads or eyes, and no extra hair mesh or texture is introduced.
+
+**Ticket:** T-3762.
+**Recorded:** 2026-11-27.
+
+### L-hair-quality-motion-3792 — Layered period hair and restrained secondary motion
+
+**Decision:** Near photographic bun hairstyles may add fine layered cards over their existing fitted caps, retaining the same period bun, crown and hair colour. Body movement and a small seeded breeze drive a critically damped tip spring. This movement is reconstruction, not evidence of a particular person's grooming or the scene's wind. Updos move much less than loose cuts; roots and facial hair stay fixed, outward motion protects the scalp and the displaced hair remains cut under its hat. Existing and new optional near scalp/facial cards share Full/Balanced triangle and head budgets; the body's cap and existing Light tails remain their low-cost fallback. No texture is added. A child's existing cap may take 2.5 mm of clearance above its own native skull to remove intersections; its topology, UVs and the child's head/eye proportions are retained. The original Grey fitted-head/full-skin mappings are retained. Rendered hair-card bounds, parked geometry and physical-GPU timing are reported separately.
+
+**Ticket:** T-3792.
+**Recorded:** 2026-11-27.
+
+
+### L-photo-forehead-join-3762 — Continuous photographic skin and restrained expression
+
+**Decision:** following the owner's actual-app review, photographic face masks extend over the upper forehead inside the same atlas tile. Photographic features remain inside the measured landmark hull; unpictured forehead/face edges continue a feature-free field of nearby skin from that reference. Eyes, brows, curls, background and another template face are excluded from that fill. Skin-only illumination estimates reduce broad studio shading while preserving central source features and chroma. Original photographs, existing curated historical heads and child head/eye geometry are retained; pre-calibration selection tones keep existing NPC face assignments stable.
+**Reconstructed:** the 6.5-percent interocular skin margin, feature-excluded local illumination estimate, feather and reconstructed border skin are display calibration rather than another photographic view. Fictional children retain 30–65 percent of skin pigment contrast, according to source age, blended toward the same face's own skin field with all measured eye/brow/lip feature boxes protected. Real person photographs are exempt. Added skin relief is reduced over photos and scales with age; no age-dependent procedural grain is left at full adult strength on children. Photographic lips keep their pictured parting. Bounded warm-neutral photographic sclera albedo and restrained resting/greeting smiles replace double-shaded eyes and a permanent maximum smile. These choices do not establish a person's ancestry, complexion or personality.
+**Owner-requested refinement:** Dorothy’s stand-in alone uses finer upper/lower lip volume and lower-lip height, with the photographed lip-height UV bounds scaled to 0.6 and width to 0.98. This is display calibration of the owner-selected reference, not new historical evidence. Frances Glessner alone retains 20 percent of scan skin contrast outside protected eye/brow/lip/nostril features, using her own feature-free skin field; her original scan and head are unchanged. Monochrome portraits use a warm-neutral sclera prior because scan exposure cannot establish eye-white albedo. The existing intended sky fill is applied through a per-material shader uniform because r185 substitutes scene intensity for material intensity; no material owns or disposes the shared sky texture.
+**Budget:** the existing three crowd sheets, one resident-or-loading nearby page and texture dimensions are unchanged. Only uniform values and offline texture baking change; no skin geometry, light or draw call is added. Physical-GPU performance remains unmeasured.
+**Ticket:** T-3762.
+**Recorded:** 2026-11-27.
+
+### L-1871-street-walls — The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures
+
+**Decision:** the owner, 2026-11-27, asked that the streets round the 1871 jaunt stops be photo-matched "the best you can to the surrounding street", "photographic match perfect with 1871". The generated city (`generators/city_1871_emit.py`, `L-1871-city-baseline`) fills each downtown block with rows facing one street, so the other street of a corner block showed the rows' side walls and gaps between them, and its fronts' storeys and styles came from the whole city's mix. `tools/build_1871_street_walls.py` writes `data/context/1871/street_walls.json` for the 70 block faces round the stops that `directory_fronts.json` already calibrates; `renderers/web/js/city-context.js` applies it at load and `renderers/web/js/city-fronts.js` builds the fronts.
+**What is attested:** the forms each street's profile is read from, in public-domain period views: John Carbutt's stereographs "Lake street, East from Clark" (`nypl_carbutt_lake_street_east_from_clark_stereo`), "Clark street, North from Washington" (`nypl_carbutt_clark_street_north_from_washington_stereo`), "Book Seller's Row, State Street" (`nypl_carbutt_booksellers_row_state_street_stereo`) and the Chamber of Commerce card (`nypl_carbutt_140_chamber_of_commerce`), and the Library of Congress card of Crosby's Opera House (`loc_stereo_1s47902_crosbys_opera_house`). The St. James Hotel's name and corner ("State, nw. cor. Washington", `edwards_chicago_directory_1871`; Andreas vol. 2 p. 508, `andreas_1885_v2`) and McVicker's Theatre's block ("Madison, bet. Dearborn and State", the same directory; Andreas pp. 597-599) are attested; so is McVicker's front as built in 1857 (Andreas's engraving, p. 598, `andreas_1885_v2_mcvickers_theatre_plate`).
+**What is inferred:** that the brick corner building beside Crosby's in Carbutt's card stood where the St. James stood (the card predates the hotel's 1867 fire and rebuilding "on a larger scale"); that McVicker's 1871 front kept the 1857 front's form (Andreas: the 1871 remodelling left "nothing but the walls").
+**What is reconstructed:** every generated front's storeys (four or five on the business streets, as the views show; three only as a tenth of the cross streets), height, material (stone, brick or painted brick in each street's shares), window heads (round, segmental, or flat under a corniced hood), ground storey (iron piers, or a segmental iron arcade), cornice (bracketed or heavy), and the share with a slated mansard and dormers or an iron balcony: drawn per front from its street's profile, never claimed for a particular building. The 95 added fronts' places, widths and depths (sized to the gaps on each face's own front line, kept off every row and landmark). The St. James's form (built as the earlier corner building in Carbutt's card: five storeys of brick, paired round-arched windows, an arcaded attic under a bracketed cornice with parapet blocks) and its length on State Street (the three generated rows from the corner, about 41 m, the corner and Nos. 92-98 at the directory's spacing). McVicker's place along its block (the two generated rows east of the Tribune building), its width and height, and that its colonnade and belvedere stood in 1871. The brick block west of Crosby's (five storeys, segmental heads, a round-headed top storey, a heavy cornice on scroll brackets, a house front over an areaway) as Carbutt's card shows it, on the generated row beside the opera house. The long marble front facing the Court House square on Clark Street, built as one five-storey stone front with round-headed windows, an iron balcony and an arched ground storey as Carbutt's Clark Street card shows it, over the generated rows there. Two views in the owner's references (the late-1860s Lake Street stereoview and Kurz's 1865 LaSalle Street print, `check_required` until their holders are traced) were read as cross-checks only; nothing is derived from them.
+**How to resolve:** a lot-by-lot source for the pre-fire business blocks (an insurance atlas or survey of 1869-71), or photographs of particular fronts, entered as sources and solved as reference views; then each front, and the named buildings, move to the recorded ones.
+**Ticket:** T-3804.
+**Review:** `tools/build_1871_street_walls.py`, `data/context/1871/street_walls.json`, `renderers/web/js/city-fronts.js`, `renderers/web/js/city-context.js`, `renderers/web/js/city-signs-1871.js`.
+**Recorded:** 2026-11-28 (T-3804).
 
 ### L-leaf-light-3747 — Rounded foliage and thin-leaf light in every wood
 **Liberty:** for grown woodland and street trees, yard shrubs and vines, and bank thickets in 1812, 1835, 1871 and 1904, a spray's vertex normals curve across its existing cutout, suggesting a volume. Full adds a close level within 14 m: each large spray becomes three smaller sprays at different depths and turns, each joined to its existing attachment by fine round wood. This botanical detail is reconstructed within the original clump; the species, skeleton, trunk, height, crown dimensions and planting remain the records' own. The existing near mesh is retained beyond that short ring. Balanced and Light retain their geometry counts. Balanced woodland uses the existing half-size atlases and omits additional leaf-relief sampling; Full retains the larger sheets and relief. A small green-filtered backlight term uses the light already attenuated and shadowed by the renderer. The existing time-of-day skylight term is distributed toward the backlit face. These coefficients are artistic approximations of a thin leaf, not measured species transmittances or an archival lighting reconstruction. Capable devices reuse the existing leaf colour sheet for subtle bump relief; a weak device or Light omits that extra sampling. Bark, fruit, solid flowers and bare winter branches retain their existing materials and receive no leaf transmission.

@@ -1,4 +1,38 @@
 export const CHANGELOG = [ // newest first
+  { v: 3329, ts: '2026-11-28T14:39:28.535Z', date: 'Nov 28, 2026, 8:39 AM CT', title: 'Horse cars run on the 1871 city\'s street railways', kind: 'feature',
+    items: [
+      'Tracks run down State, Randolph, Madison, Clark and every branch line the sources name.',
+      'Closed horse cars, painted for each company, run the four main lines with a driver and conductor.',
+      'No cars run on the night of the Great Fire.',
+    ] },
+  { v: 3328, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: 'A runaway team and burning loads on the fire night', kind: 'feature',
+    items: [
+      'At the Court House, a runaway team gallops along Washington Street, and the people in the street jump out of its way.',
+      'Wagons with their loads alight go by there and up Clark Street past the Sherman House.',
+    ] },
+  { v: 3327, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: '1871 streets get wood-block paving, stone walks and steps', kind: 'feature',
+    items: [
+      'Clark, Lake, Washington, State and Madison read as worn pine wood blocks with wheel tracks and dung, not grey setts.',
+      'Stone-flag walks and kerbs stand before the fine fronts in the photographs; stone crosswalks cross the paved streets.',
+      'Some walks stand a step or two up, Chicago\'s raised grade, and lamps and hydrants stand on them.',
+    ] },
+  { v: 3326, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: '1871 downtown streets rebuilt to match the period photographs', kind: 'feature',
+    items: [
+      'Lake, Clark, State and LaSalle now run unbroken: four- and five-storey fronts, arched windows, iron arcades, mansards and balconies.',
+      'The St. James Hotel stands at State and Washington, beside Crosby\'s Opera House.',
+      'McVicker\'s Theatre stands beside the Tribune, and a long marble front faces the Court House square.',
+    ] },
+  { v: 3325, ts: '2026-11-28T13:40:51.984Z', date: 'Nov 28, 2026, 7:40 AM CT', title: 'Hair detail scales with your computer', kind: 'feature',
+    items: [
+      'Near hairstyles gain fine overlapping strands and gentle movement. Tied period hair stays restrained, with hair kept beneath hats.',
+      'Hair detail and movement stay within shared crowd limits. Light keeps simpler stable hairstyles, and children\'s hair caps fit clear of their heads. Original photographic likenesses remain in place.',
+    ] },
+  { v: 3324, ts: '2026-11-28T13:40:51.984Z', date: 'Nov 28, 2026, 7:40 AM CT', title: 'Natural photo faces and historical likenesses', kind: 'feature',
+    items: [
+      'Known portraits now appear on the matching 1904 residents. Dorothy and Alice May Stirling have separate owner-chosen likenesses and period reference portraits; stand-ins are labelled. Generic adults and children retain their photographic faces.',
+      '64 new adult and 48 child period references join the existing face library. Historical NPCs follow their existing community and year context; Settings offers the full diverse adult face library independently.',
+      'Photographic skin blends across foreheads, cheeks, necks and exposed bodies, with softer child skin detail and more natural eyes and expressions. Known portraits retain their individual identities.',
+    ] },
   { v: 3323, ts: '2026-11-28T10:43:27.988Z', date: 'Nov 28, 2026, 4:43 AM CT', title: 'Natural trees through the seasons', kind: 'improvement',
     items: [
       'Trees have rounded foliage, warmer backlit leaves and finer close twigs in Full.',
