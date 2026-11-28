@@ -202,13 +202,20 @@ def blend_face_photo(photo, fallback, covered):
     colour/lighting over broader distances. This is baked into the same RGB
     tile; it adds no texture, geometry or work to the renderer.
     """
-    alpha = np.minimum(1, distance_transform_edt(covered) / 6)[..., None]
-    front, back = L.linear(photo), L.linear(fallback)
+    distance=distance_transform_edt(covered)[...,None]
+    back = L.linear(fallback)
+    # Unobserved pixels must not enter the multiscale filters: otherwise a
+    # nearest-landmark extension smears eyes, hats and shadows across the temple.
+    if not covered.any():return np.array(fallback,copy=True)
+    nearest=distance_transform_edt(~covered,return_distances=False,return_indices=True)
+    delta=L.linear(photo)-back
+    front = back+delta[nearest[0],nearest[1]]
     joined = np.zeros_like(front)
     for sigma in (2, 8, 24):
         low_front = gaussian_filter(front, (sigma, sigma, 0), mode='nearest')
         low_back = gaussian_filter(back, (sigma, sigma, 0), mode='nearest')
-        weight = gaussian_filter(alpha, (sigma, sigma, 0), mode='nearest')
+        edge=np.clip(distance/(8+sigma*2),0,1)
+        weight=edge*edge*(3-2*edge)
         joined += (front - low_front) * weight + (back - low_back) * (1 - weight)
         front, back = low_front, low_back
     return L.srgb8(joined + front * weight + back * (1 - weight))
@@ -276,7 +283,7 @@ LIP_OUTLINE = (61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,4
                78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191)
 
 
-def restore_archive_skin(im, points, contrast):
+def restore_archive_skin(im, points, contrast, facial_hair=()):
     """Suppress scan contrast on reviewed skin, preserving photographed features.
 
     This optional display calibration never edits the source or fitted head.
@@ -286,7 +293,7 @@ def restore_archive_skin(im, points, contrast):
         raise ValueError('archive skin contrast must be between zero and one')
     if contrast==1:return im
     rgb=L.linear(np.asarray(im,dtype=float))
-    distance,_,eye,margin,_,_=skin_support(rgb,points)
+    distance,valid,eye,margin,luma,_=skin_support(rgb,points)
     features=((70,63,105,66,107,55,65,52,53,46),
               (336,296,334,293,300,276,283,282,295,285),
               (33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246),
@@ -294,13 +301,108 @@ def restore_archive_skin(im, points, contrast):
               LIP_OUTLINE[:20])
     mask=Image.new('L',im.size);draw=ImageDraw.Draw(mask)
     for indices in features:draw.polygon([tuple(points[i]) for i in indices],fill=255)
-    for i in (98,327,2):
-        x,y=points[i];r=max(1,eye*.025);draw.ellipse((x-r,y-r,x+r,y+r),fill=255)
+    # Nasal landmark points are not pigment. Preserving scan-shadow circles
+    # around them paints extra dark nostrils/philtrum marks onto the 3D nose.
+    # Restore this skin with its surroundings; the fitted geometry shades it.
     preserve=binary_dilation(np.asarray(mask)>0,iterations=max(1,round(eye*.012)))
+    # Facial hair already in a portrait is detail, not uneven skin/paper. Keep
+    # its anatomical region when the existing appearance record names it.
+    yy,xx=np.indices(preserve.shape);p=np.asarray(points)
+    if any('moustache' in name for name in facial_hair):
+        centre=(p[61]+p[291])*.5;centre[1]=(p[2,1]+p[13,1])*.5
+        region=(distance>margin)&(((xx-centre[0])/(eye*.95))**2+((yy-centre[1])/(eye*.45))**2<1)
+        local=reference_skin_field(rgb,points)@np.array([.2126,.7152,.0722])
+        # Protect observed dark/white strands, not a rectangle of scan shadow
+        # surrounding the moustache. The latter makes a visible painted box.
+        hair=region&((luma<local*.45)|(luma>local*1.6))
+        components,_=label(hair);sizes=np.bincount(components.ravel());keep=sizes>=max(2,round(eye*.02));keep[0]=False
+        preserve|=binary_dilation(keep[components],iterations=1)&region
+    if any('beard' in name or 'whisker' in name for name in facial_hair):
+        preserve|=yy>=p[13,1]-eye*.1
     skin=(distance>margin)&~preserve
     weight=np.clip(distance_transform_edt(skin)/max(2,eye*.025),0,1)[...,None]*(1-contrast)
-    field=reference_skin_field(rgb,points)
+    # The mesh supplies lighting again at render time. A local scan average
+    # would retain broad cheek stains, so use robust feature-free skin albedo.
+    field=np.median(rgb[valid],axis=0) if valid.sum()>=8 else reference_skin_field(rgb,points)
     return Image.fromarray(L.srgb8(rgb*(1-weight)+field*weight))
+
+
+def archive_skin_albedo(im, points, contrast=.2, facial_hair=()):
+    """Separate broad scan illumination/grain from reconstructed skin albedo.
+
+    A robust smooth lighting field is estimated from upper-face skin, excluding
+    features and the beard area. It changes luminance, never inferred hue. The
+    existing body/face colour calibration remains responsible for complexion.
+    """
+    rgb=clean_reference_forehead(L.linear(np.asarray(im,dtype=float)),points)
+    _,valid,eye,_,luma,_=skin_support(rgb,points,colour_limits=False)
+    p=np.asarray(points);yy,xx=np.indices(luma.shape);centre=(p[468]+p[473])*.5
+    if eye<=1:return restore_archive_skin(reference_albedo(im,points),points,contrast,facial_hair)
+    x=(xx-centre[0])/eye;y=(yy-centre[1])/eye
+    skin=valid&(yy<p[2,1]-eye*.025)&(luma>.003)&(luma<.95)
+    if eye>1 and skin.sum()>=40:
+        A=np.stack([np.ones_like(x),x,y,x*x,x*y,y*y],axis=-1)
+        design=A[skin];values=np.log(np.maximum(luma[skin],.003));weight=np.ones(len(values))
+        ridge=np.diag([0,0,0,.03,.03,.03])
+        for _ in range(6):
+            coeff=np.linalg.solve(design.T@(design*weight[:,None])+ridge,design.T@(values*weight))
+            residual=values-design@coeff;weight=1/np.sqrt(1+(residual/.25)**2)
+        cy=np.minimum(y,(p[2,1]-centre[1])/eye)
+        broad=np.stack([np.ones_like(x),x,cy,x*x,x*cy,cy*cy],axis=-1)@coeff
+        target=float(np.median(broad[skin]))
+        rgb*=np.clip(np.exp(target-broad),.2,6)[...,None]
+    else:
+        rgb=L.linear(np.asarray(reference_albedo(im,points),dtype=float))
+    return restore_archive_skin(Image.fromarray(L.srgb8(rgb)),points,contrast,facial_hair)
+
+
+def texture_landmarks(points, controls, size):
+    """Reviewed texture correspondences, separate from the pinned head-fit marks."""
+    result=np.asarray(points,dtype=float).copy()
+    for key,value in (controls or {}).get('landmark_overrides',{}).items():
+        if not str(key).isdigit() or not 0<=int(key)<len(result):raise ValueError('invalid texture landmark index')
+        if not isinstance(value,list) or len(value)!=2 or not np.isfinite(value).all():raise ValueError('invalid texture landmark point')
+        if not (0<=value[0]<size[0] and 0<=value[1]<size[1]):raise ValueError('texture landmark outside source')
+        result[int(key)]=value
+    return result.tolist()
+
+
+def monochrome_lip_albedo(photo, fallback, mask, tone):
+    """Use existing lip pigment where a monochrome scan cannot attest colour.
+
+    The photographed contour and bounded luminance variation remain; paper
+    shadows cannot paint black/gold lips over the model's reconstructed palette.
+    """
+    rgb=L.linear(photo);base=L.linear(fallback)
+    ratio=np.clip((rgb@np.array([.2126,.7152,.0722]))/max(.004,np.dot(tone,[.2126,.7152,.0722])),.8,1.1)
+    weight=np.asarray(mask)[...,None]
+    return L.srgb8(rgb*(1-weight)+base*ratio[...,None]*weight)
+
+
+def body_lip_albedo(rgb):
+    """The existing body's lip hue correction, before photographic coverage.
+
+    Photo coverage bypasses the runtime's native-map lip correction. Reusing
+    raw native lips there would restore the saturated pink it already removes.
+    """
+    amount=np.clip((1-rgb[:,:,1]/np.maximum(rgb[:,:,0],.001)/.43-.30)/.25,0,1)
+    amount=(amount*amount*(3-2*amount)*.6)[...,None]
+    weights=np.array([.3,.59,.11]);hue=np.array([1,.435,.19])
+    neutral=hue*((rgb@weights)/np.dot(hue,weights))[...,None]
+    return rgb*(1-amount)+neutral*amount
+
+
+def archive_hair_albedo(photo, fallback, skin_mask, hair_mask, detail, hair_rgb, gain):
+    """One photographed hair silhouette with the person's existing hair palette.
+
+    A monochrome scan's cast shadows cannot determine hair pigment. The known
+    render gain is inverted here so skin calibration cannot tint grey hair brown.
+    """
+    rgb=L.linear(photo);base=L.linear(fallback)
+    rgb=rgb*(1-skin_mask[...,None])+base*skin_mask[...,None]
+    hair=np.asarray(hair_rgb)/np.maximum(gain,.001)
+    hair=hair*np.clip(detail,.8,1.2)[...,None]
+    return L.srgb8(rgb*(1-hair_mask[...,None])+hair*hair_mask[...,None])
 
 
 def mouth_uv_registration(target, members, controls):
@@ -323,12 +425,12 @@ def mouth_uv_registration(target, members, controls):
     return result
 
 
-def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=None):
+def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=None, source_photo=None):
     """Landmark correspondence warps a front photo onto the existing hm08 UV island.
 
     The measured hull supplies the facial detail. Unseen forehead and margins
-    use a feature-free continuation of that reference's skin, never a second
-    template face or an uncalibrated projection of eyes/hair onto the forehead.
+    use the original body's skin calibrated to the face tone, never an
+    uncalibrated projection of eyes/hair onto the forehead.
     """
     header, _, _ = F.load_kit()
     blob = (F.KIT_JSON.parent / header['bin']).read_bytes()
@@ -357,23 +459,12 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
     mapped[~covered] = NearestNDInterpolator(target, photo)(query[~covered])
     from scipy.ndimage import map_coordinates
     rgb = np.asarray(photo_skin_edges(im,points), dtype=float).copy()
-    field=L.srgb8(reference_skin_field(L.linear(rgb),points))
     # The portable head has separate eyeballs. Painting the photograph's pupils
     # onto the skin as well leaves dark crescents on the lids when their openings
     # differ. Keep the photographic lid/brow surround, and fill only the opening
     # from the skin immediately above and below it. The existing eyes stay visible.
-    for ring in [(33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246),
-                 (263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466)]:
-        mask = Image.new('1', im.size)
-        ImageDraw.Draw(mask).polygon([tuple(points[i]) for i in ring], fill=1)
-        opening = np.asarray(mask)
-        for x in np.where(opening.any(axis=0))[0]:
-            ys = np.where(opening[:,x])[0]
-            top, bottom = max(0,ys[0]-1), min(im.height-1,ys[-1]+1)
-            a, b = rgb[max(0,top-2),x].copy(), rgb[min(im.height-1,bottom+2),x].copy()
-            rgb[top:bottom+1,x] = np.linspace(a,b,bottom-top+1)
+    rgb = B.skin_around_eyes(rgb, points)
     warped = np.stack([map_coordinates(rgb[:, :, c], [mapped[:, :, 1], mapped[:, :, 0]], order=1, mode='nearest') for c in range(3)], -1)
-    skin_field = np.stack([map_coordinates(field[:, :, c].astype(float), [mapped[:, :, 1], mapped[:, :, 0]], order=1, mode='nearest') for c in range(3)], -1)
     # Both cheeks, away from the lips, eyebrows and nose, measure the photo's skin.
     cheeks = np.array([points[i] for i in (50, 101, 118, 205, 280, 330, 347, 425)])
     samples = []
@@ -389,8 +480,42 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
     ring = (mask > .05) & (mask < .95)
     original = L.linear(fallback)
     base_tone = original[ring].mean(axis=0)
-    fallback = L.srgb8(original * (tone / np.maximum(base_tone, .001)))
-    tile = blend_face_photo(warped, skin_field, covered)
+    fallback = L.srgb8(body_lip_albedo(original) * (tone / np.maximum(base_tone, .001)))
+    if (texture_controls or {}).get('monochrome_lips') and not texture_controls.get('facial_hair'):
+        lip=Image.new('L',im.size)
+        ImageDraw.Draw(lip).polygon([tuple(points[i]) for i in LIP_OUTLINE[:20]],fill=255)
+        eye=float(np.linalg.norm(np.asarray(points[468])-points[473]))
+        lip=binary_dilation(np.asarray(lip)>0,iterations=max(1,round(eye*.015)))
+        lip=gaussian_filter(lip.astype(float),.65)
+        weight=map_coordinates(lip,[mapped[:,:,1],mapped[:,:,0]],order=1,mode='nearest')*covered
+        warped=monochrome_lip_albedo(warped,fallback,weight,tone)
+    if (texture_controls or {}).get('facial_hair_polygon'):
+        eye=float(np.linalg.norm(np.asarray(points[468])-points[473]))
+        polygon=texture_controls['facial_hair_polygon']
+        if source_photo is None:raise ValueError('reviewed facial hair requires the original photograph')
+        if len(polygon)<3 or not np.isfinite(polygon).all() or any(not(0<=x<im.width and 0<=y<im.height)for x,y in polygon):raise ValueError('facial hair polygon outside source')
+        hair=Image.new('L',im.size);ImageDraw.Draw(hair).polygon([tuple(p)for p in polygon],fill=255)
+        hair=np.asarray(hair)>0;source=L.linear(np.asarray(source_photo));luma=source@np.array([.2126,.7152,.0722])
+        anchor=float(np.median(luma[hair]));detail=luma/max(.004,anchor)
+        if np.mean(texture_controls['hair_rgb'])>.3:
+            pigment=np.clip(detail,0,1)**2  # white fibres, with skin between them
+        else:
+            field=reference_skin_field(source,points)@np.array([.2126,.7152,.0722])
+            pigment=np.clip((1-luma/np.maximum(.004,field))/.7,0,1)
+        hair=gaussian_filter(hair.astype(float)*pigment,max(.6,eye*.008))
+        p=np.asarray(points);yy,xx=np.indices(luma.shape);centre=(p[61]+p[291])*.5;centre[1]=(p[2,1]+p[17,1])*.5
+        radius=np.sqrt(((xx-centre[0])/(eye*.95))**2+((yy-centre[1])/(eye*.65))**2)
+        skin=np.clip((1.1-radius)/.2,0,1)
+        sample=lambda field:map_coordinates(field,[mapped[:,:,1],mapped[:,:,0]],order=1,mode='nearest')
+        gain=np.asarray(texture_controls['face_gain_basis'])/(tone/np.maximum(base_tone,.001))
+        warped=archive_hair_albedo(warped,fallback,sample(skin)*covered,sample(hair)*covered,sample(detail),texture_controls['hair_rgb'],gain)
+    if (texture_controls or {}).get('forehead_unpictured'):
+        # A hat is not a photographed forehead. Use the calibrated body's skin
+        # above the visible brows rather than stretching the hat into albedo.
+        brow=min(points[i][1] for i in (70,63,105,66,107,336,296,334,293,300))
+        eye=float(np.linalg.norm(np.asarray(points[468])-points[473]))
+        covered&=mapped[:,:,1]>=brow-eye*.05
+    tile = blend_face_photo(warped, fallback, covered)
     return np.pad(tile, ((PAD,PAD),(PAD,PAD),(0,0)), mode='edge'), tone.tolist(), base_tone.tolist()
 
 
@@ -614,16 +739,24 @@ def prepare_face(task):
         import photo_reference_fit as R
         fit=R.fit(e['id'],p)
     fit = fit or F.fit(e['id'], p, **({'yaw_starts': (0.0,)} if frontal else {}))
+    historical=e.get('historical',{})
+    controls=historical.get('texture_controls')
+    if historical.get('monochrome'):
+        controls={**(controls or {}),'monochrome_lips':True,
+                  'facial_hair':(controls or {}).get('facial_hair',historical.get('before_facial_hair',()))}
+        if controls.get('facial_hair_polygon'):
+            controls.update(face_gain_basis=historical['before_photo_gain_basis'],hair_rgb=historical['before_hair_rgb'])
+    texture_points=texture_landmarks(points,controls,im.size)
     skin_photo=im
     if e.get('historical'):
         import historical_photo_shape as H
-        skin_photo=H.texture_photo(im,e,points)
+        skin_photo=H.texture_photo(im,e,texture_points)
     else:
-        skin_photo=reference_albedo(im,points)
+        skin_photo=reference_albedo(im,texture_points)
     child_softening=None
     if e.get('population')=='child' and e.get('synthetic') is True:
         skin_photo,child_softening=soften_fictional_child_skin(skin_photo,points,e['age'])
-    tile, tone, base_tone = bake_face(skin_photo, points, e['sex'],body=p['base_body'],texture_controls=e.get('historical',{}).get('texture_controls'))
+    tile, tone, base_tone = bake_face(skin_photo, texture_points, e['sex'],body=p['base_body'],texture_controls=controls,source_photo=im)
     hair_tile, hair_rgb, hair_shell, hair_projection = bake_hair(im,points,e['sex'],fit,body=p['base_body'])
     face = {'id': e['id'], 'sex': e['sex'], 'age': e['age'], 'label': e.get('label', e['id']),
             'source': e['source'], 'source_url': source_record(e['source'])['url'],
@@ -707,6 +840,7 @@ def build(recipe, output, model=None, fast=False, jobs=1):
             import historical_photo_shape as H
             dependencies.extend([pathlib.Path(H.__file__), H.record(e)[0], F.PORTRAITS/f"{e['id']}.json",
                                  ROOT/'tools/historical_photo_state.mjs', ROOT/'renderers/web/js/human-variation.js',
+                                 ROOT/'renderers/web/js/human-looks.js',ROOT/'renderers/web/js/human-hair-styles.js',
                                  ROOT/'assets/humans/web/hm08_variation_persons.json'])
             asset=e['historical']['reference_asset']
             dependencies.extend([ROOT/'assets/humans'/f'{asset}.lod0.glb',ROOT/'assets/humans/web'/f'{asset}.lod0.glb'])
@@ -755,7 +889,7 @@ def build(recipe, output, model=None, fast=False, jobs=1):
               'budget':{'crowd_edge_px':crowd_edge,'resident_detail_pages':1,'detail_page_faces':PAGE_FACES,
                         'town_face_gpu_bytes':textures['light']['gpu_bytes_rgba8_mipmaps']+max(p['textures']['full']['gpu_bytes_rgba8_mipmaps'] for p in pages)},
               'limits':['Front photo fits do not establish profile depth.', 'Hair, ears, bodies and dress are reconstructed.',
-                        'Unpictured forehead/face-edge skin extends the same reference; it is reconstructed, not another photographic view.',
+                        'Unpictured forehead/face-edge skin uses the original body skin calibrated to the face tone; it is reconstructed, not another photographic view.',
                         'Texture budget is additional atlas memory, not whole-scene memory or a hardware performance pass.']}
     if activation:result['activation']=activation
     (output/'recipe.json').write_text(json.dumps(recipe,indent=1)+'\n')

@@ -6,6 +6,7 @@ Original identity/crop/rights records remain authoritative. Existing four-view s
 sheets are retained. Stand-ins keep their explicit labels and reconstructed grade.
 """
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -85,9 +86,11 @@ def register(model):
         e.update(source=texture_source,label=label,historical={'person_id':person,'scene':str(row['record']['scene']),
             'active_cast':bool(state['drawn_as']),'identity_basis':row['status'],'stand_in':portrait.get('stand_in'),'monochrome':True,
             'scene_age':state['age'],'reference_asset':state['asset'],'before_values':state['values'],
-            'before_height':state['height'],'before_hair_rgb':state['hair_rgb'],
+            'before_height':state['height'],'before_hair_rgb':state['hair_rgb'],'before_facial_hair':state['facial_hair'],
+            'before_photo_gain_basis':state['photo_gain_basis'],
             'original_source':portrait['source'],'source_publication_date':source.get('date'),
             **({'skin_calibration':references['archive_skin_calibration'][person]} if person in references.get('archive_skin_calibration',{}) else {}),
+            **({'texture_controls':references['archive_texture_controls'][person]} if person in references.get('archive_texture_controls',{}) else {}),
             'source_describes_date':source.get('describes_date'),'photo_age_basis':portrait.get('age_note'),
             'limits':['Monochrome photographs do not attest skin, iris or hair colour; existing chosen colours are retained.',
                       'Exposure and publication dates may differ; scene age and presence remain the population record’s.',
@@ -99,6 +102,14 @@ def register(model):
         snapshots=json.loads(subprocess.check_output(['node',str(ROOT/'tools/historical_photo_state.mjs'),*[r['person_id'] for r in refs]],cwd=ROOT,text=True))
         for ref in refs:
             person=ref['person_id'];state=snapshots[person]
+            if state.get('own_skin_record'):
+                # Keep the earlier atlas reference and head as an explicit archive,
+                # while this person's newer multi-view skin takes priority at runtime.
+                if person not in old:raise ValueError(person+': no earlier atlas reference to retain')
+                e=copy.deepcopy(old[person])
+                e['historical'].update(active_cast=False,superseded_by_skin=state['own_skin_record'])
+                entries.append(e)
+                continue
             if any(e['id']==person for e in entries):raise ValueError(person+': reference would replace an existing curated portrait')
             P.source_record(ref['source'])
             if state['age']<18:raise ValueError('Named juvenile references require the separate child texture-only path')
@@ -110,7 +121,8 @@ def register(model):
                      historical={'person_id':person,'scene':'1904','identity_basis':'labelled_stand_in','stand_in':ref['stand_in'],
                         'active_cast':bool(state['drawn_as']),'shape_mode':'new_photo_fit','monochrome':ref.get('monochrome',False),'scene_age':state['age'],
                         'reference_asset':state['asset'],'before_values':state['values'],'before_height':state['height'],
-                        'before_hair_rgb':state['hair_rgb'],'original_source':ref['source'],
+                        'before_hair_rgb':state['hair_rgb'],'before_facial_hair':state['facial_hair'],'original_source':ref['source'],
+                        'before_photo_gain_basis':state['photo_gain_basis'],
                         'reference':ref.get('reference',ref['photo']),'reference_crop_px':ref.get('reference_crop_px'),
                         **{k:ref[k] for k in ['hair_style','spectacles','iris_rgb_linear','fit_controls','texture_controls'] if k in ref},
                         'limits':[ref['stand_in']['card_note'],'Only one photographic view was supplied; hidden profile depth is reconstructed.',
