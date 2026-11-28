@@ -727,8 +727,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1150 -> 1151 on 2026-11-21 (T-3688): Court House Square, open ground round the Court
 # House with its kerb and iron fence, on the same archetype (its photograph shows no
 # other building in the square).
+# 1151 -> 1153 on 2026-11-28 (T-3840): the five-storey corner block at 2133 Indiana and
+# the frame house at 212 E. 22nd, two `prairie_draft` site records of the district
+# background (draft_emit.py, pure Python), restaling on none of the shared rows.
 STATED = {
-    "assets": 1151,
+    "assets": 1153,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
