@@ -204,6 +204,139 @@ export function drawBugs(bugs, { open = async () => null, focus = '' } = {}) {
   }
 }
 
+// ---- T-3795: cloud play sessions (the cloud starter's ledger, admins only) -----------------
+/** How a session ended, in plain words (tools/stream/starter/lib.mjs ENDINGS). */
+export const ENDED_WORDS = Object.freeze({
+  idle: 'Left (10 min idle)', player: 'Player ended it', admin: 'An admin ended it',
+  limit: 'Two-hour limit', budget: 'Spending limit', gone: 'Machine went early',
+});
+const minutes = (h) => {
+  const m = Math.round(h * 60);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+};
+const dollars = (x) => `$${Number(x || 0).toFixed(2)}`;
+/** The months the select offers: this one and the five before it. */
+export function monthChoices(now = new Date()) {
+  const out = [];
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    out.push([d.toISOString().slice(0, 7), d.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })]);
+  }
+  return out;
+}
+/** Who a session was: the visitor list names the account. One deleted since, or a session from
+ * before names were kept (28 Nov 2026), says so. */
+export function sessionWho(row, byUid) {
+  if (!row.uid) return row.by === 'admin' ? 'An admin (before names were kept)' : 'A player (before names were kept)';
+  const v = byUid.get(row.uid);
+  return v ? (v.email || v.name || row.uid) : 'A deleted account';
+}
+
+/** Draw the month's sessions. `stop(name)` ends a live one (an admin's own /stop). */
+export function drawSessions(report, visitors = [], { stop = null, month = '', pick = null, now = Date.now() } = {}) {
+  if (!report) { $('cloud').hidden = true; return; }
+  $('cloud').hidden = false;
+  const byUid = new Map(visitors.map(v => [v.id, v]));
+  const t = report.totals || {};
+  const rows = report.rows || [];
+  const sel = $('cloud-month');
+  if (!sel.options.length) {
+    for (const [value, label] of monthChoices(new Date(now))) sel.append(new Option(label, value));
+    sel.onchange = () => pick?.(sel.value);
+  }
+  sel.value = month || report.month || sel.value;
+  const share = t.cap ? Math.min(1, (t.dollars || 0) / t.cap) : 0;
+  const data = [
+    ['Live now', String(t.live ?? 0), t.live ? 'a machine is running' : 'no machine running'],
+    ['Sessions', String(t.sessions ?? 0), `${t.people ?? 0} ${t.people === 1 ? 'person' : 'people'}`],
+    ['Machine time', minutes(t.hours || 0), rows.length ? `${minutes((t.hours || 0) / rows.length)} a session on average` : 'none yet'],
+    ['Estimated cost', dollars(t.dollars), `of the $${t.cap ?? 90} the starter allows a month`, share],
+  ];
+  $('cloud-tiles').replaceChildren(...data.map(([label, n, note, meter]) => {
+    const div = document.createElement('div'); div.className = 'tile';
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = n;
+    const small = document.createElement('small'); small.textContent = note;
+    div.append(dt, dd, small);
+    if (meter !== undefined) {
+      const bar = document.createElement('span'); bar.className = 'meter';
+      const fill = document.createElement('i'); fill.style.width = `${(100 * meter).toFixed(1)}%`;
+      bar.append(fill); div.append(bar);
+    }
+    return div;
+  }));
+  const rate = t.rates?.spot ?? 0.75;
+  $('cloud-note').textContent = (t.stopped ? 'Cloud play is stopped for this month: the spending limit was reached. ' : '')
+    + `Cost is the starter's estimate at $${rate.toFixed(2)} an hour on Spot (the machine and the streamed picture). Google's bill is the final word, and the $${t.budget ?? 100} budget alert stops every machine.`;
+  if (!rows.length) {
+    const tr = document.createElement('tr'); const td = document.createElement('td');
+    td.colSpan = 9; td.textContent = 'No cloud sessions this month.'; tr.append(td);
+    $('cloud-rows').replaceChildren(tr);
+    return;
+  }
+  $('cloud-rows').replaceChildren(...rows.map(r => {
+    const tr = document.createElement('tr');
+    const who = document.createElement('td'); who.className = 'email'; who.textContent = sessionWho(r, byUid);
+    tr.append(who);
+    const cells = [
+      [r.year || '—'], [when(r.start)],
+      [r.waitSeconds == null ? '—' : `${r.waitSeconds} s`],
+      [minutes(r.hours)],
+      [r.connectedMinutes == null ? '—' : `${r.connectedMinutes} min`],
+      [r.live ? '' : (ENDED_WORDS[r.ended] || 'Ended')],
+      [`${String(r.gpu || 'l4').toUpperCase()} · ${r.spot ? 'Spot' : 'on demand'}${r.zone ? ` · ${r.zone}` : ''}`],
+      [dollars(r.cost), 'num'],
+    ];
+    for (const [text, cls] of cells) { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.append(td); }
+    if (r.live) {
+      const cell = tr.children[6];
+      const dot = document.createElement('span'); dot.className = 'live-dot';
+      cell.append(dot, 'Live now');
+      if (stop) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'End it';
+        b.onclick = async () => {
+          b.disabled = true; b.textContent = 'Ending…';
+          if (!(await stop(r.name))) { b.disabled = false; b.textContent = 'End it'; }
+        };
+        cell.append(b);
+      }
+    }
+    return tr;
+  }));
+}
+
+/** The starter's report for a month, or null when this account is not an admin there. */
+export async function fetchSessions({ base, idToken, month = '', fetchFn = fetch }) {
+  if (!base) return null;
+  const r = await fetchFn(`${base.replace(/\/$/, '')}/sessions${month ? `?month=${encodeURIComponent(month)}` : ''}`, { headers: { Authorization: `Bearer ${idToken}` } });
+  if (r.status !== 200) return null;
+  const body = await r.json().catch(() => null);
+  return body?.ok ? body : null;
+}
+/** An admin ends a live session (the starter's /stop). */
+export async function stopSession({ base, idToken, name, fetchFn = fetch }) {
+  const r = await fetchFn(`${base.replace(/\/$/, '')}/stop`, {
+    method: 'POST', headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ name }),
+  }).catch(() => null);
+  return r?.status === 200;
+}
+
+/** Invented sessions for ?demo, on the demo visitors. */
+export function demoSessions(now = Date.now()) {
+  const at = (minsAgo) => new Date(now - minsAgo * 60000).toISOString();
+  const rows = [
+    { name: 'stream-d1', uid: 'demo0', year: '1904', gpu: 'l4', spot: true, zone: 'us-central1-a', start: at(12), live: true, ended: '', waitSeconds: 64, connectedMinutes: null, hours: 0.2, cost: 0.15 },
+    { name: 'stream-d2', uid: 'demo2', year: '1871', gpu: 'l4', spot: true, zone: 'us-central1-b', start: at(600), live: false, ended: 'idle', waitSeconds: 71, connectedMinutes: 38, hours: 0.81, cost: 0.61 },
+    { name: 'stream-d3', uid: 'demo4', year: '1835', gpu: 'l4', spot: true, zone: 'us-east4-a', start: at(1900), live: false, ended: 'player', waitSeconds: 58, connectedMinutes: 22, hours: 0.37, cost: 0.28 },
+    { name: 'stream-d4', uid: 'demo1', year: '1904', gpu: 'l4', spot: true, zone: 'us-central1-a', start: at(4000), live: false, ended: 'limit', waitSeconds: 80, connectedMinutes: 117, hours: 2, cost: 1.5 },
+  ];
+  const hours = rows.reduce((a, r) => a + r.hours, 0);
+  return {
+    month: new Date(now).toISOString().slice(0, 7), rows,
+    totals: { sessions: rows.length, live: 1, people: 4, hours, dollars: rows.reduce((a, r) => a + r.cost, 0), cap: 90, budget: 100, rates: { spot: 0.75, demand: 1.05 }, stopped: false },
+  };
+}
+
 /** Invented rows for ?demo: example.com addresses, nothing real. */
 export function demoRows(now = Date.now()) {
   const years = ['1812', '1835', '1904'];
@@ -239,6 +372,7 @@ async function main() {
       { id: 'demo2', kind: 'crash', email: 'visitor2@example.com', year: '1835', site: 'dev', place: '', device: 'phone · iPhone · Safari 18', gpu: 'Apple Inc. · Apple GPU', comment: 'Page stopped 45.0 s into the visit.', link: '', at: new Date(Date.now() - DAY).toISOString() },
     ];
     drawBugs(demoBugs, { open: async (id) => ({ ...demoBugs.find(b => b.id === id), env: '{"device":{"class":"computer"}}', errors: '[]', steps: '' }) });
+    drawSessions(demoSessions(), visitors, { stop: async () => true });
     return;
   }
   if (!configured(SIGN_IN.firebase)) {
@@ -271,6 +405,22 @@ async function main() {
       listVisits({ projectId, idToken, since: new Date(Date.now() - 30 * DAY) }),
     ]);
     draw(visitors, visits);
+    // T-3795: cloud play sessions, when this account is an admin at the cloud starter.
+    const base = SIGN_IN.streamStarter || '';
+    const showMonth = async (month = '') => {
+      const token = await user.getIdToken();
+      const report = await fetchSessions({ base, idToken: token, month }).catch(() => null);
+      drawSessions(report, visitors, {
+        month,
+        pick: showMonth,
+        stop: async (name) => {
+          const done = await stopSession({ base, idToken: await user.getIdToken(), name });
+          if (done) await showMonth(month);
+          return done;
+        },
+      });
+    };
+    await showMonth();
     drawMessages(await listMessages({ projectId, idToken }).catch(() => null));
     drawBugs(await listBugs({ projectId, idToken }).catch(() => null), {
       open: (id) => getBug({ projectId, idToken, id }),

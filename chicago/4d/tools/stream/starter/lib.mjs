@@ -170,6 +170,59 @@ export function usage(ledger, now = Date.now()) {
 }
 export const hoursUsed = (ledger, now) => usage(ledger, now).hours;
 
+// ---- T-3795: the owner's view of the sessions (the visitors page) ---------------------------
+/** How a session ended, as the ledger stores it. */
+export const ENDINGS = Object.freeze(['idle', 'player', 'admin', 'limit', 'budget', 'gone']);
+/** The longest a machine runs, in milliseconds. */
+const MAX_RUN_MS = MAX_RUN_SECONDS * 1000;
+/** How a session the starter found gone had ended: at Google's two-hour limit, or earlier
+ * (Spot took the machine back, or it went before it could say). */
+export const goneEnding = (s, now = Date.now()) => (now - Date.parse(s.start) >= MAX_RUN_MS ? 'limit' : 'gone');
+
+/** One row per session of the month, newest first, with its length and estimated cost. Who it was
+ * is the player's account id (uid): the visitors page, which the owner alone reads, names it. */
+export function sessionRows(ledger, now = Date.now()) {
+  const round = (x, d) => Number(x.toFixed(d));
+  return Object.entries(ledger?.sessions ?? {}).map(([name, s]) => {
+    const start = Date.parse(s.start);
+    const end = s.end ? Date.parse(s.end) : Math.min(now, start + MAX_RUN_MS);
+    const hours = Number.isFinite(start) && end > start ? (end - start) / 3600e3 : 0;
+    const ready = s.ready ? Date.parse(s.ready) : NaN;
+    return {
+      name, uid: s.uid || '', year: s.year || '', gpu: s.gpu || 'l4', spot: s.spot !== false, zone: s.zone || '',
+      by: s.by || '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
+      ended: s.end ? (ENDINGS.includes(s.ended) ? s.ended : '') : '',
+      waitSeconds: Number.isFinite(ready) && ready >= start ? Math.round((ready - start) / 1000) : null,
+      connectedMinutes: Number.isFinite(s.connected) ? s.connected : null,
+      hours: round(hours, 3), cost: round(hours * (s.spot === false ? HOUR_COST.demand : HOUR_COST.spot), 2),
+    };
+  }).sort((a, b) => b.start.localeCompare(a.start));
+}
+
+/** The month at a glance: sessions, people, hours, the estimate against the cap. */
+export function sessionsReport(ledger, now = Date.now()) {
+  const rows = sessionRows(ledger, now);
+  const { hours, dollars } = usage(ledger, now);
+  return {
+    month: ledger?.month || monthKey(new Date(now)),
+    rows,
+    totals: {
+      sessions: rows.length, live: rows.filter((r) => r.live).length,
+      people: new Set(rows.map((r) => r.uid).filter(Boolean)).size,
+      hours: Number(hours.toFixed(2)), dollars: Number(dollars.toFixed(2)),
+      cap: SPEND_CAP, budget: MONTHLY_BUDGET, rates: HOUR_COST, stopped: !!ledger?.stopped,
+    },
+  };
+}
+
+/** The starter's own address, for the machine to report its end to: only a Cloud Run host. */
+export const starterURL = (host) => (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$/.test(String(host || '')) ? `https://${host}` : '');
+/** Same-length, constant-time token check. */
+export function sameToken(a, b) {
+  const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
+  return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
 /** The town a machine opens follows the launch page that asked: the dev preview opens the dev
  * build (so what is being tested is what streams), anything else the site. */
 export const DEV_ORIGIN = 'https://dev.chicago.polecat.live';
@@ -193,7 +246,7 @@ export async function signInPass(g, { sa, uid, now }) {
 }
 
 /** The instance the starter asks for. */
-export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '' }) {
+export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '' }) {
   return {
     name,
     machineType: `zones/${zone}/machineTypes/${gpu.machineType}`,
@@ -210,6 +263,8 @@ export function machineBody({ project, zone, name, year, token, player, spot = t
       { key: 'session-token', value: token },
       { key: 'enable-guest-attributes', value: 'TRUE' },
       ...(pass ? [{ key: 'sign-in-pass', value: pass }] : []),
+      // T-3795: where the machine says when and how its session ended.
+      ...(starter ? [{ key: 'starter-url', value: starter }] : []),
     ] },
     serviceAccounts: machineSA ? [{ email: machineSA, scopes: ['https://www.googleapis.com/auth/cloud-platform'] }] : [],
   };
@@ -300,13 +355,13 @@ export function probeSummary(log) {
 }
 /** Start a machine: Spot in each L4 zone in turn, then in each T4 zone; on demand (the same order)
  * only for an admin when Spot is refused everywhere. → { ok, zone, name, spot, gpu } or { ok: false, why } */
-export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', wait = sleep }) {
+export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', wait = sleep }) {
   const token = crypto.randomBytes(24).toString('hex');
   const name = `stream-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
   let last = 'no zone';
   for (const spot of admin ? [true, false] : [true]) {
     for (const gpu of gpus) for (const zone of gpu.zones) {
-      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass }));
+      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter }));
       if (!r.ok) { last = r.body?.error?.message || `insert ${r.status}`; if (/GPUS_ALL_REGIONS/.test(last)) return { ok: false, why: 'quota', detail: last }; continue; }
       // The insert is accepted at once; capacity is known only when its operation ends.
       let op = r.body;
