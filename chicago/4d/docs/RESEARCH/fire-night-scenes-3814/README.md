@@ -189,6 +189,19 @@ What the fire night needs beyond it (T-3816):
    per the owner's 2026-11-10 ruling); measure at each stop on the UHD 630 class and a phone, and write
    the row to docs/measurements.
 
+**As built (T-3816, first part, 2026-11-28).** Items 1 and 2 as above: `renderers/web/js/fire-crowd.js`
+is the source (the 1871 context's streets joined into chains; the fire map read about each street every
+12 m; `BANDS` by the minutes to the front; Weidmann's relation for the pace; each stream on the walk on
+its right; a 150-320 m stretch each, walked one way and begun again, dissolved at its ends), and
+crowd.js bakes a run (the gait layer's measured run, on the spot) after the idle for the 1871 bodies.
+Item 3 is drawn cheaper than baked: each load kind (bundle, feather bed, trunk) is one instanced piece
+placed on its carriers from their place and heading, one draw a kind, out to 260 m. Item 4 waits for
+the traffic (the chaotic traffic below). `tools/test_fire_crowd.mjs` holds every stop to it.
+At night the crowd takes the burning district's glow on its own colours (city-fire.js `glow`,
+crowd.js `setGlow`), else dark clothes on dark streets do not read past the lamps. A crowd this size
+(600 or more in the tiers) writes its cards and loads every other frame, and the source keeps its
+last crowd while the minute and the eye stand still. Readings: docs/measurements/T-3816-fire-crowd.json.
+
 The near tier is what T-3814 does now: the staged figures each stop holds (whole people, picked and
 named), carrying their goods with a held arm and a prop, loading a wagon, bearing a sick neighbour in a
 mattress. A `tier: "desktop"` castmate is left out at Light, so a phone keeps the scene with fewer.
