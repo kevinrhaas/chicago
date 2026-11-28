@@ -75,8 +75,8 @@ async function player(req) {
   return { token, uid: claims.sub, email: emailId(claims.email), label: playerLabel(claims.email), ...rights };
 }
 const describe = async (m) => {
-  const ready = m.status === 'RUNNING' && m.ip ? await g.ready(m.zone, m.name) : false;
-  return { name: m.name, year: m.labels.year, gpu: m.labels.gpu || 'l4', status: m.status, ready, link: ready ? `https://${sslipHost(m.ip)}/?k=${m.token}` : '' };
+  const { ready, stage } = m.status === 'RUNNING' && m.ip ? await g.guest(m.zone, m.name) : { ready: false, stage: '' };
+  return { name: m.name, year: m.labels.year, gpu: m.labels.gpu || 'l4', zone: m.zone, status: m.status, stage, ready, link: ready ? `https://${sslipHost(m.ip)}/?k=${m.token}` : '' };
 };
 
 const routes = {
@@ -102,7 +102,7 @@ const routes = {
     const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host) });
     if (!out.ok) return [503, { ok: false, why: out.why, message: out.why === 'quota' ? 'Google has not given this project the graphics capacity yet.' : 'Google has no free graphics machine anywhere in the US just now. Try again later.' }];
     await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, uid: p.uid, by: p.admin ? 'admin' : 'player' }; return d; });
-    return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, spentThisMonth: Number(used.dollars.toFixed(2)) }];
+    return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, zone: out.zone, spentThisMonth: Number(used.dollars.toFixed(2)) }];
   },
   'GET /status': async (req, url) => {
     const p = await player(req);

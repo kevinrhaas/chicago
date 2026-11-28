@@ -32,17 +32,23 @@ export async function joinWaitlist({ account, config, year = '', check = '' }) {
 
 /**
  * T-3794: ask the starter (config.streamStarter, tools/stream/starter) for a cloud machine at
- * this year, then wait for it to be ready. `progress(seconds, status)` is told how it goes.
+ * this year, then wait for it to be ready. `progress(seconds, status, answer)` is told how it
+ * goes. On a page, the wait is shown as the machine's start-up (cloud-boot.js: a meter and every
+ * step the starter and the machine report, over a tunnel); `screen: false` leaves it out.
  * → { ok: true, link } or { ok: false, title, message }
  */
-export async function startCloud({ year, account, config, progress = () => {}, fetchFn = globalThis.fetch?.bind(globalThis), wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function startCloud({ year, account, config, progress = () => {}, fetchFn = globalThis.fetch?.bind(globalThis), wait = (ms) => new Promise((r) => setTimeout(r, ms)), screen } = {}) {
   const base = String(config?.streamStarter || '').replace(/\/$/, '');
   if (!base) {
     return { ok: false, title: 'Cloud play is opening soon',
       message: last.note || 'Your account has cloud play. The cloud machines are being set up; this button starts one for you once they are ready.' };
   }
+  const boot = await bootScreen(year, screen);
+  const bad = async (out) => { await boot?.fail(out.title); return { ok: false, ...out }; };
+  boot?.at({ phase: 'auth' });
   let token;
-  try { token = await account.idToken(); } catch { return { ok: false, title: 'Sign in again', message: 'Your sign-in has run out. Sign in, then press the cloud button again.' }; }
+  try { token = await account.idToken(); } catch { return bad({ title: 'Sign in again', message: 'Your sign-in has run out. Sign in, then press the cloud button again.' }); }
+  boot?.at({ phase: 'signed' });
   const call = async (path, init = {}) => {
     try {
       const r = await fetchFn(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
@@ -51,17 +57,25 @@ export async function startCloud({ year, account, config, progress = () => {}, f
   };
   const t0 = Date.now();
   const started = await call('/start', { method: 'POST', body: JSON.stringify({ year }) });
-  if (!started.ok) return { ok: false, ...CLOUD_WORDS(started) };
+  if (!started.ok) return bad(CLOUD_WORDS(started));
   let s = started;
+  boot?.at(s);
   for (let i = 0; i < 100 && !s.ready; i++) {
-    progress(Math.round((Date.now() - t0) / 1000), s.status || 'STARTING');
+    progress(Math.round((Date.now() - t0) / 1000), s.status || 'STARTING', s);
     await wait(3000);
     const next = await call(`/status?name=${encodeURIComponent(started.name)}`);
-    if (next.ok) s = next; else if (next.why === 'gone') return { ok: false, title: 'The cloud machine stopped', message: 'Google took the machine back before it was ready. Press the cloud button to try again.' };
+    if (next.ok) { s = next; boot?.at(s); } else if (next.why === 'gone') return bad({ title: 'The cloud machine stopped', message: 'Google took the machine back before it was ready. Press the cloud button to try again.' });
   }
-  if (!s.ready || !/^https:\/\/[0-9-]+\.sslip\.io\/\?k=[0-9a-f]+$/.test(s.link)) return { ok: false, title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' };
+  if (!s.ready || !/^https:\/\/[0-9-]+\.sslip\.io\/\?k=[0-9a-f]+$/.test(s.link)) return bad({ title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' });
   const gpu = s.gpu || started.gpu || 'l4';
-  return { ok: true, link: s.link, seconds: Math.round((Date.now() - t0) / 1000), gpu, machine: MACHINE_WORDS[gpu] || MACHINE_WORDS.l4 };
+  const machine = MACHINE_WORDS[gpu] || MACHINE_WORDS.l4;
+  boot?.ready(machine);
+  return { ok: true, link: s.link, seconds: Math.round((Date.now() - t0) / 1000), gpu, machine };
+}
+/** The start-up screen, on a page only; without it the launch page's own line still tells. */
+async function bootScreen(year, want) {
+  if (want === false || typeof document === 'undefined') return null;
+  try { return await (await import('./cloud-boot.js')).openCloudBoot({ year }); } catch { return null; }
 }
 /** What the player was given, said plainly before the stream opens (the owner, 2026-11-27:
  * "let the user know what kind of machine they get and if it's any good"). Every machine has a

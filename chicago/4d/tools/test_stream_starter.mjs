@@ -249,6 +249,31 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
   ok(/fetchSessions\(/.test(vis) && /\/sessions/.test(vis) && Object.keys(lib.ENDINGS).length === 6 && lib.ENDINGS.every((k) => new RegExp(`\\b${k}:`).test(vis)), 'the visitors page shows the sessions and words every ending');
 }
 
+// ---- The start-up screen's steps (T-3853) ------------------------------------------------
+{
+  const boot = await import('../renderers/web/portal/cloud-boot.js');
+  ok(JSON.stringify(boot.STAGES) === JSON.stringify(lib.STAGES), 'the start-up screen knows the machine\'s stages in the starter\'s order');
+  const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
+  const at = lib.STAGES.map((st) => sess.search(new RegExp(`(guest stage|say) ${st}\\b`)));
+  ok(at.every((i) => i > 0), `session.sh reports every stage (${lib.STAGES.filter((_, i) => at[i] < 0).join(', ') || 'all'})`);
+  ok(at.slice(0, 4).every((i, k) => k === 0 || i > at[k - 1]), 'session.sh reports its first stages in order');
+  ok(/Upgrade: websocket/.test(sess) && /\/websocket"/.test(sess) && /since" -ge 90/.test(sess), 'the machine is ready only once the stream\'s encoder answers, or after 90 s as before');
+  const fr = [{ phase: 'auth' }, { phase: 'signed' }, { status: 'STARTING' }, { status: 'PROVISIONING' }, { status: 'STAGING' }, { status: 'RUNNING' },
+    ...lib.STAGES.map((stage) => ({ status: 'RUNNING', stage })), { status: 'RUNNING', stage: 'stream', ready: true }].map(boot.frontierOf);
+  ok(fr.every((f, i) => i === 0 || f >= fr[i - 1]) && fr.at(-1) === boot.STEPS.length && fr.at(-2) < boot.STEPS.length, `the steps tick in order and finish only at ready (${fr.join(' ')})`);
+  ok(fr.every((f) => boot.meterOf(f, 999) < 1 || f === boot.STEPS.length), 'the meter reaches 100 % only at ready');
+  ok(boot.meterOf(boot.STEPS.findIndex((x) => x.id === 'boot'), 60, { folded: true }) > boot.meterOf(boot.STEPS.findIndex((x) => x.id === 'boot'), 60), 'a starter without stages: booting carries the machine\'s steps');
+  const guestOf = (items) => lib.google({ project: 'p', tokenFn: async () => 'x', fetchFn: async (u) => {
+    assert.match(String(u), /getGuestAttributes\?queryPath=chicago%2F$/);
+    return { ok: true, status: 200, text: async () => JSON.stringify({ queryValue: { items } }) };
+  } });
+  ok(JSON.stringify(await guestOf([{ key: 'ready', value: '0' }, { key: 'stage', value: 'cert' }]).guest('z', 'n')) === '{"ready":false,"stage":"cert"}', 'the starter reads the machine\'s stage');
+  ok(JSON.stringify(await guestOf([{ key: 'stage', value: '<b>' }]).guest('z', 'n')) === '{"ready":false,"stage":""}', 'a stage the starter does not know is not passed on');
+  ok(await guestOf([{ key: 'ready', value: '1' }, { key: 'stage', value: 'stream' }]).ready('z', 'n') === true, 'ready still reads ready=1');
+  const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  ok(/await g\.guest\(m\.zone, m\.name\)/.test(srv) && /zone: m\.zone, status: m\.status, stage, ready/.test(srv), 'GET /status names the machine\'s zone and stage');
+}
+
 // ---- The launch page's cloud button ------------------------------------------------------
 const { startCloud } = await import('../renderers/web/portal/launch-access.js');
 const account = { idToken: async () => 'T' };

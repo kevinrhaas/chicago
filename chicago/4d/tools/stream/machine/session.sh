@@ -8,8 +8,10 @@
 #      only the player who was handed the link;
 #   2. starts Chromium in the Selkies streamer with the GPU, opening the town at that year
 #      (the player signs in inside the stream, as on any device: the machine holds no sign-in);
-#   3. sets the guest attribute chicago/ready=1 once the stream answers through HTTPS, which the
-#      starter reads to hand back the link;
+#   3. sets the guest attribute chicago/ready=1 once the stream answers through HTTPS, the town's
+#      browser runs and the streamer's encoder takes a connection, which the starter reads to hand
+#      back the link. Each step on the way goes in chicago/stage (lib.mjs STAGES), so the launch
+#      page shows the player what the machine is doing while they wait;
 #   4. deletes its own machine after ten minutes with nobody connected. Google deletes it after
 #      two hours in any case (maxRunDuration, set by the starter).
 set -uo pipefail
@@ -34,6 +36,7 @@ NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 PROJECT=$(md project/project-id)
 guest ready 0
+guest stage boot
 
 cat > /etc/caddy/Caddyfile <<EOF
 {
@@ -55,6 +58,7 @@ $HOST {
 }
 EOF
 systemctl start caddy
+guest stage gate
 
 docker rm -f town >/dev/null 2>&1 || true
 # The starter only asks for GPU machines; without one (an admin's plumbing test on a plain
@@ -68,6 +72,7 @@ if grep -qi 0x10de /sys/bus/pci/devices/*/vendor; then
   nvidia-ctk cdi generate --output=/var/run/cdi/nvidia.yaml >/dev/null 2>&1 || true
   GPU=(--gpus all --runtime nvidia --device /dev/nvidia-modeset --device /dev/dri:/dev/dri
        -e NVIDIA_DRIVER_CAPABILITIES=all -e DRINODE=/dev/dri/renderD128 -e DRI_NODE=/dev/dri/renderD128)
+  guest stage gpu
 fi
 # The player gets the town and nothing else: no desktop menus or window frames, no file
 # transfer, no shared viewers, no clipboard and no Selkies side panel.
@@ -79,11 +84,37 @@ docker run -d --name town "${GPU[@]}" "${LOCK[@]}" \
   -e CHROME_CLI="--kiosk --start-fullscreen --ignore-gpu-blocklist --enable-gpu-rasterization --autoplay-policy=no-user-gesture-required $URL" \
   -p 127.0.0.1:3000:3000 --shm-size=2g \
   lscr.io/linuxserver/chromium:latest
+guest stage streamer
 
-# Ready once the certificate is issued and the streamer answers through the gate.
+# Ready once the certificate is issued and the page answers through the gate, the town's browser
+# runs, and the streamer's own connection (/websocket, behind the container's web server) answers:
+# the web server answers at once, before the encoder behind it, and a player sent in then saw a
+# black "Connecting" screen. Anything but a bad-gateway answer there means the encoder is up. If it
+# never answers in 90 seconds the player is sent in anyway, as before.
+WSKEY=$(head -c 16 /dev/urandom | base64)
+https_ok=0; browser_ok=0; stream_ok=0; since=0; said=streamer
+say() { [ "$said" = "$1" ] || { guest stage "$1"; said=$1; }; }
 for _ in $(seq 1 120); do
-  if curl -sf -o /dev/null --resolve "$HOST:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$HOST/"; then
-    guest ready 1; echo "session ready on $HOST"; break
+  if [ "$https_ok" = 0 ] && curl -sf -o /dev/null --resolve "$HOST:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$HOST/"; then
+    https_ok=1
+  fi
+  # The container's processes show in the machine's own process list; the town's browser is the
+  # one started with --kiosk.
+  if [ "$browser_ok" = 0 ] && pgrep -f -- '--kiosk' >/dev/null 2>&1; then
+    browser_ok=1
+  fi
+  if [ "$https_ok" = 1 ] && [ "$stream_ok" = 0 ]; then
+    # An upgraded connection stays open, so curl ends it at -m and still prints the 101.
+    code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' --http1.1 --resolve "$HOST:443:127.0.0.1" \
+      -H "Cookie: chicago_stream=$TOKEN" -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+      -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $WSKEY" "https://$HOST/websocket" || true)
+    case "$code" in 000|502|503|504|"") ;; *) stream_ok=1 ;; esac
+  fi
+  if [ "$https_ok" = 1 ]; then
+    if [ "$browser_ok" = 1 ]; then say browser; else say cert; fi
+    if [ "$stream_ok" = 1 ] && [ "$browser_ok" = 1 ]; then say stream; guest ready 1; echo "session ready on $HOST"; break; fi
+    since=$((since + 3))
+    if [ "$since" -ge 90 ]; then guest ready 1; echo "session ready on $HOST (the encoder did not answer in 90 s)"; break; fi
   fi
   sleep 3
 done

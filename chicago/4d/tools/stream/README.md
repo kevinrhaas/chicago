@@ -19,8 +19,22 @@ launch page ──POST /start (Firebase ID token, year)──▶ chicago-stream-
 | `setup.sh` | One-time (and repeatable) project setup: accounts, ledger bucket, firewall, the starter on Cloud Run, the budget's Pub/Sub stop. Prints the starter's address. |
 | `build-image.sh` | Builds the machine image (family `chicago-stream`) with `machine/provision.sh`. |
 | `machine/provision.sh` | Docker, the NVIDIA container toolkit, Caddy, the Selkies Chromium image, the session service. |
-| `machine/session.sh` | One session at boot: the gate, the town at the year, ready flag, idle end. |
+| `machine/session.sh` | One session at boot: the gate, the town at the year, each start-up stage and the ready flag, idle end. |
 | `starter/` | The Cloud Run service (`server.mjs`, logic in `lib.mjs`, tested by `tools/test_stream_starter.mjs`). |
+
+## The wait (T-3853)
+
+Pressing **Play from the cloud** opens a start-up screen (`renderers/web/portal/cloud-boot.js`): a
+phosphor terminal with a progress meter and a line per step, over a tunnel whose walls change
+pattern. Every line is reported, not guessed: the sign-in, the starter's answer, Google's status
+for the machine (PROVISIONING, STAGING, RUNNING), then the stage `machine/session.sh` writes to its
+guest attribute `chicago/stage` (boot, gate, gpu, streamer, cert, browser, stream; `STAGES` in
+`starter/lib.mjs`), which `GET /status` passes on. The machine says ready only once the streamer's
+own connection (`/websocket`) answers through the gate and the town's browser runs, since the
+container's web server answers first and a player sent in then saw a black "Connecting" screen; if
+the encoder has not answered 90 seconds after HTTPS, it says ready anyway, as before. A starter or
+image from before stages still works: the screen folds the machine's steps into one booting line.
+`node tools/test_cloud_boot.mjs [--shots DIR]` drives the screen in a browser against a fake starter.
 
 ## What a player gets (measured 2026-11-27, Spot L4, us-central1, from a home connection)
 

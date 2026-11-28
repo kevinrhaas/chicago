@@ -45,6 +45,10 @@ export const gpusFrom = (setting) => {
 export const IMAGE_FAMILY = 'chicago-stream';
 export const MAX_RUN_SECONDS = 2 * 3600;
 export const YEARS = ['1835', '1904', '1812', '1871'];
+/** The steps machine/session.sh reports in its guest attribute chicago/stage, in order: booted,
+ * the private gate up, the graphics card found, the streamer started, HTTPS answering, the town's
+ * browser running, the stream's encoder answering. */
+export const STAGES = Object.freeze(['boot', 'gate', 'gpu', 'streamer', 'cert', 'browser', 'stream']);
 /** All in, an L4 hour with its streamed bytes costs about $0.71 on Spot and $1.00 on demand
  * (plan, 2026-11-23), rounded up here. The starter stops at 90 % of the $100 budget by its own
  * count, since the budget's alerts can lag by hours. */
@@ -118,6 +122,12 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
     return { ok: r.ok, status: r.status, body };
   };
   const C = `https://compute.googleapis.com/compute/v1/projects/${project}`;
+  const guest = async (zone, name) => {
+    const r = await call(`${C}/zones/${zone}/instances/${name}/getGuestAttributes?queryPath=chicago%2F`);
+    const items = r.ok ? (r.body?.queryValue?.items ?? []) : [];
+    const at = (k) => items.find((i) => i.key === k)?.value ?? '';
+    return { ready: at('ready') === '1', stage: STAGES.includes(at('stage')) ? at('stage') : '' };
+  };
   return {
     project, call,
     async machines() {
@@ -132,10 +142,10 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
     insert: (zone, body) => call(`${C}/zones/${zone}/instances`, { method: 'POST', body: JSON.stringify(body) }),
     operation: (zone, name) => call(`${C}/zones/${zone}/operations/${name}`),
     remove: (zone, name) => call(`${C}/zones/${zone}/instances/${name}`, { method: 'DELETE' }),
-    ready: async (zone, name) => {
-      const r = await call(`${C}/zones/${zone}/instances/${name}/getGuestAttributes?queryPath=chicago%2F`);
-      return r.ok && (r.body?.queryValue?.items ?? []).some((i) => i.key === 'ready' && i.value === '1');
-    },
+    // What the machine's session script has said about itself (machine/session.sh): ready=1 once
+    // the stream answers, and the step it is on (STAGES), which the launch page shows as it waits.
+    guest,
+    ready: async (zone, name) => (await guest(zone, name)).ready,
     // JSON objects in the ledger bucket, written with a generation match so two writers never
     // lose each other's change.
     async object(bucket, path, empty) {
