@@ -57,6 +57,9 @@ EOF
 systemctl start caddy
 
 docker rm -f town >/dev/null 2>&1 || true
+# Tuning without a new image (tools/stream/try.sh): extra container settings and browser flags.
+TRY_ENV=(); TRY_CHROME=""
+[ -f /etc/default/chicago-stream ] && . /etc/default/chicago-stream
 # The starter only asks for GPU machines; without one (an admin's plumbing test on a plain
 # machine) the town still opens, drawn by the CPU.
 # With the GPU the town draws on it and the stream is encoded on it (NVENC): the container gets
@@ -74,9 +77,9 @@ fi
 LOCK=(-e HARDEN_DESKTOP=true -e HARDEN_OPENBOX=true -e NO_DECOR=true
       -e SELKIES_FILE_TRANSFERS=none -e SELKIES_ENABLE_SHARING=false
       -e "SELKIES_ENABLE_CLIPBOARD=false|locked" -e "SELKIES_UI_SHOW_SIDEBAR=false|locked")
-docker run -d --name town "${GPU[@]}" "${LOCK[@]}" \
+docker run -d --name town "${GPU[@]}" "${LOCK[@]}" "${TRY_ENV[@]}" \
   -e PUID=1000 -e PGID=1000 -e TZ=America/Chicago -e TITLE="Chicago 4D" \
-  -e CHROME_CLI="--kiosk --start-fullscreen --ignore-gpu-blocklist --enable-gpu-rasterization --autoplay-policy=no-user-gesture-required $URL" \
+  -e CHROME_CLI="--kiosk --start-fullscreen --ignore-gpu-blocklist --enable-gpu-rasterization --autoplay-policy=no-user-gesture-required $TRY_CHROME $URL" \
   -p 127.0.0.1:3000:3000 --shm-size=2g \
   lscr.io/linuxserver/chromium:latest
 
