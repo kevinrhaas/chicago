@@ -147,3 +147,40 @@ await assert.rejects(failed, /fixture clothing failure/); await next;
 assert.deepEqual(resilient.loaded, ['good.lod0'], 'a failed preparation cannot poison the next source or remain cached');
 resilient.release('good', 0);
 console.log('OK: source decoding stays parallel, clothing preparation holds one work graph, and rejection does not block the next source');
+
+// T-3553 (owner, 2026-11-28, iPhone at 1619 Prairie): sources wait to be worked as cloth
+// nearest first, by the nearest figure that wants each (a rank read at each turn), else by
+// their level's own distance; the one under way keeps its turn, equal ranks keep their order.
+{
+  let release, held = true;
+  const order = [], gate = new Promise((resolve) => { release = resolve; });
+  const ranked = { ...jobs,
+    createCheckpoint: () => () => (held ? (held = false, gate) : null),
+    drapeGarmentsSteps: function* (root) { order.push(root.name); yield; },
+    cullHiddenSteps: function* () {},
+  };
+  const makeRanked = new Function(...Object.keys(ranked), code + '\nreturn createHumanAssets;')(...Object.values(ranked));
+  const named = new Map();
+  const store = makeRanked({ assetBase: new URL('https://fixture.invalid/assets/'),
+    fetchImpl: async (href) => { const buf = bytes.slice(0); named.set(buf, String(href).match(/web\/(.+)\.glb$/)[1]); return { ok: true, arrayBuffer: async () => buf }; },
+    loader: { async parseAsync(input) { return { parser: {}, scene: { name: named.get(input), traverse() {} }, animations: [] }; } },
+  });
+  let near = 40;
+  const asks = [
+    store.acquire('crowd_a', 3),                   // under way first: keeps its turn
+    store.acquire('crowd_b', 3),                   // no figure: its level's 45 m
+    store.acquire('far_figure', 2, 90),
+    store.acquire('near_figure', 2, () => near),   // walked up to while the first is worked
+    store.acquire('gone_figure', 2, () => Infinity),
+    store.acquire('crowd_c', 3),
+    store.acquire('driver', 1),                    // no figure: its level's 8 m
+  ];
+  for (let i = 0; i < 60 && !order.length; i++) await new Promise((r) => setTimeout(r, 0));
+  near = 6;
+  release(); await Promise.all(asks);
+  assert.deepEqual(order, ['crowd_a.lod3', 'near_figure.lod2', 'driver.lod1', 'crowd_b.lod3', 'crowd_c.lod3', 'far_figure.lod2', 'gone_figure.lod2']);
+  // A source already worked keeps no rank: one more figure asking for it is served at once.
+  const again = store.acquire('near_figure', 2, () => 3);
+  assert.equal(await again, await asks[3]);
+  console.log('OK: sources are worked as cloth nearest first (the figure that wants each, read at each turn), the one under way keeps its turn, equal ranks keep their order');
+}
