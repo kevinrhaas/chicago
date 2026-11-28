@@ -528,6 +528,8 @@ step "1871 context shadows use the same confidence controls as their surfaces (T
   node tools/test_city_context_depth.mjs
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
+step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
+  node tools/test_tree_phenology.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs

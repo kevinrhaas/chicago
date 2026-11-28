@@ -1772,7 +1772,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   // and shared by its levels; every other crown, and every elm in leaf, on its own.
   const wintry = leafCover <= 0 && (sk.elm || arch.winter === 'fringe') && !spec.dead && sk.clumps.length > 0;
   const wsk = wintry ? (sk.winter ??= winterElm(sk, mulberry32(seed ^ 0x1934e))) : sk;
-  const lrnd = mulberry32(seed ^ 0x9e3779b9);
+  let lrnd = mulberry32(seed ^ 0x9e3779b9);
   const wood = new Buf();
   const leaves = new Buf();
   const sides = arch.sides?.[lod] ?? SIDES[lod] ?? SIDES.near;
@@ -1839,7 +1839,14 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   };
   // A season's crown (the 1904 Season setting): `leafCover` is the share of the
   // summer clumps in leaf and `leafScale` their size; 0 is a bare winter tree.
-  const clumps = leafCover >= 1 ? sk.clumps : sk.clumps.filter(() => lrnd() < leafCover);
+  // A bud's rank and spray orientation belong to that bud. Changing the date
+  // must not consume another random prefix and reshuffle every surviving leaf.
+  const buds = mulberry32(seed ^ 0x3834b);
+  const leafSeeds = new Map();
+  const clumps = sk.clumps.filter((c, i) => {
+    leafSeeds.set(c, (seed ^ Math.imul(i + 1, 0x45d9f3b)) >>> 0);
+    return buds() < leafCover;
+  });
   const elmShare = coarse ? ELM_SHARE_COARSE : ELM_SHARE;
   if (!clumps.length) {
     // bare: the wood alone, and at the coarse levels the twigs the leaf hid (T-1934)
@@ -1874,6 +1881,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     // ring of binned fans: at the far ring's near edge it still fills a third
     // of a phone's screen.
     for (const c of clumps) {
+      lrnd = mulberry32(leafSeeds.get(c));
       if (lrnd() > elmShare.far) continue;
       elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare.far);
     }
@@ -1929,14 +1937,14 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     // Near: every clump as two sprays. Mid: every other clump as one card, a
     // little larger than a near spray, so the leaves on it stay near their true
     // size and the crown keeps most of its leaf area.
-    let alt = 0;
     for (const c of clumps) {
+      lrnd = mulberry32(leafSeeds.get(c));
       if (sk.elm) {
         if (lod === 'mid' && lrnd() > elmShare.mid) continue;
         elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare[lod]);
         continue;
       }
-      if (lod === 'mid' && (alt++ & 1)) continue;
+      if (lod === 'mid' && (leafSeeds.get(c) & 1)) continue;
       const { outward, colour, flex } = shade(c.at);
       // T-1934: a sheared plant's sprays are smaller, so they stay on its clipped face
       // over its body (solidCore) and do not make it shaggy.

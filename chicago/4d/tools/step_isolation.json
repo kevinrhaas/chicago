@@ -5946,6 +5946,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_drag_look.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_drawn_placement_census.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7458,6 +7462,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_tree_phenology.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_tree_rebuilds.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7675,10 +7683,6 @@
       "wrote_ignored": []
     },
     "{}": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_drag_look.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }

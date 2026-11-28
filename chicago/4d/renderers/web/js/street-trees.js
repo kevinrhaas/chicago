@@ -37,6 +37,7 @@ import { SPECIES } from './trees.js';
 import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
 import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
+import { datedLeafColour } from './tree-phenology.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -51,21 +52,27 @@ const CONF = { attested: 0, inferred: 0.5, reconstructed: 1 };
  * the hanging sprays), as wide as about 0.85 of its height, so the two files'
  * crowns meet over the roadway as they do in the owner's photographs.
  */
-function elmSpec(mode) {
+function elmSpec(mode, date = null) {
   const base = SPECIES.ulmus_americana;
   const spec = {
     ...base, speciesId: 'ulmus_americana', arch: 'ulmus_americana_vase', conf: CONF.reconstructed, crownW: null,
     form: 'gallery', h: [17, 23], dbh: [0.45, 0.70], spreadK: 0.85, boleK: 0.48, puffs: 8, lean: 0.05,
   };
+  spec.summerPalette = { dark: spec.dark, light: spec.light };
+  const phase = datedLeafColour(mode, date);
+  const colour = (key, target, k) => phase
+    ? new THREE.Color(spec[key]).lerp(new THREE.Color(target), k).getHex() : target;
   if (mode === 'spring') {
     // Just leafing: the limbs of a summer tree carry small pale tufts. More
     // masses means more limbs to see; each is a fraction of a summer mass.
-    return { ...spec, puffs: 13, puffScale: 0.40, dark: 0x6d7a35, light: 0xc3cf7a };
+    return { ...spec, puffs: 13, puffScale: 0.40,
+      dark: colour('dark', 0x6d7a35, phase?.fresh), light: colour('light', 0xc3cf7a, phase?.fresh) };
   }
   if (mode === 'fall') {
     // T-2481: the American elm turns a clear yellow in October and drops early,
     // so the crown is thinner than July's and the limbs show through it.
-    return { ...spec, puffScale: 0.82, dark: 0x9a7420, light: 0xe8c45a };
+    return { ...spec, puffScale: 0.82,
+      dark: colour('dark', 0x9a7420, phase?.turn), light: colour('light', 0xe8c45a, phase?.turn) };
   }
   if (mode === 'winter') {
     // Bare (T-1934, T-3429: wood only, no leaf or twig card); the leaf colours are
@@ -92,21 +99,21 @@ const FORMS = {
   // their own template at their own height (about 12 m at the record's scale 0.6),
   // not the parkway elm's 20 m scaled down, so the elm's 0.45-0.70 m would stand
   // here unscaled. The plate draws this trunk about 0.27 m across at breast height.
-  broad_head: (mode) => ({ ...elmSpec(mode), arch: 'ulmus_americana_young', form: 'parkway_head', spreadK: 0.95,
+  broad_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_young', form: 'parkway_head', spreadK: 0.95,
     dbh: [0.24, 0.30] }),
   // T-1934: `limbed_head`, the same young elm clear to about 5 m before its first limbs
   // (ARCH.ulmus_americana_young_limbed), the tree at 18th Street's Calumet corner in
   // Taylor's 16555 and 16554.
-  limbed_head: (mode) => ({ ...elmSpec(mode), arch: 'ulmus_americana_young_limbed', form: 'parkway_head_limbed',
+  limbed_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_young_limbed', form: 'parkway_head_limbed',
     spreadK: 0.85, dbh: [0.24, 0.30] }),
   // T-1881: `high_head`, a tall elm on one leader clear to about half its height under a
   // narrow head (ARCH.ulmus_americana_high), the trees before 1729 Prairie in the Detroit
   // print and along its 18th Street flank in Taylor's no. 1445: crowns 5-6 m across on trees
   // 15-20 m tall, boles about 0.3 m.
-  high_head: (mode) => ({ ...elmSpec(mode), arch: 'ulmus_americana_high', form: 'parkway_head_high',
+  high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
 };
-const specFor = (t, mode, elm) => (FORMS[t.form] ? FORMS[t.form](mode) : elm);
+const specFor = (t, mode, elm, date) => (FORMS[t.form] ? FORMS[t.form](mode, date) : elm);
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-cache' });
@@ -313,11 +320,11 @@ export async function createStreetTrees({
   let pending = Promise.resolve();
   let livePlaced = [];
   const contextPlaced = [], contextCards = new Map();
-  let current = { mode: null, detail: null }, applied = { ...current };
-  const build = (wantMode, wantDetail) => {
+  let current = { mode: null, detail: null, date: null }, applied = { ...current };
+  const build = (wantMode, wantDetail, date = current.date) => {
     if (disposed) return pending;
     const mine = ++buildRevision;
-    current = { mode: wantMode, detail: wantDetail };
+    current = { mode: wantMode, detail: wantDetail, date };
     pending = pending.catch(() => {}).then(async () => {
       if (disposed || mine !== buildRevision) return;
       try {
@@ -325,7 +332,7 @@ export async function createStreetTrees({
         const nextContext = [], nextPlaced = [];
         let candidate = null;
         if (wantMode !== 'hidden') {
-          const spec = elmSpec(wantMode);
+          const spec = elmSpec(wantMode, date);
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
@@ -333,7 +340,7 @@ export async function createStreetTrees({
             variants: (count) => Math.max(1, Math.min(variants, 3, count)), levels: LV, fadeS: FADE_S,
             castFar: true });
           for (const p of placed) {
-            const h = grown.add(specFor(p.t, wantMode, spec), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
+            const h = grown.add(specFor(p.t, wantMode, spec, date), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
               { yaw: (p.t.yaw_deg ?? 0) * Math.PI / 180, variant: p.variant });
             nextPlaced.push({ ...p, h });
           }
@@ -346,7 +353,8 @@ export async function createStreetTrees({
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
           const pause = checkpoint(); if (pause) await pause;
-          candidate = await grown.build({ ...mats, checkpoint, season: SEASON[wantMode] ?? {} });
+          candidate = await grown.build({ ...mats, checkpoint,
+            season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
         }
         if (disposed || mine !== buildRevision) { candidate?.dispose(); return; }
         // Fire may change while the replacement grows. Commit the latest map
@@ -370,7 +378,7 @@ export async function createStreetTrees({
           context: background.length, drawCalls: forest?.stats.drawCalls ?? 0,
           crowns: forest?.stats.variants ?? 0, grown: forest?.stats ?? { stems: 0 } });
         stats.burnt = forest?.stats?.bare ?? 0;
-        applied = { mode: wantMode, detail: wantDetail };
+        applied = { mode: wantMode, detail: wantDetail, date };
       } catch (error) {
         if (mine === buildRevision) current = { ...applied };
         throw error;
@@ -397,10 +405,10 @@ export async function createStreetTrees({
   };
   /** Finish every dissolve at once (a still frame for a reading or a shot). */
   out.settle = () => { forest?.settle(); };
-  out.setMode = async (m) => {
+  out.setMode = async (m, { date = current.date } = {}) => {
     if (!STREET_TREE_MODES.includes(m)) return;
-    if (m === current.mode) return pending;
-    await build(m, current.detail);
+    if (m === current.mode && date === current.date) return pending;
+    await build(m, current.detail, date);
   };
   out.setDetail = async (d) => {
     if (d === current.detail) return pending;
