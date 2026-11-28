@@ -47,6 +47,7 @@ import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
+import { HairBudget } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
 import { dressFinery } from './human-finery.js';
@@ -201,6 +202,13 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // the houses do (T-2464). disposeLoadedAsset closes a bitmap only when its last user goes.
   if (typeof loader?.register === 'function') shareImageSources(loader);
   const entries = new Map();
+  // Loading stays parallel; only one source's clothing work grids are live at once.
+  let preparing = Promise.resolve();
+  function prepare(gltf) {
+    const work = preparing.then(() => dress(gltf));
+    preparing = work.then(() => {}, () => {});
+    return work;
+  }
   let decoder = null;
   let variation = null;
   const url = (assetId, lod) => new URL(`humans/web/${assetId}.lod${lod}.glb`, assetBase);
@@ -216,7 +224,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     const due = createCheckpoint({ budgetMs: 6 });
     for (;;) { const n = steps.next(); if (n.done) return n.value; const wait = due(); if (wait) await wait; }
   }
-  async function parse(href) {
+  async function bodyBytes(href) {
     const res = await fetchImpl(href);
     if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${href}`);
     const buf = await res.arrayBuffer();
@@ -227,7 +235,14 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       decoder ??= loadMeshoptDecoder();
       loader.setMeshoptDecoder(await decoder);
     }
-    const gltf = await loader.parseAsync(buf, String(new URL('.', href)));
+    return buf;
+  }
+  async function parse(href) {
+    const gltf = await loader.parseAsync(await bodyBytes(href), String(new URL('.', href)));
+    gltf.parser = null; // Geometry, materials and clips own the decoded resources.
+    return prepare(gltf);
+  }
+  async function dress(gltf) {
     // T-3553: collars, straps and belts sit on the cloth beneath, trousers bridge the seat, a
     // coat closes under the arm and at the back vent, sleeve hems turn with the wrist as one
     // edge, five bodies are tailored to their period pictures (1830s trousers and shirt, the
@@ -378,7 +393,7 @@ export function pendingBuilds() { return buildQueue.length; }
 let dressSeason = 'summer';
 
 export class HumanActor {
-  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', prepare = null }) {
+  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', prepare = null, hairBudget = null }) {
     this.instance = instance;
     this.person = person;
     this.identity = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
@@ -387,6 +402,8 @@ export class HumanActor {
     this.assets = assets;
     this.heightAt = heightAt;
     this.tier = tier;
+    this.hairBudget = hairBudget;
+    hairBudget?.register(this);
     this.state = instance.behaviour?.state ?? 'standing';
     this.root = new THREE.Group();
     this.root.name = `human:${instance.id}`;
@@ -664,6 +681,7 @@ export class HumanActor {
     this.body = next;
     this.lod = next.lod;
     this.hair = next.hair ?? null;
+    next.hair?.runtime?.takePoseFrom(prev?.hair?.runtime);
     this.root.add(next.scene);
     this.play(this.clipName ?? this.defaultClip(), { fade: 0, time });
     if (this.life) this.life.bind(next.scene);
@@ -802,7 +820,10 @@ export class HumanActor {
     // own scalp and face, by the person's cut (human-hair-styles.js). Not counted in its height.
     const year = Number(this.instance.scene) || null;
     // T-3639: a near level's first head of hair grows over a few frames (dressHairSteps).
-    const hair = yield* dressHairSteps(scene, { lod, person: this.personId ?? null, year, style });
+    const hair = yield* dressHairSteps(scene, { lod, person: this.personId ?? null, year, style, budgeted: !!this.hairBudget });
+    if (this.variation?.photoFace) scene.traverse(o => {
+      if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
+    });
     yield;
     // T-3506: a handkerchief tied round the head, at every level.
     if (dress?.headcloth) { const cloth = dressHeadcloth(scene, dress.headcloth, { person: this.personId ?? null }); if (cloth) looked.push(cloth.material); }
@@ -839,6 +860,7 @@ export class HumanActor {
   }
 
   teardown(body) {
+    body.hair?.dispose?.();
     body.mixer.stopAllAction();
     body.mixer.uncacheRoot(body.scene);
     body.scene.removeFromParent();
@@ -1217,6 +1239,8 @@ export class HumanActor {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.hairBudget?.unregister(this);
+    this.hairBudget = null;
     this.wanted = -1;
     if (this.body) this.teardown(this.body);
     this.prune(true);
@@ -1245,6 +1269,7 @@ function hashPhase(id) {
  * card is the person record's own.
  */
 export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0, tier = 'full', clipLibrary = [], prepare = null, sceneId = null } = {}) {
+  const hairBudget = new HairBudget();
   const group = new THREE.Group();
   group.name = 'humans';
   const events = new EventTarget();
@@ -1394,7 +1419,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const identity = validatedIdentity ?? (instance.anonymous_profile_id
         ? resolveHumanIdentity(instance, { profiles: profile ? [profile] : [] })
         : { kind: 'person', personId: instance.person_id, person, profile: null, role: null });
-      const actor = new HumanActor({ instance, person, identity, assets: store, heightAt, clipLibrary, tier, prepare });
+      const actor = new HumanActor({ instance, person, identity, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget });
       actors.set(instance.id, actor);
       group.add(actor.root);
       return actor;
@@ -1405,7 +1430,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     createActor(instance, { person = null, identity = null } = {}) {
       if (disposed) throw Error('humans: layer disposed');
       const id = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
-      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, assets: store, heightAt, clipLibrary, tier, prepare });
+      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget });
     },
 
     /** Transfer only the standing depiction; the vehicle owns its seated actor.
@@ -1479,7 +1504,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      * interaction radius; it defaults to the camera's ground position.
      */
     update(dt, camera, visitor = null, visualDt = dt) {
-      if (!actors.size || !shown) return;
+      if (!shown || !hairBudget.actors.size) return;
       const eye = camera.getWorldPosition ? camera.getWorldPosition(new THREE.Vector3()) : camera.position;
       const ve = visitor ? visitor.e : eye.x;
       const vn = visitor ? visitor.n : -eye.z;
@@ -1504,7 +1529,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           emit('leave', a);
         }
       }
+      hairBudget.update(null, visualDt, tier);
     },
+    get hairStats() { return { ...hairBudget.stats }; },
 
     /** The selectable, drawn figure under `ndc` (the crosshair when null), nearest first. */
     pickAt(ndc, camera) {
@@ -1541,6 +1568,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
 
     dispose() {
       disposed = true;
+      hairBudget.dispose();
       for (const token of [...withheld.values()]) token.release();
       for (const id of [...actors.keys()]) layer.remove(id);
       group.removeFromParent();
