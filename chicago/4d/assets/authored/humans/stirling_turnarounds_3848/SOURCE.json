@@ -1,0 +1,22 @@
+{
+ "ticket": "T-3848",
+ "not_a_reading": "Owner-selected stand-ins and generated reference derivatives, not historical identity or appearance evidence.",
+ "processed": [
+  {
+   "person_id": "pa1904_stirling_william_r_c1900_dorothy_sterling",
+   "source": "owner_stirling_dorothy_turnaround_2026_11_28",
+   "file": "assets/authored/humans/stirling_turnarounds_3848/dorothy_period.png",
+   "sha256": "731f5847b62db5e09ade8af756962dc2f01068d453d3c458b7a94ae7a0a475d3",
+   "generated_from": "Owner’s revised six-view sheet supplied inline, 28 November 2026",
+   "limitations": "Unseen angles and period/neutral restyling are generated reconstructions; the modern source upload is not published."
+  },
+  {
+   "person_id": "pa1904_stirling_william_r_c1900_alice_m_sterling",
+   "source": "owner_stirling_alice_turnaround_2026_11_28",
+   "file": "assets/authored/humans/stirling_turnarounds_3848/alice_period.png",
+   "sha256": "8b29284aabb8b5a9a0fcec8c0aa73a0a4d8a2348c31888a20674abbeb9878827",
+   "generated_from": "Owner’s revised six-view sheet supplied inline, 28 November 2026",
+   "limitations": "Unseen angles and period/neutral restyling are generated reconstructions; the modern source upload is not published."
+  }
+ ]
+}
