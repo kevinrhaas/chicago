@@ -117,6 +117,17 @@ def main():
         b = CDP(blank["webSocketDebuggerUrl"])
         time.sleep(1)
         print("empty page:", json.dumps(evaluate(b, READ)))
+        # A bare WebGL canvas cleared every frame: whether presenting WebGL is what holds the pace.
+        for opts in ("{}", "{desynchronized: true}", "{antialias: false, alpha: false}"):
+            gl_page = f"""(async () => {{ const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight;
+              document.body.appendChild(c); const g = c.getContext('webgl2', {opts}); let n = 0; const t0 = performance.now();
+              await new Promise((r) => {{ const f = () => {{ n++; g.clearColor(Math.random(), 0.3, 0.5, 1); g.clear(g.COLOR_BUFFER_BIT);
+                if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(); }}; requestAnimationFrame(f); }});
+              c.remove(); return {{ opts: '{opts}', raf_per_s: +(n / 3).toFixed(1) }}; }})()"""
+            print("webgl page:", json.dumps(evaluate(b, gl_page)))
+        info = b.call("SystemInfo.getInfo")
+        print("gpu features:", json.dumps({k: v for k, v in info.get("gpu", {}).get("featureStatus", {}).items() if k in ("gpu_compositing", "webgl", "webgl2", "rasterization", "video_decode", "opengl", "vulkan", "skia_graphite")}))
+        print("gl driver:", json.dumps({k: info.get("gpu", {}).get("auxAttributes", {}).get(k) for k in ("glImplementationParts", "displayType", "glVersion", "gpuCompositingDisabled")}))
         urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{blank['id']}")
     except Exception as e:
         print("empty page probe failed:", e)
