@@ -798,7 +798,7 @@
       "baked_ao": false,
       "bytes": 734360,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9bd0450a8ec68f5c2c57c2a9e82b30494c4a3d97f04da52a378875a7bfcedd0a",
+      "inputs_sha256": "c3dea2c07e28f175ec1f867a7d4a937e5257e8ea8abd4616b59aabb6b8af2717",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "first_presbyterian_church_2029_indiana"
@@ -10134,9 +10134,9 @@
     "second_presbyterian_church_1936_michigan__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
-      "bytes": 320556,
+      "bytes": 666360,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "c60fb3d6097c117f5c0443c6a726f07279eaddde0c90ef9f31700a6e37eadbe0",
+      "inputs_sha256": "1618015ea611b8d220ca3380357105b0eeb0b1d33142d7e19c67617c8ec5485a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "second_presbyterian_church_1936_michigan"

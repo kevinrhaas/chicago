@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1275,
+  "count": 1276,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -53572,7 +53572,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "217 East Twentieth Street, the corner rowhouse, by later work, which refined it in place on the K01 frontage kit under `“217 East Twentieth Street, the corner rowhouse, refined from the district draft onto K01: its plan off the 1911 sheet, its red brick, round-headed lights and copper corner oriel off three 2009 photographs of the surviving house, the rest the kits'”`, under the same id; its draft attributes are gone. 213 and 215 by later work, which refined them in place on the K01 frontage kit under `“213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'”`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by later work (the X02 package), which refined it in place on the K01 frontage kit under `“2008 Calumet, the Hanford house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, south flank and roof off the 1883 Inland Architect plate, the rest the kits'”`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are 's)."
+          "text": "217 East Twentieth Street, the corner rowhouse, by later work, which refined it in place on the K01 frontage kit under `“217 East Twentieth Street, the corner rowhouse, refined from the district draft onto K01: its plan off the 1911 sheet, its red brick, round-headed lights and copper corner oriel off three 2009 photographs of the surviving house, the rest the kits'”`, under the same id; its draft attributes are gone. 213 and 215 by later work, which refined them in place on the K01 frontage kit under `“213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'”`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by later work (the X02 package), which refined it in place on the K01 frontage kit under `“2008 Calumet, the Hanford house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, south flank and roof off the 1883 Inland Architect plate, the rest the kits'”`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are 's). Second Presbyterian's tower and east front, in part, by later work: its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `“Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain”`; the south flank, the hall and the north aisle range keep the draft's sash until later work."
         },
         {
           "label": "Decision",
@@ -53599,16 +53599,18 @@
         "T-1939",
         "T-1940",
         "T-3791",
+        "T-1942",
         "T-3781",
         "T-3782",
         "T-3790",
+        "T-3837",
+        "T-3838",
         "T-2982",
         "T-2162",
         "T-1842",
         "T-2983",
         "T-2340",
-        "T-1941",
-        "T-1942"
+        "T-1941"
       ]
     },
     {
@@ -83205,6 +83207,51 @@
       ],
       "work_refs": [
         "T-3760"
+      ]
+    },
+    {
+      "id": "L-2ndpres-tower-front-3837",
+      "title": "Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain",
+      "section": "per_subject",
+      "subjects": [
+        "second_presbyterian_church_1936_michigan"
+      ],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Second Presbyterian's tower and east front (1936 S. Michigan Avenue) are dressed in place on the district draft's Gothic church kit from Percy Sloan's photograph (1901-1929, Percy H. Sloan, photographer. Second Presbyterian Church of Chicago, Chicago…), read through its solved camera (the sloan street data): the tower's angle buttresses in three stages, a pointed window at its foot, a single lancet, a pair of tall lancets, the blind arcade under the belfry, the open belfry arch of two lights under an oculus, the corbelled parapet at 37.7 m, and a square slated spire inside it, its hips crocketed, tapering to a knob and rod finial at 58.7 m; on the east front the great window under the gable, the two roundels beside it, a row of lancets over the doorway, and the doorway with a rose in its head."
+        },
+        {
+          "label": "What is attested",
+          "text": "every element above on the tower's east and south faces and on the east front's south half, and its height read on the solved camera."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the north half of the east front mirrors the south half the photograph shows (the building on 20th Street's north side hides it): the roundels at v 15.7 and the lancets at 13.24 and 15.74; the 1901 Tribune cut, later work's picture, shows the front whole and will confirm or move them. The tower's south face repeats its east face's openings, which the photograph shows edge-on."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the belfry's open arches are drawn as dark voids, not open through (the photograph sees sky through the south arch); the blind arcade and the corbel table are flat bands proud of the wall, not arches and corbels; the spire's upper third, which the print shows clad in bands, is drawn as one slated taper; the buttress stage heights (8, 15 and 25 m) are read at the photograph's set-offs to about a metre."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Later work solves a camera on the 1901 Tribune cut and works the front's north half, the south flank and the parish hall to both pictures; a picture of the front square-on (Renwick's 1874 east elevation at the Art Institute, not yet in the image store) would settle the front's openings."
+        },
+        {
+          "label": "Review",
+          "text": "an image in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3837)."
+        }
+      ],
+      "work_refs": [
+        "T-3838",
+        "T-3837"
       ]
     },
     {
