@@ -771,6 +771,10 @@ step "The 1835 town's ten wagons' rows are what their layer writes: one district
   node tools/lay_driven_wagons_1835.mjs --check
 step "1871's Sunday wagons go round their blocks as lay_driven_1871.mjs writes them, on streets their turns fit (T-3690)" \
   node tools/lay_driven_1871.mjs --check
+step "1871's horse railways are what lay_horse_railways_1871.py writes from their sources onto the 1871 street plan (T-3806)" \
+  python3 tools/lay_horse_railways_1871.py --check
+step "1871's horse railways: the cars' runs, timetable, hours, track cells and car hold (T-3806)" \
+  node tools/test_horse_railway_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -4957,6 +4961,12 @@ selftest "1871 street furniture check refuses doorways, crossings and the throug
 # numbering carries its evidence, and every listing keeps its page and line.
 step "1871 directory firms sit on their calibrated faces with their listings (T-3803)" \
   python3 -I tools/build_1871_directory_fronts.py --check
+
+# T-3804. The street walls round the 1871 jaunt stops: every restyled row is a standing generated
+# row, every added front keeps off the landmarks and its neighbours, and every profile and named
+# building's source resolves.
+step "1871 street walls stand on their rows and sources (T-3804)" \
+  python3 -I tools/build_1871_street_walls.py --check
 
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py

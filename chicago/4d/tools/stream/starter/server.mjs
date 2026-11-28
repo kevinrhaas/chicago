@@ -5,6 +5,11 @@
  *   POST /start   { year }     a signed-in player with cloud play asks for a machine
  *   GET  /status?name=…        is it ready yet; when it is, the link (only for that player)
  *   POST /stop    { name }     end it now (the player, or an admin)
+ *   POST /ended   { name, token, reason, connected }
+ *                              the machine itself, just before it deletes itself: when and why
+ *                              (its own session token proves it)
+ *   GET  /sessions?month=YYYY-MM
+ *                              an admin's view of the month's sessions (the visitors page, T-3795)
  *   POST /budget?secret=…      the budget's Pub/Sub push: at 100 % every machine stops and the
  *                              starter refuses until next month or until the owner resumes it
  *   POST /resume               an admin turns the starter back on after a budget stop
@@ -15,7 +20,7 @@
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
-import { verifyIdToken, rightsOf, google, usage, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, sslipHost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS } from './lib.mjs';
+import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, sslipHost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS } from './lib.mjs';
 
 const env = process.env;
 const PROJECT = env.GOOGLE_CLOUD_PROJECT || env.PROJECT || 'chicago-stream';
@@ -56,7 +61,7 @@ async function sweep() {
   await withLedger((d) => {
     let changed = false;
     for (const [name, s] of Object.entries(d.sessions ?? {})) {
-      if (!s.end && !live.has(name)) { s.end = new Date(Math.min(Date.now(), Date.parse(s.start) + 7200e3)).toISOString(); changed = true; }
+      if (!s.end && !live.has(name)) { s.end = new Date(Math.min(Date.now(), Date.parse(s.start) + 7200e3)).toISOString(); s.ended = goneEnding(s); changed = true; }
     }
     return changed ? d : null;
   });
@@ -94,16 +99,19 @@ const routes = {
     const t0 = Date.now();
     // A pass that cannot be made only means signing in once more, inside the stream.
     const pass = await signInPass(g, { sa: FIREBASE_SA, uid: p.uid }).catch(() => '');
-    const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass });
+    const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host) });
     if (!out.ok) return [503, { ok: false, why: out.why, message: out.why === 'quota' ? 'Google has not given this project the graphics capacity yet.' : 'Google has no free graphics machine anywhere in the US just now. Try again later.' }];
-    await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, by: p.admin ? 'admin' : 'player' }; return d; });
+    await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, uid: p.uid, by: p.admin ? 'admin' : 'player' }; return d; });
     return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, spentThisMonth: Number(used.dollars.toFixed(2)) }];
   },
   'GET /status': async (req, url) => {
     const p = await player(req);
     const m = (await g.machines()).find((x) => x.name === url.searchParams.get('name'));
     if (!m || (m.labels.player !== p.label && !p.admin)) return [404, { ok: false, why: 'gone' }];
-    return [200, { ok: true, ...(await describe(m)) }];
+    const d = await describe(m);
+    // How long the player waited: the first time the starter sees it ready.
+    if (d.ready) await withLedger((l) => { const s = l.sessions?.[m.name]; if (!s || s.ready) return null; s.ready = new Date().toISOString(); return l; }).catch(() => null);
+    return [200, { ok: true, ...d }];
   },
   'POST /stop': async (req) => {
     const p = await player(req);
@@ -111,8 +119,33 @@ const routes = {
     const m = (await g.machines()).find((x) => x.name === name);
     if (!m || (m.labels.player !== p.label && !p.admin)) return [404, { ok: false, why: 'gone' }];
     await g.remove(m.zone, m.name);
-    await withLedger((d) => { const s = d.sessions?.[m.name]; if (!s || s.end) return null; s.end = new Date().toISOString(); return d; });
+    const ended = m.labels.player === p.label ? 'player' : 'admin';
+    await withLedger((d) => { const s = d.sessions?.[m.name]; if (!s || s.end) return null; s.end = new Date().toISOString(); s.ended = ended; return d; });
     return [200, { ok: true }];
+  },
+  'POST /ended': async (req) => {
+    const { name, token, reason, connected } = await readBody(req);
+    const m = (await g.machines()).find((x) => x.name === name);
+    if (!m || !sameToken(token, m.token)) return [404, { ok: false, why: 'gone' }];
+    const mins = Number(connected) / 60;
+    await withLedger((d) => {
+      const s = d.sessions?.[m.name];
+      if (!s || s.end) return null;
+      s.end = new Date().toISOString();
+      s.ended = reason === 'limit' ? 'limit' : 'idle';
+      if (Number.isFinite(mins) && mins >= 0) s.connected = Math.round(mins);
+      return d;
+    });
+    return [200, { ok: true }];
+  },
+  'GET /sessions': async (req, url) => {
+    const p = await player(req);
+    if (!p.admin) return [403, { ok: false, why: 'admin only' }];
+    const month = /^\d{4}-\d{2}$/.test(url.searchParams.get('month') || '') ? url.searchParams.get('month') : monthKey();
+    // This month's open sessions whose machine is gone are closed first, so "live" is live.
+    if (month === monthKey()) await sweep();
+    const { data } = await g.ledger(BUCKET, month);
+    return [200, { ok: true, ...sessionsReport(data) }];
   },
   'POST /budget': async (req, url) => {
     if (!env.BUDGET_SECRET || url.searchParams.get('secret') !== env.BUDGET_SECRET) return [403, { ok: false }];
@@ -121,7 +154,11 @@ const routes = {
     try { note = JSON.parse(Buffer.from(body.message?.data || '', 'base64').toString('utf8')); } catch { /* not a budget note */ }
     if (!(Number(note.costAmount) >= Number(note.budgetAmount) && Number(note.budgetAmount) > 0)) return [200, { ok: true, stopped: false }];
     for (const m of await g.machines()) await g.remove(m.zone, m.name);
-    await withLedger((d) => { d.stopped = true; d.stoppedAt = new Date().toISOString(); d.stoppedCost = Number(note.costAmount); return d; });
+    await withLedger((d) => {
+      d.stopped = true; d.stoppedAt = new Date().toISOString(); d.stoppedCost = Number(note.costAmount);
+      for (const s of Object.values(d.sessions ?? {})) if (!s.end) { s.end = d.stoppedAt; s.ended = 'budget'; }
+      return d;
+    });
     return [200, { ok: true, stopped: true }];
   },
   'POST /probe': async (req, url) => {
