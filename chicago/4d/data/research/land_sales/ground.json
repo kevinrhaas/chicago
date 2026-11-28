@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1084,
+    "structures_placed": 1086,
     "structures_reached": 136,
     "structures_reached_by_grade": {
       "inferred": 30,
@@ -45,7 +45,7 @@
       "09": 601,
       "10": 1,
       "16": 50,
-      "outside the four sections": 296
+      "outside the four sections": 298
     },
     "school_section": {
       "parcels": {
@@ -40631,6 +40631,7 @@
       "chicago_water_tower_1871",
       "coleman_ames_house_1811_prairie",
       "coleman_ames_house_1811_prairie_coach_house",
+      "corner_block_2133_indiana",
       "dent_house_1823_prairie",
       "dexter_house_1721_prairie",
       "dexter_house_1721_prairie_coach_house",
@@ -40830,6 +40831,7 @@
       "house_2125_prairie_coach_house",
       "house_2128_calumet",
       "house_2128_calumet_coach_house",
+      "house_212_e22nd",
       "house_213_e18th",
       "house_213_e20th",
       "house_2140_calumet",
