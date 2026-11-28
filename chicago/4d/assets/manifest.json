@@ -10153,14 +10153,14 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "rothschild_house_2112_prairie"
     },
-    "rothschild_house_2112_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "rothschild_house_2112_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 71088,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9d24399902542caf777ecf5fb9692a241a03bb2605ff3559462a313b44150702",
+      "bytes": 129392,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "a2d492bfbb022a21178888caacde8a7c49b77f2970bbd69e3197e611be0ae813",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "rothschild_house_2112_prairie_coach_house"
     },
     "sauganash_hotel__frame_1831.glb": {
