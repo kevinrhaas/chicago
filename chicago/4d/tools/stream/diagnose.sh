@@ -1,0 +1,25 @@
+#!/bin/bash
+# Where a cloud play session's frames go: run from Cloud Shell in chicago-stream while a session
+# is live. It finds the newest session machine and prints, from inside it, the busiest threads
+# (the town's own JavaScript is CrRendererMain), the GPU's draw and encoder load, the machine's
+# cores, and what the streamer chose for capture and encoding.
+#
+#   bash tools/stream/diagnose.sh [project]
+set -uo pipefail
+PROJECT=${1:-chicago-stream}
+read -r NAME ZONE < <(gcloud compute instances list --project "$PROJECT" --filter='labels.app=chicago-stream' \
+  --sort-by=~creationTimestamp --format='value(name,zone.basename())' | head -1)
+[ -n "${NAME:-}" ] || { echo "no session machine is running"; exit 1; }
+echo "== $NAME ($ZONE)"
+gcloud compute ssh "$NAME" --project "$PROJECT" --zone "$ZONE" --quiet --command 'sudo bash -s' <<'REMOTE'
+echo "== cores: $(nproc) $(lscpu | sed -n "s/^Model name: *//p")"
+echo "== load: $(cut -d" " -f1-3 /proc/loadavg)"
+echo "== busiest threads (percent of one core, 3 s)"
+top -b -H -n 2 -d 3 -w 160 | awk '/^top -/{n++} n==2' | sed -n '7,22p' | awk '{printf "%6s %s\n", $9, $12}'
+echo "== GPU: draw %, encoder %, clock MHz (5 samples)"
+for _ in 1 2 3 4 5; do nvidia-smi --query-gpu=utilization.gpu,utilization.encoder,clocks.gr --format=csv,noheader; sleep 1; done
+echo "== chromium flags"
+ps -eo args | grep -m1 -o -- '--type=gpu-process.*' | tr ' ' '\n' | grep -E 'use-gl|use-angle|gpu|ozone|vulkan' | head -12
+echo "== streamer"
+docker logs town 2>&1 | grep -i -E 'encoder|capture|zero.?copy|nvenc|dri3|colorspace|framerate|demot|served' | tail -14
+REMOTE
