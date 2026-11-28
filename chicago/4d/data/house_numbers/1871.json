@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 21
+  "skipped": 32
  },
  "numbers": [
   {
@@ -140,6 +140,22 @@
  ],
  "skipped": [
   {
+   "structure": "batehams_match_factory_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "batehams_mill_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "batehams_west_mill_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "batehams_yard_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "cemetery_dead_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -176,6 +192,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "huntoon_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "lake_shore_sands_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -196,7 +216,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "parmelee_stables_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "pumping_works_grounds_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "roelle_works_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -205,6 +233,18 @@
   },
   {
    "structure": "st_michaels_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_pauls_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_pauls_priests_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_pauls_school_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -221,6 +261,10 @@
   },
   {
    "structure": "water_tower_grounds_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "wrights_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   }
  ]
