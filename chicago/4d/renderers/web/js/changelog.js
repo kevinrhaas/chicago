@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3337, ts: '2026-11-28T21:01:34.437Z', date: 'Nov 28, 2026, 3:01 PM CT', title: '2140 Prairie\'s round tower now stands on its corner', kind: 'fix',
+    items: [
+      'The Tucker/Smith house\'s round tower moved about two metres to the Prairie and 22nd Street corner, where both old photographs show it.',
+      'Its drum now meets the columned porch directly, as the photographs show it.',
+    ] },
   { v: 3336, ts: '2026-11-28T20:47:15.719Z', date: 'Nov 28, 2026, 2:47 PM CT', title: 'The Rothschild barn behind 2112 Prairie', kind: 'feature',
     items: [
       'Behind 2112 Prairie stands a two-storey brick barn on the alley, wall to wall with its neighbours, as the 1911 fire-insurance map draws it.',
