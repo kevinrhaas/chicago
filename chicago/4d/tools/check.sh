@@ -767,6 +767,10 @@ step "The 1835 town's ten wagons' rows are what their layer writes: one district
   node tools/lay_driven_wagons_1835.mjs --check
 step "1871's Sunday wagons go round their blocks as lay_driven_1871.mjs writes them, on streets their turns fit (T-3690)" \
   node tools/lay_driven_1871.mjs --check
+step "1871's horse railways are what lay_horse_railways_1871.py writes from their sources onto the 1871 street plan (T-3806)" \
+  python3 tools/lay_horse_railways_1871.py --check
+step "1871's horse railways: the cars' runs, timetable, hours, track cells and car hold (T-3806)" \
+  node tools/test_horse_railway_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -908,6 +912,8 @@ step "A mouth that opens: the teeth a strip of their own behind the lips, the sm
   node tools/test_human_mouth.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
+step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
+  node tools/test_human_hair_dynamics.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
   python3 tools/human_wardrobe.py --check
 step "The shared body-and-face kit reproduces from its pinned MakeHuman targets, and each drawn person's age from their record (T-3412)" \
@@ -932,6 +938,10 @@ step "Default photo faces cover every year and child proportions survive the sha
   node tools/test_photo_face_deployment.mjs
 step "Child photo sources, untouched child shapes and bounded atlas pages reproduce (T-3768)" \
   python3 tools/photo_face_library.py --check assets/humans/web/photo_faces/children/review.json
+step "Named photo references preserve exact people, existing head fits, scene ages, source identity and bounded shared textures (T-3762)" \
+  python3 tools/historical_photo_faces.py --check
+step "Personal portraits and owner-chosen Stirling references stay with their exact person and scene (T-3762)" \
+  node tools/test_historical_photo_faces.mjs
 step "Each photo-face library's runtime.json is the part of its review.json the walk reads, and gives every drawn person the same face (T-3775)" \
   node tools/photo_face_runtime.mjs --check
 step "The You tab's face library pictures are the photo library's own source previews, one sheet in its order (T-3553)" \
@@ -4945,6 +4955,12 @@ selftest "1871 street furniture check refuses doorways, crossings and the throug
 # numbering carries its evidence, and every listing keeps its page and line.
 step "1871 directory firms sit on their calibrated faces with their listings (T-3803)" \
   python3 -I tools/build_1871_directory_fronts.py --check
+
+# T-3804. The street walls round the 1871 jaunt stops: every restyled row is a standing generated
+# row, every added front keeps off the landmarks and its neighbours, and every profile and named
+# building's source resolves.
+step "1871 street walls stand on their rows and sources (T-3804)" \
+  python3 -I tools/build_1871_street_walls.py --check
 
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py
