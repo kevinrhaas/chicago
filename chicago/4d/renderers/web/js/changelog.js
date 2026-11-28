@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3331, ts: '2026-11-28T15:11:12.032Z', date: 'Nov 28, 2026, 9:11 AM CT', title: 'The fire\'s West Side stops show the buildings they name', kind: 'feature',
+    items: [
+      'St. Paul\'s is a white frame church with a cupola, burning, with Bateham\'s mills and kindling piles behind.',
+      'Parmelee\'s new brick stable stands empty at Jackson and Franklin; Wright\'s livery stable burns at State and Kinzie.',
+      'The Sherman House stop now faces the Sherman House.',
+    ] },
   { v: 3330, ts: '2026-11-28T14:53:38.890Z', date: 'Nov 28, 2026, 8:53 AM CT', title: 'One ticket, one builder: a live claim can\'t be overridden', kind: 'fix',
     items: [
       'Nothing in the town changed. Two builders took the same ticket 33 seconds apart this morning and built one stable twice.',
