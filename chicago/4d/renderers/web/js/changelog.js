@@ -1,4 +1,84 @@
 export const CHANGELOG = [ // newest first
+  { v: 3337, ts: '2026-11-28T21:01:34.437Z', date: 'Nov 28, 2026, 3:01 PM CT', title: '2140 Prairie\'s round tower now stands on its corner', kind: 'fix',
+    items: [
+      'The Tucker/Smith house\'s round tower moved about two metres to the Prairie and 22nd Street corner, where both old photographs show it.',
+      'Its drum now meets the columned porch directly, as the photographs show it.',
+    ] },
+  { v: 3336, ts: '2026-11-28T20:47:15.719Z', date: 'Nov 28, 2026, 2:47 PM CT', title: 'The Rothschild barn behind 2112 Prairie', kind: 'feature',
+    items: [
+      'Behind 2112 Prairie stands a two-storey brick barn on the alley, wall to wall with its neighbours, as the 1911 fire-insurance map draws it.',
+      'Brick fire walls close both ends of its slate gable; stable windows sit where the map marks them, a carriage door and hoist between.',
+    ] },
+  { v: 3335, ts: '2026-11-28T20:38:19.110Z', date: 'Nov 28, 2026, 2:38 PM CT', title: 'Overhear the people of 1904 talking', kind: 'improvement',
+    items: [
+      'Two people chatting on Prairie Avenue now talk it through, turn by turn. Faint from across the street, clear beside them.',
+      'Nobody calls out to you unasked; greet someone and they answer.',
+    ] },
+  { v: 3334, ts: '2026-11-28T17:55:30.559Z', date: 'Nov 28, 2026, 11:55 AM CT', title: 'People right beside you are drawn whole sooner', kind: 'fix',
+    items: [
+      'Walking up to a household on its front steps, the people nearest you are now dressed first, instead of after the far crowd.',
+      'On a phone the two maids at 1619 Prairie waited over a minute as rough grey shapes.',
+    ] },
+  { v: 3333, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '2130 Prairie\'s front wall rises beside its tower', kind: 'improvement',
+    items: [
+      'The north part of 2130 Prairie\'s front now rises as stone wall to the tower\'s eave, as both photographs show, under its own slate roof.',
+    ] },
+  { v: 3332, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '1871\'s DeKoven Street houses show their street numbers', kind: 'feature',
+    items: [
+      'The O\'Leary cottage at No. 137 and its neighbours at 133, 134 and 135 carry painted numbers on their front doors.',
+      'Only numbers the period\'s sources print are shown; landmarks known by name and corner show none.',
+    ] },
+  { v: 3331, ts: '2026-11-28T15:11:12.032Z', date: 'Nov 28, 2026, 9:11 AM CT', title: 'The fire\'s West Side stops show the buildings they name', kind: 'feature',
+    items: [
+      'St. Paul\'s is a white frame church with a cupola, burning, with Bateham\'s mills and kindling piles behind.',
+      'Parmelee\'s new brick stable stands empty at Jackson and Franklin; Wright\'s livery stable burns at State and Kinzie.',
+      'The Sherman House stop now faces the Sherman House.',
+    ] },
+  { v: 3330, ts: '2026-11-28T14:53:38.890Z', date: 'Nov 28, 2026, 8:53 AM CT', title: 'One ticket, one builder: a live claim can\'t be overridden', kind: 'fix',
+    items: [
+      'Nothing in the town changed. Two builders took the same ticket 33 seconds apart this morning and built one stable twice.',
+      'Overriding a stale branch warning no longer overrides another builder\'s fresh claim. Taking a live claim now needs its own flag and a written reason.',
+    ] },
+  { v: 3329, ts: '2026-11-28T14:39:28.535Z', date: 'Nov 28, 2026, 8:39 AM CT', title: 'Horse cars run on the 1871 city\'s street railways', kind: 'feature',
+    items: [
+      'Tracks run down State, Randolph, Madison, Clark and every branch line the sources name.',
+      'Closed horse cars, painted for each company, run the four main lines with a driver and conductor.',
+      'No cars run on the night of the Great Fire.',
+    ] },
+  { v: 3328, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: 'A runaway team and burning loads on the fire night', kind: 'feature',
+    items: [
+      'At the Court House, a runaway team gallops along Washington Street, and the people in the street jump out of its way.',
+      'Wagons with their loads alight go by there and up Clark Street past the Sherman House.',
+    ] },
+  { v: 3327, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: '1871 streets get wood-block paving, stone walks and steps', kind: 'feature',
+    items: [
+      'Clark, Lake, Washington, State and Madison read as worn pine wood blocks with wheel tracks and dung, not grey setts.',
+      'Stone-flag walks and kerbs stand before the fine fronts in the photographs; stone crosswalks cross the paved streets.',
+      'Some walks stand a step or two up, Chicago\'s raised grade, and lamps and hydrants stand on them.',
+    ] },
+  { v: 3326, ts: '2026-11-28T14:18:10.764Z', date: 'Nov 28, 2026, 8:18 AM CT', title: '1871 downtown streets rebuilt to match the period photographs', kind: 'feature',
+    items: [
+      'Lake, Clark, State and LaSalle now run unbroken: four- and five-storey fronts, arched windows, iron arcades, mansards and balconies.',
+      'The St. James Hotel stands at State and Washington, beside Crosby\'s Opera House.',
+      'McVicker\'s Theatre stands beside the Tribune, and a long marble front faces the Court House square.',
+    ] },
+  { v: 3325, ts: '2026-11-28T13:40:51.984Z', date: 'Nov 28, 2026, 7:40 AM CT', title: 'Hair detail scales with your computer', kind: 'feature',
+    items: [
+      'Near hairstyles gain fine overlapping strands and gentle movement. Tied period hair stays restrained, with hair kept beneath hats.',
+      'Hair detail and movement stay within shared crowd limits. Light keeps simpler stable hairstyles, and children\'s hair caps fit clear of their heads. Original photographic likenesses remain in place.',
+    ] },
+  { v: 3324, ts: '2026-11-28T13:40:51.984Z', date: 'Nov 28, 2026, 7:40 AM CT', title: 'Natural photo faces and historical likenesses', kind: 'feature',
+    items: [
+      'Known portraits now appear on the matching 1904 residents. Dorothy and Alice May Stirling have separate owner-chosen likenesses and period reference portraits; stand-ins are labelled. Generic adults and children retain their photographic faces.',
+      '64 new adult and 48 child period references join the existing face library. Historical NPCs follow their existing community and year context; Settings offers the full diverse adult face library independently.',
+      'Photographic skin blends across foreheads, cheeks, necks and exposed bodies, with softer child skin detail and more natural eyes and expressions. Known portraits retain their individual identities.',
+    ] },
+  { v: 3323, ts: '2026-11-28T10:43:27.988Z', date: 'Nov 28, 2026, 4:43 AM CT', title: 'Natural trees through the seasons', kind: 'improvement',
+    items: [
+      'Trees have rounded foliage, warmer backlit leaves and finer close twigs in Full.',
+      'Plants follow spring, summer, fall and winter across every scene, with evergreen colour and bare winter branches.',
+      '1871’s remaining solid crowns become branching trees, keeping their recorded places, sizes and cards.',
+    ] },
   { v: 3322, ts: '2026-11-28T06:54:39.541Z', date: 'Nov 28, 2026, 12:54 AM CT', title: '1871 streets get fire-alarm boxes, hydrants and goods outside', kind: 'feature',
     items: [
       'Red fire-alarm boxes stand at the stations Edwards\' 1871 directory lists; hydrants at the Board of Public Works\' corners.',

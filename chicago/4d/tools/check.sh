@@ -522,8 +522,15 @@ selftest "The jaunt-view gate sees a stop behind a trunk when the stand-off rule
   node tools/check_jaunt_views.mjs --self-test
 step "a visitor walks through a building's modelled passage where it clears the eye (T-2943)" \
   node tools/test_walker_passage.mjs
+step "Overlapping seasonal tree rebuilds retain independent templates and live instances (T-3747)" \
+  node tools/test_tree_rebuilds.mjs
 step "1871 context shadows use the same confidence controls as their surfaces (T-3654)" \
   node tools/test_city_context_depth.mjs
+step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
+  node tools/test_vegetation_seasons.mjs
+
+step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
+  node tools/test_1871_tree_handoff.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
   node tools/test_fort_gates.mjs
 step "a goal nobody can walk to is refused at once, and only such a goal (T-3695)" \
@@ -760,6 +767,10 @@ step "The 1835 town's ten wagons' rows are what their layer writes: one district
   node tools/lay_driven_wagons_1835.mjs --check
 step "1871's Sunday wagons go round their blocks as lay_driven_1871.mjs writes them, on streets their turns fit (T-3690)" \
   node tools/lay_driven_1871.mjs --check
+step "1871's horse railways are what lay_horse_railways_1871.py writes from their sources onto the 1871 street plan (T-3806)" \
+  python3 tools/lay_horse_railways_1871.py --check
+step "1871's horse railways: the cars' runs, timetable, hours, track cells and car hold (T-3806)" \
+  node tools/test_horse_railway_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -866,6 +877,8 @@ step "John J. Glessner's frock coat stops at the knee, is taken in at the waist,
   node tools/test_human_frockcoat.mjs
 step "The 1904 lady's skirt is close at the hips and flares from the knee, with gores, folds, braid, a cream lace front and wrist frills, clear of the legs walking, at every level, no mesh added (T-3553)" \
   node tools/test_human_gown.mjs
+step "Clothing preparation preserves nearest points and releases loader scratch while retaining live assets (T-3747 integration)" \
+  node tools/test_human_preparation_memory.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
 step "Each man of the 1812 garrison has his own complexion, hair, eyes and height from the period's registers, drawn on clones, on his card with a stand-in portrait (T-3491)" \
@@ -899,6 +912,8 @@ step "A mouth that opens: the teeth a strip of their own behind the lips, the sm
   node tools/test_human_mouth.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
+step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
+  node tools/test_human_hair_dynamics.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
   python3 tools/human_wardrobe.py --check
 step "The shared body-and-face kit reproduces from its pinned MakeHuman targets, and each drawn person's age from their record (T-3412)" \
@@ -923,6 +938,10 @@ step "Default photo faces cover every year and child proportions survive the sha
   node tools/test_photo_face_deployment.mjs
 step "Child photo sources, untouched child shapes and bounded atlas pages reproduce (T-3768)" \
   python3 tools/photo_face_library.py --check assets/humans/web/photo_faces/children/review.json
+step "Named photo references preserve exact people, existing head fits, scene ages, source identity and bounded shared textures (T-3762)" \
+  python3 tools/historical_photo_faces.py --check
+step "Personal portraits and owner-chosen Stirling references stay with their exact person and scene (T-3762)" \
+  node tools/test_historical_photo_faces.mjs
 step "Each photo-face library's runtime.json is the part of its review.json the walk reads, and gives every drawn person the same face (T-3775)" \
   node tools/photo_face_runtime.mjs --check
 step "The You tab's face library pictures are the photo library's own source previews, one sheet in its order (T-3553)" \
@@ -1429,6 +1448,14 @@ selftest "the house-number check refuses a number shown twice, a second 1800 for
   python3 tools/place_prairie_1904_house_numbers.py --self-test
 step "the house numbers read left to right from the street, sit on their doors through each house's placement, in one draw (T-3737)" \
   node tools/test_house_numbers.mjs
+
+# T-3738. ...and 1871's: the old street number each named building's own record reads from its
+# sources (the four DeKoven Street houses round the O'Learys'), on its front door's top rail; no
+# number for a building known only by name and corner, nor for an unnamed context front.
+step "the 1871 house numbers are each building's own record's reading, on its front door (T-3738)" \
+  python3 tools/place_1871_house_numbers.py --check
+selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
+  python3 tools/place_1871_house_numbers.py --self-test
 
 # T-3488. ...and the back and side yards behind them: a back door and its steps on each house's
 # rear wall, a paved terrace at their foot, walks to the coach house, the alley and the front, drying
@@ -4936,6 +4963,12 @@ selftest "1871 street furniture check refuses doorways, crossings and the throug
 # numbering carries its evidence, and every listing keeps its page and line.
 step "1871 directory firms sit on their calibrated faces with their listings (T-3803)" \
   python3 -I tools/build_1871_directory_fronts.py --check
+
+# T-3804. The street walls round the 1871 jaunt stops: every restyled row is a standing generated
+# row, every added front keeps off the landmarks and its neighbours, and every profile and named
+# building's source resolves.
+step "1871 street walls stand on their rows and sources (T-3804)" \
+  python3 -I tools/build_1871_street_walls.py --check
 
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py

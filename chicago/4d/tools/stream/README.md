@@ -56,6 +56,14 @@ launch page ──POST /start (Firebase ID token, year)──▶ chicago-stream-
   the launch page does. Its one grant there (the owner's yes, 2026-11-27) is Token Creator on the
   Firebase admin account: it has IAM sign a one-hour sign-in pass for the player who pressed the
   button, so the cloud browser opens signed in as them (one sign-in, not two). It holds no key.
+* **Watching it (T-3795):** the owner's visitors page (`/4d/walk/visitors.html`) has a Cloud play
+  section, read from the starter's `GET /sessions` (admins only): live now (with End it), the
+  month's sessions, people, machine time and estimated cost against the cap, and each session with
+  who, year, start, wait until ready, length, minutes connected, how it ended and the machine. The
+  ledger keeps the player's account id; the page names it from the visitor list. A machine that
+  ends itself after ten idle minutes first tells the starter (`POST /ended`, proven by its session
+  token); one that Google takes at two hours, or that Spot reclaims, is closed by the starter's
+  next sweep.
 
 ## Running it
 

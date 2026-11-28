@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1264,
+  "count": 1281,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -24,6 +24,22 @@
     {
       "id": "armour_house_2115_prairie_coach_house",
       "name": "2115 S. Prairie Avenue — the alley building of the house at 2115"
+    },
+    {
+      "id": "batehams_match_factory_1871",
+      "name": "The match factory behind Bateham's mills"
+    },
+    {
+      "id": "batehams_mill_1871",
+      "name": "Bateham's shingle and planing mill, Canal Street"
+    },
+    {
+      "id": "batehams_west_mill_1871",
+      "name": "Bateham's west mill, between Canal and Clinton Streets"
+    },
+    {
+      "id": "batehams_yard_1871",
+      "name": "Bateham's yard: kindling wood and furniture lumber"
     },
     {
       "id": "bates_auction_room",
@@ -1270,6 +1286,10 @@
       "name": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel"
     },
     {
+      "id": "huntoon_house_1871",
+      "name": "The Huntoon Place, Harrison and Clinton Streets"
+    },
+    {
       "id": "ic_16th_street_station_1605_prairie",
       "name": "1605 S. Prairie Avenue — the Illinois Central's 16th Street station"
     },
@@ -1768,6 +1788,10 @@
     {
       "id": "palmer_house_1871",
       "name": "The Palmer House, State and Quincy Streets"
+    },
+    {
+      "id": "parmelee_stables_1871",
+      "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets"
     },
     {
       "id": "peck_store",
@@ -3498,6 +3522,10 @@
       "name": "Log cabins at Wolf Point"
     },
     {
+      "id": "roelle_works_1871",
+      "name": "The Roelle furniture-finishing works, Mather Street"
+    },
+    {
       "id": "roloson_house_2109_prairie",
       "name": "2109 Prairie Avenue — the Robert Roloson house, a stone front under a mansard with a veranda across the front and down the south side"
     },
@@ -3511,7 +3539,7 @@
     },
     {
       "id": "rothschild_house_2112_prairie_coach_house",
-      "name": "2112 S. Prairie Avenue — the alley building of the house at 2112"
+      "name": "2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses"
     },
     {
       "id": "sauganash_hotel",
@@ -3588,6 +3616,18 @@
     {
       "id": "st_michaels_church_1871",
       "name": "St. Michael's Church (German Catholic), Hurlbut and Linden Streets"
+    },
+    {
+      "id": "st_pauls_church_1871",
+      "name": "St. Paul's Church (Catholic), Clinton and Mather Streets"
+    },
+    {
+      "id": "st_pauls_priests_house_1871",
+      "name": "St. Paul's priest's house, Clinton Street"
+    },
+    {
+      "id": "st_pauls_school_1871",
+      "name": "St. Paul's parish school, Clinton Street"
     },
     {
       "id": "steamboat_hotel",
@@ -3736,6 +3776,10 @@
     {
       "id": "wright_building_to_let_b",
       "name": "John Wright's Building to Let (b)"
+    },
+    {
+      "id": "wrights_stable_1871",
+      "name": "Wright's livery stable, State and Kinzie Streets"
     }
   ],
   "liberties": [
@@ -36085,18 +36129,6 @@
         },
         {
           "domain": "structure",
-          "structure": "rothschild_house_2112_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "rothschild_house_2112_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "tucker_smith_house_2140_prairie_alley_building",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -36125,7 +36157,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `rothschild_house_2112_prairie_coach_house.draft_1904.form.draft_elevation`, `rothschild_house_2112_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
+          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -36145,7 +36177,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "2112, the Max M. Rothschild house, by later work (the S11 package), which refined it in place on the K01 frontage kit under `“2112 Prairie, the Max M. Rothschild house, refined from the district draft onto K01: its plan, canted stone bay and mansard off the 1911 sheet, its pale stone front, round-arched door, round-headed lights and stone-cheeked stoop off the early-1890s street photograph, everything neither shows the kits'”`, under the same id; its draft attributes are gone (its alley building is still this draft's, 's)."
+          "text": "2112, the Max M. Rothschild house, by later work (the S11 package), which refined it in place on the K01 frontage kit under `“2112 Prairie, the Max M. Rothschild house, refined from the district draft onto K01: its plan, canted stone bay and mansard off the 1911 sheet, its pale stone front, round-arched door, round-headed lights and stone-cheeked stoop off the early-1890s street photograph, everything neither shows the kits'”`, under the same id; its draft attributes are gone (its alley building is now 's, below)."
         },
         {
           "label": "Retired in part",
@@ -36166,6 +36198,10 @@
         {
           "label": "Retired in part",
           "text": "2100's alley building, the Sherman wagon house and stable, by earlier work, which refined it in place on the K12 coach-house kit under `“The Sherman wagon house and stable behind 2100 Prairie, built from the K12 kit as one rectangle under the hip and deck the 1911 sheet draws, its openings the kit's”`, under the same id 2100 Prairie Avenue (the Sherman house): the brick wagon house and stable on the alley under a hip and deck, as one rectangle under the hip and deck the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2112's alley building, the Rothschild barn, by earlier work, which refined it in place on the K12 coach-house kit under `“The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks”`, under the same id 2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses, as one rectangle between two party walls on the outline and window marks the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Retired in part",
@@ -36546,11 +36582,11 @@
         }
       ],
       "recorded": "2026-11-26",
-      "revised": "2026-11-27",
+      "revised": "2026-11-28",
       "fields": [
         {
           "label": "Decision",
-          "text": "2140 Prairie Avenue (the S17A package) is no longer a district draft. It stands, under the draft's own id (2140 Prairie Avenue — the Tucker/Smith house, a red brick corner mansion banded in stone, its round corner tower, polygonal tower and square tower under crested slate caps), as a k01 frontage record built by the k01 emit generator: two storeys of K03 pressed red brick on a pale Lemont-limestone basement, banded in stone at the second floor and the chamber lights' springing, under a deep stone cornice on blocks and a K05 slated mansard with three gabled dormers and iron cresting round its deck; a round tower at the Prairie/22nd Street corner, a polygonal tower on the 22nd Street flank near the rear and a square tower on the Prairie front's north part, each under a slated cap stopped at a crested deck; K06 two-over-two sash under K09 corniced hoods; a K07 door and stoop in the Prairie front's second bay; the sheet's '3SB' brick range behind, on K01's rear wing under a flat deck. **What is read, not invented.** From sheet 35 of the 1911 Sanborn at full size (0.1858 m a pixel): the main body's 13.38 m depth and 18.59 m front (columns 672.5-744.5, rows 1559-1659), the street line 4.8 m before it; the mansard's dashed line all round; '3S.B.'; the round tower's circle at the south-east corner (centre column 741, row 1667, about 2.3 m in radius); the canted projection on the 22nd Street wall (columns 680-698, about 3.2 m out); the projection on the Prairie front's north part (rows 1574-1599, about 1.2 m proud); the glass room before the door's bay (rows 1622-1634); the '3SB' rear range (columns 644-672.5, rows 1586-1622); the lot lines. From the two Chicagology photographs ([2140 S. Prairie Ave. (Tucker / Smith house).] Photograph from the south-east…, [2140 S. Prairie Ave. (Tucker / Smith house).] Photograph of the house from the…, forms only, check required): the red brick and its pale stone bands and basement; the storeys' heights, read by proportion on the round tower, the nearest wall, at about 86 px a metre in the second (not through a solved camera); the tall principal lights and the chamber lights; the deep cornice on blocks round every wall and tower; the mansard and its gabled dormers; the cresting; the tall stack beside the round tower; the three towers' plans as the sheet draws them and their caps. **One roof state.** The register asks for ONE 1904 state of the towers. The 1898 plate (Art Institute's quarter- century volume) and the second photograph (after 1890) show them flat-topped inside iron cresting; the first photograph (after 1890) and the Tribune's 1928 photograph show the later spires, and none of them is dated before July 1904. The district draft declared the first state for that reason (`“The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”`), and this refine keeps it: a view dated by July 1904 showing the spires replaces it. **What is invented.** The principal floor (1.65 m, where K07's stair solves its nine risers) and the storey heights beyond the photographs' proportion; the walls' thickness; the stone's quarry; the roof's deck pitch; the north flank's, the rear's and the rear range's windows, the range's three storeys and flat deck; the second stack; the gutters and downpipes; the kits' sash, hoods and door; the stoop; the yard's flagged walk. **What is built otherwise than the evidence, and why.** The round tower stands on the 22nd Street wall, its centre 1.3 m out and 10.78 m from the rear, its ring stopping 0.3 m short of the Prairie front's plane, where the sheet's circle stands across the corner about 1.95 m further east and 1.7 m past the front: K08 builds a round tower on one wall, clear of its end, and a many-sided ring across the corner fails the K08 kit's gate (its lights are wider than a face). Its cap is K08's two-stage cone, a steep slate stage to a ledge and a low top, where the second photograph draws a crested deck. The square tower is a K08 projection under a K01 mansard crown, its walls stopped 0.15 m under the main eave on the crown's soffit. The stack beside the round tower stands on the deck just inside the curb (K01 refuses a stack astride the curb), where the photographs' rises from the wall. The rear wall's south half (about 0.7 m further in on the sheet) and the cut south-west corner are built square. The second street dormer over the north stretch is not built (the square tower's crown stands where the kit would set it). Not built in this piece: the columned porch, its exterior stair and the glass room, the dormers' crocketed gables and the towers' gabled faces, the stacks' pots, the round-arched heads and carved hoods of the lights, the rear range's fittings, the corner's iron fence."
+          "text": "2140 Prairie Avenue (the S17A package) is no longer a district draft. It stands, under the draft's own id (2140 Prairie Avenue — the Tucker/Smith house, a red brick corner mansion banded in stone, its round corner tower, polygonal tower and square tower under crested slate caps), as a k01 frontage record built by the k01 emit generator: two storeys of K03 pressed red brick on a pale Lemont-limestone basement, banded in stone at the second floor and the chamber lights' springing, under a deep stone cornice on blocks and a K05 slated mansard with three gabled dormers and iron cresting round its deck; a round tower at the Prairie/22nd Street corner, a polygonal tower on the 22nd Street flank near the rear and a square tower on the Prairie front's north part, each under a slated cap stopped at a crested deck; K06 two-over-two sash under K09 corniced hoods; a K07 door and stoop in the Prairie front's second bay; the sheet's '3SB' brick range behind, on K01's rear wing under a flat deck. **What is read, not invented.** From sheet 35 of the 1911 Sanborn at full size (0.1858 m a pixel): the main body's 13.38 m depth and 18.59 m front (columns 672.5-744.5, rows 1559-1659), the street line 4.8 m before it; the mansard's dashed line all round; '3S.B.'; the round tower's circle at the south-east corner (centre column 741, row 1667, about 2.3 m in radius); the canted projection on the 22nd Street wall (columns 680-698, about 3.2 m out); the projection on the Prairie front's north part (rows 1574-1599, about 1.2 m proud); the glass room before the door's bay (rows 1622-1634); the '3SB' rear range (columns 644-672.5, rows 1586-1622); the lot lines. From the two Chicagology photographs ([2140 S. Prairie Ave. (Tucker / Smith house).] Photograph from the south-east…, [2140 S. Prairie Ave. (Tucker / Smith house).] Photograph of the house from the…, forms only, check required): the red brick and its pale stone bands and basement; the storeys' heights, read by proportion on the round tower, the nearest wall, at about 86 px a metre in the second (not through a solved camera); the tall principal lights and the chamber lights; the deep cornice on blocks round every wall and tower; the mansard and its gabled dormers; the cresting; the tall stack beside the round tower; the three towers' plans as the sheet draws them and their caps. **One roof state.** The register asks for ONE 1904 state of the towers. The 1898 plate (Art Institute's quarter- century volume) and the second photograph (after 1890) show them flat-topped inside iron cresting; the first photograph (after 1890) and the Tribune's 1928 photograph show the later spires, and none of them is dated before July 1904. The district draft declared the first state for that reason (`“The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state”`), and this refine keeps it: a view dated by July 1904 showing the spires replaces it. **What is invented.** The principal floor (1.65 m, where K07's stair solves its nine risers) and the storey heights beyond the photographs' proportion; the walls' thickness; the stone's quarry; the roof's deck pitch; the north flank's, the rear's and the rear range's windows, the range's three storeys and flat deck; the second stack; the gutters and downpipes; the kits' sash, hoods and door; the stoop; the yard's flagged walk. **What is built otherwise than the evidence, and why.** The round tower stands across the corner (K08's round tower across its corner), its axis where both photographs put it on later work's joint fit, 0.38 m behind the Prairie front's plane and 0.8 m inside the 22nd Street wall; the sheet's circle agrees along the flank but stands 2.1 m further south, 1.3 m out of the wall, and the photographs are followed (the record's note gives the reading). Its cap is K08's two-stage cone, a steep slate stage to a ledge and a low top, where the second photograph draws a crested deck. The square tower is a K08 projection under a K01 mansard crown, its walls stopped 0.15 m under the main eave on the crown's soffit. The stack beside the round tower stands on the deck just inside the curb (K01 refuses a stack astride the curb), where the photographs' rises from the wall. The rear wall's south half (about 0.7 m further in on the sheet) and the cut south-west corner are built square. The second street dormer over the north stretch is not built (the square tower's crown stands where the kit would set it). Not built in this piece: the columned porch, its exterior stair and the glass room, the dormers' crocketed gables and the towers' gabled faces, the stacks' pots, the round-arched heads and carved hoods of the lights, the rear range's fittings, the corner's iron fence."
         },
         {
           "label": "How to resolve",
@@ -36571,6 +36607,10 @@
         {
           "label": "Revised",
           "text": "2026-11-27 (T-3771) — the door's kit, the stoop's width and its landing left this entry's covers: T-3771 built the columned porch and its stair there off the second photograph, so they are read now, not invented (`L-k01-2140-tucker-3771` says what of their numbers is still proportion)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-28 (T-3800) — the round tower no longer stands 2 m west of the corner on the flank: K08 now sets a round tower across its house's corner, and it stands at the photographs' axis."
         }
       ],
       "work_refs": [
@@ -36578,9 +36618,11 @@
         "T-1928",
         "T-1837",
         "T-1929",
+        "T-3800",
         "T-3771",
         "T-3772",
-        "T-1945"
+        "T-1945",
+        "T-3799"
       ]
     },
     {
@@ -75676,7 +75718,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-11-28",
       "fields": [
         {
           "label": "Decision",
@@ -75687,12 +75729,24 @@
           "text": "every line. They are what such a person might say on this street in 1904, kept to the town's own business (callers and calling days, carriages and the first automobiles, the Illinois Central's smoke, the stockyards on a southwest wind, the Iroquois Theater fire of December 1903, the St. Louis fair, servants' half days, the coal and ice men) and to things the tales and asks libraries already record; none is a quotation or anything a source says a person said. The voices are chosen by ear and shared by everyone of a kind: none is a recording of anyone, or claims to be how a particular person sounded. The 9 m reach, the 16-34 s between remarks and the 150 s before the same person speaks again unasked are listening choices."
         },
         {
+          "label": "Conversations (revised 2026-11-28)",
+          "text": "the owner: *\"they deliver a line very loud and it like it's directed at me, I want to overhear their conversations and it should use the same distance algorithm for close up far away and they should be conversations not just a one off line\"*. Nobody now speaks to the visitor unasked: a greeting is answered only when the visitor greets. Two people the day has standing together in a chat (the walkthrough's human days code `chats`) talk one of 26 written conversations for their two voices through, four to six turns, each turn from the speaker's own place, panned in space and as loud as the street's other sounds at that distance (level × (1 − d / 22 m)^1.5, the wheels' and hooves' falloff), and the day keeps them at it until it ends. The conversations are written for the pairs households put together most (gentleman and maid, cook and maid, lady and maid, gentleman and lady, maid and manservant, two maids, and the young people with each of the others), most of them for the evening hours when households come out to talk; 19 of their turns are lines already recorded. When both are of one kind the second speaks in a second stock voice (maid, lady)."
+        },
+        {
+          "label": "Invented",
+          "text": "every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices."
+        },
+        {
           "label": "Re-opens on",
           "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded."
         },
         {
           "label": "Recorded",
           "text": "2026-11-27."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-28."
         }
       ],
       "work_refs": [
@@ -81434,6 +81488,45 @@
       ]
     },
     {
+      "id": "L-1871-house-numbers-3738",
+      "title": "The 1871 DeKoven Street houses' street numbers, painted on their front doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-23 (thread \"Add period street numbers to buildings\"): *\"yes start with 1904, the other years can come later, you can add pieces of work for the other years for later to the queue\"*."
+        },
+        {
+          "label": "The numbers",
+          "text": "a building shows a number only where its own record reads it from a source: the O'Learys' cottage at No. 137 DeKoven Street (Mountford's 1871 stereograph card, J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great…, prints \"No. 137 DeKoven St.\"; Andreas gives it), the Forbes house at No. 133 and Dennis Sullivan's at No. 134 (Andreas vol. 2, pp. 708-712, Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time) are **attested**; Dalton's cottage at 135 is **inferred**: its record places it next east of the O'Learys, between the printed 133 and 137, and no source read prints \"No. 135\". These are the old numbers, before the 1909-11 renumbering. The downtown landmarks (the Sherman, Tremont and Palmer houses, the Tribune, Crosby's Opera House, Field & Leiter's, the Court House, the Chamber of Commerce) are known by name and corner in every source read for them, so they show none, and the context city's unnamed fronts show none."
+        },
+        {
+          "label": "The form (reconstructed)",
+          "text": "no picture of these fronts with their numbers is read (Mountford's card looks at the cottages from the burnt lots behind), so each number is white painted figures, about 4 in high, on the front door's top rail, as earlier work's rule puts figures on a door without a transom; a Roman or a block letter, dealt per house."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture of a DeKoven Street front showing its number's place and form replaces the rule for that house; a directory or a source printing \"No. 135\" for Dalton's lifts it to attested; a directory entry giving a landmark's street number adds it (the place 1871 house numbers tool reads it from the landmark's own symbolic location)."
+        },
+        {
+          "label": "Review",
+          "text": "the place 1871 house numbers tool, the 1871 house numbers data, the walkthrough's house numbers code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3738)."
+        }
+      ],
+      "work_refs": [
+        "T-3738",
+        "T-3737"
+      ]
+    },
+    {
       "id": "L-pullman-corner-elm-withdrawn-3739",
       "title": "The Pullman corner's parkway elm left out, where the Detroit print shows a trunk near the 18th Street crossing",
       "section": "per_subject",
@@ -81674,11 +81767,19 @@
         },
         {
           "label": "Invented",
-          "text": "its sash (K06's two-over-two flat sash, the kit's; the print shows two sashes, the upper one pale, at about 33 px across), its lintel and sill (K01's and K06's, the print showing a paler head and sill at that resolution), and its reveal in the kit's dressed stone. The Van Osdel camera cannot see it: 2140's mansard stands in front of it there."
+          "text": "its sash (K06's two-over-two flat sash, the kit's; the print shows two sashes, the upper one pale, at about 33 px across), its lintel and sill (K01's and K06's, the print showing a paler head and sill at that resolution), and its reveal in the kit's dressed stone. The Van Osdel camera cannot see it: 2140's mansard stands in front of it there. **The front's north part (a later pass, 2026-11-28).** The wall beside the tower is carried up. K01's gable roof can now raise the front's high-v part to an eave of its own (gable roof raised front, the k01 gable roof generator): a wall block from inside the walls' tops to its soffit, and over it one closed roof solid — an eave box out the house's 0.3 m to the front and the south, a street face rising from that eave to just under the ridge, a hip falling south over the lower front's street slope, and a rear face buried in the attic behind the ridge. Its street face and the cheek it shows over the lower slope are laid in the front's rock-faced stone; its north end, the north wall carried up, keeps that wall's brick."
+        },
+        {
+          "label": "Read",
+          "text": "the eave at 11.2 m, the cone's eave course, which both pictures run on to the left of the drum (the Van Osdel print's pale wall up to about y 280 px, the Chicagology print's course at about y 790-800 px); where it starts, v 3.8, from where the Chicagology print's raised eave stops short of the valley (about x 1596 px); and the hip's 52 degrees, the roof's own pitch, which puts the valley where that print draws it climbing to the ridge near x 1554 px. On both cameras the build now stands within about 10 px of those (0.4 m on the Chicagology print, 0.5 m on the Van Osdel copy)."
+        },
+        {
+          "label": "Invented",
+          "text": "the hip itself — neither picture sees the raised roof's south face whole, only the valley and the slate over the eave, and a hip is the plainest roof that makes that valley; the street face's 34 degrees, which is only what joins an 11.2 m eave to the ridge 4.0 m back; the eave box's section, the house's own; and the rear face, which no one can see. The eave box is plain fascia where the prints draw a moulded course continuing the cone's; at their scale that is under the stopping rule's foot."
         },
         {
           "label": "How to resolve",
-          "text": "a recessed corner porch under a K01 front; the front's north part carried up to the cone's eave beside the tower; then both cameras re-run; a to (m) per wall would lay the north flank's stone."
+          "text": "a recessed corner porch under a K01 front; then both cameras re-run; a to (m) per wall would lay the north flank's stone."
         },
         {
           "label": "Review",
@@ -81921,6 +82022,63 @@
       "work_refs": [
         "T-1937",
         "T-1935",
+        "T-1842"
+      ]
+    },
+    {
+      "id": "L-k12-2112-barn-1937",
+      "title": "The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks",
+      "section": "per_subject",
+      "subjects": [
+        "rothschild_house_2112_prairie",
+        "rothschild_house_2112_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "rothschild_house_2112_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "rothschild_house_2112_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "rothschild_house_2112_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the district draft's alley building behind 2112 Prairie Avenue is refined in place, under its own id 2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”), facing the alley on its west (alley side: west), under the kit's gable, with a party wall at both ends (east end: party), as 1824's (“The brick stable on the alley behind 1824 Prairie, built from the K12 kit on the outline the 1911 sheet draws, its window mark and both party walls”) and 2011's (“The brick stable behind 2011 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”) stables are. **What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, by darkness centroids through the sheet's fitted similarity: one plain two-storey brick rectangle on the alley line, 8.62 m deep (columns 474.00 and 520.36) and 14.50 m between its own wall lines (rows 1208.0 and 1286.0), lettered AUTO, with no roof line, wing or porch; the key's fire-wall sign at the alley end of its north and its south wall; two of the key's window marks on the alley wall, centred 2.69 m and 11.43 m south of the north wall line. Its north wall line is the one the sheet draws once with 2108 and 2110's shared coach house; its south wall stands 0.37 m from 2120's alley building. The draft had fitted a 13.0 x 8.5 m rectangle short of both end walls; it is gone. **The date.** The 1911 sheet and the census's carry-back (present as mapped), with the Chicago Daily Tribune's classified of 31 May 1910 ('2112 Prairie-av., brick barn' to rent; image record nps-2112-tribune-1910-05-31-brick-barn-to-rent, not yet a source record); the range claims 1904 and no more. **What is invented.**"
+        },
+        {
+          "label": "The north end, 0.25 m",
+          "text": "2108 and 2110's committed record takes its length from the Glessner House post (two 25 ft halves) and stands its south face 0.25 m north of the sheet's line, so this building's north face is carried on to that face, back to back as the sheet draws them, and it stands 14.75 m long, not 14.50. The roof: the kit's 40-degree gable, its ridge along the alley between the two party walls (the sheet draws none); the party walls' parapets and their 0.5 m returns past both eaves. The use for 1904 (a stable and coach house; AUTO is the 1911 use). The split of the two storeys into the kit's 3.6 m carriage room and 2.7 m loft. Every opening but the two marks' places: on the alley, a carriage bay 3.0 m clear between the marks under the loft hatch and hoist, a man door, a loft sash over each mark and over the door; on the yard, a door toward the house and three stable sash, a loft sash over each. The kit's 1.8 m basement, its brick colour and 13-inch walls, its slate. **What is not.** The outline, its place, the two storeys, the brick, the two party walls and the two window marks' places are the sheet's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a view down the alley, a permit, or the Rothschild estate's papers would place the carriage door and the roof; the barn's 1910 rental notice or a later conversion permit might give its size."
+        },
+        {
+          "label": "Covers",
+          "text": "`rothschild_house_2112_prairie_coach_house.as_standing_1904.form.coach_house`, `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.stories`, `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
         "T-1842"
       ]
     },
@@ -82435,6 +82593,45 @@
       ]
     },
     {
+      "id": "L-1871-street-dress-3807",
+      "title": "The 1871 streets round the jaunt stops: the wood block as specified, stone-flag walks and crosswalks, gutters, steps between walks at different grades, and yard ground behind the fronts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work dresses the ground round the 1871 jaunt stops (the detail rings, the detail rings data, within their full radius) to the period photographs and the paving specification. The paving extents are earlier work's and are not moved (`“What the 1871 streets are made of: wood block, boulders and dirt, under raised plank walks”`)."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the Nicholson pavement's make, from Andreas, *History of Chicago* vol. 2 (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time), pp. 56-57: three-inch pine blocks six inches deep set on end in rows across the street on a flooring of inch boards, the inch-wide cells between rows filled with gravel and tar, the worn pine holding \"a coating of fine gravel\" and spreading to close the joints; and the Board of Public Works' 1871 report (Chicago Board of Public Works. Tenth Annual Report to the Common Council, for…), p. 22, on Clark and Lake \"completely worn out in many places\" and p. 23 on the Samuels blocks rammed with Joliet gravel; Andreas p. 58, \"nearly all of pine\", for the city's 561 miles of sidewalk. The stone walks follow the photographs that show them, each named on its frontage in stone flag frontages (the walkthrough's street surfaces 1871 code): Lake Street east from Clark (John Carbutt, '70. Lake street, East from Clark.' Stereograph from Carbutt's…, pale walks and a pale crosswalk), Crosby's Opera House (John Carbutt, '139.—Crosby's Opera House, Washington Street', stereograph…, a broad jointed stone walk and kerb), the Sherman House (John Carbutt, '52.—Sherman House, cor), the Court House square ('Court House', stereograph, No. 22 [of a Chicago series, flagged walk, stone kerb and a stone crosswalk at the corner, Nicholson block in the foreground), the Chamber of Commerce (John Carbutt, '140.—Chamber of Commerce', stereograph, Views of Chicago series…), State Street's marble fronts (John Carbutt, '11. Book Seller's Row, State Street.' Stereograph from Carbutt's…; the Field and Leiter plate in Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time) and the Tribune (the Tribune plate in Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every tile is painted in the browser from a seeded generator, bounded by those pictures and the specification and copied from none of them: the blocks' tones (grey-brown weathered pine), their lengths (6 to 12 inches) and wear; the street's grime (wheel-polished tracks, dung and wet down the horse paths, straw, patches worn out and mended with muck), whose lanes are placed 2 m and 6 m either side of the line on every paved street alike; the limestone flags' sizes and tone; dung on the dirt streets. Which frontages are flagged is read from the photographs for the fronts they show and extended along the same block faces; every other walk round the stops stays plank. Every crossing within the rings that crosses a wood-block or boulder street is drawn as a stone crosswalk (the photographs show them at Clark and Washington and on Lake Street; the rest are inferred from those). The gutters (a 0.6 m strip of wet muck along every kerb round the stops) are reconstructed. **The steps between walks at different grades are reconstructed in place:** Chicago raised its grade from 1856 and the walks of raised and unraised lots stood at different heights, but no source places any one step in 1871, so each walk round the stops is cut into frontages 7 to 22 m long from a seed of its id, about one in four (never two together) stands one or two risers of 0.17 m above its neighbours, and a step leads up and down at each end; the walker climbs them. The yard ground (trodden earth, cinders, chips and straw) is laid over the South Division's business blocks, from Franklin Street to Michigan Avenue and the river to about Jackson Street, where the cupola view of about 1858 shows the backs of lots as bare yards and sheds (a visual reference only, rights unchecked); the Court House square's lawn inside its walks keeps its grass."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of a given frontage settles its walk (stone or plank) and any step in it; the Board's annual reports for 1856-1870, which order the raising of named streets and walks, would place the steps; a street-by-street record of crosswalks would replace the rule that every paved crossing round the stops is stone."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's street surfaces 1871 code (stone flag frontages, yard ground, `gradeSteps`, `paintSurface`, `paintGrime`), the walkthrough's city context code (the floors)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3807)."
+        }
+      ],
+      "work_refs": [
+        "T-3807",
+        "T-3685"
+      ]
+    },
+    {
       "id": "L-1871-street-dress-3805",
       "title": "The 1871 street dress round the jaunt stops: fire-alarm boxes, hydrants, Lake Street's telegraph poles, goods on the walks, barbers' poles and a tobacconist's figure",
       "section": "per_subject",
@@ -82548,15 +82745,20 @@
           "text": "a photograph or engraving of a street on the fire night with people carrying goods (the period's engravings are artists' composites), or a first-hand account placing one family's goods at one stop, to stage that family by name."
         },
         {
+          "label": "The runaway and the loads alight",
+          "text": "read: Horace White saw \"a horse came tearing down the avenue, with the wreck of a buggy at his heels... he made his way, by some means, through the crowd, and disappeared, without doing any injury that I could see. This was the only runaway I saw\" (Andreas vol. 2 p. 730); Alexander Frear, going \"toward the St. James Hotel\", saw \"a runaway truck\" and \"Loads of goods passed us, repeatedly, that were burning on the trucks\" (p. 736). Reconstructed: that the one runaway is an express wagon's team on Washington Street at the Court House stop, west from Dearborn, its teamster left standing where it got away from him; its canter and then 9.5 m/s gallop; the two loads alight (a household's goods) and their lanes, on Washington Street and up Clark Street past the Sherman House; their flames, drawn as the city fire's own small fire over the load; and the people in the street stepping out of the way, which White's words allow and the staging holds everywhere (nobody comes within 2 m of a moving team). Frear's runaway \"dashed her to the ground\", a woman kneeling in the street: that is not staged in any telling."
+        },
+        {
           "label": "Review",
-          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`)."
+          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`)."
         },
         {
           "label": "Recorded",
-          "text": "2026-11-27 (T-3814)."
+          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815)."
         }
       ],
       "work_refs": [
+        "T-3815",
         "T-3814"
       ]
     },
@@ -82833,6 +83035,683 @@
         "T-1939",
         "T-1837",
         "T-3783"
+      ]
+    },
+    {
+      "id": "L-1871-st-pauls-block-3831",
+      "title": "St. Paul's church, its priest's house and school, Bateham's mills and yard, the Roelle works, the match factory and the Huntoon Place: the block the brand fell on, laid out from Andreas's description",
+      "section": "per_subject",
+      "subjects": [
+        "batehams_match_factory_1871",
+        "batehams_mill_1871",
+        "batehams_west_mill_1871",
+        "batehams_yard_1871",
+        "huntoon_house_1871",
+        "roelle_works_1871",
+        "st_pauls_church_1871",
+        "st_pauls_priests_house_1871",
+        "st_pauls_school_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "batehams_match_factory_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_match_factory_1871",
+          "phase": "factory_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_match_factory_1871",
+          "phase": "factory_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_match_factory_1871",
+          "phase": "factory_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_mill_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_mill_1871",
+          "phase": "mill_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_west_mill_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_west_mill_1871",
+          "phase": "mill_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_yard_1871",
+          "phase": "yard_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_yard_1871",
+          "phase": "yard_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "batehams_yard_1871",
+          "phase": "yard_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "huntoon_house_1871",
+          "phase": "house_1838_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "huntoon_house_1871",
+          "phase": "house_1838_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "roelle_works_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "roelle_works_1871",
+          "phase": "works_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_church_1871",
+          "phase": "church_1868_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_church_1871",
+          "phase": "church_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_priests_house_1871",
+          "phase": "house_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_priests_house_1871",
+          "phase": "house_1868_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_priests_house_1871",
+          "phase": "house_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_priests_house_1871",
+          "phase": "house_1868_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_school_1871",
+          "phase": "school_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_school_1871",
+          "phase": "school_1868_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_school_1871",
+          "phase": "school_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_pauls_school_1871",
+          "phase": "school_1868_1871",
+          "aspect": "position"
+        }
+      ],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the Great Fire jaunt's second stop (Clinton Street at Mather, half past ten on Sunday night) had a generic three-storey brick block from the context fill burning where St. Paul's stood. The block bounded by Harrison, Mather, Canal and Clinton Streets is now built from the one description of it, Andreas vol. 2, pp. 712-718 (Marshal Williams, Foreman Swenie, W. B. Bateham), with Sheahan and Upton (1871) for the church's size and the parish school, Andreas p. 406 for the parish's three buildings and their costs, Riley (pp. 715-716) for the cupola, and Edwards' 1871 directory for the church, its pastor and Bateham & Peters' shingle works at 319 S. Canal. Ten records stand on the landmark 1871 archetype in the 1835 town's clapboard, boards and shingles; the context city gives way to them. No picture of any of them is known (Andreas's plates, Sheahan and Upton's and the Library of Congress's and Chicago History Museum's fire views were searched on 2026-11-28; the St. Paul's pictured after the fire is the Universalist church on Wabash Avenue, a different building). **What the sources give** — the church's 100 by 40 feet, that it was of wood and had a cupola, the parish's three buildings, the main mill's 245 by 60 feet and three storeys and attic, the west mill's 245 by 40 feet eighty feet west of it, the Roelle works' 50 by 70 feet and three storeys eleven feet south of the mills on Mather Street, the match factory behind the shingle mill between Bateham's and Clinton Street, the yard's thousand cords of kindling in piles 25 feet high and 600,000 feet of furniture lumber, the Huntoon Place in the block's north-west quarter with its twelve chimney stacks, and the hours (the church down by ten, the Roelle works going up after ten, the mills given up at half past ten) — is cited in each record."
+        },
+        {
+          "label": "These are this project's",
+          "text": "- **The block is wider than Andreas's.** The 1871 plan (a tracing of Mitchell's 1870 map) puts Clinton and Canal Streets about 104 m apart between building lines, more than the accounts' buildings fill. The mills are set where the most of Andreas's relations hold together: the west mill's south-west corner beside the church's north-east corner (\"almost touched\"), the main mill eighty feet east of it, the mills' south end eleven feet north of the Roelle works on Mather Street's line. That leaves about 15 m of yard between the main mill and Canal Street, where the kindling piles are stacked, so the mills front Canal Street across their yard rather than on its walk. The plan draws Mather Street only west of Clinton; its north line is carried east as the block's south edge. - **St. Paul's church.** Its front to Clinton Street, its long side on Mather's line, its painted white clapboard, shingle roof, pointed windows and door, its basement lights and front steps, and the cupola's place over the front gable, its open belfry and spire, are reconstructed as a plain frame parish church of 1868; its $15,000 cost (St. Michael's brick church cost $200,000) bounds it to that. - **The priest's house and the school.** Where they stood on the parish's ground and how they looked are not recorded: they are set on Clinton Street north of the church, a two-storey frame house of the size $3,000 bought and a two-storey frame school with a bell-cote of the size $5,000 bought. - **The mills.** Their windows, doors, unpainted boarding, the west mill's two storeys and the engine house's brick and its stack are reconstructed (Andreas: \"large wooden structures\"; Bateham \"started the steam engine\"). - **The match factory and the Huntoon Place.** The factory's owner, size and form are not recorded: a two-storey frame works. The Huntoon house's form is reconstructed as a large frame farm-house with a kitchen wing, set well back in a 52 by 75 m quarter of the block; its trees are not drawn. - **The yard.** Four kindling piles of about 5.4 by 16 m by 7.6 m (25 ft) along the Canal Street front and two more north of the mills hold about the thousand cords; four stacks of lumber stand between the mills. Their places, and the 750,000 shingles left out, are reconstructed. - **The hours.** The church is pinned alight at 9:50 so it is down by ten and its ruin is smouldering at the stop's half past ten; the Roelle works at 10:10, the match factory at 10:15, the mills and the yard at 10:20 (the 1871 fire data, burning by). The priest's house, the school and the Huntoon house take the fire map's hours. - **The stop's camera.** The stand is unchanged; it now looks north-east (40°, was 16.7°) so the church and the mills behind it fill the frame. - **Left out.** The drug store on the north-west corner of Clinton and Mather and the row north of it (Marshal Williams, Sheahan and Upton p. 163), which \"caught fire several times\" and were held for a while, are not drawn."
+        },
+        {
+          "label": "Covers",
+          "text": "`st_pauls_church_1871.church_1868_1871.form.composition`, `st_pauls_church_1871.church_1868_1871.form.wall_material`, `st_pauls_priests_house_1871.house_1868_1871.form.composition`, `st_pauls_priests_house_1871.house_1868_1871.form.wall_material`, `st_pauls_priests_house_1871.house_1868_1871.footprint`, `st_pauls_priests_house_1871.house_1868_1871.position`, `st_pauls_school_1871.school_1868_1871.form.composition`, `st_pauls_school_1871.school_1868_1871.form.wall_material`, `st_pauls_school_1871.school_1868_1871.footprint`, `st_pauls_school_1871.school_1868_1871.position`, `batehams_mill_1871.built`, `batehams_mill_1871.mill_1871.form.wall_material`, `batehams_west_mill_1871.built`, `batehams_west_mill_1871.mill_1871.form.wall_material`, `batehams_match_factory_1871.built`, `batehams_match_factory_1871.factory_1871.form.composition`, `batehams_match_factory_1871.factory_1871.form.wall_material`, `batehams_match_factory_1871.factory_1871.footprint`, `batehams_yard_1871.yard_1871.footprint`, `batehams_yard_1871.yard_1871.position`, `batehams_yard_1871.yard_1871.form.wall_material`, `roelle_works_1871.built`, `roelle_works_1871.works_1871.form.wall_material`, `huntoon_house_1871.house_1838_1871.form.composition`, `huntoon_house_1871.house_1838_1871.form.wall_material`"
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Rascher or Sanborn sheet of the West Side before the fire, a Catholic directory's description or picture of St. Paul's, or an insurance survey of Bateham's works replaces the layout and the forms above."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3831)."
+        }
+      ],
+      "work_refs": [
+        "T-3831"
+      ]
+    },
+    {
+      "id": "L-1871-parmelee-stable-3831",
+      "title": "The Parmelee Omnibus and Stage Company's new stable at Jackson and Franklin: its size and form",
+      "section": "per_subject",
+      "subjects": [
+        "parmelee_stables_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "parmelee_stables_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "parmelee_stables_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "parmelee_stables_1871",
+          "phase": "stable_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the Great Fire jaunt's third stop (Jackson and Franklin, half past eleven) had five-storey commercial blocks from the context fill on the corner where the stable stood. The stable is now built on the landmark 1871 archetype in the 1904 kits' brick, stone trim and slate. Andreas (vol. 2, p. 719) gives its corner, its cost ($80,000), that it was \"spacious\", \"the finest of its kind in the country\", just completed and to be occupied for the first time on Wednesday 11 October, and the hour it caught; no picture of it is known."
+        },
+        {
+          "label": "These are this project's",
+          "text": "- **Size.** A hundred feet on Jackson Street by a hundred and fifty-three on Franklin, taken from the brick stable Parmelee built in its place within eleven weeks of the fire (Andreas vol. 2, p. 119): the same company, the same corner, the same trade. - **Form.** Three floors (carriages and stalls, more stalls, the hay loft), red brick on a stone water table under a bracketed cornice and a slate hip roof; round-arched carriage doors on both streets and the yard, high stall windows, loft hay doors, and three louvred ventilators on the ridge, as a large city livery and transfer stable of 1871 had them. Brick and slate follow what Andreas says of Parmelee's other buildings (the \"slate-roofed\" State Street building, the \"brick\" 1872 stable). - **The yard.** A stable yard south of the stable on Franklin Street, behind a board fence with a wide gate; its place and size are reconstructed. It stands empty: the stable had not yet been occupied, so no coach, omnibus or horse is drawn in it. - **The hour.** Pinned ablaze at 11:36 (the 1871 fire data, burning by), so at the stop's half past eleven it has just caught and goes up while the stop is read, Andreas's \"but an instant before the edifice was literally engulfed in flame\"."
+        },
+        {
+          "label": "Covers",
+          "text": "`parmelee_stables_1871.stable_1871.form.composition`, `parmelee_stables_1871.stable_1871.form.wall_material`, `parmelee_stables_1871.stable_1871.footprint`"
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture or description of the stable before the fire, or a Rascher sheet of the South Division for 1870-71, replaces the size and form above."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3831)."
+        }
+      ],
+      "work_refs": [
+        "T-3831"
+      ]
+    },
+    {
+      "id": "L-1871-wrights-stable-3831",
+      "title": "Wright's livery stable at State and Kinzie: its size and form",
+      "section": "per_subject",
+      "subjects": [
+        "wrights_stable_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "wrights_stable_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "wrights_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "wrights_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "wrights_stable_1871",
+          "phase": "stable_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the Great Fire jaunt's fifth stop (the foot of the State Street viaduct, half past two on Monday morning) says \"Wright's stable on this corner is burning\", and a generic three-storey block stood on the corner. Wright's livery stable is now built on the landmark 1871 archetype. Andreas gives its corner (the south-east corner of State and Kinzie Streets, at the north end of the viaduct), that it was a livery stable, and the hour it took fire (vol. 2, pp. 719, 743); no picture or description of it is known."
+        },
+        {
+          "label": "These are this project's",
+          "text": "its size and plan (a stable 52 feet on Kinzie Street by 98 deep on the east of the corner lot, its gable end to Kinzie Street, and an open yard of 43 feet between it and State Street); its frame, painted barn red, two floors and loft under a shingled gable with two ridge ventilators; its carriage and hay doors and high stall windows; and its being frame at all. It is pinned alight at 2:33 (the 1871 fire data, burning by), so it is burning while the stop is read."
+        },
+        {
+          "label": "Covers",
+          "text": "`wrights_stable_1871.built`, `wrights_stable_1871.stable_1871.form.composition`, `wrights_stable_1871.stable_1871.form.wall_material`, `wrights_stable_1871.stable_1871.footprint`"
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture or a directory description of the stable, or a Rascher sheet of the North Division for 1870-71, replaces the size and form."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3831)."
+        }
+      ],
+      "work_refs": [
+        "T-3831"
+      ]
+    },
+    {
+      "id": "L-1871-horse-railways-3806",
+      "title": "The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-27: *\"1871 horse railways: tracks and running horse cars on the State, Madison, Randolph and North Side lines\"*. the lay horse railways 1871 tool lays sixteen sections of track (about 37 km) on the context city's streets (the horse railways 1871 data): the Chicago City Railway's State Street (Lake Street to Twenty-second, double; on to the plan's end, single), Twenty-second Street and the Archer road; the West Division Railway's Randolph and Madison streets to the western limits (double), Blue Island Avenue to Twelfth, Milwaukee Avenue, Clinton and Jefferson from Randolph to Van Buren and Van Buren west to Wood; the North Chicago City Railway's Clark Street from Lake Street over the Clark Street bridge to Division (double) and on to Fullerton (single), Division Street and Clybourn Avenue, Chicago Avenue west of Clark and Larrabee Street. the walkthrough's horse railway 1871 code draws two strap rails on each track, flush with the paving, and runs closed horse cars on the four double lines (State, Randolph, Madison, Clark) at Edwards' headways: a car a minute on State Street, about every two and a half minutes on Randolph, every five on Madison and about every three on Clark. Each car is a pair of the driven teams' horses in collars and traces, a driver standing on the front platform with the reins and a conductor on the back one; at each end of its run it stops at a stub, the horses are walked round to the other end and it goes back over a crossover onto the other track. Only the cars near the visitor are built. No car runs before half past five in the morning or after midnight, nor on the fire night from ten o'clock Sunday, nor on the Monday."
+        },
+        {
+          "label": "Not invented",
+          "text": "which streets had lines in 1871 and where they ran, as far as each section's sources say: Edwards' 1871 directory's timetable (Edwards’ Annual Directory of the City of Chicago, 1871, printed p. 53), Andreas (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time pp. 119-121, the lines and their dates, Clark Street \"laid double to Division Street; beyond that, a single track to Fullerton Avenue\"), Colbert and Chamberlin (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration p. 99, the rails \"on State from Lake Street south\"), Sheahan and Upton (p. 54, the \"common starting point on State street\"); that there was no Wells Street line until 1875 (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 164); that the cars could not run through the crowds on the fire nights and that North Side cars were run up to Graceland for safety (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time pp. 706, 747), and that the rails were warped by the fire (p. 753; Colbert p. 389)."
+        },
+        {
+          "label": "Liberties within it",
+          "text": "double track on State Street (inferred from the one-minute headway; first laid single in 1859), on Randolph and Madison (reconstructed); every terminal stub and crossover, and where each line turns back downtown (State cars at Lake Street, Randolph and Madison cars at State Street, Clark cars at Lake Street over the bridge, on Edwards' \"for Lake\"); the turnouts on the single lines (about every fourth block); the gauge (4 ft 8 1/2 in) and the strap rail's width and polish; the extent of Milwaukee Avenue, Clinton and Jefferson; the car (its size, seven windows, clerestory and platforms, in the Troy builders' pattern), each company's colours and lettering, the pair of horses, the driver and the conductor (anonymous figures in the people layer's 1904 and 1835 dress), the pace (about five miles an hour) and the stops only at the ends of the runs; Sunday's service as the weekday timetable's; the hours of service; the hour the service stopped on the fire night. Cars run only on the four double lines; the single lines carry track alone. Cottage Grove Avenue, the Little Fort road, Sedgwick Street north of Division, Robey and Wood streets are not on the context plan, so their track stops where the plan's streets do; the warped rails of the burnt district are not drawn."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a period map of the street railways (the companies' own, or an atlas that prints the tracks); a photograph of an 1860s Chicago horse car or the companies' car orders; a statement of the 1871 gauge or the hours of service; an account of where the downtown cars laid over."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check, node the horse railway 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-27 (T-3806)."
+        }
+      ],
+      "work_refs": [
+        "T-3806"
+      ]
+    },
+    {
+      "id": "L-person-photo-deployment-3762",
+      "title": "Named photographic faces and the Stirling references",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner requested applying every existing usable person photograph, then supplied separate likeness models for Dorothy Sterling (the younger daughter, age 19 in 1904) and Alice May Stirling (older daughter, age 20), and requested stored period face portraits without modern clothing/backgrounds. Bind each source to its exact existing person and scene. Twenty own-person portraits and five previously labelled staff stand-ins receive photographic texture on their existing fitted heads. The two Grey skin sheets remain intact. Dorothy and Alice receive two new fitted heads and photographic textures from separately edited period reference models; neither is represented as a historical photograph."
+        },
+        {
+          "label": "Not invented",
+          "text": "existing person IDs, scene membership, ages and household links; archive identities/credits and retained source hashes; the owner's two reference choices; the 25 existing fitted heads, body/stature values and child proportions remain unchanged. No living person is identified from a picture."
+        },
+        {
+          "label": "Reconstructed",
+          "text": "colours of monochrome archive portraits, unseen profile depth, hair/clothing and differences between photographic and scene ages. Broad archive lighting is reduced offline so it is not drawn again as a moving sun. Existing eye placement and resting lids remain with the 25 reviewed heads. The two owner references are edited with image generation into 1904 studio portraits and neutral texture companions: updos, collars, background, neutral expressions and eyes without spectacles are edited. Alice's wire spectacles are period reconstruction. Chosen blue/hazel iris tones and bounded resting lids are visual rendering decisions. The original modern photographs remain outside published assets; their SHA-256 values remain in the source records."
+        },
+        {
+          "label": "Budget",
+          "text": "three crowd sheets and one globally shared nearby detail page across generic adults, children and named people; at most 13 MiB conservative added RGBA8 texture memory including mipmaps. Other pages remain on disk. Original body/scene texture costs and image/driver overhead are outside this bound. Added spectacles use the existing bounded geometry path. No hardware frame-rate claim is made from software rendering."
+        },
+        {
+          "label": "Left out on purpose",
+          "text": "substituting another person's photograph, backdating scene presence, George Pullman in 1904, replacing the Grey full skins with a frontal atlas, generating details in archive portraits, or declaring a perfect likeness/profile from one view."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "better source photographs, real profiles, owner visual corrections and full-town measurements on a real low-power GPU. The Ira Couch candidate remains uncleared and is not imported."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-26."
+        }
+      ],
+      "work_refs": [
+        "T-3762"
+      ]
+    },
+    {
+      "id": "L-person-photo-display-3762",
+      "title": "Skin white balance and softer eyes",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "following the owner's review of actual app faces as too dark, orange and harsh around the eyes, reduce the shared base skin maps' colour cast halfway toward linear RGB `[0.60, 0.40, 0.30]` at the original base luminance. Apply the same gain through the existing face and body uniforms, then retain each person's recorded complexion tint. Colour reference photographs and the Grey full skin sheets retain their own colour. Increase the existing skin/eye environment fill and soften corner shading and corneal highlights. No texture, light, draw call or demographic record is added."
+        },
+        {
+          "label": "Reconstructed",
+          "text": "the display white point, its half-strength blend and material response are visual calibration, bounded by same-pose renders in the actual town. They do not establish anyone's complexion from a monochrome photograph, name or social role, or change documented identities. The stronger neutral correction was rejected because it looked grey."
+        },
+        {
+          "label": "Unchanged",
+          "text": "source pixels, head fits, body proportions, recorded eye colours, complexion distinctions and the globally bounded nearby texture cache."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "owner visual feedback, calibrated colour photographs and observations on real target GPUs. Software-rendered stills do not establish a hardware frame-rate result."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-27."
+        }
+      ],
+      "work_refs": [
+        "T-3762"
+      ]
+    },
+    {
+      "id": "L-photo-population-reference-pools-3762",
+      "title": "appearance references and NPC context",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-26",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Owner steering, 26 November 2026: use the approved sixteen natural period references in the existing library, keep variety, align default NPC appearances with their existing historical community/year/neighborhood context, and keep the visitor creator broadly diverse. Source 112 fictional period portrait references (64 adults, 48 children) generated for… records 64 original fictional references and the explicit briefs behind their four artistic pools. The original 256 unclassified adult choices remain available to visitors. This is not an ancestry classifier. the human variation kit tool reads the existing compiled community and explicit Community or People card facts; unknown town residents take the existing European-majority reconstruction, while 1812 camps retain their recorded Indigenous context. A pool is a reconstructed rendering choice, not a newly attested racial/ethnic fact. No surname, face photo or occupation determines ancestry. Personal portraits override this choice. Existing community populations, household memberships, scene dates and historical counts are not changed to match the library. Visitor face choices are independent of all NPC pool rules. Colour references also supply matching neck/exposed-skin colour; a second stock lip/pigment layer is suppressed over the photo. New fictional heads include frontal outline landmarks. The reference-estimated female hairline moves only the existing cap, keeping its texture, bun and crown; unseen profile/hair depth remains reconstructed. Children retain their approved head geometry. The additional catalog pages remain on disk behind the same one resident-or-loading detail page and the same fixed GPU memory ceilings."
+        },
+        {
+          "label": "This work rendering supplement",
+          "text": "measured photo iris transfer now permits the full channel gain needed to turn the shared dark-brown iris texture into its reference colour. The old maximum of three suppressed blue/grey eyes. Photo brows suppress the second painted stock shadow. New fictional reference albedos reduce broad studio illumination by a smooth scalar gain anchored at the cheeks before the 3D model is lit; chroma and fine detail are retained, original source pixels preserved, and no missing facial detail is generated. New fitted heads use the existing hm08 constraints with an independently derivative-checked analytic solver; existing curated portrait values remain protected."
+        },
+        {
+          "label": "This work child companions",
+          "text": "the same fictional-reference source preserves two additional unchanged sheets (32 child/teen references, four ages of each sex in each of the four creation briefs). They join the original sixteen. Children select within the same existing community context as adults; no adult morph or eye repositioning is transferred. The child crowd edge is explicitly held at 512 pixels, so these extra disk pages do not raise the shared texture budget. Colour and unseen appearance remain reconstructed."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-26."
+        },
+        {
+          "label": "Toddler coverage",
+          "text": "sixteen further fictional companions in the same source (boys and girls of two and six in each background) close the youngest resolved-age fallback gap. The child catalog totals 64 entries in four disk detail pages; the 512-pixel crowd edge, one global resident-or-loading slot, recorded/seeded ages and child geometry are unchanged."
+        }
+      ],
+      "work_refs": [
+        "T-3762"
+      ]
+    },
+    {
+      "id": "L-photo-face-surface-review-3762",
+      "title": "Forehead clearance and photographic eye fill",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The native frontal cap keeps 3.8 mm of reconstructed ease above the fitted forehead, using existing triangles and the existing period hair. Normals accumulate in float precision before normalization so the published compressed geometry retains valid lighting. Photographic eyes retain their source-measured muted whites; their environment fill uses the photographic skin scale, without another stock-eye darkening. New fictional reference albedos fill connected dark hair intrusions above the brows with that face’s nearby skin. Original photos, freckles and eyebrows are preserved; the native hairstyle remains reconstructed. No geometry is changed on child heads or eyes, and no extra hair mesh or texture is introduced."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-27."
+        }
+      ],
+      "work_refs": [
+        "T-3762"
+      ]
+    },
+    {
+      "id": "L-hair-quality-motion-3792",
+      "title": "Layered period hair and restrained secondary motion",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Near photographic bun hairstyles may add fine layered cards over their existing fitted caps, retaining the same period bun, crown and hair colour. Body movement and a small seeded breeze drive a critically damped tip spring. This movement is reconstruction, not evidence of a particular person's grooming or the scene's wind. Updos move much less than loose cuts; roots and facial hair stay fixed, outward motion protects the scalp and the displaced hair remains cut under its hat. Existing and new optional near scalp/facial cards share Full/Balanced triangle and head budgets; the body's cap and existing Light tails remain their low-cost fallback. No texture is added. A child's existing cap may take 2.5 mm of clearance above its own native skull to remove intersections; its topology, UVs and the child's head/eye proportions are retained. The original Grey fitted-head/full-skin mappings are retained. Rendered hair-card bounds, parked geometry and physical-GPU timing are reported separately."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-27."
+        }
+      ],
+      "work_refs": [
+        "T-3792"
+      ]
+    },
+    {
+      "id": "L-photo-forehead-join-3762",
+      "title": "Continuous photographic skin and restrained expression",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-27",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "following the owner's actual-app review, photographic face masks extend over the upper forehead inside the same atlas tile. Photographic features remain inside the measured landmark hull; unpictured forehead/face edges continue a feature-free field of nearby skin from that reference. Eyes, brows, curls, background and another template face are excluded from that fill. Skin-only illumination estimates reduce broad studio shading while preserving central source features and chroma. Original photographs, existing curated historical heads and child head/eye geometry are retained; pre-calibration selection tones keep existing NPC face assignments stable."
+        },
+        {
+          "label": "Reconstructed",
+          "text": "the 6.5-percent interocular skin margin, feature-excluded local illumination estimate, feather and reconstructed border skin are display calibration rather than another photographic view. Fictional children retain 30–65 percent of skin pigment contrast, according to source age, blended toward the same face's own skin field with all measured eye/brow/lip feature boxes protected. Real person photographs are exempt. Added skin relief is reduced over photos and scales with age; no age-dependent procedural grain is left at full adult strength on children. Photographic lips keep their pictured parting. Bounded warm-neutral photographic sclera albedo and restrained resting/greeting smiles replace double-shaded eyes and a permanent maximum smile. These choices do not establish a person's ancestry, complexion or personality."
+        },
+        {
+          "label": "Owner-requested refinement",
+          "text": "Dorothy’s stand-in alone uses finer upper/lower lip volume and lower-lip height, with the photographed lip-height UV bounds scaled to 0.6 and width to 0.98. This is display calibration of the owner-selected reference, not new historical evidence. Frances Glessner alone retains 20 percent of scan skin contrast outside protected eye/brow/lip/nostril features, using her own feature-free skin field; her original scan and head are unchanged. Monochrome portraits use a warm-neutral sclera prior because scan exposure cannot establish eye-white albedo. The existing intended sky fill is applied through a per-material shader uniform because r185 substitutes scene intensity for material intensity; no material owns or disposes the shared sky texture."
+        },
+        {
+          "label": "Budget",
+          "text": "the existing three crowd sheets, one resident-or-loading nearby page and texture dimensions are unchanged. Only uniform values and offline texture baking change; no skin geometry, light or draw call is added. Physical-GPU performance remains unmeasured."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-27."
+        }
+      ],
+      "work_refs": [
+        "T-3762"
+      ]
+    },
+    {
+      "id": "L-1871-street-walls",
+      "title": "The 1871 street walls round the jaunt stops: generated fronts restyled to each street's period views, gaps closed with added fronts, four named buildings built to their pictures",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-27, asked that the streets round the 1871 jaunt stops be photo-matched \"the best you can to the surrounding street\", \"photographic match perfect with 1871\". The generated city (the city 1871 emit generator, `“A complete context city on the afternoon before the Great Fire”`) fills each downtown block with rows facing one street, so the other street of a corner block showed the rows' side walls and gaps between them, and its fronts' storeys and styles came from the whole city's mix. the 1871 street walls generator writes the street walls data for the 70 block faces round the stops that the directory fronts data already calibrates; the walkthrough's city context code applies it at load and the walkthrough's city fronts code builds the fronts."
+        },
+        {
+          "label": "What is attested",
+          "text": "the forms each street's profile is read from, in public-domain period views: John Carbutt's stereographs \"Lake street, East from Clark\" (John Carbutt, '70. Lake street, East from Clark.' Stereograph from Carbutt's…), \"Clark street, North from Washington\" ('58. Clark street, North from Washington.' Stereograph from Carbutt's Views of…), \"Book Seller's Row, State Street\" (John Carbutt, '11. Book Seller's Row, State Street.' Stereograph from Carbutt's…) and the Chamber of Commerce card (John Carbutt, '140.—Chamber of Commerce', stereograph, Views of Chicago series…), and the Library of Congress card of Crosby's Opera House (John Carbutt, '139.—Crosby's Opera House, Washington Street', stereograph…). The St. James Hotel's name and corner (\"State, nw. cor. Washington\", Edwards’ Annual Directory of the City of Chicago, 1871; Andreas vol. 2 p. 508, Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time) and McVicker's Theatre's block (\"Madison, bet. Dearborn and State\", the same directory; Andreas pp. 597-599) are attested; so is McVicker's front as built in 1857 (Andreas's engraving, p. 598, Wood engraving 'McVicker's Theater' in A. T. Andreas, History of Chicago, vol.…)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the brick corner building beside Crosby's in Carbutt's card stood where the St. James stood (the card predates the hotel's 1867 fire and rebuilding \"on a larger scale\"); that McVicker's 1871 front kept the 1857 front's form (Andreas: the 1871 remodelling left \"nothing but the walls\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every generated front's storeys (four or five on the business streets, as the views show; three only as a tenth of the cross streets), height, material (stone, brick or painted brick in each street's shares), window heads (round, segmental, or flat under a corniced hood), ground storey (iron piers, or a segmental iron arcade), cornice (bracketed or heavy), and the share with a slated mansard and dormers or an iron balcony: drawn per front from its street's profile, never claimed for a particular building. The 95 added fronts' places, widths and depths (sized to the gaps on each face's own front line, kept off every row and landmark). The St. James's form (built as the earlier corner building in Carbutt's card: five storeys of brick, paired round-arched windows, an arcaded attic under a bracketed cornice with parapet blocks) and its length on State Street (the three generated rows from the corner, about 41 m, the corner and Nos. 92-98 at the directory's spacing). McVicker's place along its block (the two generated rows east of the Tribune building), its width and height, and that its colonnade and belvedere stood in 1871. The brick block west of Crosby's (five storeys, segmental heads, a round-headed top storey, a heavy cornice on scroll brackets, a house front over an areaway) as Carbutt's card shows it, on the generated row beside the opera house. The long marble front facing the Court House square on Clark Street, built as one five-storey stone front with round-headed windows, an iron balcony and an arched ground storey as Carbutt's Clark Street card shows it, over the generated rows there. Two views in the owner's references (the late-1860s Lake Street stereoview and Kurz's 1865 LaSalle Street print, check required until their holders are traced) were read as cross-checks only; nothing is derived from them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-by-lot source for the pre-fire business blocks (an insurance atlas or survey of 1869-71), or photographs of particular fronts, entered as sources and solved as reference views; then each front, and the named buildings, move to the recorded ones."
+        },
+        {
+          "label": "Review",
+          "text": "the 1871 street walls generator, the street walls data, the walkthrough's city fronts code, the walkthrough's city context code, the walkthrough's city signs 1871 code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3804)."
+        }
+      ],
+      "work_refs": [
+        "T-3804"
+      ]
+    },
+    {
+      "id": "L-leaf-light-3747",
+      "title": "Rounded foliage and thin-leaf light in every wood",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "for grown woodland and street trees, yard shrubs and vines, and bank thickets in 1812, 1835, 1871 and 1904, a spray's vertex normals curve across its existing cutout, suggesting a volume. Full adds a close level within 14 m: each large spray becomes three smaller sprays at different depths and turns, each joined to its existing attachment by fine round wood. This botanical detail is reconstructed within the original clump; the species, skeleton, trunk, height, crown dimensions and planting remain the records' own. The existing near mesh is retained beyond that short ring. Balanced and Light retain their geometry counts. Balanced woodland uses the existing half-size atlases and omits additional leaf-relief sampling; Full retains the larger sheets and relief. A small green-filtered backlight term uses the light already attenuated and shadowed by the renderer. The existing time-of-day skylight term is distributed toward the backlit face. These coefficients are artistic approximations of a thin leaf, not measured species transmittances or an archival lighting reconstruction. Capable devices reuse the existing leaf colour sheet for subtle bump relief; a weak device or Light omits that extra sampling. Bark, fruit, solid flowers and bare winter branches retain their existing materials and receive no leaf transmission."
+        },
+        {
+          "label": "Evidence",
+          "text": "species, crown dimensions, colour, season, placement and confidence remain the existing records' claims. No new historical assertion or external asset is introduced. The atlases retain their current photographic and procedural provenance in the licenses model."
+        },
+        {
+          "label": "How to resolve",
+          "text": "measured leaf scattering and a calibrated, licensed surface-normal source could replace the artistic coefficients and albedo-derived relief. The present approximation must remain bounded by sun, shadow and time of day."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-25 (T-3747)."
+        }
+      ],
+      "work_refs": [
+        "T-3747"
+      ]
+    },
+    {
+      "id": "L-seasonal-flora-3748",
+      "title": "Folded plant lighting and the four seasonal viewing choices",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-25",
+      "revised": "2026-11-28",
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "prairie leaf and grass normals follow the existing folds, species scales, arch and wind. These normals suggest fine curvature without adding geometry or altering the plant's deterministic placement, outline or wind. Crop leaves use the shared artistic thin-leaf light, shadowed with the sun, and capable devices reuse their existing colour atlas for slight relief; weak devices and Light omit that relief sampling. Native wall ivy derives a leaf mask from its original green atlas and vertex colours before seasonal or evidence recolouring, keeping brown stems out of the leaf-light term. These are render approximations, not measured species scattering. Light uses a cheaper environment response on eligible nonmetal standard materials (base roughness at least 0.65): the existing sky-and-ground diffuse convolution supplies the environment, with a fixed 0.04 dielectric share and 0.96 diffuse share; direct highlights use single-scatter GGX. Thin-leaf transmission, directional and point shadows, wind, maps, instancing and density remain. Full and Balanced compile the original physical lighting unchanged. This Light approximation does not identify historical plant optics or claim hardware FPS. Mid-April withholds the July flora's flower heads and their peduncles; it does not introduce an invented spring species roster. Existing crop phenology is retained. The legacy deciduous thicket and vine leaf cards are withheld in winter in the colour and both shadow passes, retaining their woody tubes; evergreen crowns use the separate grown path. All four scene years offer the same seasonal viewing choice. The scene's own calendar season retains its target date (1871 remains 8 October); choosing summer in an autumn-dated scene uses 15 July. Dated jaunts still take their own documented dates and restore the visitor's choice. Scale/needle leaf tiles retain their own evergreen colour through winter; no new historical evergreen planting is inferred."
+        },
+        {
+          "label": "Evidence",
+          "text": "existing species, flower and crop records remain the authority for what is planted. The other-season appearances are viewing approximations under “The 1904 Season setting: spring, fall and winter drawn on a scene dated 1 July”, not records of Chicago on those dates. No new asset, density, historical source or species occurrence is introduced."
+        },
+        {
+          "label": "How to resolve",
+          "text": "observed phenology by species and date, calibrated normals and measured leaf optics could replace these broad seasonal and shading approximations."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-25 (T-3748)."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-28 (T-3748)."
+        },
+        {
+          "label": "Rendering revision",
+          "text": "The initial fixed dielectric share applies only to uniform matte materials. Materials carrying a packed per-vertex roughness channel or a roughness map retain their original physical lighting: the batch base value cannot describe the smoother finishes it contains. This preserves the recorded finish differences without changing geometry, density, shadows, maps, wind or grade ceilings."
+        }
+      ],
+      "work_refs": [
+        "T-3748"
+      ]
+    },
+    {
+      "id": "L-1871-grown-context-3760",
+      "title": "A generic grown deciduous proxy for the pre-fire context planting",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-25",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the 1871 context's existing sparse reconstructed planting now draws through the shared adaptive seasonal tree renderer instead of its portable kit's rounded solid crowns. The proxy uses the grown open deciduous habit also used by the street elms, bounded by each context record's nominal height and crown width. It does not identify any context tree as an elm. Its positions, reconstructed grades, source limits and inspection identities remain those of “A complete context city on the afternoon before the Great Fire”. Spring, summer and fall use that renderer's corresponding leaf cover, and winter uses bare wood. The shared Trees setting and confidence hide apply to the handed-off records. No context planting is moved or removed by this renderer change."
+        },
+        {
+          "label": "Evidence",
+          "text": "upstream 172bbb62b9ff07352a683a291bf34ea6d392b57d contains 3,543 context and 6,693 street trees. A refreshed audit of all 10,236 trunk centres finds none strictly more than 0.25 m inside 38,598 context building plans or 19 named solid footprint parts. No cross-set trunk centres are closer than two metres. The old pumping-works record is absent upstream. Earlier prototype placement deletions are superseded, and no current planting is withdrawn. These narrow tests do not prove crown clearance or establish that an individual historical tree occupied a reconstructed position. The upstream fire's bare/charred state is retained across seasonal and detail rebuilds."
+        },
+        {
+          "label": "How to resolve",
+          "text": "period views or parcel planting evidence can replace a generic record with a sourced location and habit. Preserve the generic reconstruction label until that evidence exists."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-25 (T-3760)."
+        }
+      ],
+      "work_refs": [
+        "T-3760"
       ]
     },
     {
