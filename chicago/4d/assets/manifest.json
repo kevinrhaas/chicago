@@ -10158,7 +10158,7 @@
       "baked_ao": false,
       "bytes": 129392,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "52c6fc45e2ec67dc8aa3ca5d32767c2f37b06f8cb6d5828c1ce5625e56dade09",
+      "inputs_sha256": "a2d492bfbb022a21178888caacde8a7c49b77f2970bbd69e3197e611be0ae813",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "rothschild_house_2112_prairie_coach_house"
