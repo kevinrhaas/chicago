@@ -360,6 +360,7 @@ export async function createStreetTrees({
         // Fire may change while the replacement grows. Commit the latest map
         // on its own instance slots before it becomes the live forest.
         candidate?.setBare?.(burnt);
+        mats.setLeafFlutter?.(wantDetail !== 'light');
         const bumpMap = wantDetail === 'light' ? null : leafRelief;
         if (mats.leafMat.bumpMap !== bumpMap) {
           mats.leafMat.bumpMap = bumpMap;

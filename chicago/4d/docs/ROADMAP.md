@@ -1,3 +1,11 @@
+## T-3740 / T-3833–T-3835 — Better Trees follow-up (28 November 2026)
+
+Owner-approved group: clear 1871 street approaches, close wood and spray refinement, continuous
+seasonal crowns and fine wind with stable distance boundaries. The implementation is described in STATUS; complete source-bound Native,
+published desktop/phone and original performance gates before
+merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
+No production promotion is part of this pass.
+
 ## T-3814..T-3817 — The fire night's people: a crowd stream for 1871 (27 November 2026)
 
 The owner asked for crowds carrying and loading goods, runaway and burning teams and other scenes

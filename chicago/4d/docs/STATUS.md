@@ -1,3 +1,21 @@
+## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
+
+This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
+crossings and furniture, including five affected stems near the Water Tower; none are dropped.
+Context planting is unchanged. The image audit distinguishes Kurz's intended 1866 setting, the
+post-fire 1871 photograph and the later ca1890 view; none supplies a basis to delete pre-fire trees.
+
+Full's close sprays vary in pitch; shared ring coordinates join the bark; close branch collars and
+uneven root buttresses soften the wood. Dated species/variant leaf-out and shedding keep the same
+supporting limbs and surviving buds. Yard bloom and evergreen rules remain; dated jaunts restore
+the visitor's view. Fine leaf motion shares colour/shadow deformation. Non-fading tiers gain a quiet
+distance boundary without extra batches. See the [review dossier](RESEARCH/tree-refinement-3833/README.md).
+
+Targeted placement refusal, phenology, forest lifetime and motion checks pass. Release qualification
+requires full Native before feature commits, current-Dev preflight, published desktop/phone smoke,
+all-season review and the unchanged performance policy; source-bound results are recorded with the PR.
+Diagnostic gallery timings are not hardware qualification.
+
 ## T-3805 — 1871 street furniture round the jaunt stops (27 November 2026)
 
 Owner request, 27 November 2026: photo-match the streets round the 1871 jaunt stops. Within the

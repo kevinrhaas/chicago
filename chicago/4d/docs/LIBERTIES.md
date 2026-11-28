@@ -47579,3 +47579,32 @@ one global resident-or-loading slot, recorded/seeded ages and child geometry are
 **How to resolve:** period views or parcel planting evidence can replace a generic record with a sourced location and habit. Preserve the generic reconstruction label until that evidence exists.
 **Ticket:** T-3760.
 **Recorded:** 2026-11-25 (T-3760).
+
+
+### L-1871-tree-ways-3740 — Reconstructed street planting clear of ways in
+**Liberty:** the existing 1871 street planting keeps its identities, age mix, species proxy and density, but its virtual 0.9 m tree-box envelope now stands clear of reconstructed house doors, picket gates and steps, board crossings, corners and street furniture. The planter projects the same house-front and kit entrance rules the renderer uses onto the walk and moves an obstructing stem to the nearest clear position within 4.2 m. These are usable reconstructed ways, not measured historical planting locations. The original basis remains L-1871-streetscape.
+**Evidence:** the current generated planting has 6,693 street trees, of which 807 move and none are dropped. The stricter check finds 1,376 old violations on 803 stems and none in the resulting planting; the extra four moves preserve a clearance margin. Five affected stems are in the bounded Water Tower review area (1050–1190 E, 1060–1220 N): tree.00216, tree.04351, tree.04355, tree.04357 and tree.04365. No context planting or building is changed. The 1866 Kurz intended waterworks scene (chm_kurz_1866_chicago_water_works_lithograph) helps read the open approaches but does not locate planted stems. The LOC 1s12375 image is after the October 1871 fire, and chm_ichi_05902_water_tower_1890 is about nineteen years later; neither establishes that a tree was absent before the fire. No planting is withdrawn on that basis.
+**How to resolve:** dated pre-fire views or planting records could replace the general street rule with individually sourced planting and entrances.
+**Ticket:** T-3740.
+**Recorded:** 2026-11-28 (T-3740).
+
+### L-tree-close-wood-3833 — Curved sprays, continuous bark and uneven close roots
+**Liberty:** the established species skeletons and size bands still govern the grown trees. Full's close crown holds its three existing sprays at different pitches as well as depths, its branch roots swell slightly into collars, and its bole eases through uneven buttresses into the ground. Accumulated branch length folds within the existing bark tile so adjacent tube segments share the same bark coordinates at a joint. These shading and shape choices suggest woody growth; they are not scans of particular trees. No extra spray, texture or tube face is introduced by this detail refinement.
+**Evidence:** this refines the same elm, oak and willow models and existing bark/leaf atlases under L-tree-architecture-2743. Fixed seeds, cameras and light permit a direct model comparison; the gallery is a diagnostic fixture, not a historical picture or hardware performance reading.
+**How to resolve:** species-specific bark and branch scans, and dated photographs of individually identified trees, could replace these generic surface and junction approximations.
+**Ticket:** T-3833.
+**Recorded:** 2026-11-28 (T-3833).
+
+### L-tree-dated-leaf-3834 — A continuous seasonal viewing model
+**Liberty:** the date shown by the sun and year chip now controls a smooth, deterministic viewing model for tree leaf-out and leaf loss. Broad willow/poplar, elm, maple/linden and oak timing groups and bounded five-day variant offsets give different crowns a different stage. The numerical timing curves are artistic approximations, not observations of Chicago weather in a historical year. Existing yard plants retain their own representative seasonal crown and bloom rules. A surviving bud has a fixed rank and spray orientation, and changing a leaf palette no longer changes the seed that grew its supporting limbs. Evergreen foliage, bare winter wood, the four viewing choices and their representative dates retain their existing contracts. Dated jaunts use their own dates and restore the visitor's view afterward. July flowers stay withheld throughout spring even as leaf colour matures.
+**Evidence:** species identities and yard planting remain the existing records; this adds no species occurrence, historical tree position or new weather source. L-season-view-2481 and L-seasonal-flora-3748 remain the basis for viewing another season. The scene's own date remains its date, including 8 October 1871; choosing summer there still shows 15 July.
+**How to resolve:** dated Chicago phenology observations by species and individual, with uncertainty and weather, could replace the broad timing curves.
+**Ticket:** T-3834.
+**Recorded:** 2026-11-28 (T-3834).
+
+### L-tree-leaf-wind-3835 — Fine leaf motion and quiet distance boundaries
+**Liberty:** grown leaf cards on capable tiers carry a small faster flutter over the existing spatial branch sway and shared gust. The colour, directional-shadow and point-shadow passes use the same deformation and clock; the new motion has zero rest offset at clock zero and is suppressed for wall vines. Light disables the extra motion through a shared uniform, including after a detail switch. Distance hysteresis also applies to trees whose tier has no dissolve, without adding ghost slots or render batches. Full's existing dissolves remain. The oscillation and boundary widths are viewing approximations, not measured tree mechanics or historical wind observations.
+**Evidence:** existing wind controls, rooted flex and outward-only wall-vine attachment stay the authority. No new texture, species, stem or batch is added.
+**How to resolve:** observed motion by branch stiffness, leaf mass and species could replace the current bounded oscillators.
+**Ticket:** T-3835.
+**Recorded:** 2026-11-28 (T-3835).

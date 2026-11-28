@@ -530,6 +530,8 @@ step "Seasonal dates and evergreen atlas tiles retain the four scene years' cont
   node tools/test_vegetation_seasons.mjs
 step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
   node tools/test_tree_phenology.mjs
+step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
+  node tools/test_tree_motion.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs

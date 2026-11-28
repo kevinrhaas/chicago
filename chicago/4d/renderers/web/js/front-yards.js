@@ -605,6 +605,7 @@ export async function createFrontYards({
         const candidate = await grown.build({ ...mats, checkpoint,
           season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
         if (disposed || mine !== buildRevision) { candidate.dispose(); return; }
+        mats.setLeafFlutter?.(wantDetail !== 'light');
         const bumpMap = wantDetail === 'light' ? null : leafRelief;
         if (mats.leafMat.bumpMap !== bumpMap) {
           mats.leafMat.bumpMap = bumpMap;
