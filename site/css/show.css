@@ -73,6 +73,29 @@ button{font:inherit;color:inherit}
   .bar[data-open] .menu{transform:none;opacity:1;visibility:visible}
 }
 
+/* Home: Enter 4D Chicago in the bar. Hidden on the first screen so the page is seen first; it fades in, in the
+   status lamp's place, once the hero has scrolled away (show.js sets data-enter), and steps aside at the launch deck. */
+.bar-slot{display:grid;align-items:center;justify-items:end}
+.bar-slot>*{grid-area:1/1}
+.bar-slot .status{transition:opacity .5s var(--ease),visibility .5s}
+.bar-enter{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 14px 0 15px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:4px;background:rgba(140,245,168,.05);color:var(--accent);font:500 11px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;text-decoration:none;white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .5s var(--ease),transform .5s var(--ease),visibility .5s,background .2s,border-color .2s,box-shadow .2s}
+.bar-enter svg{width:14px;height:14px;transition:transform .2s var(--ease)}
+.bar-enter:hover{border-color:var(--accent);background:rgba(140,245,168,.1);box-shadow:0 0 22px rgba(140,245,168,.14)}
+.bar-enter:hover svg{transform:translateX(2px)}
+.bar[data-enter] .bar-enter{opacity:1;visibility:visible;transform:none}
+.bar[data-enter] .bar-slot .status{opacity:0;visibility:hidden}
+@media(max-width:1020px){.bar-slot .status{display:none}}
+@media(max-width:900px){
+  .bar-slot{order:2;margin-left:auto}
+  .menu-btn{order:3}
+  .bar-in:has(.bar-slot) .menu-btn{margin-left:0}
+  .bar-in:has(.bar-slot){gap:10px}
+  .bar-in .brand{margin-right:8px}
+  .bar-enter{height:44px;padding:0 13px}
+}
+@media(min-width:901px) and (max-width:1100px),(max-width:430px){.bar-enter span{display:none}}
+@media(prefers-reduced-motion:reduce){.bar-enter{transform:none;transition:opacity .2s,visibility .2s}}
+
 /* ---- Buttons -------------------------------------------------------------------------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:4px;border:1px solid var(--edge-strong);background:var(--panel-solid);color:var(--ink);font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),border-color .2s,background .2s,box-shadow .2s}
 .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
