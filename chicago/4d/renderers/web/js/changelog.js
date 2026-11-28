@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3330, ts: '2026-11-28T14:53:38.890Z', date: 'Nov 28, 2026, 8:53 AM CT', title: 'One ticket, one builder: a live claim can\'t be overridden', kind: 'fix',
+    items: [
+      'Nothing in the town changed. Two builders took the same ticket 33 seconds apart this morning and built one stable twice.',
+      'Overriding a stale branch warning no longer overrides another builder\'s fresh claim. Taking a live claim now needs its own flag and a written reason.',
+    ] },
   { v: 3329, ts: '2026-11-28T14:39:28.535Z', date: 'Nov 28, 2026, 8:39 AM CT', title: 'Horse cars run on the 1871 city\'s street railways', kind: 'feature',
     items: [
       'Tracks run down State, Randolph, Madison, Clark and every branch line the sources name.',
