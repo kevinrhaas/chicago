@@ -4315,6 +4315,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/historical_photo_faces.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/horse_walk_v2.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -4412,6 +4416,10 @@
       "wrote_ignored": []
     },
     "tools/lay_driven_wagons_1835.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/lay_horse_railways_1871.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4967,6 +4975,10 @@
       "wrote_ignored": []
     },
     "tools/place_camp_grounds_1835.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/place_1871_house_numbers.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6158,6 +6170,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_historical_photo_faces.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_hoof_audio.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6167,6 +6183,10 @@
       "wrote_ignored": []
     },
     "tools/test_horse_appearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_horse_railway_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6339,6 +6359,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_hair.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_hair_dynamics.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
