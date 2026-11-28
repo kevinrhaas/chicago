@@ -47474,13 +47474,34 @@ Street and up Clark Street past the Sherman House; their flames, drawn as the ci
 fire over the load; and the people in the street stepping out of the way, which White's words allow
 and the staging holds everywhere (nobody comes within 2 m of a moving team). Frear's runaway
 "dashed her to the ground", a woman kneeling in the street: that is not staged in any telling.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight).
+
+**The night's crowd in the streets (T-3816, 2026-11-28):** beyond each stop's staged figures, the
+streets round the front carry the night's crowd, drawn far off by the crowd layer
+(`renderers/web/js/fire-crowd.js`). Attested: that the streets ahead of the fire were crowded with
+people carrying what they could, bundles, bedding and trunks dragged on cords ("The sidewalks were
+crowded with men, women and children, all carrying something", A p. 734; A p. 746), that people
+ran near the fire (Frear, A p. 736), and that sightseers went the other way toward it ("a continual
+stream of curious people ... crowding eagerly forward", Goodspeed 1871 pp. 292-293). Reconstructed:
+who is in which street and where (a seeded draw over the 1871 streets, wearing the dresses and
+looks of the scene's own carded townspeople); how many a metre of street and their shares
+fleeing, running and laden, by the minutes until the fire reaches that part of the street
+(`BANDS`: thickest in the half hour before it, none in its burnt district); their paces (a laden
+walk 1.0-1.45 m/s, a trunk 0.8-1.1, a hurry 1.5-2.1, a run 2.8-4.0, slowed by Weidmann's 1993
+speed-density relation); that each stream keeps to the walk on its right, so the two take opposite
+walks (lanes in counterflow, Helbing and Molnár 1995), with runners and trunks at the roadway's
+edge and its middle left to the teams; that sightseers stop a quarter hour short of the heat; that
+Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked one way and begun
+again; the loads as plain shapes on them; the run as the gait layer's measured run baked on
+each dress's far body; and the burning district's glow on them, an even orange light on their own
+colours (strongest by night and near the fire), not lit from where each fire stands.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
-(`createTeamsterAssembly` `loose`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815).
+(`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
+`renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
