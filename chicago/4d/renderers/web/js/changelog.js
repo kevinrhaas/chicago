@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3335, ts: '2026-11-28T20:38:19.110Z', date: 'Nov 28, 2026, 2:38 PM CT', title: 'Overhear the people of 1904 talking', kind: 'improvement',
+    items: [
+      'Two people chatting on Prairie Avenue now talk it through, turn by turn. Faint from across the street, clear beside them.',
+      'Nobody calls out to you unasked; greet someone and they answer.',
+    ] },
   { v: 3334, ts: '2026-11-28T17:55:30.559Z', date: 'Nov 28, 2026, 11:55 AM CT', title: 'People right beside you are drawn whole sooner', kind: 'fix',
     items: [
       'Walking up to a household on its front steps, the people nearest you are now dressed first, instead of after the far crowd.',
