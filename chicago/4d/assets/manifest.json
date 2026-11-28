@@ -1336,7 +1336,7 @@
       "baked_ao": false,
       "bytes": 129908,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "48617201536fabf0bea2520d98846c5be1f2242686152e6f7caaa929cdaf37a1",
+      "inputs_sha256": "b8103ba0ab5b2d4931291fce09792154a84c80828156b648dd96850a6acbfe45",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "high_house_2021_prairie_coach_house"
