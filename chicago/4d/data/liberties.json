@@ -75720,7 +75720,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": null,
+      "revised": "2026-11-28",
       "fields": [
         {
           "label": "Decision",
@@ -75731,12 +75731,24 @@
           "text": "every line. They are what such a person might say on this street in 1904, kept to the town's own business (callers and calling days, carriages and the first automobiles, the Illinois Central's smoke, the stockyards on a southwest wind, the Iroquois Theater fire of December 1903, the St. Louis fair, servants' half days, the coal and ice men) and to things the tales and asks libraries already record; none is a quotation or anything a source says a person said. The voices are chosen by ear and shared by everyone of a kind: none is a recording of anyone, or claims to be how a particular person sounded. The 9 m reach, the 16-34 s between remarks and the 150 s before the same person speaks again unasked are listening choices."
         },
         {
+          "label": "Conversations (revised 2026-11-28)",
+          "text": "the owner: *\"they deliver a line very loud and it like it's directed at me, I want to overhear their conversations and it should use the same distance algorithm for close up far away and they should be conversations not just a one off line\"*. Nobody now speaks to the visitor unasked: a greeting is answered only when the visitor greets. Two people the day has standing together in a chat (the walkthrough's human days code `chats`) talk one of 26 written conversations for their two voices through, four to six turns, each turn from the speaker's own place, panned in space and as loud as the street's other sounds at that distance (level × (1 − d / 22 m)^1.5, the wheels' and hooves' falloff), and the day keeps them at it until it ends. The conversations are written for the pairs households put together most (gentleman and maid, cook and maid, lady and maid, gentleman and lady, maid and manservant, two maids, and the young people with each of the others), most of them for the evening hours when households come out to talk; 19 of their turns are lines already recorded. When both are of one kind the second speaks in a second stock voice (maid, lady)."
+        },
+        {
+          "label": "Invented",
+          "text": "every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices."
+        },
+        {
           "label": "Re-opens on",
           "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded."
         },
         {
           "label": "Recorded",
           "text": "2026-11-27."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-28."
         }
       ],
       "work_refs": [
