@@ -4,9 +4,14 @@
 # (the town's own JavaScript is CrRendererMain), the GPU's draw and encoder load, the machine's
 # cores, and what the streamer chose for capture and encoding.
 #
-#   bash tools/stream/diagnose.sh [project]
+# With the town's browser started with --remote-debugging-port=9222 (try.sh), it also runs
+# machine/cdp_probe.py from that branch inside the town's network: the town's own frame rate and
+# where its main thread spends a turn of the camera.
+#
+#   bash tools/stream/diagnose.sh [branch]
 set -uo pipefail
-PROJECT=${1:-chicago-stream}
+REF=${1:-dev}
+PROJECT=${PROJECT:-chicago-stream}
 read -r NAME ZONE < <(gcloud compute instances list --project "$PROJECT" --filter='labels.app=chicago-stream' \
   --sort-by=~creationTimestamp --format='value(name,zone.basename())' | head -1)
 [ -n "${NAME:-}" ] || { echo "no session machine is running"; exit 1; }
@@ -23,3 +28,7 @@ ps -eo args | grep -m1 -o -- '--type=gpu-process.*' | tr ' ' '\n' | grep -E 'use
 echo "== streamer"
 docker logs town 2>&1 | grep -i -E 'encoder|capture|zero.?copy|nvenc|dri3|colorspace|framerate|demot|served' | tail -14
 REMOTE
+PROBE="https://raw.githubusercontent.com/kevinrhaas/chicago/$REF/chicago/4d/tools/stream/machine/cdp_probe.py"
+echo "== town (browser debugging port)"
+curl -sfL "$PROBE" | gcloud compute ssh "$NAME" --project "$PROJECT" --zone "$ZONE" --quiet \
+  --command 'sudo nsenter -t "$(sudo docker inspect -f "{{.State.Pid}}" town)" -n python3 -'
