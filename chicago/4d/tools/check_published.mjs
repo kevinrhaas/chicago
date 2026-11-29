@@ -111,6 +111,9 @@ const COPIES = [
   ['data/context/', 'data/context/'],
   // T-3687: the Great Fire's district and hours, read by city-fire.js once a fire time is set.
   ['data/fire/', 'data/fire/'],
+  // T-3859: the context cities' placed landmarks (research.json, their authored list, stays home).
+  ['data/landmarks/1871.json', 'data/landmarks/1871.json'],
+  ['data/landmarks/1904.json', 'data/landmarks/1904.json'],
   ['data/street_surfaces/', 'data/street_surfaces/'],
   ['data/street_section/', 'data/street_section/'],
   ['data/street_trees/', 'data/street_trees/'],

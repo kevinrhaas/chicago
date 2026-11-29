@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1294,
+  "count": 1295,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84311,6 +84311,36 @@
       "work_refs": [
         "T-3844",
         "T-3806"
+      ]
+    },
+    {
+      "id": "L-skyline-landmarks-3859",
+      "title": "Churches, elevators, works and their stacks in the 1871 and 1904 context cities",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the tall landmarks a bird's-eye view of each year shows over its context city: 33 churches, ten grain elevators, the South Side gas works, the Oriental Mills, McCormick's Reaper Works, Lill's brewery, the North Chicago Rolling Mill and six lumber yards in 1871; twelve churches, the Auditorium, Grand Central, Dearborn and Illinois Central stations and the Edison Company's Adams Street power house in 1904. Each landmark is a few plain masses (a nave, roof, tower and spire; an elevator's bins and cupola; a works' shops and stacks; a yard's piles) at its kind's common heights, one draw per year, faded with the 1904 context and burning on the 1871 fire clock with the blocks round it. The context's own stand-ins give way to each landmark; a landmark a placed structure touches is not drawn."
+        },
+        {
+          "label": "Evidence",
+          "text": "Every landmark names its sources (the research data): the 1871 and 1902 directories' church lists for corners and blocks; Andreas, vol. 2, for the churches' fabric and towers, the elevators (pp. 373-376), the Rolling Mill (p. 166) and the fire's account of which stood; Andreas, vol. 3, for St. John's, the Holy Family and Trinity; Colbert and Chamberlin for the river's lumber yards, elevators and works (pp. 176, 206, 213, 294, 340, 342); the Rand, McNally guide of 1893 for the stations' and the Auditorium's towers and the Edison power house. Where a source names the corner it is used; the card says when it names only the block, the stretch of river or the corner without its quarter."
+        },
+        {
+          "label": "Limits",
+          "text": "The heights of naves, towers and spires are the size class's (small, medium, large), not measured, except where the 1893 guide gives a tower's height. Which quarter of a named corner, the spot along a named bank, and the spots of six lumber yards and four elevators the sources name without a place, are this project's choices, graded `reconstructed` on the card. A 1904 landmark that fell on the 1904 context's filled street lines north of Twelfth Street moved up to 16 m off them. The many churches and works the sources list beyond these are not drawn."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3859"
       ]
     },
     {
