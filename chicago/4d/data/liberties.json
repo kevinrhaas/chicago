@@ -75729,7 +75729,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": "2026-11-28",
+      "revised": "2026-11-29",
       "fields": [
         {
           "label": "Decision",
@@ -75748,6 +75748,10 @@
           "text": "every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices."
         },
         {
+          "label": "Quieter (revised 2026-11-29)",
+          "text": "the owner: *\"the overheard conversation as you walk down the street are a little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on the sidewalk past them but harder nearly cant hear them from the street\"*. A voice is now 0.45 at the speaker's side (a quarter under 0.6), holds it out to 1.5 m, then falls more steeply than the wheels and hooves: level × (1 − (d − 1.5 m) / 9.5 m)^2.5, silent from 11 m, captioned within 5 m. Passing them on the walk it is about a fifth quieter than before; from the roadway's middle, 5-8 m off, 9-22 dB quieter; across it, gone. These numbers are listening choices too."
+        },
+        {
           "label": "Re-opens on",
           "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded."
         },
@@ -75757,7 +75761,7 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-28."
+          "text": "2026-11-29."
         }
       ],
       "work_refs": [
