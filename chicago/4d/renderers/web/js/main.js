@@ -130,6 +130,8 @@ import { createNameCards, cardTheme, gradeOf, nameCardGrades } from './name-card
 import { supportsTownTransport } from './transport-scenes.js';
 import { createWells } from './wells.js';
 import { createTimeStream } from './time-stream.js';
+import { createTimePortal } from './time-portal.js';
+import { createTransitMusic, transitLevel } from './transit-music.js';
 import { createTelemetry } from './arrival-telemetry.js';
 import { paintArrivalDevice } from './arrival-device.js';
 import { setDraftHorseTextureCap } from './draft-horse-assets.js';
@@ -2006,6 +2008,7 @@ function flipSoundKey(key) {
   const slider = document.getElementById(`s-sound-${key.replace(/^sound/, '').toLowerCase()}`);
   if (api.hud && slider) { slider.value = String(change[key]); slider.dispatchEvent(new Event('input', { bubbles: true })); }
   paintSoundToggle(); void loadSound().then(sound => sound?.sync());
+  transitLevelAt = -Infinity; api.transitMusic?.sync();
 }
 soundToggle?.addEventListener('click', () => flipSoundKey(MUTE_KEYS.all));
 for (const k of muteKeys) {
@@ -2022,6 +2025,27 @@ Object.defineProperty(api, 'audio', { get: () => gesture.audio, enumerable: true
 applyStrings(document);
 // T-2658: each researched setting's "Why?" opens its bubble of 40 words at most; Researcher
 // mode, which puts the button away for the full essay, closes an open one.
+// T-3889: the arrival as a time portal. The ticker's year is the one clock: it sets the portal's
+// era colours and the stream's NOW row (js/time-portal.js), and each era's theme from the score
+// fades in as the ticker enters it (js/transit-music.js), only when Sound is on or the launch
+// page's music was playing as the visitor left it. Both let go on landing.
+let transitLevelAt = -Infinity, transitLevelNow = 0;
+api.transitMusic = createTransitMusic({ targetYear: Number(YEAR) || 1835,
+  catalogUrl: new URL('../audio/catalog.json', import.meta.url),
+  level: () => {
+    const at = performance.now();
+    if (at - transitLevelAt > 500) {
+      transitLevelAt = at;
+      let launchMusic = null, launchVolume = null;
+      try { launchMusic = localStorage.getItem('chicago4d.launch.music'); launchVolume = localStorage.getItem('chicago4d.launch.musicVolume'); } catch { /* private mode */ }
+      transitLevelNow = document.hidden ? 0 : transitLevel({ settings: soundNow().current, launchMusic, launchVolume });
+    }
+    return transitLevelNow;
+  } });
+api.portal = createTimePortal({ el: document.getElementById('time-portal'),
+  nowYearEl: document.getElementById('arrival-now-year'), music: api.transitMusic });
+bootController.on('ready', () => api.portal?.land());
+bootController.on('error', event => { if (event?.phase?.essential !== false) api.transitMusic?.stop(); });
 const arrival = createArrival({
   boot: bootController,
   journey,
@@ -2051,7 +2075,7 @@ const arrival = createArrival({
   observatoryEl: document.getElementById('gate-observatory'),
   detailsEl: document.getElementById('gate-details'),
   detailEl: document.getElementById('gate-detail'),
-  onYear: year => { api.timeStream?.passYear(year); api.telemetry?.year(year); api.sound?.ticker(year); },
+  onYear: year => { api.portal?.year(year); api.timeStream?.passYear(year); api.telemetry?.year(year); api.sound?.ticker(year); },
   onWelcome: () => api.welcome?.show(),
 });
 api.arrival = arrival;
@@ -2066,6 +2090,7 @@ api.telemetry = createTelemetry({ boot: bootController, targetYear: Number(YEAR)
   yearsEl: document.querySelector('#arrival-readout [data-telemetry="years"]') });
 api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast,
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
+  tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
   onDeck: deck => api.telemetry?.setDeck(deck) });
 void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });

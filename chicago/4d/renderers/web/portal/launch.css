@@ -197,7 +197,11 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 @media (max-width:520px){.admin-people li{grid-template-columns:minmax(0,1fr)}.admin-people .acts{grid-column:1;grid-row:auto;margin-top:6px}}
 
 /* The jump. */
-.launching{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--page);color:var(--screen-ink);font-family:var(--font-mono);animation:fadein .35s ease both}
+/* T-3889: the veil is the time portal itself (walk/css/time-portal.css), opening from the chosen
+   tile; the year and the line ride on it, as they do on the arrival's far side. */
+.launching{position:fixed;inset:0;z-index:50;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#010105;color:var(--screen-ink);font-family:var(--font-mono);text-shadow:0 0 18px rgba(0,0,0,.7)}
+.launching .launching-year{color:#fff;mix-blend-mode:screen;text-shadow:0 0 30px color-mix(in srgb,var(--accent) 60%,transparent);animation:launching-year 1s cubic-bezier(.2,.8,.25,1) both}
+@keyframes launching-year{from{opacity:0;transform:scale(.6);letter-spacing:.1em}}
 .launching[hidden]{display:none}
 .launching-eyebrow{margin:0;font-size:11px;letter-spacing:.24em}
 .launching-year{margin:0;font:var(--display-weight) clamp(96px,20vw,220px)/1 var(--font-display);letter-spacing:-.05em;color:var(--ink)}

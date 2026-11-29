@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="./css/card.css">
 <link rel="stylesheet" href="./css/recall.css">
 <link rel="stylesheet" href="./css/skins.css">
+<link rel="stylesheet" href="./css/time-portal.css">
 <link rel="stylesheet" href="./css/signin.css">
 <script src="./js/skin.js"></script>
 
@@ -71,6 +72,9 @@
 <!-- Tap to start. Gates pointer lock and the audio context, never the render:
      the town is already drawn behind this panel. -->
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <!-- T-3889: the time portal behind the device for the whole load (css/time-portal.css; its era
+       and pulse from js/time-portal.js). It lets go of the town when the device turns to Home. -->
+  <div id="time-portal" class="time-portal" aria-hidden="true"><i class="tp-arms"></i><i class="tp-arms tp-arms-b"></i><i class="tp-rings"></i><i class="tp-rings tp-rings-b"></i><i class="tp-streaks"></i><i class="tp-core"></i></div>
   <div class="gate-card">
     <!-- T-2617: on its back face (Home) the arrival device wears the Navigator's screen code. -->
     <div class="gate-code" aria-hidden="true"><span>NAVIGATOR MK II</span><span>SCR 01 · HOME</span></div>
@@ -118,35 +122,45 @@
           <li data-group="people" data-phases="people interaction"><i></i>People</li>
         </ul>
       </div>
+      <!-- T-3889: ONE time stream (owner, 2026-11-29: "clean up the screen so that its not two time
+           streams"). Captions come up as the ticker passes their year (js/time-stream.js), hold for
+           about 2 s, then move onto the tape above, dimmer; the row at the foot is now — the year
+           the ticker is passing (js/time-portal.js) and where the trip stands. So a caption is never
+           read as the present once the ticker has gone by it. -->
       <div class="arrival-screen">
-        <div class="arrival-screen-head" aria-hidden="true"><span data-str="arrival.screen.head">Screen 01 · Arrival sequence</span><span class="arrival-live"><i></i>Link</span></div>
-        <p id="arrival-headline" class="arrival-headline" aria-hidden="true" data-str="arrival.title.0">Preparing your arrival</p>
-        <ol id="arrival-log" class="arrival-log" aria-hidden="true"><li></li><li></li><li></li></ol>
-        <p id="arrival-card" class="arrival-card" aria-live="polite" data-str="arrival.card.default">Drawing on previously researched sources</p>
-        <!-- T-2611: the time-stream. As the ticker passes a landmark year this screen cuts to
-             its caption for about 2 s (js/time-stream.js, from data/timestream/<year>.json),
-             over the headline and log rows, so the device does not change size. The words
-             are spoken once, by the polite line under it; the visible copy stays silent. -->
+        <div class="arrival-screen-head" aria-hidden="true"><span data-str="arrival.timestream.head">Time-stream</span><span class="arrival-live"><i></i>Link</span></div>
+        <ol id="arrival-tape" class="arrival-tape" aria-hidden="true"></ol>
+        <!-- T-2611: the caption the ticker is passing; its words are spoken once, by the polite line under it. -->
         <div id="arrival-timestream" class="arrival-timestream" data-state="off" aria-hidden="true">
           <p class="arrival-timestream-head"><span data-str="arrival.timestream.head">Time-stream</span><b data-ts="year"></b><span data-ts="grade"></span></p>
           <p class="arrival-timestream-text" data-ts="text"></p>
         </div>
         <p id="arrival-timestream-say" class="visually-hidden" aria-live="polite"></p>
+        <p class="arrival-now" aria-hidden="true"><b id="arrival-now-year" class="arrival-now-year"></b><span id="arrival-headline" class="arrival-headline" data-str="arrival.title.0">Preparing your arrival</span></p>
       </div>
-      <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
-        <div><dt data-str="arrival.readout.payload">Payload</dt><dd data-read="bytes">— MB</dd></div>
-        <div><dt data-str="arrival.readout.link">Link</dt><dd data-read="rate">— MB/s</dd></div>
-        <div><dt data-str="arrival.readout.eta">ETA</dt><dd data-read="eta">T-··:··</dd></div>
-        <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
-        <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
-      </dl>
-      <!-- T-3539: the Observatory's device meter, on every year's loading screen, from the
-           profile this boot chose by (js/arrival-device.js): the score, why it reads so
-           (graphics, shared memory, memory, cores) and what this device will draw. -->
-      <div id="arrival-device" class="arrival-device" data-state="reading" role="group" aria-label="This device">
-        <p class="arrival-device-head" aria-hidden="true"><span data-str="arrival.device.head">This device</span><span class="arrival-device-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b data-dev="score">··</b><em data-dev="grade" data-str="arrival.device.reading">Reading</em></p>
-        <p class="arrival-device-line" data-dev="assess" aria-hidden="true"></p>
-        <p class="arrival-device-line arrival-device-setup" data-dev="setup" aria-hidden="true"></p>
+      <!-- T-3889: the machine's own measurements, kept but quieter (owner: "a little less important
+           … scrolling green screen"): the status log, the loading card, the payload / link / ETA /
+           years-to-go strip and the device meter, on one small phosphor screen that crawls. -->
+      <div class="arrival-crt">
+        <div class="arrival-crt-roll">
+          <ol id="arrival-log" class="arrival-log" aria-hidden="true"><li></li><li></li><li></li></ol>
+          <p id="arrival-card" class="arrival-card" aria-live="polite" data-str="arrival.card.default">Drawing on previously researched sources</p>
+          <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
+            <div><dt data-str="arrival.readout.payload">Payload</dt><dd data-read="bytes">— MB</dd></div>
+            <div><dt data-str="arrival.readout.link">Link</dt><dd data-read="rate">— MB/s</dd></div>
+            <div><dt data-str="arrival.readout.eta">ETA</dt><dd data-read="eta">T-··:··</dd></div>
+            <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
+            <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
+          </dl>
+          <!-- T-3539: the Observatory's device meter, on every year's loading screen, from the
+               profile this boot chose by (js/arrival-device.js): the score, why it reads so
+               (graphics, shared memory, memory, cores) and what this device will draw. -->
+          <div id="arrival-device" class="arrival-device" data-state="reading" role="group" aria-label="This device">
+            <p class="arrival-device-head" aria-hidden="true"><span data-str="arrival.device.head">This device</span><span class="arrival-device-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b data-dev="score">··</b><em data-dev="grade" data-str="arrival.device.reading">Reading</em></p>
+            <p class="arrival-device-line" data-dev="assess" aria-hidden="true"></p>
+            <p class="arrival-device-line arrival-device-setup" data-dev="setup" aria-hidden="true"></p>
+          </div>
+        </div>
       </div>
     </div>
     <p class="gate-sub" id="gate-sub" aria-live="polite" hidden data-str="arrival.sub.loading">Loading the scene…</p>
