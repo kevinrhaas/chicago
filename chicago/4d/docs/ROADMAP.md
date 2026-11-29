@@ -1,11 +1,3 @@
-## T-3740 / T-3833–T-3835 — Better Trees follow-up (28 November 2026)
-
-Owner-approved group: clear 1871 street approaches, close wood and spray refinement, continuous
-seasonal crowns and fine wind with stable distance boundaries. The implementation is described in STATUS; complete source-bound Native,
-published desktop/phone and original performance gates before
-merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
-No production promotion is part of this pass.
-
 ## T-3839 — Photo skin continuity and archive albedo (28 November 2026)
 
 Owner screenshots of John Glessner, Martha Williamson, August Billings and Marie Otis
@@ -7017,3 +7009,12 @@ Owner review of Alice’s app render identified pointed chest detail beneath the
 ### T-3848 — Revised six-view Stirling references (28 November 2026)
 
 Apply the owner's improved Dorothy and Alice models as fitted full-head skins and period reference cards, using Sarah Grey as the visual benchmark. Preserve the earlier atlas references as explicit archives, exact 1904 person bindings, recorded ages and household roles. Validate front, profiles, hair, eyes, skin/neck blending and the shared bodice fix in the actual app, including the Light tier and mobile. Generated unseen angles and period styling remain reconstructed. Grouped with T-3836, T-3839 and T-3847 for one release qualification.
+
+## T-3740 / T-3833–T-3835 — Better Trees follow-up (28 November 2026)
+
+Owner-approved group: clear 1871 street approaches, close wood and spray refinement, continuous
+seasonal crowns and fine wind with stable distance boundaries. The implementation is described in STATUS; complete source-bound Native,
+published desktop/phone and original performance gates before
+merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
+No production promotion is part of this pass.
+
