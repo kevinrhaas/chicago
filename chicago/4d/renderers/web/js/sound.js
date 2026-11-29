@@ -11,7 +11,7 @@ export function mayStartEarly({ nav = globalThis.navigator, transfer = false } =
 }
 export function createSound({ audio = () => null, unlock = null, early = false,
   settings = () => null, scene = () => '', environment = () => ({}), workEnvironment = () => ({}), journey = null,
-  jaunt = () => null,
+  jaunt = () => null, roam = () => null,
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   doc = globalThis.document ?? null, recordings = createRecordedAudio,
   every = (fn, ms) => setInterval(fn, ms), cancelEvery = clearInterval } = {}) {
@@ -46,7 +46,7 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       speech.gain.setTargetAtTime(curve(levels.narration), ctx.currentTime, .08);
       const inTown = !journey || ['exploring', 'inspecting', 'on-jaunt', 'touring'].includes(journey.state);
       recorded.sync({ active, ambienceOn: levels.ambience > 0, effectsOn: levels.effects > 0, musicOn: levels.music > 0 && inTown,
-        musicLevel: levels.music, year: scene(), jaunt: jauntNow() });
+        musicLevel: levels.music, year: scene(), jaunt: jauntNow(), roam: roamNow() });
     }
     return state();
   }
@@ -58,6 +58,8 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       return { id: s.jaunt.id, version_of: s.jaunt.version_of ?? null, phase: s.phase, stop, session: s.session ?? null };
     } catch { return null; }
   }
+  // T-3865: the roam under way ({ kind, at }), for its own bed (recorded-audio.js § roamCueFor).
+  function roamNow() { try { return roam() ?? null; } catch { return null; } }
   function state() {
     return { context: ctx?.state ?? 'none', levels: { ...levels }, silent: !active, hum: false,
       ambience: active && levels.ambience > 0 ? String(scene()) : null,
