@@ -104,6 +104,22 @@ function watchEnvironment(mesh) {
   };
 }
 
+/** Give an added photographic hair layer the same sky-fill policy as its skin.
+ * r185 otherwise substitutes scene intensity for the material's own scale. The
+ * shared sky texture stays scene-owned; no per-person environment is allocated. */
+export function bindEnvironmentFill(mesh, scale = SKIN.environment) {
+  const material=mesh?.material;
+  if(!material?.isMeshStandardMaterial||material.userData.chiHumanEnvironment)return;
+  const uniforms={chiEnvironmentScale:{value:1}};
+  material.envMapIntensity=scale;
+  chain(material,'chicago-photo-hair-environment-v1',uniforms,shader=>{
+    shader.fragmentShader=ENVIRONMENT_DECLARE+shader.fragmentShader
+      .replace('#include <envmap_physical_pars_fragment>',environmentLighting);
+  });
+  patched.set(material,uniforms);material.userData.chiHumanEnvironment=uniforms;
+  watchEnvironment(mesh);
+}
+
 // Shared: the bind pose in metres, and a small value noise.
 const VERTEX_DECLARE = `
 uniform mat4 chiSkinRest;
@@ -993,11 +1009,9 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
     };
     const x0 = Math.min(U[0][0], D[0][0]), x1 = Math.max(U[U.length - 1][0], D[D.length - 1][0]);
     const c = eye(side > 0 ? 'eye_l' : 'eye_r');
-    // The angle about the eye's centre, in the plane of up and forward.
-    const angle = (y, z) => Math.atan2(y - c[1], z - c[2]);
     for (let i = 0; i < n; i++) {
       const x = L[3 * i], y = L[3 * i + 1], z = L[3 * i + 2], ax = Math.abs(x);
-      let d = [0, 0, 0], th = 0;
+      let d = [0, 0, 0];
       if (Math.sign(x) === side && ax > x0 - BLINK.corner_cm && ax < x1 + BLINK.corner_cm && z > c[2] - .2 && Math.abs(y - c[1]) < 2.5) {
         const u = at(U, ax), l = at(D, ax), meetY = l[1] + BLINK.meet * (u[1] - l[1]);
         const wc = 1 - smooth(0, BLINK.corner_cm, Math.max(x0 - ax, ax - x1, 0));
@@ -1005,12 +1019,16 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
         const edge = upper ? u : l, h = upper ? y - u[1] : l[1] - y;
         const w = (1 - smooth(0, upper ? BLINK.upper_cm : BLINK.lower_cm, Math.max(0, h))) * wc;
         if (w > 0) {
-          const r = Math.hypot(edge[1] - c[1], edge[2] - c[2]);
-          const shut = Math.atan2(meetY - c[1], Math.sqrt(Math.max(0, r * r - (meetY - c[1]) ** 2))) - angle(edge[1], edge[2]);
-          // Turned about the eye's centre by the edge's own turn, scaled down away from it.
-          th = shut * w;
-          const cs = Math.cos(th), sn = Math.sin(th), dy = y - c[1], dz = z - c[2];
-          d = [0, dz * sn + dy * cs - dy, dz * cs - dy * sn - dz];
+          // T-3864: the lid has thickness. Turning its outer rim by the
+          // inner margin's angle drives the upper rim through the lower one.
+          // Move every depth of the margin to one seam, retaining each
+          // vertex's own radius about the globe. Rows above/below remain
+          // ordered; the small overhanging rim cannot cross the seam.
+          const dy = y - c[1], dz = z - c[2];
+          const marginY = meetY + (upper ? 1 : -1) * Math.max(0, h);
+          const moveY = (marginY - y) * w, nextY = dy + moveY;
+          const nextZ = Math.sign(dz || 1) * Math.sqrt(Math.max(0, dy * dy + dz * dz - nextY * nextY));
+          d = [0, moveY, nextZ - dz];
         }
       }
       v.copy(f.y).multiplyScalar(d[1] / 100).addScaledVector(f.z, d[2] / 100).applyMatrix3(back);
