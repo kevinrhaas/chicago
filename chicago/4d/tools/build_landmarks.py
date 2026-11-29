@@ -259,11 +259,15 @@ def rect(e, n, w, d, bearing):
 # A gable's ridge runs along z; a cylinder's w and d are its diameter.
 # ------------------------------------------------------------------------------------------
 
-def finish(parts):
-    """Centre the parts on their footprint; give the footprint and the top."""
+def finish(parts, frame=None):
+    """Centre the parts on their footprint; give the footprint and the top. A `frame` (w, d) keeps
+    the parts where they are and makes that outline, centred on the origin, the footprint."""
     x0 = min(p[1] - p[4] / 2 for p in parts); x1 = max(p[1] + p[4] / 2 for p in parts)
     z0 = min(p[2] - p[6] / 2 for p in parts); z1 = max(p[2] + p[6] / 2 for p in parts)
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    if frame:
+        cx, cz = 0.0, 0.0
+        x0, x1, z0, z1 = -frame[0] / 2, frame[0] / 2, -frame[1] / 2, frame[1] / 2
     out = [[p[0], round(p[1] - cx, 2), round(p[2] - cz, 2)] + [round(v, 2) for v in p[3:7]] + [p[7]] for p in parts]
     return out, round(x1 - x0, 2), round(z1 - z0, 2), round(max(p[3] + p[5] for p in parts), 2)
 
@@ -418,6 +422,100 @@ def pier_parts(f):
     return finish(parts)
 
 
+def pens_layout(f):
+    """T-3874: a stock-yard's pens in its own frame (x across, z along): blocks of pens between
+    alleys, cut in two by the yard's main avenue. Returns the blocks [x0, z0, x1, z1, covered,
+    kept_clear] and the clear ground between them as rectangles [x0, z0, x1, z1]."""
+    w, d = f["w"], f["d"]
+    bw, bd = f["block"]
+    a = f.get("alley", 8.0)
+    av = f.get("avenue")
+    bands = [(-d / 2, d / 2)]
+    if av:
+        bands = [(-d / 2, av["z"] - av["w"] / 2), (av["z"] + av["w"] / 2, d / 2)]
+    ncols = max(1, round((w - a) / (bw + a)))
+    cw = (w - a) / ncols - a
+    blocks, clear = [], []
+    if av:
+        clear.append([-w / 2, bands[0][1], w / 2, bands[1][0]])
+    covered = [tuple(r) for r in f.get("covered", [])]       # [c0, r0, c1, r1] block-index rects, rows counted from the south
+    keep = f.get("buildings", [])
+    row0 = 0
+    for z0, z1 in bands:
+        nrows = max(1, round((z1 - z0 - a) / (bd + a)))
+        rh = (z1 - z0 - a) / nrows - a
+        for r in range(nrows + 1):            # the alleys across the band
+            zz = z0 + r * (rh + a)
+            clear.append([-w / 2, zz, w / 2, zz + a])
+        for r in range(nrows):
+            bz0 = z0 + a + r * (rh + a)
+            for c in range(ncols + 1):        # the alleys along the band, between its blocks
+                xx = -w / 2 + c * (cw + a)
+                clear.append([xx, bz0, xx + a, bz0 + rh])
+            for c in range(ncols):
+                bx0 = -w / 2 + a + c * (cw + a)
+                rect_ = [bx0, bz0, bx0 + cw, bz0 + rh]
+                cov = any(c0 <= c <= c1 and r0 <= row0 + r <= r1 for c0, r0, c1, r1 in covered)
+                held = any(abs((rect_[0] + rect_[2]) / 2 - b[0]) < (cw + b[2]) / 2 + 2
+                           and abs((rect_[1] + rect_[3]) / 2 - b[1]) < (rh + b[3]) / 2 + 2 for b in keep)
+                blocks.append(rect_ + [cov, held])
+        row0 += nrows
+    return blocks, clear
+
+
+def pens_parts(f):
+    """A stock-yard's pens: in each open block the fences of its pens (a low plank fence on the
+    pen lines, which is what a bird's-eye view reads), each covered block a long low shed; the
+    yard's own buildings standing in the blocks kept clear for them."""
+    blocks, _ = pens_layout(f)
+    pw, pd = f.get("pen", [12.0, 12.0])
+    fh, ft = f.get("fence_h", 1.6), f.get("fence_t", 0.3)
+    mat = f.get("mat", "timber_pen")
+    parts = []
+    for x0, z0, x1, z1, cov, held in blocks:
+        bw, bd = x1 - x0, z1 - z0
+        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        if held:
+            continue
+        if cov:
+            # two sheds back to back down the block, their ridges along it
+            for s in (-1, 1):
+                parts.append(["box", cx + s * bw / 4, cz, 0, bw / 2 - 0.6, f.get("shed_eave", 3.2), bd, "timber_grey"])
+                parts.append(["gable", cx + s * bw / 4, cz, f.get("shed_eave", 3.2), bw / 2 - 0.6, f.get("shed_rise", 1.8), bd, "roof_dark"])
+            continue
+        nx, nz = max(1, round(bw / pw)), max(1, round(bd / pd))
+        for k in range(nz + 1):
+            parts.append(["box", cx, z0 + k * bd / nz, 0, bw, fh, ft, mat])
+        for k in range(nx + 1):
+            parts.append(["box", x0 + k * bw / nx, cz, 0, ft, fh, bd, mat])
+    for b in f.get("buildings", []):
+        x, z, w, d, h = b[:5]
+        bmat = b[5] if len(b) > 5 else "brick"
+        parts.append(["box", x, z, 0, w, h, d, bmat])
+        parts.append(["gable", x, z, h, w, min(4.0, w * 0.22), d, "roof_dark"])
+    for x, z, w, d, h in f.get("platforms", []):    # the railways' unloading platform and its chutes
+        parts.append(["box", x, z, 0, w, h, d, "timber_grey"])
+    # the yard keeps its own frame: its footprint is its outline, whatever its outer blocks hold
+    return finish(parts, frame=(f["w"], f["d"]))
+
+
+def building_parts(f):
+    """A plain building of the period: its blocks under low roofs (a hotel, an exchange, a pavilion)."""
+    parts = []
+    for (dx, dz, ww, dd, hh) in f["blocks"]:
+        parts.append(["box", dx, dz, 0, ww, hh, dd, f.get("mat", "brick")])
+        parts.append(["gable", dx, dz, hh, ww, min(f.get("rise", 4.0), ww * 0.22), dd, f.get("roof_mat", "roof_dark")])
+        windows(parts, ww, dd, 1.4, 1.2, max(3, round(dd / 5)))
+        for k in range(1, int(hh // 3.6)):
+            windows(parts, ww, dd, 1.4, 1.2 + k * 3.6, max(3, round(dd / 5)))
+    for (dx, dz, h, r) in f.get("stacks", []):
+        parts.append(["cylinder", dx, dz, 0, r, h, r, "brick_dark"])
+    if f.get("dome"):
+        dm = f["dome"]
+        parts.append(["pyramid", dm.get("at", [0, 0])[0], dm.get("at", [0, 0])[1], dm["y0"], dm["w"], dm["h"], dm["d"], dm.get("mat", "glass_dark")])
+    return finish(parts)
+
+
 def parts_for(L):
     k, f = L["kind"], L.get("form", {})
     if k == "shed":
@@ -436,6 +534,10 @@ def parts_for(L):
         return yard_parts(f, L["id"])
     if k == "tower_building":
         return tower_building_parts(f)
+    if k == "pens":
+        return pens_parts(f)
+    if k == "building":
+        return building_parts(f)
     raise SystemExit(f"{L['id']}: unknown kind {k}")
 
 
@@ -736,7 +838,21 @@ def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
     return out
 
 
-def build_grounds(R, year, plan, rail04, box, src_ids, problems):
+def pens_ground_polys(row, form, kinds):
+    """T-3874: the ground of a stock-yard's pens, from the same layout its fences are drawn on:
+    the planked floor of each block of pens, and the alleys, avenue and building ground between."""
+    blocks, clear = pens_layout(form)
+    t = math.radians(row["bearing"])
+    u = (math.sin(t), math.cos(t)); v = (u[1], -u[0])
+    world = lambda x, z: [round(row["e"] + x * v[0] + z * u[0], 1), round(row["n"] + x * v[1] + z * u[1], 1)]
+    quad = lambda x0, z0, x1, z1: [world(x0, z0), world(x1, z0), world(x1, z1), world(x0, z1)]
+    out = [{"kind": kinds["pen"] if not held else kinds["clear"], "pts": quad(x0, z0, x1, z1)}
+           for x0, z0, x1, z1, cov, held in blocks]
+    out += [{"kind": kinds["clear"], "pts": quad(*c)} for c in clear]
+    return out
+
+
+def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
     rows, tracks = [], []
     explicit = []
     for g in R.get("grounds", []):
@@ -768,6 +884,12 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                 for a, b in zip(line, line[1:]):
                     for off in dv.get("tracks", []):
                         tracks.append(offset_line(a, b, off))
+        elif dv and dv["from"] == "pens":
+            hit = (placed or {}).get(dv["landmark"])
+            if not hit:
+                problems.append(f"ground {g['id']} ({year}): no placed landmark {dv['landmark']}")
+            else:
+                polys += pens_ground_polys(hit[0], hit[1], dv["kinds"])
         elif dv and dv["from"] == "ic_fill_1904":
             polys += ic_fill_1904_polys(rail04, dv["step_m"], g["kind"], dv.get("n_min", -1e9))
         elif dv:
@@ -784,14 +906,15 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                 problems.append(f"ground {g['id']}: a polygon of fewer than three points")
             if p["kind"] not in R["ground_kinds"]:
                 problems.append(f"ground {g['id']}: unknown ground kind {p['kind']}")
-            if box and not all(box[0] - 150 <= q[0] <= box[1] + 150 and box[2] - 150 <= q[1] <= box[3] + 150 for q in p["pts"]):
+            if box and not g.get("beyond_context") and not all(box[0] - 150 <= q[0] <= box[1] + 150 and box[2] - 150 <= q[1] <= box[3] + 150 for q in p["pts"]):
                 problems.append(f"ground {g['id']} ({year}): outside the context's extent")
         rows.append({"id": g["id"], "name": g["name"], "where": g["where"], "says": g["says"],
                      "surface": g["surface"], "grade": g["grade"],
                      "position_grade": g.get("position_grade", g["grade"]),
                      "surface_grade": g.get("surface_grade", "reconstructed"),
                      "placed_by": g["placed_by"], "sources": g["sources"], "note": g.get("note", ""),
-                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys]})
+                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys],
+                     **({"liberty": g["liberty"], "ticket": g.get("ticket")} if g.get("liberty") else {})})
     tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
               if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]
     return rows, tracks
@@ -799,7 +922,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
 
 KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
               "yard": "A lumber yard", "tower_building": "A tower", "shed": "A railway's depot or freight house",
-              "pier": "A harbour pier"}
+              "pier": "A harbour pier", "pens": "A stock-yard's pens", "building": "A building"}
 GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
                "reconstructed": "of a sort the sources name here, its spot this project's choice"}
 
@@ -812,8 +935,11 @@ def build(check=False):
     src_ids = {p.stem for p in (ROOT / "data/sources").glob("*.json")}
     problems = []
     outs = {}
+    beyond_h = {"1871": load(ROOT / "data/context/1871.json")["surface_heights_m"]["ground"],
+                **{y: v["ground_h"] for y, v in R.get("beyond_ground", {}).items()}}
     for year in ("1871", "1904"):
         rows = []
+        placed = {}
         for L0 in R["landmarks"]:
             if year not in L0["years"]:
                 continue
@@ -831,6 +957,10 @@ def build(check=False):
                 hit = None if "river" in L["at"] else plan.on_carriageway(p["pts"])
                 if hit:
                     problems.append(f"{L['id']} (1871): stands on a carriageway at {p['e']:.0f},{p['n']:.0f} ({hit})")
+            elif L.get("beyond_context"):
+                # T-3874: past the 1904 context's last street, on the scene's own lines carried
+                # south at their pitch (the record's `placed_by` says how); no street to clear
+                pass
             else:
                 # the 1904 context draws its own street lines (measured south of Twelfth Street,
                 # filled at an even pitch north of it): a landmark that falls on one of them
@@ -860,8 +990,13 @@ def build(check=False):
                    "where": L["where"], "says": says, "sources": L["sources"], "note": L.get("note", "")}
             if L.get("burned_1871") and year == "1871":
                 row["burned_1871"] = True
+            if L.get("beyond_context"):
+                row["beyond_context"] = True
+            if L.get("liberty"):          # a record under its own ticket's liberty (T-3874)
+                row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
             rows.append(row)
-        grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems)
+            placed[L["id"]] = (row, L["form"])
+        grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems, placed)
         doc = {
             "_doc": f"GENERATED by tools/build_landmarks.py from data/landmarks/research.json -- do not hand-edit. "
                     f"The tall landmarks of the {year} context city: each a few primitive parts in its own frame "
@@ -872,6 +1007,9 @@ def build(check=False):
             "ticket": R["ticket"], "liberty": R["liberty"], "scene": year,
             "ground_ticket": R["ground_ticket"], "ground_liberty": R["ground_liberty"],
             "fade": year == "1904",
+            # T-3874: the height of the scene's ground past its terrain's grid (the land grade
+            # its skirt carries on at), for what is drawn beyond the context's edge
+            "beyond_h": beyond_h.get(year),
             "materials": R["materials"],
             "ground_kinds": R["ground_kinds"],
             "count": len(rows),

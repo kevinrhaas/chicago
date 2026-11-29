@@ -130,11 +130,22 @@ function hash2(e, n) {
   return v - Math.floor(v);
 }
 
+/**
+ * T-3874: the ground's height, carried past the terrain's grid. What a scene draws beyond its
+ * context's edge (the Union Stock Yards, south of the 1871 city limit) stands on the land grade
+ * the terrain's skirt carries on at (`doc.beyond_h`), not on the grid's out-of-bounds fallback.
+ */
+function heightOf(terrain, doc) {
+  const beyond = doc.beyond_h;
+  if (!Number.isFinite(beyond) || typeof terrain.inBounds !== 'function') return (e, n) => terrain.surfaceHeight(e, n);
+  return (e, n) => (terrain.inBounds(e, n) ? terrain.surfaceHeight(e, n) : beyond);
+}
+
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
 function groundSoup(doc, terrain, colourOfHex, edgeM) {
   const pos = []; const col = []; const ranges = [];
   const kinds = doc.ground_kinds ?? {};
-  const h = (e, n) => terrain.surfaceHeight(e, n);
+  const h = heightOf(terrain, doc);
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
   const emit = (a, b, c, rgb, jit) => {
     for (const [e, n] of [a, b, c]) {
@@ -213,7 +224,7 @@ export function groundCard(g, doc) {
   const ids = [...new Set(g.sources.map((s) => s.id))];
   return {
     id: `ground:${doc.scene}:${g.id}`,
-    libertyIds: doc.ground_liberty ? [doc.ground_liberty] : [],
+    libertyIds: g.liberty ? [g.liberty] : doc.ground_liberty ? [doc.ground_liberty] : [],
     sidecar: {
       name: g.name,
       phase: null,
@@ -269,7 +280,7 @@ export function landmarkCard(r, doc) {
   const words = r.sources.map((s) => s.locator).join(' · ');
   return {
     id: `landmark:${doc.scene}:${r.id}`,
-    libertyIds: doc.liberty ? [doc.liberty] : [],
+    libertyIds: r.liberty ? [r.liberty] : doc.liberty ? [doc.liberty] : [],
     sidecar: {
       name: r.name,
       phase: null,
@@ -322,6 +333,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     return fade(hex, jitter);
   };
   const rows = []; const kept = [];
+  const groundH = heightOf(terrain, doc);
   let dropped = 0;
   for (const L of doc.landmarks ?? []) {
     if (placed.some((f) => touches(L.pts, f.pts))) { dropped++; continue; }
@@ -333,7 +345,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     const u = [Math.sin(t), Math.cos(t)]; const v = [u[1], -u[0]];
     // a pier stands on its cribs in the lake: its parts rise from a metre under the water
     const base = L.kind === 'pier' ? WATER_Y - 1.0
-      : Math.min(...L.pts.map(([e, n]) => terrain.surfaceHeight(e, n)), terrain.surfaceHeight(L.e, L.n)) - 0.2;
+      : Math.min(...L.pts.map(([e, n]) => groundH(e, n)), groundH(L.e, L.n)) - 0.2;
     const jitter = ((Math.sin(L.e * 12.9898 + L.n * 78.233) * 43758.5453) % 1) * 0.05;
     const first = idx.length / 3;
     // the main mass: the tallest part of real plan area (a nave, the bins, a shop), which the
