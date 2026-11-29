@@ -1,0 +1,8 @@
+{
+  "title": "Cloud play looks for a machine in Canada too",
+  "kind": "improvement",
+  "items": [
+    "Pressing play searches every nearby place with a graphics machine, Toronto and Montreal included, nearest first.",
+    "Fewer tries end with every machine taken."
+  ]
+}
