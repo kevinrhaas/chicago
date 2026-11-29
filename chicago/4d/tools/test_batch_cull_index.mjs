@@ -133,6 +133,28 @@ for (const transparent of [false, true]) {
   }
 }
 assert.ok(drawn > 10_000 && culled > 10_000, `cameras both keep and cull (${drawn} drawn, ${culled} culled)`);
+{
+  // T-3857: a ground of 40 m pieces (spatial-batch.js), pooled in its own 64 m cells.
+  const geos = [];
+  for (let k = 0; k < 6; k += 1) { const g = new THREE.BoxGeometry(40, between(0.5, 12), 40); g.translate(0, between(-3, 3), 0); geos.push(g); }
+  const verts = geos.reduce((t, g) => t + g.attributes.position.count, 0), idx = geos.reduce((t, g) => t + g.index.count, 0);
+  const ground = new THREE.BatchedMesh(1700, verts, idx, new THREE.MeshStandardMaterial());
+  const gids = geos.map((g) => ground.addGeometry(g));
+  const m = new THREE.Matrix4();
+  for (let x = 0; x < 40; x += 1) for (let z = 0; z < 40; z += 1) {
+    const id = ground.addInstance(gids[(x * 7 + z) % 6]);
+    ground.setMatrixAt(id, m.makeTranslation(x * 40 - 800, 0, z * 40 - 800));
+    if (rand() < 0.1) ground.setVisibleAt(id, false);
+  }
+  ground.userData.cullCellM = 64;
+  ground.updateMatrixWorld(true);
+  for (const id of gids) ground.getBoundingSphereAt(id, new THREE.Sphere());
+  let kept = 0;
+  for (const cam of cams) { const { want, got } = both(ground, cam); assert.deepEqual(got, want, 'a ground list differs from three\'s'); kept += want.length; }
+  const c = cull.cullIndexOf(ground);
+  assert.ok(c.loose.length === 0 && c.cellCount > 100, `the 40 m pieces pool in 64 m cells (${c.cellCount} cells, ${c.loose.length} loose)`);
+  console.log(`ok  ${cams.length} cameras over a ground of 40 m pieces in 64 m cells: three's lists (${kept} kept)`);
+}
 console.log(`ok  ${cams.length} cameras, opaque and blended: every list three's, entry for entry (${drawn} drawn, ${culled} culled)`);
 
 {

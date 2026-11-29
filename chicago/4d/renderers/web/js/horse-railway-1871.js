@@ -29,6 +29,22 @@
  *
  * No car runs outside the hours of service, nor on the night of the fire from ten o'clock on
  * Sunday, nor on the Monday (the file's `hours`, with its sources).
+ *
+ * T-3844 (the owner, 2026-11-28: "Go ahead and fix those then"):
+ * - THE TACK. Each car horse wears the driven teams' fitted harness (draft-hitch.js's collar,
+ *   girth, noseband and poll strap, skinned to the same horse); on it are drawn the cheek pieces
+ *   along the horse's own head, a blinker each side, the bit, the traces to the dash and two reins
+ *   a horse back to the driver's left hand (human-actions setCarry). Within TACK_DETAIL_M only.
+ * - THE SINGLE LINES. Every single-track section Edwards times runs its own cars as a shuttle,
+ *   passing only at the turnouts the file lays where they meet; a line's cars keep one time, so
+ *   while one is held all of them stand.
+ * - THE HORSE PATH. Under each track a band a little wider than the gauge darkens the paving
+ *   (multiplied, so it takes each street's own surface), one draw a cell: the track reads down a
+ *   street on a phone where the rails are under a pixel.
+ * - THE WARPED RAILS. Once a fire time is set (main.js api.fire, as a jaunt's fire stop sets it;
+ *   free walk never has one) the module asks fire-map.js when each piece's street caught; from
+ *   `fire_warp.after_catch_min` later its straight rail is left out of the cell's draw range and a
+ *   warped one (arches, bends and twists, seeded by the piece) stands in it.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -41,6 +57,7 @@ import { attachHorseLods, createHorseGait, loadGaitClip } from './horse-rig.js';
 import { STREET_DECAL_ORDER } from './street-surfaces-1871.js';
 import { footprintOfPose } from './team-drive.js';
 import { overlaps } from './transport-crossings.js';
+import { createFireMap, minutesOf } from './fire-map.js';
 
 export const CELL_M = 256;
 const TRACK_ORDER = STREET_DECAL_ORDER.crossings + 0.05;
@@ -50,8 +67,19 @@ export const CAP = Object.freeze({ full: 6, balanced: 4, light: 2 });
 const TRACK_REACH = Object.freeze({ full: 700, balanced: 550, light: 380 });
 const ACCEL_S = 4;
 const HOLD_GIVE_UP_S = 25;
+/** Straps a car draws (instanced): each horse's traces laid along its sides, cheek pieces, bit, blinkers and reins, and the pole. */
+const STRAPS = 96;
+/** Within this distance (m) a car's tack follows the horse's own skin (cheeks and traces on their guides). */
+const TACK_DETAIL_M = 45;
+/** The driver's left hand holding the reins before him (human-actions.js setCarry: figure frame, metres
+ *  from the shoulder; +x his left, +y up, +z ahead), a fist with the knuckles forward. */
+const REINS_HOLD = Object.freeze({ side: 'l', wrist_from_shoulder: [0.06, -0.36, 0.34], elbow_pole: [0.75, -0.35, -0.55],
+  fingers: [-0.15, -0.25, 0.95], palm: [-0.9, 0.3, 0], curl: 0.9 });
+/** Where a figure's left hand grips now (human-actions.js gripFrame), or null. */
+const handOf = actor => { try { return actor?.actions?.gripFrame?.('l')?.pos ?? null; } catch { return null; } };
 const DEG = Math.PI / 180;
 const yawOf = (de, dn) => Math.atan2(de, -dn);   // model forward is +z (horseYaw's convention)
+const smooth01 = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // ---- the run -------------------------------------------------------------------------------
 
@@ -61,13 +89,12 @@ export function pathOf(points, closed = false) {
   const c = [0];
   for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const length = c[c.length - 1];
-  let hint = 1;
   const at = (s, out = {}) => {
     s = Math.max(0, Math.min(length, s));
-    let i = Math.min(Math.max(1, hint), pts.length - 1);
-    while (i > 1 && c[i - 1] > s) i--;
-    while (i < pts.length - 1 && c[i] < s) i++;
-    hint = i;
+    // the segment holding s, by halving (many cars share one path: T-3844)
+    let lo = 1, hi = pts.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (c[mid] < s) lo = mid + 1; else hi = mid; }
+    const i = lo;
     const L = (c[i] - c[i - 1]) || 1e-9, f = (s - c[i - 1]) / L;
     out.e = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f;
     out.n = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
@@ -142,59 +169,248 @@ export function inService(hours, hour, date) {
 
 // ---- the track -----------------------------------------------------------------------------
 
+/** A small seeded number in [0, 1) for a string (FNV-1a, then an xorshift; fire-map.js hash01's). */
+function seeded(key) {
+  let h = 2166136261 >>> 0;
+  for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+}
+
 /**
- * The rails as one geometry a cell: for each centreline two rails (± half the gauge plus half a
- * head), each a dark band and a bright head ribbon on it. `height(e, n)` the roadway there.
+ * The track's pieces: each rail centreline cut into lengths of at most 24 m (so a ribbon follows the
+ * roadway's height and lands in its cell), each with the cell it lies in and, when `warpAt(e, n)` is
+ * given, the minute after which the fire has thrown that piece's rails up (null: never).
  */
-export function trackGeometries(doc, height, { gradeOf = () => 1 } = {}) {
-  const half = doc.gauge_m / 2 + doc.rail.head_m / 2;
-  const cells = new Map();
-  const dark = new THREE.Color('#2c2822'), bright = new THREE.Color('#857f74');
-  const get = key => { if (!cells.has(key)) cells.set(key, { pos: [], col: [], conf: [], band: [], bandCol: [], bandConf: [] }); return cells.get(key); };
-  const ribbon = (cell, which, a, b, off, w, y, color, grade) => {
-    const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
-    if (L < 0.01) return;
-    const rx = dn / L, rn = -de / L; // right of a→b
-    const p = (q, o) => [q[0] + rx * o, q[1] + rn * o];
-    const a0 = p(a, off - w / 2), a1 = p(a, off + w / 2), b0 = p(b, off - w / 2), b1 = p(b, off + w / 2);
-    const ya = height(a[0], a[1]) + y, yb = height(b[0], b[1]) + y;
-    const arr = which === 'band' ? cell.band : cell.pos, cols = which === 'band' ? cell.bandCol : cell.col, conf = which === 'band' ? cell.bandConf : cell.conf;
-    for (const [q, yy] of [[a0, ya], [b1, yb], [b0, yb], [a0, ya], [a1, ya], [b1, yb]]) { // wound to face up
-      arr.push(q[0], yy, -q[1]); cols.push(color.r, color.g, color.b); conf.push(grade);
-    }
-  };
-  for (const rail of doc.rails ?? []) {
-    const grade = gradeOf(rail);
-    const pts = rail.pts;
+export function trackPieces(doc, { gradeOf = () => 1, warpAt = null } = {}) {
+  const pieces = [];
+  (doc.rails ?? []).forEach((rail, r) => {
+    const grade = gradeOf(rail), pts = rail.pts;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
-      // long segments are cut so a ribbon follows the roadway's height and lands in its cell
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(L / 24));
+      if (L < 0.02) continue;   // a doubled point draws nothing (and would break PIECE_VERTS)
       for (let k = 0; k < steps; k++) {
         const f0 = k / steps, f1 = (k + 1) / steps;
         const p = [a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0], q = [a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1];
-        const cell = get(`${Math.floor((p[0] + q[0]) / 2 / CELL_M)},${Math.floor((p[1] + q[1]) / 2 / CELL_M)}`);
-        for (const side of [-1, 1]) {
-          ribbon(cell, 'band', p, q, side * half, 0.15, 0.006, dark, grade);
-          ribbon(cell, 'head', p, q, side * half, 0.05, 0.008, bright, grade);
+        const me = (p[0] + q[0]) / 2, mn = (p[1] + q[1]) / 2;
+        const t = warpAt ? warpAt(me, mn) : null;
+        pieces.push({ key: `${r}:${i}:${k}`, p, q, grade, cell: `${Math.floor(me / CELL_M)},${Math.floor(mn / CELL_M)}`,
+          warpAt: Number.isFinite(t) ? t : null });
+      }
+    }
+  });
+  return pieces;
+}
+
+/** Push a flat ribbon from a to b, `off` right of it and `w` wide, `y` over the roadway, wound to face up. */
+function ribbonInto(out, a, b, off, w, y, height, color, grade) {
+  const de = b[0] - a[0], dn = b[1] - a[1], L = Math.hypot(de, dn);
+  if (L < 0.01) return;
+  const rx = dn / L, rn = -de / L; // right of a→b
+  const p = (q, o) => [q[0] + rx * o, q[1] + rn * o];
+  const a0 = p(a, off - w / 2), a1 = p(a, off + w / 2), b0 = p(b, off - w / 2), b1 = p(b, off + w / 2);
+  const ya = height(a[0], a[1]) + y, yb = height(b[0], b[1]) + y;
+  for (const [q, yy] of [[a0, ya], [b1, yb], [b0, yb], [a0, ya], [a1, ya], [b1, yb]]) {
+    out.pos.push(q[0], yy, -q[1]); out.col.push(color.r, color.g, color.b); out.conf.push(grade);
+  }
+}
+
+function bufferOf(pos, col, conf, normals = null) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('normal', normals ? new THREE.Float32BufferAttribute(normals, 3)
+    : new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  g.setAttribute('_confidence', new THREE.Float32BufferAttribute(conf, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
+const RAIL_DARK = new THREE.Color('#2c2822'), RAIL_BRIGHT = new THREE.Color('#857f74');
+// T-3844: the rail on the light tier, multiplied over the horse path: iron grey, not black, without its bright head
+const RAIL_MULTIPLY = new THREE.Color().setRGB(0.46, 0.44, 0.41, THREE.SRGBColorSpace);
+/** Vertices one piece's two rails take in a cell's geometry (a band and a head each, two triangles a ribbon). */
+export const PIECE_VERTS = 24;
+/** The same on the light tier (trackGeometries `merged`): the horse path and the two dark bands. */
+export const MERGED_PIECE_VERTS = 18;
+
+/**
+ * The rails as one geometry a cell: for each centreline two rails (± half the gauge plus half a
+ * head), each a dark band and a bright head ribbon on it. `height(e, n)` the roadway there.
+ * T-3844: the pieces the fire never reaches come first (bands, then heads), then the pieces it
+ * throws up, latest first, each its bands and heads together, so `drawRange` can leave out the
+ * ones the fire has already warped (`warpTimes`, latest first; `fixedVerts`).
+ */
+export function trackGeometries(doc, height, { gradeOf = () => 1, warpAt = null, pieces = null, merged = false } = {}) {
+  const half = doc.gauge_m / 2 + doc.rail.head_m / 2;
+  pieces ??= trackPieces(doc, { gradeOf, warpAt });
+  const cells = new Map();
+  for (const piece of pieces) {
+    if (!cells.has(piece.cell)) cells.set(piece.cell, { fixed: [], warp: [] });
+    cells.get(piece.cell)[piece.warpAt === null ? 'fixed' : 'warp'].push(piece);
+  }
+  // T-3844, `merged` (the light tier): one multiplied draw a cell, the horse path and the rails'
+  // dark bands together (multiplying, their order does not matter) and no bright heads, which are
+  // under a pixel on a phone a few metres off: fewer triangles and draws than the rails alone.
+  const w = doc.horse_path?.width_m ?? 1.95;
+  const tone = horsePathTone(doc);
+  const pieceInto = (out, pc) => {
+    if (merged) ribbonInto(out, pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade);
+    for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, merged ? 0.1 : 0.15, 0.006, height, merged ? RAIL_MULTIPLY : RAIL_DARK, pc.grade);
+    if (!merged) for (const side of [-1, 1]) ribbonInto(out, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade);
+  };
+  const out = [];
+  for (const [key, c] of cells) {
+    const bands = { pos: [], col: [], conf: [] }, heads = { pos: [], col: [], conf: [] };
+    if (merged) for (const pc of c.fixed) pieceInto(bands, pc);
+    else for (const pc of c.fixed) for (const side of [-1, 1]) {
+      ribbonInto(bands, pc.p, pc.q, side * half, 0.15, 0.006, height, RAIL_DARK, pc.grade);
+      ribbonInto(heads, pc.p, pc.q, side * half, 0.05, 0.008, height, RAIL_BRIGHT, pc.grade);
+    }
+    const fixedVerts = (bands.pos.length + heads.pos.length) / 3;
+    c.warp.sort((x, y) => y.warpAt - x.warpAt);
+    const tail = { pos: [], col: [], conf: [] };
+    for (const pc of c.warp) pieceInto(tail, pc);
+    // the bands first, then the heads over them (one draw, drawn in index order without depth writes)
+    const geometry = bufferOf([...bands.pos, ...heads.pos, ...tail.pos], [...bands.col, ...heads.col, ...tail.col], [...bands.conf, ...heads.conf, ...tail.conf]);
+    const [i, j] = key.split(',').map(Number);
+    out.push({ key, geometry, centre: [(i + .5) * CELL_M, (j + .5) * CELL_M], triangles: geometry.getAttribute('position').count / 3,
+      fixedVerts, pieceVerts: merged ? MERGED_PIECE_VERTS : PIECE_VERTS, warpTimes: c.warp.map(pc => pc.warpAt), warpPieces: c.warp.slice().reverse() });
+  }
+  return out;
+}
+
+/** T-3844: the horse path's darkening, as a multiplier that shows so on the screen. */
+const horsePathTone = doc => new THREE.Color().setRGB(...(doc.horse_path?.tone ?? [0.68, 0.64, 0.58]), THREE.SRGBColorSpace);
+
+/**
+ * T-3844: the horse path, a band a little wider than the gauge down each track, as one geometry a
+ * cell. It is drawn multiplied over the paving (a darkening of whatever lies under it, its texture
+ * kept), so the track reads down the street at a distance where the rails are under a pixel.
+ */
+export function horsePathGeometries(doc, height, pieces) {
+  const w = doc.horse_path?.width_m ?? 1.95;
+  const tone = horsePathTone(doc);
+  const cells = new Map();
+  for (const pc of pieces) {
+    if (!cells.has(pc.cell)) cells.set(pc.cell, { pos: [], col: [], conf: [] });
+    ribbonInto(cells.get(pc.cell), pc.p, pc.q, 0, w, 0.004, height, tone, pc.grade);
+  }
+  const out = new Map();
+  for (const [key, c] of cells) out.set(key, bufferOf(c.pos, c.col, c.conf));
+  return out;
+}
+
+/**
+ * T-3844: one piece's rails as the fire left them (Andreas vol. 2 p. 753: "forced up, by longitudinal
+ * expansion, to the height of two feet above the ground, and the formerly straight rails bent into
+ * every manner of curve"; Colbert p. 389, "like huge pot-bails"; Sheahan and Upton p. 100, "perfect
+ * U's, which stood inverted on the pavement"): each rail a strap bowed up in arches and inverted U's,
+ * bent from side to side and turned on its edge, pinned at the piece's ends where it meets the next;
+ * under it, the charred stringer. Seeded by the piece, so it is the same at every visit. Pushes into
+ * `out` ({ pos, col, conf, nor }).
+ */
+export function warpedPieceInto(out, pc, half, height, { lift = 0.6, thin = false } = {}) {
+  const de = pc.q[0] - pc.p[0], dn = pc.q[1] - pc.p[1], L = Math.hypot(de, dn);
+  if (L < 0.5) return;
+  const ue = de / L, un = dn / L, re = un, rn = -ue;  // along, right
+  const char = new THREE.Color('#1a1613');
+  for (const side of [-1, 1]) {
+    // the stringer, burnt black under where the rail lay
+    const band = { pos: out.pos, col: out.col, conf: out.conf };
+    const n0 = out.pos.length;
+    ribbonInto(band, pc.p, pc.q, side * half, 0.17, 0.006, height, char, pc.grade);
+    for (let i = n0; i < out.pos.length; i += 3) out.nor.push(0, 1, 0);
+    const rnd = seeded(`${pc.key}:${side}`);
+    // the arches along the piece: [start, span, height, lean]
+    const arches = [];
+    let u = 0.6 + rnd() * 3;
+    while (u < L - 1.2) {
+      const tall = rnd() < 0.3;
+      const span = tall ? 1.1 + rnd() * 0.9 : 2.6 + rnd() * 3.6;
+      if (u + span > L - 0.6) break;
+      const h = tall ? lift * (0.55 + 0.45 * rnd()) : Math.min(span * 0.16, lift * (0.15 + 0.6 * rnd() * rnd()));
+      arches.push([u, span, h, (rnd() - 0.5) * (tall ? 1.4 : 0.9)]);
+      u += span + 0.8 + rnd() * 5;
+    }
+    const amp = 0.06 + rnd() * 0.3, wave = 5 + rnd() * 9, phase = rnd() * Math.PI * 2;
+    const twist0 = (rnd() - 0.5) * 0.8;
+    // where to sample: closely through the arches, sparsely between
+    const us = [0];
+    for (const [a0, span] of arches) {
+      if (a0 - us[us.length - 1] > 2.5) for (let x = us[us.length - 1] + 2; x < a0 - 0.5; x += 2) us.push(x);
+      const n = thin ? 6 : 9;
+      for (let k = 0; k <= n; k++) us.push(a0 + span * k / n);
+    }
+    for (let x = us[us.length - 1] + 2; x < L - 0.5; x += 2) us.push(x);
+    us.push(L);
+    const ring = us.map(x => {
+      const pin = Math.min(1, x / 1.5, (L - x) / 1.5);
+      let y = 0, lat = amp * Math.sin(phase + x * Math.PI * 2 / wave) * pin, roll = twist0 * pin;
+      for (const [a0, span, h, lean] of arches) {
+        if (x < a0 || x > a0 + span) continue;
+        const t = (x - a0) / span, rise = h * Math.pow(Math.max(0, Math.sin(Math.PI * t)), 0.7);
+        y += rise * Math.cos(lean); lat += rise * Math.sin(lean);
+        roll += (lean + (t - 0.5) * 0.9) * Math.sin(Math.PI * t);   // turning over through the arch, flat where it meets the street
+      }
+      const e = pc.p[0] + ue * x + re * (side * half + lat), n = pc.p[1] + un * x + rn * (side * half + lat);
+      return { e, n, y: height(e, n) + 0.012 + y, roll };
+    });
+    // a strap 65 mm wide and 18 mm thick along the ring
+    const hw = 0.0325, ht = 0.009;
+    const iron = new THREE.Color('#40362e').multiplyScalar(0.8 + 0.35 * rnd());
+    const corner = (r, du, dy, dl) => {
+      // across the strap: the right (re, rn) turned by roll about the along-axis (ue, un)
+      const c = Math.cos(r.roll), sN = Math.sin(r.roll);
+      const ax = [re * c, sN, rn * c];      // width direction (e, y, n)
+      const ay = [-re * sN, c, -rn * sN];   // thickness direction
+      return [r.e + ax[0] * du + ay[0] * dy, r.y + ax[1] * du + ay[1] * dy, r.n + ax[2] * du + ay[2] * dy];
+    };
+    const faces = thin ? [[hw, ht, -hw, ht], [hw, -ht, hw, ht], [-hw, ht, -hw, -ht]] : [[hw, ht, -hw, ht], [hw, -ht, hw, ht], [-hw, ht, -hw, -ht], [-hw, -ht, hw, -ht]];
+    for (let i = 1; i < ring.length; i++) {
+      const A = ring[i - 1], B = ring[i];
+      for (const [u0, y0, u1, y1] of faces) {
+        const a0 = corner(A, u0, y0), a1 = corner(A, u1, y1), b0 = corner(B, u0, y0), b1 = corner(B, u1, y1);
+        for (const [p0, p1, p2] of [[a0, b0, b1], [a0, b1, a1]]) {
+          const v1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], v2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+          let nx = v1[1] * v2[2] - v1[2] * v2[1], ny = v1[2] * v2[0] - v1[0] * v2[2], nz = v1[0] * v2[1] - v1[1] * v2[0];
+          const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;   // (e, y, n): the world's z is -n, so the face's own normal is the negated mirror
+          for (const q of [p0, p1, p2]) {
+            out.pos.push(q[0], q[1], -q[2]); out.col.push(iron.r, iron.g, iron.b); out.conf.push(pc.grade); out.nor.push(-nx, -ny, nz);
+          }
         }
       }
     }
   }
-  const out = [];
-  for (const [key, c] of cells) {
-    // the bands first, then the heads over them (one draw, drawn in index order without depth writes)
-    const pos = [...c.band, ...c.pos], col = [...c.bandCol, ...c.col], conf = [...c.bandConf, ...c.conf];
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(conf, 1));
-    g.computeBoundingSphere();
-    const [i, j] = key.split(',').map(Number);
-    out.push({ key, geometry: g, centre: [(i + .5) * CELL_M, (j + .5) * CELL_M], triangles: pos.length / 9 });
-  }
-  return out;
+}
+
+/**
+ * T-3844: the team's way round the car at a stub, in the frame of the way the car will leave (z
+ * along it, x to its left; the car's middle at 0): from beyond the end it came in by, facing out
+ * (z = -ahead, heading -z), a half circle round to the left side, along the car and in at the
+ * other end facing on (z = +ahead, heading +z). `teamRound(u)` for u in 0..1 of the walk:
+ * { z, x, dz, dx } with the heading unit; `teamRound.metres` the walk.
+ */
+export function teamRoundPath(ahead, r = 1.15) {
+  const pts = [];
+  for (let k = 0; k <= 16; k++) { const t = Math.PI * k / 16; pts.push([-ahead - r * Math.sin(t), r - r * Math.cos(t)]); }
+  const sIn = Math.max(-ahead + .5, ahead - 2.5);   // in to the pole over the last 2.5 m
+  pts.push([sIn, 2 * r]);
+  for (let k = 1; k <= 24; k++) { const t = k / 24; pts.push([sIn + (ahead - sIn) * t, r * (1 + Math.cos(Math.PI * t))]); }
+  const cum = [0];
+  for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+  const length = cum[cum.length - 1];
+  const dirAt = k => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  const fn = u => {
+    const d = Math.min(1, Math.max(0, u)) * length;
+    let k = 1; while (k < cum.length - 1 && cum[k] < d) k++;
+    const f = (d - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1);
+    const a = dirAt(k - 1), b = dirAt(k);
+    const dz = a[0] + (b[0] - a[0]) * f, dx = a[1] + (b[1] - a[1]) * f, L = Math.hypot(dz, dx) || 1;
+    return { z: pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f, x: pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f, dz: dz / L, dx: dx / L };
+  };
+  fn.metres = length;
+  return fn;
 }
 
 // ---- the car -------------------------------------------------------------------------------
@@ -355,6 +571,10 @@ function letteringTexture(company, service, px, doc = globalThis.document) {
 export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('../', import.meta.url), height,
   humans = () => null, confidence = null, detail = () => 'full', coarse = false, problems = [],
   hour = () => null, date = () => null, hidden = () => false, visitor = () => null, blockers = () => [],
+  // T-3844: the fire time in force ('YYYY-MM-DDTHH:MM', city-fire.js's clock, which a jaunt's fire
+  // stop sets), or null: the city before the fire. By default read off the page's handle (main.js
+  // api.fire), so the rails warp only where the city is drawn burnt.
+  fireTime = () => { try { return globalThis.__chicago4d?.fire?.time?.() ?? null; } catch { return null; } },
   doc: given = null }) {
   const doc = given ?? await (async () => {
     const r = await fetch(new URL('transport/horse_railways_1871.json', dataBase));
@@ -367,17 +587,85 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   // the track
   const sectionGrade = new Map((doc.sections ?? []).map(s => [s.id, s.track_grade]));
   const gradeValue = g => (g === 'attested' ? 0 : g === 'inferred' ? .5 : 1);
+  const gradeOf = rail => gradeValue(sectionGrade.get(rail.section));
   const trackMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_track', vertexColors: true, roughness: .6, metalness: .25 });
   trackMat.depthWrite = false;
   confidence?.patch?.(trackMat);
-  const cells = trackGeometries(doc, ground, { gradeOf: rail => gradeValue(sectionGrade.get(rail.section)) }).map(cell => {
-    const mesh = new THREE.Mesh(cell.geometry, trackMat);
-    mesh.name = `horse-railway:track:${cell.key}`;
-    mesh.renderOrder = TRACK_ORDER; mesh.receiveShadow = true; mesh.frustumCulled = true;
-    mesh.userData = { layer: 'infrastructure', confidence: 'mixed', liberty: doc.liberty, triangles: cell.triangles };
+  // T-3844: the horse path under each track, multiplied over the paving (unlit: it only darkens)
+  const pathMat = new THREE.MeshBasicMaterial({ name: '1871_horse_railway_horse_path', vertexColors: true,
+    blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, toneMapped: false, fog: false });
+  confidence?.patch?.(pathMat);
+  // T-3844: the rails the fire threw up (warpedPieceInto), built a cell at a time once the fire has passed it
+  const warpMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_warped', vertexColors: true, roughness: .78, metalness: .3,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  confidence?.patch?.(warpMat);
+  const half = doc.gauge_m / 2 + doc.rail.head_m / 2;
+  const meshOf = (geometry, material, name, order) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name; mesh.renderOrder = order; mesh.receiveShadow = true; mesh.frustumCulled = true;
+    mesh.userData = { layer: 'infrastructure', confidence: 'mixed', liberty: doc.liberty, triangles: geometry.getAttribute('position').count / 3 };
     group.add(mesh);
-    return { mesh, centre: cell.centre };
-  });
+    return mesh;
+  };
+  let pieces = trackPieces(doc, { gradeOf });
+  // T-3844: on the light tier the horse path and the rails are one multiplied draw a cell (merged)
+  const merged = coarse || detail() === 'light';
+  const beds = merged ? new Map() : horsePathGeometries(doc, ground, pieces);
+  const cells = trackGeometries(doc, ground, { pieces, merged }).map(cell => ({
+    key: cell.key, centre: cell.centre, cell,
+    mesh: meshOf(cell.geometry, merged ? pathMat : trackMat, `horse-railway:track:${cell.key}`, TRACK_ORDER),
+    bed: beds.has(cell.key) ? meshOf(beds.get(cell.key), pathMat, `horse-railway:horse-path:${cell.key}`, TRACK_ORDER - .02) : null,
+    warped: null, warpEnds: null, shown: -1,
+  }));
+  // The fire's clock (fire-map.js), read once a fire time is first set (a jaunt's fire stop): then the
+  // cells are cut again with the pieces it throws up last, and each piece is drawn warped from its minute.
+  const fireWarp = doc.fire_warp ?? null;
+  let fire = null, fireAsked = false, warpNow = null;
+  const fireMinute = () => {
+    const iso = fireTime();
+    if (!iso) return null;
+    const m = minutesOf(String(iso).slice(0, 16));
+    return Number.isFinite(m) ? m : null;
+  };
+  const askFire = () => {
+    fireAsked = true;
+    (async () => {
+      const r = await fetch(new URL('fire/1871.json', dataBase));
+      if (!r.ok) throw Error(`fire HTTP${r.status}`);
+      const map = createFireMap(await r.json());
+      const after = fireWarp.after_catch_min ?? 20;
+      pieces = trackPieces(doc, { gradeOf, warpAt: (e, n) => { const t = map.catchAt(e, n); return t === null ? null : t + after; } });
+      const recut = new Map(trackGeometries(doc, ground, { pieces, merged }).map(c => [c.key, c]));
+      for (const c of cells) {
+        const next = recut.get(c.key);
+        if (!next) continue;
+        c.mesh.geometry.dispose(); c.mesh.geometry = next.geometry; c.cell = next; c.shown = -1;
+        c.mesh.userData.triangles = next.triangles;
+      }
+      fire = map;
+    })().catch(error => problems.push(`horse railways: the fire's clock: ${error.message}`));
+  };
+  const warpTier = () => (coarse || detail() === 'light' ? 'thin' : 'full');
+  function warpCell(c, now) {
+    const times = c.cell.warpTimes;
+    let gone = 0;   // pieces already warped (times are latest first)
+    if (Number.isFinite(now) && times.length) { let lo = 0, hi = times.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (times[mid] > now) lo = mid + 1; else hi = mid; } gone = times.length - lo; }
+    if (gone === c.shown) return;
+    c.shown = gone;
+    c.mesh.geometry.setDrawRange(0, c.cell.fixedVerts + (times.length - gone) * c.cell.pieceVerts);
+    if (gone > 0 && !c.warped) {
+      const buf = { pos: [], col: [], conf: [], nor: [] }, ends = [];
+      const thin = warpTier() === 'thin';
+      for (const pc of c.cell.warpPieces) { warpedPieceInto(buf, pc, half, ground, { lift: fireWarp?.lift_max_m ?? .6, thin }); ends.push(buf.pos.length / 3); }
+      c.warped = meshOf(bufferOf(buf.pos, buf.col, buf.conf, buf.nor), warpMat, `horse-railway:warped:${c.key}`, TRACK_ORDER + .01);
+      c.warped.castShadow = detail() === 'full' && !coarse;
+      c.warpEnds = ends;
+    }
+    if (c.warped) {
+      c.warped.geometry.setDrawRange(0, gone > 0 ? c.warpEnds[gone - 1] : 0);
+      c.warped.visible = gone > 0 && c.mesh.visible;
+    }
+  }
 
   // the cars
   const car = doc.car, two = !coarse && detail() !== 'light';
@@ -423,7 +711,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const table = createTimetable({ ...service, length_m: path.length }, car);
     const cars = [];
     for (let k = 0; k < table.count; k++) cars.push({ id: `${service.id}:${k}`, k, delay: 0, held: 0, built: null, building: null, place: null, pose: null });
-    return { service, path, table, cars, cusp: service.cusp_m[1] };
+    return { service, path, table, cars, cusp: service.cusp_m[1], single: !!service.single, delay: 0, holding: false, held: false };
   });
 
   // horses: the driven teams' model, leased when the first car is built
@@ -439,8 +727,65 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const recipe = await loadHorseRecipe(dataBase, loops.horse_appearance.recipe_file);
     const clip = g => { const b = gaitBinding(spec, g); return b ? loadGaitClip(url(b.file), b) : null; };
     const [walk, trot] = await Promise.all([clip('walk'), clip('trot')]);
-    return { spec, loader, recipe, walk, trot, url };
+    // T-3844: the driven teams' own fitted tack (draft-hitch.js's harness: collar, girth, noseband and
+    // poll strap, skinned to this horse), and where its straps lie on the horse
+    const hitchSpec = (loops.rows ?? []).find(r => r.hitch?.harness_file && r.hitch?.bindings_file)?.hitch ?? null;
+    let tack = null;
+    if (hitchSpec) {
+      tack = await Promise.all([loader.loadAsync(url(hitchSpec.harness_file)), (async () => {
+        const rr = await fetch(new URL(hitchSpec.bindings_file, dataBase));
+        if (!rr.ok) throw Error(`hitch bindings HTTP${rr.status}`);
+        return rr.json();
+      })()]).then(([asset, definition]) => {
+        let mesh = null; asset.scene.traverse(m => { if (m.isSkinnedMesh) mesh = m; });
+        if (!mesh) throw Error('the fitted tack has no skinned strap');
+        if (!mesh.geometry.getAttribute('_confidence')) mesh.geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(mesh.geometry.getAttribute('position').count).fill(1), 1));
+        confidence?.patch?.(mesh.material);
+        return { asset, definition };
+      }).catch(error => { problems.push(`horse railways: tack: ${error.message}`); return null; });
+    }
+    return { spec, loader, recipe, walk, trot, url, tack };
   })().catch(error => { tools = null; throw error; }));
+
+  /**
+   * T-3844: bridle and collar a car horse with the driven teams' own fitted tack (draft-hitch.js
+   * does the same for the 1835 and 1904 teams): the harness strap skinned to this horse's body
+   * bones, and the points its cheek pieces, bit and traces run from, read off the skin each frame.
+   * Null when the tack or the body does not match (the horse then keeps the plain collar).
+   */
+  function fitTack(h, tack) {
+    if (!tack) return null;
+    const { definition } = tack;
+    let body = null;
+    h.traverse(n => { if (n.isSkinnedMesh && !n.userData.chicagoHorseLod && n.geometry?.getAttribute('position')?.count === definition.source_body_vertex_count) body = n; });
+    if (!body) return null;
+    const skeleton = body.skeleton;
+    if (skeleton.bones.length !== definition.joint_names.length || skeleton.bones.some((b, i) => b.name !== definition.joint_names[i])) return null;
+    const copy = cloneSkinned(tack.asset.scene);
+    let mesh = null; copy.traverse(n => { if (n.isSkinnedMesh) mesh = n; });
+    if (!mesh || mesh.skeleton.boneInverses.some((m, i) => m.elements.some((v, j) => Math.abs(v - skeleton.boneInverses[i].elements[j]) > 1e-6))) return null;
+    mesh.skeleton.dispose(); mesh.bind(skeleton, new THREE.Matrix4());
+    mesh.frustumCulled = false; mesh.castShadow = body.castShadow; mesh.receiveShadow = true;
+    mesh.name = `${h.name}:tack`;
+    h.add(mesh);
+    const v = new THREE.Vector3();
+    const vertex = (m, i, out) => m.getVertexPosition(i, out).applyMatrix4(m.matrixWorld);
+    const band = (name, side, out = new THREE.Vector3()) => {
+      const b = definition.bands[name], index = { left: 0, top: 12, right: 24, bottom: 36 }[side];
+      const a = b.first_vertex + 2 * b.segments + index;
+      return vertex(mesh, a, out).add(vertex(mesh, a + b.segments, v)).multiplyScalar(.5);
+    };
+    const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+    const guide = ref => {
+      for (let k = 0; k < 3; k++) vertex(body, ref.indices[k], tri[k]);
+      const at = tri[0].clone().multiplyScalar(ref.barycentric[0]).addScaledVector(tri[1], ref.barycentric[1]).addScaledVector(tri[2], ref.barycentric[2]);
+      const normal = e1.subVectors(tri[1], tri[0]).cross(e2.subVectors(tri[2], tri[0])).normalize();
+      const outward = new THREE.Vector3(...ref.rest_outward).transformDirection(h.matrixWorld);
+      if (normal.dot(outward) < 0) normal.negate();
+      return at.addScaledVector(normal, ref.normal_offset_m);
+    };
+    return { mesh, body, band, guide, guides: definition.surface_guides };
+  }
 
   const people = (role, line) => {
     const layer = humans();
@@ -464,7 +809,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const shadows = detail() === 'full' && !coarse;
     body.castShadow = shadows; body.receiveShadow = true;
     root.add(body, letters);
-    const straps = new THREE.InstancedMesh(strapGeom, strapMat, 8);
+    const straps = new THREE.InstancedMesh(strapGeom, strapMat, STRAPS);
     straps.frustumCulled = false; straps.count = 0;
     const out = { root, body, letters, straps, horses: [], leases: [], driver: null, conductor: null, coats: [] };
     group.add(root, straps);
@@ -482,21 +827,24 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const lods = attachHorseLods(h, Object.fromEntries(levels.map((l, j) => [l, leases[j + 1].asset])), { sourceSha256: T.spec.sha256 });
         const coat = applyHorseAppearance(h, { recipe: T.recipe, sourceSha: T.spec.sha256, scene: '1871', row: `horse_car_${service.id}_${c.k % 9}`,
           individual: i === 0 ? 'left' : 'right', confidence });
-        // the collar, on the neck (fitted at the rest pose, before the gait runs)
         const bones = {}; h.traverse(b => { if (b.isBone) bones[b.name] = b; });
         h.updateMatrixWorld(true);
-        const collar = new THREE.Mesh(collarGeom, collarMat);
-        collar.position.set(0, 1.3, .78); collar.rotation.x = -.42;
-        h.add(collar); h.updateMatrixWorld(true);
         const neck = bones.horse_neck ?? bones.horse_body;
-        if (neck) neck.attach(collar);
         const ride = p => { if (!neck) return () => p.clone(); const local = neck.worldToLocal(h.localToWorld(p.clone())); return () => neck.localToWorld(local.clone()); };
+        // T-3844: the fitted collar and bridle; without them, the plain collar of T-3806
+        const tack = fitTack(h, T.tack);
+        if (!tack) {
+          const collar = new THREE.Mesh(collarGeom, collarMat);
+          collar.position.set(0, 1.3, .78); collar.rotation.x = -.42;
+          h.add(collar); h.updateMatrixWorld(true);
+          if (neck) neck.attach(collar);
+        }
         const hook = { 1: ride(new THREE.Vector3(.27, 1.2, .74)), [-1]: ride(new THREE.Vector3(-.27, 1.2, .74)) };
         const head = bones.horse_head;
         const bit = head ? (() => { const local = head.worldToLocal(h.localToWorld(new THREE.Vector3(0, 1.36, 1.48))); return () => head.localToWorld(local.clone()); })() : null;
         const gait = createHorseGait(h, { walk: T.walk, walkCycle_m: T.spec.stride_m, trot: T.trot, trotCycle_m: T.spec.trot_stride_m, rest: true });
         group.add(h);
-        out.horses.push({ root: h, lods, gait, hook, bit, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
+        out.horses.push({ root: h, lods, gait, hook, bit, tack, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
         out.coats.push(coat);
       }
     } catch (error) {
@@ -521,22 +869,32 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     b.root.removeFromParent(); b.straps.removeFromParent(); b.straps.dispose?.();
   }
 
+  const teamRound = teamRoundPath(car.horse_ahead_m);
   // where a car of `line` stands at loop distance s on `leg`, and which way it faces
+  // T-3844 (the owner, 2026-11-28: "I saw them totally flip"): the car is double-ended and never
+  // turns. Its body keeps one end towards the far terminus all day (`bodyYaw`, the out leg's way);
+  // `front` says which of its ends leads now (+1 its +z end, on the out leg; -1 on the back leg).
+  // At a stub only the team goes round and the men walk through to the other platform.
   const tmp = {}, tmp2 = {};
   function poseAt(line, place) {
     const { path, cusp } = line;
     const p = path.at(place.s, tmp);
-    let de = p.de, dn = p.dn, leave = null;
+    let de = p.de, dn = p.dn, leave = null, came = null;
+    let front = place.leg === 'back' ? -1 : 1;
     if (place.dwell) {
-      // at a stub the car faces the way it leaves (after the horses are round) or came in (before)
+      // at a stub the team faces the way the car leaves (after the horses are round) or came in (before)
       const leaving = place.dwell.u >= .5;
       const sLeave = place.dwell.end === 'a' ? 0 : cusp, sCame = place.dwell.end === 'a' ? path.length : cusp;
       const l = path.at(sLeave + .5, tmp2);
       leave = { e: l.de, n: l.dn };
-      const q = leaving ? l : path.at(Math.max(0, sCame - .5), tmp2);
-      de = q.de; dn = q.dn;
+      const c = path.at(Math.max(0, sCame - .5), tmp2);
+      came = { e: c.de, n: c.dn };
+      const cameFront = place.dwell.end === 'a' ? -1 : 1;
+      front = leaving ? -cameFront : cameFront;
+      ({ e: de, n: dn } = leaving ? leave : came);
     }
-    return { e: p.e, n: p.n, de, dn, yaw: yawOf(de, dn), s: place.s, speed: place.speed, dwell: place.dwell, leave };
+    const bodyYaw = yawOf(de * front, dn * front);
+    return { e: p.e, n: p.n, de, dn, yaw: yawOf(de, dn), bodyYaw, front, s: place.s, speed: place.speed, dwell: place.dwell, leave, came };
   }
   const ENVELOPE = [-car.width_m / 2 - .05, -(car.body_m / 2 + car.platform_m) - .1, car.width_m / 2 + .05, car.horse_ahead_m + 1.4];
   const printOf = (pose, margin = 0) => footprintOfPose({ e: pose.e, n: pose.n, yaw: pose.yaw }, ENVELOPE, margin);
@@ -574,7 +932,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const b = c.built, pose = c.pose;
     const y = ground(pose.e, pose.n);
     b.root.position.set(pose.e, y, -pose.n);
-    b.root.rotation.set(0, pose.yaw, 0);
+    b.root.rotation.set(0, pose.bodyYaw, 0);
     b.root.updateMatrixWorld(true);
     const dist = cameraPosition ? Math.hypot(cameraPosition.x - pose.e, cameraPosition.z + pose.n) : 0;
     const step = c.lastS == null ? 0 : Math.abs(pose.s - c.lastS);
@@ -585,36 +943,56 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const ahead = car.horse_ahead_m;
     let k = 0;
     const strap = (a, bpt, w = .035, t = .012) => {
-      if (k >= 8) return;
+      if (k >= STRAPS) return;
       const d = new THREE.Vector3().subVectors(bpt, a), L = d.length();
       if (L < .01) return;
       const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize());
       m.compose(a.clone().add(bpt).multiplyScalar(.5), q, new THREE.Vector3(w, t, L));
       b.straps.setMatrixAt(k++, m);
     };
-    const front = new THREE.Vector3(0, .95, car.body_m / 2 + car.platform_m + .1).applyMatrix4(b.root.matrixWorld);
+    // the driver at the front dash, the conductor at the back (placed first: the reins run to his hand)
+    const placeMan = (actor, z, x, way = pose.yaw) => {
+      if (!actor) return;
+      const at = new THREE.Vector3(x, 0, z).applyMatrix4(b.root.matrixWorld);
+      const ey = b.root.position.y + .72;
+      const heading = ((way / DEG) % 360 + 360) % 360;
+      const bearing = (180 - heading + 360) % 360;
+      actor.standY = ey;
+      actor.tow = () => ({ e: at.x, n: -at.z, heading: bearing });
+      actor.update(dt, cameraPosition ?? b.root.position, dt);
+    };
+    const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
+    const changing = pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85;
+    const fs = pose.front;
+    // T-3844: he holds the reins in his left hand before him while he drives
+    const holding = !changing;
+    if (b.driver?.actions?.setCarry && b.reinsHeld !== holding) { b.driver.actions.setCarry(holding ? REINS_HOLD : null); b.reinsHeld = holding; }
+    if (changing) {
+      // changing ends: the driver walks through the car from the platform it came in on to the one
+      // it will leave by, and the conductor the other way (the car itself does not turn)
+      const cameFront = pose.dwell.end === 'a' ? -1 : 1, f = smooth01((pose.dwell.u - .2) / .6);
+      const leaveYaw = yawOf(pose.leave.e, pose.leave.n), cameYaw = yawOf(pose.came.e, pose.came.n);
+      placeMan(b.driver, cameFront * driverZ * (1 - 2 * f), 0, leaveYaw);
+      placeMan(b.conductor, cameFront * conductorZ * (1 - 2 * f), -.35 * (1 - 2 * f), cameYaw);
+    } else {
+      placeMan(b.driver, fs * driverZ, .2 * fs);
+      placeMan(b.conductor, fs * conductorZ, -.35 * fs);
+    }
+    const front = new THREE.Vector3(0, .95, fs * (car.body_m / 2 + car.platform_m + .1)).applyMatrix4(b.root.matrixWorld);
     for (const h of b.horses) {
       let e, n, yaw, moved = step;
       const dw = pose.dwell;
       if (dw && dw.u > .15 && dw.u < .85) {
-        // walking round: out along the car's left (of the way it will leave), down its length, in at the far end
-        const u = (dw.u - .15) / .7;
-        // in the frame of the way it will leave: the came-in front is behind it, so a U from
-        // (−ahead) to (+ahead) round its left side
+        // T-3844: walking round, unhooked, as a team: on from the end the car came in by, wheeling
+        // round to its left (of the way it will leave), back along its side and in at the other end,
+        // turning as it walks, never on the spot (teamRound, in the frame of the way it will leave)
         const lf = pose.leave, ll = { e: -lf.n, n: lf.e };
-        const side = 2.3 + .4 * (h.side || 0);
-        const pts = [[-ahead, h.side * car.horse_half_spacing_m], [-ahead - 1.5, side], [ahead + 1.5, side], [ahead, h.side * car.horse_half_spacing_m]];
-        const seg = [0, 1, 2].map(i => Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]));
-        const total = seg[0] + seg[1] + seg[2];
-        let t = u * total, i = 0;
-        while (i < 2 && t > seg[i]) { t -= seg[i]; i++; }
-        const f = t / seg[i];
-        const z = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, x = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
-        e = pose.e + lf.e * z + ll.e * x; n = pose.n + lf.n * z + ll.n * x;
-        const dz = pts[i + 1][0] - pts[i][0], dx = pts[i + 1][1] - pts[i][1];
-        const de = lf.e * dz + ll.e * dx, dn = lf.n * dz + ll.n * dx;
-        yaw = yawOf(de, dn);
-        moved = (total / (.7 * car.dwell_s)) * dt;
+        const at = teamRound((dw.u - .15) / .7);
+        const he = lf.e * at.dz + ll.e * at.dx, hn = lf.n * at.dz + ll.n * at.dx;   // its heading
+        const off = h.side * car.horse_half_spacing_m;                                 // abreast, to the heading's left
+        e = pose.e + lf.e * at.z + ll.e * at.x - hn * off; n = pose.n + lf.n * at.z + ll.n * at.x + he * off;
+        yaw = yawOf(he, hn);
+        moved = (teamRound.metres / (.7 * car.dwell_s)) * dt;
         h.walking = true;
       } else {
         let q;
@@ -634,43 +1012,58 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       h.gait.advance(moved, speed, dt);
       h.lods.update(dist);
       h.root.updateMatrixWorld(true);
-      // traces from the collar to the dash, and a rein from the bit to the driver's hands
+      // T-3844: the fitted tack is drawn while the horse is near enough to see it
+      const tk = h.tack, close = dist < TACK_DETAIL_M;
+      if (tk) tk.mesh.visible = h.lods.level !== 'far';
+      if (tk && h.lods.level !== 'far') {
+        // the head: cheek pieces from the noseband up to the poll strap, blinkers at the eyes, the bit
+        // across the mouth below the noseband with a ring at each side
+        const under = tk.band('noseband', 'bottom'), crown = tk.band('pollstrap', 'top');
+        const rings = {};
+        for (const [side, key] of [['left', 'cheek_left'], ['right', 'cheek_right']]) {
+          const nose = tk.band('noseband', side), poll = tk.band('pollstrap', side);
+          const cheek = [nose, ...(close ? tk.guides[key].map(tk.guide) : []), poll];
+          for (let i = 1; i < cheek.length; i++) strap(cheek[i - 1], cheek[i], .028, .008);
+          // the blinker: a leather cup hung from the cheek piece, beside the eye
+          const eye = cheek[cheek.length - 1].clone().lerp(cheek[0], .3);
+          const outward = eye.clone().sub(crown.clone().lerp(under, .5)).setY(0).normalize();
+          const cup = eye.clone().addScaledVector(outward, .035);
+          strap(cup.clone().add(new THREE.Vector3(0, .065, 0)), cup.clone().add(new THREE.Vector3(0, -.06, 0)), .12, .012);
+          rings[side] = nose.clone().lerp(under, .45).add(new THREE.Vector3(0, -.035, 0));
+        }
+        strap(rings.left, rings.right, .014, .014);                       // the bit
+        h.bitRings = rings;
+      } else h.bitRings = null;
+      // traces from the collar along each side to the car's dash
       if (!h.walking) {
         for (const s of [1, -1]) {
-          const a = h.hook[s]();
           const whip = front.clone().add(new THREE.Vector3(leftOf.e * s * .25 + leftOf.e * h.side * .35, 0, -(leftOf.n * s * .25 + leftOf.n * h.side * .35)));
-          strap(a, whip);
+          if (tk && tk.mesh.visible) {
+            // the horse's left is +x in its own frame: the near trace is `trace_left`
+            const sideName = s === 1 ? 'left' : 'right';
+            const run = [tk.band('full_collar', sideName), ...(close ? tk.guides[`trace_${sideName}`].filter((_, i) => i % 3 === 0).map(tk.guide) : []), whip];
+            for (let i = 1; i < run.length; i++) strap(run[i - 1], run[i]);
+          } else strap(h.hook[s](), whip);
         }
-        if (h.bit && b.driver) {
-          const hands = new THREE.Vector3(0, 1.85, car.body_m / 2 + car.platform_m * .45).applyMatrix4(b.root.matrixWorld);
-          strap(h.bit(), hands, .02, .008);
-        }
+      }
+    }
+    // the reins: from each bit ring back over the dash to the driver's left hand (the right is
+    // for the brake), or, without the fitted bridle, from the bit to where his hands are
+    if (b.driver && !b.horses.some(h => h.walking)) {
+      const grip = handOf(b.driver) ?? new THREE.Vector3(0, 1.85, fs * (car.body_m / 2 + car.platform_m * .45)).applyMatrix4(b.root.matrixWorld);
+      const over = front.clone().add(new THREE.Vector3(0, .9, 0));
+      for (const h of b.horses) {
+        if (h.bitRings) for (const side of ['left', 'right']) { const mid = h.bitRings[side].clone().lerp(over, .55); strap(h.bitRings[side], mid, .018, .006); strap(mid, grip, .018, .006); }
+        else if (h.bit) strap(h.bit(), grip, .02, .008);
       }
     }
     // the pole between a pair
     if (b.horses.length === 2 && !b.horses.some(h => h.walking)) {
-      const tip = new THREE.Vector3(0, 1.05, car.body_m / 2 + car.platform_m + ahead - .8).applyMatrix4(b.root.matrixWorld);
+      const tip = new THREE.Vector3(0, 1.05, fs * (car.body_m / 2 + car.platform_m + ahead - .8)).applyMatrix4(b.root.matrixWorld);
       strap(front, tip, .07, .07);
     }
     b.straps.count = k;
     b.straps.instanceMatrix.needsUpdate = true;
-    // the driver at the front dash, the conductor at the back
-    const placeMan = (actor, z, x) => {
-      if (!actor) return;
-      const at = new THREE.Vector3(x, 0, z).applyMatrix4(b.root.matrixWorld);
-      const ey = b.root.position.y + .72;
-      const heading = ((pose.yaw / DEG) % 360 + 360) % 360;
-      const bearing = (180 - heading + 360) % 360;
-      actor.standY = ey;
-      actor.tow = () => ({ e: at.x, n: -at.z, heading: bearing });
-      actor.update(dt, cameraPosition ?? b.root.position, dt);
-    };
-    const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
-    if (pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85) {
-      // changing ends: the driver goes through the car to the other platform
-      placeMan(b.driver, pose.dwell.u < .5 ? -driverZ : driverZ, 0);
-    } else placeMan(b.driver, driverZ, .2);
-    placeMan(b.conductor, conductorZ, -.35);
   }
 
   function update(dt, cameraPosition, { paused = false, hidden: hide = false } = {}) {
@@ -681,6 +1074,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const tr = TRACK_REACH[level];
     if (cameraPosition) for (const cell of cells) {
       cell.mesh.visible = Math.hypot(cell.centre[0] - cameraPosition.x, cell.centre[1] + cameraPosition.z) < tr + CELL_M * .71;
+      if (cell.bed) cell.bed.visible = cell.mesh.visible;
+    }
+    // T-3844: the fire's warped rails, from the minute the fire's clock has each piece's street catching
+    warpNow = fireMinute();
+    if (fireWarp && !fireAsked && warpNow !== null) askFire();
+    for (const cell of cells) {
+      if (fire && cell.mesh.visible) warpCell(cell, warpNow);
+      else if (cell.warped) cell.warped.visible = false;
     }
     const h = hour(), d = date();
     lastHour = h; lastDate = d;
@@ -690,11 +1091,21 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const reach = REACH[level], cap = CAP[level];
     const want = [];
     for (const line of lines) {
+      // T-3844: a single line's cars keep one time between them (they pass only at the turnouts the
+      // timetable lays): while one is held, all of the line's cars stand, and the line makes it up
+      // when none of its cars is near enough to be seen.
+      if (line.single) {
+        line.held = line.holding;
+        if (line.held && !paused) line.delay += dt;
+        else if (!line.cars.some(c => c.built) && line.delay > 0) line.delay = Math.max(0, line.delay - dt * .5);
+        line.holding = false;
+      }
       for (const c of line.cars) {
         // a car out of sight makes up the time it lost
-        if (!c.built && c.delay > 0) c.delay = Math.max(0, c.delay - dt * .5);
-        c.place = line.table.place(clock + c.k * line.service.headway_s - c.delay + 30);
+        if (!line.single && !c.built && c.delay > 0) c.delay = Math.max(0, c.delay - dt * .5);
+        c.place = line.table.place(clock + c.k * line.service.headway_s - (line.single ? line.delay : c.delay) + 30);
         c.pose = poseAt(line, c.place);
+        if (line.single && line.held) c.pose.speed = 0;
         if (!showCars || !cameraPosition) continue;
         const dist = Math.hypot(c.pose.e - cameraPosition.x, c.pose.n + cameraPosition.z);
         if (dist < reach) want.push({ line, c, dist });
@@ -718,8 +1129,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       if (!paused) {
         const why = wayClear(line, c, c.pose);
         if (why && c.held < HOLD_GIVE_UP_S) {
-          c.held += dt; c.delay += dt; c.why = why;
-          c.place = line.table.place(clock + c.k * line.service.headway_s - c.delay + 30);
+          c.held += dt; c.why = why;
+          if (line.single) line.holding = true; else c.delay += dt;
+          c.place = line.table.place(clock + c.k * line.service.headway_s - (line.single ? line.delay + dt : c.delay) + 30);
           c.pose = poseAt(line, c.place); c.pose.speed = 0;
         } else { if (!why) c.held = 0; c.why = null; }
       }
@@ -740,9 +1152,13 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     snapshot() {
       const built = [];
       for (const line of lines) for (const c of line.cars) if (c.built && c.pose) built.push({ id: c.id, e: +c.pose.e.toFixed(2), n: +c.pose.n.toFixed(2),
-        yaw: +c.pose.yaw.toFixed(3), dwell: !!c.pose.dwell, held: c.why ?? null, horses: c.built.horses.length, people: [c.built.driver, c.built.conductor].filter(Boolean).length });
+        yaw: +c.pose.yaw.toFixed(3), dwell: !!c.pose.dwell, held: c.why ?? null, horses: c.built.horses.length, people: [c.built.driver, c.built.conductor].filter(Boolean).length,
+        bridled: c.built.horses.filter(h => h.tack).length, reins: !!c.built.reinsHeld,
+        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver) } : null });
       return { running, hour: lastHour, date: lastDate, clock: +clock.toFixed(2), cells: cells.length, cellsShown: cells.filter(x => x.mesh.visible).length,
-        lines: lines.map(l => ({ id: l.service.id, cars: l.cars.length, period_s: Math.round(l.table.period) })), built };
+        fire: !!fire, minute: warpNow === null ? null : Math.round(warpNow),
+        warped: cells.reduce((a, x) => a + (x.warped?.visible ? Math.max(0, x.shown) : 0), 0),
+        lines: lines.map(l => ({ id: l.service.id, single: l.single, cars: l.cars.length, period_s: Math.round(l.table.period) })), built };
     },
     /** The cars of a line nearest (e, n): for a stand or a test. */
     nearest(e, n) {
@@ -757,11 +1173,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     setClock(t) { clock = t; },
     dispose() {
       for (const line of lines) for (const c of line.cars) { release(c.built); c.built = null; }
-      for (const cell of cells) cell.mesh.geometry.dispose();
-      trackMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose();
+      for (const cell of cells) { cell.mesh.geometry.dispose(); cell.bed?.geometry.dispose(); cell.warped?.geometry.dispose(); }
+      trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose();
       for (const g of paintedGeom.values()) g.dispose();
       for (const m of bodyMats.values()) m.dispose();
       for (const m of letterMats.values()) { m.map?.dispose(); m.dispose(); }
+      tools?.then(T => { T.tack?.asset?.scene.traverse(n => { if (n.isMesh) { n.geometry.dispose(); n.material.dispose?.(); } }); }, () => {});
       group.removeFromParent();
     },
   };

@@ -58,7 +58,10 @@ ANCHORS = [
     # middle; the old one, east of Clark Street, put the hotel 56 degrees off the view's centre, outside it.
     ('fire_sherman_house', 'The Court House square at Clark and Randolph, looking at the Sherman House', 'Sherman House', (560.0, -284.0), (549.2, -248.1)),
     ('fire_crosbys', "Washington Street between Dearborn and State, looking at Crosby's Opera House", "Crosby's Opera House", (770.0, -400.0), (770.0, -366.0)),
-    ('fire_state_kinzie', 'The foot of the State Street viaduct, looking at the corner of Kinzie Street', 'State and Kinzie', (835.0, 210.0), (848.0, 268.0)),
+    # T-3846: the stand was on State Street's east walk 25 m south of the stable, looking along the fronts of the block
+    # south of it, so the nearest front filled the view and the stable was not seen. It is now in State Street's roadway
+    # at the foot of the viaduct, level with the stable's yard, looking across the yard at the stable's State Street side.
+    ('fire_state_kinzie', 'The foot of the State Street viaduct, looking at the corner of Kinzie Street', 'State and Kinzie', (816.0, 226.0), (852.0, 258.0)),
     ('fire_water_works', 'Chicago Avenue at the lake shore, looking at the Water Tower and the pumping works', 'Water Works', (1090.0, 1100.0), (1165.0, 1156.0)),
     ('fire_tribune', 'Dearborn and Madison, looking at the Tribune building on its corner', 'Tribune building', (683.0, -497.0), (718.0, -540.0)),
     ('fire_field_leiter', "State and Washington, looking at Field, Leiter and Co.'s marble store", 'Field, Leiter & Co.', (832.0, -402.0), (856.0, -372.0)),

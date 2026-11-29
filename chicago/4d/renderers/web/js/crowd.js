@@ -80,6 +80,15 @@ export const HAND_RETRY_S = 2;
 export const HAND_PER_SORT = 2;
 /** T-3553: flying, the hand-over is asked only for those within this of the eye (height counted). */
 export const FLY_HAND_M = 20;
+/**
+ * T-3553 (owner, 2026-11-29, cloud play: May Hogan "looked like a blob for several seconds
+ * before she became a person"): the dress of anyone drawn within HOLD_M[0] m keeps its coarsest
+ * level loaded (worked as cloth) until no one in it is nearer than HOLD_M[1] m, so a figure
+ * handed over there is drawn at once at that level (humans.js `interimFor`), not left to this
+ * layer's shared body while its own level is prepared. Past it the level is let go once the
+ * shared body is made from it, as before, for the memory.
+ */
+export const HOLD_M = Object.freeze([40, 60]);
 /** The card picture's size, pixels (w x h, one person standing in a 1 m x 2 m frame). */
 export const CARD_CELL = Object.freeze({ full: Object.freeze([32, 64]), balanced: Object.freeze([32, 64]), light: Object.freeze([24, 48]) });
 /** Headings a card is baked from, and the poses: idle, then two strides of the walk. */
@@ -754,6 +763,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // T-3553: metres to the nearest person drawn in each dress, as last sorted: the rank its
   // shared body waits by to be worked as cloth (humans.js `acquire`), beside the figures'.
   const nearestOf = new Map();
+  // T-3553: the dresses whose coarsest level is kept loaded for the near figures (HOLD_M).
+  const held = new Set();
   const rows = new Map();           // assetId -> atlas row
   for (const id of assetIds) if (id && !rows.has(id)) rows.set(id, rows.size);
   let shown = true, disposed = false;
@@ -1091,10 +1102,17 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       });
     }
     let built = 0;
+    // T-3553 (2026-11-29): figures in range are listed too, drawn here only while they wait for
+    // a body (one come out of a door near the visitor stands at once), and so one going out of
+    // range is drawn here on the frame it goes, not after the next read. One being handed over
+    // is drawn by their day's entry until their figure stands, not twice.
+    const handing = new Set();
+    for (const p of people.values()) if (p.handing) handing.add(p.handing);
     for (const a of humans?.actors ?? []) {
-      if (!a || a.disposed || a.indoors || a.inRange || humans.isHeld?.(a) || !a.instance?.appearance?.asset_id) continue;
+      if (!a || a.disposed || a.indoors || handing.has(a) || humans.isHeld?.(a) || !a.instance?.appearance?.asset_id) continue;
+      if (a.inRange && humans.external?.(a.personId) === a) continue;     // a driver on his seat
       if (Math.hypot(a.e - v.e, a.n - v.n) > far) continue;
-      built++;
+      if (!a.inRange) built++;
       const p = keep(`a:${a.id}`, () => ({ key: a.personId ?? a.id, dressOf: a.instance.appearance.dress_of ?? a.personId ?? a.id,
         assetId: a.instance.appearance.asset_id, built: true, actor: a, phase: hash01(`p:${a.id}`), y: null, yAt: null }));
       p.actor = a;
@@ -1268,7 +1286,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             // T-3553 (owner, 2026-11-23, flying: a maid "appears and disappears on her route"):
             // in range with no body yet, they are drawn here as anyone not built is, until it stands.
             waiting = !!a.inRange;
-            p.e = a.e; p.n = a.n;
+            // T-3553 (owner, 2026-11-29, 1729 Prairie: a blob drawn on Miss R. S. Robinson, the
+            // stand-in of Henry Windish, whose day stands him on her very spot): with the room
+            // the others make the figure (spaceE/N), as the figure itself will stand.
+            p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0);
           }
           const d = Math.hypot(p.e - eye.x, p.n + eye.z);
           p.d = d;
@@ -1287,6 +1308,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         order.sort((a, b) => a.d - b.d);
         nearestOf.clear();
         for (const p of order) if (p.tv > 0 && !nearestOf.has(p.assetId)) nearestOf.set(p.assetId, p.d);
+        if (store) {
+          for (const [id, d] of nearestOf) if (d < HOLD_M[0] && !held.has(id)) { held.add(id); store.acquire(id, 3, () => nearestOf.get(id) ?? Infinity).catch(() => held.delete(id)); }
+          for (const id of held) if (!((nearestOf.get(id) ?? Infinity) < HOLD_M[1])) { held.delete(id); store.release(id, 3); }
+        }
         // The hand-over: the nearest not built inside the near edge, HAND_PER_SORT a sort, are
         // built where they stand (not from high in the air: a visitor flying over the town walks
         // up to no one; FLY_HAND_M). T-3553: more than one a sort, so a street come to at once (a jaunt's arrival,
@@ -1325,7 +1350,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) continue;
-          p.e = a.e; p.n = a.n; p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
           // this layer lets them go (no fade: the same person, in place).
@@ -1452,6 +1477,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     },
     dispose() {
       disposed = true;
+      for (const id of held) store?.release(id, 3);
+      held.clear();
       for (const b of bodies.values()) dropBody(b);
       bodies.clear();
       disposeAtlas();

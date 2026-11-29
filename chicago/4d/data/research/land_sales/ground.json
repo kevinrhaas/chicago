@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1097,
+    "structures_placed": 1100,
     "structures_reached": 136,
     "structures_reached_by_grade": {
       "inferred": 30,
@@ -44,7 +44,7 @@
     "structures_unreached_by_section": {
       "09": 602,
       "10": 1,
-      "16": 60,
+      "16": 63,
       "outside the four sections": 298
     },
     "school_section": {
@@ -40573,6 +40573,9 @@
       "batehams_mill_1871",
       "batehams_west_mill_1871",
       "batehams_yard_1871",
+      "clinton_mather_drug_store_1871",
+      "clinton_mather_se_row_1871",
+      "clinton_street_row_1871",
       "dalton_cottage_1871",
       "dalton_shed_1871",
       "forbes_cottage_1871",

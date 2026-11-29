@@ -1,4 +1,53 @@
 export const CHANGELOG = [ // newest first
+  { v: 3360, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'People at work now do their work', kind: 'feature',
+    items: [
+      'Ask someone to tend the garden and they kneel and weed it; woodcutters split wood at the block.',
+      'Corn is pounded, hides scraped, water and wood carried, tools in hand; idle people take up the work of the hour.',
+      'Nobody gardens after dark or in winter.',
+    ] },
+  { v: 3359, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: '1871 wood-block streets read as wood; Lake Street\'s newer blocks', kind: 'feature',
+    items: [
+      'The worn pine blocks are warm brown end grain in straight rows with tarred joints, even in shade.',
+      'Lake Street east of Clark has its 1870 blocks: fresher wood, pale gravel joints.',
+      'Bare yards, not lawn, behind the lots round the North Side bridges and the O\'Leary place.',
+    ] },
+  { v: 3358, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: '1871 corner buildings finished; shop signs readable on phones', kind: 'feature',
+    items: [
+      'Corner buildings round the 1871 stops have finished side walls: windows, string courses, the cornice carried round; taller fronts show brick party walls.',
+      'On a phone, the shop names over the stops\' storefronts are larger and sharper.',
+      'Couch, Calhoun and Benton places open onto the streets again.',
+    ] },
+  { v: 3357, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'Bridled horse cars on the single lines; fire-warped rails', kind: 'feature',
+    items: [
+      'Car horses wear bridles, blinkers and bits; at each end the team walks round the double-ended car instead of it flipping.',
+      'Cars run the single-track lines Edwards\' directory times, passing at turnouts; a worn horse path marks every track.',
+      'After the fire passes, the street railway\'s rails stand warped and twisted.',
+    ] },
+  { v: 3356, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'Wright\'s stable in view; St. Paul\'s corners and Huntoon\'s trees', kind: 'feature',
+    items: [
+      'The State and Kinzie fire stop now stands in State Street, facing Wright\'s burning stable across its yard.',
+      'Across from St. Paul\'s: the drug store and the frame row its firemen saved for a time; frame shops replace a warehouse.',
+      'The Huntoon Place stands among large trees, as Andreas describes it.',
+    ] },
+  { v: 3355, ts: '2026-11-29T06:34:33.642Z', date: 'Nov 29, 2026, 12:34 AM CT', title: '1871 runs smoother as you turn', kind: 'fix',
+    items: [
+      'The 1871 city spends far less time each frame working out which ground is in view, so turning on the fire night is steadier.',
+    ] },
+  { v: 3354, ts: '2026-11-29T06:27:10.119Z', date: 'Nov 29, 2026, 12:27 AM CT', title: 'No blob drawn over people standing close', kind: 'fix',
+    items: [
+      'Someone waiting to be drawn in full no longer shows as a rough shape inside the person beside them.',
+      'People you walk up to turn into themselves sooner: their simplest finished look is kept ready nearby.',
+    ] },
+  { v: 3353, ts: '2026-11-29T06:15:33.235Z', date: 'Nov 29, 2026, 12:15 AM CT', title: 'Cloud play on a Mac: no accent picker while walking', kind: 'fix',
+    items: [
+      'Holding A or any letter to walk keeps walking; the à á â choices stay away.',
+    ] },
+  { v: 3352, ts: '2026-11-29T05:38:53.896Z', date: 'Nov 28, 2026, 11:38 PM CT', title: '1871 in every season, snow on its streets', kind: 'improvement',
+    items: [
+      'In winter, 1871\'s roadways keep packed, rutted snow and the plank walks a trodden crust.',
+      'The townspeople dress for the season: wool, velvet and caps in winter, muslin and straw hats in summer.',
+      'The Great Fire walks still keep their October day.',
+    ] },
   { v: 3351, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'A five-storey corner block now stands at Indiana and 22nd', kind: 'feature',
     items: [
       'Looking west down 22nd Street from Prairie Avenue in 1904, the empty corner lot now holds a brick block of stores and flats.',
