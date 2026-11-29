@@ -2541,6 +2541,12 @@
       "measured": "2026-11-26",
       "finding": "Final consolidated-source writer reproduces twice in 43.44 s and 33.61 s without a model or network: all 43 web outputs retain identical SHA-256 values; 42 atlas/catalog/image payload mtimes advance on both actual writes, and unchanged coverage.json is retained. All 27 face records, 25 existing fitted heads, source/fit/generator parents and authored recipes are unchanged. A one-byte corruption of page_01_face_full.jpg is refused by --check and restored byte-exact by the second write. Initial registration also writes the pinned historical recipe, source-crop lineage and newly detected portrait crops; those are explicit authored inputs and are not silently re-identified by a rebuild. Original archive rights/citations remain separate from the single processing-clearance source. Proof: chicago-evidence/evidence/person-photo-deployment-T-3762/person-photo-writer-reproduction.json.",
       "placed": "Consumes the variation kit, current main persons table, original portrait/fit records, body GLBs, cleared sources and pinned input photographs. The kit/body/face writers are themselves pending; this orchestrator is not appended blindly to the conflict-resolution manifest. The authored recipe/reference registry, original photos and existing head fits remain inputs. New-photo registration is explicit; the read-only --check and Node assignment gate are instrumented separately in step_isolation.json."
+    },
+    "check_background_rulings.py": {
+      "placement": "not_a_writer",
+      "write_mode": null,
+      "measured": "2026-11-28",
+      "finding": "Run bare it is its --check: it reads background_census.json, the sheet censuses (edges_census_s*.json), background_rulings.json and the names in data/structures/, and writes nothing (git status --porcelain identical before and after, bare and --self-test, whose fixtures are in memory). It declares no write mode: background_rulings.json is authored (T-3840)."
     }
   }
 }

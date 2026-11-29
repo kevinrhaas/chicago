@@ -15324,7 +15324,7 @@
     "rotation_deg": -0.393
    },
    "barrier": {
-    "key": "950542295f786ce8",
+    "key": "e699ffad29babd84",
     "cell": 0.1,
     "u0": -2.9,
     "v0": -7.6,
@@ -15412,7 +15412,7 @@
     "rotation_deg": -0.617
    },
    "barrier": {
-    "key": "693993ad983cb2e3",
+    "key": "2e6e09415156732a",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -20.7,
@@ -15428,7 +15428,7 @@
     "rotation_deg": -0.616
    },
    "barrier": {
-    "key": "df6c92c0d68eb923",
+    "key": "fb8eb4271ac4eac5",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -7.9,
@@ -15500,7 +15500,7 @@
     "rotation_deg": -0.581
    },
    "barrier": {
-    "key": "e64eefc9cd7c2a59",
+    "key": "cc245ebf3b30b436",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -9.8,
@@ -15516,7 +15516,7 @@
     "rotation_deg": -0.578
    },
    "barrier": {
-    "key": "b1a555b063c4470f",
+    "key": "75386b005d6080de",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -7.8,
@@ -15532,7 +15532,7 @@
     "rotation_deg": -0.621
    },
    "barrier": {
-    "key": "7e6b0430c4c0b56c",
+    "key": "1b0ad52f06c79981",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -11.3,
@@ -15559,17 +15559,17 @@
   {
    "structure": "high_house_2021_prairie_coach_house",
    "placement": {
-    "local_e": 1469.436,
-    "local_n": -3544.196,
-    "rotation_deg": 179.389
+    "local_e": 1470.051,
+    "local_n": -3548.634,
+    "rotation_deg": -0.611
    },
    "barrier": {
-    "key": "5ff4c595e81c9533",
+    "key": "08fb1061a2dfc3a2",
     "cell": 0.1,
-    "u0": -0.2,
-    "v0": -0.2,
-    "count": 7,
-    "rects": "1 2 19 30 1 2 54 85 1 2 110 121 2 80 137 138 20 31 1 2 52 62 1 2 80 81 2 138"
+    "u0": -9.4,
+    "v0": -9.2,
+    "count": 9,
+    "rects": "1 2 53 65 1 2 126 138 2 94 147 148 94 95 2 91 94 95 99 109 94 95 138 148 95 96 8 20 95 96 50 62 95 96 73 86"
    }
   },
   {
@@ -15720,7 +15720,7 @@
     "rotation_deg": -0.579
    },
    "barrier": {
-    "key": "09ff9bbf9d352a4a",
+    "key": "e3c785ae1b7a232a",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -5.1,
@@ -15764,7 +15764,7 @@
     "rotation_deg": -0.579
    },
    "barrier": {
-    "key": "72e1acfd44693378",
+    "key": "f01324891b32a646",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -4.1,
@@ -15780,7 +15780,7 @@
     "rotation_deg": -0.579
    },
    "barrier": {
-    "key": "200634b15d2354e8",
+    "key": "268bd8fff4eb24a5",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -3.7,
@@ -15840,7 +15840,7 @@
     "rotation_deg": -0.581
    },
    "barrier": {
-    "key": "4ddae45a65ee50ad",
+    "key": "958af258fea570cf",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -6.1,
@@ -15856,7 +15856,7 @@
     "rotation_deg": -0.581
    },
    "barrier": {
-    "key": "8c290b490429f37e",
+    "key": "228c0e245feea355",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -7.2,
@@ -15872,7 +15872,7 @@
     "rotation_deg": -0.582
    },
    "barrier": {
-    "key": "b8421dd76cc169f0",
+    "key": "44c5d513a476b8d1",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -13.4,
@@ -15888,7 +15888,7 @@
     "rotation_deg": -0.618
    },
    "barrier": {
-    "key": "9bce5047e8edd8da",
+    "key": "282dbb7eaf46bd2e",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -4.1,
@@ -15980,7 +15980,7 @@
     "rotation_deg": -0.601
    },
    "barrier": {
-    "key": "a688192539974b25",
+    "key": "291089c61d1c43f3",
     "cell": 0.1,
     "u0": -16.7,
     "v0": -3.5,
@@ -16012,7 +16012,7 @@
     "rotation_deg": -0.617
    },
    "barrier": {
-    "key": "f5478f87f5868afd",
+    "key": "ad38b1ce2c0e3772",
     "cell": 0.1,
     "u0": -15.3,
     "v0": -4.1,
@@ -16028,7 +16028,7 @@
     "rotation_deg": -0.611
    },
    "barrier": {
-    "key": "346e6b2a56b43cff",
+    "key": "5e1273aced84b6f2",
     "cell": 0.1,
     "u0": -11.3,
     "v0": -7.8,
@@ -16076,7 +16076,7 @@
     "rotation_deg": -0.611
    },
    "barrier": {
-    "key": "e05bfeb3abf357b4",
+    "key": "a9fd2b61e314c47b",
     "cell": 0.1,
     "u0": -11.4,
     "v0": -7.4,
@@ -16124,7 +16124,7 @@
     "rotation_deg": -0.682
    },
    "barrier": {
-    "key": "45bd0d04824c1a91",
+    "key": "1148a70ea59269df",
     "cell": 0.1,
     "u0": -14.4,
     "v0": -6.0,
@@ -16168,7 +16168,7 @@
     "rotation_deg": -0.682
    },
    "barrier": {
-    "key": "7354a34e3b934e23",
+    "key": "8f776fd0ceee1dd1",
     "cell": 0.1,
     "u0": -7.1,
     "v0": -3.8,
@@ -16200,7 +16200,7 @@
     "rotation_deg": -0.616
    },
    "barrier": {
-    "key": "2300c80d27003faa",
+    "key": "f8406a78ce2306ce",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -8.3,
@@ -16216,7 +16216,7 @@
     "rotation_deg": -0.391
    },
    "barrier": {
-    "key": "b6bf7718ef5a3d3d",
+    "key": "1e406d6a7ecba529",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -5.0,
@@ -16248,7 +16248,7 @@
     "rotation_deg": -0.579
    },
    "barrier": {
-    "key": "393cd8d3ac677233",
+    "key": "cd0ba52211317d47",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -8.3,
@@ -16292,7 +16292,7 @@
     "rotation_deg": -0.682
    },
    "barrier": {
-    "key": "1dc314afcdffe60f",
+    "key": "f2ce5e8fd678a532",
     "cell": 0.1,
     "u0": -0.2,
     "v0": -7.9,
@@ -16308,7 +16308,7 @@
     "rotation_deg": -0.627
    },
    "barrier": {
-    "key": "6f87c76fe8981690",
+    "key": "89f608d9da07a4e3",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -9.0,
@@ -16340,7 +16340,7 @@
     "rotation_deg": -0.611
    },
    "barrier": {
-    "key": "acbd21f07dcde333",
+    "key": "46832579fb9bf620",
     "cell": 0.1,
     "u0": -14.5,
     "v0": -4.4,
@@ -16356,7 +16356,7 @@
     "rotation_deg": -0.617
    },
    "barrier": {
-    "key": "e42b11fed31dba37",
+    "key": "ce42f569932842f4",
     "cell": 0.1,
     "u0": -0.2,
     "v0": -8.9,
@@ -16416,7 +16416,7 @@
     "rotation_deg": -0.615
    },
    "barrier": {
-    "key": "df0be619c5ac7e02",
+    "key": "e3684dd32b748dc9",
     "cell": 0.1,
     "u0": -15.4,
     "v0": -4.0,
@@ -16524,7 +16524,7 @@
     "rotation_deg": -0.688
    },
    "barrier": {
-    "key": "1a624f057d33a133",
+    "key": "9f7a26e0d565c99d",
     "cell": 0.1,
     "u0": -11.0,
     "v0": -7.8,
@@ -16540,7 +16540,7 @@
     "rotation_deg": -0.681
    },
    "barrier": {
-    "key": "85812d149f39778a",
+    "key": "67f07f20ba4ba007",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -7.5,
@@ -16616,7 +16616,7 @@
     "rotation_deg": -0.614
    },
    "barrier": {
-    "key": "d2f2b1c11b4e53a8",
+    "key": "54327343c431a685",
     "cell": 0.1,
     "u0": -0.2,
     "v0": -11.4,
@@ -16632,7 +16632,7 @@
     "rotation_deg": -0.58
    },
    "barrier": {
-    "key": "622a5d889d639b4d",
+    "key": "c209da6bee5e5202",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -5.7,
@@ -16648,7 +16648,7 @@
     "rotation_deg": -0.397
    },
    "barrier": {
-    "key": "f1bfeedfe957edc9",
+    "key": "72c7780158057474",
     "cell": 0.1,
     "u0": -3.3,
     "v0": -8.9,
@@ -16680,7 +16680,7 @@
     "rotation_deg": -0.61
    },
    "barrier": {
-    "key": "219b78e92bbf36e1",
+    "key": "dc7bf7a59b8718ae",
     "cell": 0.1,
     "u0": -15.3,
     "v0": -4.1,
@@ -16728,7 +16728,7 @@
     "rotation_deg": -0.581
    },
    "barrier": {
-    "key": "ca9fb194c428b0a7",
+    "key": "b5809c19f40d060b",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -15.4,
@@ -16744,7 +16744,7 @@
     "rotation_deg": -0.616
    },
    "barrier": {
-    "key": "bf1ae937806fb1e0",
+    "key": "91f69488382ce3ba",
     "cell": 0.1,
     "u0": -0.6,
     "v0": -4.4,
