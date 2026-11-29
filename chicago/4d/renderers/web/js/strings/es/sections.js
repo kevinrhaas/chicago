@@ -1032,6 +1032,7 @@ export default {
   "aheadOne": "El fuego te alcanza en un minuto, más o menos.",
   "aheadMany": "El fuego te alcanza en unos {n} minutos.",
   "burning": "Estás en el fuego. Sal por donde no va.",
+  "front": "El fuego ha llegado a esta manzana. Nada a tu lado arde todavía.",
   "close": "Hay edificios ardiendo a unos {d} de ti.",
   "burnt": "Estás en el distrito quemado.",
   "out": "Llegó la lluvia y el fuego se apagó.",

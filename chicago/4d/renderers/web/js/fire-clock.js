@@ -170,7 +170,9 @@ export function standing(state, minute, { alightM = null } = {}) {
   if (Number.isFinite(alightM) || alightM === Infinity) {
     if (alightM <= IN_FIRE_M) return { kind: 'burning' };
     if (alightM <= CLOSE_M && phase !== 'before') return { kind: 'close', metres: Math.max(IN_FIRE_M, Math.round(alightM)) };
-    if (phase === 'burning') return Number.isFinite(alightM) ? { kind: 'close', metres: Math.round(alightM) } : { kind: 'burnt' };
+    // The front has come but nothing near is alight (a yard, a street; or between one building
+    // burning out and the next catching): said so, not "in the fire", not "burnt".
+    if (phase === 'burning') return { kind: 'front' };
   } else if (phase === 'burning') return { kind: 'burning' };
   if (phase === 'burning' || phase === 'burnt') return { kind: 'burnt' };
   const dm = state?.minutesToFront;

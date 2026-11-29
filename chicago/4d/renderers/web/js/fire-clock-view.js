@@ -38,6 +38,7 @@ export function standingText(s, units = 'imperial') {
     case 'before': return t('fireclock.before', { n: s.minutes });
     case 'ahead': return s.minutes <= 1 ? t('fireclock.aheadOne') : t('fireclock.aheadMany', { n: s.minutes });
     case 'burning': return t('fireclock.burning');
+    case 'front': return t('fireclock.front');
     case 'close': return t('fireclock.close', { d: nearText(s.metres, units) });
     case 'burnt': return t('fireclock.burnt');
     case 'out': return t('fireclock.out');

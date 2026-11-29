@@ -41,6 +41,7 @@ export default register('fireclock', {
   aheadOne: 'The fire reaches you in about a minute.',
   aheadMany: 'The fire reaches you in about {n} minutes.',
   burning: 'You are in the fire. Get out the way it is not going.',
+  front: 'The fire has reached this block. Nothing beside you burns yet.',
   close: 'Buildings are burning about {d} from you.',
   burnt: 'You stand in the burnt district.',
   out: 'The rain has come and the fire is out.',

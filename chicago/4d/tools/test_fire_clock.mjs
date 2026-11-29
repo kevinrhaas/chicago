@@ -83,6 +83,7 @@ ok(fc.standing({ phase: 'before', minutesToFront: 20 }, at21, { alightM: 6 }).ki
 ok(fc.standing({ phase: 'before', minutesToFront: 20 }, at21, { alightM: 60 }).kind === 'ahead', 'ahead of the front with a fire in sight: how long until it comes');
 ok(fc.standing({ phase: 'burnt' }, at21, { alightM: 40 }).kind === 'close', 'in the burnt district beside a building still burning: said so');
 ok(fc.standing({ phase: 'burnt' }, at21, { alightM: Infinity }).kind === 'burnt', 'the burnt district, nothing alight near');
+ok(fc.standing({ phase: 'burning' }, at21, { alightM: Infinity }).kind === 'front' && fc.standing({ phase: 'burning' }, at21, { alightM: 400 }).kind === 'front', 'the front come, nothing alight near: the fire has reached the block');
 {
   // The owner, 2026-11-28: distances as the units setting has them.
   const view = await import(new URL('../renderers/web/js/fire-clock-view.js', import.meta.url).href);
@@ -93,7 +94,7 @@ ok(fc.standing({ phase: 'burnt' }, at21, { alightM: Infinity }).kind === 'burnt'
 
 // ── words ──────────────────────────────────────────────────────────────────────────────────
 const keys = ['title', 'leave', 'leaveShort', 'fold', 'unfold', 'play', 'pause', 'slower', 'faster', 'back', 'ahead', 'time', 'moment', 'momentPick', 'barn', 'edge', 'noEdge',
-  'edgeAt', 'clock', 'am', 'pm', 'sunday', 'monday', 'tuesday', 'before', 'safe', 'aheadOne', 'aheadMany', 'burning', 'close', 'burnt', 'out',
+  'edgeAt', 'clock', 'am', 'pm', 'sunday', 'monday', 'tuesday', 'before', 'safe', 'aheadOne', 'aheadMany', 'burning', 'close', 'front', 'burnt', 'out',
   'entryIntro', 'entryStart', 'entryNow', 'only1871', ...fc.RATES.map((r) => `rate${r}`), ...fc.MOMENTS.map((m) => `m.${m.id}`)];
 for (const k of keys) ok(t(`fireclock.${k}`) !== '', `the bar's words: fireclock.${k}`);
 ok(t('fireclock.clock', { day: 'Sunday', date: 8, h: 8, mm: '57', ampm: 'pm' }) === 'Sunday 8 October, 8:57 pm', 'the clock reads as a clock');
