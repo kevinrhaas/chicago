@@ -1825,15 +1825,14 @@
     "1871"
    ],
    "at": {
-    "river": "south_branch",
-    "near": [
-     -30,
-     -560
+    "local": [
+     -106.1,
+     -500.0
     ],
-    "inland": "w",
-    "back_m": 2
+    "bearing": 1.29,
+    "basis": "at the west end of Madison Street bridge, on the north side of Madison Street: the Fort Wayne freight house held the bank south of it (Andreas vol. 2 p. 148)"
    },
-   "where": "at the west end of Madison Street bridge",
+   "where": "at the west end of Madison Street bridge, the north side",
    "form": {
     "shops": [
      [
@@ -2897,6 +2896,207 @@
    "form_grade": "reconstructed"
   },
   {
+   "id": "union_depot_west_side_1871",
+   "name": "The Union Depot",
+   "kind": "tower_building",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -127.07,
+     -575.7
+    ],
+    "bearing": 179.16,
+    "basis": "on the east side of Canal Street at Madison, its long front on Canal Street and its tower at the Madison Street corner"
+   },
+   "where": "Canal Street near Madison, the east side, south of Madison Street",
+   "form": {
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 18,
+      "d": 52,
+      "h": 15,
+      "mat": "stone_grey",
+      "storeys": 3,
+      "bays": 13,
+      "parapet": 1.2
+     }
+    ],
+    "tower": {
+     "at": [
+      3.8,
+      -21.5
+     ],
+     "s": 11,
+     "h": 25,
+     "mat": "stone_grey",
+     "battlement": true,
+     "stages": [
+      3.0,
+      7.6,
+      12.2
+     ]
+    },
+    "turrets": [
+     [
+      -7.6,
+      24.6,
+      2.6,
+      18.5
+     ],
+     [
+      7.6,
+      24.6,
+      2.6,
+      18.5
+     ]
+    ]
+   },
+   "form_note": "Three storeys of rock-faced stone under a crenellated parapet, a long front of about thirteen bays, and a square tower of five stages with a battlemented top, as C. R. Clark's pre-fire photograph shows it; its length and heights are read from the print by eye.",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: specifications of July 1858 for a union depot of the Pittsburgh, Fort Wayne & Chicago, the St. Paul & Fond du Lac, the Chicago & Milwaukee and the Alton roads; 'ground was not broken on Canal Street, near Madison, until 1861'; the temporary depot burned in March 1862, was repaired and served 'with additions and slight improvements, until the present magnificent brick structure was erected, in 1881'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The paid fire department, p. 100: on 15 March 1862 'the temporary depot of the Pittsburgh, Fort Wayne & Chicago Railroad Company, on Canal, near Madison Street, was struck by lightning and destroyed by fire. The great Union Depot was then in course of construction'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the company's tracks 'reached to the passenger and freight depots, south of Madison Street'; on the Saturday night the 'destruction of the Pittsburgh & Fort Wayne Railway freight and passenger depots ... seemed inevitable. But by the demolition of the outstanding sheds, the great disaster was averted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 728: a traveller's letter, 'the baggage at the Union depot was all moved and protected'"
+    },
+    {
+     "id": "newberry_clark_union_depot_nby1313",
+     "locator": "the whole print: the stone depot with its corner tower, captioned 'Union Depot'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "inferred",
+   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither."
+  },
+  {
+   "id": "union_depot_train_shed_1871",
+   "name": "The Union Depot's passenger shed",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -123.33,
+     -636.1
+    ],
+    "bearing": 179.16,
+    "basis": "behind the Canal Street front south of the depot, to Monroe Street, the tracks running in from the south"
+   },
+   "where": "the east side of Canal Street, the depot to Monroe Street",
+   "form": {
+    "w": 24,
+    "d": 64.8,
+    "eave": 9,
+    "rise": 6,
+    "mat": "timber_grey",
+    "lantern": true,
+    "doors": false
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: 'the passenger and freight depots, south of Madison Street', and north of Adams Street 'the sheds and coach-yard of the railroad, in the latter of which were the usual number of cars'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "fort_wayne_freight_house_1871",
+   "name": "The Fort Wayne freight house, Madison to Monroe",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -90.79,
+     -610.66
+    ],
+    "bearing": 171.42,
+    "basis": "along the South Branch's west bank from Madison Street to Monroe Street, 4.5 m back from the plan's quays"
+   },
+   "where": "the river bank, Madison Street to Adams Street, the West Side",
+   "form": {
+    "w": 20,
+    "d": 114.3,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
+   "id": "fort_wayne_freight_house_south_1871",
+   "name": "The Fort Wayne freight house, Monroe to Adams",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -69.81,
+     -749.66
+    ],
+    "bearing": 171.42,
+    "basis": "along the South Branch's west bank from Monroe Street to Adams Street, 4.5 m back from the plan's quays"
+   },
+   "where": "the river bank, Monroe Street to Adams Street, the West Side",
+   "form": {
+    "w": 20,
+    "d": 120.3,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
    "id": "north_pier_1871",
    "name": "The north pier and its light-house",
    "kind": "pier",
@@ -3916,6 +4116,173 @@
     }
    ],
    "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots."
+  },
+  {
+   "id": "fort_wayne_depot_yard_1871",
+   "name": "The Union Depot's yard",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "clears": true,
+   "outline": [
+    [
+     -136.6,
+     -549.2
+    ],
+    [
+     -86.0,
+     -549.2
+    ],
+    [
+     -84.0,
+     -558.2
+    ],
+    [
+     -79.2,
+     -591.4
+    ],
+    [
+     -75.2,
+     -590.8
+    ],
+    [
+     -73.3,
+     -624.3
+    ],
+    [
+     -68.5,
+     -657.5
+    ],
+    [
+     -63.6,
+     -690.6
+    ],
+    [
+     -58.8,
+     -723.8
+    ],
+    [
+     -57.8,
+     -723.6
+    ],
+    [
+     -53.9,
+     -756.9
+    ],
+    [
+     -49.1,
+     -790.0
+    ],
+    [
+     -46.0,
+     -810.0
+    ],
+    [
+     -132.2,
+     -810.0
+    ]
+   ],
+   "where": "between Canal Street and the river, Madison Street to Adams Street, the West Side",
+   "surface": "cinders and ballast, the depot's tracks and coach-yard",
+   "says": "The Pittsburgh, Fort Wayne & Chicago's ground behind the Union Depot: its tracks, the coach-yard by Adams Street, and the freight house along the bank. Saved on the Saturday night before the great fire by pulling down the sheds nearest the flames.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "inferred",
+   "placed_by": "the ground the 1870 plan leaves between Canal Street's east walk, the river's quays, Madison Street and Adams Street",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: 'The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street, and reached to the passenger and freight depots, south of Madison Street'; north of Adams 'the sheds and coach-yard of the railroad'; 'An iron viaduct spanned the tracks from Canal Street to the bridge, along Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: the freight house 'from Madison Street, along the river bank, to Adams Street'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -85.88,
+      -546
+     ],
+     "b": [
+      -45.74,
+      -812
+     ],
+     "offsets": [
+      13.0,
+      17.6,
+      22.2,
+      26.8,
+      31.4,
+      36.0
+     ]
+    }
+   ],
+   "note": "The yard's tracks, their number and spacing, and the coach-yard's extent are this project's."
+  },
+  {
+   "id": "fort_wayne_line_canal_1871",
+   "name": "The Fort Wayne's tracks east of Canal Street",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "clears": true,
+   "polys": [
+    {
+     "kind": "cinders",
+     "pts": [
+      [
+       -97.5,
+       -810.9
+      ],
+      [
+       -85.5,
+       -811.1
+      ],
+      [
+       -91.0,
+       -1093.1
+      ],
+      [
+       -103.0,
+       -1092.9
+      ]
+     ]
+    }
+   ],
+   "where": "east of Canal Street, Adams Street to Van Buren Street",
+   "surface": "the line's cinder bed, two tracks",
+   "says": "The Pittsburgh, Fort Wayne & Chicago's line into the Union Depot, through the coal, wood and lumber yards east of Canal Street. The Saturday fire of 7 October burned across it between Adams and Van Buren.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "40 m east of Canal Street's building line, Adams Street to Van Buren Street",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: between Jackson and Van Buren, 'Extensive coal and wood yards occupied most of the space between the river and Canal Street ... The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -91.5,
+      -811.0
+     ],
+     "b": [
+      -97.0,
+      -1093.0
+     ],
+     "offsets": [
+      -2.3,
+      2.3
+     ]
+    }
+   ],
+   "note": "Where in the lots the line ran is this project's: the source says only that it crossed the lots east of Canal Street."
   },
   {
    "id": "lumber_district_1871",

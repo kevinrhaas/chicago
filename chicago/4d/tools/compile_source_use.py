@@ -45,7 +45,9 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # cottage, the Ogden house, St. Michael's) read 313 267; 320 000, the compressed limit unchanged.
 # T-3729: the Glessner House blog's print of 2140, the second photograph of 2130 Prairie's Murdoch
 # house, read 320 502; 328 000, the compressed first-open limit unchanged.
-INDEX_BUDGET = 328_000
+# T-3879: C. R. Clark's pre-fire photograph of the West Side Union Depot read 328 481;
+# 332 000, the compressed first-open limit unchanged.
+INDEX_BUDGET = 332_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
