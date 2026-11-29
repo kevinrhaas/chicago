@@ -64,3 +64,6 @@
 .fire-clock.after-fire .fire-clock-slider { accent-color: #C9BCAA; }
 .after-fire-day { font-size: .8125rem !important; }
 @media (max-width: 600px) { .after-fire-day { min-width: 36px !important; padding: .3rem .3rem !important; } }
+/* T-3863: on a phone the open Navigator sheet and a roam's bar share the bottom of the screen;
+   while the sheet is up (choosing another roam, say) the bar steps aside, and comes back when it docks. */
+html[data-sheet="half"] .fire-clock, html[data-sheet="full"] .fire-clock { visibility: hidden; pointer-events: none; }
