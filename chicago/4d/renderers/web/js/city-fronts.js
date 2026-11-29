@@ -733,6 +733,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         const ad = !open && wallAd?.sx === sx ? wallAd : null, adSign = ad ? signOf('wall') : null;
         if (adSign) {
           if (sx > 0) useFrame(fe + A[0] * L, fn + A[1] * L, [-A[0], -A[1]], N, L);
+          else useFrame(fe, fn, A, N, L); // the runs above left the frame at the last run's start
           const ac = sx > 0 ? L - ad.ac : ad.ac;
           sign(adSign, ac - ad.wM / 2, ac + ad.wM / 2, ad.top - ad.hM, ad.top, os + .015);
           census.wallAds++;
