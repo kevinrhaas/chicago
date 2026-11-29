@@ -463,31 +463,91 @@ def pens_layout(f):
     return blocks, clear
 
 
-def pens_parts(f):
-    """A stock-yard's pens: in each open block the fences of its pens (a low plank fence on the
-    pen lines, which is what a bird's-eye view reads), each covered block a long low shed; the
-    yard's own buildings standing in the blocks kept clear for them."""
+def _rng(seed):
+    """A seeded hand: the same draws for the same record, so the file rebuilds to its bytes."""
+    h = [int(hashlib.sha256(str(seed).encode()).hexdigest()[:8], 16)]
+    def draw():
+        h[0] = (h[0] * 1103515245 + 12345) & 0x7FFFFFFF
+        return h[0] / 0x7FFFFFFF
+    return draw
+
+
+STOCK_COATS = [("stock_red", 0.34), ("stock_brown", 0.24), ("stock_black", 0.18), ("stock_roan", 0.14), ("stock_white", 0.10)]
+
+
+def _pick(rnd, mix):
+    r = rnd() * sum(w for _, w in mix)
+    for k, w in mix:
+        if r < w:
+            return k
+        r -= w
+    return mix[-1][0]
+
+
+def pens_parts(f, seed="pens"):
+    """A stock-yard's pens. In each open block the fences of its pens: plank fences on the pen
+    lines, in runs of a few pens at a time with a gate standing open between them, each run its
+    own height and weathering; the stock standing in about half the pens, a few head to a pen.
+    Each covered block is its two long low sheds, broken where their doors and passages are,
+    their roofs of two weatherings. The yard's own buildings stand in the blocks kept clear."""
+    rnd = _rng(seed)
     blocks, _ = pens_layout(f)
     pw, pd = f.get("pen", [12.0, 12.0])
     fh, ft = f.get("fence_h", 1.6), f.get("fence_t", 0.3)
-    mat = f.get("mat", "timber_pen")
+    share = f.get("stock_share", 0.55)
     parts = []
+    def fence_line(a0, a1, at, along_x):
+        """One pen line from a0 to a1 (across x, or along z), in runs with open gates between."""
+        n = max(1, round((a1 - a0) / (pw if along_x else pd)))
+        step = (a1 - a0) / n
+        run0 = a0
+        for k in range(n):
+            last = k == n - 1
+            gate = not last and rnd() < 0.18
+            if gate or last:
+                end_ = a0 + (k + 1) * step - (3.2 if gate else 0)
+                if end_ - run0 > 1.0:
+                    h = fh * (0.85 + 0.3 * rnd())
+                    mat = "timber_pen_dark" if rnd() < 0.35 else "timber_pen"
+                    c, L = (run0 + end_) / 2, end_ - run0
+                    parts.append(["box", c, at, 0, L, h, ft, mat] if along_x else ["box", at, c, 0, ft, h, L, mat])
+                run0 = a0 + (k + 1) * step
     for x0, z0, x1, z1, cov, held in blocks:
         bw, bd = x1 - x0, z1 - z0
         cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
         if held:
             continue
         if cov:
-            # two sheds back to back down the block, their ridges along it
-            for s in (-1, 1):
-                parts.append(["box", cx + s * bw / 4, cz, 0, bw / 2 - 0.6, f.get("shed_eave", 3.2), bd, "timber_grey"])
-                parts.append(["gable", cx + s * bw / 4, cz, f.get("shed_eave", 3.2), bw / 2 - 0.6, f.get("shed_rise", 1.8), bd, "roof_dark"])
+            # two sheds back to back down the block, ridges along it, broken at their passages
+            for sx in (-1, 1):
+                pieces = 2 + int(rnd() * 2)
+                gap = 2.5 + 2 * rnd()
+                L = (bd - gap * (pieces - 1)) / pieces
+                for k in range(pieces):
+                    z = z0 + k * (L + gap) + L / 2
+                    eave = f.get("shed_eave", 3.2) * (0.85 + 0.3 * rnd())
+                    w = bw / 2 - 0.6 - rnd() * 1.5
+                    roof = "roof_weathered" if rnd() < 0.45 else "roof_dark"
+                    parts.append(["box", cx + sx * bw / 4, z, 0, w, eave, L, "timber_grey"])
+                    parts.append(["gable", cx + sx * bw / 4, z, eave, w, f.get("shed_rise", 1.8), L, roof])
             continue
         nx, nz = max(1, round(bw / pw)), max(1, round(bd / pd))
         for k in range(nz + 1):
-            parts.append(["box", cx, z0 + k * bd / nz, 0, bw, fh, ft, mat])
+            fence_line(x0, x1, z0 + k * bd / nz, True)
         for k in range(nx + 1):
-            parts.append(["box", x0 + k * bw / nx, cz, 0, ft, fh, bd, mat])
+            fence_line(z0, z1, x0 + k * bw / nx, False)
+        # the stock: a few head standing about in about half the pens
+        for i in range(nx):
+            for j in range(nz):
+                if rnd() > share:
+                    continue
+                px0, pz0 = x0 + i * bw / nx, z0 + j * bd / nz
+                for _ in range(1 + int(rnd() * 4)):
+                    coat = _pick(rnd, STOCK_COATS)
+                    lx, lz = (0.8, 2.3) if rnd() < 0.5 else (2.3, 0.8)
+                    x = px0 + 1.6 + rnd() * (bw / nx - 3.2)
+                    z = pz0 + 1.6 + rnd() * (bd / nz - 3.2)
+                    parts.append(["box", round(x, 1), round(z, 1), 0, lx, round(1.2 + 0.3 * rnd(), 1), lz, coat])
     for b in f.get("buildings", []):
         x, z, w, d, h = b[:5]
         bmat = b[5] if len(b) > 5 else "brick"
@@ -535,7 +595,7 @@ def parts_for(L):
     if k == "tower_building":
         return tower_building_parts(f)
     if k == "pens":
-        return pens_parts(f)
+        return pens_parts(f, L["id"])
     if k == "building":
         return building_parts(f)
     raise SystemExit(f"{L['id']}: unknown kind {k}")
@@ -838,17 +898,62 @@ def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
     return out
 
 
+def ragged(pts, step, amp, seed):
+    """An outline made ragged: each edge cut every `step` metres and its points pushed in or out
+    by up to `amp` (two slow swells and a little scatter), so a yard's edge wanders into the
+    prairie as trodden ground does, instead of keeping a ruled line."""
+    rnd = _rng(seed)
+    ph = [rnd() * 6.2832 for _ in range(3)]
+    out, s0 = [], 0.0
+    for k in range(len(pts)):
+        p, q = pts[k], pts[(k + 1) % len(pts)]
+        L = math.hypot(q[0] - p[0], q[1] - p[1]) or 1.0
+        nx_, ny_ = (q[1] - p[1]) / L, -(q[0] - p[0]) / L
+        m = max(1, int(L // step))
+        for i in range(m):
+            t = i / m; s_ = s0 + t * L
+            d = amp * (0.55 * math.sin(s_ / 41.0 + ph[0]) + 0.3 * math.sin(s_ / 13.7 + ph[1]) + 0.15 * (2 * rnd() - 1))
+            if i == 0:
+                d *= 0.5                       # the corner moves less, so the outline cannot fold
+            out.append([round(p[0] + (q[0] - p[0]) * t + nx_ * d, 1), round(p[1] + (q[1] - p[1]) * t + ny_ * d, 1)])
+        s0 += L
+    return out
+
+
+PEN_FLOOR_LIFT_M = 0.12     # a pen's planked floor over the yard's trodden ground (landmarks.js)
+YARD_LIFT_M = 0.05          # a yard's alleys over the worn ground at its edge
+
+
 def pens_ground_polys(row, form, kinds):
-    """T-3874: the ground of a stock-yard's pens, from the same layout its fences are drawn on:
-    the planked floor of each block of pens, and the alleys, avenue and building ground between."""
-    blocks, clear = pens_layout(form)
+    """T-3874: the ground of a stock-yard, from the same layout its fences are drawn on. Under it
+    all the yard's trodden ground, its edge ragged where it wanders into the prairie; on it, each
+    open pen's own floor, drawn by a seeded hand from the mix of planks, trampled mud and dung,
+    wet ground and straw, so that no two neighbouring pens need read alike from above."""
+    blocks, _ = pens_layout(form)
+    rnd = _rng(row["id"] + ":floor")
     t = math.radians(row["bearing"])
     u = (math.sin(t), math.cos(t)); v = (u[1], -u[0])
     world = lambda x, z: [round(row["e"] + x * v[0] + z * u[0], 1), round(row["n"] + x * v[1] + z * u[1], 1)]
     quad = lambda x0, z0, x1, z1: [world(x0, z0), world(x1, z0), world(x1, z1), world(x0, z1)]
-    out = [{"kind": kinds["pen"] if not held else kinds["clear"], "pts": quad(x0, z0, x1, z1)}
-           for x0, z0, x1, z1, cov, held in blocks]
-    out += [{"kind": kinds["clear"], "pts": quad(*c)} for c in clear]
+    w, d, m = form["w"] / 2, form["d"] / 2, kinds.get("margin_m", 10.0)
+    out = []
+    if kinds.get("halo"):          # the worn ground the yard's edge fades into, under its alleys
+        hm = m + kinds.get("halo_m", 16.0)
+        out.append({"kind": kinds["halo"], "pts": ragged(quad(-w - hm, -d - hm, w + hm, d + hm), 6.0, 1.6 * kinds.get("ragged_m", 7.0), row["id"] + ":halo"),
+                    "feather": kinds.get("feather_m", 18.0)})
+    out.append({"kind": kinds["clear"], "pts": ragged(quad(-w - m, -d - m, w + m, d + m), 6.0, kinds.get("ragged_m", 7.0), row["id"]),
+                "lift": YARD_LIFT_M})
+    pw, pd = form.get("pen", [12.0, 12.0])
+    for x0, z0, x1, z1, cov, held in blocks:
+        if cov or held:
+            continue
+        nx, nz = max(1, round((x1 - x0) / pw)), max(1, round((z1 - z0) / pd))
+        for i in range(nx):
+            for j in range(nz):
+                a0, b0 = x0 + i * (x1 - x0) / nx, z0 + j * (z1 - z0) / nz
+                a1, b1 = a0 + (x1 - x0) / nx, b0 + (z1 - z0) / nz
+                out.append({"kind": _pick(rnd, kinds["pen_mix"]), "pts": quad(a0 + 0.2, b0 + 0.2, a1 - 0.2, b1 - 0.2),
+                            "lift": PEN_FLOOR_LIFT_M})
     return out
 
 
@@ -867,6 +972,9 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
         polys = [dict(p) for p in g.get("polys", [])]
         if "outline" in g:
             polys.append({"kind": g["kind"], "pts": g["outline"]})
+        if g.get("ragged"):            # T-3874: a worked edge wanders, it is not ruled
+            rg = g["ragged"]
+            polys = [{**p, "pts": ragged(p["pts"], rg.get("step_m", 6.0), rg["amp_m"], f"{g['id']}:{k}")} for k, p in enumerate(polys)]
         dv = g.get("derive")
         if dv and dv["from"] == "quays":
             polys += [p for p in quay_band_polys(plan.doc, dv["inland_m"], dv["mix"], g["id"])
@@ -913,7 +1021,8 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
                      "position_grade": g.get("position_grade", g["grade"]),
                      "surface_grade": g.get("surface_grade", "reconstructed"),
                      "placed_by": g["placed_by"], "sources": g["sources"], "note": g.get("note", ""),
-                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys],
+                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]],
+                                **{k: p[k] for k in ("lift", "feather") if p.get(k)}} for p in polys],
                      **({"liberty": g["liberty"], "ticket": g.get("ticket")} if g.get("liberty") else {})})
     tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
               if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]

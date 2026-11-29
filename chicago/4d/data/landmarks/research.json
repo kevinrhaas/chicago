@@ -68,6 +68,34 @@
   "timber_pen": {
    "hex": "#8a7a63",
    "burns_as": "frame"
+  },
+  "timber_pen_dark": {
+   "hex": "#5f5546",
+   "burns_as": "frame"
+  },
+  "roof_weathered": {
+   "hex": "#6b6459",
+   "burns_as": "frame"
+  },
+  "stock_red": {
+   "hex": "#6a3b26",
+   "burns_as": "frame"
+  },
+  "stock_brown": {
+   "hex": "#4a3426",
+   "burns_as": "frame"
+  },
+  "stock_black": {
+   "hex": "#2a2522",
+   "burns_as": "frame"
+  },
+  "stock_roan": {
+   "hex": "#8a6a52",
+   "burns_as": "frame"
+  },
+  "stock_white": {
+   "hex": "#bdb3a0",
+   "burns_as": "frame"
   }
  },
  "landmarks": [
@@ -3465,7 +3493,8 @@
       3.5,
       1.2
      ]
-    ]
+    ],
+    "stock_share": 0.45
    },
    "sources": [
     {
@@ -3665,7 +3694,8 @@
       1080,
       1.2
      ]
-    ]
+    ],
+    "stock_share": 0.32
    },
    "sources": [
     {
@@ -4583,17 +4613,44 @@
   "pens": {
    "hex": "#6b5c48",
    "jitter": 0.12,
-   "what": "the planked floors of the stock pens, trodden and fouled"
+   "what": "a pen's planked floor, trodden and fouled"
   },
   "yard_alley": {
-   "hex": "#7a7265",
-   "jitter": 0.08,
+   "hex": "#655e51",
+   "jitter": 0.14,
    "what": "a stock-yard's alleys and streets: gravel, cinders and macadam"
   },
   "road": {
    "hex": "#6a5a45",
    "jitter": 0.06,
    "what": "a dirt road"
+  },
+  "pens_mud": {
+   "hex": "#54473a",
+   "jitter": 0.14,
+   "what": "a pen's floor trampled to mud and dung"
+  },
+  "pens_wet": {
+   "hex": "#433b32",
+   "jitter": 0.12,
+   "what": "a pen's floor wet from the watering troughs"
+  },
+  "pens_straw": {
+   "hex": "#786b4c",
+   "jitter": 0.14,
+   "what": "a pen's floor with its bedding of straw and hay"
+  },
+  "trodden": {
+   "hex": "#58523f",
+   "jitter": 0.16,
+   "what": "trodden ground at a yard's edge: worn grass, mud and cinders",
+   "fade": false
+  },
+  "packing_yard": {
+   "hex": "#45403a",
+   "jitter": 0.12,
+   "what": "a packing house's yard: cinders, mud and spilled ballast",
+   "fade": false
   }
  },
  "grounds": [
@@ -5431,8 +5488,30 @@
     "from": "pens",
     "landmark": "union_stock_yards_pens_1871",
     "kinds": {
-     "pen": "pens",
-     "clear": "yard_alley"
+     "pen_mix": [
+      [
+       "pens",
+       0.32
+      ],
+      [
+       "pens_mud",
+       0.36
+      ],
+      [
+       "pens_wet",
+       0.16
+      ],
+      [
+       "pens_straw",
+       0.16
+      ]
+     ],
+     "clear": "yard_alley",
+     "halo": "trodden",
+     "margin_m": 10.0,
+     "ragged_m": 7.0,
+     "halo_m": 30.0,
+     "feather_m": 30.0
     }
    },
    "beyond_context": true,
@@ -5520,7 +5599,11 @@
    ],
    "note": "Where the tracks join the railways' main lines is not drawn.",
    "liberty": "L-stock-yards-3874",
-   "ticket": "T-3874"
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 5.0,
+    "step_m": 6.0
+   }
   },
   {
    "id": "halsted_street_south_1871",
@@ -5566,7 +5649,11 @@
     }
    ],
    "liberty": "L-stock-yards-3874",
-   "ticket": "T-3874"
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 1.2,
+    "step_m": 6.0
+   }
   },
   {
    "id": "union_stock_yards_1904",
@@ -5579,8 +5666,30 @@
     "from": "pens",
     "landmark": "union_stock_yards_pens_1904",
     "kinds": {
-     "pen": "pens",
-     "clear": "yard_alley"
+     "pen_mix": [
+      [
+       "pens",
+       0.32
+      ],
+      [
+       "pens_mud",
+       0.36
+      ],
+      [
+       "pens_wet",
+       0.16
+      ],
+      [
+       "pens_straw",
+       0.16
+      ]
+     ],
+     "clear": "yard_alley",
+     "halo": "trodden",
+     "margin_m": 10.0,
+     "ragged_m": 7.0,
+     "halo_m": 30.0,
+     "feather_m": 30.0
     }
    },
    "beyond_context": true,
@@ -5715,7 +5824,11 @@
    ],
    "note": "Where the tracks join the railways' main lines is not drawn.",
    "liberty": "L-stock-yards-3874",
-   "ticket": "T-3874"
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 5.0,
+    "step_m": 6.0
+   }
   },
   {
    "id": "packing_district_1904",
@@ -5723,25 +5836,7 @@
    "years": [
     "1904"
    ],
-   "kind": "yard_alley",
-   "outline": [
-    [
-     -2265,
-     -7262
-    ],
-    [
-     -1760,
-     -7262
-    ],
-    [
-     -1760,
-     -8655
-    ],
-    [
-     -2265,
-     -8655
-    ]
-   ],
+   "kind": "trodden",
    "beyond_context": true,
    "where": "west of the Union Stock Yards to Ashland Avenue",
    "surface": "the yards, roads and tracks between the packing houses",
@@ -5762,7 +5857,255 @@
    ],
    "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
    "liberty": "L-stock-yards-3874",
-   "ticket": "T-3874"
+   "ticket": "T-3874",
+   "polys": [
+    {
+     "kind": "trodden",
+     "pts": [
+      [
+       -2290,
+       -7245
+      ],
+      [
+       -1690,
+       -7245
+      ],
+      [
+       -1690,
+       -8680
+      ],
+      [
+       -2290,
+       -8680
+      ]
+     ],
+     "feather": 40.0
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -7492.0
+      ],
+      [
+       -1824.0,
+       -7492.0
+      ],
+      [
+       -1824.0,
+       -7308.0
+      ],
+      [
+       -1952.0,
+       -7308.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -7492.0
+      ],
+      [
+       -2069.0,
+       -7492.0
+      ],
+      [
+       -2069.0,
+       -7308.0
+      ],
+      [
+       -2197.0,
+       -7308.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -7782.0
+      ],
+      [
+       -1824.0,
+       -7782.0
+      ],
+      [
+       -1824.0,
+       -7598.0
+      ],
+      [
+       -1952.0,
+       -7598.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -7782.0
+      ],
+      [
+       -2069.0,
+       -7782.0
+      ],
+      [
+       -2069.0,
+       -7598.0
+      ],
+      [
+       -2197.0,
+       -7598.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -8072.0
+      ],
+      [
+       -1824.0,
+       -8072.0
+      ],
+      [
+       -1824.0,
+       -7888.0
+      ],
+      [
+       -1952.0,
+       -7888.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -8072.0
+      ],
+      [
+       -2069.0,
+       -8072.0
+      ],
+      [
+       -2069.0,
+       -7888.0
+      ],
+      [
+       -2197.0,
+       -7888.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -8362.0
+      ],
+      [
+       -1824.0,
+       -8362.0
+      ],
+      [
+       -1824.0,
+       -8178.0
+      ],
+      [
+       -1952.0,
+       -8178.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -8362.0
+      ],
+      [
+       -2069.0,
+       -8362.0
+      ],
+      [
+       -2069.0,
+       -8178.0
+      ],
+      [
+       -2197.0,
+       -8178.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -8652.0
+      ],
+      [
+       -1824.0,
+       -8652.0
+      ],
+      [
+       -1824.0,
+       -8468.0
+      ],
+      [
+       -1952.0,
+       -8468.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -8652.0
+      ],
+      [
+       -2069.0,
+       -8652.0
+      ],
+      [
+       -2069.0,
+       -8468.0
+      ],
+      [
+       -2197.0,
+       -8468.0
+      ]
+     ],
+     "lift": 0.05
+    }
+   ],
+   "ragged": {
+    "amp_m": 9.0,
+    "step_m": 6.0
+   }
   },
   {
    "id": "halsted_street_south_1904",
@@ -5804,7 +6147,11 @@
     }
    ],
    "liberty": "L-stock-yards-3874",
-   "ticket": "T-3874"
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 1.2,
+    "step_m": 6.0
+   }
   }
  ]
 }
