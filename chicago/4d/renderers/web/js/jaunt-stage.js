@@ -116,6 +116,12 @@ export const SPRING_S = 6;
 export const DOOR_NEAR_M = 1.8;
 /** The door stands open while its castmate is this near its leaf, outside. */
 export const DOOR_HOLD_M = 3.0;
+/** T-3553: a stage let go (drain) is gone once each of its people is hidden, past this (m) or behind the view ... */
+export const DRAIN_SIGHT_M = 90;
+/** ... more than this off the way the visitor looks (the cosine of about 70 degrees) ... */
+export const DRAIN_COS = 0.34;
+/** ... or after this long (s). */
+export const DRAIN_MAX_S = 240;
 /** One coming out waits this long at most for the door to open. */
 const EMERGE_WAIT_S = 1.6;
 /** A castmate in a boat: from the seat's eye point (crossings.js) down to where their feet go. */
@@ -233,6 +239,8 @@ export function stageLength(stop, { walkSpeed = 1.3 } = {}) {
 export function createJauntStage({ humans, parent = null, resolve = () => null, tier = () => 'full', eye = () => null, teams = null, fight = null, blood = null, fire = null, view = () => null,
   doors = () => null, gates = null, boats = null, bier = null, horses = null, goods = null, burning = null } = {}) {
   let stopKey = null, stop = null, cast = [], clock = 0, playing = false;
+  // T-3553: let go as its people go (drain): nobody shown again, the stage gone once all are in or out of sight.
+  let draining = null;
   // T-3553: the hung doors' ways (house-doors.js passages), read once a build; the gates a stage opened.
   let ways = new Map(), shutGates = null;
   // T-3553: the boats castmates crossed in (crossings.js carry handles), laid back on their
@@ -456,7 +464,20 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     gore?.clear();
     burn?.clear();
     for (const w of wagons) { try { w.out?.(); } catch { /* out already */ } try { w.actor?.unstage?.(); } catch { /* gone already */ } try { teams?.release?.(w.c.team); } catch { /* gone already */ } }
-    cast = []; wagons = []; stop = null; playing = false; clock = 0;
+    cast = []; wagons = []; stop = null; playing = false; clock = 0; draining = null;
+  }
+
+  /** T-3553: whether castmate `m` is out of the visitor's sight: hidden, far off, or behind the view. */
+  function outOfSight(m, at, cam) {
+    const a = m.actor;
+    if (!a || a.disposed || a.indoors || a.root?.visible === false) return true;
+    if (!at) return true;
+    const de = a.e - at.x, dn = a.n + at.z, d = Math.hypot(de, dn);
+    if (d > DRAIN_SIGHT_M) return true;
+    const el = cam?.matrixWorld?.elements;
+    if (!el || d < 1) return false;
+    const fe = -el[8], fn = el[10], fl = Math.hypot(fe, fn) || 1;
+    return (de * fe + dn * fn) / (d * fl) < DRAIN_COS;
   }
 
   /** Take each team once it is loaded, and stand it where the stage has it now. */
@@ -837,6 +858,23 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       return true;
     },
     release() { teardown(); stopKey = null; },
+    /**
+     * T-3553 (the owner, 2026-11-29: people at the fire's edge "materialize and fade in and out in
+     * front of me"): let the stage go as its people go: nobody is shown or placed again, those out
+     * walk on to where they are hidden, and the stage is gone once everyone is in or out of the
+     * visitor's sight (or after DRAIN_MAX_S). Its teams go back to the town at once.
+     */
+    drain() {
+      if (!stop || !cast.length) { teardown(); stopKey = null; return api; }
+      if (draining) return api;
+      draining = { t: 0 };
+      for (const w of wagons) { try { w.out?.(); } catch { /* out already */ } try { w.actor?.unstage?.(); } catch { /* gone already */ } try { teams?.release?.(w.c.team); } catch { /* gone already */ } }
+      wagons = [];
+      return api;
+    },
+    /** T-3553: whether the stage is let go (draining) or gone. */
+    get draining() { return !!draining; },
+    get active() { return !!stop; },
     /** The visitor puts their torch to the nearest building of the stop's fire within reach of
      *  `at` (world): { lit, name } or { none }; null where the stop has no fire for them. */
     kindle(at) {
@@ -853,6 +891,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         for (const m of cast) {
           while (m.next < m.beats.length && m.beats[m.next].t <= clock) {
             const b = m.beats[m.next++];
+            // T-3553: a stage let go shows nobody again; those out finish what they are doing.
+            if (draining && (b.show || b.place)) continue;
             // T-3560: on a horse, a beat that faces someone turns the horse; a walk ends it.
             if (m.mount) { if (Array.isArray(b.walk)) m.mount.face = null; else if (b.face != null) m.mount.face = faceOf(m, b) ?? m.mount.face; else if (Number.isFinite(b.heading)) m.mount.face = b.heading; }
             play(m, b);
@@ -887,6 +927,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         if (m.pendingWounds && m.actor.body && m.actor.root.visible) { const due = m.pendingWounds; m.pendingWounds = null; for (const k of due) wound(m, k); }
       }
       for (const g of stills) if (!wagons.some((w) => w.load === g)) g.visible = shown;
+      // T-3553: let go, and everyone in or out of sight (or the wait run out): gone.
+      if (draining) {
+        draining.t += step;
+        const cam = view();
+        if (draining.t > DRAIN_MAX_S || cast.every((m) => outOfSight(m, at, cam))) { teardown(); stopKey = null; return; }
+      }
       fx?.update(step);
       if (gore) { gore.visible = shown; gore.update(step); }
       if (burn?.active) { burn.holdTorch(!!stop?.stage?.fire?.visitor && playing); burn.update(playing ? step : 0, view()); }

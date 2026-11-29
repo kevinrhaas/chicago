@@ -24,9 +24,12 @@
  * roadway's middle is left to the teams (T-3815's and, to come, the traffic's).
  *
  * Each person walks a stretch of their street (PATH_M) one way and begins it again (crowd.js
- * `placeRoute`: dissolved out and in at the ends), so nobody turns about and the count in a street
- * holds. They are never handed over as whole figures (`far`): the crowd layer draws them only past
- * its near edge, and the stops' own staged figures are the near ones.
+ * `placeRoute`), so nobody turns about and the count in a street holds. T-3553 (the owner,
+ * 2026-11-29: "people materializing out of thin air"): each stretch begins and ends in the
+ * building line beside it (`withEnds`: out of a front, across the walk to their lane, and in at
+ * another), and they dissolve in and out only there, ENDS_M inside the face (`ends_m`). They are never handed over as whole figures
+ * (`far`): the crowd layer draws them however near (T-3553: never dissolved for the visitor
+ * coming up to them), beside the stops' own staged figures.
  *
  * Pure: no three.js, no DOM. Reconstructed throughout (liberty L-1871-fire-night-3814): who, and
  * exactly where, is a seeded draw; the kinds of people, what they carried and which way they went
@@ -52,6 +55,8 @@ export const DENSITY_MAX = Math.max(...BANDS.map((b) => b.density));
 export const TIER_SHARE = Object.freeze({ full: 1, balanced: 0.8, light: 0.55 });
 /** A person's stretch of street (m): walked one way, then begun again. */
 export const PATH_M = Object.freeze([150, 320]);
+/** T-3553: how far inside the building line a stretch begins and ends (m): the walker dissolves in and out over it. */
+export const ENDS_M = 1.2;
 /** How far apart the fire map is read along a street (m). */
 export const SAMPLE_M = 12;
 /** Where about each such point the map is read (m, east and north), and averaged. */
@@ -166,6 +171,17 @@ export function stretch(c, s0, s1, off) {
     // Walking (de, dn) * dir, the right hand is (dn, -de) * dir.
     return [e + dn * dir * off, n - de * dir * off];
   });
+}
+
+/**
+ * T-3553: a walker's `lane` (stretch(c, s0, s1, off)) begun and ended in the building line on
+ * their right: from ENDS_M inside it, out to its face, across to the lane; and back in at its end.
+ */
+export function withEnds(c, s0, s1, lane, depth = ENDS_M, walk = c.walk) {
+  const dir = s1 >= s0 ? 1 : -1;
+  const face = c.width / 2 + Math.max(0.5, walk || 0);
+  const at = (s, off) => { const [e, n, de, dn] = alongChain(c, s); return [e + dn * dir * off, n - de * dir * off]; };
+  return [at(s0, face + depth), at(s0, face), ...lane, at(s1, face), at(s1, face + depth)];
 }
 
 /** Distance from (e, n) to a polyline. */
@@ -294,13 +310,16 @@ export function createFireCrowd({ streets = [], catchAt = () => null, minute = (
           const sig = `${dir}:${Math.round(s1)}:${off.toFixed(2)}`;
           const key = `fire:${c.id}:${i}:${k}`;
           let held = paths.get(key);
-          if (!held || held.sig !== sig) paths.set(key, held = { sig, path: stretch(c, s0, s1, off) });
-          const d = toPath(held.path, v.e, v.n);
+          if (!held || held.sig !== sig) {
+            const lane = stretch(c, s0, s1, off);
+            paths.set(key, held = { sig, lane, path: withEnds(c, s0, s1, lane) });
+          }
+          const d = toPath(held.lane, v.e, v.n);
           if (d > within) continue;
-          const [h0, h1] = held.path;
+          const [h0, h1] = held.lane;
           out.push({ person: key, asset_id: who.asset_id, dress_of: who.person, d, activity: 'walk', far: true,
             at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-            path: held.path, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
+            path: held.path, lane: held.lane, ends_m: ENDS_M, minute: now, pace, load, kind: run ? 'run' : flee ? (load ? 'laden' : 'hurry') : 'sightseer' });
         }
       }
     }

@@ -1508,8 +1508,14 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   // stand stay in it (`area`: { e, n, r }, local ENU metres), going about their day; only those
   // further off are held.
   let area = null;
-  const inArea = (e, n) => !!area && Number.isFinite(e) && Number.isFinite(n) && Math.hypot(e - area.e, n - area.n) <= area.r;
-  const kept = (a) => !keep || keep.has(a.personId) || keep.has(a.id) || inArea(a.e, a.n);
+  // T-3553 (the owner, 2026-11-29: people on a jaunt "disappearing and reappearing"): a plain
+  // stop's area is OPEN (`open`), the whole town kept, so nobody vanishes for walking past a ring
+  // about the stand; and a figure drawn when a hold falls on it is never taken out of sight
+  // (`stay`): it is held only once it is indoors or out of its drawing range.
+  const inArea = (e, n) => !!area && (area.open || (Number.isFinite(e) && Number.isFinite(n) && Math.hypot(e - area.e, n - area.n) <= area.r));
+  const kept = (a) => !keep || !!a.stay || keep.has(a.personId) || keep.has(a.id) || inArea(a.e, a.n);
+  /** T-3553: whether `a` is in sight now (drawn, out of doors), so a hold falling on it lets it be. */
+  const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disposed;
   const hide = (a) => {
     a.root.visible = false;
     if (near.delete(a)) emit('leave', a);
@@ -1599,8 +1605,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     holdCrowd(ids = [], { area: about = null } = {}) {
       keep = new Set(Array.from(ids ?? [], String));
       area = about && [about.e, about.n, about.r].every(Number.isFinite) && about.r > 0
-        ? { e: about.e, n: about.n, r: about.r, structure: typeof about.structure === 'string' ? about.structure : null } : null;
+        ? { e: about.e, n: about.n, r: about.r, structure: typeof about.structure === 'string' ? about.structure : null, open: !!about.open } : null;
       for (const a of actors.values()) {
+        if (!kept(a) && !a.areaHeld && inSight(a)) a.stay = true;
         a.areaHeld = !kept(a);
         if (!a.areaHeld) { a.recheck = 0; continue; }
         hide(a);
@@ -1611,7 +1618,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     releaseCrowd() {
       if (!keep) return false;
       keep = null; area = null;
-      for (const a of actors.values()) { a.recheck = 0; a.areaHeld = false; }
+      for (const a of actors.values()) { a.recheck = 0; a.areaHeld = false; a.stay = false; }
       return true;
     },
     /** T-3495: the person ids a jaunt keeps, or null when nobody is held. */
@@ -1725,9 +1732,15 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const vn = visitor ? visitor.n : -eye.z;
       for (const a of actors.values()) {
         // T-3553: one who walks out of a stop's neighbourhood is held; one who walks in is drawn.
-        if (!kept(a)) { if (!a.areaHeld) { a.areaHeld = true; hide(a); } continue; }
+        // T-3553: one drawn as it walks out of a stop's neighbourhood walks on (`stay`) until it
+        // is indoors or out of range; only then is it held.
+        if (!kept(a)) {
+          if (!a.areaHeld && inSight(a)) a.stay = true;
+          else { if (!a.areaHeld) { a.areaHeld = true; hide(a); } continue; }
+        }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
         a.update(dt, eye, visualDt);
+        if (a.stay && keep && !inSight(a)) a.stay = false;
         const r = a.instance.interaction?.radius_m;
         if (!r || !a.inRange) continue;
         const inside = Math.hypot(a.e - ve, a.n - vn) <= r;
