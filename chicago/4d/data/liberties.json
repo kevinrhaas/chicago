@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1305,
+  "count": 1306,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84463,6 +84463,36 @@
       ],
       "work_refs": [
         "T-3860"
+      ]
+    },
+    {
+      "id": "L-fleet-1871-3877",
+      "title": "The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the port of Chicago's vessels in the 1871 scene: 250 hulls of six kinds (two- and three-masted lake schooners, barks, propellers, harbour tugs and Illinois and Michigan Canal boats), moored along the quays of the main river and both branches (thickest on the main river and near the forks, thinning upstream, now and then two abreast), at anchor in the outer basin inside the 1870 breakwater and in the offing head to the south-west wind, and under way by day: two tugs and a third with a schooner on her line steaming a round out between the piers and in again, and four schooners reaching across the wind in the offing. At night nothing moves and the canvas is furled; in winter only the moored hulls stay, laid up under snow. On the fire clock the nine vessels Andreas lists as destroyed burn where they lie when the fire reaches their quay and are left black hulks; every other hull on a quay the fire reached is gone before it comes. Each hull opens a card with its sources. Each kind is one template drawn as instances (the walkthrough's fleet model code, the walkthrough's fleet code), on the 1835 schooners' planking and canvas shader. On Balanced and Light detail hulls past 4.2 km and 2.8 km are left out; Full draws every one."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 2, p. 73 (12,330 arrivals in 1871; owned at Chicago that year 84 steam vessels, 333 sail and 233 canal boats; the harbour shut at least three months a year) and p. 77 (\"Losses of Vessels in the Great Fire\": \"A number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch, but the following were destroyed\": the propeller Navarino, the schooners N. C. Ford, Stampede, Ellington and Eclipse, the barks Fontenelle, Glen Beulah and Valetta, the barge Green Bay); Colbert and Chamberlin, pp. 130-131 (over fifty arrivals a day in 1870), p. 232 (a schooner waiting for a tug in the South Branch), p. 259 (a large propeller burning at a dock a short way up from the light-house), p. 260 (the tug Clifford in the river on the Monday), p. 280 (\"black hulks of vessels\" in the river); the Ruger view of 1868 for the crowding of masts along the river and the kinds in the offing."
+        },
+        {
+          "label": "Limits",
+          "text": "No source puts any hull at a quay, so every berth, every count by reach, every kind by reach, every heading, every paint and the working routes are this project's (the lay fleet 1871 tool, seeded), graded `reconstructed` on the card. The nine named losses' presence is attested; where each lay is ours, on a quay the fire reached, and the Navarino's spot follows Colbert's burning propeller, which neither book says was she. The barge Green Bay is drawn as a three-masted schooner (lake barges of 1871 were sailing hulls towed in consort: our reading). The tug Clifford's presence on the Sunday is inferred from the Monday. The hulls' sizes are within the run of their kinds, not any vessel's register; the side-wheel steamers the Ruger view also draws are not built. No crews are aboard, and none can be boarded or steered."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3877"
       ]
     },
     {
