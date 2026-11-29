@@ -50,6 +50,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
+STREET_WALLS = ROOT / "data" / "context" / "1871" / "street_walls.json"
 LAMPS_1904 = ROOT / "data" / "street_furniture" / "1904.json"
 SOURCES = ROOT / "data" / "sources"
 OUT = ROOT / "data" / "street_furniture" / "1871.json"
@@ -143,8 +144,30 @@ def load_sources(ids):
     return out
 
 
+def with_street_walls(ctx: dict) -> dict:
+    """T-3843: the city as city-context.js stands it up round the stops. The street walls
+    (data/context/1871/street_walls.json, tools/build_1871_street_walls.py, T-3804) restyle
+    the generated rows on the stops' block faces (their kit and eave) and add attached fronts
+    where a face had only side walls and gaps. Those fronts have doors and goods like the
+    rest, and a restyled row's cornice is where the cupola's wires reach, so the lay reads
+    the city with them, exactly as the renderer applies them."""
+    if not STREET_WALLS.exists():
+        return ctx
+    sw = json.loads(STREET_WALLS.read_text())
+    over = sw.get("rows", {})
+    rows = []
+    for b in ctx["buildings"]:
+        o = over.get(b["id"])
+        rows.append({**b, "kit": o[0], "eave_m": o[1], "row": "attached"} if o else b)
+    for fid, e, n, w, d, eave, bearing, kit, tone, facade, _style, _owner, base in sw.get("fill", []):
+        rows.append({"id": fid, "e": e, "n": n, "width_m": w, "depth_m": d, "eave_m": eave, "bearing_deg": bearing,
+                     "kit": kit, "tone": tone, "facade": facade, "district": "central_business", "base_m": base,
+                     "row": "attached", "walk_gap_m": 0.06, "added": True})
+    return {**ctx, "buildings": rows}
+
+
 def build() -> dict:
-    ctx = json.loads(CONTEXT.read_text())
+    ctx = with_street_walls(json.loads(CONTEXT.read_text()))
     lamp_kind = json.loads(LAMPS_1904.read_text())["kinds"]["gas_lamp"]
     core = ctx["street_names"]["core_polygon"]
     names = {}

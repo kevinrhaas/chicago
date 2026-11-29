@@ -25,6 +25,40 @@ const inside = (x, y, polygon) => {
   return result;
 };
 
+/** T-3843: a merged mesh's triangles by `cellM` cell of their centroids, each cell its own
+ * compact geometry (only the vertices it uses, every attribute copied), so its bounds stay its
+ * own whoever recomputes them. Null when it is small, lies in one cell, or has groups. */
+export function splitByCell(geometry,cellM,minTriangles=3000) {
+  const pos=geometry.attributes.position, index=geometry.index;
+  if (!pos || geometry.groups.length || Object.keys(geometry.morphAttributes).length) return null;
+  const count=index ? index.count : pos.count;
+  if (count<minTriangles*3) return null;
+  for (const attribute of Object.values(geometry.attributes)) if (attribute.isInterleavedBufferAttribute) return null;
+  const cells=new Map();
+  for (let k=0;k+2<count;k+=3) {
+    const a=index ? index.getX(k) : k, b=index ? index.getX(k+1) : k+1, c=index ? index.getX(k+2) : k+2;
+    const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3, z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
+    const key=`${Math.floor(x/cellM)},${Math.floor(z/cellM)}`;
+    let list=cells.get(key);
+    if (!list) cells.set(key,list=[]);
+    list.push(a,b,c);
+  }
+  if (cells.size<2) return null;
+  return [...cells].map(([key,list])=>{
+    const remap=new Map(), order=[];
+    const local=list.map(i=>{ let j=remap.get(i); if (j===undefined) { j=order.length; remap.set(i,j); order.push(i); } return j; });
+    const g=new THREE.BufferGeometry();
+    for (const [name,attribute] of Object.entries(geometry.attributes)) {
+      const size=attribute.itemSize, src=attribute.array, out=new src.constructor(order.length*size);
+      for (let j=0;j<order.length;j++) for (let q=0;q<size;q++) out[j*size+q]=src[order[j]*size+q];
+      g.setAttribute(name,new THREE.BufferAttribute(out,size,attribute.normalized));
+    }
+    g.setIndex(order.length>65535 ? new THREE.Uint32BufferAttribute(local,1) : new THREE.Uint16BufferAttribute(local,1));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return {geometry:g,key,triangles:list.length/3};
+  });
+}
+
 /** Index the exact flat ribbons emitted with the city's road and walk meshes.
  * Walk offsets and heights are generator data, never reconstructed in the viewer.
  * A lookup examines only the local cell; it never scans the city's street list. */
@@ -110,7 +144,7 @@ export function cityContextCard(r, doc, definition, sign = null) {
       confidence:'reconstructed',sources:wp?.sources ?? [],note:`${wp?.note ?? ''} A generated front given its street's storeys and style${r.row?.added ? ', added where the block face had only side walls and gaps' : ''} (L-1871-street-walls).`.trim()};
   }
   const libs0=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
-  const libs=r.wall ? [...libs0,'L-1871-street-walls'] : libs0;
+  const libs=r.wall ? [...libs0,'L-1871-street-walls','L-1871-side-walls-3843'] : libs0;
   return {id,libertyIds:libs,sidecar:{name:wb ? wb.name : sign?.firm ? `${sign.firm.name}, ${tradeWords(sign.firm.trade).toLowerCase() || 'merchants'}` : r.t.name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
@@ -271,6 +305,27 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
+  // drew every street of the city (some 315,000 triangles on the light tier at each stop),
+  // whatever lay behind the camera. Each large one is cut into squares of two context tiles
+  // (a kilometre), so the frustum leaves out what is behind the view at a few more draws.
+  // Nothing is added, moved or redrawn differently: the same triangles, fewer of them sent.
+  const infraCellM=2*(doc.tile_m ?? 500);
+  for (let i=infrastructureMeshes.length-1;i>=0;i--) {
+    const mesh=infrastructureMeshes[i], pieces=splitByCell(mesh.geometry,infraCellM,6000);
+    if (!pieces) continue;
+    group.remove(mesh); geometries.delete(mesh.geometry); mesh.geometry.dispose();
+    const made=pieces.map(({geometry,key,triangles})=>{
+      const piece=new THREE.Mesh(geometry,mesh.material);
+      piece.name=`${mesh.name}:${key}`; piece.renderOrder=mesh.renderOrder;
+      piece.receiveShadow=mesh.receiveShadow; piece.castShadow=mesh.castShadow;
+      if (mesh.customDepthMaterial) piece.customDepthMaterial=mesh.customDepthMaterial;
+      piece.userData={...mesh.userData,triangles,piece:key};
+      geometries.add(geometry); group.add(piece);
+      return piece;
+    });
+    infrastructureMeshes.splice(i,1,...made);
+  }
   out.census.infrastructureMeshes=infrastructureMeshes.length;
   const templates = new Map(definition.templates.map(t => [t.id, t]));
   const columns = Object.fromEntries((doc.fields?.buildings ?? []).map((key, index) => [key, index]));
@@ -641,7 +696,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.signs={...planned.census,pages:painted.pages,density:painted.density,textureMiB:+((painted.bytes ?? 0)/1048576).toFixed(1)};
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
-    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs});
+    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.detail={...fronts.census,showM:fronts.showM};
   }

@@ -1,3 +1,29 @@
+## T-3843 — 1871 street walls finished: corner side walls, the added fronts in the lay, phone-legible signs, McVicker's headroom (29 November 2026)
+
+Leftovers of T-3804. **Side walls**: `city-fronts.js` now builds the exposed sides of the shop fronts
+inside the detail rings. It probes the neighbouring rows (and structures) along each side: a side open
+to a street or alley (corner fronts, alley mouths) is drawn as a second front in the front's own wall,
+with windows on its storeys, string courses, the storefront entablature and the full cornice carried
+round, and a corner strip closing the joint; a side that rises above a lower neighbour shows a party wall
+of common brick from the neighbour's eaves up, with a short cornice return, a coping and a chimney stack
+on deep lots. Read from Carbutt's Lake Street east from Clark and Clark Street north from Washington
+(NYPL, public domain); recorded under `L-1871-side-walls-3843`. **The lay**: `lay_1871_street_furniture.py`
+reads `street_walls.json` (restyled rows and the added fronts), so goods, coal holes, cellar doors and
+posts lie along the added fronts and keep clear of their doors (+113 items). `build_1871_street_walls.py`
+no longer fills across alley mouths or onto the walk: Couch, Calhoun, Benton, Haddock and Court House
+places open again (81 added fronts, was 95). **Signs**: on the light tier the directory signs' atlas share
+goes to the fronts nearest the stop's line, and focus fronts carry one-line boards 0.8 m high; the near
+lettering's texture density roughly doubles (median ~14 → ~23 px per letter height within 30 m). Boards
+still stand 0.155 m proud of the wall. **Headroom**: the city-wide street, walk, kerb and bridge meshes are
+split into kilometre squares (`splitByCell` in `city-context.js`), so the frustum drops what is behind
+the view; nothing visible changes. Phone (light), triangles before → after at the stands of the side-by-sides:
+Clark north 1.277M → 1.066M, LaSalle 980k → 829k, Crosby's 890k → 633k, St. James 1.232M → 1.084M,
+McVicker's 1.329M → 1.169M (dev had grown 72k since T-3804's 1.257M; the ceiling is 1.305M), Lake and Clark 775k → 539k;
+draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 budget.
+The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
+the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
+
+
 ## T-3848 — Revised Dorothy and Alice likenesses (28 November 2026)
 
 The owner supplied improved six-view models for the two Stirling daughters. Both now
