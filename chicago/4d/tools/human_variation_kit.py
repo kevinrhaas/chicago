@@ -455,6 +455,8 @@ def persons():
                            'tint': t['tint'], 'gain': k.get('gain', 1),
                            'grade': k['grade'], 'sources': [k['source']], 'liberty': k.get('liberty'),
                            'record': str(skin.relative_to(ROOT))}
+            if k.get('spectacles'):
+                rec['skin']['spectacles'] = k['spectacles']
             g = t.get('grow') or {}
             if g.get('reach_m', 0) > 0:
                 # ...and how far its hair stands out from the fitted skin (the sheet's mask says where).

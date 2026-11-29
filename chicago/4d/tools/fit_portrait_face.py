@@ -429,6 +429,16 @@ def body_triangles(asset):
     return np.frombuffer(binary, dtype=dt, count=acc['count'], offset=off).reshape(-1, 3).astype(int)
 
 
+def profile_camera_prior(camera, turn, sigma, nod_sigma=None):
+    """Keep legacy profile nod free; an upright reference may constrain it."""
+    result = [(camera[0] - turn) / sigma, camera[1] / sigma]
+    if nod_sigma is not None:
+        if not np.isfinite(nod_sigma) or nod_sigma <= 0:
+            raise ValueError('profile nod uncertainty must be positive')
+        result.append(camera[2] / nod_sigma)
+    return result
+
+
 def fit_views(person, portrait, header, refs, axes, spec, lm, names, members, obs, sig, kidx):
     from PIL import Image, ImageDraw
     from scipy import ndimage
@@ -548,7 +558,8 @@ def fit_views(person, portrait, header, refs, axes, spec, lm, names, members, ob
     # The side camera: the turn the record reads by eye, its nod free (a raised chin), from the marks.
     turn = np.radians(prof['render_yaw_deg'])
     cam_sigma = np.radians(pv.get('camera_sigma_deg', 3.0))
-    side0 = solve_camera(W_side, side_ob, side_sg, [turn], lambda q: [(q[0] - turn) / np.radians(1), q[1] / np.radians(1)])
+    nod_sigma = np.radians(pv['nod_sigma_deg']) if pv.get('nod_sigma_deg') is not None else None
+    side0 = solve_camera(W_side, side_ob, side_sg, [turn], lambda q: profile_camera_prior(q, turn, np.radians(1), nod_sigma))
 
     def outline(X, cam, scale=4):
         """The rows on the face's outline as the side camera sees it."""
@@ -594,7 +605,7 @@ def fit_views(person, portrait, header, refs, axes, spec, lm, names, members, ob
         out.append(((project(W_side[:, used] @ Xu, cs) - side_ob) / side_sg).ravel())
         if len(srows):
             out.append(np.sqrt(w) * ((project(Xs, cs) - pairs[0]) * pairs[1]).sum(1) / sil_sigma)
-        out.append([(cs[0] - turn) / cam_sigma, cs[1] / cam_sigma])   # turned as the sheet reads, not tipped; the nod is free
+        out.append(profile_camera_prior(cs, turn, cam_sigma, nod_sigma))
         out.append((v - centre) / spreads)
         return np.concatenate([np.ravel(o) for o in out])
 
