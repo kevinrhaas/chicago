@@ -56,3 +56,11 @@
 .nav-fire-clock { padding: 0 .75rem .75rem; display: flex; flex-direction: column; gap: .5rem; }
 .nav-fire-clock p { margin: .2rem 0; }
 .nav-fire-clock button { min-height: 44px; }
+/* T-3863: the day clock over the burnt district: the same bar, edged in ash, not flame. */
+.fire-clock.after-fire { border-top-color: #A89C8E; }
+.fire-clock.after-fire h2 { color: #D8CEC0; }
+.fire-clock.after-fire .fire-clock-play { background: #C9BCAA !important; border-color: #C9BCAA !important; color: #17120D !important; }
+.fire-clock.after-fire[data-running="yes"] .fire-clock-play { background: var(--panel-raised, #1A3052) !important; color: var(--ink, #ECE6D8) !important; }
+.fire-clock.after-fire .fire-clock-slider { accent-color: #C9BCAA; }
+.after-fire-day { font-size: .8125rem !important; }
+@media (max-width: 600px) { .after-fire-day { min-width: 36px !important; padding: .3rem .3rem !important; } }
