@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3372, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'The Water Tower stands through the Great Fire', kind: 'fix',
+    items: [
+      'The ground round the Water Tower no longer burns, so the tower no longer looks alight.',
+      'Only the pumping works\' roof across the street burns, as it did.',
+    ] },
+  { v: 3371, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'Wagons and riders on the Great Fire\'s streets', kind: 'feature',
+    items: [
+      'In The Great Fire, wagons now pass you with households\' goods, store goods, and loads on fire.',
+      'Empty wagons go back toward the fire for another load, and men ride their horses out of it.',
+      'Where the fire has reached the street, the night\'s one runaway team gallops by.',
+    ] },
+  { v: 3370, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: '2140 Prairie checked against four more old pictures', kind: 'improvement',
+    items: [
+      'The 1898 book plate, a close photograph and a stereograph from about 1880 now sit beside the Tucker/Smith house.',
+      'So does the Tribune\'s 1928 view, after its three tall spires were added.',
+    ] },
   { v: 3369, ts: '2026-11-29T16:45:02.154Z', date: 'Nov 29, 2026, 10:45 AM CT', title: 'Cloud play looks for a machine in Canada too', kind: 'improvement',
     items: [
       'Pressing play searches every nearby place with a graphics machine, Toronto and Montreal included, nearest first.',
