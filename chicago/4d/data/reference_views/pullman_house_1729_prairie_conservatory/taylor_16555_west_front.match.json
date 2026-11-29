@@ -107,38 +107,38 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "3a75ba09bba414a944c828e1da83895c2e901a37f827befbe2f7f73e832b3199"
+      "sha256": "bc9be3cbda4e5cd16048123b52be34afd584d7cdcd0f7be8272e4ab8d4a75e73"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "ad6a3705a8068b8cf60d0890b6780ac390e51e92fa99efbf0b85ce7dae5e794e"
+      "sha256": "e13960a901aaf438b2205e430d916a34b8847f75dd8b0353b82af70f08dc36ac"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "b0b39325fb5ccf1e65af9388a9a7bf52df9c43876642d97767f174484f069778"
+      "sha256": "c006f78294d5646d746ff71e07a6f2d069515f9d0612253e77530fed59f36865"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "e14bdeefac786c05cb3e4a7a65e262c792491d4f4b62951a122f8fec7eac9ea0"
+      "sha256": "2a39b2890c9a084f183a7f9ce2584c136a754f9a5b8c44649ce00c6ca423bde2"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "3d6717f3a805ac3302f550e9f4e937c9d88608fdb557249e3e195cc37f562b5a"
+      "sha256": "d85359f55f6424e6e657e9869f844b9e02c752dd3b6e519a36d17a20df172dbe"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "38eb51f4eb2f6833341537404ff93b1079c262486cab9e196f38be655be2ac7a"
+      "sha256": "095bdfed61eeaed8698677507ede5bfff6995b28173bbe202df4842fd333b138"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "018e0415f0a0609f206c5f0dc5c7e1e0ccabcdf0e17f2a5e7e59e3f12ad0526a"
+      "sha256": "63934989ebb2af96ed03ac2452a7acac3761f89818228325097c9629c581d4d4"
     },
     {
       "file": "renderers/web/js/street-furniture.js",
       "sha256": "e321705ed6609cba33382fcc302bdca193037e17ee622bebe36e70c8d950af65"
     }
   ],
-  "flora_sha256": "68d67bb4e52672e23cc352742a75a78aa80a34f900cf2da835d6023ae8a40d7e",
+  "flora_sha256": "8f038093997a1bf91205ac46a77a5e48ec96679b672820394ca260fcb5de5336",
   "side_by_side": "docs/RESEARCH/photo-match/pullman_house_1729_prairie_conservatory/taylor_16555_west_front-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
