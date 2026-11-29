@@ -418,6 +418,37 @@ def pier_parts(f):
     return finish(parts)
 
 
+def massing_parts(f):
+    """T-3888: a building drawn as the parts its sources and pictures give, in its own frame:
+    `parts` as authored ([shape, dx, dz, y0, w, h, d, material]), a parapet's battlements along
+    a block's top (`crenels`: [dx, dz, w, d, top, mat]), and a ball ground's board `fence`
+    ({w, d, h, t, gate}) round its field, open at its gate."""
+    parts = [list(p) for p in f.get("parts", [])]
+    for (dx, dz, w, d, top, mat) in f.get("crenels", []):
+        for sx, sz, L, along_x in ((0, -d / 2, w, True), (0, d / 2, w, True), (-w / 2, 0, d, False), (w / 2, 0, d, False)):
+            n = max(2, int(L // 2.4))
+            for k in range(n):
+                if k % 2:
+                    continue
+                o = -L / 2 + (k + 0.5) * L / n
+                cx, cz = (dx + o, dz + sz) if along_x else (dx + sx, dz + o)
+                parts.append(["box", cx, cz, top, 0.9 if along_x else 0.5, 0.9, 0.5 if along_x else 0.9, mat])
+    fc = f.get("fence")
+    if fc:
+        w, d, h, t = fc["w"], fc["d"], fc.get("h", 3.6), fc.get("t", 0.3)
+        gate = fc.get("gate", 0)
+        mat = fc.get("mat", "timber_grey")
+        parts.append(["box", 0, d / 2, 0, w, h, t, mat])
+        for sx in (-1, 1):
+            parts.append(["box", sx * w / 2, 0, 0, t, h, d, mat])
+        if gate:
+            for sx in (-1, 1):
+                parts.append(["box", sx * (w + gate) / 4, -d / 2, 0, (w - gate) / 2, h, t, mat])
+        else:
+            parts.append(["box", 0, -d / 2, 0, w, h, t, mat])
+    return finish(parts)
+
+
 def parts_for(L):
     k, f = L["kind"], L.get("form", {})
     if k == "shed":
@@ -436,6 +467,8 @@ def parts_for(L):
         return yard_parts(f, L["id"])
     if k == "tower_building":
         return tower_building_parts(f)
+    if k == "massing":
+        return massing_parts(f)
     raise SystemExit(f"{L['id']}: unknown kind {k}")
 
 
@@ -791,7 +824,8 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                      "position_grade": g.get("position_grade", g["grade"]),
                      "surface_grade": g.get("surface_grade", "reconstructed"),
                      "placed_by": g["placed_by"], "sources": g["sources"], "note": g.get("note", ""),
-                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys]})
+                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys],
+                     **({"liberty": g["liberty"], "ticket": g.get("ticket")} if g.get("liberty") else {})})
     tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
               if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]
     return rows, tracks
@@ -799,7 +833,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
 
 KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
               "yard": "A lumber yard", "tower_building": "A tower", "shed": "A railway's depot or freight house",
-              "pier": "A harbour pier"}
+              "pier": "A harbour pier", "massing": "A building"}
 GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
                "reconstructed": "of a sort the sources name here, its spot this project's choice"}
 
@@ -851,7 +885,7 @@ def build(check=False):
                 if overlaps(other["pts"], p["pts"]):
                     problems.append(f"{L['id']} ({year}) overlaps {other['id']}")
             name = L.get("names", {}).get(year, L["name"])
-            says = (f"{KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
+            says = (f"{L.get('kind_words') or KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
                     + (L.get("form_note", "") + " " if L.get("form_note") else "")
                     + "Drawn as a few plain masses at the period's common heights, not a model of it.")
             p.pop("_anchor", None)
@@ -860,6 +894,8 @@ def build(check=False):
                    "where": L["where"], "says": says, "sources": L["sources"], "note": L.get("note", "")}
             if L.get("burned_1871") and year == "1871":
                 row["burned_1871"] = True
+            if L.get("liberty"):          # a record under its own ticket's liberty (T-3874, T-3888)
+                row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
             rows.append(row)
         grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems)
         doc = {

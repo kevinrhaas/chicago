@@ -108,6 +108,16 @@
    "hex": "#2e2925",
    "jitter": 0.0,
    "what": "a track: its ties and rails"
+  },
+  "turf": {
+   "hex": "#6b7046",
+   "jitter": 0.12,
+   "what": "a ball ground's grass, worn"
+  },
+  "infield": {
+   "hex": "#8f7556",
+   "jitter": 0.1,
+   "what": "a ball ground's diamond, bare trodden earth"
   }
  },
  "count": 17,

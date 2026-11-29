@@ -213,7 +213,7 @@ export function groundCard(g, doc) {
   const ids = [...new Set(g.sources.map((s) => s.id))];
   return {
     id: `ground:${doc.scene}:${g.id}`,
-    libertyIds: doc.ground_liberty ? [doc.ground_liberty] : [],
+    libertyIds: g.liberty ? [g.liberty] : doc.ground_liberty ? [doc.ground_liberty] : [],
     sidecar: {
       name: g.name,
       phase: null,
@@ -269,7 +269,7 @@ export function landmarkCard(r, doc) {
   const words = r.sources.map((s) => s.locator).join(' · ');
   return {
     id: `landmark:${doc.scene}:${r.id}`,
-    libertyIds: doc.liberty ? [doc.liberty] : [],
+    libertyIds: r.liberty ? [r.liberty] : doc.liberty ? [doc.liberty] : [],
     sidecar: {
       name: r.name,
       phase: null,
