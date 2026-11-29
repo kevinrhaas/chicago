@@ -4925,6 +4925,12 @@ step "liberties derived from docs/LIBERTIES.md" \
 selftest "…and its own assertions still fire when broken" \
   python3 tools/compile_liberties.py --self-test
 
+# T-3859: the context cities' landmarks (churches, elevators, works, stacks) are placed by
+# tools/build_landmarks.py from data/landmarks/research.json. A hand edit of a placed file, a
+# source id that is not on disk, a landmark on a carriageway or over another fails here.
+step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
+  python3 tools/build_landmarks.py --check
+
 # The renderer reads the sidecars and never the dataset, which only keeps the
 # walkthrough and the archive together if a record edited without a recompile is
 # a failure here rather than a discovery on the deployed site.

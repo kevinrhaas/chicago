@@ -2541,6 +2541,13 @@
       "measured": "2026-11-26",
       "finding": "Final consolidated-source writer reproduces twice in 43.44 s and 33.61 s without a model or network: all 43 web outputs retain identical SHA-256 values; 42 atlas/catalog/image payload mtimes advance on both actual writes, and unchanged coverage.json is retained. All 27 face records, 25 existing fitted heads, source/fit/generator parents and authored recipes are unchanged. A one-byte corruption of page_01_face_full.jpg is refused by --check and restored byte-exact by the second write. Initial registration also writes the pinned historical recipe, source-crop lineage and newly detected portrait crops; those are explicit authored inputs and are not silently re-identified by a rebuild. Original archive rights/citations remain separate from the single processing-clearance source. Proof: chicago-evidence/evidence/person-photo-deployment-T-3762/person-photo-writer-reproduction.json.",
       "placed": "Consumes the variation kit, current main persons table, original portrait/fit records, body GLBs, cleared sources and pinned input photographs. The kit/body/face writers are themselves pending; this orchestrator is not appended blindly to the conflict-resolution manifest. The authored recipe/reference registry, original photos and existing head fits remain inputs. New-photo registration is explicit; the read-only --check and Node assignment gate are instrumented separately in step_isolation.json."
+    },
+    "build_landmarks.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: a bare write rewrote data/landmarks/1871.json and data/landmarks/1904.json with identical bytes (sha256 unchanged); a deliberately perturbed output (one landmark's top raised) failed --check with DRIFT, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/landmarks/research.json, data/context/1871.json (the 1870 plan's streets, junctions and quays), data/context/1904.json (the 1904 context's street lines and extent) and the ids of data/sources; writes data/landmarks/1871.json and 1904.json, which nothing else derives from. Its slot is after both context cities' writers and before publish; settle that order before it joins the manifest (T-3859)."
     }
   }
 }

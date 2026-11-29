@@ -1,0 +1,699 @@
+#!/usr/bin/env python3
+"""The tall landmarks of the 1871 and 1904 context cities (T-3859).
+
+    python3 tools/build_landmarks.py           # writes data/landmarks/1871.json and 1904.json
+    python3 tools/build_landmarks.py --check   # rebuilds in memory and fails on drift or a clash
+
+The owner, 2026-11-29: "In many of the top down views of the context city of 1904 and 1871 I
+would think there would have been more church steeples and maybe more smokestacks ... do your
+history research and add correct churches and other tall items like smokestacks or other
+industrial sites working sites docks yards etc".
+
+INPUT is the authored research file data/landmarks/research.json: each landmark's name, where a
+source puts it (a street corner, a block face, a point the fire map already places, or a river
+bank), its form (a church's size class and tower, an elevator, a gas works, a mill, a lumber
+yard, a station's tower) and the sources for each. OUTPUT is one sidecar per scene: every
+landmark placed in that scene's own local metres, as a list of primitive parts (box, gable,
+pyramid, cylinder) the renderer instances (renderers/web/js/landmarks.js). Nothing here is a
+model of the building: the parts are the shape a bird's-eye view reads, at heights that are
+reconstructed unless a source states them, and each says which.
+
+WHERE. Both scenes resolve a street corner on the 1871 context plan's own streets (the 1870
+Mitchell map's lines, data/context/1871.json junctions), so a church lands on its block of the
+town the visitor walks. 1904 then moves each landmark onto its own scene's street lines (the
+1904 context's measured-and-filled grid, data/context/1904.json), never more than 45 m. A
+landmark that would stand on a carriageway is refused (--check fails), as is one in the lake.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import statistics as st
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESEARCH = ROOT / "data/landmarks/research.json"
+OUT = {"1871": ROOT / "data/landmarks/1871.json", "1904": ROOT / "data/landmarks/1904.json"}
+
+# Chicago's modern address grid for the streets a corner may name and the 1871 plan does not
+# (8 blocks to the mile; State and Madison 0). Used only to interpolate between named lines of
+# the plan itself, then snapped to the nearest street the plan draws.
+GRID_X = {"State": 0, "Wabash": 50, "Michigan": 100, "Indiana": 200, "Prairie": 300, "Calumet": 400,
+          "Dearborn": -36, "Clark": -100, "LaSalle": -140, "Fifth": -200, "Wells": -200, "Franklin": -300,
+          "Canal": -500, "Clinton": -540, "Jefferson": -600, "Desplaines": -650, "Union": -700,
+          "Halsted": -800, "Green": -832, "Peoria": -900, "Sangamon": -932, "Morgan": -1000,
+          "Carpenter": -1032, "Aberdeen": -1100, "May": -1132, "Throop": -1300, "Loomis": -1400,
+          "Ashland": -1600}
+GRID_Y = {"Madison": 0, "Washington": 100, "Randolph": 150, "Lake": 200, "Kinzie": 400,
+          "Monroe": -100, "Adams": -200, "Jackson": -300, "Van Buren": -400, "Congress": -500,
+          "Harrison": -600, "Polk": -800, "Taylor": -1000, "Twelfth": -1200, "Fourteenth": -1400,
+          "Sixteenth": -1600, "Eighteenth": -1800, "Twentieth": -2000, "Twenty-second": -2200,
+          "Fifteenth": -1500, "Twenty-first": -2100, "Twenty-third": -2300, "Twenty-fourth": -2400,
+          "Twenty-sixth": -2600, "Twenty-seventh": -2700, "Twenty-ninth": -2900, "Eleventh": -1100,
+          "Thirteenth": -1300, "Chicago": 800, "Division": 1200, "Schiller": 1400, "North": 1600}
+
+# Size classes of a church (metres). RECONSTRUCTED: bounded by the period's Chicago churches as
+# the sources describe them (seating, "imposing", "plain", frame or stone) and by the sizes of
+# the churches this project has already modelled from drawings (Second Presbyterian, 1936
+# Michigan; St. Michael's 1871, 200 x 80 ft per Andreas vol. 2 p. 405).
+CHURCH = {
+    "large":  {"w": 22, "d": 44, "eave": 13, "rise": 9, "tower_s": 8, "tower_h": 34, "spire_h": 26},
+    "medium": {"w": 18, "d": 34, "eave": 10, "rise": 7, "tower_s": 6, "tower_h": 26, "spire_h": 18},
+    "small":  {"w": 13, "d": 26, "eave": 7, "rise": 5.5, "tower_s": 4, "tower_h": 14, "spire_h": 8},
+}
+GAP_M = 1.0          # from the walk's edge to the building line
+MAX_1904_SHIFT_M = 60.0
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def canonical(v):
+    """One landmark to a line, so a diff reads by landmark and the file stays small."""
+    head = {k: x for k, x in v.items() if k != "landmarks"}
+    lines = [json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in v.get("landmarks", [])]
+    body = json.dumps(head, indent=1, ensure_ascii=False)[:-2]
+    return (body + ',\n "landmarks": [\n  ' + ",\n  ".join(lines) + "\n ]\n}\n").encode()
+
+
+# ------------------------------------------------------------------------------------------
+# the 1871 plan: named lines, street half-widths, river banks
+# ------------------------------------------------------------------------------------------
+
+def short(name):
+    for p in ("North ", "South ", "West "):
+        if name.startswith(p):
+            name = name[len(p):]
+    for s in (" Street", " Avenue", " Court", " Place", " Road"):
+        if name.endswith(s):
+            name = name[: -len(s)]
+    return name
+
+
+class Plan:
+    def __init__(self, doc):
+        self.doc = doc
+        ori = defaultdict(list)
+        self.segs = []
+        for s in doc["streets"]:
+            a, b = s["a"], s["b"]
+            ns = abs(b[0] - a[0]) < abs(b[1] - a[1])
+            self.segs.append((a, b, ns, s["width_m"] / 2 + s.get("walk_m", 0), s["width_m"] / 2))
+            if s["name"]:
+                ori[s["name"]].append(ns)
+        self.ns_lines = defaultdict(list)   # full name -> [e]
+        self.ew_lines = defaultdict(list)   # full name -> [n]
+        for j in doc["junctions"]:
+            e, n = j[0], j[1]
+            for nm in j[2:4]:
+                if ori.get(nm) and st.mean(ori[nm]) > 0.5:
+                    self.ns_lines[nm].append((e, n))
+                else:
+                    self.ew_lines[nm].append((e, n))
+        self.quays = defaultdict(list)
+        for w in doc["walk_decks"]:
+            if w["kind"] != "quay":
+                continue
+            le = w["land_edge"]
+            mid = [(le[0][0] + le[1][0]) / 2, (le[0][1] + le[1][1]) / 2]
+            cx = sum(p[0] for p in w["pts"]) / len(w["pts"])
+            cy = sum(p[1] for p in w["pts"]) / len(w["pts"])
+            ux, uy = mid[0] - cx, mid[1] - cy
+            L = math.hypot(ux, uy) or 1
+            ex, ey = le[1][0] - le[0][0], le[1][1] - le[0][1]
+            self.quays[w["river_id"]].append({"mid": mid, "in": (ux / L, uy / L),
+                                              "along": math.degrees(math.atan2(ex, ey)) % 180})
+
+    def _named(self, table, want, side_prefix):
+        """The plan's line for a short street name: the division's own prefixed name if the plan
+        has one, else the bare name (never another division's)."""
+        cands = [k for k in table if short(k) == want]
+        if not cands:
+            return None
+        own = [k for k in cands if side_prefix and k.startswith(side_prefix)]
+        bare = [k for k in cands if not k.startswith(("West ", "North ", "South "))]
+        other = [k for k in cands if k not in own and k not in bare]
+        pick = own or bare or ([] if side_prefix == "North " else [k for k in other if not k.startswith("North ")])
+        return pick[0] if pick else None
+
+    def ns_e(self, name, n, prefix=""):
+        k = self._named(self.ns_lines, short(name), prefix)
+        if k:
+            pts = sorted(self.ns_lines[k], key=lambda p: abs(p[1] - n))[:2]
+            return st.mean(p[0] for p in pts), k
+        return None, None
+
+    def ew_n(self, name, e, prefix=""):
+        k = self._named(self.ew_lines, short(name), prefix)
+        if k:
+            pts = sorted(self.ew_lines[k], key=lambda p: abs(p[0] - e))[:2]
+            return st.mean(p[1] for p in pts), k
+        return None, None
+
+    def interp_x(self, x, n):
+        """e for a grid x, between the plan's named N-S lines near this n."""
+        known = []
+        for gname, gx in GRID_X.items():
+            e, _ = self.ns_e(gname, n, "South " if n < 0 else "North ")
+            if e is not None:
+                known.append((gx, e))
+        return interp(known, x)
+
+    def interp_y(self, y, e):
+        """n for a grid y, between the plan's named E-W lines near this e."""
+        known = []
+        for gname, gy in GRID_Y.items():
+            n, _ = self.ew_n(gname, e, "West " if e < -100 else "")
+            if n is not None:
+                known.append((gy, n))
+        return interp(known, y)
+
+    def snap_ns(self, e, n, reach=60):
+        """The nearest N-S street line the plan draws, its e at n and its half-width."""
+        best = None
+        for a, b, ns, hw, _cw in self.segs:
+            if not ns:
+                continue
+            lo, hi = sorted((a[1], b[1]))
+            if not (lo - 5 <= n <= hi + 5):
+                continue
+            t = (n - a[1]) / ((b[1] - a[1]) or 1)
+            x = a[0] + t * (b[0] - a[0])
+            if abs(x - e) <= reach and (best is None or abs(x - e) < abs(best[0] - e)):
+                best = (x, hw, math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])))
+        return best
+
+    def snap_ew(self, e, n, reach=60):
+        best = None
+        for a, b, ns, hw, _cw in self.segs:
+            if ns:
+                continue
+            lo, hi = sorted((a[0], b[0]))
+            if not (lo - 5 <= e <= hi + 5):
+                continue
+            t = (e - a[0]) / ((b[0] - a[0]) or 1)
+            y = a[1] + t * (b[1] - a[1])
+            if abs(y - n) <= reach and (best is None or abs(y - n) < abs(best[0] - n)):
+                best = (y, hw)
+        return best
+
+    def on_carriageway(self, pts):
+        """The carriageway a footprint reaches onto, if any (its edges walked every 2 m)."""
+        for a, b, ns, hw, cw in self.segs:
+            for p in edge_points(pts):
+                if seg_dist(p, a, b) < cw:
+                    return a, b
+        return None
+
+
+def edge_points(pts, step=2.0):
+    out = []
+    for k in range(len(pts)):
+        p, q = pts[k], pts[(k + 1) % len(pts)]
+        L = math.hypot(q[0] - p[0], q[1] - p[1]); m = max(1, int(L // step))
+        out += [[p[0] + (q[0] - p[0]) * t / m, p[1] + (q[1] - p[1]) * t / m] for t in range(m)]
+    out.append([sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)])
+    return out
+
+
+def interp(known, x):
+    """Piecewise between known (grid, metres) pairs; past the last, the survey's own pitch
+    (an eighth of a mile, 201.2 m, to 100 of the grid's numbers)."""
+    known = sorted(set(known))
+    lo = [k for k in known if k[0] <= x]; hi = [k for k in known if k[0] >= x]
+    if lo and hi:
+        a, b = lo[-1], hi[0]
+        return a[1] if a == b else a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+    k = lo[-1] if lo else hi[0]
+    return k[1] + (x - k[0]) * 2.012
+
+
+def seg_dist(p, a, b):
+    ax, ay = a; bx, by = b; px, py = p
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy or 1e-9
+    t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L2))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
+def rect(e, n, w, d, bearing):
+    """Corners of a w (across) x d (along the bearing) rectangle."""
+    t = math.radians(bearing)
+    u = (math.sin(t), math.cos(t)); v = (u[1], -u[0])
+    return [[round(e + su * u[0] * d / 2 + sv * v[0] * w / 2, 2), round(n + su * u[1] * d / 2 + sv * v[1] * w / 2, 2)]
+            for su, sv in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+
+
+# ------------------------------------------------------------------------------------------
+# forms -> parts. A part: [shape, dx, dz, y0, w, h, d, mat] in the landmark's own frame
+# (x across, z along its bearing, y up from its ground), shape box|gable|pyramid|cylinder.
+# A gable's ridge runs along z; a cylinder's w and d are its diameter.
+# ------------------------------------------------------------------------------------------
+
+def finish(parts):
+    """Centre the parts on their footprint; give the footprint and the top."""
+    x0 = min(p[1] - p[4] / 2 for p in parts); x1 = max(p[1] + p[4] / 2 for p in parts)
+    z0 = min(p[2] - p[6] / 2 for p in parts); z1 = max(p[2] + p[6] / 2 for p in parts)
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    out = [[p[0], round(p[1] - cx, 2), round(p[2] - cz, 2)] + [round(v, 2) for v in p[3:7]] + [p[7]] for p in parts]
+    return out, round(x1 - x0, 2), round(z1 - z0, 2), round(max(p[3] + p[5] for p in parts), 2)
+
+
+def windows(parts, w, d, h, y0, n, mat="glass_dark", side_only=False):
+    """Tall dark openings a little proud of a nave's long walls: what a bird's-eye view reads."""
+    pitch = d / (n + 1)
+    for k in range(n):
+        z = -d / 2 + pitch * (k + 1)
+        for sx in (-1, 1):
+            parts.append(["box", sx * (w / 2 + 0.06), z, y0, 0.14, h, min(1.6, pitch * 0.45), mat])
+
+
+def church_parts(f):
+    c = dict(CHURCH[f.get("size", "medium")])
+    c.update({k: v for k, v in f.items() if k in c})
+    w, d, eave, rise = c["w"], c["d"], c["eave"], c["rise"]
+    mat = f.get("mat", "brick")
+    roof = f.get("roof_mat", "slate")
+    parts = [["box", 0, 0, 0, w, eave, d, mat], ["gable", 0, 0, eave, w, rise, d, roof]]
+    windows(parts, w, d, eave * 0.55, eave * 0.25, max(3, round(d / 7)))
+    tower = f.get("tower", "spire")
+    s, th, sp = c["tower_s"], c["tower_h"], c["spire_h"]
+    front = -d / 2 - s * 0.35      # the tower stands out of the front wall, as most did
+    def one(x):
+        parts.append(["box", x, front, 0, s, th, s, mat])
+        # the belfry's openings, one to a face, under the cap
+        bh = min(4.0, th * 0.16)
+        parts.append(["box", x, front, th - bh - 1.0, s + 0.12, bh, s * 0.34, "glass_dark"])
+        parts.append(["box", x, front, th - bh - 1.0, s * 0.34, bh, s + 0.12, "glass_dark"])
+        cap = {"spire": sp, "twin": sp, "flat": 1.0, "stump": 0.5, "belfry": sp}[tower]
+        parts.append(["pyramid", x, front, th, s * 1.06, cap, s * 1.06, roof])
+    if tower == "twin":
+        for x in (-w / 2 + s / 2, w / 2 - s / 2):
+            one(x)
+    elif tower != "none":
+        one({"left": -w / 2 + s / 2, "right": w / 2 - s / 2}.get(f.get("tower_at", "centre"), 0))
+    if f.get("aisles"):
+        for sx in (-1, 1):
+            parts.append(["box", sx * (w / 2 + 3), 0, 0, 6, eave * 0.55, d * 0.86, mat])
+    return finish(parts)
+
+
+def elevator_parts(f):
+    """A grain elevator of the 1860s: a tall timber house of bins under a low roof, the cupola
+    of its scales and garners along the ridge, the engine house's stack beside it."""
+    w, d, eave, rise = f.get("w", 28), f.get("d", 55), f.get("eave", 27), f.get("rise", 5)
+    mat = f.get("mat", "timber_grey")
+    cw, cl, ch = w * 0.42, d * 0.7, f.get("cupola_h", 9)
+    parts = [["box", 0, 0, 0, w, eave, d, mat],
+             ["gable", 0, 0, eave, w, rise, d, "roof_dark"],
+             ["box", 0, 0, eave + rise * 0.5, cw, ch + rise * 0.5, cl, mat],
+             ["gable", 0, 0, eave + rise + ch, cw, 2.5, cl, "roof_dark"],
+             ["box", w / 2 + 4, d / 2 - 7, 0, 7, 8, 10, "brick"],
+             ["cylinder", w / 2 + 4, d / 2 - 4, 0, 2.6, f.get("stack_h", 32), 2.6, "brick_dark"]]
+    windows(parts, w, d, 1.2, eave * 0.8, max(3, round(d / 9)))
+    return finish(parts)
+
+
+def works_parts(f):
+    """A works: its long shops, its sheds, its stacks."""
+    mat = f.get("mat", "brick")
+    parts = []
+    for (dx, dz, ww, dd, hh) in f["shops"]:
+        parts.append(["box", dx, dz, 0, ww, hh, dd, mat])
+        parts.append(["gable", dx, dz, hh, ww, min(4.0, ww * 0.22), dd, "roof_dark"])
+    for (dx, dz, h, r) in f.get("stacks", []):
+        parts.append(["cylinder", dx, dz, 0, r, h, r, "brick_dark"])
+    return finish(parts)
+
+
+def gasworks_parts(f):
+    """A gas works: the retort house and its stack, the gas holders' iron bells in their tanks."""
+    parts = [["box", 12, 18, 0, 14, 9, 40, "brick"], ["gable", 12, 18, 9, 14, 4, 40, "roof_dark"],
+             ["box", 12, -14, 0, 12, 7, 16, "brick"], ["gable", 12, -14, 7, 12, 3, 16, "roof_dark"],
+             ["cylinder", 18, 0, 0, 2.6, f.get("stack_h", 36), 2.6, "brick_dark"]]
+    for dz, dia, h in f.get("holders", [[-24, 30, 15], [12, 26, 12]]):
+        parts.append(["cylinder", -10, dz, 0, dia, h, dia, "iron"])
+        parts.append(["cylinder", -10, dz, h, dia * 0.9, 1.4, dia * 0.9, "iron_dark"])
+    return finish(parts)
+
+
+def yard_parts(f, seed):
+    """A lumber yard: piles in rows with alleys between, the yard office at one end."""
+    w, d = f.get("w", 44), f.get("d", 90)
+    rows, cols = f.get("rows", 3), f.get("cols", 8)
+    pw, pd = (w - (rows + 1) * 3.2) / rows, (d - (cols + 1) * 2.4) / cols
+    parts = []
+    h = int(hashlib.sha256(seed.encode()).hexdigest()[:8], 16)
+    for r in range(rows):
+        for c in range(cols):
+            h = (h * 1103515245 + 12345) & 0x7FFFFFFF
+            if h % 9 == 0:
+                continue          # a pile drawn down
+            ph = 3.0 + (h % 1000) / 1000 * 3.5
+            x = -w / 2 + 3.2 + pw / 2 + r * (pw + 3.2)
+            z = -d / 2 + 2.4 + pd / 2 + c * (pd + 2.4)
+            parts.append(["box", x, z, 0, pw, ph, pd, "lumber"])
+    parts.append(["box", w / 2 - 4, d / 2 + 5, 0, 6, 4.5, 8, "frame_white"])
+    parts.append(["gable", w / 2 - 4, d / 2 + 5, 4.5, 6, 2, 8, "roof_dark"])
+    return finish(parts)
+
+
+def tower_building_parts(f):
+    parts = []
+    for b in f["blocks"]:
+        dx, dz, w, d, h = b["at"][0], b["at"][1], b["w"], b["d"], b["h"]
+        parts.append(["box", dx, dz, 0, w, h, d, b.get("mat", "stone_pale")])
+        if b.get("roof") == "gable":
+            parts.append(["gable", dx, dz, h, w, b.get("rise", 6), d, "roof_dark"])
+        for k in range(1, int(h // 4.2)):
+            pass
+    t = f["tower"]
+    tx, tz = t["at"]
+    parts.append(["box", tx, tz, 0, t["s"], t["h"], t["s"], t.get("mat", "stone_pale")])
+    parts.append(["box", tx, tz, t["h"] - 6, t["s"] + 0.14, 3.2, t["s"] * 0.5, "glass_dark"])
+    parts.append(["box", tx, tz, t["h"] - 6, t["s"] * 0.5, 3.2, t["s"] + 0.14, "glass_dark"])
+    parts.append(["pyramid", tx, tz, t["h"], t["s"] * 1.05, t.get("cap", 6), t["s"] * 1.05, t.get("cap_mat", "slate")])
+    return finish(parts)
+
+
+def parts_for(L):
+    k, f = L["kind"], L.get("form", {})
+    if k == "church":
+        return church_parts(f)
+    if k == "elevator":
+        return elevator_parts(f)
+    if k == "works":
+        return works_parts(f)
+    if k == "gasworks":
+        return gasworks_parts(f)
+    if k == "yard":
+        return yard_parts(f, L["id"])
+    if k == "tower_building":
+        return tower_building_parts(f)
+    raise SystemExit(f"{L['id']}: unknown kind {k}")
+
+
+# ------------------------------------------------------------------------------------------
+# placing
+# ------------------------------------------------------------------------------------------
+
+FRONT_BEARING = {"n": 180.0, "s": 0.0, "e": 270.0, "w": 90.0}   # bearing of the along-axis, front at -z
+
+
+def corner_point(plan, ns, ew, division, problems, lid):
+    """Where two streets the source names cross, on the plan's own lines."""
+    ns_pref = "North " if division == "n" else "South "
+    ew_pref = "West " if division == "w" else ""
+    def ns_at(n):
+        k = plan._named(plan.ns_lines, short(ns), ns_pref)
+        if k:
+            return plan.ns_e(ns, n, ns_pref)[0], None
+        gx = GRID_X.get(short(ns))
+        if gx is None:
+            return None, None
+        x = plan.interp_x(gx, n)
+        s = plan.snap_ns(x, n, 30)
+        return (s[0] if s else x), "grid"
+    def ew_at(e):
+        k = plan._named(plan.ew_lines, short(ew), ew_pref)
+        if k:
+            return plan.ew_n(ew, e, ew_pref)[0], None
+        gy = GRID_Y.get(short(ew))
+        if gy is None:
+            return None, None
+        y = plan.interp_y(gy, e)
+        s = plan.snap_ew(e, y, 30)
+        return (s[0] if s else y), "grid"
+    e, n, how = 0.0, -500.0, set()
+    for _ in range(3):
+        e1, h1 = ns_at(n)
+        if e1 is None:
+            problems.append(f"{lid}: {ns} has no line on the plan near n {n:.0f}"); return None
+        n1, h2 = ew_at(e1)
+        if n1 is None:
+            problems.append(f"{lid}: {ew} has no line on the plan near e {e1:.0f}"); return None
+        e, n = e1, n1
+        how |= {h for h in (h1, h2) if h}
+    # the drawn line itself where the plan draws one here (the junction medians drift)
+    sn_ = plan.snap_ns(e, n, 25); se_ = plan.snap_ew(e, n, 25)
+    return (sn_[0] if sn_ else e), (se_[0] if se_ else n), bool(how)
+
+
+def place_1871(L, plan, problems):
+    at = L["at"]
+    parts, W, D, top = parts_for(L)
+    front = L.get("form", {}).get("front")
+    bearing = FRONT_BEARING.get(front, at.get("bearing", 0.0))
+    ext_e = D if bearing % 180 == 90 else W
+    ext_n = W if bearing % 180 == 90 else D
+    if "local" in at:
+        e, n = at["local"]
+        basis = at.get("basis", "a point the 1871 fire map already places (data/fire/1871.json)")
+    elif "river" in at:
+        qs = [q for q in plan.quays[at["river"]]
+              if {"e": q["in"][0] > 0.5, "w": q["in"][0] < -0.5, "n": q["in"][1] > 0.5, "s": q["in"][1] < -0.5}.get(at.get("inland"), True)]
+        if not qs:
+            problems.append(f"{L['id']}: no quay on the {at['river']} faces {at.get('inland')}"); return None
+        q = min(qs, key=lambda q: math.hypot(q["mid"][0] - at["near"][0], q["mid"][1] - at["near"][1]))
+        if math.hypot(q["mid"][0] - at["near"][0], q["mid"][1] - at["near"][1]) > 160:
+            problems.append(f"{L['id']}: the nearest {at['river']} quay is far from {at['near']}"); return None
+        bearing = q["along"] + at.get("turn", 0)
+        back = (D if at.get("turn") else W) / 2 + at.get("back_m", 3)
+        e = q["mid"][0] + q["in"][0] * back
+        n = q["mid"][1] + q["in"][1] * back
+        basis = f"on the {at['river'].replace('_', ' ')}'s bank, on the plan's quay nearest the place the source names"
+    else:
+        division = at.get("division", "s")
+        if "between" in at:          # a block face of an avenue: ns, between two cross streets, side e|w
+            ps = [corner_point(plan, at["ns"], x, division, problems, L["id"]) for x in at["between"]]
+            if None in ps: return None
+            e0, n0 = (ps[0][0] + ps[1][0]) / 2, (ps[0][1] + ps[1][1]) / 2
+            grid = ps[0][2] or ps[1][2]
+            sns = plan.snap_ns(e0, n0, 25) or (e0, 8.3, 0)
+            se = 1 if at["side"] == "e" else -1
+            e, n = e0 + se * (sns[1] + ext_e / 2 + GAP_M), n0 + at.get("along_m", 0)
+        elif "between_ns" in at:     # a block face of a cross street: ew, between two avenues, side n|s
+            ps = [corner_point(plan, x, at["ew"], division, problems, L["id"]) for x in at["between_ns"]]
+            if None in ps: return None
+            e0, n0 = (ps[0][0] + ps[1][0]) / 2, (ps[0][1] + ps[1][1]) / 2
+            grid = ps[0][2] or ps[1][2]
+            sew = plan.snap_ew(e0, n0, 25) or (n0, 8.3)
+            sn = 1 if at["side"] == "n" else -1
+            e, n = e0 + at.get("along_m", 0), n0 + sn * (sew[1] + ext_n / 2 + GAP_M)
+        else:
+            c = corner_point(plan, at["ns"], at["ew"], division, problems, L["id"])
+            if c is None: return None
+            e0, n0, grid = c
+            sns = plan.snap_ns(e0, n0, 25) or (e0, 8.3, 0)
+            sew = plan.snap_ew(e0, n0, 25) or (n0, 8.3)
+            corner = at["corner"]
+            se = 1 if "e" in corner else -1
+            sn = 1 if "n" in corner else -1
+            e = e0 + se * (sns[1] + ext_e / 2 + GAP_M) + at.get("along_e_m", 0)
+            n = n0 + sn * (sew[1] + ext_n / 2 + GAP_M) + at.get("along_n_m", 0)
+            if at.get("centred"):        # a station at the head of a street, on its line
+                e = e0
+        basis = "the corner or block face the source names, on the 1870 plan's own street lines"
+        if grid:
+            basis += " (a street the plan draws but does not name is the plan's street nearest the address grid's line)"
+    if "nudge" in at:
+        e += at["nudge"][0]; n += at["nudge"][1]
+    anchor = (e0, n0) if "local" not in at and "river" not in at else (e, n)
+    pts = rect(e, n, W, D, bearing)
+    return {"e": round(e, 2), "n": round(n, 2), "bearing": round(bearing % 360, 2), "w": round(W, 2), "d": round(D, 2),
+            "top": round(top, 2), "pts": pts, "parts": parts, "placed_by": basis, "_anchor": anchor}
+
+
+def nearest_clear(p, on_road, limit_m):
+    """The nearest spot (2 m rings, 16 bearings) where the footprint is off every carriageway."""
+    if not on_road(p["pts"]):
+        return 0.0
+    for r in range(2, int(limit_m) + 1, 2):
+        for k in range(16):
+            t = math.radians(k * 22.5)
+            e, n = p["e"] + r * math.sin(t), p["n"] + r * math.cos(t)
+            pts = rect(e, n, p["w"], p["d"], p["bearing"])
+            if not on_road(pts):
+                p["e"], p["n"], p["pts"] = round(e, 2), round(n, 2), pts
+                return float(r)
+    return 0.0
+
+
+def settle(p, on_road, limit_m=24.0):
+    """Step a footprint away from its corner until it is off every carriageway (at most limit_m)."""
+    ax, ay = p["_anchor"]
+    dx, dy = p["e"] - ax, p["n"] - ay
+    L = math.hypot(dx, dy)
+    if L < 1e-6 or not on_road(p["pts"]):
+        return 0.0
+    ux, uy = dx / L, dy / L
+    for k in range(1, int(limit_m) + 1):
+        pts = rect(p["e"] + ux * k, p["n"] + uy * k, p["w"], p["d"], p["bearing"])
+        if not on_road(pts):
+            p["e"] = round(p["e"] + ux * k, 2); p["n"] = round(p["n"] + uy * k, 2); p["pts"] = pts
+            return float(k)
+    return -1.0
+
+
+class Grid1904:
+    def __init__(self, doc):
+        F = doc["fields"]["streets"]
+        i = {k: j for j, k in enumerate(F)}
+        self.ns, self.ew, self.lines = [], [], []
+        for s in doc["streets"]:
+            a, b = (s[i["e0"]], s[i["n0"]]), (s[i["e1"]], s[i["n1"]])
+            (self.ns if abs(b[0] - a[0]) < abs(b[1] - a[1]) else self.ew).append((a, b))
+            self.lines.append((a, b, s[i["name"]]))
+        self.half = (doc["projection"]["network"].get("carriageway_m", 11.58)) / 2
+        b = doc["buildings"]
+        self.box = (min(r[0] for r in b), max(r[0] for r in b), min(r[1] for r in b), max(r[1] for r in b))
+
+    def shift(self, e, n):
+        """How far the nearest 1904 lines sit from the 1871 plan's at this point."""
+        def near_ns():
+            best = None
+            for a, b in self.ns:
+                lo, hi = sorted((a[1], b[1]))
+                if lo - 5 <= n <= hi + 5:
+                    t = (n - a[1]) / ((b[1] - a[1]) or 1); x = a[0] + t * (b[0] - a[0])
+                    if best is None or abs(x - e) < abs(best - e):
+                        best = x
+            return best
+        def near_ew():
+            best = None
+            for a, b in self.ew:
+                lo, hi = sorted((a[0], b[0]))
+                if lo - 5 <= e <= hi + 5:
+                    t = (e - a[0]) / ((b[0] - a[0]) or 1); y = a[1] + t * (b[1] - a[1])
+                    if best is None or abs(y - n) < abs(best - n):
+                        best = y
+            return best
+        return near_ns(), near_ew()
+
+    def on_carriageway(self, pts):
+        for a, b, name in self.lines:
+            for p in edge_points(pts):
+                if seg_dist(p, a, b) < self.half:
+                    return name
+        return None
+
+
+def overlaps(a, b):
+    """Do two convex footprints overlap (separating axes)?"""
+    for poly in (a, b):
+        for k in range(len(poly)):
+            p, q = poly[k], poly[(k + 1) % len(poly)]
+            ax, ay = q[1] - p[1], p[0] - q[0]
+            pa = [x * ax + y * ay for x, y in a]; pb = [x * ax + y * ay for x, y in b]
+            if max(pa) <= min(pb) + 0.5 or max(pb) <= min(pa) + 0.5:
+                return False
+    return True
+
+
+KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
+              "yard": "A lumber yard", "tower_building": "A tower"}
+GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
+               "reconstructed": "of a sort the sources name here, its spot this project's choice"}
+
+
+def build(check=False):
+    R = load(RESEARCH)
+    plan = Plan(load(ROOT / "data/context/1871.json"))
+    g04 = Grid1904(load(ROOT / "data/context/1904.json"))
+    src_ids = {p.stem for p in (ROOT / "data/sources").glob("*.json")}
+    problems = []
+    outs = {}
+    for year in ("1871", "1904"):
+        rows = []
+        for L0 in R["landmarks"]:
+            if year not in L0["years"]:
+                continue
+            L = dict(L0)
+            L["form"] = {**L0.get("form", {}), **L0.get("form_by_year", {}).get(year, {})}
+            for s in L["sources"]:
+                if s["id"] not in src_ids:
+                    problems.append(f"{L['id']}: source {s['id']} not in data/sources")
+            p = place_1871(L, plan, problems)
+            if p is None:
+                continue
+            if year == "1871":
+                if "river" not in L["at"] and "local" not in L["at"]:
+                    settle(p, plan.on_carriageway)
+                hit = None if "river" in L["at"] else plan.on_carriageway(p["pts"])
+                if hit:
+                    problems.append(f"{L['id']} (1871): stands on a carriageway at {p['e']:.0f},{p['n']:.0f} ({hit})")
+            else:
+                # the 1904 context draws its own street lines (measured south of Twelfth Street,
+                # filled at an even pitch north of it): a landmark that falls on one of them
+                # moves to the nearest clear ground, never more than MAX_1904_SHIFT_M
+                moved = nearest_clear(p, g04.on_carriageway, MAX_1904_SHIFT_M)
+                if moved > 0:
+                    p["placed_by"] += f"; moved {moved:.0f} m off the 1904 context's street lines"
+                e0, e1, n0, n1 = g04.box
+                if not (e0 <= p["e"] <= e1 and n0 <= p["n"] <= n1):
+                    problems.append(f"{L['id']} (1904): outside the 1904 context's extent at {p['e']:.0f},{p['n']:.0f}")
+                    continue
+                hit = g04.on_carriageway(p["pts"])
+                if hit:
+                    problems.append(f"{L['id']} (1904): stands on {hit} at {p['e']:.0f},{p['n']:.0f}")
+            for other in rows:
+                if overlaps(other["pts"], p["pts"]):
+                    problems.append(f"{L['id']} ({year}) overlaps {other['id']}")
+            name = L.get("names", {}).get(year, L["name"])
+            says = (f"{KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
+                    + (L.get("form_note", "") + " " if L.get("form_note") else "")
+                    + "Drawn as a few plain masses at the period's common heights, not a model of it.")
+            p.pop("_anchor", None)
+            row = {"id": L["id"], "name": name, "kind": L["kind"], **p,
+                   "grade": L["grade"], "position_grade": L["position_grade"], "form_grade": L["form_grade"],
+                   "where": L["where"], "says": says, "sources": L["sources"], "note": L.get("note", "")}
+            if L.get("burned_1871") and year == "1871":
+                row["burned_1871"] = True
+            rows.append(row)
+        doc = {
+            "_doc": f"GENERATED by tools/build_landmarks.py from data/landmarks/research.json -- do not hand-edit. "
+                    f"The tall landmarks of the {year} context city: each a few primitive parts in its own frame "
+                    f"(x across, z along `bearing`, front at -z, y up from its ground; [shape, dx, dz, y0, w, h, d, material]). "
+                    f"Drawn by renderers/web/js/landmarks.js.",
+            "ticket": R["ticket"], "liberty": R["liberty"], "scene": year,
+            "fade": year == "1904",
+            "materials": R["materials"],
+            "count": len(rows),
+            "parts": sum(len(r["parts"]) for r in rows),
+            "landmarks": rows,
+        }
+        outs[year] = doc
+    return outs, problems
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    outs, problems = build()
+    for p in problems:
+        print("PROBLEM", p)
+    drift = []
+    for year, doc in outs.items():
+        data = canonical(doc)
+        if a.check:
+            if not OUT[year].exists() or OUT[year].read_bytes() != data:
+                drift.append(str(OUT[year].relative_to(ROOT)))
+        else:
+            OUT[year].write_bytes(data)
+            print(f"{OUT[year].relative_to(ROOT)}: {doc['count']} landmarks")
+    if drift:
+        print("DRIFT (re-run tools/build_landmarks.py):", ", ".join(drift))
+    if problems or drift:
+        sys.exit(1)
+    if a.check:
+        print("landmarks: PASS")
+
+
+if __name__ == "__main__":
+    main()
