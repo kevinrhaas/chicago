@@ -1,0 +1,27 @@
+{
+  "id": "aic_quarter_century_1898_tucker_residence",
+  "type": "photograph",
+  "citation": "'Residence erected for Wm. F. Tucker, Prairie Avenue and Twenty-second Street.' Halftone plate in A Quarter Century of Chicago Architecture (Chicago, 1898), p. 13; photograph undated. Art Institute of Chicago, Ryerson and Burnham Libraries, 720.973 I290cv.",
+  "author": "unknown photographer; published for John M. Van Osdel's office",
+  "date": "1898 (publication); the photograph is older",
+  "describes_date": "c. 1876-1890",
+  "repository": "Art Institute of Chicago, Ryerson & Burnham Archives (CONTENTdm mqc 16039). Prairie library image a20-aic-quarter-century-tucker-residence (stream-2000-2100.json).",
+  "url": "https://artic.contentdm.oclc.org/digital/collection/mqc/id/16039",
+  "locator": "The whole plate: the house from the south-east across the Prairie Avenue / 22nd Street crossing.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1898: public domain. Read for forms, counts and places only; no asset is derived from it.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3801) from the image store's copy (kevinrhaas/chicago-images, prairie-1904/files/a20-aic-quarter-century-tucker-residence.jpg, 1400 x 1076 px), committed unaltered at data/sources/assets/tucker_2140_photos_t3801/ for the image gate; its camera is data/reference_views/tucker_smith_house_2140_prairie/aic_1898_plate.json.",
+  "note": "No 2130 Murdoch house (1890) beside it, so the photograph is older than the book; every tower is crowned flat with iron cresting, the round tower's tall concave slated cap rising to a crested ring, and the lot is closed by a low iron fence on a stone curb with stone piers.",
+  "what_it_supplies": [
+    "the house's form before 1890: the three towers' flat crested crowns, the round tower's concave cap and dormer, the gabled dormers and the front's central gable",
+    "the low iron fence and piers round the corner lot"
+  ],
+  "what_it_does_not_supply": [
+    "a date for the photograph",
+    "colour",
+    "the house in 1904"
+  ]
+}
