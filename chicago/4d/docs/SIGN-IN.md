@@ -118,8 +118,8 @@ FormSubmit, no mail app, and nothing a stranger can use to write to anyone.
 - **The switch.** `mail: { function: false }` in `js/sign-in-config.js`, and `MAIL_FUNCTION`
   in `site/js/contact.js` (held equal by `tools/test_mail.mjs`). Off, the contact page and the
   bug reports keep emailing through FormSubmit as before and the Admin sheet offers no
-  invitation. On, nothing goes through FormSubmit. Turn both on only once the function is
-  deployed and its secret set.
+  invitation. On, nothing goes through FormSubmit. **Both are on** since 2026-11-28, when the
+  steps below were done on the owner's Mac and a live test was delivered.
 
 `mail.chicago.polecat.live` is a sending name only, never a web page. Setting it up, once:
 

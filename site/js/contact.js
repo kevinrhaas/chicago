@@ -12,7 +12,7 @@
   var TO = 'kevin.haas@polecat.live';
   // The same switch as SIGN_IN.mail.function (chicago/4d/renderers/web/js/sign-in-config.js);
   // chicago/4d/tools/test_mail.mjs holds the two equal.
-  var MAIL_FUNCTION = false;
+  var MAIL_FUNCTION = true;
   // The Firebase web config is public by design (chicago/4d/renderers/web/js/sign-in-config.js);
   // the security rules are what decide who may write and read.
   var PROJECT = 'chicago-61643', KEY = 'AIzaSyBxCJiD-E2s72C5WV8J101WtjCqDxGztDw';

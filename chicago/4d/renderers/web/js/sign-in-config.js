@@ -35,11 +35,11 @@ export const SIGN_IN = {
   // T-3850: email (docs/SIGN-IN.md § Email). The mail function (chicago/4d/firebase/functions)
   // sends the contact page's messages, bug reports, waitlist asks and cloud play invitations
   // with Resend from noreply@mail.chicago.polecat.live, the way the family albums and Tracker
-  // do, in place of FormSubmit. Turn `function` on only once that function is deployed and its
-  // secret set: until then the contact page and bug reports keep emailing through FormSubmit,
-  // and the Admin sheet offers no invitation. site/js/contact.js carries the same switch
+  // do, in place of FormSubmit. On since 2026-11-28: the function is deployed (us-central1,
+  // codebase `chicago`), its secret set, and a live test was delivered. Off would send the
+  // contact page and bug reports back through FormSubmit, and hide the Admin sheet's invitation. site/js/contact.js carries the same switch
   // (MAIL_FUNCTION), held equal to this one by tools/test_mail.mjs.
-  mail: { function: false },
+  mail: { function: true },
   firebase: {
     apiKey: 'AIzaSyBxCJiD-E2s72C5WV8J101WtjCqDxGztDw',
     authDomain: 'chicago-61643.firebaseapp.com',
