@@ -8646,7 +8646,7 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
       uChiSunCol: uniforms.uChiSunCol,
       uChiSky: uniforms.uChiSky,
       uChiFoliage: uniforms.uChiFoliage,
-      uChiSpring: seasonUniforms.uChiFresh,
+      uChiSpring: seasonUniforms.uChiSpringView,
     });
     if (gpuNear) Object.assign(shader.uniforms, gpuNear.uniforms);
     shader.vertexShader = `
