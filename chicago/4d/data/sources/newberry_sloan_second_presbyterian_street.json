@@ -7,16 +7,17 @@
  "describes_date": "between the 1901 rededication and the spire's loss in 1929",
  "repository": "Newberry Library (via CARLI Digital Collections)",
  "url": "https://collections.carli.illinois.edu/digital/collection/nby_chicago/id/800",
- "locator": "The Prairie library's copy a19-nby-sloan-2ndpres-street (1269 x 1600 px), taken on Michigan Avenue's west walk north of the church, looking south.",
+ "locator": "The Prairie library's copy a19-nby-sloan-2ndpres-street (1269 x 1600 px), committed for the image gate at data/sources/assets/second_presbyterian_sloan_t3837/. Taken from East Twentieth Street's south walk east of Michigan Avenue, looking west-north-west (T-3837's camera; this record first read it as Michigan Avenue's west walk looking south, which the tower's foreshortened south face rules out).",
  "tier": 1,
  "rights_status": "no_known_restrictions",
  "rights_note": "Newberry: 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'.",
  "asset_use": "cross_check",
  "verified": true,
- "note": "The tower stands at the corner on 20th Street with an open belfry stage under a corbelled cornice and a tall slated spire with lucarnes; the east front's gable and great window stand behind it, the south flank and the hall's gable beyond. Read against the nave's 87'-8 1/4\" ridge (HABS IL-328 sheet 4) the masonry stands about 38 m and the spire about 16 m more; the tower is nearer the camera than the gable, so both are upper figures.",
+ "note": "The tower stands at the corner on 20th Street with an open belfry stage under a corbelled cornice and a tall slated spire with crockets on its hips (T-3837: crockets, not lucarnes; the print shows no lucarne band); the east front's gable and great window stand behind it, the south flank and the hall's gable beyond. Read against the nave's 87'-8 1/4\" ridge (HABS IL-328 sheet 4) the masonry stands about 38 m and the spire about 16 m more; the tower is nearer the camera than the gable, so both are upper figures.",
  "what_it_supplies": [
   "the tower's stages and the spire's proportion over the masonry, as a reading against the HABS ridge height",
-  "that the church stands at the north-west corner of Michigan Avenue and 20th Street"
+  "that the church stands at the north-west corner of Michigan Avenue and 20th Street",
+  "the tower's and the east front's Gothic dressing (belfry, lancets, buttresses, parapet, spire with crockets and finial; great window, roundels, lancet row and doorway), read through its solved camera (T-3837)"
  ],
  "what_it_does_not_supply": [
   "a date inside 1901-1925",
