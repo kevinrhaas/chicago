@@ -1,0 +1,24 @@
+{
+ "structure_id": "tucker_smith_house_2140_prairie",
+ "source_id": "chicago_tribune_1928_07_15_famous_homes_2140",
+ "library_image": "nps-2140-tribune-1928-07-15-famous-homes-photo-spires",
+ "photo": "../../sources/assets/tucker_2140_photos_t3801/tribune_1928_07_15_2140.jpg",
+ "image_px": [
+  1057,
+  1400
+ ],
+ "principal_px": [
+  617.0,
+  839.0
+ ],
+ "focal_px": 1750.0,
+ "eye": [
+  46.1,
+  -33.77,
+  1.2
+ ],
+ "yaw_deg": -41.0,
+ "sky": "overcast",
+ "scene": "1904",
+ "solve": "FITTED FOR T-3801 on the newspaper page as the image store holds it (1057 x 1400 px; the halftone spans x 205-1030, y 120-1025, its middle column x 617). A dark, coarse halftone: few edges can be read to better than about 10 px. Started by least squares on the drum's edges (x 451 and 659), the corner pier's foot (500, 913) and the front's north end (x 913), which left 18 px RMS with the drum read narrower than the page draws it; then worked by overlaying the render's edges on the page until the drum's two lights (centres about (525, 570) and (525, 720)), its cornice, the front's cornice and its north end and the square tower's mansard lay on the page's, at f 1750 px about 55 m from the drum on the crossing, the eye held at 1.2 m. Those agree within about 15 px (about 0.5 m at the drum); the house's foot prints about 20 px over the page's, where the 1928 fence and the parkway hide it. LIGHT: the halftone is too dark to read shadows; rendered under the overcast key. DATE: 15 July 1928, twenty-four years after the 1904 scene."
+}

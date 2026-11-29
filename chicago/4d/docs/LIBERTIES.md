@@ -47629,15 +47629,32 @@ the fire reaches it (`renderers/web/js/fire-scenes.js` `streetKind`: ahead withi
 within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of
 the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a
 loop (a device of the reconstruction, not a claim that the same family went by twice).
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes in free roam).
+**The street's traffic in free roam (T-3816, last part, 2026-11-29):** the owner, 2026-11-28: "lots of
+things could do that and then you would have chaotic traffic the way I imagine it is". In the same
+plan, the street's roadway carries wagons and a rider, from the same accounts: express wagons with a
+household's goods ("Expressmen ... asking from twenty to fifty dollars for conveying a small load a few
+blocks", A p. 729), a dray with a store's goods ("The draymen and expressmen ... hurried their heavy
+teams", A p. 756; "A large truck, loaded with ready-made clothing", A p. 725), loads alight on their
+wagons (Frear, A p. 736), and the one runaway (White, A p. 730). Reconstructed: the empty wagon going
+back toward the fire for another load (the carters' load after load at a price, A pp. 729, 757, read
+as an inference); the man riding his horse out of it (the accounts have horses in the streets,
+"Droves of horses ... moving under some sort of guidance", A p. 734, but no rider described there);
+his saddle (the 1835 English hunting saddle, still the common one) and his dress (the 1904 working
+driver's); which town team stands for which wagon, their loads, paces (a trot 3.0 m/s, a dray's walk
+1.7, a rider's canter 4.2, the runaway's gallop 9.5) and lanes; which come to which street by its
+minutes (`fire-scenes.js` `TRAFFIC`: the load alight only within a quarter hour of the fire, the
+runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out
+of sight, on a loop, as the people's is.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
-(`GROUPS`, `WALKING`, `planScenes`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes in free roam).
+(`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
+`data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 

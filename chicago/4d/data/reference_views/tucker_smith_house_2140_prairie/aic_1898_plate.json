@@ -1,0 +1,24 @@
+{
+ "structure_id": "tucker_smith_house_2140_prairie",
+ "source_id": "aic_quarter_century_1898_tucker_residence",
+ "library_image": "a20-aic-quarter-century-tucker-residence",
+ "photo": "../../sources/assets/tucker_2140_photos_t3801/aic_quarter_century_tucker_plate.jpg",
+ "image_px": [
+  1400,
+  1076
+ ],
+ "principal_px": [
+  705.0,
+  790.2
+ ],
+ "focal_px": 2500.0,
+ "eye": [
+  59.28,
+  -47.41,
+  1.0
+ ],
+ "yaw_deg": -43.22,
+ "sky": "overcast",
+ "scene": "1904",
+ "solve": "FITTED FOR T-3801 by least squares on the whole book page as the image store holds it (1400 x 1076 px; the halftone itself spans x 258-1153, y 163-890; the principal column the halftone's middle). In this house's frame (u east from its rear wall, v north from its 22nd Street wall), the same points T-3799 fitted the first two cameras on: the round drum's axis (13.0, 0.8), 2.3 m in radius (its two silhouette edges; a level camera stands verticals upright, so an edge's column does not depend on its height); the lot's south-east corner pier (18.18, -6.99) at its foot; the tall stack's axis (9.15, 2.25) and its cap's top at 16.62 m; and three points on the Prairie front read off the model where the print draws the same thing: the porch's two column pairs (about (15.2, 4.5) and (15.2, 7.1)), the square tower's south edge (14.58, 11.15) and the front's north end (about 14.0, 18.59). ON THIS PLATE: the drum's edges at x 589 and 755; the corner pier's foot at (603, 820); the stack's cap at (590, 250) under its long pots; the porch pairs at x 854 and 924; the tower's edge at x 949; the front's end at x 1090. Residuals 17 px RMS, worst 33 px (the porch's north pair, which the build stands about 1.5 m south of the plate's), the drum within 10 px. WHAT IS SOFT: distance trades against focal length along the line of sight; eyes from about (40, -27) at f 1500 to (88, -79) at f 4000 fit within 2 px RMS of each other, and this one (f 2500, about 75 m from the drum, across the Prairie/22nd Street crossing) is the one whose render lays the front's cornice, the square tower's paired lights and the house's north end on the plate's (the overlay was checked by eye at f 1500 and f 2500; at f 1500 the front prints about 80 px short). The eye height is held at 1.0 m over the house's grade (the plate's camera on the crossing below the lot). LIGHT: not read for the fit; rendered under the overcast key. DATE: the book is 1898; the photograph is undated and older (no 2130 Murdoch house of 1890 beside it, a low iron fence on a stone curb, the 2130 lot's older house at the right)."
+}

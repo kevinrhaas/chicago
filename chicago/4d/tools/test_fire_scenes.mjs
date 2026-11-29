@@ -10,13 +10,17 @@
 //  - the goods are the stage's, the dresses ones the Great Fire jaunt already wears, every
 //    group from an account, a phone keeps the scene with fewer;
 //  - a plan holds on the block, and is made again off it, as the loop runs out, or as the
-//    fire comes.
+//    fire comes;
+//  - the last part, the street's traffic: town teams (express wagons, a dray, a load alight, an
+//    empty wagon going back, the one runaway) and a rider, in the roadway's lane on their right,
+//    on a loop, none running into the one ahead in its lane, the kinds by the street's minutes,
+//    and a phone keeping fewer.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const fsc = await import(new URL('../renderers/web/js/fire-scenes.js', import.meta.url).href);
 const fc = await import(new URL('../renderers/web/js/fire-clock.js', import.meta.url).href);
-const { castAt, castFor } = await import(new URL('../renderers/web/js/jaunt-stage.js', import.meta.url).href);
+const { castAt, castFor, teamsFor } = await import(new URL('../renderers/web/js/jaunt-stage.js', import.meta.url).href);
 const { createFireMap, minutesOf } = await import(new URL('../renderers/web/js/fire-map.js', import.meta.url).href);
 const { alongChain } = await import(new URL('../renderers/web/js/fire-crowd.js', import.meta.url).href);
 const { toPath: toLine } = await import(new URL('../renderers/web/js/fire-crowd.js', import.meta.url).href);
@@ -29,6 +33,9 @@ const map = createFireMap(fire), catchAt = (e, n) => map.catchAt(e, n);
 const rows = ctx.streets.filter((r) => !Array.isArray(r) && Array.isArray(r.a) && Array.isArray(r.b) && r.width_m > 0);
 const finder = fsc.createStreetFinder(rows);
 const anchors = new Map(scene.anchors.map((a) => [a.id, a]));
+const loops = read('data/transport/driven/loops.json');
+const teamRows = new Map(loops.rows.filter((r) => String(r.scene) === '1871').map((r) => [r.id, r]));
+const saddle = read('data/transport/riding/saddle_horses.json');
 const worn = new Set(jaunt.stops.flatMap((s) => (s.stage?.cast ?? []).map((c) => c.dress)).filter(Boolean));
 const goodsSrc = fs.readFileSync(new URL('../renderers/web/js/stage-props.js', import.meta.url), 'utf8');
 const goodsBlock = goodsSrc.slice(goodsSrc.indexOf('export const GOODS'), goodsSrc.indexOf('});', goodsSrc.indexOf('export const GOODS')));
@@ -52,8 +59,57 @@ ok(fsc.streetKind(200, minutesOf('1871-10-09T01:00')) === 'watching' && fsc.stre
 ok(fsc.streetKind(40, minutesOf('1871-10-09T01:00')) === 'ahead' && fsc.streetKind(-10, minutesOf('1871-10-09T01:00')) === 'fleeing', 'ahead of it, and running from it');
 ok(fsc.streetKind(-200, minutesOf('1871-10-09T01:00')) === 'none', 'the burnt district: nobody');
 
-const kinds = new Set();
+const kinds = new Set(), movers = new Set();
 let plans = 0;
+// ── the street's traffic ─────────────────────────────────────────────────────────────────────
+ok(Object.values(fsc.MOVERS).every((m) => /p\. \d/.test(m.after) && m.pace > 1 && (m.rider || teamRows.has(m.team))), 'every mover from an account, each team a 1871 row');
+ok(new Set(Object.values(fsc.MOVERS).filter((m) => m.team).map((m) => m.team)).size === Object.values(fsc.MOVERS).filter((m) => m.team).length, 'each mover its own team');
+ok(Object.values(fsc.MOVERS).every((m) => !m.load || stillKinds.has(m.load)), 'the loads are the stage\'s');
+ok(saddle.stage_scenes.includes('1871') && saddle.tack['1871'] && saddle.rider.also['1871'].includes(fsc.RIDER_DRESS), 'the rider: an 1871 saddle, on a figure the riding gate seats');
+const moving = (x) => x.beats.filter((b) => b.show && Array.isArray(b.walk));
+function traffic(p, tag, c, v, minute) {
+  const teams = p.stage.teams ?? [], riders = p.stage.cast.filter((x) => x.mount);
+  const all = [...teams.map((x) => ({ x, k: x.mover })), ...riders.map((x) => ({ x, k: x.extra.replace('fire_roam_', '') }))];
+  for (const { k } of all) movers.add(k);
+  const near = finder.nearest(v.e, v.n);
+  const [se, sn] = alongChain(near.c, near.s), here = catchAt(se, sn), dm = here === null ? null : here - minute;
+  if (!all.length) { ok(near.c.len < 2 * fsc.TEAM_END_CLEAR_M + 10 || Math.min(near.s, near.c.len - near.s) < fsc.TEAM_END_CLEAR_M + 2, `${tag}: traffic, but for a short street`); return; }
+  const want = p.kind === 'ahead' && dm !== null && dm <= fsc.HURRY_MIN ? fsc.TRAFFIC.hurry : fsc.TRAFFIC[p.kind];
+  ok(all.every(({ k }) => want.includes(k)), `${tag}: the traffic fits the street (${all.map((a) => a.k)})`);
+  ok(new Set(teams.map((x) => x.team)).size === teams.length, `${tag}: each team once`);
+  ok(!all.some(({ k }) => k === 'runaway') || p.kind === 'fleeing', `${tag}: the runaway only where the fire has come`);
+  ok(!all.some(({ k }) => k === 'burning') || p.kind === 'fleeing' || dm <= fsc.HURRY_MIN, `${tag}: a load alight only by the fire`);
+  for (const { x, k } of all) {
+    const passes = moving(x), hides = x.beats.filter((b) => b.hide && b.t > 0);
+    ok(passes.length >= 1 && hides.length === passes.length && x.beats.at(-1).t <= fsc.LOOP_S, `${tag}: ${k} on a loop (${passes.length} passes)`);
+    ok(k !== 'runaway' || (passes.length === 1 && x.loose === passes[0].t), `${tag}: the runaway once, loose from its start`);
+    const path = [x.at, ...passes[0].walk];
+    const offs = path.map(([e, n]) => toLine(c.pts, e, n));
+    ok(offs.every((d) => d >= 1.0 && d + 1.0 <= Math.max(c.width / 2, 2.3) + 0.05), `${tag}: ${k} in the roadway's lane (${offs.map((d) => d.toFixed(1)).slice(0, 3)} of ${c.width})`);
+    const ds = path.map(([e, n]) => Math.hypot(e - v.e, n - v.n));
+    ok(Math.min(ds[0], ds.at(-1)) >= fsc.TEAM_END_CLEAR_M - 4, `${tag}: ${k} shown and hidden well away (${Math.round(ds[0])}, ${Math.round(ds.at(-1))} m)`);
+    const cAt = (pt) => { const m = catchAt(pt[0], pt[1]); return m === null ? Infinity : m; };
+    const c0 = cAt(path[0]), c1 = cAt(path.at(-1)), toward = !!fsc.MOVERS[k].toward;
+    if (c0 !== c1) ok(toward ? c1 <= c0 + 3 : c1 >= c0 - 3, `${tag}: ${k} goes ${toward ? 'toward' : 'away from'} the fire`);
+    let len = 0;
+    for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    for (let i = 0; i < passes.length; i++) ok(hides[i].t > passes[i].t + len / passes[i].pace && (i + 1 >= passes.length || passes[i + 1].t > hides[i].t), `${tag}: ${k} pass ${i + 1} driven before hidden`);
+  }
+  // Nobody runs into the one ahead: in each lane, every two shown a team's length and more apart.
+  let closest = Infinity, across = Infinity;
+  for (let t = 0; t <= fsc.LOOP_S; t += 0.5) {
+    const at = all.map(({ x, k }) => ({ k, toward: !!fsc.MOVERS[k].toward, s: castAt(x, t) })).filter((a) => !a.s.hidden);
+    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
+      const d = Math.hypot(at[i].s.e - at[j].s.e, at[i].s.n - at[j].s.n);
+      if (at[i].toward === at[j].toward) closest = Math.min(closest, d); else across = Math.min(across, d);
+    }
+  }
+  ok(closest >= fsc.TEAM_GAP_M - 1.5, `${tag}: none runs into the one ahead in its lane (closest ${closest.toFixed(1)} m)`);
+  ok(across >= 2.4, `${tag}: the lanes apart (${across.toFixed(1)} m)`);
+  // People keep to the walks, the traffic to the roadway.
+  const lt = teamsFor({ stage: p.stage }, 'light').length + castFor({ stage: { cast: riders } }, 'light').length;
+  ok(lt >= 1 && lt <= 3 && lt <= all.length, `${tag}: a phone keeps traffic, fewer (${lt} of ${all.length})`);
+}
 for (const mo of fc.MOMENTS) {
   const a = anchors.get(mo.anchor);
   for (const dmin of [-25, -5, 15]) {
@@ -64,7 +120,7 @@ for (const mo of fc.MOMENTS) {
     const tag = `${mo.id} ${dmin >= 0 ? '+' : ''}${dmin}: ${p.kind} on ${p.street}`;
     ok(p.id && p.stage.liberty === 'L-1871-fire-night-3814', `${tag}: reconstructed, under its liberty`);
     const near = finder.nearest(v.e, v.n), c = near.c;
-    const walkers = p.stage.cast.filter((x) => x.beats.some((b) => Array.isArray(b.walk)));
+    const walkers = p.stage.cast.filter((x) => !x.mount && x.beats.some((b) => Array.isArray(b.walk)));
     ok(walkers.length >= 4, `${tag}: people pass (${walkers.length} walking)`);
     for (const x of p.stage.cast) {
       ok(worn.has(x.dress), `${tag}: ${x.extra} wears a dress the jaunt wears (${x.dress})`);
@@ -112,11 +168,13 @@ for (const mo of fc.MOMENTS) {
       ok(castAt(x, hides[0].t + 0.5).hidden, `${tag}: ${x.extra} out of sight between rounds`);
     }
     const full = castFor({ stage: p.stage }, 'full').length, light = castFor({ stage: p.stage }, 'light').length;
-    ok(light >= 5 && light < full && full <= 16, `${tag}: a phone keeps the scene with fewer (${light} of ${full})`);
+    ok(light >= 5 && light < full && full <= 17, `${tag}: a phone keeps the scene with fewer (${light} of ${full})`);
+    traffic(p, tag, c, v, minute);
     for (const pr of p.stage.props) ok(stillKinds.has(pr.kind), `${tag}: the ${pr.kind} set down is the stage's`);
   }
 }
 ok(plans >= 18, `scenes at most moments (${plans})`);
+ok(Object.keys(fsc.MOVERS).every((k) => movers.has(k)) && movers.size >= 5, `at least five kinds of mover in the streets (${[...movers]})`);
 ok(kinds.has('ahead') && kinds.has('fleeing'), `ahead of it and running from it (${[...kinds]})`);
 {
   // Far off at two in the morning (a street the fire never reaches, nearest the Court House).
