@@ -6810,6 +6810,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_k07_swept_straight.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_k08_apron_band.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6867,10 +6871,6 @@
       "wrote_ignored": []
     },
     "tools/test_k10_mansard_cornice.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_k07_swept_straight.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7243,6 +7243,10 @@
       "wrote_ignored": []
     },
     "tools/test_scene_selection.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_season_regrow_budget.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
