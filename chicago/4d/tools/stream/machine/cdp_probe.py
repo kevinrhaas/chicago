@@ -6,8 +6,9 @@ It reads the town's own counters (window.__chicago4d.stats()), counts requestAni
 three seconds, then turns the camera by dragging for six seconds under the JavaScript profiler
 and prints where the main thread spent that time: the town's own functions, the garbage
 collector, and (idle), which is the main thread waiting on the GPU process or the display."""
-import base64, json, os, socket, struct, sys, time, urllib.request
+import functools, base64, json, os, socket, struct, sys, time, urllib.request
 from collections import Counter
+print = functools.partial(print, flush=True)
 
 PORT = 9222
 
@@ -107,6 +108,10 @@ def drag(c, secs):
 
 
 def main():
+    # Pages left by an earlier probe would hide the town behind them.
+    for p in json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json")):
+        if p.get("type") == "page" and p.get("url") == "about:blank":
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{p['id']}")
     t = target()
     print("page:", t.get("url", "")[:80].split("#")[0])
     c = CDP(t["webSocketDebuggerUrl"])
@@ -121,16 +126,21 @@ def main():
         for opts in ("{}", "{desynchronized: true}", "{antialias: false, alpha: false}"):
             gl_page = f"""(async () => {{ const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight;
               document.body.appendChild(c); const g = c.getContext('webgl2', {opts}); let n = 0; const t0 = performance.now();
-              await new Promise((r) => {{ const f = () => {{ n++; g.clearColor(Math.random(), 0.3, 0.5, 1); g.clear(g.COLOR_BUFFER_BIT);
+              await new Promise((r) => {{ setTimeout(r, 5000); const f = () => {{ n++; g.clearColor(Math.random(), 0.3, 0.5, 1); g.clear(g.COLOR_BUFFER_BIT);
                 if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(); }}; requestAnimationFrame(f); }});
               c.remove(); return {{ opts: '{opts}', raf_per_s: +(n / 3).toFixed(1) }}; }})()"""
             print("webgl page:", json.dumps(evaluate(b, gl_page)))
         info = b.call("SystemInfo.getInfo")
         print("gpu features:", json.dumps({k: v for k, v in info.get("gpu", {}).get("featureStatus", {}).items() if k in ("gpu_compositing", "webgl", "webgl2", "rasterization", "video_decode", "opengl", "vulkan", "skia_graphite")}))
         print("gl driver:", json.dumps({k: info.get("gpu", {}).get("auxAttributes", {}).get(k) for k in ("glImplementationParts", "displayType", "glVersion", "gpuCompositingDisabled")}))
-        urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{blank['id']}")
     except Exception as e:
         print("empty page probe failed:", e)
+    finally:
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{blank['id']}")
+        except Exception:
+            pass
+        c.call("Page.bringToFront")
     c.call("Profiler.enable")
     c.call("Profiler.setSamplingInterval", interval=500)
     c.call("Profiler.start")
