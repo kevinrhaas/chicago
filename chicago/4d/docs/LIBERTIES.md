@@ -45383,9 +45383,15 @@ wing's rear corner, and its pale paint's colour (T-3634); the yard.
 pale coping where the photograph's slate runs past brick rakes, and the slopes behind it pitch at 49 degrees
 against the gable's 51 so its head stands the kit's 0.3 m over the ridge. The turret is K08's deepest round
 oriel, a half round 2.4 m across, where the trace's round is about 2.8 m, and it carries no finial (K08 sets
-none on a half cone closed against the roof). The porch is a round-headed door in a 0.45 m reveal: K01 opens
-a porch behind an arch only behind a stone front's voussoirs, so the photograph's porch, with its small north
-light and its door at its south end, is not built, nor the brick ring round the arch. The stoop runs straight
+none on a half cone closed against the roof). The porch behind the round-headed arch is built since T-3634
+(K01's loggia, until then laid only behind a stone front's voussoirs, now behind a brick front's round door
+too): an open room 1.05 m deep behind the 0.45 m front wall, v 0.33-3.75 along the front under a 3.0 m
+ceiling, its back wall carrying a glazed light at its north end (sill 1.1 m, head 1.9 m) and a single door
+with a transom behind the arch's south half. The photograph shows only what the arch lets it see — the
+light's south edge and head, the door's north frame — so the room's depth, its ends and ceiling, the light's
+hidden north half, the door's width and its transom are reconstructed to fit those readings; the light stands
+about 0.2 m south of the print's, because the room cannot run past the side wall. The brick ring round the
+arch is not built. The stoop runs straight
 out from the door, where the photograph's climbs along the front from the north. The principal floor's broad
 lights are built at the contract's widest, 1.15 m, against about 1.3 m; the narrow ground-floor light beside
 the porch is not built (a brick K01 front lays its principal storey's lights only in its bays). The south
@@ -45400,8 +45406,7 @@ forms are carried to 1904 because the 1911 sheet draws the same plan. Each of th
 record (`data/reference_views/high_house_2021_prairie/chicagology_photo.match.json`).
 
 **How to resolve:** T-3635 signs off the image gate for 2021 with 2017's; a picture of the north flank or the
-rear, the 1940 Daily News article's own illustration, or a K01 brick porch behind an arch would replace the
-invented parts.
+rear, or the 1940 Daily News article's own illustration would replace the invented parts.
 **Covers:** `high_house_2021_prairie.as_mapped_1904.form.wall_thickness_front_m`, `high_house_2021_prairie.as_mapped_1904.form.wall_thickness_side_m`, `high_house_2021_prairie.as_mapped_1904.form.service_wall_brick`, `high_house_2021_prairie.as_mapped_1904.form.street_front_trim`, `high_house_2021_prairie.as_mapped_1904.form.stoop_width_m`, `high_house_2021_prairie.as_mapped_1904.form.side_bays`, `high_house_2021_prairie.as_mapped_1904.form.rear_bays`, `high_house_2021_prairie.as_mapped_1904.form.boundary`, `high_house_2021_prairie.as_mapped_1904.form.yard`
 **Ticket:** T-3633 (piece 1 of T-1917, S08).
 **Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
