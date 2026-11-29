@@ -93,6 +93,35 @@ image from before stages still works: the screen folds the machine's steps into 
   no certificate for it within two, it serves `<ip with dashes>.sslip.io` as before. Let's
   Encrypt issues 50 certificates a week for polecat.live, one per session.
 
+## The second cloud: AWS (the owner, 2026-11-29)
+
+Google refused the project a second GPU (2026-11-29, a new project with little use to show), so
+when Google has no GPU free near Chicago, or its one GPU already holds a session, the starter asks
+AWS for one in Ohio (us-east-2, about as near Chicago as Iowa). Two sessions can then run at once.
+
+* The machine is a **g6.xlarge**: one NVIDIA L4, as on Google, from the newest image tagged
+  `app=chicago-stream` (`aws/build-ami.sh`, on Amazon's Deep Learning base image for Ubuntu 22.04,
+  which comes with the NVIDIA driver). Spot in each Ohio zone; on demand only for an admin.
+* The same `machine/session.sh` runs on both clouds. On AWS the session is JSON in the user-data,
+  the steps go in the machine's own tags (`chicago:stage`, `chicago:ready`, `chicago:host`), and it
+  ends itself by powering off: at ten idle minutes, or at two hours (`shutdown -P +120`; the starter
+  ends any that run five minutes past).
+* No AWS key exists. The starter asks Google for an identity token for its own account and trades it
+  at AWS STS for an hour's credentials on `chicago-stream-starter`, a role that trusts only that
+  account and may only start g6/g4dn machines tagged `app=chicago-stream`, list them, and end them.
+* One ledger and one cap: AWS hours count at the same rates against the same $90 a month. AWS's own
+  `chicago-stream-monthly` budget ($50) only emails.
+* The address, certificate and start-up screen are the same; the screen names the Ohio zone.
+
+To switch it on (once):
+1. AWS account; in Service Quotas (Ohio) ask for 4 on **Running On-Demand G and VT instances**
+   (L-DB2E81BA) and **All G and VT Spot Instance Requests** (L-3819A6DF).
+2. In AWS CloudShell (Ohio): `curl -fsSL https://raw.githubusercontent.com/kevinrhaas/chicago/dev/chicago/4d/tools/stream/aws/setup-aws.sh | bash -s -- <starter's Google account id> <alert email>`
+   (the id is printed at the end of `setup.sh`).
+3. Also in CloudShell: `curl -fsSL https://raw.githubusercontent.com/kevinrhaas/chicago/dev/chicago/4d/tools/stream/aws/build-ami.sh | bash` (~20 minutes).
+4. Where gcloud is signed in: `AWS_ROLE=… AWS_SG=… bash chicago/4d/tools/stream/setup.sh` with the two
+   values step 2 printed. Later runs of setup.sh keep them.
+
 ## Running it
 
 From Cloud Shell in chicago-stream, signed in as the owner:

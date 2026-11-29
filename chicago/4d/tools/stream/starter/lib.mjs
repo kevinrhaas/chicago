@@ -151,7 +151,7 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
       const r = await call(`${C}/aggregated/instances?filter=${encodeURIComponent('labels.app=chicago-stream')}`);
       if (!r.ok) throw new Error(`list ${r.status}`);
       return Object.values(r.body?.items ?? {}).flatMap((z) => z.instances ?? []).map((i) => ({
-        name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
+        cloud: 'google', name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
         ip: i.networkInterfaces?.[0]?.accessConfigs?.[0]?.natIP ?? '',
         token: i.metadata?.items?.find((m) => m.key === 'session-token')?.value ?? '',
         play: i.metadata?.items?.find((m) => m.key === 'play-host')?.value ?? '',

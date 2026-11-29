@@ -18,6 +18,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as lib from './stream/starter/lib.mjs';
+import * as aws from './stream/starter/aws.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STREAM = path.join(HERE, 'stream');
@@ -139,7 +140,7 @@ ok(r.ok && g.tried.length === 2, 'a region\'s own quota only rules out that regi
 }
 ok(lib.siteFor('https://dev.chicago.polecat.live') === 'https://dev.chicago.polecat.live/4d/dev/' && lib.siteFor('https://chicago.polecat.live') === 'https://chicago.polecat.live/4d/' && lib.siteFor('https://evil.example') === 'https://chicago.polecat.live/4d/'
   && /^https:\/\/dev\.chicago\.polecat\.live\/4d\/dev\/1904\/$/.test(lib.townURL('1904', lib.siteFor(lib.DEV_ORIGIN))), 'the dev preview streams the dev build; anything else the site');
-ok(/site: siteFor\(req\.headers\.origin, SITE\)/.test(fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8')), 'the starter opens the town of the page that asked');
+ok(/const site = siteFor\(req\.headers\.origin, SITE\)[\s\S]{0,300}startMachine\(g, \{[^}]*\bsite\b/.test(fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8')), 'the starter opens the town of the page that asked');
 ok(lib.gpusFrom('').length === 1 && lib.gpusFrom('')[0].gpu === 'l4' && lib.gpusFrom('l4,t4').length === 2 && lib.gpusFrom('nonsense')[0].gpu === 'l4', 'players get the measured L4 only unless GPUS=l4,t4; a bad setting never leaves them without an L4');
 ok(/GPUS=\$\{GPUS:-l4\}/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'setup deploys L4 only by default');
 g = fakeG(lib.ZONES.map(() => stockout));
@@ -279,7 +280,7 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
   ok(lib.stageOf({ stage: '<b>' }) === '' && lib.stageOf({}) === '' && lib.stageOf(undefined) === '', 'a stage the starter does not know is not passed on');
   ok(await guestOf([{ key: 'ready', value: '1' }, { key: 'stage', value: 'stream' }]).ready('z', 'n') === true, 'ready still reads ready=1');
   const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
-  ok(/await g\.guest\(m\.zone, m\.name\)/.test(srv) && /zone: m\.zone, status: m\.status, stage: stageOf\(said\), ready/.test(srv), 'GET /status names the machine\'s zone and stage');
+  ok(/g\.guest\(m\.zone, m\.name\)/.test(srv) && /await saidBy\(m\)/.test(srv) && /zone: m\.zone, cloud: m\.cloud \|\| 'google', status: m\.status, stage: stageOf\(said\), ready/.test(srv), 'GET /status names the machine\'s zone and stage');
 }
 
 // ---- Clean addresses: <year>-<four letters>.play.chicago.polecat.live (the owner, 2026-11-28) ---
@@ -307,7 +308,7 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
     && JSON.parse(calls[0][2]).ttl === 60 && JSON.parse(calls[0][2]).name === `${h}.` && JSON.parse(calls[0][2]).rrdatas[0] === '34.1.2.3', 'one A record a machine, a minute\'s TTL');
   ok(calls[1][0] === 'DELETE' && calls[1][1].endsWith(`/rrsets/${encodeURIComponent(h + '.')}/A`) && recs[0].host === h && recs[0].ip === '34.1.2.3', 'and it is deleted by name; the zone lists back');
   const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
-  ok(/play: playHost\(year, PLAY_DOMAIN\)/.test(srv) && /'POST \/stop'[\s\S]*?unname\(m\)/.test(srv) && /'POST \/ended'[\s\S]*?unname\(m\)/.test(srv) && /await tidyNames\(running\)/.test(srv), 'the starter names each machine and takes the name away when it ends');
+  ok(/const play = playHost\(year, PLAY_DOMAIN\)/.test(srv) && /startMachine\(g, \{[^}]*\bplay \}/.test(srv) && /'POST \/stop'[\s\S]*?unname\(m\)/.test(srv) && /'POST \/ended'[\s\S]*?unname\(m\)/.test(srv) && /await tidyNames\(running\)/.test(srv), 'the starter names each machine and takes the name away when it ends');
   ok(/streamHost\(\{ said: said\.host/.test(srv) && !/sslipHost\(m\.ip\)/.test(srv), 'the link is the host the machine said answered');
   const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
   ok(/dig \+short \+norecurse @"\$ns" "\$PLAY" A/.test(sess) && /SITES="\$PLAY, \$SSLIP"/.test(sess) && /https_ok=1; guest host "\$HOST"/.test(sess) && /guest ready 1/.test(sess), 'the machine serves its clean name once the zone says it is out, and says which name answered');
@@ -349,4 +350,108 @@ ok(!r.ok, 'a link that is not an sslip.io stream is never followed');
 r = await startCloud({ year: '1835', account, config: { streamStarter: 'https://s.run.app' }, fetchFn: async () => ({ status: 429, json: async () => ({ ok: false, why: 'busy', message: 'All 1 cloud machine is in use.' }) }) });
 ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly');
 
-console.log(`PASS stream starter: ${passed} checks (tokens, rights as the player, the machine, zones and on demand, hours and dollars, scripts, the cloud button)`);
+
+// ---- The second cloud: AWS (the owner, 2026-11-29: "Start the AWS fallback now") ------------
+{
+  // Signature Version 4, against AWS's own published examples.
+  ok(aws.signingKey('wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY', '20150830', 'us-east-1', 'iam').toString('hex') === 'c4afb1cc5771d871763a393e44b703571b55cc28424d1a5e86da6ed3c154a4b9', 'SigV4: the signing key matches AWS\'s example');
+  const h = aws.signV4({ host: 'example.amazonaws.com', region: 'us-east-1', service: 'service', body: 'Param1=value1', type: 'application/x-www-form-urlencoded',
+    creds: { accessKeyId: 'AKIDEXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY' }, now: new Date('2015-08-30T12:36:00Z') });
+  ok(h.authorization === 'AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/service/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=ff11897932ad3f4e8b18135d722051e5ac45fc38421b1da7b9d196a0fe09473a', `SigV4: a form POST signs as AWS's test suite says (${h.authorization})`);
+  ok(aws.formBody({ b: 'x y', a: "it's" }) === 'a=it%27s&b=x%20y', 'form bodies are sorted and RFC 3986 encoded');
+
+  // Reading EC2's answers.
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><DescribeInstancesResponse xmlns="http://ec2.amazonaws.com/doc/2016-11-15/"><requestId>r</requestId>
+    <reservationSet><item><reservationId>r-1</reservationId><instancesSet><item><instanceId>i-0abc</instanceId><imageId>ami-1</imageId>
+    <instanceState><code>16</code><name>running</name></instanceState><placement><availabilityZone>us-east-2b</availabilityZone></placement>
+    <launchTime>2026-11-29T17:00:00.000Z</launchTime><ipAddress>3.14.15.92</ipAddress><groupSet><item><groupId>sg-1</groupId></item></groupSet>
+    <tagSet><item><key>Name</key><value>stream-x1</value></item><item><key>app</key><value>chicago-stream</value></item><item><key>player</key><value>p1</value></item>
+    <item><key>year</key><value>1871</value></item><item><key>gpu</key><value>l4</value></item><item><key>chicago:token</key><value>${'ab'.repeat(24)}</value></item>
+    <item><key>chicago:stage</key><value>cert</value></item><item><key>chicago:ready</key><value>0</value></item><item><key>chicago:host</key><value></value></item></tagSet>
+    </item></instancesSet></item></reservationSet></DescribeInstancesResponse>`;
+  const m = aws.items(aws.readXml(xml), 'reservationSet').flatMap((r) => aws.items(r, 'instancesSet')).map(aws.machineOf)[0];
+  ok(m.cloud === 'aws' && m.id === 'i-0abc' && m.name === 'stream-x1' && m.status === 'RUNNING' && m.zone === 'us-east-2b' && m.ip === '3.14.15.92'
+    && m.labels.player === 'p1' && m.labels.year === '1871' && m.token === 'ab'.repeat(24) && m.said.stage === 'cert' && m.said.ready === '0', `an AWS machine reads as a Google one does (${JSON.stringify(m)})`);
+  ok(lib.stageOf(m.said) === 'cert', 'its step tags feed the start-up screen');
+  ok(aws.STATUS.pending === 'STAGING' && aws.STATUS['shutting-down'] === 'TERMINATED', 'AWS states read as Google\'s');
+  ok(aws.awsRefusal('InsufficientInstanceCapacity') === 'stockout' && aws.awsRefusal('VcpuLimitExceeded') === 'quota' && aws.awsRefusal('MaxSpotInstanceCountExceeded') === 'quota' && aws.awsRefusal('UnauthorizedOperation') === 'error', 'AWS refusals read as stockout, quota, error');
+
+  // Signing in: Google's identity token for the starter's account, traded at STS; no AWS key.
+  const calls = [];
+  const fakeAws = (answers) => async (url, init) => {
+    calls.push({ url: String(url), body: init.body, headers: init.headers });
+    if (String(url).startsWith('https://sts.')) return { ok: true, status: 200, text: async () => `<AssumeRoleWithWebIdentityResponse><AssumeRoleWithWebIdentityResult><Credentials><AccessKeyId>ASIA1</AccessKeyId><SecretAccessKey>s3cr3t</SecretAccessKey><SessionToken>tok</SessionToken><Expiration>2099-01-01T00:00:00Z</Expiration></Credentials></AssumeRoleWithWebIdentityResult></AssumeRoleWithWebIdentityResponse>` };
+    const params = new URLSearchParams(init.body);
+    const a = answers[params.get('Action')]; const x = typeof a === 'function' ? a(params) : a;
+    return { ok: !x.error, status: x.error ? 400 : 200, text: async () => x.error ? `<Response><Errors><Error><Code>${x.error}</Code><Message>no</Message></Error></Errors></Response>` : x.xml };
+  };
+  let asked = '';
+  const runs = [];
+  const answers = {
+    DescribeInstances: { xml }, DescribeImages: { xml: '<r><imagesSet><item><imageId>ami-old</imageId><creationDate>2026-11-01T00:00:00.000Z</creationDate></item><item><imageId>ami-new</imageId><creationDate>2026-11-29T00:00:00.000Z</creationDate></item></imagesSet></r>' },
+    DescribeSubnets: { xml: '<r><subnetSet><item><subnetId>subnet-b</subnetId><availabilityZone>us-east-2b</availabilityZone></item><item><subnetId>subnet-a</subnetId><availabilityZone>us-east-2a</availabilityZone></item></subnetSet></r>' },
+    RunInstances: (p) => { runs.push(p); return runs.length === 1 ? { error: 'InsufficientInstanceCapacity' } : { xml: '<r><instancesSet><item><instanceId>i-new</instanceId></item></instancesSet></r>' }; },
+  };
+  const a = aws.amazon({ role: 'arn:aws:iam::123456789012:role/chicago-stream-starter', sg: 'sg-1', fetchFn: fakeAws(answers), idToken: async (aud) => { asked = aud; return 'google.id.token'; } });
+  const list = await a.machines();
+  ok(list.length === 1 && list[0].name === 'stream-x1', 'the starter lists its AWS machines');
+  const sts = new URLSearchParams(calls[0].body);
+  ok(asked === aws.AWS_AUDIENCE && sts.get('Action') === 'AssumeRoleWithWebIdentity' && sts.get('WebIdentityToken') === 'google.id.token' && sts.get('RoleArn').endsWith(':role/chicago-stream-starter'), 'it signs in to AWS with Google\'s token for its own account');
+  const ec2 = calls[1];
+  ok(/^AWS4-HMAC-SHA256 Credential=ASIA1\//.test(ec2.headers.authorization) && ec2.headers['x-amz-security-token'] === 'tok' && !ec2.headers.host && /tag%3Aapp/.test(ec2.body), 'EC2 calls are signed with those hour-long credentials, listing only chicago-stream machines');
+
+  const out = await aws.startOnAws(a, { year: '1871', player: 'p1', gpus: lib.gpusFrom('l4'), url: 'https://chicago.polecat.live/4d/1871/', pass: 'aa.bb.cc', starter: 'https://s.run.app', play: '1871-abcd.play.chicago.polecat.live' });
+  ok(out.ok && out.cloud === 'aws' && out.id === 'i-new' && out.zone === 'us-east-2b' && out.spot && out.gpu === 'l4', `no room in one Ohio zone: the next one (${JSON.stringify(out)})`);
+  const run = runs[1];
+  ok(run.get('ImageId') === 'ami-new' && run.get('InstanceType') === 'g6.xlarge' && run.get('InstanceMarketOptions.MarketType') === 'spot' && run.get('InstanceInitiatedShutdownBehavior') === 'terminate'
+    && run.get('MetadataOptions.HttpTokens') === 'required' && run.get('SecurityGroupId.1') === 'sg-1' && run.get('IamInstanceProfile.Name') === 'chicago-stream-machine', 'an AWS machine: the newest image, one L4, Spot, ends when it powers off, IMDSv2 only');
+  const tags = Object.fromEntries([...run.keys()].filter((k) => /^TagSpecification\.1\.Tag\.\d+\.Key$/.test(k)).map((k) => [run.get(k), run.get(k.replace(/Key$/, 'Value'))]));
+  ok(tags.app === 'chicago-stream' && tags.Name === out.name && tags.player === 'p1' && tags.year === '1871' && tags['chicago:token'] === out.token && tags['chicago:play'] === '1871-abcd.play.chicago.polecat.live', 'it is tagged so the starter can find, gate and name it');
+  const ud = JSON.parse(Buffer.from(run.get('UserData'), 'base64').toString('utf8'));
+  ok(ud.name === out.name && ud['chicago-url'] === 'https://chicago.polecat.live/4d/1871/' && ud['session-token'] === out.token && ud['sign-in-pass'] === 'aa.bb.cc' && ud['starter-url'] === 'https://s.run.app' && ud['play-host'] === '1871-abcd.play.chicago.polecat.live', 'the session rides in its user-data under the keys session.sh reads');
+
+  const quotaA = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, RunInstances: (p) => { runs.push(p); return { error: 'VcpuLimitExceeded' }; } }) });
+  runs.length = 0;
+  let q = await aws.startOnAws(quotaA, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(!q.ok && q.why === 'quota' && runs.length === 1, 'no GPU quota on the account: one try, then no');
+  runs.length = 0;
+  const allFull = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, RunInstances: (p) => { runs.push(p); return p.get('InstanceMarketOptions.MarketType') ? { error: 'InsufficientInstanceCapacity' } : { xml: '<r><instancesSet><item><instanceId>i-d</instanceId></item></instancesSet></r>' }; } }) });
+  q = await aws.startOnAws(allFull, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(!q.ok && runs.length === 2 && runs.every((p) => p.get('InstanceMarketOptions.MarketType') === 'spot'), 'a player never gets an on-demand AWS machine');
+  runs.length = 0;
+  q = await aws.startOnAws(allFull, { year: '1904', player: 'p', admin: true, gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(q.ok && !q.spot && runs.length === 3, 'an admin falls back to on demand on AWS too');
+  const noImage = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, DescribeImages: { xml: '<r><imagesSet/></r>' } }) });
+  q = await aws.startOnAws(noImage, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(!q.ok && /build-ami/.test(q.detail), 'no AWS image yet: AWS says so and starts nothing');
+
+  // The starter tries AWS only once Google has said no, and keeps one ledger and cap for both.
+  const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  ok(/let out = await startMachine\(g,[\s\S]{0,400}if \(!out\.ok && a\)[\s\S]{0,200}startOnAws\(a,/.test(srv), 'AWS is tried only after every Google zone says no');
+  ok(/env\.AWS_ROLE \? amazon\(/.test(srv) && /cloud: out\.cloud \|\| 'google'/.test(srv), 'AWS is off until its role is set; the ledger names each session\'s cloud');
+  ok(/over\(m\)/.test(srv) && /7500e3/.test(srv), 'the sweep ends an AWS machine five minutes past its two hours');
+  const setupSh = fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8');
+  ok(/AWS_ROLE=\$AWS_ROLE,AWS_SG=\$AWS_SG,AWS_REGION=\$AWS_REGION/.test(setupSh) && /MAX=2/.test(setupSh) && /kept AWS_ROLE/.test(setupSh), 'setup.sh hands the starter the AWS settings and keeps them on later runs');
+
+  // The machine: one script for both clouds.
+  const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
+  ok(/sys_vendor/.test(sess) && /X-aws-ec2-metadata-token/.test(sess) && /imds user-data/.test(sess), 'on AWS the machine reads its session from its user-data (IMDSv2)');
+  ok(/aws ec2 create-tags --region "\$REGION" --resources "\$ID" --tags "Key=chicago:\$1,Value=\$2"/.test(sess), 'it writes its steps in its own chicago: tags');
+  const keys = new Set([...sess.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n').matchAll(/\bguest (\w+) /g)].map((x) => x[1]));
+  const setupAws = fs.readFileSync(path.join(STREAM, 'aws/setup-aws.sh'), 'utf8');
+  ok([...keys].every((k) => setupAws.includes(`"chicago:${k}"`)), `every step tag the machine writes is one its role may write (${[...keys]})`);
+  ok(/shutdown -P \+120/.test(sess) && /\[ "\$CLOUD" = aws \] && poweroff/.test(sess), 'on AWS it ends itself at two hours, or after ten idle minutes, by powering off');
+  const prov = fs.readFileSync(path.join(STREAM, 'machine/provision.sh'), 'utf8');
+  ok(/\[ "\$CLOUD" = aws \] \|\| curl -sf -H 'Metadata-Flavor: Google'/.test(prov) && /test -s \/opt\/chicago-stream\/session\.sh/.test(prov) && /rm -f \/etc\/apt\/sources\.list\.d\/docker\*\.list/.test(prov), 'provision.sh builds on either cloud');
+
+  // AWS's own setup: no key anywhere, and the starter's role reaches only stream machines.
+  for (const f of ['aws/setup-aws.sh', 'aws/build-ami.sh']) { execFileSync('bash', ['-n', path.join(STREAM, f)]); passed++; }
+  ok(/"Federated": "accounts.google.com"/.test(setupAws) && /"accounts.google.com:sub": "\$GOOGLE_ID"/.test(setupAws) && !/create-access-key/.test(setupAws), 'the starter\'s AWS role trusts its one Google account; no access key is made');
+  ok(/"ec2:InstanceType": \["g6\.xlarge", "g4dn\.xlarge"\]/.test(setupAws) && /"aws:RequestTag\/app": "chicago-stream"/.test(setupAws) && /"ec2:ResourceTag\/app": "chicago-stream"/.test(setupAws), 'it may start only GPU stream machines and end only those');
+  ok(/FromPort=443/.test(setupAws) && /FromPort=80/.test(setupAws) && /chicago-stream-monthly/.test(setupAws), 'the firewall opens 443 and 80; a monthly budget emails');
+  const ami = fs.readFileSync(path.join(STREAM, 'aws/build-ami.sh'), 'utf8');
+  ok(/base-oss-nvidia-driver-gpu-ubuntu-22\.04/.test(ami) && /Key=app,Value=chicago-stream\}\]" "ResourceType=snapshot/.test(ami) && /g6\.xlarge spot/.test(ami) && /gzip -9/.test(ami), 'the AWS image: Amazon\'s NVIDIA base, Spot first, tagged for the starter');
+  ok(aws.AWS_GPUS.l4.instanceType === 'g6.xlarge', 'players on AWS get an L4 too');
+}
+
+console.log(`PASS stream starter: ${passed} checks (tokens, rights as the player, the machine, zones and on demand, hours and dollars, scripts, the cloud button, the second cloud on AWS)`);

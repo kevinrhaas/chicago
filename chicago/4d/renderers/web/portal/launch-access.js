@@ -68,7 +68,7 @@ export async function startCloud({ year, account, config, progress = () => {}, f
     progress(Math.round((Date.now() - t0) / 1000), s.status || 'STARTING', s);
     await wait(3000);
     const next = await call(`/status?name=${encodeURIComponent(started.name)}`);
-    if (next.ok) { s = next; boot?.at(s); } else if (next.why === 'gone') return bad({ title: 'The cloud machine stopped', message: 'Google took the machine back before it was ready. Press the cloud button to try again.' });
+    if (next.ok) { s = next; boot?.at(s); } else if (next.why === 'gone') return bad({ title: 'The cloud machine stopped', message: 'The cloud took the machine back before it was ready. Press the cloud button to try again.' });
   }
   if (!s.ready || !STREAM_LINK.test(s.link)) return bad({ title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' });
   const gpu = s.gpu || started.gpu || 'l4';
