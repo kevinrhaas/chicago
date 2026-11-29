@@ -44,8 +44,10 @@ const reading = () => page.evaluate(() => {
   const box = (el) => (el ? (({ x, y, width, height }) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(width), h: Math.round(height) }))(el.getBoundingClientRect()) : null);
   return { chip: chip?.textContent.replace(/\s+/g, ' ').trim(), clock: chip?.dataset.clock, label: chip?.getAttribute('aria-label'), expanded: chip?.getAttribute('aria-expanded'),
     open: !!nav && !nav.hidden, mode: nav?.dataset.mode ?? null, well: nav?.querySelector('.tn-well')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
-    speed: nav?.querySelector('.tn-transport .tn-speed')?.textContent ?? null, sun: a.world?.sunTime ?? a.timeOfDay?.current?.hhmm ?? null, town: a.timeNav?.town ?? null,
-    chipBox: box(chip), navBox: box(nav), fits: nav ? nav.getBoundingClientRect().right <= innerWidth && nav.getBoundingClientRect().left >= 0 : null };
+    speed: nav?.querySelector('.tn-speedkey')?.textContent ?? null, sun: a.world?.sunTime ?? a.timeOfDay?.current?.hhmm ?? null, town: a.timeNav?.town ?? null,
+    chipBox: box(chip), navBox: box(nav), fits: nav ? nav.getBoundingClientRect().right <= innerWidth && nav.getBoundingClientRect().left >= 0 && nav.getBoundingClientRect().bottom <= innerHeight : null,
+    docked: nav ? innerHeight - nav.getBoundingClientRect().bottom < 120 && innerWidth - nav.getBoundingClientRect().right <= 24 : null,
+    inJaunt: !!nav?.closest('#jaunt-panel'), hosted: !!nav?.querySelector('.tn-slot .fire-clock'), folded: nav?.dataset.folded ?? null };
 });
 const shot = async (name) => { const file = path.join(out, `${tag}-${name}.jpg`); await page.screenshot({ path: file, type: 'jpeg', quality: 86 }); console.log('  wrote', file); };
 try {
@@ -55,7 +57,7 @@ try {
   await page.evaluate(() => window.__chicago4d.welcome.enter('spawn'));
   for (let i = 0; i < 6; i++) { await frames(3); await settle(300); }
   let r = await reading(); console.log('  chip:', JSON.stringify(r));
-  if (!/\d{4} · \d\d\.\d\d \d{1,2}:\d\d[AP]M/.test(r.chip ?? '')) fail.push(`the chip reads year · date time: ${r.chip}`);
+  if (!/^\d{4}·\d\d\.\d\d\d{1,2}:\d\d[AP]M/.test(r.chip ?? '')) fail.push(`the chip reads year · date time: ${r.chip}`);
   await shot('1-chip');
   await page.click('#year-badge');
   await page.waitForSelector('#time-nav:not([hidden])', { timeout: 60000 });
@@ -63,17 +65,18 @@ try {
   r = await reading(); console.log('  open:', JSON.stringify(r));
   if (!r.open || r.mode !== 'town' || r.expanded !== 'true') fail.push(`a tap opens the panel in free roam: ${JSON.stringify(r)}`);
   if (!r.fits) fail.push('the panel fits the screen');
+  if (!r.docked) fail.push(`the window is docked at the bottom right: ${JSON.stringify(r.navBox)}`);
   await shot('2-open');
   // Run at a minute a second.
-  await page.click('#time-nav .tn-transport .tn-narrow:last-of-type');
-  await page.click('#time-nav .tn-transport .tn-narrow:last-of-type');
-  await page.click('#time-nav .tn-play');
+  await page.click('#time-nav .tn-speedkey');
+  await page.click('#time-nav .tn-speedopt[data-rate="60"]');
+  await page.click('#time-nav .tn-player .tn-play');
   const before = (await reading()).town.minute;
   for (let i = 0; i < 12; i++) { await frames(4); await settle(400); }
   r = await reading(); console.log('  running:', JSON.stringify(r));
-  if (!(r.town.rate === 60) || !(r.town.minute > before) || !/×60/.test(r.chip)) fail.push(`Run moves the clock and the chip says so: ${before} → ${JSON.stringify(r.town)} ${r.chip}`);
+  if (!(r.town.rate === 60) || !(r.town.minute > before) || !/60×/.test(r.chip)) fail.push(`Run moves the clock and the chip says so: ${before} → ${JSON.stringify(r.town)} ${r.chip}`);
   await shot('3-running');
-  await page.click('#time-nav .tn-play');
+  await page.click('#time-nav .tn-player .tn-play');
   r = await reading();
   if (r.town.rate !== 0) fail.push('Hold stops it');
   // A named hour: Dusk.
@@ -81,6 +84,14 @@ try {
   for (let i = 0; i < 4; i++) { await frames(3); await settle(300); }
   r = await reading(); console.log('  dusk:', JSON.stringify(r));
   await shot('4-dusk');
+  // Fold to one line, and open again.
+  await page.click('#time-nav .tn-fold');
+  await settle(300);
+  r = await reading();
+  if (r.folded !== 'yes' || !(r.navBox?.h < 90)) fail.push(`▾ folds the window to one line: ${JSON.stringify(r.navBox)}`);
+  await shot('4b-folded');
+  await page.click('#time-nav .tn-unfold');
+  await settle(300);
   for (const [skin, theme] of [['brass', 'dark'], ['worlds-fair', 'light'], ['deep-space', 'dark'], ['control-room', 'dark']]) {
     await page.evaluate(([s, th]) => { document.documentElement.dataset.skin = s; document.documentElement.dataset.theme = th; }, [skin, theme]);
     await frames(2); await settle(300);
@@ -96,9 +107,15 @@ try {
     await page.evaluate(() => window.__chicago4d.timeNav.open({ focus: false }));
     await settle(600);
     r = await reading(); console.log('  jaunt:', JSON.stringify(r));
-    if (r.mode !== 'jaunt' || !/JAUNT/.test(r.chip ?? '')) fail.push(`in a jaunt the navigator is the jaunt's: ${JSON.stringify(r)}`);
+    if (r.mode !== 'jaunt' || !/JAUNT/.test(r.chip ?? '') || !r.inJaunt) fail.push(`in a jaunt the window sits in the jaunt's panel: ${JSON.stringify(r)}`);
+    if (desktop) {
+      const jp = await page.evaluate(() => { const b = document.getElementById('jaunt-panel').getBoundingClientRect(); return { right: innerWidth - b.right, bottom: innerHeight - b.bottom }; });
+      if (!(jp.right < 30 && jp.bottom < 40)) fail.push(`a jaunt's panel stands at the bottom right: ${JSON.stringify(jp)}`);
+    }
     await shot('6-jaunt');
-    await page.evaluate(() => window.__chicago4d.jaunts.state && window.__chicago4d.timeNav.close({ focus: false }));
+    await page.click('#time-nav .tn-read');
+    await settle(400);
+    await shot('6b-jaunt-read');
   }
   if (year === '1871') {
     await page.evaluate(() => window.__chicago4d.timeNav.close({ focus: false }));
@@ -108,13 +125,20 @@ try {
     await page.evaluate(() => window.__chicago4d.timeNav.open({ focus: false }));
     await settle(600);
     r = await reading(); console.log('  fire:', JSON.stringify(r));
-    if (r.mode !== 'fire' || r.clock !== 'fire' || !/9:1\dPM/.test(r.chip ?? '')) fail.push(`in the fire roam the navigator is the fire clock: ${JSON.stringify(r)}`);
-    await page.click('#time-nav .tn-transport .tn-key:nth-child(3)');
+    if (r.mode !== 'fire' || r.clock !== 'fire' || !/9:1\dPM/.test(r.chip ?? '') || !r.hosted || !r.docked) fail.push(`in the fire roam the window is the fire clock, its bar inside: ${JSON.stringify(r)}`);
+    await page.click('#time-nav .tn-player .tn-skip:last-of-type');
     await settle(800);
     const bar = await page.evaluate(() => document.querySelector('.fire-clock-time')?.textContent);
     r = await reading(); console.log('  +¼h:', bar, JSON.stringify(r.chip));
     if (!/9:2\d|9:3\d/.test(bar ?? '')) fail.push(`+¼h in the navigator moves the fire bar's clock too: ${bar}`);
     await shot('7-fire');
+    // The roam check: After the fire asks before it goes.
+    await page.click('#time-nav .tn-roam[data-roam="after"]');
+    await settle(300);
+    const ask = await page.evaluate(() => document.querySelector('#time-nav .tn-confirm:not([hidden])')?.textContent ?? null);
+    if (!/Leave The Great Fire, 9:\d\d PM, Sun 8 October 1871\?/.test(ask ?? '') || !/After the fire: 10:00 AM, Wed 11 October 1871/.test(ask ?? '')) fail.push(`the roam check says what is left and where to: ${ask}`);
+    await shot('8-roam-check');
+    await page.click('#time-nav .tn-confirm-stay');
   }
 } catch (e) { fail.push(String(e?.stack ?? e)); }
 if (errors.length) fail.push(`page errors: ${errors.join(' | ')}`);

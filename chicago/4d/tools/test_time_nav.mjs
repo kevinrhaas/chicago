@@ -85,7 +85,13 @@ ok(/clock: fireRoam\.control = \{/.test(main) && /clock: afterRoam\.control = \{
 ok(/holdTownClock\(\{ keep: false \}\);\n\s*applyTime\(value\);/.test(main), 'a Time of day picked in Settings holds the running clock');
 ok(/if \(timeState\.transient \|\| jauntHolds\(\) \|\| fireRoam\.bar \|\| afterRoam\.bar\) holdTownClock/.test(main), 'a jaunt or a fire roam takes the hour from the running town clock');
 const css = read('renderers/web/css/time-nav.css');
-ok(/@media \(max-width: 560px\)[\s\S]*\.time-nav \{ left: 16px; right: 16px;/.test(css), 'on a phone the panel spans the screen with a 16 px gutter');
+ok(/\.time-nav \{\n\s*position: fixed; z-index: 40; right: 16px; bottom: calc\(16px/.test(css), 'one window, docked at the bottom right');
+ok(/@media \(max-width: 560px\)[\s\S]*\.time-nav\.tn-dock \{ left: 16px; right: 16px;/.test(css), 'on a phone it spans the screen with a 16 px gutter');
+ok(/html\[data-sheet="half"\] \.time-nav\.tn-dock, html\[data-sheet="full"\] \.time-nav\.tn-dock \{ visibility: hidden; \}/.test(css), 'and steps aside for the Navigator\'s sheet');
+ok(/\.time-nav \.tn-slot \.fire-clock-head, \.time-nav \.tn-slot \.fire-clock-when, \.time-nav \.tn-slot \.fire-clock-controls/.test(css), 'a hosted fire bar shows its places, not a second clock');
+ok(/mountFireClockBar\(await timeNavHost\(\), \{/.test(main) && /mountAfterFireBar\(await timeNavHost\(\), \{/.test(main), 'the fire roams\' bars live inside the window');
+ok(/@media \(min-width: 901px\) \{\n  html #jaunt-panel \{ top: auto; left: auto; right: 16px;/.test(read('renderers/web/css/jaunt.css')), 'a jaunt\'s panel stands at the bottom right on a wide screen');
+ok(/host: \(\) => \{\n\s*const panel = document\.getElementById\('jaunt-panel'\);/.test(main), 'in a jaunt the window sits inside the jaunt\'s panel');
 for (const skinVar of ['--panel', '--ink', '--accent', '--edge', '--screen']) ok(css.includes(`var(${skinVar}`), `the panel wears the machine's ${skinVar}`);
 
 // ── words ──────────────────────────────────────────────────────────────────────────────────

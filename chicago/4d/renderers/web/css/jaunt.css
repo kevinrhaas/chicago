@@ -278,3 +278,11 @@ html[data-jaunt-active]:has(#panel:not([hidden])) #popup { visibility: hidden; }
    `.jaunt-controls [hidden]`, so Pause narration, hidden while no voice spoke, still drew an
    empty bordered box under the pace. */
 .jaunt-panel .jaunt-key[hidden] { display: none; }
+/* T-3893 (the owner, 2026-11-29: one universal window at the lower right, the jaunt's controls
+   and the time together): on a wide screen the jaunt's panel stands at the bottom right, the
+   time window inside it between the story and the keys. The id outranks the Navigator's and the
+   text size's left offsets, which were for a panel at the top left. */
+@media (min-width: 901px) {
+  html #jaunt-panel { top: auto; left: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    width: min(calc(380px * var(--text-scale, 1)), calc(100vw - 28px), max(380px, 40vw)); max-height: calc(var(--vh, 100vh) - 110px); }
+}

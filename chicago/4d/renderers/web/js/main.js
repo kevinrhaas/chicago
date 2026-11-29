@@ -26,6 +26,8 @@ const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
 /** T-3816: free roam through the Great Fire starts here, three minutes before the barn catches. */
 const FIRE_ROAM_FROM = '1871-10-08T20:57';
+/** T-3893: where After the fire opens when its data has not loaded yet (after-fire.js AFTER_START). */
+const AFTER_ROAM_START = '1871-10-11T10:00';
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -6642,8 +6644,10 @@ async function boot() {
     if (String(YEAR) !== '1871' || fireRoam.opening) return false;
     fireRoam.opening = true;
     try {
-      const [{ mountFireClockBar }, clockMod, { isoOf: fireIso, minutesOf: fireMinutes }] = await Promise.all([
+      const [fireView, clockMod, { isoOf: fireIso, minutesOf: fireMinutes }] = await Promise.all([
         import('./fire-clock-view.js'), import('./fire-clock.js'), import('./fire-map.js')]);
+      const { mountFireClockBar } = fireView;
+      fireRoam.view = fireView; // T-3893: the time window borrows the bar's burn-through words
       fireClockMod = clockMod; // T-3893: the time navigator reads the night's span and moments
       // A jaunt runs its own fire hours: the clock is free roam's.
       if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
@@ -6666,7 +6670,8 @@ async function boot() {
       await setMinute(startMin, { rate });
       fireRoam.bar?.close();
       navigatorUi?.dock();
-      fireRoam.bar = mountFireClockBar(document.body, {
+      // T-3893: inside the time window, which is the roam's one window.
+      fireRoam.bar = mountFireClockBar(await timeNavHost(), {
         // T-3893: the same clock the time navigator drives (one clock, two places to set it).
         clock: fireRoam.control = {
           minute, rate: () => fireState.engine?.rate ?? 0,
@@ -6829,7 +6834,7 @@ async function boot() {
       });
       api.humans?.holdCrowd?.([]);
       navigatorUi?.dock();
-      afterRoam.bar = mountAfterFireBar(document.body, {
+      afterRoam.bar = mountAfterFireBar(await timeNavHost(), {
         // T-3893: the same clock the time navigator drives.
         clock: afterRoam.control = {
           minute, rate: () => fireState.engine?.rate ?? 0,
@@ -7052,13 +7057,14 @@ async function boot() {
       const from = fireMapMinutesOf(fireClockMod.CLOCK_FROM), to = fireMapMinutesOf(fireClockMod.CLOCK_TO);
       return { id: 'fire', ...fireRoam.control, from, to, rates: fireClockMod.RATES, text: fireText,
         ticks: timeNavMod.spanTicks(from, to, fireMapIsoOf, LANG),
-        moments: fireClockMod.MOMENTS.map((mo) => ({ id: mo.id, label: t(`fireclock.m.${mo.id}`, mo.id) })),
-        moment: (id) => fireRoam.go?.moment?.(id) };
+        moments: fireClockMod.MOMENTS.map((mo) => ({ id: mo.id, label: t(`fireclock.m.${mo.id}`, mo.id), minute: fireMapMinutesOf(mo.at) })),
+        moment: (id) => fireRoam.go?.moment?.(id), step: 15, leave: () => fireRoam.bar?.close(),
+        note: (m, r) => fireRoam.view?.burnThroughText?.(m, r) ?? '' };
     }
     if (mode === 'after' && afterRoam.control && afterRoam.mod) {
       const span = afterRoam.clock ?? afterRoam.mod.afterClock();
       return { id: 'after', ...afterRoam.control, from: span.from, to: span.to, rates: afterRoam.mod.AFTER_RATES, text: fireText,
-        ticks: timeNavMod.spanTicks(span.from, span.to, fireMapIsoOf, LANG), moments: [] };
+        ticks: timeNavMod.spanTicks(span.from, span.to, fireMapIsoOf, LANG), moments: [], step: 60, leave: () => afterRoam.bar?.close() };
     }
     return null;
   }
@@ -7080,12 +7086,19 @@ async function boot() {
         return { stops: timeNavMod.jauntTimeline(jauntsModule.routeStops(st), st.jaunt, hourOf), minute: sunMinute() };
       },
       jump: (id) => (jauntActions ?? jauntRuntime)?.jump?.(id),
+      // The window sits inside the jaunt's own panel, between its story and its keys.
+      host: () => {
+        const panel = document.getElementById('jaunt-panel');
+        return panel && !panel.hidden ? { panel, before: panel.querySelector(':scope > .jaunt-controls') } : null;
+      },
+      toggle: () => { try { jauntPanel?.collapse(!jauntPanel.collapsed); } catch { /* no jaunt panel yet */ } },
       end: () => { (jauntActions ?? jauntRuntime)?.end?.(); },
       own: () => ({ time: (({ time, ampm }) => `${time} ${ampm}`)(timeNavMod.clockText(timeNavMod.minutesOf(world.resolveTime(timeState.own, timeState.ownDate ?? world.sunDate).hhmm) ?? 0)),
         season: seasonState.own }),
     },
     season: {
       current: () => seasonState.season,
+      day: (sn) => timeNavMod.shortDay(seasonDate(sn, loaded.scene.target_date), LANG),
       locked: () => timeNavMode() !== 'town',
       set(sn) {
         // Through Settings' own control, so the stored choice and Settings agree.
@@ -7096,6 +7109,18 @@ async function boot() {
     },
     year: { label: String(YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
     roams: String(YEAR) === '1871' ? {
+      // The roam check's words: the day and hour being left, and where and when each roam opens.
+      here() {
+        const m = timeNavMode();
+        const at = m === 'fire' ? fireRoam.control?.minute?.() : m === 'after' ? afterRoam.control?.minute?.() : null;
+        const iso = Number.isFinite(at) ? fireMapIsoOf(Math.floor(at)) : `${world.sunDate ?? loaded.scene.target_date}T${timeNavMod.hhmm(town.minute())}`;
+        return { when: timeNavMod.whenWords(iso, LANG) };
+      },
+      where(id) {
+        if (id === 'fire') return { when: timeNavMod.whenWords(FIRE_ROAM_FROM, LANG), place: t('timenav.placeBarn') };
+        if (id === 'after') return { when: timeNavMod.whenWords(afterRoam.clock ? fireMapIsoOf(afterRoam.clock.start) : AFTER_ROAM_START, LANG), place: t('timenav.placeCourt') };
+        return { when: timeNavMod.whenWords(`${loaded.scene.target_date}T${timeNavMod.hhmm(town.minute())}`, LANG), place: t('timenav.placeHere') };
+      },
       open(id) {
         holdTownClock();
         if (id === 'before') { afterRoam.bar?.close(); fireRoam.bar?.close(); }
@@ -7105,6 +7130,8 @@ async function boot() {
     } : null,
     onToggle: (on) => { chipEl()?.setAttribute('aria-expanded', on ? 'true' : 'false'); paintChipClock(); },
   };
+  /** Where a fire roam's bar is mounted: inside the time window (its slot). */
+  async function timeNavHost() { return (await timeNavPanel())?.slot ?? document.body; }
   async function timeNavPanel() {
     timeNavLoading ??= Promise.all([import('./time-nav-view.js'), import('./fire-clock.js').then((m) => { fireClockMod = m; })])
       .then(([{ mountTimeNav }]) => (timeNavView ??= mountTimeNav(document.body, timeNavCtx)))
@@ -7136,9 +7163,9 @@ async function boot() {
       const path = document.createElementNS(NS, 'path'); svg.append(path); path.setAttribute('fill', 'currentColor');
       if (tag === 'jaunt') path.setAttribute('d', 'M2 5.5h8v5.5H2z M4 5.5V4a2 2 0 0 1 4 0v1.5h-1.2V4a.8.8 0 0 0-1.6 0v1.5z');
       else path.setAttribute('d', 'M3 2 L10 6 L3 10 Z');
-      const words = tag === 'jaunt' ? t('timenav.jaunt') : tag === 'fire' ? t('timenav.fire') : tag === 'after' ? t('timenav.after') : tag === 'run' ? `×${rate}` : '';
+      const words = tag === 'jaunt' ? t('timenav.jaunt') : tag === 'fire' ? t('timenav.fire') : tag === 'after' ? t('timenav.after') : tag === 'run' ? `${rate}×` : '';
       if (!tag) state.replaceChildren();
-      else if (tag === 'fire' || tag === 'after') state.replaceChildren(...(running ? [svg] : []), document.createTextNode(running ? `${words} ×${rate}` : words));
+      else if (tag === 'fire' || tag === 'after') state.replaceChildren(...(running ? [svg] : []), document.createTextNode(running ? `${words} ${rate}×` : words));
       else state.replaceChildren(svg, document.createTextNode(words));
       state.hidden = !tag;
     }
@@ -7172,7 +7199,12 @@ async function boot() {
         }
       }
       chipTick += dt;
-      if (chipTick >= 0.25) { chipTick = 0; paintChipClock(); }
+      if (chipTick >= 0.25) {
+        chipTick = 0; paintChipClock();
+        // The window follows who holds the clock (a jaunt, a fire roam), loading on the first.
+        if (timeNavView) timeNavView.sync();
+        else if (timeNavCtx.mode() !== 'town') void timeNavPanel().then((v) => v?.sync());
+      }
     },
   };
   let chipTick = 0;

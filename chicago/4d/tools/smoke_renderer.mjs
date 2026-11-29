@@ -12667,14 +12667,15 @@ for (const [label, viewport, touch] of [
       instrument.round === '50%' && Math.abs(instrument.face.w - instrument.face.h) <= 1 && instrument.face.right <= 24 && instrument.face.top < 200
       && instrument.yaw === 274 && instrument.bearing === '274°' && instrument.needle === 'rotate(274deg)',
       JSON.stringify(instrument));
-    // T-3893: the chip opens the time navigator under it; its Other years opens Jump.
+    // T-3893: the chip opens the time window, docked at the bottom right; its Other years opens Jump.
     await clickChrome('#year-badge');
     await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
     const timeNav = await page.evaluate(() => {
       const nav = document.getElementById('time-nav'), chip = document.getElementById('year-badge');
       const b = nav?.getBoundingClientRect();
       return { open: !!nav && !nav.hidden, mode: nav?.dataset.mode ?? null, expanded: chip.getAttribute('aria-expanded'),
-        time: document.getElementById('badge-time')?.textContent ?? '', fits: !!b && b.left >= 0 && b.right <= innerWidth + 0.5 };
+        time: document.getElementById('badge-time')?.textContent ?? '', fits: !!b && b.left >= 0 && b.right <= innerWidth + 0.5 && b.bottom <= innerHeight + 0.5,
+        docked: !!b && innerWidth - b.right <= 24 && innerHeight - b.bottom < 120 };
     });
     await clickChrome('#time-nav .tn-sect .tn-link');
     const jumpOpen = await page.evaluate(async () => {
@@ -12687,7 +12688,7 @@ for (const [label, viewport, touch] of [
     check(`${label}: the amber year chip sits top left, reads 1835 · 07.01 and the time, opens the time navigator, whose Other years opens Jump (T-2626, T-3893)`,
       instrument.chip.tag === 'BUTTON' && instrument.chip.left <= 24 && instrument.chip.top < 80
       && /^\d{4}$/.test(instrument.chip.year ?? '') && /^\d\d\.\d\d$/.test(instrument.chip.date ?? '')
-      && timeNav.open && timeNav.mode === 'town' && timeNav.expanded === 'true' && /^\d{1,2}:\d\d[AP]M$/.test(timeNav.time) && timeNav.fits
+      && timeNav.open && timeNav.mode === 'town' && timeNav.expanded === 'true' && /^\d{1,2}:\d\d[AP]M$/.test(timeNav.time) && timeNav.fits && timeNav.docked
       && jumpOpen.app === 'jump' && jumpOpen.level > 0,
       JSON.stringify({ chip: instrument.chip, timeNav, jumpOpen }));
     // And the settings toggle owns BOTH of them: a pop-out standing over a map

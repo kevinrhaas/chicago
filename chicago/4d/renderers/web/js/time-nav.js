@@ -137,6 +137,32 @@ export function dayLine(iso, lang = 'en') {
   } catch { return `${m[1]}.${m[2]}.${m[3]}`; }
 }
 
+/** '9:12 PM, Sun 8 October 1871' for a date and time ('YYYY-MM-DDTHH:MM'): the roam check's words. */
+export function whenWords(iso, lang = 'en') {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(String(iso ?? ''));
+  if (!m) return '';
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  let day;
+  try {
+    day = new Intl.DateTimeFormat(lang === 'es' ? 'es' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+      .format(d).replace(/,/g, '').replace(/ de /g, ' ');
+  } catch { day = `${m[1]}-${m[2]}-${m[3]}`; }
+  if (m[4] == null) return day;
+  const c = clockText(Number(m[4]) * 60 + Number(m[5]));
+  return `${c.time} ${c.ampm}, ${day}`;
+}
+
+/** '15 APR' for a date: the day each Season button shows. */
+export function shortDay(iso, lang = 'en') {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ''));
+  if (!m) return '';
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  try {
+    return new Intl.DateTimeFormat(lang === 'es' ? 'es' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+      .format(d).replace(/\.$/, '').replace(/ de /g, ' ').toUpperCase();
+  } catch { return `${m[3]}.${m[2]}`; }
+}
+
 /** Ticks for a roam's span (minutes on the fire map's clock): its start, middle and end, each
  *  as a short day and hour ('SUN 9P'), read by `isoAt(minute)`. */
 export function spanTicks(from, to, isoAt, lang = 'en') {
