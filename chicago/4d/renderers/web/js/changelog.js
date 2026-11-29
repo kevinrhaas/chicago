@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3343, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Enter 4D Chicago waits in the home page bar', kind: 'improvement',
+    items: [
+      'Once you scroll past the opening film, a quiet Enter 4D Chicago button fades into the top bar.',
+      'It steps aside at the Choose a year deck, which keeps its own large button.',
+    ] },
+  { v: 3342, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Walk the city through the Great Fire', kind: 'feature',
+    items: [
+      'In 1871, choose The Great Fire on Home to start at the O\'Leary barn just before it catches, with the fire spreading in real time.',
+      'Run the clock faster, hold it, jump to an hour and place, or go to the street the fire reaches next.',
+    ] },
   { v: 3341, ts: '2026-11-29T01:26:50.118Z', date: 'Nov 28, 2026, 7:26 PM CT', title: 'Cloud play opens at a chicago.polecat.live address', kind: 'improvement',
     items: [
       'Each cloud session now lands at its own name, such as 1904-k7m2.play.chicago.polecat.live, instead of a string of numbers.',
