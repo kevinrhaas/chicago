@@ -1207,9 +1207,9 @@
     },
     {
       "id": "house_2120_prairie_coach_house",
-      "name": "2120 S. Prairie Avenue — the alley building of the house at 2120 (district draft; refined by T-1937)",
+      "name": "2120 Prairie Avenue: the brick alley building with a stone front toward the house, K12",
       "sidecar": "sidecars/1904/house_2120_prairie_coach_house.json",
-      "asset": "gltf/house_2120_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2120_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2123_prairie",

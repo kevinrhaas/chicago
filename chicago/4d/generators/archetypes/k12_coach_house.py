@@ -28,6 +28,9 @@ each variant on a specimen lot the way T-2321 will build one behind a named hous
   frame          (T-1938) the same shell in painted clapboard on a thinner wall, its rings,
                  sills and lintels in painted timber trim, for a building the sheet colours
                  yellow (`construction: frame`)
+  stone front   (T-1937) the yard wall laid in dressed stone, for a building the sheet draws
+                 with the key's blue stone-front strip along its face toward the house
+                 (`yard_face: stone`, 2120 Prairie's)
   tin gable     (T-1938) a brick building free at both ends may carry a range on past its
                  east gable, and that gable above the range's roof may be tin-clad, for a
                  building the sheet draws so (`gable_upper: tin`, 2021 Prairie's)
@@ -343,6 +346,14 @@ class Variant:
         # letters it 'TIN CL. 2ND'): it stands only over a range, from the range's roof up
         if v.get("gable_upper") not in (None, "tin"):
             raise ValueError(f"{v['id']}: gable_upper {v['gable_upper']!r} is not 'tin'")
+        # T-1937: a stone front on the yard wall (2120 Prairie's alley building, whose 1911 sheet
+        # draws its brick body with the key's blue stone-front strip along the face toward the
+        # house): the yard wall is laid in the kit's dressed stone, the rest stays brick. A frame
+        # building has no masonry face to give it
+        if v.get("yard_face") not in (None, "stone"):
+            raise ValueError(f"{v['id']}: yard_face {v['yard_face']!r} is not 'stone'")
+        if v.get("yard_face") and construction == "frame":
+            raise ValueError(f"{v['id']}: a frame coach house takes no stone yard face")
         if v.get("gable_upper") and not v.get("range"):
             raise ValueError(f"{v['id']}: gable_upper stands only over a range, from the range's roof up")
         B = P["basement"]["depth_m"]
@@ -597,6 +608,8 @@ class Variant:
 
     def wall(self, key, frame, outline, thick, open_edges=(), name=None, role="brick"):
         name = name or f"{key} wall"
+        if key == "yard" and self.v.get("yard_face") == "stone":
+            role = "stone"                  # T-1937: the sheet's stone front toward the house
         holes = [self.outline_of(op) for op in self.v["openings"] if op["wall"] == key]
         p = self.piece(name, role, "open", wall=key)
         slab(p.mesh, outline, holes, -thick, 0.0, open_edges)
