@@ -16965,7 +16965,8 @@
    "street": "prairie",
    "side": "west",
    "structures": [
-    "house_2120_prairie"
+    "house_2120_prairie",
+    "house_2120_prairie_coach_house"
    ],
    "scheme": "service_court",
    "grade": "reconstructed",
@@ -17025,15 +17026,7 @@
    ],
    "posts": [],
    "crops": [],
-   "shrubs": [
-    [
-     1352.12,
-     -3673.16,
-     "lilac",
-     2.99,
-     2.52
-    ]
-   ],
+   "shrubs": [],
    "trees": [],
    "creeper": [],
    "beds": []
