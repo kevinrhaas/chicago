@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3368, ts: '2026-11-29T16:06:46.828Z', date: 'Nov 29, 2026, 10:06 AM CT', title: 'Shared spot links with a season open at the spot', kind: 'fix',
+    items: [
+      'A link to a spot in winter, spring or fall opened at the starting spot.',
+      'You now arrive where it was taken; the trees turn to its season around you.',
+    ] },
+  { v: 3367, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: 'Second Presbyterian\'s tower and spire built from their photograph', kind: 'feature',
+    items: [
+      'The tower now has its open belfry, buttresses, lancets and corbelled parapet, under a crocketed slate spire.',
+      'The east front gains its great window, roundels, lancets and pointed doorway.',
+    ] },
+  { v: 3366, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: '2021 Prairie\'s front steps now match its photograph', kind: 'improvement',
+    items: [
+      'The High house\'s front steps at 2021 Prairie are shorter and steeper, as in the old photograph: about 3.6 m out, not 5 m.',
+      'Their stone side walls now slope straight down to a low block at the foot, as photographed, instead of curving.',
+      'Still different from the photograph: the open porch behind the arch, the south wing\'s cut corner, and the side yard sloping to the street.',
+    ] },
   { v: 3365, ts: '2026-11-29T13:43:45.766Z', date: 'Nov 29, 2026, 7:43 AM CT', title: 'Trees grow into the seasons and clear the walks', kind: 'change',
     items: [
       '1871 street trees leave crossings, gates and house steps clear.',
