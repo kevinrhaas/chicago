@@ -62,6 +62,12 @@ export function photoSclera(rgb) {
   return [value * 1.04, value, value * .96];
 }
 
+/** Relight an iris under the same exposure/white balance as its photographed white. */
+export function photoIrisGain(white) {
+  const albedo = photoSclera(white);
+  return white.map((v,i) => Math.max(.25, Math.min(4, albedo[i] / Math.max(.005,v))));
+}
+
 /** What a material of a portable human is, by the contract's slot names (HUMAN-ASSET-CONTRACT § 5). */
 export function surfaceFor(material) {
   const name = material?.name ?? '';
@@ -71,7 +77,7 @@ export function surfaceFor(material) {
   return null;
 }
 
-const KEY = { skin: 'chicago-skin-v3', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1' };
+const KEY = { skin: 'chicago-skin-v3', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
 
 // three r185 uses scene.environmentIntensity instead of a material's intensity
 // when its environment comes from the scene. Preserve our skin/eye fill without
@@ -768,6 +774,7 @@ function patchEyes(material, mesh, root) {
       shader.fragmentShader = ENVIRONMENT_DECLARE + shader.fragmentShader
         .replace('#include <envmap_physical_pars_fragment>', environmentLighting);
     });
+    patchIrisDetail(material);
     return uniforms;
   }
   // Photographic whites are already measured and muted in the library. Applying
@@ -785,6 +792,37 @@ function patchEyes(material, mesh, root) {
       .replace('#include <color_fragment>', `#include <color_fragment>${SCLERA_COLOR}`);
   });
   return uniforms;
+}
+
+/** Iris fibres for flat recorded colours, without another image or pass.
+ * Screen derivatives suppress fibres before they become subpixel stripes.
+ */
+const detailedIrises = new WeakSet();
+export function patchIrisDetail(material) {
+  if (material?.name !== 'eyes__iris' || !material.isMeshStandardMaterial || material.map || detailedIrises.has(material)) return false;
+  detailedIrises.add(material);
+  chain(material, KEY.iris, {}, shader => {
+    shader.vertexShader = 'varying vec2 vChiIrisUv;\n' + shader.vertexShader
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvChiIrisUv = uv;');
+    shader.fragmentShader = 'varying vec2 vChiIrisUv;\n' + shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec2 q = vec2( fract( vChiIrisUv.x * 2.0 ), vChiIrisUv.y ) - 0.5;
+        float r = length( q ) / 0.45;
+        float angle = atan( q.y, q.x );
+        float detail = 1.0 - smoothstep( 0.015, 0.035, fwidth( angle ) );
+        float fibres = 1.0;
+        if ( detail > 0.0 ) {
+          float strands = sin( angle * 47.0 + r * 13.0 ) * sin( angle * 83.0 - r * 9.0 );
+          fibres += 0.14 * detail * strands * smoothstep( 0.38, 0.52, r );
+        }
+        float pixel = max( fwidth( r ), 0.001 );
+        float limbus = 1.0 - 0.45 * smoothstep( 0.84 - pixel, 1.0 + pixel, r );
+        diffuseColor.rgb *= fibres * limbus;
+      }`);
+  });
+  material.needsUpdate = true;
+  return true;
 }
 
 /** The way a body faces in its bind pose: from its head bone out to its eyes (else +z). */
@@ -823,18 +861,25 @@ export function headFrame(mesh, root) {
  */
 export function lidEdges(face, f) {
   const I = face.index, n = face.count, uses = new Map();
+  const v = new THREE.Vector3();
+  const local = new Array(n);
+  // Only an edge with both ends in an eye can survive the filter below. Count
+  // those same edges directly rather than storing the entire body's edge map.
+  for (let i = 0; i < n; i++) {
+    v.fromArray(face.P, 3*i).sub(f.o);
+    const x = v.dot(f.x)*100, y = v.dot(f.y)*100, z = v.dot(f.z)*100;
+    if (Math.abs(x) > .8 && Math.abs(x) < 5.5 && Math.abs(y) < 1.6 && z > -1.5) local[i] = [x,y,z];
+  }
   for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) {
-    const a = I[t + k], b = I[t + (k + 1) % 3], key = a < b ? a * n + b : b * n + a;
+    const a = I[t + k], b = I[t + (k + 1) % 3];
+    if (!local[a] || !local[b] || Math.sign(local[a][0]) !== Math.sign(local[b][0])) continue;
+    const key = a < b ? a * n + b : b * n + a;
     uses.set(key, (uses.get(key) ?? 0) + 1);
   }
-  const v = new THREE.Vector3();
-  const loc = i => { v.fromArray(face.P, 3 * i).sub(f.o); return [v.dot(f.x) * 100, v.dot(f.y) * 100, v.dot(f.z) * 100]; };
-  const near = ([x, y, z]) => Math.abs(x) > .8 && Math.abs(x) < 5.5 && Math.abs(y) < 1.6 && z > -1.5;
   const sides = { 1: [], '-1': [] };
   for (const [key, c] of uses) {
     if (c !== 1) continue;
-    const a = Math.floor(key / n), b = key % n, la = loc(a), lb = loc(b);
-    if (!near(la) || !near(lb) || Math.sign(la[0]) !== Math.sign(lb[0])) continue;
+    const a = Math.floor(key / n), b = key % n, la = local[a], lb = local[b];
     sides[Math.sign(la[0])].push({ a, b, la, lb });
   }
   const out = [];
@@ -962,6 +1007,157 @@ export function boneRest(mesh, root, i) {
 }
 
 /**
+ * T-3836: a fitted globe must turn about its own centre. Variation translates the
+ * eye meshes with their sockets; the export's eye bones still sit in the original
+ * head. Fit a sphere to each sclera, move that bone's pivot and compensate every
+ * inverse bind that uses it. Source geometry and UVs stay exact. Where the fitted
+ * lids expose a lower socket, seat the whole globe inside that opening as well.
+ * Called on a fresh clone at rest, before its mixer/life layer is bound.
+ */
+const eyePivots = new WeakSet();
+function eyeCarrier(bone) {
+  if (bone.parent.userData.chiEyePivot) return bone.parent;
+  // Clips contain even constant eye-position tracks. Keep their authored local
+  // coordinates under a fixed offset, so the mixer cannot undo the socket fit.
+  const carrier = new THREE.Group();
+  carrier.name = `${bone.name}__fit`;
+  carrier.userData.chiEyePivot = true;
+  bone.parent.add(carrier);
+  carrier.add(bone);
+  return carrier;
+}
+function offsetEyeBind(meshes, bone, local) {
+  const correction = new THREE.Matrix4().makeTranslation(-local.x, -local.y, -local.z), seen = new Set();
+  for (const mesh of meshes) {
+    const s = mesh.skeleton, i = s.bones.indexOf(bone);
+    if (i < 0 || seen.has(s)) continue;
+    seen.add(s);
+    // SkeletonUtils shares these matrices with the source; replace our entries.
+    s.boneInverses = s.boneInverses.slice();
+    s.boneInverses[i] = correction.clone().multiply(s.boneInverses[i]);
+  }
+}
+export function fitEyePivots(root) {
+  if (eyePivots.has(root) || root.userData.chiEyePivotsFitted) return 0;
+  eyePivots.add(root);
+  const meshes = [];
+  root.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+  const sclera = meshes.find(m => m.material?.name === 'eyes__sclera');
+  if (!sclera?.geometry.attributes.position) return 0;
+  root.updateMatrixWorld(true);
+  const rootInv = root.matrixWorld.clone().invert(), R = restMatrix(sclera, root);
+  const p = sclera.geometry.attributes.position, v = new THREE.Vector3();
+  const iris = meshes.find(m => m.material?.name === 'eyes__iris'), ip = iris?.geometry.attributes.position;
+  const irisRest = ip ? restMatrix(iris, root) : null, forward = {};
+  let changed = 0;
+  for (const [name, side] of [['eye_l', 1], ['eye_r', -1]]) {
+    const bone = root.getObjectByName(name);
+    if (!bone?.isBone || !bone.parent) continue;
+    const B = rootInv.clone().multiply(bone.matrixWorld), origin = new THREE.Vector3().setFromMatrixPosition(B);
+    // Solve |q-c|²=r² about the old pivot. Centimetres keep the normal equations
+    // well conditioned for quantised meshes whose positions are not in metres.
+    const A = Array.from({ length: 4 }, () => new Float64Array(5)), pts = [];
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(R);
+      if (Math.sign(v.x) !== side) continue;
+      const q = v.clone().sub(origin).multiplyScalar(100), row = [2*q.x, 2*q.y, 2*q.z, 1], b = q.lengthSq();
+      pts.push(q);
+      for (let j = 0; j < 4; j++) { for (let k = 0; k < 4; k++) A[j][k] += row[j]*row[k]; A[j][4] += row[j]*b; }
+    }
+    if (pts.length < 12) continue;
+    let valid = true;
+    for (let j = 0; j < 4; j++) {
+      let best = j;
+      for (let k = j+1; k < 4; k++) if (Math.abs(A[k][j]) > Math.abs(A[best][j])) best = k;
+      [A[j], A[best]] = [A[best], A[j]];
+      if (Math.abs(A[j][j]) < 1e-10) { valid = false; break; }
+      const d = A[j][j]; for (let k = j; k < 5; k++) A[j][k] /= d;
+      for (let l = 0; l < 4; l++) if (l !== j) { const w = A[l][j]; for (let k = j; k < 5; k++) A[l][k] -= w*A[j][k]; }
+    }
+    if (!valid) continue;
+    const c = new THREE.Vector3(A[0][4], A[1][4], A[2][4]);
+    const radius = Math.sqrt(A[3][4] + c.lengthSq()) / 100;
+    if (!(radius > .006 && radius < .02) || pts.some(q => Math.abs(q.distanceTo(c)/100 - radius) > .0003)) continue;
+    const delta = c.multiplyScalar(.01);
+    if (ip) {
+      const box = new THREE.Box3();
+      for (let i = 0; i < ip.count; i++) { v.fromBufferAttribute(ip, i).applyMatrix4(irisRest); if (Math.sign(v.x) === side) box.expandByPoint(v); }
+      const axis = box.getCenter(new THREE.Vector3()).sub(origin).sub(delta);
+      if (axis.length() > .005 && axis.length() < .018) forward[name] = axis.normalize().toArray();
+    }
+    if (delta.lengthSq() < 1e-10 || delta.length() > .03) continue;
+    const local = delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(B).invert());
+    const parent = rootInv.clone().multiply(bone.parent.matrixWorld);
+    eyeCarrier(bone).position.add(delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(parent).invert()));
+    offsetEyeBind(meshes, bone, local);
+    changed++;
+  }
+  root.updateMatrixWorld(true);
+  if (Object.keys(forward).length) root.userData.chiEyeForward = forward;
+  seatEyeGlobes(root, meshes);
+  root.userData.chiEyePivotsFitted = true;
+  return changed;
+}
+
+/** Seat an unchanged globe in its own fitted lids, never enlarge the opening. */
+function seatEyeGlobes(root, meshes) {
+  const skin = meshes.filter(m => /^skin($|__)/.test(m.material?.name ?? ''))
+    .sort((a,b) => b.geometry.attributes.position.count-a.geometry.attributes.position.count)[0];
+  if (!skin) return;
+  const f = headFrame(skin, root);
+  if (!f) return;
+  const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = new Float32Array(p.count*3), v = new THREE.Vector3();
+  for (let i=0;i<p.count;i++) v.fromBufferAttribute(p,i).applyMatrix4(R).toArray(P,i*3);
+  const edges = lidEdges({P,index:skin.geometry.index?.array ?? Array.from({length:p.count},(_,i)=>i),count:p.count},f);
+  const rootInv = root.matrixWorld.clone().invert(), shifts = {};
+  for (const [name, side] of [['eye_l',1],['eye_r',-1]]) {
+    const bone = root.getObjectByName(name);
+    if (!bone?.parent) continue;
+    const c = bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInv).sub(f.o);
+    const ax = Math.abs(c.dot(f.x))*100, lines = [true,false].map(upper => edges.filter(e => e.side===side&&e.upper===upper)
+      .flatMap(e=>[e.la,e.lb]).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0])));
+    const at = pts => {
+      for(let i=1;i<pts.length;i++) if(ax>=Math.abs(pts[i-1][0])&&ax<=Math.abs(pts[i][0])) {
+        const a=pts[i-1],b=pts[i],span=Math.abs(b[0])-Math.abs(a[0]);
+        if(span>1e-6) return a[1]+(b[1]-a[1])*(ax-Math.abs(a[0]))/span;
+      }
+      return null;
+    };
+    const [up,down] = lines.map(at);
+    if(up===null||down===null||up-down<.2||up-down>1.8) continue;
+    // A relaxed upper lid overlaps the iris slightly more than the lower lid.
+    const want=(up+down)/200+Math.min(.001,(up-down)*.001), dy=Math.max(-.004,Math.min(.004,want-c.dot(f.y)));
+    if(Math.abs(dy)<1e-5) continue;
+    const carrier=eyeCarrier(bone), delta=f.y.clone().multiplyScalar(dy), parent=rootInv.clone().multiply(carrier.parent.matrixWorld);
+    const B=rootInv.clone().multiply(bone.matrixWorld);
+    carrier.position.add(delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(parent).invert()));
+    // The skin has tiny eye-bone weights too. Compensate its bind so seating
+    // cannot pull the lids; translate only the three ocular position buffers.
+    // Preserve body/eye skeleton sharing; existing cloth-motion rigs stay separate.
+    offsetEyeBind(meshes,bone,delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(B).invert()));
+    for(const mesh of meshes) {
+      if(!/^eyes__(sclera|iris|pupil)$/.test(mesh.material?.name??'')) continue;
+      const old=mesh.geometry, p=old.attributes.position, R=restMatrix(mesh,root);
+      const raw=delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(R).invert()), positions=new Float32Array(p.count*3);
+      for(let i=0;i<p.count;i++) {
+        v.fromBufferAttribute(p,i).applyMatrix4(R);
+        positions[3*i]=p.getX(i)+(Math.sign(v.x)===side?raw.x:0);
+        positions[3*i+1]=p.getY(i)+(Math.sign(v.x)===side?raw.y:0);
+        positions[3*i+2]=p.getZ(i)+(Math.sign(v.x)===side?raw.z:0);
+      }
+      const g=old.userData.chiPhotoEyeOwned?old:old.clone();
+      g.userData.chiPhotoEyeOwned=true;
+      if(domed.has(old)) domed.add(g); // a translation preserves the cornea normals
+      g.setAttribute('position',new THREE.BufferAttribute(positions,3));
+      g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;
+    }
+    shifts[name]=dy;
+  }
+  if(Object.keys(shifts).length) root.userData.chiEyeSocketShift=shifts;
+  root.updateMatrixWorld(true);
+}
+
+/**
  * A cornea over each eye's iris and pupil: their normals are turned to a dome's, centred
  * behind each eye's own disc, so a light makes one small sharp highlight on it rather than
  * a flat plate's. Once per geometry (a clone shares its export's; a varied face has its own).
@@ -973,16 +1169,23 @@ export function domeCornea(mesh, root) {
   domed.add(g);
   const R = restMatrix(mesh, root), Rn = new THREE.Matrix3().getNormalMatrix(R), back = new THREE.Matrix3().setFromMatrix4(R).transpose();
   const v = new THREE.Vector3(), w = new THREE.Vector3();
-  const eyes = [-1, 1].map(() => ({ c: new THREE.Vector3(), a: new THREE.Vector3(), k: 0 }));
+  const eyes = [-1, 1].map(() => ({ c: new THREE.Vector3(), box: new THREE.Box3(), a: new THREE.Vector3(), k: 0 }));
   const side = new Uint8Array(p.count);
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).applyMatrix4(R);
     const e = eyes[side[i] = v.x >= 0 ? 1 : 0];
-    e.c.add(v); e.a.add(w.fromBufferAttribute(n, i).applyMatrix3(Rn).normalize()); e.k++;
+    e.box.expandByPoint(v); e.a.add(w.fromBufferAttribute(n, i).applyMatrix3(Rn).normalize()); e.k++;
   }
-  for (const e of eyes) if (e.k) { e.c.divideScalar(e.k); e.a.normalize(); e.c.addScaledVector(e.a, -EYES.cornea_radius_m); }
+  // Symmetric bounds give both discs the same optical centre, without the
+  // duplicated UV seam biasing the iris and pupil in different directions.
+  for (const e of eyes) if (e.k) { e.box.getCenter(e.c); e.a.normalize(); }
   for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i).applyMatrix4(R).sub(eyes[side[i]].c).normalize();
+    const e = eyes[side[i]];
+    v.fromBufferAttribute(p, i).applyMatrix4(R).sub(e.c);
+    v.addScaledVector(e.a, -v.dot(e.a));
+    // A sphere's normal is (x,y,sqrt(radius²-x²-y²)), not (x,y,radius).
+    // The latter flattens the rim and misses reflections near the upper cornea.
+    v.addScaledVector(e.a, Math.sqrt(Math.max(1e-10, EYES.cornea_radius_m**2 - v.lengthSq()))).normalize();
     v.applyMatrix3(back).normalize();
     n.setXYZ(i, v.x, v.y, v.z);
   }
@@ -1306,13 +1509,15 @@ function likenessEyes(m, mesh, root, like) {
     twin.userData = { ...twin.userData, chiLikeEyes: key, chiPhotoOwned: true };
     patched.set(twin, patchEyes(twin, mesh, root));
     const gain = like.tint[3];
+    const white = new THREE.Color().setRGB(...like.eyes.white, THREE.SRGBColorSpace).multiplyScalar(gain);
     if (/__(iris|pupil)$/.test(m.name)) {
       // The iris is a ring and the pupil the disc in it: both read the one picture.
       twin.map = likenessPart(like.url, like.eyes.rect);
-      twin.color.setScalar(gain);
+      // The sclera is de-shadowed before the scene lights it. Apply the same
+      // correction to the iris, rather than leaving a dark photo inside pale whites.
+      twin.color.setRGB(...photoIrisGain(white.toArray()).map(v => v*gain), THREE.LinearSRGBColorSpace);
       twin.envMapIntensity = EYES.like_sky;
     } else if (/__sclera$/.test(m.name)) {
-      const white = new THREE.Color().setRGB(...like.eyes.white, THREE.SRGBColorSpace).multiplyScalar(gain);
       twin.color.setRGB(...photoSclera(white.toArray()), THREE.LinearSRGBColorSpace);
     }
     twin.needsUpdate = true;
@@ -1664,6 +1869,7 @@ export function dressSkin(root, person = {}) {
       dressed[m.name] = surface;
     }
   }
+  if (!person.deferEyes) fitEyePivots(root);
   // T-3553: every figure with a jaw, or a smile to move into, is given its mouth's play
   // (human-mouth.js); human-actions.js finds it here and tells it when the person greets and talks.
   {

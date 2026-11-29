@@ -61,6 +61,56 @@ export const INWARD_M = 0.002;
 /** No body point comes nearer the cloth than CLEAR_M along its normal, between the cloth's points too. */
 export const CLEAR_M = 0.003;
 
+/** T-3847: a fitted bodice keeps its cut, but does not print small anatomical points.
+ * Smooth only the covered front of the upper torso, away from all open edges. The
+ * four-millimetre limit preserves the silhouette; the skin is still a clearance floor.
+ * This runs once per shared garment level, with no extra geometry or draw work. */
+export function softenBodiceDetail(W, B, anchor) {
+  const { P, G } = W, original = Float64Array.from(P);
+  let low = Infinity, high = -Infinity;
+  for (let g = 0; g < B.G; g++) { low = Math.min(low, B.P[g * 3 + 1]); high = Math.max(high, B.P[g * 3 + 1]); }
+  const height = high - low;
+  if (!(height > 0.3)) return null;
+  const edges = W.edgeNb.flatMap((list, g) => list.length ? [g] : []);
+  const edgeDistance = edges.length ? distanceFrom(W, edges) : new Float64Array(G).fill(Infinity);
+  const scale = new Float64Array(G), limit = 0.004 * height / 1.7;
+  let affected = 0;
+  for (let g = 0; g < G; g++) {
+    const a = anchor[g], y = (P[g * 3 + 1] - low) / height;
+    if (!/^spine/.test(B.names[B.bone[a]] ?? '') || B.N[a * 3 + 2] <= 0.2) continue;
+    scale[g] = smoothstep((y - 0.63) / 0.035) * smoothstep((0.81 - y) / 0.035)
+      * smoothstep(edgeDistance[g] / (0.025 * height / 1.7));
+    if (scale[g] > 0) affected++;
+  }
+  if (!affected) return null;
+  for (let pass = 0; pass < 8; pass++) {
+    relax(W, 0.45, { scale });
+    for (let g = 0; g < G; g++) {
+      const i = g * 3, dx = P[i] - original[i], dy = P[i + 1] - original[i + 1], dz = P[i + 2] - original[i + 2];
+      const length = Math.hypot(dx, dy, dz), cap = limit * scale[g];
+      if (length > cap) { const k = cap / length; P[i] = original[i] + dx * k; P[i + 1] = original[i + 1] + dy * k; P[i + 2] = original[i + 2] + dz * k; }
+    }
+  }
+  // Use the smooth cloth for shading even where clearance retains a small body point.
+  const normals = graphNormals(P, W.tris, G);
+  const normalField = { ...W, P: normals };
+  for (let pass = 0; pass < 12; pass++) relax(normalField, 0.5, { scale });
+  for (let g = 0; g < G; g++) {
+    const i = g * 3, a = anchor[g] * 3;
+    const offset = (P[i] - B.P[a]) * B.N[a] + (P[i + 1] - B.P[a + 1]) * B.N[a + 1] + (P[i + 2] - B.P[a + 2]) * B.N[a + 2];
+    const before = (original[i] - B.P[a]) * B.N[a] + (original[i + 1] - B.P[a + 1]) * B.N[a + 1] + (original[i + 2] - B.P[a + 2]) * B.N[a + 2];
+    const need = Math.max(0, Math.min(CLEAR_M, before) - offset);
+    if (scale[g] && need) { P[i] += B.N[a] * need; P[i + 1] += B.N[a + 1] * need; P[i + 2] += B.N[a + 2] * need; }
+    const [part, vertex] = W.members[g][0], attr = part.mesh.geometry.attributes.normal;
+    if (attr) {
+      const n = new THREE.Vector3().fromBufferAttribute(attr, vertex).applyMatrix3(new THREE.Matrix3().getNormalMatrix(part.mesh.bindMatrix)).normalize();
+      n.lerp(new THREE.Vector3(normals[i], normals[i + 1], normals[i + 2]), scale[g]).normalize();
+      normals[i] = n.x; normals[i + 1] = n.y; normals[i + 2] = n.z;
+    }
+  }
+  return { normals, affected, mask: scale };
+}
+
 /** Body points that come through between the cloth's points (a small form the cloth's points
  * straddle) push the nearest cloth points out until each clears by CLEAR_M. */
 function* clearBody(W, B) {
@@ -215,7 +265,14 @@ export function* fairOuterSteps(root) {
     for (let it = 0; it < (grp.f.still ? 0 : FAIR_EDGE_ITERS); it++) { relax(W, LAMBDA, { edges: true, keep: pinned }); relax(W, MU, { edges: true, keep: pinned }); }
     reanchor(); floorNow(); clamp();
     yield* clearBody(W, B);
-    writeBack(W, grp.f.still ? null : graphNormals(P, W.tris, G));
+    const softened = grp.f.kind === 'bodice' ? softenBodiceDetail(W, B, anchor) : null;
+    writeBack(W, softened?.normals ?? (grp.f.still ? null : graphNormals(P, W.tris, G)));
+    if (softened) for (const part of W.parts) {
+      // The person's build can turn these normals again. Carry a small CPU-only
+      // mask so the final varied garment also keeps smooth cloth shading.
+      const mask = Float32Array.from(part.group, g => softened.mask[g]);
+      if (mask.some(value => value > 0)) part.mesh.geometry.userData.chiBodiceDetail = mask;
+    }
     yield;
     // 3. Carry what lies on it, by the move of the cloth under each point.
     // Surfaces a piece may lie on: the garment, then each piece already carried (a lapel's silk

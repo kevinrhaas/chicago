@@ -444,6 +444,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       return {name:enumValue('street',get('name')) ?? get('name'),e0:get('e0'),n0:get('n0'),e1:get('e1'),n1:get('n1')};
     }).filter(r=>[r.e0,r.n0,r.e1,r.n1].every(Number.isFinite));
   };
+  // T-3816: the streets as drawn, with their roadway and walk widths (the fire night's crowd keeps to them).
+  out.streetRows = () => (doc.streets ?? []).filter(r=>!Array.isArray(r) && Array.isArray(r.a) && Array.isArray(r.b) && r.width_m>0);
   // T-3684: where two named 1871 streets meet, `[e, n, name, name]`, for the
   // where card's "State and Madison streets".
   out.junctions = () => (doc.junctions ?? []).filter(j=>Array.isArray(j) && j.length>=4 && Number.isFinite(j[0]) && Number.isFinite(j[1]));

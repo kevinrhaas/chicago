@@ -177,6 +177,20 @@
    "active_cast": true
   },
   {
+   "person": "pa1904_stirling_william_r_c1900_alice_m_sterling",
+   "status": "existing_skin",
+   "source": "owner_stirling_alice_turnaround_2026_11_28",
+   "portrait": "assets/humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_portrait.jpg",
+   "active_cast": true
+  },
+  {
+   "person": "pa1904_stirling_william_r_c1900_dorothy_sterling",
+   "status": "existing_skin",
+   "source": "owner_stirling_dorothy_turnaround_2026_11_28",
+   "portrait": "assets/humans/web/portraits/pa1904_stirling_william_r_c1900_dorothy_sterling_portrait.jpg",
+   "active_cast": true
+  },
+  {
    "person": "pa1904_walker_henry_h",
    "status": "own_portrait",
    "source": "witherspoon_men_of_illinois_1902",
@@ -188,20 +202,6 @@
    "status": "own_portrait",
    "source": "witherspoon_men_of_illinois_1902",
    "portrait": "assets/humans/web/portraits/pa1904_young_lawrence_a_portrait.jpg",
-   "active_cast": true
-  },
-  {
-   "person": "pa1904_stirling_william_r_c1900_dorothy_sterling",
-   "status": "labelled_stand_in",
-   "source": "owner_stirling_dorothy_reference_2026",
-   "portrait": "assets/authored/humans/historical_photo_faces/stirling_period_reference.png",
-   "active_cast": true
-  },
-  {
-   "person": "pa1904_stirling_william_r_c1900_alice_m_sterling",
-   "status": "labelled_stand_in",
-   "source": "owner_stirling_alice_may_reference_2026",
-   "portrait": "assets/authored/humans/historical_photo_faces/stirling_period_reference.png",
    "active_cast": true
   }
  ]

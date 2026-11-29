@@ -4974,11 +4974,11 @@
       "wrote": [],
       "wrote_ignored": []
     },
-    "tools/place_camp_grounds_1835.py": {
+    "tools/place_1871_house_numbers.py": {
       "wrote": [],
       "wrote_ignored": []
     },
-    "tools/place_1871_house_numbers.py": {
+    "tools/place_camp_grounds_1835.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5954,6 +5954,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_drag_look.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_drawn_placement_census.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6007,6 +6011,14 @@
       "wrote_ignored": []
     },
     "tools/test_field_notebook.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fire_clock.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fire_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6902,6 +6914,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_mail.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_masonry_surfaces.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7687,10 +7703,6 @@
       "wrote_ignored": []
     },
     "{}": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_drag_look.mjs": {
       "wrote": [],
       "wrote_ignored": []
     }

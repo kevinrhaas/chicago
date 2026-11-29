@@ -1,0 +1,9 @@
+{
+ "person_id": "pa1904_stirling_william_r_c1900_dorothy_sterling",
+ "ticket": "T-3413",
+ "generated_by": "tools/portrait_still.mjs",
+ "fit": "data/humans/variation/fits/pa1904_stirling_william_r_c1900_dorothy_sterling.json",
+ "fit_sha256": "c2a0d0cfe42a5386c90b045e8dd092ce7b81b34389bdfa732bd0fdc488f1ed02",
+ "body": "glessner_frances_m_1904",
+ "yaw_deg": 1.2
+}
