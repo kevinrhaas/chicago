@@ -7031,3 +7031,8 @@ published desktop/phone and original performance gates before
 merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
 No production promotion is part of this pass.
 
+
+
+## T-3866 - Living flora coverage and first integration (2026-11-29)
+
+Owner-requested garden, wind and seasonal-vine implementation, continuing merged PR #2443. The coverage inventory, condition boundaries, graphics behavior, evidence requirements and remaining realism gaps are recorded in docs/RESEARCH/flora-living-3866/README.md. Ticket state remains in the separate canonical tickets repository. The bounded K13 indoor-foliage snow defect is included in this batch. Next planting work starts with a period-picture reading for Water Tower shrub beds; orchard blossom/fruit, stable short turf/lawns, old wild heads, baked ivy/rail tufts and broader exposure/weather treatment remain explicit follow-ups.

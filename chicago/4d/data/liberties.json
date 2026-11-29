@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1301,
+  "count": 1304,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84538,6 +84538,96 @@
       "work_refs": [
         "T-3838",
         "T-3837"
+      ]
+    },
+    {
+      "id": "L-living-plant-wind-3866",
+      "title": "Kitchen crops and grown trees share a rooted world gust",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "existing garden crops, fields and backyard rows bend with the traveling gust used by the trees and heard in the wind. Whole-plant flex and leaf-tip freedom are bounded reconstructed coefficients, packed into one byte per vertex; roots, soil, supports, poles and rigid ground produce do not move as foliage. Color, sun shadows and point shadows use the same deformation. Light keeps coarse bend and withholds fine flutter. Grown plants convert the shared world displacement into each planting's local frame so different yaw/scale no longer turns the wind; attached wall vines retain their outward-only local clearance. Distance hysteresis limits repeated switches around a garden level boundary. These are visual approximations, not a simulation of measured plant mechanics or historical weather."
+        },
+        {
+          "label": "Evidence",
+          "text": "the existing plant shapes, positions, seasonal crop recipes and gust basis remain L-other work-dooryard-gardens, L-other work-gardens-1812, L-other work-forks-cornfield-1812, “The 1904 house lots' front yards: lawns as the photographs show them, and a few period plants by rule where no picture shows the lot” and “One gust rhythm for the swaying plants and the wind you hear”. This changes no species occurrence, historical planting position, root support or climate record. Existing template and graphics ceilings remain the acceptance bar."
+        },
+        {
+          "label": "How to resolve",
+          "text": "observed species/age motion, branch stiffness and wind measurements can replace the current bounded oscillators and tip weights."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
+      ]
+    },
+    {
+      "id": "L-wild-vine-seasons-3866",
+      "title": "Wild climbers lose summer leaves and decorations",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "wild grape and creeper use the same dated crown coverage and leaf-size choice as the grown woody plants, while their supporting strands and surviving leaf anchors remain fixed. Summer-derived native shrub flowers and vine fruit are explicitly summer decorations, rather than persisting through every alternate season. Existing ornamental yard recipes that intentionally keep fall heads or hips retain those choices. These broad viewing-season windows and deterministic coverage ranks are reconstructed appearance, not observed flowering or harvest dates in a historical year."
+        },
+        {
+          "label": "Evidence",
+          "text": "existing species identities, July community recipes and declared seasonal viewing basis under “Every tree is grown from its species' habit, with painted bark and leaves”, “The 1904 Season setting: spring, fall and winter drawn on a scene dated 1 July”, “Folded plant lighting and the four seasonal viewing choices” and “A continuous seasonal viewing model”. No historical species, flowering record, date or planting position is added."
+        },
+        {
+          "label": "How to resolve",
+          "text": "dated observations by species and locality could replace broad decoration windows and leaf-growth curves."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
+      ]
+    },
+    {
+      "id": "L-wabansia-garden-3866",
+      "title": "Period crops inside the doctor's accepted Wabansia garden",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the existing 13 by 17 metre doctor's garden enclosure in Wabansia receives four reconstructed 0.9 by 7 metre beds in its north-east corner, leaving its west gate and east-running path clear. Seven potato placements, five cabbages, six carrot drills, two currant and two gooseberry bushes total 22 crop placements. Bed layout, crop choices, counts, spacing, size, orientation, and continuation as a kitchen garden on 1 July 1835 are reconstructed; the old 89 garden objects, fence, house, barn, ground base and path are preserved. Only the new bed surfaces overlay their existing ground."
+        },
+        {
+          "label": "Evidence",
+          "text": "the wabansia doctors garden data already accepts the garden attached to the doctor's house from The Chicago Democrat. Vol. I, No. 1 (November 26, 1833) through Vol. II, No. 18…, claim the Chicago Democrat of 1834-07-16 (16 July 1834, p. 3 col. 2). That advertisement attests a garden, not any crop or bed. The later printing M'Mahon, Bernard. The American Gardener's Calendar bounds ordinary period kitchen-garden practice already used for the town; it is a proxy, not a contemporary account of this household. The enclosure's continuation to the scene date retains its existing inferred documented range."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an account, inventory or plan of this household's garden could replace the reconstructed species, layout and planting counts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
       ]
     },
     {

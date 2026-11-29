@@ -1759,8 +1759,8 @@ const ELM_SHARE_COARSE = { near: 1, mid: 0.40, far: 0.02 };
  *             crownR: number, trunkR: number }}
  */
 export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false, fullSprays = false } = {}) {
-  if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf });
+  coarse = false, fullSprays = false, season = null } = {}) {
+  if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);
   const arch = archFor(spec);
@@ -1978,7 +1978,9 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   // centimetres across that the far levels could not resolve. The leaf atlas
   // is a pale green, so the colour is set against its cast (`BLOOM_CAST`) to
   // come out the record's and not a green-grey.
-  const bloom = spec.bloom;
+  // A native zone's inflorescence is its July record. The yard's separately
+  // chosen spring/fall heads and hips have no such restriction (front-yards.js).
+  const bloom = inViewingSeason(spec.bloom, season) ? spec.bloom : null;
   if (bloom && Array.isArray(bloom.rgb) && (lod === 'near' || lod === 'mid') && clumps.length) {
     const brnd = mulberry32(seed ^ 0x2784b);
     const [br, bg, bb] = bloom.rgb;
@@ -2115,6 +2117,17 @@ const VINE_SPACING = { near: 0.16, mid: 0.26, far: 0.5, distant: 1.0 };
 /** T-1881: a `mantle_ring` strip's largest spray, as a fraction of the strip's width. */
 const RING_LEAF_FRAC = 0.8;
 
+/** A decoration with no seasonal restriction is already the caller's chosen
+ * look. An undated/legacy build keeps the source season, as it always did. */
+function inViewingSeason(decoration, season) {
+  return !decoration?.season || !season?.name || decoration.season === season.name;
+}
+
+// Walk the same card recipe for a shed leaf without allocating its vertices.
+// This consumes its original random draws, so opening a bud cannot rotate the
+// leaves that were already there, and a full summer curtain is byte-identical.
+const OMITTED_VINE_CARD = { count: 0, vert() {}, tri() {} };
+
 /**
  * T-2810 — A VINE ON AN EDGE TREE, built in the tree's frame with its open
  * side to +X (trees.js turns +X toward the water or the shade).
@@ -2126,7 +2139,8 @@ const RING_LEAF_FRAC = 0.8;
  * a narrow column on the bole. The anchors are laid out once from the seed, so
  * every level hangs the same curtain and only the grain changes.
  */
-export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {}) {
+export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5, leafCover = 1, leafScale = 1,
+  season = null } = {}) {
   const rnd = mulberry32(seed);
   const lrnd = mulberry32(seed ^ 0x9e3779b9);
   const curtain = spec.habit !== 'trunk';
@@ -2160,7 +2174,11 @@ export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {})
   const [sunTile, clumpTile] = LEAF_TILES[spec.leaf] ?? LEAF_TILES.heart;
   const dark = linearRGB(spec.dark ?? 0x56763c);
   const light = linearRGB(spec.light ?? 0x7f9b5a);
+  const buds = mulberry32(seed ^ 0x3866b);
   for (const a of anchors) {
+    // Rank every anchor before choosing the LOD, so coarse levels shed the
+    // same leaves as their near counterpart; the supporting ropes never move.
+    const keep = buds() < leafCover;
     if (a.c % stride || a.r % stride) continue;
     // Brighter high on the curtain and on its outer face, as a crown's shell is.
     // A curtain is one leaf deep and hangs in its host's shade: it takes less of
@@ -2171,12 +2189,13 @@ export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {})
     const facing = norm([1, (lrnd() - 0.5) * 0.3, (lrnd() - 0.5) * 0.5]);
     const tile = lod === 'near' && lrnd() < 0.5 ? sunTile : clumpTile;
     // Hung from the anchor: the card's length runs down, the way the sprays fall.
-    card(leaves, a.at, [0, -1, 0], s0 * k, tile, colour, norm([1, 0.25, 0]), 0.25 + 0.35 * a.up, lrnd, facing);
+    card(keep ? leaves : OMITTED_VINE_CARD, a.at, [0, -1, 0], s0 * k * leafScale, tile,
+      colour, norm([1, 0.25, 0]), 0.25 + 0.35 * a.up, lrnd, facing);
   }
   // The record's July fruit (the grape's "hard green fruit"), hung in its band
   // of the curtain at the two near levels: clusters a hand long, which the far
   // levels could not resolve.
-  const bunch = spec.berries;
+  const bunch = leafCover > 0 && inViewingSeason(spec.berries, season) ? spec.berries : null;
   if (bunch && Array.isArray(bunch.rgb) && (lod === 'near' || lod === 'mid')) {
     const frnd = mulberry32(seed ^ 0x2810f);
     const [fr, fg, fb] = bunch.rgb;
@@ -2211,6 +2230,11 @@ export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {})
       rad.push(lerp(0.035, 0.025, t));
     }
     tube(wood, { pts, rad, order: 1 }, lod === 'near' ? 5 : 3, barkTile, barkTint, () => 0.2);
+  }
+  // Match the common grown-tree batch contract for a leafless winter vine.
+  if (!leaves.count) {
+    for (let i = 0; i < 3; i++) leaves.vert([0, 0.05, 0], [0, 1, 0], [0, 0, 0], [0.5, 0.5], 0);
+    leaves.tri(0, 1, 2);
   }
   return {
     wood: wood.build(0, conf),
