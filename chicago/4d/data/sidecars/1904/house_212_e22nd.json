@@ -1,0 +1,191 @@
+{
+  "id": "house_212_e22nd",
+  "phase": "draft_1904",
+  "name": "212 East 22nd Street — two-storey frame dwelling behind the corner block (district draft; refined by T-1946)",
+  "aka": [
+    "212 E. 22nd Street"
+  ],
+  "archetype": "prairie_draft",
+  "asset": "gltf/house_212_e22nd__draft_1904.glb",
+  "scene": "1904",
+  "target_date": "1904-07-01",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1904-07-01",
+    "to": "1911-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "sanborn_1911_chicago_v3_sheet_35"
+    ],
+    "note": "A frame dwelling inside the post-fire limits predates them, so it stands across the 1904 target; the draft keeps the study's 1904-1911 window (study ruling 11)."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 1331.63,
+    "local_n": -3726.79,
+    "rotation_deg": 179.494,
+    "position_confidence": "reconstructed",
+    "position_sources": [],
+    "position_note": "The rear corner of the main body (u -50.420, v -22.070 m from the building's front and southernmost faces), set from the corner at local (1281.41, -3749.31): Set from the same corner as the block beside it (Indiana Avenue's east line and 22nd Street's north line), its walls where the scan draws them, about 40 m east of Indiana Avenue and 4 m back from 22nd Street. Rotation 179.494 degrees squares the plan to the avenue.",
+    "symbolic_location": "212 E. 22nd Street, on the 2133 Indiana Avenue lot east of the corner block, its yard on 22nd Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        9.99,
+        0.0
+      ],
+      [
+        9.99,
+        17.89
+      ],
+      [
+        0.0,
+        17.89
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "sanborn_1911_chicago_v3_sheet_35"
+    ],
+    "note": "The house's main body as the sheet draws it, 10.0 x 17.9 m; its small porch and east projection are not drafted."
+  },
+  "attributes": {
+    "stories": {
+      "value": 2,
+      "confidence": "reconstructed",
+      "note": "Two storeys, as printed."
+    },
+    "construction": {
+      "value": "frame",
+      "confidence": "inferred",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "note": "Frame: the sheet colours it yellow."
+    },
+    "draft_plan": {
+      "value": {
+        "parts": [
+          {
+            "id": "r1",
+            "role": "main",
+            "storeys": 2,
+            "roof": "gable",
+            "pitch_deg": 40,
+            "rect": [
+              0.0,
+              0.0,
+              9.99,
+              17.89
+            ],
+            "from": "the two-storey frame dwelling marked D. and '2' in the yard east of the block, set back about 4 m from 22nd Street (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+          }
+        ],
+        "lot_v": [
+          -0.15,
+          18.04
+        ],
+        "street_u": 50.77
+      },
+      "confidence": "inferred",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "note": "One rectangle read off the scan."
+    },
+    "draft_elevation": {
+      "value": {
+        "kind": "house",
+        "seed": 2154945304,
+        "principal_floor_m": 0.9,
+        "storey_heights_m": [
+          3.4,
+          3.1
+        ],
+        "roof_pitch_deg": 40,
+        "mansard_lower_m": 3.0,
+        "front_bays": 3,
+        "entrance": "south",
+        "side_spacing_m": 2.6,
+        "chimneys": 0,
+        "brackets": false,
+        "attic_dormers": false,
+        "stone": "stone",
+        "features": [],
+        "draft_label": {
+          "pass": "T-1946",
+          "refined_by": [
+            "T-1946"
+          ]
+        },
+        "v_toward": "south"
+      },
+      "confidence": "reconstructed",
+      "note": "RECONSTRUCTED by the site row: A gable over the body, the draft's frame sash and a door at its 22nd Street end. The seed 2154945304 only tints the fabric inside +-6 %. Liberty L-draft-district-background-1946."
+    },
+    "draft": {
+      "value": {
+        "pass": "T-1946",
+        "liberty": "L-draft-district-background-1946",
+        "register_row": null,
+        "census_ids": [],
+        "trace_building": null,
+        "seed": 2154945304,
+        "replaceable_by": [
+          "T-1946"
+        ],
+        "card": "District draft — refined by T-1946."
+      },
+      "confidence": "reconstructed",
+      "note": "The draft's own provenance: the pass that wrote it, the rows it read and the tickets that replace it attribute by attribute under this id.",
+      "geometry": "record_only"
+    },
+    "function": {
+      "value": "residence",
+      "confidence": "inferred",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "note": "The sheet marks it D. (dwelling). The 1902 directory reading (T-3013) covers 200-210 East 22nd Street and finds nothing legible at 212, so its use in 1904 is inferred from the sheet alone."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "sanborn_1911_chicago_v3_sheet_35",
+      "citation": "Sanborn Map Company. Insurance Maps of Chicago, Illinois, Volume 3. New York: Sanborn Map Company, 1911. Sheet 35.",
+      "url": "https://www.loc.gov/item/sanborn01790_020/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Footprints, lots and street widths from 20th to 22nd Street between Indiana and Calumet, as of 1911, at the copy's coarser resolution",
+        "The position of Twentieth Street, which is vacated between Indiana and Calumet today"
+      ],
+      "what_it_does_not_supply": [
+        "Anything as of 1904 on its own authority. It is a 1911 survey; Glessner House's reading that everything on sheets 20, 28 and 35 but 1609-1611 and 1620 Prairie stood in 1904 is attributed guidance, recorded in that README, and not checked by this record",
+        "A construction date for any building it draws",
+        "Elevations, grades, curb heights or fill depths -- no Sanborn sheet carries a level",
+        "Architecture above the footprint beyond its story count, material colour and roof symbol",
+        "Any lake edge: the sheet ends at Calumet Avenue"
+      ]
+    }
+  ],
+  "research_note": "A DISTRICT DRAFT (T-1946, the owner's district pass of 2026-10-08): a serviceable first model, complete from the street, the walks, the alley and the air, that T-1946 refines in place under this same id. Written by tools/draft_prairie_1904.py from the rules' site row (data/components/prairie_1904/draft_prairie_1904.json; liberty L-draft-district-background-1946). A two-storey frame house the 1911 sheet draws in the yard east of the corner block, on the same lot, printed 212 East 22nd Street. Frame building in this part of the city stopped with the fire limits of the 1870s, so a frame house here is older than the brick block beside it and is carried back to 1904 as standing, its presence inferred from that and the sheet.",
+  "research_doc": "",
+  "review_required": false,
+  "called": "212 East 22nd Street — two-storey frame dwelling behind the corner block"
+}

@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 3351, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'A five-storey corner block now stands at Indiana and 22nd', kind: 'feature',
+    items: [
+      'Looking west down 22nd Street from Prairie Avenue in 1904, the empty corner lot now holds a brick block of stores and flats.',
+      'A two-storey frame house stands in the yard beside it.',
+      'Both are drafts from the 1911 fire-insurance map; nothing dates the tall block before 1904, and their cards say so.',
+    ] },
+  { v: 3350, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'East Twentieth\'s row houses checked against their photographs', kind: 'improvement',
+    items: [
+      '213, 215 and 217 East Twentieth each have their 2009 photographs placed where they were taken.',
+      '215 and 213 match their pictures; 217\'s flank gable, corner oriel and side windows are still to come.',
+    ] },
+  { v: 3349, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'The garage behind 2021 Prairie, with its tin-clad gable', kind: 'feature',
+    items: [
+      'The brick building behind 2021 Prairie stands on the alley as the 1911 map draws it, with carriage door, loft hatch and marked window.',
+      'Its one-storey south end has a flat roof, and the gable above it is clad in painted tin, as the map letters that wall.',
+    ] },
+  { v: 3348, ts: '2026-11-29T04:20:19.275Z', date: 'Nov 28, 2026, 10:20 PM CT', title: 'People stop to talk', kind: 'fix',
+    items: [
+      'Two people talking on Prairie Avenue now stand together, turned to each other, until their conversation is done, then go back to what they were doing.',
+    ] },
   { v: 3347, ts: '2026-11-29T04:08:16.262Z', date: 'Nov 28, 2026, 10:08 PM CT', title: 'Smoother frame rate on every device, and in the cloud', kind: 'fix',
     items: [
       'The town draws up to five times as many frames a second at High and phone detail in 1904.',

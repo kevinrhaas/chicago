@@ -1526,6 +1526,13 @@ step "the background behind Prairie Avenue: what its walks see re-derives (T-300
   python3 tools/census_prairie_1904_background.py --check
 selftest "…and its sight-line and storey-height rules hold (T-3008)" \
   python3 tools/census_prairie_1904_background.py --self-test
+# Every target that census SEES has one 1904 ruling: a sheet census's frontage or vacant
+# ground, or a row of background_rulings.json (the seen ground those left out: 2133 Indiana's
+# corner, Pullman's 1800 Calumet, the unnumbered strips, the Illinois Central's strip).
+step "every patch of background Prairie's walks see has one 1904 ruling (T-3840)" \
+  python3 tools/check_background_rulings.py --check
+selftest "…and a seen lot with no ruling, a double ruling or a ruling on a missing building is refused (T-3840)" \
+  python3 tools/check_background_rulings.py --self-test
 
 step "the 1904 outer lakefront joins every through track, keeps rails dry and reproduces its mapped apron (T-2495)" \
   python3 tools/extend_ic_lakefront_1904.py --check
