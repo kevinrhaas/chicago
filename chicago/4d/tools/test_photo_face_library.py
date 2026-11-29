@@ -131,6 +131,59 @@ class ImportBoundaries(unittest.TestCase):
         grey=P.reviewed_hair_coverage(outline,detail,[.44,.41,.36],.65)
         self.assertLess(grey[30,20],grey[30,60],'pale fibres keep their observed coverage')
 
+    def test_balanced_hair_uses_one_smooth_silhouette_with_bounded_variation(self):
+        yy,xx=np.indices((100,160));outline=((xx-80)/48)**2+((yy-48)/11)**2<1
+        outline|=(xx>36)&(xx<73)&(yy>45)&(yy<68)  # reported bulging half
+        before=outline.copy();mouth=np.array([[50,50],[110,50]])
+        fixed=P.balanced_hair_mask(outline,mouth,guide='right')
+        mirror=fixed[:,::-1]  # centre is x=80, compare exact reflected coordinates below
+        mirror=np.roll(mirror,1,axis=1)
+        self.assertLess(np.mean(np.abs(fixed-mirror)),.002,'coarse outline must be balanced, not doubled')
+        self.assertLess(fixed[64,55],.01,'the unpreferred bulge must disappear')
+        self.assertGreater(fixed[47,55],.9,'existing moustache width/style survives')
+        self.assertTrue(((fixed>.01)&(fixed<.99)).any(),'the silhouette has an antialiased edge')
+        self.assertGreater(np.max(np.abs(fixed-mirror)),0,'natural variation is retained')
+        np.testing.assert_array_equal(outline,before,'source mask stays immutable')
+        np.testing.assert_array_equal(P.balanced_hair_mask(np.zeros_like(outline),mouth),0)
+
+    def test_moustache_leaves_the_lower_lip_clear_without_erasing_its_upper_volume(self):
+        recipe=json.loads((P.ROOT/'data/humans/variation/historical_photo_faces.json').read_text())
+        for key in ['pa1904_mckinlock_george_a','pa1904_glessner_john_j_c1900_charles_nelson']:
+            e=next(e for e in recipe['faces']if e['id']==key)
+            im=P.read_photo(P.ROOT/e['photo'],e.get('crop_px'));points=np.asarray(e['landmarks'])
+            mask=P.facial_hair_lip_mask(points,im.size,'moustache')
+            def sample(i):
+                x,y=np.rint(points[i]).astype(int);return mask[y,x]
+            self.assertLess(sample(0),.1,'the upper lip can retain the photographed moustache')
+            self.assertGreater(sample(14),.5,'the mouth opening stays free of painted hair')
+            self.assertGreater(sample(17),.5,'the lower lip stays clear')
+
+    def test_facial_roots_exclude_translucent_skin_transition(self):
+        coverage=np.zeros((48,48));coverage[8:40,6:42]=.4;coverage[14:34,14:34]=.9
+        before=coverage.copy();roots=np.unpackbits(P.facial_hair_root_bits(coverage)).reshape(48,48)
+        self.assertFalse(roots[coverage<.6].any(),'skin/hair blend pixels must not sprout stray strands')
+        self.assertTrue(roots[14:34,14:34].all(),'opaque hair retains roots')
+        self.assertEqual(int(roots.sum()),400)
+        self.assertEqual(len(P.facial_hair_root_bits(coverage)),288,'CPU field retains its fixed byte budget')
+        np.testing.assert_array_equal(coverage,before,'generating roots never edits the photographic undercoat')
+
+    def test_balanced_hair_tracks_the_mouth_axis_instead_of_the_image_centre(self):
+        from scipy.ndimage import rotate
+        yy,xx=np.indices((140,140));outline=((xx-70)/37)**2+((yy-70)/8)**2<1
+        outline|=(xx<60)&(xx>38)&(yy>68)&(yy<86)
+        angle=.31;axis=np.array([np.cos(angle),np.sin(angle)])
+        mouth=np.array([70-axis*23,70+axis*23])
+        tilted=rotate(outline.astype(float),-angle*180/np.pi,reshape=False,order=1)
+        fixed=P.balanced_hair_mask(tilted,mouth)
+        self.assertTrue(np.isfinite(fixed).all());self.assertGreater(fixed.sum(),600)
+        yy,xx=np.indices((100,140));signal=.4*(1+.14*np.sin(xx*1.7+np.sin(yy*.13)))
+        first=P.facial_hair_detail(signal,60)
+        np.testing.assert_allclose(first,P.facial_hair_detail(signal*1.7,60),atol=1e-12)
+        shade=1+xx*.002
+        np.testing.assert_allclose(first[8:-8,8:-8],P.facial_hair_detail(signal*shade,60)[8:-8,8:-8],atol=.002)
+        self.assertGreater(np.std(first),.05,'source fibres remain visible')
+        self.assertTrue(((first>=.4)&(first<=1.6)).all(),'source detail cannot import unbounded scan contrast')
+
     def test_archive_hair_palette_survives_skin_calibration_without_scan_shadows(self):
         photo=np.full((30,30,3),3,dtype=np.uint8);before=photo.copy()
         body=np.broadcast_to(np.array([160,116,91],dtype=np.uint8),photo.shape).copy()

@@ -771,6 +771,32 @@ const faceMask = (u, v) => {
     const world = Float32Array.from({length:n*3},(_,i)=>0), point = new THREE.Vector3();
     for(let i=0;i<n;i++) point.fromBufferAttribute(p,i).applyMatrix4(R).toArray(world,3*i);
     const rims = lidEdges({P:world,index:g.index.array,count:n},frame);
+    // T-3864: inspect the OUTER, thick lid rim as well as the hole's
+    // boundary. The old angular turn closed the inner margin but drove the
+    // upper front rim 2–3 mm through the lower one on this actual topology.
+    let inspectedRim=0;
+    for(const side of [-1,1]) {
+      const line=up=>rims.filter(e=>e.side===side&&e.upper===up).flatMap(e=>[e.la,e.lb])
+        .map(q=>[Math.abs(q[0])/100,q[1]/100,q[2]/100]).sort((a,b)=>a[0]-b[0]);
+      const U=line(true),D=line(false),lo=Math.max(U[0][0],D[0][0]),hi=Math.min(U.at(-1)[0],D.at(-1)[0]);
+      const at=(line,x)=>{for(let j=1;j<line.length;j++)if(x<=line[j][0]){const t=(x-line[j-1][0])/Math.max(1e-9,line[j][0]-line[j-1][0]);return [x,...[1,2].map(k=>line[j-1][k]+t*(line[j][k]-line[j-1][k]))];}return line.at(-1);};
+      const move=g.morphAttributes.position[mesh.morphTargetDictionary[side>0?'eyeBlinkLeft':'eyeBlinkRight']];
+      for(let i=0;i<n;i++) {
+        point.fromArray(world,3*i).sub(frame.o);
+        const x=Math.abs(point.dot(frame.x)),y=point.dot(frame.y),z=point.dot(frame.z);
+        if(Math.sign(point.dot(frame.x))!==side||x<lo+.3*(hi-lo)||x>lo+.7*(hi-lo))continue;
+        const u=at(U,x),d=at(D,x),up=y>(u[1]+d[1])*.5,edge=up?u:d;
+        if(Math.abs(y-edge[1])>.0015||z<edge[2]+.002||z>edge[2]+.012)continue;
+        const seam=d[1]+.3*(u[1]-d[1]);
+        point.fromBufferAttribute(p,i).add(new THREE.Vector3().fromBufferAttribute(move,i)).applyMatrix4(R).sub(frame.o);
+        const closedY=point.dot(frame.y);
+        assert(up?closedY>=seam-.00025:closedY<=seam+.00025,
+          `${asset}/${lod}: thick ${up?'upper':'lower'} rim cannot cross the seam (${1000*(closedY-seam)} mm)`);
+        inspectedRim++;
+      }
+    }
+    assert(inspectedRim>=4,`${asset}/${lod}: thick lid rims independently inspected (${inspectedRim})`);
+    console.log(`T-3864 ${asset}/${lod}: ${inspectedRim} thick-rim vertices retain closure order: PASS`);
     const upper = new Set(rims.filter(e=>e.upper).flatMap(e=>[e.a,e.b]));
     const lower = new Set(rims.filter(e=>!e.upper).flatMap(e=>[e.a,e.b]));
     const place=i=>[0,1,2].map(c=>Math.round(positions[3*i+c]*1e6)).join(',');
