@@ -106,7 +106,8 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // T-3777 users/<uid>/<part>/<id>, cloud save (tools/test_cloud_save.mjs holds its writes).
 // T-3778 classes, their members and hand-ins, and join codes (tools/test_classes.mjs holds them).
 // T-3797 access/<email> (its fields and the two rights), waitlist/<email> and launch/cloud (tools/test_launch_rights.mjs).
-assert.equal(lists.length, 16, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), handins, codes, access (and its rights), waitlist and launch hasOnly lists');
+// T-3850 invites/<id>, an admin's invitation email (tools/test_mail.mjs holds its write).
+assert.equal(lists.length, 17, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), handins, codes, access (and its rights), waitlist, invites and launch hasOnly lists');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
 assert.deepEqual(lists.find((l) => l.includes('deleted')), ['at', 'deleted', 'v'], 'users/<uid>/<part>/<id> holds v, deleted and when');
@@ -241,8 +242,9 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
 {
   const rules = rulesFromDoc(doc);
   // T-3797: access/<email> and waitlist/<email> (deleted by address), and launch/cloud (the owner's switch, no one's data).
-  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'messages', 'launch'].sort(),
-    'the published rules match every account collection (classes with their members and hand-ins), messages and launch access, and nothing else');
+  // T-3850: invites/<id>, an admin's invitation emails, which the mail function removes with the person's access row.
+  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'messages', 'launch', 'invites'].sort(),
+    'the published rules match every account collection (classes with their members and hand-ins), messages, launch access and its invitations, and nothing else');
   assert.equal(ownerEmailOf(rules), null, 'the doc holds the placeholder, never an address');
   assert.equal(ownerEmailOf(rules.replaceAll("'OWNER_EMAIL'", "'owner@example.com'")), 'owner@example.com');
   assert.equal(ownerEmailOf("request.auth.token.email == 'a@x.org' || request.auth.token.email == 'b@x.org'"), null,

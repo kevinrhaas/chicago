@@ -25,6 +25,8 @@ export default {
  "A house, a person, a shop": "Una casa, una persona, una tienda",
  "Free roam": "Explorar",
  "Wander on your own": "Recorre por tu cuenta",
+ "The Great Fire": "El Gran Incendio",
+ "Free roam from the O'Leary barn": "Explora desde el establo de los O'Leary",
  "Back": "Atrás",
  "Back to the arrival choices": "Volver a las opciones de llegada",
  "Offline copy": "Copia sin conexión",

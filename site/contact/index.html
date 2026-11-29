@@ -58,7 +58,7 @@
       </ul>
     </div>
     <div class="form-wrap rv" id="formWrap" style="--d:1">
-      <form class="form" id="contactForm" action="https://formsubmit.co/kevin.haas@polecat.live" method="POST" novalidate>
+      <form class="form" id="contactForm" action="mailto:kevin.haas@polecat.live?subject=4D%20Chicago%20%E2%80%94%20a%20message%20from%20the%20contact%20page" method="POST" enctype="text/plain" novalidate>
         <div class="row2">
           <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
           <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
@@ -75,10 +75,6 @@
         </label>
         <label>Message<textarea name="message" required maxlength="5000" placeholder="Tell us about it. A link to a scan is perfect."></textarea></label>
         <div class="hp" aria-hidden="true"><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
-        <input type="hidden" name="_subject" value="4D Chicago — a message from the contact page">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://chicago.polecat.live/contact/?sent=1">
         <button class="btn go" type="submit" id="sendBtn">Send message <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
         <p class="fine">Your message is saved to the project and sent on to us by email. Your address is used only to reply.</p>

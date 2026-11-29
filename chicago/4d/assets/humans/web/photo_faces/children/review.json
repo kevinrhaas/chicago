@@ -28,8 +28,8 @@
     512,
     512
    ],
-   "bytes": 58526,
-   "sha256": "ef71a600bac20eee7cebab0a90846e2ad3abf5c24329713f2c45161bc9680e0a",
+   "bytes": 69462,
+   "sha256": "d95ffb8b1e587bb5b3af62913f3d98d8f475bae5b440f4fd5699b474e0cd9610",
    "gpu_bytes_rgba8_mipmaps": 1398102
   }
  },
@@ -49,8 +49,8 @@
       1024,
       1024
      ],
-     "bytes": 112798,
-     "sha256": "1b5cbd491a96a4cf2181ff8fa5a65f827076e649e6fb17161dff28ddb8872e01",
+     "bytes": 174482,
+     "sha256": "62d241d1b70b5aa6e3df29ca77f20b31fb0572c38ec52e4d98eef1152bdd2f50",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -59,8 +59,8 @@
       512,
       512
      ],
-     "bytes": 41679,
-     "sha256": "ee5582a143f989723ce525ee173800cd238399bc79875226d0f0c07e45a58943",
+     "bytes": 55864,
+     "sha256": "447fae5511c9ac041194ea594503eb7a123d14e53914fbaf1d0db317c7464486",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -102,8 +102,8 @@
       1024,
       1024
      ],
-     "bytes": 116324,
-     "sha256": "e93b86ec2cc5b4f35e1712e866aaa727f33883fac06a10431dc455b49c3d4769",
+     "bytes": 171997,
+     "sha256": "30c767d7f102cd33bc5bb1172605cb3b94c6f686ac2ffb2cd3459c9ba215a684",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -112,8 +112,8 @@
       512,
       512
      ],
-     "bytes": 41143,
-     "sha256": "6d091af16a29ecfe6c1b71f3e2eabf3bd1bfb1009e7a2e17a1bd1ec586021381",
+     "bytes": 54117,
+     "sha256": "dec773a955921694b57f2c21e063c9c9c5303f9704e91b1b24c708dfeed18388",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -155,8 +155,8 @@
       1024,
       1024
      ],
-     "bytes": 123199,
-     "sha256": "3f9777ec0bff8096cf952010fc0ed404dff5ccbd740704c806a144031053a6c8",
+     "bytes": 170530,
+     "sha256": "ef43221cebdc79a85a50fba8df3e71cb495effba92c2e7aefbb8b56c3d4257bb",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -165,8 +165,8 @@
       512,
       512
      ],
-     "bytes": 43987,
-     "sha256": "501df72a91a182a4eed9a9398f270dc3d0f93c02027505128f27e2aee91c8158",
+     "bytes": 54152,
+     "sha256": "e5b5c1a0f8668df1317f4b72054097cfbc71fb36bac9f01fc022c01c36cf9b89",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -208,8 +208,8 @@
       1024,
       1024
      ],
-     "bytes": 96680,
-     "sha256": "e843c14a46cbf2e8b8c35623194bd9e0c1a8d2d5f5f2c480fa7527eea147429e",
+     "bytes": 158923,
+     "sha256": "6a08ce34c6fe1ea3a81c768445b78bcb25a124afcff122e84f8fe44bbc33f02b",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -218,8 +218,8 @@
       512,
       512
      ],
-     "bytes": 35082,
-     "sha256": "0f2fec655af25887ea87ef720486365f0bc3936e1c7e92fa4c64a9f9f2d8e873",
+     "bytes": 50724,
+     "sha256": "ddef5a7b271cb42803265bfa2e50d3b7bd8a8415e200e9cca8951d95ccb333d0",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -9339,11 +9339,11 @@
  ],
  "capacity": 512,
  "inputs_sha256": {
-  "tools/photo_face_library.py": "c1185db9281d33a7f2469c28ca3e1a889a4c5c1c41ea2c19a65c935ddd94440e",
-  "tools/fit_portrait_face.py": "12f977e5c2d7969a57ff94cc5836afcf6cdb47bb07d81d9507bbfaab28900640",
+  "tools/photo_face_library.py": "94424e3f64dd1b224f069e3a421def68c87f65c018fc747e75cca0c56a99abd2",
+  "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
   "tools/face_library.py": "b7e409cd1b1a7007c82f5ac8488c1dd367809aa7a50c2fd8051b5782d3e42e82",
-  "tools/bake_likeness_skin.py": "cdd7ddad9faba5c922243b360542e20fc5ec862709cf42cdfbb94d459b304427",
-  "renderers/web/js/human-skin.js": "49406c90c17f394faa6dbe37e5ed8983aa5092045d2e01d2076022a9159b1981",
+  "tools/bake_likeness_skin.py": "374a9b7c05d15c28a5c291304644ad90a9f970f9a71bc6fe2cf434a97356d7dd",
+  "renderers/web/js/human-skin.js": "51eb071b88299c2c51b8e3fdb839d2b657bc2757a848d5a0c31121ef07836d72",
   "assets/humans/web/hm08_variation_kit.json": "4702c06f2c2853bd1e38ca9671689b6e2bec0550e3c9696d74261fd4dcb8291c",
   "assets/humans/web/hm08_variation_kit.bin": "244b25e9f31bf1b45b13339cf7e5721ea8512657e7dbcff1eb365e3a100f8282",
   "data/humans/variation/axes.json": "f6c98f53c074b1a85760a09e2dc4a87eb14286840a805aef15f00e98270bf4f3",
@@ -9374,7 +9374,7 @@
  "limits": [
   "Front photo fits do not establish profile depth.",
   "Hair, ears, bodies and dress are reconstructed.",
-  "Unpictured forehead/face-edge skin extends the same reference; it is reconstructed, not another photographic view.",
+  "Unpictured forehead/face-edge skin uses the original body skin calibrated to the face tone; it is reconstructed, not another photographic view.",
   "Texture budget is additional atlas memory, not whole-scene memory or a hardware performance pass."
  ],
  "activation": {
@@ -9389,5 +9389,5 @@
   ],
   "request": "Ok yes let\u2019s roll the faces out so I can see them on dev; children faces of the same type so people look consistent."
  },
- "recipe_sha256": "0e4b40f24ef9794b2689397194821bc98d6c8b423fe3ddff7966ccc518b518ec"
+ "recipe_sha256": "59a8de11c129699d618f2085dbc963c90e36f67e1198223ec13fd10041bdf3ee"
 }
