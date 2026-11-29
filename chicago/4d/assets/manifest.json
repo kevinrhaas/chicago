@@ -3965,7 +3965,7 @@
       "baked_ao": false,
       "bytes": 235436,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "10a259ae9d088bb53401cd6562f88b35efc7b9767cfcecf8dffd40c0176f415b",
+      "inputs_sha256": "c2bb3297bc240df3f640d975c5ecdff5fea9a8e870ca3f10660f1104ea1c3ed8",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "marshall_field_house_1905_prairie_conservatory"
@@ -4527,7 +4527,7 @@
       "baked_ao": false,
       "bytes": 337740,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "0378292be78d69f1b443228b28dd43abb8502f77329af53ff8fd8db29ca9f758",
+      "inputs_sha256": "1d38ad821d85bd09d437d51f504611003e695179f8af98a814b5d81f20ab5d29",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_east"
@@ -4537,7 +4537,7 @@
       "baked_ao": false,
       "bytes": 183688,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "c80c8f34b015b0ec9d4fbc23be246e02cdab48467717c7533bc1a5ef72e56c83",
+      "inputs_sha256": "b3077e9b3c49a592646515b69fed88cf281207a81b69c53ae12b0c31e0d9cd49",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_east_end"
@@ -4547,7 +4547,7 @@
       "baked_ao": false,
       "bytes": 692204,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "98b4d476da0c04de3c1bdf0ead9e8f05038ec0c71c4b20ea7f1b9bfb5e3d9f5e",
+      "inputs_sha256": "b728dd89e154ebc19c9908b06ec02a3cfc226376d5283020b614cc8582b99258",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_north"
@@ -4557,7 +4557,7 @@
       "baked_ao": false,
       "bytes": 1772832,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "8c3cbc0d9d05f9fa522d20026f04bc41d292c313b12dbd52947fc000cc854964",
+      "inputs_sha256": "65b6aae5e5d75690efaf59961d38fee406c0d5226452a0cd5b756dcb20145173",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_pavilion"
@@ -4575,9 +4575,9 @@
     "pullman_house_1729_prairie_conservatory__as_standing_1904.glb": {
       "archetype": "k13_conservatories",
       "baked_ao": false,
-      "bytes": 759004,
+      "bytes": 737692,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "9dc6b211b1cc23a21a275f47d87f8504562ecf05fc23928dbf4fbfc264d3faf7",
+      "inputs_sha256": "96d9ddd0395eda09b5077aab4ceb4d025c699ec202e0e3654e0f9f07e68b472b",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_house_1729_prairie_conservatory"

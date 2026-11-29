@@ -42,7 +42,7 @@
         2.4319498013560494
       ],
       "rotation_y": 3.1490277562032887,
-      "glb_sha256": "33753cacaa38e5035e8d72e0f568c4efa6c9770272b67ef2f03738313beeb916"
+      "glb_sha256": "72fbe2b3d0ca5af811b3d857ff535c43da49e4507dd7e2a1f767fa21b8a4d24d"
     },
     {
       "structure_id": "pullman_house_1729_prairie",
@@ -64,7 +64,7 @@
       "glb_sha256": "968ac3f1a0a55b4c5a44645336d4ce0b08a24dc1971398cb7d6a4181d557528b"
     }
   ],
-  "group_sha256": "52a69eaad1f244930367845a10a515f9607932f8ff1b899ee1f8e0458fbbc961",
+  "group_sha256": "a39762ef869249b3379a9c7a9b564dd29fc3dfd40fcae0b47e548c166e4f5f76",
   "rendered_flora": {
     "season": "winter",
     "lots": [
@@ -76,7 +76,7 @@
         "creeper": 54
       }
     ],
-    "street_trees": 38,
+    "street_trees": 37,
     "street_trees_m": 70,
     "street_furniture": [
       "hydrant.pictured.pullman",
@@ -110,38 +110,38 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "1d76c4415a93713c9e01d4b8400d4dbb0175f88a8eadb3414a66b7666f3be2ff"
+      "sha256": "3a75ba09bba414a944c828e1da83895c2e901a37f827befbe2f7f73e832b3199"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "90d02b3e6b6ac5d1ab27a0eb3088f72719a8c1f59a7624dd833db80b127268f2"
+      "sha256": "ad6a3705a8068b8cf60d0890b6780ac390e51e92fa99efbf0b85ce7dae5e794e"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "a103f17c2d5a18b12a39126c62c539dd69ad9a118939254589b0b579d4cb9c61"
+      "sha256": "b0b39325fb5ccf1e65af9388a9a7bf52df9c43876642d97767f174484f069778"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "e14bdeefac786c05cb3e4a7a65e262c792491d4f4b62951a122f8fec7eac9ea0"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "23dec0e5dda80547d8ee2ae86f1400fb1a4af2bd54ca0b53d7fe8d52f088cc84"
+      "sha256": "3d6717f3a805ac3302f550e9f4e937c9d88608fdb557249e3e195cc37f562b5a"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "38eb51f4eb2f6833341537404ff93b1079c262486cab9e196f38be655be2ac7a"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "83513a6667d725328ce9e0c5ed00c0a69ab3b61e5f4dbc9dfaccf6e6122def73"
+      "sha256": "018e0415f0a0609f206c5f0dc5c7e1e0ccabcdf0e17f2a5e7e59e3f12ad0526a"
     },
     {
       "file": "renderers/web/js/street-furniture.js",
-      "sha256": "b838523b13e22a6c73a887a81abebcb7dd1bf7e827647117784c29505423fa59"
+      "sha256": "e321705ed6609cba33382fcc302bdca193037e17ee622bebe36e70c8d950af65"
     }
   ],
-  "flora_sha256": "5c7b08e9128cc0bc15da21a05ea070df3cf35d92848767c6dde070d203bcd37c",
+  "flora_sha256": "b7aca84533c03ef849cd837208b88cb93aeb1da683a691b92833c2f60f22b2ab",
   "side_by_side": "docs/RESEARCH/photo-match/pullman_house_1729_prairie_ranges/taylor_16554_from_south-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
@@ -302,6 +302,10 @@
       "what": "[T-1934, 2026-11-08 (the 16555 sign-off)] re-rendered after data/front_yards/1904.json was regenerated: the court bed's three plants added, and the 18th Street flank's ivy re-laid on the rebaked house (the committed file was behind the models); against the previous render nothing in the render changes",
       "status": "within tolerance",
       "how": "compared render against render at full size; nothing over the bar moved"
+    },
+    {
+      "what": "[T-1934, 2026-11-29] re-rendered after the court was simplified to a flagged landing at +0.45 with one wide flight across it and the east walk opened to it, and the awning's stripes set to 16555's (0.061 m): from this camera the court lies behind the 18th Street wall and the change is at most a few pixels.",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
