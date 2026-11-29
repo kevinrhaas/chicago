@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1292,
+  "count": 1294,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -120,6 +120,18 @@
     {
       "id": "chicago_water_tower_1871",
       "name": "The Water Tower (W. W. Boyington, 1869), Chicago Avenue at Pine Street"
+    },
+    {
+      "id": "clinton_mather_drug_store_1871",
+      "name": "The drug store at the north-west corner of Clinton and Mather Streets"
+    },
+    {
+      "id": "clinton_mather_se_row_1871",
+      "name": "Frame stores and cottages at the south-east corner of Clinton and Mather Streets"
+    },
+    {
+      "id": "clinton_street_row_1871",
+      "name": "The row north of the drug store, Clinton Street west side, north of Mather"
     },
     {
       "id": "clybourn_cabins",
@@ -83315,7 +83327,7 @@
         },
         {
           "label": "These are this project's",
-          "text": "- **The block is wider than Andreas's.** The 1871 plan (a tracing of Mitchell's 1870 map) puts Clinton and Canal Streets about 104 m apart between building lines, more than the accounts' buildings fill. The mills are set where the most of Andreas's relations hold together: the west mill's south-west corner beside the church's north-east corner (\"almost touched\"), the main mill eighty feet east of it, the mills' south end eleven feet north of the Roelle works on Mather Street's line. That leaves about 15 m of yard between the main mill and Canal Street, where the kindling piles are stacked, so the mills front Canal Street across their yard rather than on its walk. The plan draws Mather Street only west of Clinton; its north line is carried east as the block's south edge. - **St. Paul's church.** Its front to Clinton Street, its long side on Mather's line, its painted white clapboard, shingle roof, pointed windows and door, its basement lights and front steps, and the cupola's place over the front gable, its open belfry and spire, are reconstructed as a plain frame parish church of 1868; its $15,000 cost (St. Michael's brick church cost $200,000) bounds it to that. - **The priest's house and the school.** Where they stood on the parish's ground and how they looked are not recorded: they are set on Clinton Street north of the church, a two-storey frame house of the size $3,000 bought and a two-storey frame school with a bell-cote of the size $5,000 bought. - **The mills.** Their windows, doors, unpainted boarding, the west mill's two storeys and the engine house's brick and its stack are reconstructed (Andreas: \"large wooden structures\"; Bateham \"started the steam engine\"). - **The match factory and the Huntoon Place.** The factory's owner, size and form are not recorded: a two-storey frame works. The Huntoon house's form is reconstructed as a large frame farm-house with a kitchen wing, set well back in a 52 by 75 m quarter of the block; its trees are not drawn. - **The yard.** Four kindling piles of about 5.4 by 16 m by 7.6 m (25 ft) along the Canal Street front and two more north of the mills hold about the thousand cords; four stacks of lumber stand between the mills. Their places, and the 750,000 shingles left out, are reconstructed. - **The hours.** The church is pinned alight at 9:50 so it is down by ten and its ruin is smouldering at the stop's half past ten; the Roelle works at 10:10, the match factory at 10:15, the mills and the yard at 10:20 (the 1871 fire data, burning by). The priest's house, the school and the Huntoon house take the fire map's hours. - **The stop's camera.** The stand is unchanged; it now looks north-east (40°, was 16.7°) so the church and the mills behind it fill the frame. - **Left out.** The drug store on the north-west corner of Clinton and Mather and the row north of it (Marshal Williams, Sheahan and Upton p. 163), which \"caught fire several times\" and were held for a while, are not drawn."
+          "text": "- **The block is wider than Andreas's.** The 1871 plan (a tracing of Mitchell's 1870 map) puts Clinton and Canal Streets about 104 m apart between building lines, more than the accounts' buildings fill. The mills are set where the most of Andreas's relations hold together: the west mill's south-west corner beside the church's north-east corner (\"almost touched\"), the main mill eighty feet east of it, the mills' south end eleven feet north of the Roelle works on Mather Street's line. That leaves about 15 m of yard between the main mill and Canal Street, where the kindling piles are stacked, so the mills front Canal Street across their yard rather than on its walk. The plan draws Mather Street only west of Clinton; its north line is carried east as the block's south edge. - **St. Paul's church.** Its front to Clinton Street, its long side on Mather's line, its painted white clapboard, shingle roof, pointed windows and door, its basement lights and front steps, and the cupola's place over the front gable, its open belfry and spire, are reconstructed as a plain frame parish church of 1868; its $15,000 cost (St. Michael's brick church cost $200,000) bounds it to that. - **The priest's house and the school.** Where they stood on the parish's ground and how they looked are not recorded: they are set on Clinton Street north of the church, a two-storey frame house of the size $3,000 bought and a two-storey frame school with a bell-cote of the size $5,000 bought. - **The mills.** Their windows, doors, unpainted boarding, the west mill's two storeys and the engine house's brick and its stack are reconstructed (Andreas: \"large wooden structures\"; Bateham \"started the steam engine\"). - **The match factory and the Huntoon Place.** The factory's owner, size and form are not recorded: a two-storey frame works. The Huntoon house's form is reconstructed as a large frame farm-house with a kitchen wing, set well back in a 52 by 75 m quarter of the block; its trees are drawn under “The Huntoon Place's trees: how many, where and what kind”. - **The yard.** Four kindling piles of about 5.4 by 16 m by 7.6 m (25 ft) along the Canal Street front and two more north of the mills hold about the thousand cords; four stacks of lumber stand between the mills. Their places, and the 750,000 shingles left out, are reconstructed. - **The hours.** The church is pinned alight at 9:50 so it is down by ten and its ruin is smouldering at the stop's half past ten; the Roelle works at 10:10, the match factory at 10:15, the mills and the yard at 10:20 (the 1871 fire data, burning by). The priest's house, the school and the Huntoon house take the fire map's hours. - **The stop's camera.** The stand is unchanged; it now looks north-east (40°, was 16.7°) so the church and the mills behind it fill the frame. - **Left out.** The drug store on the north-west corner of Clinton and Mather and the row north of it (Marshal Williams, Sheahan and Upton p. 163), which \"caught fire several times\" and were held for a while, are not drawn. (Drawn by under “The fronts round St. Paul's at Clinton and Mather: the drug store on the north-west corner, the row north of it, and the south-east corner”.)"
         },
         {
           "label": "Covers",
@@ -83331,6 +83343,7 @@
         }
       ],
       "work_refs": [
+        "T-3846",
         "T-3831"
       ]
     },
@@ -83448,6 +83461,167 @@
       ],
       "work_refs": [
         "T-3831"
+      ]
+    },
+    {
+      "id": "L-1871-clinton-mather-fronts-3846",
+      "title": "The fronts round St. Paul's at Clinton and Mather: the drug store on the north-west corner, the row north of it, and the south-east corner",
+      "section": "per_subject",
+      "subjects": [
+        "clinton_mather_drug_store_1871",
+        "clinton_mather_se_row_1871",
+        "clinton_street_row_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_drug_store_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_drug_store_1871",
+          "phase": "store_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_drug_store_1871",
+          "phase": "store_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_drug_store_1871",
+          "phase": "store_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_se_row_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_se_row_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_se_row_1871",
+          "phase": "row_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_se_row_1871",
+          "phase": "row_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_se_row_1871",
+          "phase": "row_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_mather_se_row_1871",
+          "phase": "row_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_street_row_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_street_row_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_street_row_1871",
+          "phase": "row_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_street_row_1871",
+          "phase": "row_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "clinton_street_row_1871",
+          "phase": "row_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-28, on earlier work's leftovers: *\"Go ahead and fix those then\"*. The Great Fire jaunt's St. Paul's stop had empty ground and the context fill's sheds back from the street on the north-west corner of Clinton and Mather, where Marshal Williams put \"a drug store on the opposite side of the street — on the northwest corner, and a row of buildings north of it, and these caught fire several times. We held the fire at bay\" (Sheahan and Upton 1871, p. 163), and a three-storey brick warehouse from the fill on the south-east corner. Three records on the landmark 1871 archetype now stand there: The drug store at the north-west corner of Clinton and Mather Streets, The row north of the drug store, Clinton Street west side, north of Mather and Frame stores and cottages at the south-east corner of Clinton and Mather Streets; the warehouse gives way to the last."
+        },
+        {
+          "label": "These are this project's",
+          "text": "- **The drug store.** That a drug store stood on the corner is Williams's; its keeper is not known. Edwards' 1871 directory's list of retail druggists (pp. 1009-1010) has none on Clinton Street south of Madison, so the directory either missed it or it opened after the canvass, and no name is lettered on it. Its size (about 26 by 52 feet), its two storeys of painted clapboard under a shingle gable behind a square board front, its shop windows and door on Clinton Street with awnings, and its side door and windows on Mather Street are reconstructed as a West Side frame corner store of the period. - **The row north of it.** How many buildings Williams's \"row\" held, their trades and their forms are not recorded and no picture is known. Six frame buildings are drawn on the 41 m of Clinton Street's west side north of the drug store: three stores with dwellings over them (two behind board fronts), a store and dwelling under its own gable, and two storey-and-a-half cottages set back behind dooryards. The directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on this block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood on, so no occupant is named. - **Their hours.** Both are pinned alight at 10:40 (the 1871 fire data, burning by): held while the church burned and fell, and until Williams took his engines to Bateham's mills (given up at half past ten). At the stop's half past ten they stand across Clinton Street from the church's ruin. - **The south-east corner.** No account or directory entry describes it. The directory's South Canal and South Clinton Street numbers south of Mather are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and labourers' and teamsters' houses: a street of small frame shops and cottages. So the context city's brick warehouse is replaced by a frame corner store behind a board front, a frame cottage, a store and dwelling, a second cottage and a board shed at the back of the lots, every one of them reconstructed. They take the fire map's hour."
+        },
+        {
+          "label": "Covers",
+          "text": "`clinton_mather_drug_store_1871.built`, `clinton_mather_drug_store_1871.store_1871.footprint`, `clinton_mather_drug_store_1871.store_1871.form.composition`, `clinton_mather_drug_store_1871.store_1871.form.wall_material`, `clinton_street_row_1871.function`, `clinton_street_row_1871.built`, `clinton_street_row_1871.row_1871.footprint`, `clinton_street_row_1871.row_1871.form.composition`, `clinton_street_row_1871.row_1871.form.wall_material`, `clinton_mather_se_row_1871.function`, `clinton_mather_se_row_1871.built`, `clinton_mather_se_row_1871.row_1871.footprint`, `clinton_mather_se_row_1871.row_1871.position`, `clinton_mather_se_row_1871.row_1871.form.composition`, `clinton_mather_se_row_1871.row_1871.form.wall_material`"
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Rascher or Sanborn sheet of the West Side before the fire, a directory entry naming the druggist at Clinton and Mather, or a picture of the corner replaces the forms above."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3846)."
+        }
+      ],
+      "work_refs": [
+        "T-3831",
+        "T-3846"
+      ]
+    },
+    {
+      "id": "L-1871-huntoon-trees-3846",
+      "title": "The Huntoon Place's trees: how many, where and what kind",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Andreas (vol. 2, p. 717) says of the Huntoon Place, the north-west quarter of the block of Harrison, Mather, Canal and Clinton Streets, that \"the residence stood well back from the street, and the lot was filled with large trees\". Earlier work built the house and left the trees out. the lay 1871 street furniture tool now sets two dozen grown trees about the house in its grounds (ground trees in the 1871 street trees data, each with the ground's own card), clear of the house and the lot's edges, and the street-trees layer draws them as it draws the city's elms; the fire map strips and chars them when it reaches the block."
+        },
+        {
+          "label": "These are this project's",
+          "text": "the number (24 for Andreas's \"filled with large trees\"), each tree's place, their size (taller than the street trees, as a grove planted some forty years earlier would be), and their kind: the account names none, so they are drawn as the American elm the street trees are."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a picture of the Huntoon Place or of Judge Caton's house, or a description naming its trees, replaces the count, places and kind."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3846)."
+        }
+      ],
+      "work_refs": [
+        "T-3831",
+        "T-3846"
       ]
     },
     {
