@@ -367,7 +367,7 @@
       "baked_ao": false,
       "bytes": 712604,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "1586be6b07904374d539ca7760464ef5ed3b4f1c3afec9ff9bcf737647c7ebe8",
+      "inputs_sha256": "7df3dce276bbb3ec08078db9d9c46e2f4a218a6f645f332c3c54e3b7efe34c78",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "corner_block_2133_indiana"
@@ -1376,7 +1376,7 @@
       "baked_ao": false,
       "bytes": 129908,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "b8103ba0ab5b2d4931291fce09792154a84c80828156b648dd96850a6acbfe45",
+      "inputs_sha256": "238ab0426282172ba3cffbf636a3d056b712df64192d64bde673cd49b605546b",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "high_house_2021_prairie_coach_house"
@@ -3085,7 +3085,7 @@
       "baked_ao": false,
       "bytes": 82384,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "963b0c4babcdbcfdcf41064e44a382cc8f3a0efadbc6c614d8c3afedd62117d0",
+      "inputs_sha256": "e95f3ccb945837571b285c68e38b9ff0b125cde4e8be56010a430e7c8e3c05f6",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_212_e22nd"
