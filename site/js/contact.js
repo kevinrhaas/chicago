@@ -1,12 +1,18 @@
 /* Contact page (T-3741). Every message is first saved to the project's Firestore
-   (`messages`, which only the owner can read, on /4d/walk/visitors.html), then FormSubmit
-   is asked to email it on. Either one landing counts as sent; if both fail, the visitor
-   gets a mailto with their words filled in. Without JS the form posts to FormSubmit and
-   comes back to ?sent=1. The fields written here are held to the rules' hasOnly list in
-   chicago/4d/docs/SIGN-IN.md by chicago/4d/tools/test_contact_messages.mjs. */
+   (`messages`, which only the owner can read, on /4d/walk/visitors.html).
+   T-3850: with MAIL_FUNCTION on, that saved message IS the email: the project's mail function
+   (chicago/4d/firebase/functions) sends it from noreply@mail.chicago.polecat.live with a
+   reply-to of the writer, and nothing else is asked. Until the function is live, FormSubmit
+   is asked to email it on as before, and either one landing counts as sent. If nothing
+   lands, the visitor gets a mailto with their words filled in; without JS the form is that
+   mailto. The fields written here are held to the rules' hasOnly list in
+   chicago/4d/docs/SIGN-IN.md by chicago/4d/tools/test_sign_in.mjs. */
 (function () {
   'use strict';
   var TO = 'kevin.haas@polecat.live';
+  // The same switch as SIGN_IN.mail.function (chicago/4d/renderers/web/js/sign-in-config.js);
+  // chicago/4d/tools/test_mail.mjs holds the two equal.
+  var MAIL_FUNCTION = false;
   // The Firebase web config is public by design (chicago/4d/renderers/web/js/sign-in-config.js);
   // the security rules are what decide who may write and read.
   var PROJECT = 'chicago-61643', KEY = 'AIzaSyBxCJiD-E2s72C5WV8J101WtjCqDxGztDw';
@@ -64,6 +70,7 @@
     var ok = function () { return true; }, no = function () { return false; };
     // Saved first, so the email can never be the only copy; the email is asked for either way.
     save(data).then(ok, no).then(function (stored) {
+      if (MAIL_FUNCTION) return stored;
       return ping(data).then(ok, no).then(function (mailed) { return stored || mailed; });
     }).then(function (landed) {
       if (landed) { form.reset(); done(); return; }

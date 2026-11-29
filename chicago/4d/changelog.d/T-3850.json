@@ -1,0 +1,8 @@
+{
+  "title": "Email accounts are confirmed, and invitations sign you in",
+  "kind": "improvement",
+  "items": [
+    "A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.",
+    "An invitation's button signs you straight in on any device, with no password to set up."
+  ]
+}

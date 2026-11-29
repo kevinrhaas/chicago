@@ -17,9 +17,11 @@
  *            with that page's last steps.
  *   context  the display reset (a lost WebGL context), filed at once by the page it hit.
  *   error    an uncaught error or a rejected promise, the first of each message, three a page.
- * A bug, a crash and a context loss also email the owner (FormSubmit, as the contact page
- * does), at most MAIL_PER_DAY automatic ones a device a day so a looping crash cannot fill
- * his inbox. Errors are recorded and not emailed.
+ * A bug, a crash and a context loss also email the owner, at most MAIL_PER_DAY automatic ones
+ * a device a day so a looping crash cannot fill his inbox. Errors are recorded and not emailed.
+ * T-3850: with the mail function live (SIGN_IN.mail.function) the stored report IS the email:
+ * the function (chicago/4d/firebase/functions) mails it from noreply@mail.chicago.polecat.live
+ * with the same caps, and the page sends nothing else. Until then the page asks FormSubmit.
  *
  * WHERE IT SENDS. Only where the sign-in gate runs (SIGN_IN.hosts, not under automation),
  * so a local serve, the smoke and the film tools never write to the live project. Elsewhere
@@ -178,6 +180,7 @@ export function createBugReports({
   const loc = win.location || {};
   const site = siteOf(loc.hostname);
   const live = sendsFrom({ config, hostname: loc.hostname, webdriver: !!win.navigator?.webdriver });
+  const mailedByFunction = !!config?.mail?.function;
   const errors = createErrorRing({ now });
   let account;          // undefined until sign-in has answered; null when nobody is signed in
   let extra = () => ({});
@@ -262,7 +265,10 @@ export function createBugReports({
       entry.error = textOf(err);
       console.warn('[4D Chicago] report not stored', entry.error);
     }
-    if (mailOk) {
+    if (mailOk && mailedByFunction) {
+      // The function mails what was stored; a report that did not store cannot be mailed.
+      entry.mailed = entry.stored ? 'function' : false;
+    } else if (mailOk) {
       try { entry.mailed = await net.mail(mailBody(r, { reportUrl: entry.stored ? reportUrl(id) : '' })); }
       catch (err) { entry.mailError = textOf(err); }
     }
