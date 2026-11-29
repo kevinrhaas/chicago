@@ -27,7 +27,8 @@ it requires:
   4. a walk square to its door (T-3773; the owner, 2026-11-26, at 2010 Prairie: "the walkway
      straight to the door from the sidewalk, it's not straight"): the first leg's middle is the
      stair's axis, which is the front door's (data/humans/doors_1904.json's hung plan) unless the
-     entrance kit stands the stair off the door where a picture draws it so (`stoop_v_m`), and a
+     entrance kit stands the stair off the door where a picture draws it so (`stoop_v_m`), or the
+     door is a porch door behind an arch, off the arch's axis by its `offset_m` (T-3634), and a
      walk that does not turn runs out on that line. A side stoop's walk leaves from its flight's
      end, and a house with no hung front door has no line to be held to.
   5. a walk you can see (the owner, 2026-11-29, at 1905 Prairie: "bad walkway make sure the
@@ -431,7 +432,8 @@ def worked_houses():
 def stair_axes() -> dict:
     """Rule 4's line for each worked house (T-3773): its hung front door's middle along the front
     (data/humans/doors_1904.json, the plan in the model's frame), or the entrance kit's `stoop_v_m`
-    where a picture stands the stair off the door; a side stoop's house is not held to one."""
+    where a picture stands the stair off the door, less a porch door's offset off its arch's axis
+    (T-3634); a side stoop's house is not held to one."""
     try:
         rows = json.loads((ROOT / "data" / "humans" / "doors_1904.json").read_text())["structures"]
     except (OSError, ValueError, KeyError):
@@ -454,7 +456,10 @@ def stair_axes() -> dict:
         kit = (kits[0] if kits else {}).get("k01.opening.door_leaf") or {}
         if kit.get("side_stoop"):
             continue
-        out[sid] = float(kit["stoop_v_m"]) if "stoop_v_m" in kit else door[sid]
+        # T-3634: a porch door behind an arch stands `offset_m` off the arch's axis, and the stair
+        # comes down out of the arch (2021's, the Chicagology photograph), so its line is the arch's
+        off = float((kit.get("porch_door") or {}).get("offset_m", 0.0))
+        out[sid] = float(kit["stoop_v_m"]) if "stoop_v_m" in kit else door[sid] - off
     return out
 
 
