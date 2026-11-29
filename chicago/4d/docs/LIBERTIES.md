@@ -47560,14 +47560,31 @@ Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked o
 again; the loads as plain shapes on them; the run as the gait layer's measured run baked on
 each dress's far body; and the burning district's glow on them, an even orange light on their own
 colours (strongest by night and near the fire), not lit from where each fire stands.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd).
+**The scenes about the visitor in free roam (T-3816, third part, 2026-11-29):** the owner, 2026-11-28:
+"you can do things like this on a loop through the blocks, and duplicate those scenes as
+appropriate in the city ... So you could stand and see them pass". With the fire clock open, the
+street the visitor stands in has whole figures passing on it, from the same accounts: a trunk dragged
+on its cord with a boy beside the man (A p. 734), bundles on a shoulder and in a woman's arms (A pp.
+729, 734), a feather bed on a man's back and a canary in its cage (A p. 746), the sick woman borne in
+her doubled mattress by two men (A p. 734), papers and a basket (A pp. 729, 732), people running from
+the fire where it has come to the street (Frear, A p. 736), sightseers going toward it (Goodspeed pp.
+292-293), a mother and child resting at the walk's edge by their goods (A p. 746: "Every block or two
+we would sit down on the edge of the sidewalk"), and, far off, three people watching it ("Very little
+was said by anyone", A p. 746). Reconstructed: that these groups, and no others, are the ones on
+every street; their makeup, dresses and paces; which group comes to which street by the minutes until
+the fire reaches it (`renderers/web/js/fire-scenes.js` `streetKind`: ahead within two hours, running
+within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of
+the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a
+loop (a device of the reconstruction, not a claim that the same family went by twice).
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes in free roam).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
-`renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816).
+`renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
+(`GROUPS`, `WALKING`, `planScenes`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes in free roam).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 

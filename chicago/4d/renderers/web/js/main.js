@@ -3083,6 +3083,8 @@ async function boot() {
     async catchAt(e, n) { return (await fireEngine())?.catchTime(e, n) ?? null; },
     /** What the fire is doing at a place at the fire time: { phase: 'none'|'before'|'burning'|'burnt', heat, minutesToFront, … }. */
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
+    // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
+    alightNear: (e, n) => fireState.engine?.nearestAlight?.(e, n) ?? Infinity,
     snapshot: () => fireState.engine?.snapshot() ?? null,
     /** QA: run the drawn fire on (smoke and sparks fill in) without moving the fire time. */
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),
@@ -5166,6 +5168,8 @@ async function boot() {
         if (name) out.push({ key: a.id, actor: a, name, personId: a.personId, grade: gradeOf(a.person) });
       }
       for (const m of api.jauntStage?.named ?? []) if (m.name) out.push(m);
+      // T-3816: and the fire night's scenes about the visitor in free roam.
+      for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
       return out;
     },
   });
@@ -5990,7 +5994,7 @@ async function boot() {
     if (nameCard && (!hit || nameCard.depth < hit.distance)) {
       popup.close();
       if (nameCard.staged) {
-        api.jauntStage?.meet({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
+        meetStaged({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
         if (nameCard.personId) void openPersonCard(nameCard.personId);
         else hud.say(nameCard.name);
       } else api.humans.select({ actor: nameCard.actor });
@@ -6005,7 +6009,7 @@ async function boot() {
     const staged = pickStaged(ndc);
     if (staged && (!figure || staged.distance < figure.distance) && (!hit || staged.distance < hit.distance)) {
       popup.close();
-      api.jauntStage.meet(staged, { e: walker.state.e, n: walker.state.n });
+      meetStaged(staged, { e: walker.state.e, n: walker.state.n });
       if (staged.personId) void openPersonCard(staged.personId);
       // An unnamed figure given a name of ours (T-3553) says it with what they stand for.
       else hud.say(staged.about ? `${staged.name}: ${staged.about}` : staged.name);
@@ -6543,7 +6547,7 @@ async function boot() {
   // in the city just outside the burning area"): the Great Fire on a clock the visitor runs, over
   // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
   // first use; Leave puts the fire out and gives back the scene's own hour.
-  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 } };
+  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null };
   async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
     if (String(YEAR) !== '1871' || fireRoam.opening) return false;
     fireRoam.opening = true;
@@ -6593,9 +6597,13 @@ async function boot() {
             return where;
           },
         },
-        standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute()),
-        onLeave: () => { fireRoam.bar = null; void api.fire.set(null); },
+        standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
+          { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
+        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); void api.fire.set(null); },
+        // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
+        units: () => hud.settings.units,
       });
+      void startFireScenes();
       return true;
     } finally { fireRoam.opening = false; }
   }
@@ -6609,9 +6617,50 @@ async function boot() {
     fireRoam.sky.m = m; fireRoam.sky.at = now;
     void api.timeOfDay.set(iso.slice(11, 16), { date: iso.slice(0, 10), transient: true });
   });
+  // T-3816, third part (the owner, 2026-11-28: "you can do things like this on a loop through the
+  // blocks, and duplicate those scenes as appropriate in the city ... So you could stand and see
+  // them pass"): about the visitor in free roam, the fire night's people pass on the street they
+  // stand in, on a loop (fire-scenes.js plans them by the fire's minutes to that street), played
+  // as a jaunt stop's scene is (jaunt-stage.js), in a stage of their own. Planned again when the
+  // visitor walks off the block, the fire changes the street, or the loop runs out.
+  async function startFireScenes() {
+    if (fireRoam.scenes || !api.humans) return;
+    const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
+      import('./jaunt-stage.js'), import('./stage-props.js'), import('./fire-scenes.js')]);
+    if (fireRoam.scenes || !api.humans) return;
+    const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+      eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
+      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null } });
+    const fs = { stage, plan: null, seq: 0, since: 0, finder: null,
+      release() { stage.release(); fs.plan = null; },
+      update(dt) {
+        const engine = fireState.engine;
+        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan) fs.release(); return; }
+        fs.since += dt;
+        if (fs.since >= 1) {
+          fs.since = 0;
+          fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
+          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock })) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+            if (fs.plan.stage) stage.sync(fs.plan, { arrived: true }); else stage.release();
+          }
+        }
+        stage.update(dt);
+      },
+    };
+    fireRoam.scenes = fs;
+    api.fireScenes = {
+      pick: (ray) => stage.pick(ray), meet: (hit, v) => stage.meet(hit, v),
+      get named() { return stage.named; }, get plan() { return fs.plan; },
+      snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null } : null, ...stage.snapshot() }),
+      update: (dt) => fs.update(dt),
+    };
+  }
   api.fireRoam = {
     open: (o) => openFireRoam(o),
     get bar() { return fireRoam.bar; },
+    get scenes() { return api.fireScenes?.snapshot() ?? null; },
   };
   // Home's fourth choice in 1871: free roam from the O'Leary barn, the fire about to catch.
   {
@@ -7458,11 +7507,14 @@ async function boot() {
   // T-3553: the staged castmate of a jaunt stop under `ndc` (the crosshair when null), or null.
   const stageRay = new THREE.Raycaster();
   function pickStaged(ndc = null) {
-    if (!api.jauntStage?.pick) return null;
+    if (!api.jauntStage?.pick && !api.fireScenes?.pick) return null;
     stageRay.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
     stageRay.far = 220;
-    return api.jauntStage.pick(stageRay);
+    // T-3816: the fire night's scenes in free roam are staged the same way.
+    const a = api.jauntStage?.pick?.(stageRay) ?? null, b = api.fireScenes?.pick?.(stageRay) ?? null;
+    return a && b ? (a.distance <= b.distance ? a : b) : a ?? b;
   }
+  const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor));
   // T-3404: the tag (and only the tag) also names a person under the crosshair — a driver
   // on their box, a figure on the walk — nearer than the building behind them.
   const peopleLook = createPeopleLook({
@@ -8523,6 +8575,8 @@ async function boot() {
     api.streetTalk?.update(frameDt);
     // T-3553: a jaunt stop's staged history plays on the same clock as the people.
     api.jauntStage?.update(frameDt);
+    // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
+    api.fireScenes?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).
     api.fire?.update(frameDt, camera);
     // T-3524: the doors people hold open swing toward open, or shut behind them.

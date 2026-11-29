@@ -749,6 +749,21 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const phase = minute < tc ? 'before' : st.heat > 0.05 ? 'burning' : 'burnt';
       return { phase, tc, minutesToFront: tc - minute, ...st };
     },
+    /**
+     * T-3816: how far (m) from (e, n) the nearest building alight is, to its nearest side
+     * (Infinity where none burns). The fire map's front passes over yards and streets too; what
+     * a visitor sees burning is the buildings, so the fire clock's words go by this.
+     */
+    nearestAlight(e, n) {
+      if (minute === null) return Infinity;
+      let best = Infinity;
+      for (const rec of recs) {
+        if (rec.kind === 'tree' || !rec.st || !(rec.st.heat > 0.05)) continue;
+        const d = Math.max(0, Math.hypot(rec.e - e, rec.n - n) - Math.max(rec.w ?? 0, rec.d ?? 0) / 2);
+        if (d < best) best = d;
+      }
+      return best;
+    },
     /** Rebuild the drawn fire for the current detail tier. */
     retier() {
       if (!fx) return;

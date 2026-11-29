@@ -215,6 +215,22 @@ it comes). A line says where the visitor stands against it. The sky is relit as 
 ten fire minutes at most), and the night's crowd and the fire follow the clock. Leave puts the fire out.
 Nothing here is new evidence: the clock reads the fire data (T-3687) as the jaunt does.
 
+**As built (T-3816, third part, 2026-11-29): the scenes about the visitor in free roam.** The owner
+(2026-11-28): "you can do things like this on a loop through the blocks, and duplicate those scenes
+as appropriate in the city ... So you could stand and see them pass". With the fire clock open,
+`renderers/web/js/fire-scenes.js` plans the street the visitor stands in by the minutes until the
+fire reaches it: ahead of it (within two hours), the carrying groups above (the trunk on its cord with
+a boy beside, bundles, the feather bed and the canary, the doubled mattress, papers and a basket) go
+away from it along the walk on their right, sightseers come the other way, and with half an hour in
+hand a mother and child sit resting by their goods; where it has come (its first three quarters of an
+hour), people run out of it; far off, three stand watching it and sightseers go toward it; behind it
+and before the barn catches, nobody. Each group walks an 80 m stretch past the visitor and begins it
+again out of sight, on a loop; the plan is made again when the visitor walks off the block, when the
+fire changes the street, or after eight minutes. They are played as a jaunt stop's scene is, by a
+jaunt stage of the page's own (jaunt-stage.js), whole figures between the visitor and the crowd's
+28 m edge; a phone keeps the scene with fewer (the mattress, the goods and the resting pair are the
+desktop's). Firemen on a loop wait for the engines (T-3830).
+
 The near tier is what T-3814 does now: the staged figures each stop holds (whole people, picked and
 named), carrying their goods with a held arm and a prop, loading a wagon, bearing a sick neighbour in a
 mattress. A `tier: "desktop"` castmate is left out at Light, so a phone keeps the scene with fewer.
