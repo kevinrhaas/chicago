@@ -1591,6 +1591,36 @@
     ],
     "note": "Andreas p. 719: 'At 2:30, Wright's stable on the southeast corner of State and Kinzie streets, at the northern end of the viaduct, took fire.' Caught at half past two, alight while the stop is read (T-3831)."
    }
+  },
+  "clinton_mather_drug_store_1871": {
+   "fate": "collapses",
+   "note": "The frame drug store on the north-west corner of Clinton and Mather (Sheahan and Upton p. 163).",
+   "burning_by": {
+    "t": "1871-10-08T22:40",
+    "grade": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Marshal Williams (Sheahan and Upton p. 163): the drug store on the north-west corner 'and a row of buildings north of it ... caught fire several times. We held the fire at bay, and the next thing I knew the fire was in Bateham's planing mill.' Held while the church burned (down by ten, Andreas p. 717) and until the engines went to the mills (given up at half past ten); pinned alight at 10:40, after the stop's half past ten (T-3846)."
+   }
+  },
+  "clinton_street_row_1871": {
+   "fate": "collapses",
+   "note": "The frame row north of the drug store (Sheahan and Upton p. 163).",
+   "burning_by": {
+    "t": "1871-10-08T22:40",
+    "grade": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Marshal Williams (Sheahan and Upton p. 163): the drug store on the north-west corner 'and a row of buildings north of it ... caught fire several times. We held the fire at bay, and the next thing I knew the fire was in Bateham's planing mill.' Held while the church burned (down by ten, Andreas p. 717) and until the engines went to the mills (given up at half past ten); pinned alight at 10:40, after the stop's half past ten (T-3846)."
+   }
+  },
+  "clinton_mather_se_row_1871": {
+   "fate": "collapses",
+   "note": "Frame stores and cottages south of Mather Street, in the fire's path north from Taylor Street (Andreas pp. 712-718); the fire map's hour."
   }
  },
  "model": {

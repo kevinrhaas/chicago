@@ -67,4 +67,10 @@ The second jaunt uses six of the first's anchors; the table holds for both.
   named and are fill.
 - The gas works and Conley's Patch at the Parmelee stop are out of its view.
 - At St. Paul's: the drug store on the north-west corner of Clinton and Mather, and the
-  row north of it, are fill.
+  row north of it, are fill. **Done by T-3846**: both are drawn (L-1871-clinton-mather-fronts-3846),
+  the fill's warehouse on the south-east corner gives way to frame shops and cottages, and the
+  Huntoon Place has its trees (L-1871-huntoon-trees-3846).
+- **T-3846**: the State and Kinzie stop's stand was on State Street's east walk, 25 m south of
+  Wright's stable, looking along the fronts south of it, so the nearest front filled the view.
+  It now stands in State Street's roadway at the foot of the viaduct (816, 226), looking across
+  the stable's yard at it (yaw 48.4).
