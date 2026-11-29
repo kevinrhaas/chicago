@@ -308,4 +308,35 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   ok(crowd.createWarmer(null, {}).warm(mesh(mat('x'))) instanceof Promise, 'without a renderer the warm settles at once');
 }
 
+// ── T-3553 (owner, 2026-11-29): the near figures, as the crowd draws them while they wait ──
+{
+  const acquired = [], released = [];
+  const store = { acquire(id, lod) { acquired.push(`${id}.${lod}`); return new Promise(() => {}); }, release(id, lod) { released.push(`${id}.${lod}`); } };
+  const fig = (id, e, n, more = {}) => ({ id, personId: id, e, n, heading: 0, state: 'standing', inRange: true, body: null, disposed: false, indoors: false,
+    instance: { appearance: { asset_id: `dress_${id}` } }, ...more });
+  // Henry's day stands him on Miss Robinson's spot; the spacing pass has stepped him aside.
+  const robinson = fig('robinson', 0, 6, { body: {} });
+  const henry = fig('henry', 0, 6, { spaceE: 0.7, spaceN: 0 });
+  const far = fig('far', 0, 80, { inRange: false });
+  const humans = { actors: [robinson, henry, far], assets: store, shown: true };
+  const layer = crowd.createCrowd({ humans, days: { outdoors: () => [] }, tier: 'full' });
+  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
+  layer.update(0.1, camera, { e: 0, n: 0 });
+  const near = layer.sample(10);
+  const h = near.find((p) => p.key === 'henry');
+  ok(h && Math.abs(h.e - 0.7) < 1e-6, `one waiting for his body is drawn where the spacing stands him, not inside the figure on his spot (${JSON.stringify(h)})`);
+  ok(!near.some((p) => p.key === 'robinson'), 'a figure drawn is not drawn again here');
+  ok(acquired.includes('dress_henry.3'), `the dress of one waiting near has its coarsest level kept loaded (${acquired})`);
+  ok(!acquired.includes('dress_robinson.3'), 'not the dress of one already drawn whole');
+  // Miss Robinson walks out of her figure's range: drawn here at once, not after the next read.
+  robinson.inRange = false; robinson.n = 150;
+  layer.update(0.5, camera, { e: 0, n: 0 });
+  ok(layer.sample(10).some((p) => p.key === 'robinson'), 'a figure going out of range is drawn here at once');
+  // Henry's figure stands, and he walks far off: the level kept for him is let go.
+  henry.body = {}; henry.n = 200;
+  for (let i = 0; i < 4; i++) layer.update(0.5, camera, { e: 0, n: 0 });
+  ok(released.includes('dress_henry.3'), `the level kept is let go once no one in that dress is near (${released})`);
+  layer.dispose();
+}
+
 console.log(`test_crowd: PASS (${checks} checks)`);
