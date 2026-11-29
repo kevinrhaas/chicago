@@ -413,9 +413,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   function poseNamed(nb) {
     const st = nb.rec.st;
     for (const p of nb.pieces) {
-      // T-3869: or anything standing above its eave (a mansard, a cornice's crown, a belvedere),
-      // which a flagstaff or a dome over the rest kept under the 0.72.
-      const roofPiece = p.hfrac > 0.72 || (p.box.min.y + p.box.max.y) / 2 - nb.rec.base > 0.95 * nb.rec.h;
+      const roofPiece = p.hfrac > 0.72;
       let charK = st.char, k = 0;
       if (nb.rec.fate === 'collapses') k = st.fall;
       else if (roofPiece) k = st.roof;
