@@ -1,0 +1,7 @@
+{
+  "title": "1871 runs smoother as you turn",
+  "kind": "fix",
+  "items": [
+    "The 1871 city spends far less time each frame working out which ground is in view, so turning on the fire night is steadier."
+  ]
+}
