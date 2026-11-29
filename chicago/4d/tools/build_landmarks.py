@@ -791,6 +791,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                      "position_grade": g.get("position_grade", g["grade"]),
                      "surface_grade": g.get("surface_grade", "reconstructed"),
                      "placed_by": g["placed_by"], "sources": g["sources"], "note": g.get("note", ""),
+                     **({"feather_m": g["feather_m"]} if g.get("feather_m") else {}),
                      "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys]})
     tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
               if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]
