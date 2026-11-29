@@ -7031,3 +7031,7 @@ published desktop/phone and original performance gates before
 merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
 No production promotion is part of this pass.
 
+
+### T-3864 — Shared natural facial hair and smooth eyelid closure
+
+Owner-requested implementation: balanced photographed moustache/beard envelopes, paired procedural roots with natural fine variation, protected lips and thick eyelid closure. Original identities, head fits, photo-page residency and Light floor retained. Release qualification and dev deployment are tracked on T-3864 and its PR; see STATUS and L-facial-hair-balance-3864.

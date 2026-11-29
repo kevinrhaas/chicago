@@ -28,8 +28,8 @@
     1024,
     1024
    ],
-   "bytes": 328917,
-   "sha256": "abb11641809ec63b83fca07be870dfacfe77dc80223a959a2f918f5ce8bf09ff",
+   "bytes": 329000,
+   "sha256": "3c5b582da504079b6716116d7df88ab60c61e83fc518744bdce59d7b0d9b38d2",
    "gpu_bytes_rgba8_mipmaps": 5592406
   }
  },
@@ -526,8 +526,8 @@
       1024,
       1024
      ],
-     "bytes": 207032,
-     "sha256": "bf0839fc11fbb8e243109b914cc0771381d771480f29be34ee5a16d529b914fe",
+     "bytes": 207212,
+     "sha256": "91c19abc328165f79b754a5a6b89acf0002184d89ad8237294a94bb7fdbff080",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -536,8 +536,8 @@
       512,
       512
      ],
-     "bytes": 61906,
-     "sha256": "f1848a83fc00f26e62f28681f3446c181110b1048f8b568aaa29a3e36c455df9",
+     "bytes": 62052,
+     "sha256": "281a443c57cc627b9dbb05cf31cf3afd0f3beebcb068e5aa53af03e6991d683b",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -632,8 +632,8 @@
       1024,
       1024
      ],
-     "bytes": 206211,
-     "sha256": "54ffd85650527ff00985949db95d9a9afe4875e1c77aafffd00e9accc0a73b39",
+     "bytes": 206212,
+     "sha256": "e334af04fd046d21ff43a629aff2b169cc6c427b8d4657dfe5e06da45114d85c",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -642,8 +642,8 @@
       512,
       512
      ],
-     "bytes": 61043,
-     "sha256": "feb43cd7ca8701f117967cf000922cda13ba8e8ddbd3913a46b0f693ffe0e50b",
+     "bytes": 61077,
+     "sha256": "e5dfb20392544b593ff98dd23b5351380d9247b3be029c59492e98f7597c867e",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -791,8 +791,8 @@
       1024,
       1024
      ],
-     "bytes": 212101,
-     "sha256": "3a2957be1262d3697d8600d821038ff22abbd61b0a1ddefcbe5278af784886fb",
+     "bytes": 212593,
+     "sha256": "6be2c5323f257022c50a524ac48d9fa4f1a9ca58e179193bd54df94d6deae76a",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -801,8 +801,8 @@
       512,
       512
      ],
-     "bytes": 63969,
-     "sha256": "c951de84e8ab270edb41a22a5eb4f11d0925953282774be6cb8253a325b79a9a",
+     "bytes": 64130,
+     "sha256": "03e2e6ae5fae812f2a1b409e8278a5999a9d699ee7b0110ecb114b9c982dee18",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -950,8 +950,8 @@
       1024,
       1024
      ],
-     "bytes": 202592,
-     "sha256": "df6fd3751afc0c85169e499ece58ae3f628a90554cce61136c0623e4bc6c4063",
+     "bytes": 202800,
+     "sha256": "615f390d4b9962e42cec51f93188d170d6d7dc6ee3119b2085899df9d106fc68",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -960,8 +960,8 @@
       512,
       512
      ],
-     "bytes": 59808,
-     "sha256": "0591f551ba7e6ac828be624d7708d0ceda12de21a00aa67603d644a1f7b80081",
+     "bytes": 59901,
+     "sha256": "b8100476b7adbcfae2e490872b0c22e35f9e360aeed84b6068a7ddb9adfb0665",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -27351,6 +27351,22 @@
     "profile depth from a single front photograph",
     "ears and hair outside the face patch"
    ],
+   "facial_hair": {
+    "kind": "beard",
+    "edge": 48,
+    "uv_box": [
+     0.8666666666666667,
+     0.39791666666666664,
+     0.9572916666666667,
+     0.6333333333333333
+    ],
+    "roots": "AAP/+AAAAAH//gAAAAH//8AAAAH//+AAAAH///AAAA////AAAf////gAf/////wAP/////4AD/////4AA/////8AAf////8AAP////+AAH/////AAD/////gAB/////gAB/////wAB/////4AB/////4AD/4///8AH/gH//8AP8AB//+AP4AAf/+A/4AAf//A/4AAf//AP8AAf/+AP8AB//+AH/gH//8AD/4f//8AB/////4AB/////4AB/////wAB/////gAD/////AAH/////AAP////+AAf////8AA/////8AD/////4AP/////wAf/////wAAf////gAAAf///AAAAH///AAAAH//+AAAAH//8AAAAH//gAAAAP/+AAA",
+    "colour_linear": [
+     0.22,
+     0.21,
+     0.19
+    ]
+   },
    "selection_tone_rgb": [
     0.45078578283822346,
     0.21586050011389926,
@@ -28256,6 +28272,22 @@
     "profile depth from a single front photograph",
     "ears and hair outside the face patch"
    ],
+   "facial_hair": {
+    "kind": "beard",
+    "edge": 48,
+    "uv_box": [
+     0.8875,
+     0.471875,
+     0.9572916666666667,
+     0.559375
+    ],
+    "roots": "AAAAPAAAAAAB//AAAAAH//gAAAAP//wAAAAf//4AAAAf//4AAAAf//8AAAAf//+AAAAf///AAAAf///wA4Af///4B8Af///4D+Af///4H/AP///8P+AH///8P4AD///8PwAB///+PgAA///+PgAAf//+fAAAf//+fAAAP//+fAAAP//+/AAAP////AAAP////AAAP////AAAP///fAAAP//+fAAAP//+fAAAf//+PgAAf//+PgAAf//+PwAB///+P4AD///8P+AH///8H+AH///8D+Af///4B8Af///4A4Af///4AAAf///wAAAf///AAAAf//8AAAAf//8AAAA///4AAAAf//4AAAAP//wAAAAH//gAAAAB//AAAAAAGAAA",
+    "colour_linear": [
+     0.28,
+     0.29,
+     0.29
+    ]
+   },
    "selection_tone_rgb": [
     0.21586050011389926,
     0.09989872824711389,
@@ -34048,6 +34080,22 @@
     "profile depth from a single front photograph",
     "ears and hair outside the face patch"
    ],
+   "facial_hair": {
+    "kind": "moustache",
+    "edge": 48,
+    "uv_box": [
+     0.8864583333333333,
+     0.4864583333333333,
+     0.90625,
+     0.5447916666666667
+    ],
+    "roots": "AAAHAAAAAAAf/gAAAAB///AAAAH///4AAB////+AAH/////gAf/////8B//////8B//////4D//////wD//////AD/////8AD/////wAD/////gAD////+AAD////4AAB////wAAB////gAAB////AAAB///+AAAB////AAAH////AAAP////AAA/////AAA/////AAAP////AAAH////AAAB////AAAB///+AAAB////AAAB////gAAD////wAAD////4AAD////+AAD/////gAD/////4AD/////8AD//////AD//////wB//////4A//////8Af/////4AH/////gAA////+AAAH///4AAAA//+AAAAAf/AAAAAAAAAAA",
+    "colour_linear": [
+     0.3,
+     0.3,
+     0.28
+    ]
+   },
    "selection_tone_rgb": [
     0.25015828472995344,
     0.1119324278369056,
@@ -42917,6 +42965,22 @@
     "profile depth from a single front photograph",
     "ears and hair outside the face patch"
    ],
+   "facial_hair": {
+    "kind": "beard",
+    "edge": 48,
+    "uv_box": [
+     0.88125,
+     0.4197916666666667,
+     0.9572916666666667,
+     0.6114583333333333
+    ],
+    "roots": "AAAH4AAAAA///gAAAD///8AAAH////AAAP////AAAf////gAA/////wAB/////wAD/////4AH/////8Af/////8Af/////+AH//////AH//////AD//////gD//////wD//////wB//////4B/8P///4D/gB///8D+AAf//+D8AAH//+D4AAD//+H4AAD///H4AAD///D4AAD//+D4AAH//+D+AAf//+D/gB///8B/8P///4D//////4D//////wH//////wD//////gH//////AP//////Af/////+Af/////8AH/////8AD/////4AB/////wAA/////wAAf////gAAP////AAAH////AAAD///8AAAA///gAAAAAH4AAA",
+    "colour_linear": [
+     0.035,
+     0.028,
+     0.025
+    ]
+   },
    "selection_tone_rgb": [
     0.5088813208549338,
     0.238397573812271,
@@ -50717,6 +50781,22 @@
     "profile depth from a single front photograph",
     "ears and hair outside the face patch"
    ],
+   "facial_hair": {
+    "kind": "moustache",
+    "edge": 48,
+    "uv_box": [
+     0.8854166666666666,
+     0.4583333333333333,
+     0.9125,
+     0.5729166666666666
+    ],
+    "roots": "AAAAH4AAAAAAP/AAAAAAf/gAAAAA//8AAAAA///AAAAA///AAAAA///gAAAAf//4AAAAf//8AAAA///+AAAH////AAA/////AAB/////AAH/////AB////gAAf///+AAB////+AAD////4AAH////gAAP////AAAP////AAAP///+AAAP///+AAA////+AAA////+AAAP///+AAAP///+AAAP////AAAP////AAAH////gAAH////4AAB////+AAAf///+AAAA////gAAAH/////AAB/////AAA////+AAAH///+AAAA///8AAAAf//8AAAA///wAAAA///AAAAA///AAAAA//+AAAAA//8AAAAAf/gAAAAAP/AAAAAAH4AA",
+    "colour_linear": [
+     0.065,
+     0.045,
+     0.03
+    ]
+   },
    "selection_tone_rgb": [
     0.4286904966139066,
     0.24620132670783548,
@@ -59099,11 +59179,11 @@
  ],
  "capacity": 512,
  "inputs_sha256": {
-  "tools/photo_face_library.py": "b2abde0685b48cc9df19f3d9ba0e13b5fd8196bb89f9ae786c783da56b7d3302",
+  "tools/photo_face_library.py": "06eb83fa6900d0992ae80e379ad1f6626ad726f8ba7bab416426dd839c27a47e",
   "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
   "tools/face_library.py": "b7e409cd1b1a7007c82f5ac8488c1dd367809aa7a50c2fd8051b5782d3e42e82",
   "tools/bake_likeness_skin.py": "374a9b7c05d15c28a5c291304644ad90a9f970f9a71bc6fe2cf434a97356d7dd",
-  "renderers/web/js/human-skin.js": "1245d11b6750305cb3ae8ba7d6045810df768d962529c9dbe671691cfc465de9",
+  "renderers/web/js/human-skin.js": "dcbf14f7e71e3971a0b281b544a6c67d2679768bd68adea42494654bc0f66336",
   "assets/humans/web/hm08_variation_kit.json": "4702c06f2c2853bd1e38ca9671689b6e2bec0550e3c9696d74261fd4dcb8291c",
   "assets/humans/web/hm08_variation_kit.bin": "244b25e9f31bf1b45b13339cf7e5721ea8512657e7dbcff1eb365e3a100f8282",
   "data/humans/variation/axes.json": "f6c98f53c074b1a85760a09e2dc4a87eb14286840a805aef15f00e98270bf4f3",
@@ -59143,5 +59223,5 @@
   ],
   "request": "Ok yes let\u2019s roll the faces out so I can see them on dev; children faces of the same type so people look consistent."
  },
- "recipe_sha256": "1bd409b74a3051ed958ed6623102e3d072cb6e899f90cc765bd525a84ad67475"
+ "recipe_sha256": "362b78203fc59f2e7a16c500f87e89522e9a1e9e5f39f35a1ad03762122931ca"
 }
