@@ -323,9 +323,13 @@ def generate():
     # T-3553: a stand-in the owner chose as someone's likeness where no photograph of them is
     # known (data/humans/variation/portraits/<id>.json `stand_in` + `likeness`): its hair, facial
     # hair, colouring and dress, labelled everywhere as not them.
-    stand_ins = {}
+    stand_ins, stand_in_ids = {}, set()
     for f in sorted((ROOT / 'data/humans/variation/portraits').glob('pa1904_*.json')):
         rec = json.loads(f.read_text())
+        # The owner can supply a fitted stand-in without changing the person's
+        # existing colouring or clothes. Its label does not require an override.
+        if rec.get('stand_in') and rec['person_id'] not in portraits:
+            stand_in_ids.add(rec['person_id'])
         if rec.get('stand_in') and rec.get('likeness') and rec['person_id'] not in portraits:
             stand_ins[rec['person_id']] = {**rec['likeness'], 'stand_in': True, 'source': rec['source']}
     catalog, inside, care, dresses, outputs = [], [], [], {}, {}
@@ -338,7 +342,7 @@ def generate():
                   'absent' if row['present'] == 'absent' or p.get('lived_here', {}).get('on_scene_date') == 'no' else
                   'existing' if pid in originals else 'household_care' if age is not None and age < 2 else 'ready')
         item = {'person': pid, 'home': row['lives_at'], 'status': status, 'age_1904': age,
-                'portrait': 'stand_in' if pid in stand_ins else 'verified' if pid in portraits or p.get('portrait') or (ROOT / f'data/humans/variation/fits/{pid}.json').exists() else 'not_identified'}
+                'portrait': 'stand_in' if pid in stand_in_ids else 'verified' if pid in portraits or p.get('portrait') or (ROOT / f'data/humans/variation/fits/{pid}.json').exists() else 'not_identified'}
         if status == 'alias':
             item['canonical'] = p['own_card']
         elif status not in ('collective', 'existing', 'household_care') and (age is None or age >= 2):

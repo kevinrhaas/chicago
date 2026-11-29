@@ -22,7 +22,7 @@
    ],
    "label": "Dorothy Sterling",
    "stand_in": {
-    "label": "STAND-IN · owner-chosen reference model",
+    "label": "STAND-IN \u00b7 owner-chosen reference model",
     "card_note": "The owner chose this reference model for Dorothy Sterling. It is a reconstructed likeness, not a photograph of the historical person. Period styling and neutral expression are edited."
    },
    "monochrome": false,
@@ -79,7 +79,7 @@
    ],
    "label": "Alice May Stirling",
    "stand_in": {
-    "label": "STAND-IN · owner-chosen reference model",
+    "label": "STAND-IN \u00b7 owner-chosen reference model",
     "card_note": "The owner chose this reference model for Alice M. Stirling. It is a reconstructed likeness, not a photograph of the historical person. Period styling and neutral expression are edited."
    },
    "monochrome": false,
@@ -125,8 +125,362 @@
  ],
  "archive_skin_calibration": {
   "glessner_frances_m": {
-   "skin_contrast": 0.2,
+   "skin_contrast": 0.1,
    "basis": "Owner review rejected dark, mottled cheeks. Reduce scan/paper contrast on skin only; retain measured eye, brow, nostril and lip features and the original head and source."
+  }
+ },
+ "archive_texture_controls": {
+  "glessner_frances_m": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "glessner_john_j": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. The source shows a white moustache. Its reviewed source silhouette uses the existing grey hair palette; scan shadows outside it are reconstructed as surrounding skin.",
+   "facial_hair_polygon": [
+    [
+     270,
+     348
+    ],
+    [
+     285,
+     341
+    ],
+    [
+     305,
+     338
+    ],
+    [
+     325,
+     337
+    ],
+    [
+     340,
+     347
+    ],
+    [
+     350,
+     363
+    ],
+    [
+     360,
+     380
+    ],
+    [
+     348,
+     381
+    ],
+    [
+     335,
+     375
+    ],
+    [
+     315,
+     375
+    ],
+    [
+     298,
+     380
+    ],
+    [
+     278,
+     391
+    ],
+    [
+     258,
+     398
+    ],
+    [
+     241,
+     403
+    ],
+    [
+     245,
+     390
+    ],
+    [
+     258,
+     373
+    ]
+   ]
+  },
+  "glessner_williamson_martha_l": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_buckingham_e": {
+   "facial_hair": [
+    "beard"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_clark_john_m": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_field_marshall": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_field_mrs_marshall_jr": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_glessner_john_j_c1900_august_billings": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed source portrait: the cap hides the forehead. Original detector brow points follow its brim. Texture-only brow correspondences were redetected with an analysis-only cap mask and checked on the untouched portrait; original head-fit landmarks and head shape remain pinned. Preserve the photographed curled moustache. The curled moustache silhouette is reviewed separately from the scan shadow and rendered in the existing hair palette.",
+   "forehead_unpictured": true,
+   "landmark_overrides": {
+    "70": [
+     67.2841,
+     114.7731
+    ],
+    "63": [
+     71.4242,
+     109.1079
+    ],
+    "105": [
+     79.7301,
+     105.8136
+    ],
+    "66": [
+     92.0129,
+     105.9256
+    ],
+    "107": [
+     107.4131,
+     107.4007
+    ],
+    "55": [
+     109.9536,
+     116.1514
+    ],
+    "65": [
+     93.5317,
+     111.854
+    ],
+    "52": [
+     81.7715,
+     111.3929
+    ],
+    "53": [
+     73.8769,
+     113.3336
+    ],
+    "46": [
+     69.5223,
+     117.6519
+    ],
+    "336": [
+     142.42,
+     108.408
+    ],
+    "296": [
+     161.828,
+     107.3111
+    ],
+    "334": [
+     179.5187,
+     107.444
+    ],
+    "293": [
+     193.3894,
+     111.4919
+    ],
+    "300": [
+     202.5651,
+     118.1946
+    ],
+    "285": [
+     139.7507,
+     117.3317
+    ],
+    "295": [
+     160.2071,
+     113.4796
+    ],
+    "282": [
+     176.0043,
+     113.1754
+    ],
+    "283": [
+     188.0683,
+     115.8172
+    ],
+    "276": [
+     196.7679,
+     120.9642
+    ]
+   },
+   "facial_hair_polygon": [
+    [
+     63,
+     185
+    ],
+    [
+     78,
+     189
+    ],
+    [
+     95,
+     183
+    ],
+    [
+     106,
+     175
+    ],
+    [
+     119,
+     173
+    ],
+    [
+     135,
+     179
+    ],
+    [
+     149,
+     184
+    ],
+    [
+     162,
+     180
+    ],
+    [
+     183,
+     166
+    ],
+    [
+     178,
+     183
+    ],
+    [
+     166,
+     199
+    ],
+    [
+     149,
+     210
+    ],
+    [
+     135,
+     209
+    ],
+    [
+     120,
+     204
+    ],
+    [
+     105,
+     208
+    ],
+    [
+     91,
+     215
+    ],
+    [
+     76,
+     212
+    ],
+    [
+     65,
+     204
+    ]
+   ]
+  },
+  "pa1904_glessner_john_j_c1900_charles_nelson": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_glessner_john_j_c1900_christine_nelson": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_glessner_john_j_c1900_kate_ryan": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_glessner_john_j_c1900_mary_reynolds": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_gorton_frank_s": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_keith_elbridge_g": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_kimball_william_w": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_lowden_frank_orren": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_mckinlock_george_a": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_meeker_mrs_arthur": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_otis_f_r": {
+   "facial_hair": [
+    "beard"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_pike_eugene_s": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_pullman_mrs_george_m": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_shipman_daniel_b": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_shortall_john_g": {
+   "facial_hair": [
+    "moustache",
+    "whiskers"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_walker_henry_h": {
+   "facial_hair": [
+    "moustache"
+   ],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+  },
+  "pa1904_young_lawrence_a": {
+   "facial_hair": [],
+   "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
   }
  }
 }

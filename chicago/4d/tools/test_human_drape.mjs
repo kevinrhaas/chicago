@@ -65,6 +65,50 @@ async function modURL(file) {
 }
 const js = async (name) => import(await modURL(new URL(`renderers/web/js/${name}`, here)));
 const D = await js('human-drape.js'), F = await js('human-fair.js'), T = await js('human-trim.js'), L = await js('human-layover.js'), PT = await js('human-pits.js');
+
+// T-3847: fitted cloth softens small chest points without moving its cut edges,
+// crossing the body, or editing the shared source geometry. A flat cloth panel
+// with two anatomical-scale points makes the former unsmoothed result fail.
+{
+  const n = 25, positions = [], triangles = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const px = -0.15 + x * 0.3 / (n - 1), py = 0.30 + y * 0.20 / (n - 1);
+    const bump = 0.007 * Math.exp(-((Math.abs(px) - 0.075) ** 2 + (py - 0.4) ** 2) / 0.00007);
+    positions.push(px, py, 0.18 + bump);
+    if (x < n - 1 && y < n - 1) { const a = y * n + x; triangles.push(a, a + 1, a + n, a + 1, a + n + 1, a + n); }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); geometry.setIndex(triangles); geometry.computeVertexNormals();
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial()), source = geometry.attributes.position.array.slice();
+  const W = D.kit.weldMeshes([mesh]), before = W.P.slice(), G = W.G, P = new Float64Array((G + 2) * 3), N = new Float64Array(P.length);
+  for (let g = 0; g < G; g++) { P[g * 3] = W.P[g * 3]; P[g * 3 + 1] = W.P[g * 3 + 1]; P[g * 3 + 2] = 0.17; N[g * 3 + 2] = 1; }
+  P[G * 3 + 1] = -0.8; P[(G + 1) * 3 + 1] = 0.9;
+  const result = F.softenBodiceDetail(W, { G: G + 2, P, N, bone: new Int32Array(G + 2), names: ['spine_03'] }, Int32Array.from({ length: G }, (_, i) => i));
+  assert(result?.affected > 100);
+  const peak = Math.max(...Array.from({ length: G }, (_, g) => W.P[g * 3 + 2]));
+  assert(peak < 0.184, `covered chest points soften: ${peak} m, previously 0.187 m`);
+  for (let g = 0; g < G; g++) {
+    assert(W.P[g * 3 + 2] >= 0.173, 'the cloth stays outside the skin');
+    assert(Math.hypot(...[0, 1, 2].map(c => W.P[g * 3 + c] - before[g * 3 + c])) <= 0.004001, 'the overall fit stays within four millimetres');
+    if (W.edgeNb[g].length) assert.deepEqual(W.P.slice(g * 3, g * 3 + 3), before.slice(g * 3, g * 3 + 3), 'all cut edges remain fixed');
+  }
+  assert.deepEqual(geometry.attributes.position.array, source, 'shared source geometry is unchanged');
+  assert.equal(geometry.attributes.position.count, n * n); assert.equal(geometry.index.count, triangles.length);
+  const V = await js('human-variation.js'), normals = geometry.attributes.normal.array.slice(), originalNormals = normals.slice();
+  assert.equal(V.softenBodiceNormals(geometry, normals), false, 'skin, eyes and unmarked geometry are untouched');
+  assert.deepEqual(normals, originalNormals);
+  geometry.userData.chiBodiceDetail = Float32Array.from(W.parts[0].group, g => result.mask[g]);
+  assert.equal(V.softenBodiceNormals(geometry, normals), true);
+  let beforeEnergy = 0, afterEnergy = 0;
+  for (let i = 0; i < n * n; i++) {
+    const mask = geometry.userData.chiBodiceDetail[i];
+    if (mask > 0.9) { beforeEnergy += originalNormals[i * 3] ** 2 + originalNormals[i * 3 + 1] ** 2; afterEnergy += normals[i * 3] ** 2 + normals[i * 3 + 1] ** 2; }
+    if (!mask) assert.deepEqual(normals.slice(i * 3, i * 3 + 3), originalNormals.slice(i * 3, i * 3 + 3), 'normal filtering leaves unmarked cut edges exact');
+    assert(Math.abs(Math.hypot(...normals.slice(i * 3, i * 3 + 3)) - 1) < 1e-5, 'filtered normals remain unit length');
+  }
+  assert(beforeEnergy > 0.1 && afterEnergy < beforeEnergy * 0.3, 'post-fitting nipple-scale shading is removed, with no extra displacement');
+  assert.deepEqual(geometry.attributes.normal.array, originalNormals, 'the shared source normal buffer is not edited');
+}
 const FITS = [];
 for (const [file, fn] of [['human-collar.js', 'dressCollars'], ['human-seat.js', 'easeSeats'], ['human-coat.js', 'fitCoats'], ['human-sleeve.js', 'fitSleeves'], ['human-tailor-1835.js', 'tailor1835'], ['human-regulars.js', 'fitRegulars'], ['human-frockcoat.js', 'fitFrockCoat'], ['human-gown.js', 'fitGown'], ['human-waist.js', 'fitWaist'], ['human-silver.js', 'engraveSilver']]) FITS.push((await js(file))[fn]);
 

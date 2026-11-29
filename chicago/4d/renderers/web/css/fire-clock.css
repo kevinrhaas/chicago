@@ -1,0 +1,48 @@
+/* The Great Fire's clock bar (T-3816): over the town in free roam, in the page's own skin tokens. */
+.fire-clock {
+  position: fixed; z-index: 60; right: 16px; bottom: 16px;
+  width: min(420px, calc(100vw - 32px)); max-height: min(70vh, 560px);
+  display: flex; flex-direction: column; gap: .45rem; box-sizing: border-box;
+  padding: .7rem .85rem; border-radius: 10px; overflow-y: auto;
+  background: var(--panel, rgba(16, 32, 58, .94)); color: var(--ink, #ECE6D8);
+  border: 1px solid var(--edge-strong, var(--edge, #3E5A86));
+  border-top: 3px solid #E8742A;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  font: 15px/1.4 system-ui, sans-serif; overflow-wrap: anywhere;
+}
+.fire-clock-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.fire-clock h2 { margin: 0; font-size: .95rem; letter-spacing: .02em; color: #F4A261; }
+.fire-clock h2:focus { outline: none; }
+.fire-clock-time { display: block; font: 700 1.35rem/1.15 Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; }
+.fire-clock button, .fire-clock select {
+  font: inherit; color: var(--ink, #ECE6D8); background: var(--panel-raised, #1A3052);
+  border: 1px solid var(--edge, #2A3F63); border-radius: 6px; min-height: 44px; min-width: 44px;
+  padding: .35rem .6rem; cursor: pointer;
+}
+.fire-clock button:disabled { opacity: .45; cursor: default; }
+.fire-clock-leave { flex: none; font-size: .8125rem !important; }
+.fire-clock-line { margin: 0; font-size: .875rem; color: var(--ink-dim, #A7B4C8); min-height: 1.2em; }
+.fire-clock-controls { display: flex; align-items: center; gap: .3rem; }
+.fire-clock-step { font-size: 1rem !important; line-height: 1; }
+.fire-clock-play { min-width: 4.8em !important; background: #E8742A !important; color: #1A0E05 !important;
+  border-color: #E8742A !important; font-weight: 700 !important; }
+.fire-clock[data-running="yes"] .fire-clock-play { background: var(--panel-raised, #1A3052) !important; color: var(--ink, #ECE6D8) !important; }
+.fire-clock-speed { flex: 1 1 0; min-width: 0; text-align: center; font-size: .8125rem; line-height: 1.2; color: var(--ink-dim, #A7B4C8); }
+.fire-clock-slider { width: 100%; min-height: 32px; margin: 0; accent-color: #E8742A; }
+.fire-clock-places { display: flex; gap: .4rem; }
+.fire-clock-go { flex: 1 1 0; }
+.fire-clock-moments { width: 100%; }
+.fire-clock :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .fire-clock { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 46vh; padding: .5rem .6rem; font-size: 14px; gap: .35rem; }
+  .fire-clock-time { font-size: 1.1rem; }
+  .fire-clock-speed { font-size: .75rem; }
+  .fire-clock button, .fire-clock select { min-height: 40px; }
+  .fire-clock-step { min-width: 38px !important; padding: .3rem .4rem !important; }
+  .fire-clock-play { min-width: 4em !important; }
+}
+#nav-fire-clock { margin-block: 1rem; }
+#nav-fire-clock > summary { cursor: pointer; padding: .75rem; font-weight: 600; }
+.nav-fire-clock { padding: 0 .75rem .75rem; display: flex; flex-direction: column; gap: .5rem; }
+.nav-fire-clock p { margin: .2rem 0; }
+.nav-fire-clock button { min-height: 44px; }
