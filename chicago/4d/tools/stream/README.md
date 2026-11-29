@@ -7,7 +7,7 @@ streams it to their browser, so a weak computer or a phone plays at full detail.
 ```
 launch page ──POST /start (Firebase ID token, year)──▶ chicago-stream-starter (Cloud Run)
      ▲                                                   │ rights: Firestore rules, read AS the player
-     │ link https://<ip>.sslip.io/?k=<token>             │ caps: 1 machine, the month's hours, the budget
+     │ link https://<name>.play.chicago.polecat.live/?k=…│ caps: 1 machine, the month's hours, the budget
      └──────────── GET /status until ready ◀─────────────┤ starts a Spot g2-standard-4 from family chicago-stream
                                                          ▼
                          machine: Caddy (HTTPS + per-session cookie) → Selkies Chromium (GPU)
@@ -78,6 +78,15 @@ image from before stages still works: the screen folds the machine's steps into 
   ends itself after ten idle minutes first tells the starter (`POST /ended`, proven by its session
   token); one that Google takes at two hours, or that Spot reclaims, is closed by the starter's
   next sweep.
+* **Clean addresses (the owner, 2026-11-28):** a session lands at
+  `<year>-<four letters>.play.chicago.polecat.live`. `play.chicago.polecat.live` is a Cloud DNS
+  zone in chicago-stream (`play-chicago`), delegated from polecat.live's GoDaddy DNS by four NS
+  records named `play.chicago`. The starter writes one A record per machine (a minute's TTL) as
+  soon as it has an address, and deletes it when the session ends (its sweep deletes any left
+  over). The machine asks the zone's own name servers for its name, serves it once it is out, and
+  says which name answered (guest attribute `chicago/host`); with no record within a minute, or
+  no certificate for it within two, it serves `<ip with dashes>.sslip.io` as before. Let's
+  Encrypt issues 50 certificates a week for polecat.live, one per session.
 
 ## Running it
 

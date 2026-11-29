@@ -267,11 +267,46 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
     assert.match(String(u), /getGuestAttributes\?queryPath=chicago%2F$/);
     return { ok: true, status: 200, text: async () => JSON.stringify({ queryValue: { items } }) };
   } });
-  ok(JSON.stringify(await guestOf([{ key: 'ready', value: '0' }, { key: 'stage', value: 'cert' }]).guest('z', 'n')) === '{"ready":false,"stage":"cert"}', 'the starter reads the machine\'s stage');
-  ok(JSON.stringify(await guestOf([{ key: 'stage', value: '<b>' }]).guest('z', 'n')) === '{"ready":false,"stage":""}', 'a stage the starter does not know is not passed on');
+  ok((await guestOf([{ key: 'ready', value: '0' }, { key: 'stage', value: 'cert' }]).guest('z', 'n')).stage === 'cert' && lib.stageOf({ stage: 'cert' }) === 'cert', 'the starter reads the machine\'s stage');
+  ok(lib.stageOf({ stage: '<b>' }) === '' && lib.stageOf({}) === '' && lib.stageOf(undefined) === '', 'a stage the starter does not know is not passed on');
   ok(await guestOf([{ key: 'ready', value: '1' }, { key: 'stage', value: 'stream' }]).ready('z', 'n') === true, 'ready still reads ready=1');
   const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
-  ok(/await g\.guest\(m\.zone, m\.name\)/.test(srv) && /zone: m\.zone, status: m\.status, stage, ready/.test(srv), 'GET /status names the machine\'s zone and stage');
+  ok(/await g\.guest\(m\.zone, m\.name\)/.test(srv) && /zone: m\.zone, status: m\.status, stage: stageOf\(said\), ready/.test(srv), 'GET /status names the machine\'s zone and stage');
+}
+
+// ---- Clean addresses: <year>-<four letters>.play.chicago.polecat.live (the owner, 2026-11-28) ---
+{
+  const D = 'play.chicago.polecat.live';
+  const h = lib.playHost('1871', D, Buffer.from([0, 1, 31, 32]));
+  ok(h === '1871-ab9a.play.chicago.polecat.live' && /^1904-[a-z0-9]{4}\.play\./.test(lib.playHost('nonsense', D)) && lib.playHost('1904', '') === '', `a session's name: its year and four letters (${h}); none without a zone`);
+  ok(!/[lo01]/.test(Array.from({ length: 40 }, () => lib.playHost('1904', D).slice(5, 9)).join('')), 'the letters never mix up l, o, 0 and 1');
+  ok(lib.streamHost({ said: h, ip: '34.1.2.3', play: h, domain: D }) === h, 'a machine serving on its clean name is linked by it');
+  ok(lib.streamHost({ said: '34-1-2-3.sslip.io', ip: '34.1.2.3', play: h, domain: D }) === '34-1-2-3.sslip.io'
+    && lib.streamHost({ said: '', ip: '34.1.2.3', play: h, domain: D }) === '34-1-2-3.sslip.io', 'one that fell back (or an older image saying nothing) is linked by sslip.io');
+  ok(lib.streamHost({ said: 'evil.example', ip: '34.1.2.3', play: 'evil.example', domain: D }) === '34-1-2-3.sslip.io'
+    && lib.streamHost({ said: '1904-zzzz.play.chicago.polecat.live', ip: '34.1.2.3', play: h, domain: D }) === '34-1-2-3.sslip.io', 'a name that is not this machine\'s own clean name is never handed out');
+  const body = lib.machineBody({ project: 'p', zone: 'us-central1-a', name: 'n', year: '1871', token: 't', player: 'x', play: h });
+  ok(body.metadata.items.some((i) => i.key === 'play-host' && i.value === h), 'the machine is told its clean name');
+  const live = [{ name: 'a', play: h, ip: '34.1.2.3' }, { name: 'b', play: '', ip: '34.9.9.9' }];
+  const stale = lib.staleRecords([{ host: h, ip: '34.1.2.3' }, { host: '1904-gone.' + D, ip: '34.5.5.5' }, { host: h, ip: '34.7.7.7' }], live);
+  ok(stale.length === 2 && stale.every((r) => r.ip !== '34.1.2.3'), 'records of gone machines (or a moved address) are tidied away, a live one kept');
+  const calls = [];
+  const gz = lib.google({ project: 'p', tokenFn: async () => 'T', fetchFn: async (url, init = {}) => { calls.push([init.method || 'GET', String(url), init.body || '']); return { ok: true, status: 200, text: async () => '{"rrsets":[{"name":"' + h + '.","rrdatas":["34.1.2.3"]}]}' }; } });
+  await gz.addRecord('play-chicago', h, '34.1.2.3');
+  await gz.removeRecord('play-chicago', h);
+  const recs = await gz.records('play-chicago');
+  ok(calls[0][0] === 'POST' && calls[0][1] === 'https://dns.googleapis.com/dns/v1/projects/p/managedZones/play-chicago/rrsets'
+    && JSON.parse(calls[0][2]).ttl === 60 && JSON.parse(calls[0][2]).name === `${h}.` && JSON.parse(calls[0][2]).rrdatas[0] === '34.1.2.3', 'one A record a machine, a minute\'s TTL');
+  ok(calls[1][0] === 'DELETE' && calls[1][1].endsWith(`/rrsets/${encodeURIComponent(h + '.')}/A`) && recs[0].host === h && recs[0].ip === '34.1.2.3', 'and it is deleted by name; the zone lists back');
+  const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  ok(/play: playHost\(year, PLAY_DOMAIN\)/.test(srv) && /'POST \/stop'[\s\S]*?unname\(m\)/.test(srv) && /'POST \/ended'[\s\S]*?unname\(m\)/.test(srv) && /await tidyNames\(running\)/.test(srv), 'the starter names each machine and takes the name away when it ends');
+  ok(/streamHost\(\{ said: said\.host/.test(srv) && !/sslipHost\(m\.ip\)/.test(srv), 'the link is the host the machine said answered');
+  const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
+  ok(/dig \+short \+norecurse @"\$ns" "\$PLAY" A/.test(sess) && /SITES="\$PLAY, \$SSLIP"/.test(sess) && /https_ok=1; guest host "\$HOST"/.test(sess) && /guest ready 1/.test(sess), 'the machine serves its clean name once the zone says it is out, and says which name answered');
+  ok(/"\$i" -ge 40 \] && answers "\$SSLIP"/.test(sess), 'no certificate for the clean name in two minutes: the sslip.io name');
+  const setup = fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8');
+  ok(/roles\/dns\.admin/.test(setup) && /PLAY_ZONE=\$PLAY_ZONE/.test(setup) && /dns\.googleapis\.com/.test(setup), 'setup lets the starter write the zone and tells it the zone');
+  ok(/dnsutils/.test(fs.readFileSync(path.join(STREAM, 'machine/provision.sh'), 'utf8')), 'the image has dig');
 }
 
 // ---- The launch page's cloud button ------------------------------------------------------
@@ -297,6 +332,12 @@ ok(/CLOUD MACHINE READY · \$\{r\.machine/.test(fs.readFileSync(path.join(STREAM
 r = await startCloud({ year: '1835', account, config: { streamStarter: 'https://s.run.app' }, wait: noWait,
   fetchFn: async (url) => (String(url).endsWith('/start') ? { status: 200, json: async () => ({ ok: true, name: 'n' }) } : { status: 200, json: async () => ({ ok: true, ready: true, link: 'https://evil.example/' }) }) });
 ok(!r.ok, 'a link that is not an sslip.io stream is never followed');
+{
+  const { STREAM_LINK } = await import('../renderers/web/portal/launch-access.js');
+  const k = `?k=${'ab'.repeat(24)}`;
+  ok(STREAM_LINK.test(`https://1904-k7m2.play.chicago.polecat.live/${k}`) && STREAM_LINK.test(`https://34-1-2-3.sslip.io/${k}`)
+    && !STREAM_LINK.test(`https://1904-k7m2.play.chicago.polecat.live.evil.example/${k}`) && !STREAM_LINK.test(`https://evil.play.chicago.polecat.live/${k}`), 'a clean play.chicago.polecat.live name is followed; look-alikes are not');
+}
 r = await startCloud({ year: '1835', account, config: { streamStarter: 'https://s.run.app' }, fetchFn: async () => ({ status: 429, json: async () => ({ ok: false, why: 'busy', message: 'All 1 cloud machine is in use.' }) }) });
 ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly');
 

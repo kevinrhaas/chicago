@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3339, ts: '2026-11-29T00:27:27.438Z', date: 'Nov 28, 2026, 6:27 PM CT', title: 'Launch page: each year offers Play here or the cloud', kind: 'feature',
+    items: [
+      'Choosing a year opens its two ways in on the tile itself; on a phone, tap it.',
+      'Play here runs on your own computer; how smooth depends on the machine.',
+      'The cloud offers Play from the cloud, or Join the cloud waitlist.',
+    ] },
   { v: 3338, ts: '2026-11-28T22:40:37.429Z', date: 'Nov 28, 2026, 4:40 PM CT', title: 'Crowds fill the streets on the fire night', kind: 'feature',
     items: [
       'At every Great Fire stop, the streets ahead of the fire fill with people fleeing with bundles, bedding and trunks.',

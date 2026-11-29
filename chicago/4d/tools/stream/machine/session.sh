@@ -3,15 +3,17 @@
 #
 # The starter put the session on the machine's metadata: chicago-url (the year to open) and
 # session-token (the secret in the player's link). This script
-#   1. writes a Caddyfile for https://<external ip with dashes>.sslip.io: the link
-#      ?k=<token> sets a cookie and every later request must carry it, so the stream answers
+#   1. writes a Caddyfile for the session's clean address, https://<year>-<four letters>.play.
+#      chicago.polecat.live (play-host, which the starter names in Cloud DNS), and for
+#      https://<external ip with dashes>.sslip.io, the fallback: the link ?k=<token> sets a cookie and every later request must carry it, so the stream answers
 #      only the player who was handed the link;
 #   2. starts Chromium in the Selkies streamer with the GPU, opening the town at that year
 #      (the player signs in inside the stream, as on any device: the machine holds no sign-in);
-#   3. sets the guest attribute chicago/ready=1 once the stream answers through HTTPS, the town's
-#      browser runs and the streamer's encoder takes a connection, which the starter reads to hand
-#      back the link. Each step on the way goes in chicago/stage (lib.mjs STAGES), so the launch
-#      page shows the player what the machine is doing while they wait;
+#   3. sets the guest attributes chicago/host (the address that answered) and chicago/ready=1 once
+#      the stream answers through HTTPS, the town's browser runs and the streamer's encoder takes
+#      a connection, which the starter reads to hand back the link. Each step on the way goes in
+#      chicago/stage (lib.mjs STAGES), so the launch page shows the player what the machine is
+#      doing while they wait;
 #   4. deletes its own machine after ten minutes with nobody connected. Google deletes it after
 #      two hours in any case (maxRunDuration, set by the starter).
 set -uo pipefail
@@ -26,23 +28,43 @@ TOKEN=$(md instance/attributes/session-token)
 # The stream cannot pass the pointer lock through to the player's browser, so the town looks by
 # dragging (js/controls/pointerlock.js, dragLook).
 URL="$URL?look=drag"
+guest stage boot
 # One sign-in: the starter's one-hour pass for the player's own account, which the town reads
 # from the address and forgets (js/sign-in.js). Without one the player signs in in the stream.
 PASS=$(md instance/attributes/sign-in-pass || true)
 [[ "$PASS" =~ ^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$ ]] && URL="$URL#cloud-signin=$PASS"
 IP=$(md instance/network-interfaces/0/access-configs/0/external-ip)
-HOST="${IP//./-}.sslip.io"
+SSLIP="${IP//./-}.sslip.io"
+# Clean address (the owner, 2026-11-28): used when the starter's record for it points here, asked
+# of the zone's own name servers so no resolver can hold an early "no such name". It is
+# usually out before the machine has booted; a minute without it means the sslip.io name.
+PLAY=$(md instance/attributes/play-host || true)
+[[ "$PLAY" =~ ^[0-9]{4}-[a-z0-9]{4}\.[a-z0-9.-]+\.[a-z]+$ ]] || PLAY=""
+named() {
+  local ns
+  ns=$(dig +short NS "${PLAY#*.}" | head -1)
+  [ -n "$ns" ] && [ "$(dig +short +norecurse @"$ns" "$PLAY" A | head -1)" = "$IP" ]
+}
+SITES=$SSLIP
+HOST=$SSLIP
+if [ -n "$PLAY" ] && command -v dig >/dev/null; then
+  for _ in $(seq 1 20); do
+    if named; then SITES="$PLAY, $SSLIP"; HOST=$PLAY; break; fi
+    sleep 3
+  done
+fi
+echo "serving on $SITES"
 NAME=$(md instance/name)
 ZONE=$(md instance/zone | awk -F/ '{print $NF}')
 PROJECT=$(md project/project-id)
 guest ready 0
-guest stage boot
+guest host ""
 
 cat > /etc/caddy/Caddyfile <<EOF
 {
 	admin off
 }
-$HOST {
+$SITES {
 	@enter query k=$TOKEN
 	handle @enter {
 		header Set-Cookie "chicago_stream=$TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=7200"
@@ -90,13 +112,19 @@ guest stage streamer
 # runs, and the streamer's own connection (/websocket, behind the container's web server) answers:
 # the web server answers at once, before the encoder behind it, and a player sent in then saw a
 # black "Connecting" screen. Anything but a bad-gateway answer there means the encoder is up. If it
-# never answers in 90 seconds the player is sent in anyway, as before.
+# never answers in 90 seconds the player is sent in anyway, as before. Should the clean name's
+# certificate not come within two minutes while the sslip.io one has, that one is handed out.
+answers() { curl -sf -o /dev/null --resolve "$1:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$1/"; }
 WSKEY=$(head -c 16 /dev/urandom | base64)
 https_ok=0; browser_ok=0; stream_ok=0; since=0; said=streamer
 say() { [ "$said" = "$1" ] || { guest stage "$1"; said=$1; }; }
-for _ in $(seq 1 120); do
-  if [ "$https_ok" = 0 ] && curl -sf -o /dev/null --resolve "$HOST:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$HOST/"; then
-    https_ok=1
+for i in $(seq 1 120); do
+  if [ "$https_ok" = 0 ]; then
+    if answers "$HOST"; then
+      https_ok=1; guest host "$HOST"
+    elif [ "$HOST" != "$SSLIP" ] && [ "$i" -ge 40 ] && answers "$SSLIP"; then
+      HOST=$SSLIP; https_ok=1; guest host "$HOST"; echo "no certificate for $PLAY: serving on $HOST"
+    fi
   fi
   # The container's processes show in the machine's own process list; the town's browser is the
   # one started with --kiosk.

@@ -66,7 +66,7 @@ export async function startCloud({ year, account, config, progress = () => {}, f
     const next = await call(`/status?name=${encodeURIComponent(started.name)}`);
     if (next.ok) { s = next; boot?.at(s); } else if (next.why === 'gone') return bad({ title: 'The cloud machine stopped', message: 'Google took the machine back before it was ready. Press the cloud button to try again.' });
   }
-  if (!s.ready || !/^https:\/\/[0-9-]+\.sslip\.io\/\?k=[0-9a-f]+$/.test(s.link)) return bad({ title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' });
+  if (!s.ready || !STREAM_LINK.test(s.link)) return bad({ title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' });
   const gpu = s.gpu || started.gpu || 'l4';
   const machine = MACHINE_WORDS[gpu] || MACHINE_WORDS.l4;
   boot?.ready(machine);
@@ -77,6 +77,9 @@ async function bootScreen(year, want) {
   if (want === false || typeof document === 'undefined') return null;
   try { return await (await import('./cloud-boot.js')).openCloudBoot({ year }); } catch { return null; }
 }
+/** The only links a player is sent to: a cloud machine's clean name under
+ * play.chicago.polecat.live (the owner, 2026-11-28), or its sslip.io fallback. */
+export const STREAM_LINK = /^https:\/\/(?:[0-9-]+\.sslip\.io|[0-9]{4}-[a-z0-9]{4}\.play\.chicago\.polecat\.live)\/\?k=[0-9a-f]+$/;
 /** What the player was given, said plainly before the stream opens (the owner, 2026-11-27:
  * "let the user know what kind of machine they get and if it's any good"). Every machine has a
  * graphics card; the starter never hands out one without, and hands out the older T4 only when

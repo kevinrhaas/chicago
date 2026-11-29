@@ -20,7 +20,7 @@
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
-import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, sslipHost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS } from './lib.mjs';
+import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf } from './lib.mjs';
 
 const env = process.env;
 const PROJECT = env.GOOGLE_CLOUD_PROJECT || env.PROJECT || 'chicago-stream';
@@ -33,6 +33,10 @@ const PLAYER_GPUS = gpusFrom(env.GPUS);
 const FIREBASE_SA = env.FIREBASE_SA || '';
 const SITE = env.SITE || 'https://chicago.polecat.live/4d/';
 const ORIGINS = (env.ALLOWED_ORIGINS || 'https://chicago.polecat.live,https://dev.chicago.polecat.live').split(',');
+// Clean addresses (the owner, 2026-11-28): the Cloud DNS zone sessions are named in. Empty: the
+// sslip.io names only.
+const PLAY_ZONE = env.PLAY_ZONE || '';
+const PLAY_DOMAIN = PLAY_ZONE ? (env.PLAY_DOMAIN || 'play.chicago.polecat.live') : '';
 const g = google({ project: PROJECT });
 
 const send = (res, origin, status, body) => {
@@ -53,6 +57,20 @@ async function withLedger(fn) {
   }
   throw new Error('ledger busy');
 }
+/** Name a machine in the play zone once it has its address. A failure only means the sslip.io
+ * name: the machine waits a minute for its record, then serves on that instead. */
+const named = new Set();
+async function nameMachine(m) {
+  if (!PLAY_ZONE || !m.play || !m.ip || named.has(m.name)) return;
+  if (await g.addRecord(PLAY_ZONE, m.play, m.ip).catch(() => false)) named.add(m.name);
+}
+const unname = (m) => (PLAY_ZONE && m?.play ? g.removeRecord(PLAY_ZONE, m.play).catch(() => false) : null);
+/** Delete the zone's records that no live machine holds. */
+async function tidyNames(live) {
+  if (!PLAY_ZONE) return;
+  const records = await g.records(PLAY_ZONE).catch(() => []);
+  for (const r of staleRecords(records, live)) await g.removeRecord(PLAY_ZONE, r.host).catch(() => false);
+}
 /** Delete stopped machines and close the ledger's sessions whose machine is gone. */
 async function sweep() {
   const all = await g.machines();
@@ -65,7 +83,9 @@ async function sweep() {
     }
     return changed ? d : null;
   });
-  return all.filter((m) => live.has(m.name));
+  const running = all.filter((m) => live.has(m.name));
+  await tidyNames(running);
+  return running;
 }
 
 async function player(req) {
@@ -75,8 +95,11 @@ async function player(req) {
   return { token, uid: claims.sub, email: emailId(claims.email), label: playerLabel(claims.email), ...rights };
 }
 const describe = async (m) => {
-  const { ready, stage } = m.status === 'RUNNING' && m.ip ? await g.guest(m.zone, m.name) : { ready: false, stage: '' };
-  return { name: m.name, year: m.labels.year, gpu: m.labels.gpu || 'l4', zone: m.zone, status: m.status, stage, ready, link: ready ? `https://${sslipHost(m.ip)}/?k=${m.token}` : '' };
+  if (m.ip) await nameMachine(m);
+  const said = m.status === 'RUNNING' && m.ip ? await g.guest(m.zone, m.name) : {};
+  const ready = said.ready === '1';
+  const host = ready ? streamHost({ said: said.host, ip: m.ip, play: m.play, domain: PLAY_DOMAIN }) : '';
+  return { name: m.name, year: m.labels.year, gpu: m.labels.gpu || 'l4', zone: m.zone, status: m.status, stage: stageOf(said), ready, link: ready ? `https://${host}/?k=${m.token}` : '' };
 };
 
 const routes = {
@@ -99,8 +122,12 @@ const routes = {
     const t0 = Date.now();
     // A pass that cannot be made only means signing in once more, inside the stream.
     const pass = await signInPass(g, { sa: FIREBASE_SA, uid: p.uid }).catch(() => '');
-    const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host) });
+    const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host), play: playHost(year, PLAY_DOMAIN) });
     if (!out.ok) return [503, { ok: false, why: out.why, message: out.why === 'quota' ? 'Google has not given this project the graphics capacity yet.' : 'Google has no free graphics machine anywhere in the US just now. Try again later.' }];
+    // Its address is usually known once the insert is done: name it now, so the record is there
+    // well before the machine has booted and asks for its certificate.
+    const made = (await g.machines().catch(() => [])).find((m) => m.name === out.name);
+    if (made) await nameMachine(made);
     await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, uid: p.uid, by: p.admin ? 'admin' : 'player' }; return d; });
     return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, zone: out.zone, spentThisMonth: Number(used.dollars.toFixed(2)) }];
   },
@@ -119,6 +146,7 @@ const routes = {
     const m = (await g.machines()).find((x) => x.name === name);
     if (!m || (m.labels.player !== p.label && !p.admin)) return [404, { ok: false, why: 'gone' }];
     await g.remove(m.zone, m.name);
+    await unname(m);
     const ended = m.labels.player === p.label ? 'player' : 'admin';
     await withLedger((d) => { const s = d.sessions?.[m.name]; if (!s || s.end) return null; s.end = new Date().toISOString(); s.ended = ended; return d; });
     return [200, { ok: true }];
@@ -127,6 +155,7 @@ const routes = {
     const { name, token, reason, connected } = await readBody(req);
     const m = (await g.machines()).find((x) => x.name === name);
     if (!m || !sameToken(token, m.token)) return [404, { ok: false, why: 'gone' }];
+    await unname(m);
     const mins = Number(connected) / 60;
     await withLedger((d) => {
       const s = d.sessions?.[m.name];
@@ -153,7 +182,7 @@ const routes = {
     let note = {};
     try { note = JSON.parse(Buffer.from(body.message?.data || '', 'base64').toString('utf8')); } catch { /* not a budget note */ }
     if (!(Number(note.costAmount) >= Number(note.budgetAmount) && Number(note.budgetAmount) > 0)) return [200, { ok: true, stopped: false }];
-    for (const m of await g.machines()) await g.remove(m.zone, m.name);
+    for (const m of await g.machines()) { await g.remove(m.zone, m.name); await unname(m); }
     await withLedger((d) => {
       d.stopped = true; d.stoppedAt = new Date().toISOString(); d.stoppedCost = Number(note.costAmount);
       for (const s of Object.values(d.sessions ?? {})) if (!s.end) { s.end = d.stoppedAt; s.ended = 'budget'; }
