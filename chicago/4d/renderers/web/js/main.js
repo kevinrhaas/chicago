@@ -2887,17 +2887,19 @@ async function boot() {
     // heap for Full's backing triangles. Balanced shares Light's asset and stands inside
     // its ceiling without it. Receipts: docs/RESEARCH/calumet-walk-budget-3012/.
     if (!inspectionLod || detailLevel==='balanced') return;
-    // NOT ON A WEAK DESKTOP (2026-11-24). The filter trades CPU for triangles, and
-    // an integrated-graphics desktop is CPU-bound: on an i5-10400 / UHD 630 it
-    // tested ~10,000 pieces a frame to leave out 44,000 of 2.7M triangles, and
-    // took Light from 22.1 fps to 8.4 (Light then ran at less than half of
-    // Balanced's 20.9). Phones keep it; `?viewocclude=1` forces it on to compare.
-    if (weakDesktop && params.get('viewocclude') !== '1') return;
-    // NOR IN CLOUD PLAY (2026-11-29). The cloud machine (tools/stream, `?cloud=1`) has
-    // an L4 and a 2.2 GHz server CPU, so it is CPU-bound the same way: turning in 1904
-    // the filter took about 40% of each frame to leave out 6,000 of 5.08M triangles,
-    // 10.7 fps with it and 17 without.
-    if (params.get('cloud') === '1' && params.get('viewocclude') !== '1') return;
+    // OFF UNLESS ASKED, ON EVERY DEVICE (2026-11-29). The filter trades CPU for
+    // triangles, and measured on real hardware the CPU costs more than the triangles
+    // save, everywhere it was read. 1904, walking eye height, filter on / off, fps:
+    //   Apple M5 Max, Full   east down 18th 7.3 / 33.7, between Prairie's east houses
+    //                        29 / 44.7, Calumet's east walk at 20th 15.7 / 31
+    //   Apple M5 Max, Light  8 / 39.7, 35.3 / 58.7, 18 / 39
+    //   cloud L4 machine     turning, 10.7 / 17
+    //   i5-10400 / UHD 630   Light 8.4 / 22.1 (2026-11-24)
+    // At Calumet, the stand it was built for, it leaves out 2.7M of Full's 5.6M
+    // triangles and still halves the frame rate: it tests ~50,000 pieces a frame in
+    // JavaScript. The 2026-10 budget readings it was kept on were triangle counts on
+    // software GL, not frame times. `?viewocclude=1` turns it on to compare.
+    if (params.get('viewocclude') !== '1') return;
     const batches=[...buildings.batches];
     for(const group of [railway.group,terrain.group,streets.group])
       group.traverse(o=>{if(o.isBatchedMesh)batches.push(o);});

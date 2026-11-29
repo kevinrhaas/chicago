@@ -24,9 +24,6 @@ TOKEN=$(md instance/attributes/session-token)
 # The stream cannot pass the pointer lock through to the player's browser, so the town looks by
 # dragging (js/controls/pointerlock.js, dragLook).
 URL="$URL?look=drag"
-# The town knows it is cloud play, and leaves out what costs CPU for little on a server's CPU
-# (js/main.js: the view-occlusion filter, 10.7 fps turning with it, 17 without; 2026-11-29).
-URL="$URL&cloud=1"
 # One sign-in: the starter's one-hour pass for the player's own account, which the town reads
 # from the address and forgets (js/sign-in.js). Without one the player signs in in the stream.
 PASS=$(md instance/attributes/sign-in-pass || true)
