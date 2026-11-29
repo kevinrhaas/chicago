@@ -140,6 +140,8 @@ function seededRandom(key) {
 export const DAY_ACTIVITIES = Object.freeze(['stand', 'talk', 'work', 'walk']);
 /** Seconds: at each work spot; at each end of a walk; a speaker's turn in a talk. */
 export const WORK = Object.freeze({ at_s: [7, 18], first_s: [0, 9] });
+/** T-3553: work done sat, kneeling or crouched at one place (human-tasks.js), not moved about. */
+const STILL_TASKS = new Set(['sew', 'whittle', 'eat', 'cook', 'scrub', 'wash', 'scrape', 'cut', 'smoke', 'clean_gun', 'harness', 'brush', 'fish', 'play']);
 export const WALK = Object.freeze({ pause_s: [3, 9] });
 export const TALK = Object.freeze({ speak_s: [2.6, 6.8], nod_p: 0.4 });
 /** Within this of the visitor a person walks between places; beyond it, is put there. */
@@ -755,7 +757,12 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
 export function createHumanDays({ humans, three = null, hour = () => null, date = () => null, doors = null,
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
-  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8 } = {}) {
+  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null } = {}) {
+  // T-3553: the kinds of work and how a span's words name them (human-tasks.js), handed in by
+  // main.js so this module still imports nothing; without them nobody is given a task.
+  const TASKS = tasks?.TASKS ?? {};
+  const taskFor = tasks?.taskFor ?? (() => null), idleTask = tasks?.idleTask ?? (() => null);
+  const taskNow = tasks?.taskNow ?? ((k) => k), taskUnfit = tasks?.taskUnfit ?? (() => null);
   const Vec = three?.Vector3;
   let people = [];
   const workSourcePeople = new Map();
@@ -1179,17 +1186,59 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!p.b.duty) a.setState?.(p.b.state ?? 'standing');
       return;
     }
+    // T-3553 (owner, 2026-11-29: "they should actually do what they need"): what the span's words
+    // name is done (human-tasks.js), and someone standing at a span that names only a place and an
+    // hour is at its ordinary work; humans.js plays it while they are `working` at their place.
+    const spanTask = taskOf(p, span, act);
+    // The hour and the season choose among them: nobody weeds after dark or in January (owner,
+    // 2026-11-29); the job keeps the span's kind and syncTasks re-fits it as the light goes.
+    const task = spanTask && taskNow(spanTask, { ...p.taskWho, hour: hour() });
+    if (act === 'stand' && spanTask) {
+      a.setState?.('working');
+      p.job = { kind: 'work', spots: [pt(span.at)], at: 0, until: Infinity, moving: false, face: span.at.heading_deg, task: spanTask };
+      return;
+    }
     if (act === 'work') {
-      const nearby = !span.spots
+      // Work done sitting, kneeling or at a block, a mortar or a kettle stays at the one place.
+      const still = !!task && (!!TASKS[task]?.props || STILL_TASKS.has(task));
+      const nearby = !span.spots && !still
         ? jobAbout(pt(span.at), span.at.heading_deg ?? 0, p.rand, clear).spots : [];
-      const spots = [pt(span.at), ...(span.spots ? span.spots.map(pt) : nearby)];
+      const spots = [pt(span.at), ...(span.spots && !still ? span.spots.map(pt) : nearby)];
       p.job = { kind: 'work', spots, at: 0, until: clock + between(p, WORK.first_s), moving: false,
-        face: span.at.heading_deg };
+        face: span.at.heading_deg, task: spanTask };
     } else if (act === 'walk' && span.to_point) {
       const route = [pt(span.at), ...(span.via ?? []).map(pt), pt(span.to_point)];
       p.job = { kind: 'walk', route, at: 0, dir: 1, once: !!span.once, until: clock + (span.once ? 0 : between(p, WALK.pause_s)),
-        moving: false, face: span.at.heading_deg };
+        moving: false, face: span.at.heading_deg, task: spanTask };
+      if (task && !TASKS[task]?.carry) a.setState?.('working');
     }
+  }
+
+  /** T-3553: each figure is told the work its job is for, and none when it is at anything else
+   *  (a talk, a call to the door, a jaunt, a walk home). */
+  function syncTasks() {
+    const h = hour(), tenth = Number.isFinite(h) ? Math.floor(h * 10) : null;
+    for (const p of people) {
+      const j = p.job;
+      const raw = j?.task && p.mode === 'out' && !p.social && !p.called && !p.hosted && !p.passing && !p.attending
+        && !tasks?.skip?.(p.actor.id) ? j.task : null;
+      // Re-fitted to the hour every six minutes of the town's clock (taskNow, human-tasks.js).
+      if (raw && (p.taskFit?.raw !== raw || p.taskFit.tenth !== tenth)) p.taskFit = { raw, tenth, kind: taskNow(raw, { ...p.taskWho, hour: h }) };
+      const want = raw ? p.taskFit.kind : null;
+      if ((p.actor.task ?? null) !== want) p.actor.setTask?.(want);
+    }
+  }
+
+  /** T-3553: the work a span has this person at (human-tasks.js kind), or null. */
+  function taskOf(p, span, act) {
+    if (!tasks || span.duty || act === 'talk') return null;
+    const asset = String(p.actor.instance?.appearance?.asset_id ?? '');
+    const month = Number(String(date() ?? '').slice(5, 7)) || null;
+    const who = { child: !!p.child || /child|toddler|_boy_|_girl_/.test(asset), month, scene: p.actor.instance?.scene ?? null, id: keyOf(p),
+      female: p.actor.variation?.sex === 'female' || /woman|lady|girl|maid|cook|dress|errand/.test(asset) };
+    p.taskWho = who;
+    if (act === 'stand') return idleTask(span.doing, who);
+    return act === 'work' || act === 'walk' ? taskFor(span.doing, who) : null;
   }
 
   const between = (p, [lo, hi]) => lo + (hi - lo) * p.rand();
@@ -1210,7 +1259,10 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // Along the route a point at a time; a pause only at its ends. Walked once, they stop at
       // its end, turned the way they came in.
       const last = j.route.length - 1;
-      if (j.once && j.at === last) { p.job = null; p.actor.setState?.('standing'); return; }
+      if (j.once && j.at === last) {
+        if (!j.task || TASKS[j.task]?.carry) { p.job = null; p.actor.setState?.('standing'); } else { j.moving = false; j.until = Infinity; }
+        return;
+      }
       if (j.at === last) j.dir = -1;
       else if (j.at === 0) j.dir = 1;
       next = j.at + j.dir;
@@ -1219,6 +1271,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const end = next === 0 || next === last;
       go(p, to, Number.isFinite(j.face) && next === 0 && !j.once ? j.face : face, () => {
         j.at = next; j.moving = false; j.until = clock + (end && !j.once ? between(p, WALK.pause_s) : 0);
+        // T-3553: at each end of the way, the work the walk is for (sweeping the entrance) is done.
+        if (end && j.task && !TASKS[j.task]?.carry) p.actor.setState?.('working');
       });
     }
   }
@@ -1433,8 +1487,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (s.walk && clock > s.walk.until && s.members.some((m) => followed(m.actor))) s.walk.until = clock + OUTING.followed_s;
       if (s.date !== date() || s.members.some((m, i) => unavailable(m)
         || spanAt(dayOn(m.b, date(), keyOf(m)), hour()) !== s.originals[i])
-        || (!(s.voiced && clock < s.voiced.until) && (s.walk ? clock > s.walk.until
-          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60))))) {
+        || (!(s.voiced && clock < s.voiced.until) && (s.inPlace || (s.walk ? clock > s.walk.until
+          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60)))))) {
         endSocial(s); continue;
       }
       if (s.members.some(m => m.attending)) { for (const m of s.members) talk(m.actor, false); continue; }
@@ -2187,7 +2241,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           } : s;
           return { id: i, label: s.doing, span };
         })
-        .filter((s, i, all) => all.findIndex((a) => a.label === s.label) === i);
+        .filter((s, i, all) => all.findIndex((a) => a.label === s.label) === i)
+        // Nothing is offered that the hour or the season rules out: no garden after dark or in
+        // winter (owner, 2026-11-29). The kind is read from the span's words as at its start.
+        .filter((a) => !tasks || !taskUnfit(taskOf(p, a.span, a.span.activity ?? 'stand'),
+          { hour: hour(), month: Number(String(date() ?? '').slice(5, 7)) || null }));
       if ((p.entry || p.actor.instance?.scene === '1812') && !activities.some(a => a.span.activity === 'talk') && activities.length) {
         const span = { ...activities[0].span, activity: 'talk', doing: 'a break with a neighbour' };
         activities.push({ id: 'chat', label: span.doing, span });
@@ -2234,6 +2292,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       dt = Math.min(dt, 0.25);
       clock += dt;
       stepSocials();
+      syncTasks();
       const h = hour();
       const today = date();
       frame++;
@@ -2413,6 +2472,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         if (s.chatting === null || s.moving || s.members.length !== 2) continue;
         if (!s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing && !m.attending)) continue;
         if (dist(s.members[0].actor, s.members[1].actor) > 2.2) continue;
+        // (Still walking the last steps up to the other: not talking yet.)
+        if (s.members.some((m) => m.actor.path && !m.actor.path.arrived)) continue;
         out.push({ id: s.id, members: s.members.map((m) => m.actor), since: s.chatting });
       }
       return out;
@@ -2424,6 +2485,36 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!s) return false;
       s.voiced = Number.isFinite(seconds) && seconds > 0 ? { until: clock + Math.min(seconds, 180) } : null;
       return true;
+    },
+    /**
+     * T-3812 (the owner, 2026-11-28: "make sure that the people who are chatting are standing
+     * together and chatting and not walking around aimlessly"): two people out of doors and
+     * at rest side by side (a household at its door, two at their work by the same steps) stop
+     * where they stand and talk, turned to each other, as a chat of the day's: their work or
+     * round waits until the conversation is over (`seconds`, at most 180), then their day goes
+     * on. Returns the chat's id (for voiceChat and chats) or null when either is not free.
+     */
+    pairUp(a, b, seconds) {
+      if (!a || !b || a === b || !(Number.isFinite(seconds) && seconds > 0)) return null;
+      const pair = [a, b].map((x) => people.find((p) => p.actor === x));
+      const today = date(), h = hour();
+      if (pair.some((p) => !p || p.absent || unavailable(p) || !free(p) || p.mode !== 'out' || p.actor.indoors
+        || p.child || p.entry?.supervised || (p.actor.path && !p.actor.path.arrived) || p.job?.moving || followed(p.actor))) return null;
+      if (dist(a, b) > 2.2) return null;
+      const originals = pair.map((m) => spanAt(dayOn(m.b, today, keyOf(m)), h));
+      if (originals.some((s) => !s || s.indoors || s.away || s.duty)) return null;
+      const session = { id: ++socialSerial, voiced: { until: clock + Math.min(seconds, 180) }, members: pair, supervised: false,
+        outing: null, walk: null, date: today, started: clock, chatting: clock, visitorRequested: false, inPlace: true, originals };
+      socials.add(session);
+      for (const [i, m] of pair.entries()) {
+        m.social = session; m.job = null; m.round = null; m.phase = null; m.cur = null;
+        m.token = (m.token ?? 0) + 1;
+        m.actor.stopPath?.(); m.actor.path = null; talk(m.actor, false);
+        const here = { ...originals[i], round: undefined, at: local({ e: m.actor.e, n: m.actor.n }), activity: 'talk' };
+        m.span = here; m.play = here; m.mode = 'out';
+        m.actor.setState?.('standing');
+      }
+      return session.id;
     },
     /** T-3525: whether a jaunt holds this figure as a host. */
     isHosted: (actor) => !!people.find((p) => p.actor === actor)?.hosted,

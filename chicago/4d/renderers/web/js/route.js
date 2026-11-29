@@ -1389,6 +1389,10 @@ export function createRouter({
         }
         let v = Math.abs(out - d) + along * 4 + (grid.cls[k] === CLS_WALK ? 0 : mask === 2 ? 1000 : 0);
         if (v >= score) continue;
+        // T-3840: the parcel street's walk asks what sideStand already asks: never a stand on a
+        // stoop, area wall or railing. On the heightfield's own 1 m grid the walk cell nearest
+        // 1736 Prairie's front was its stoop, and only the gate's differently anchored grid hid it.
+        if (typeof standClear === 'function' && !standClear(e, n)) continue;
         if (!clearView(e, n, front.e + ne * (radius + 0.1), front.n + nn * (radius + 0.1), id)) continue;
         // T-3263: a trunk or post between the eye and the front costs its share of the
         // front, and a stand it blocks badly loses to any clear one a few metres along

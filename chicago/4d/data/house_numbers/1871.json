@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 32
+  "skipped": 35
  },
  "numbers": [
   {
@@ -169,6 +169,18 @@
   },
   {
    "structure": "chicago_water_tower_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "clinton_mather_drug_store_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "clinton_mather_se_row_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "clinton_street_row_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

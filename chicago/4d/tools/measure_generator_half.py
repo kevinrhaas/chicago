@@ -731,8 +731,13 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # Bateham's two mills, match factory and kindling yard, Roelle's works, Huntoon's house,
 # Parmelee's stable and Wright's livery stable, on the same archetype, restaling on none
 # of the shared rows.
+# 1162 -> 1164 on 2026-11-28 (T-3840): the five-storey corner block at 2133 Indiana and
+# the frame house at 212 E. 22nd, two `prairie_draft` site records of the district
+# background (draft_emit.py, pure Python), restaling on none of the shared rows.
+# 1164 -> 1167 on 2026-11-28 (T-3846): the drug store at Clinton and Mather, the row north of
+# it and the frame row on the south-east corner, on the 1871 landmark archetype.
 STATED = {
-    "assets": 1162,
+    "assets": 1167,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

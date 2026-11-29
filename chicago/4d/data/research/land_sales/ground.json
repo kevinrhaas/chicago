@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1095,
+    "structures_placed": 1100,
     "structures_reached": 136,
     "structures_reached_by_grade": {
       "inferred": 30,
@@ -44,8 +44,8 @@
     "structures_unreached_by_section": {
       "09": 602,
       "10": 1,
-      "16": 60,
-      "outside the four sections": 296
+      "16": 63,
+      "outside the four sections": 298
     },
     "school_section": {
       "parcels": {
@@ -40573,6 +40573,9 @@
       "batehams_mill_1871",
       "batehams_west_mill_1871",
       "batehams_yard_1871",
+      "clinton_mather_drug_store_1871",
+      "clinton_mather_se_row_1871",
+      "clinton_street_row_1871",
       "dalton_cottage_1871",
       "dalton_shed_1871",
       "forbes_cottage_1871",
@@ -40642,6 +40645,7 @@
       "chicago_water_tower_1871",
       "coleman_ames_house_1811_prairie",
       "coleman_ames_house_1811_prairie_coach_house",
+      "corner_block_2133_indiana",
       "dent_house_1823_prairie",
       "dexter_house_1721_prairie",
       "dexter_house_1721_prairie_coach_house",
@@ -40841,6 +40845,7 @@
       "house_2125_prairie_coach_house",
       "house_2128_calumet",
       "house_2128_calumet_coach_house",
+      "house_212_e22nd",
       "house_213_e18th",
       "house_213_e20th",
       "house_2140_calumet",

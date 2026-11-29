@@ -1,9 +1,0 @@
-{
-  "title": "Smoother frame rate on every device, and in the cloud",
-  "kind": "fix",
-  "items": [
-    "The town draws up to five times as many frames a second at High and phone detail in 1904.",
-    "Cloud play turns at about 60% more frames a second.",
-    "The cloud picture streams at a steady 60 a second and eases its quality on a slow line."
-  ]
-}

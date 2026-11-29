@@ -86,7 +86,9 @@ function actor() {
     counters:{updates:0,animated:0,faced:0},body:body(),visualIdleBody:null,state:'standing',clipName:'idle_natural_v1',
     blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},applyCosts(){},teardown(){},
     // T-3439: parked levels, pruned when the figure leaves range.
-    parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); }};
+    parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
+    // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
+    stepTask(){},dropTaskThings(){}};
   a.distanceForTest = 2;
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);
   return a;

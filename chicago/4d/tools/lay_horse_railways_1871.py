@@ -48,6 +48,17 @@ Clark Street bridge to Lake Street on Edwards' "for Lake" (INFERRED). Where the 
 does not carry a street a line ran on (Cottage Grove Avenue, the Little Fort road, Sedgwick north
 of Division, Robey and Wood), the track stops where the plan's street does, and the file says so.
 
+THE SINGLE LINES' CARS (T-3844). The owner, 2026-11-28, of T-3806's leftovers: "Go ahead and fix those
+then". Each single-track section Edwards gives a service for runs its own cars, at his headway, as a shuttle
+on the plan's length of the line: out on the track and back on the same one, the horses walked round at a
+stub at each end, the end at the line's junction drawn back far enough to clear the junction. Two cars on
+one single track pass only at a turnout, so the turnouts are laid where the timetable makes them meet (one
+every half headway's run: Andreas' "single track, with turnouts at street crossings"); each car keeps to its
+own right through a turnout. The Cottage Grove and Douglas place cars run on Twenty-second Street, as far as
+the plan carries it. Through-running to State and Randolph, and the run on Cottage Grove Avenue and on
+Sedgwick Street north of Division (neither of which the plan draws on its own line), are not drawn
+(`not_laid`, docs/LIBERTIES.md L-1871-horse-railways-3844).
+
 WHAT IT READS. data/context/1871.json: the streets' centrelines by name (the plan the city is
 drawn on) and the bridge decks' axes. Writes the track centrelines (`rails`) the renderer draws as
 strap rail flush with the paving (renderers/web/js/horse-railway-1871.js) and, for the four
@@ -67,6 +78,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
 OUT = ROOT / "data" / "transport" / "horse_railways_1871.json"
 LIBERTY = "L-1871-horse-railways-3806"
+LIBERTY_3844 = "L-1871-horse-railways-3844"
 TICKET = "T-3806"
 
 GAUGE_M = 1.435          # 4 ft 8 1/2 in, reconstructed
@@ -75,8 +87,13 @@ CORNER_R_M = 12.0        # a horse railway's street-corner curve, reconstructed
 CROSSOVER_M = 14.0       # the diagonal of a terminal crossover
 STUB_M = 12.0            # where a terminal crossover leaves the stub track (the car stands short of it)
 STOP_BACK_M = 7.0        # a car turns back this far inside the end of its track (its horses stand beyond)
-TURNOUT_EVERY_M = 420.0  # a passing turnout on a single line, about every fourth block
+TURNOUT_EVERY_M = 420.0  # a passing turnout on a single line with no cars of its own, about every fourth block
 TURNOUT_LEN_M = 46.0
+# T-3844: a single line with cars passes them at turnouts laid where its timetable makes them meet
+MEET_TURNOUT_LEN_M = 60.0  # 12 m out to the side, 36 m side by side, 12 m back
+MEET_SPLAY_M = 12.0
+JUNCTION_BACK_M = 18.0     # a shuttle turns back this far short of the junction it starts from
+ACCEL_S = 4.0              # renderers/web/js/horse-railway-1871.js ACCEL_S: the timetable is the renderer's
 
 EDWARDS = {"id": "edwards_chicago_directory_1871", "locator": "City Railway and Omnibus Routes, printed p. 53"}
 ANDREAS2 = {"id": "andreas_1885_v2", "locator": "City Railways, pp. 119-121"}
@@ -111,17 +128,23 @@ LINES = [
      "name": "State Street south of Twenty-second, to the city limits",
      "legs": [(["State Street"], "Twenty-second Street", "end:s")],
      "route_grade": "attested", "sources": [ANDREAS2, COLBERT],
-     "note": "Andreas: cars to the city limits by June 1859. Single track with turnouts is reconstructed."},
+     "note": "Andreas: cars to the city limits by June 1859. Single track with turnouts is reconstructed.",
+     "service": {"headway_s": 240, "board": "STATE ST. — SOUTHERN LIMITS", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'leave southern limits every four minutes for 22d'. Drawn here between Twenty-second Street and the plan's end of State Street (T-3844)."}},
     {"id": "twenty_second_street", "operator": "ccr", "track": "single", "track_grade": "reconstructed",
      "name": "Twenty-second Street, State Street east toward Cottage Grove Avenue",
      "legs": [(["Twenty-second Street"], "State Street", "end:e")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. The context plan does not carry Cottage Grove Avenue, so the track stops at the plan's end of Twenty-second."},
+     "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. The context plan does not carry Cottage Grove Avenue, so the track stops at the plan's end of Twenty-second.",
+     "service": {"headway_s": 240, "board": "COTTAGE GROVE AV.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars from State and Randolph 'to Cottage Grove av. and Douglas place every four minutes'. The plan carries neither Cottage Grove Avenue nor Douglas place, so these cars are drawn on Twenty-second Street only, turning back at the plan's end of it (T-3844)."}},
     {"id": "archer_road", "operator": "ccr", "track": "single", "track_grade": "reconstructed",
      "name": "Archer road line, State Street to Bridgeport",
      "legs": [(["Archer Road"], "State Street", "end:w")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: 'a branch track was laid upon the Archer road from State Street' in 1864, completed to Bridgeport; Edwards: Archer road cars every eight minutes."},
+     "note": "Andreas: 'a branch track was laid upon the Archer road from State Street' in 1864, completed to Bridgeport; Edwards: Archer road cars every eight minutes.",
+     "service": {"headway_s": 480, "board": "ARCHER ROAD", "single": True,
+                 "basis": "Edwards' 1871 timetable: 'Archer road every eight minutes'. Drawn between State Street and the plan's end of the road (T-3844)."}},
     {"id": "randolph_street", "operator": "wdr", "track": "double", "track_grade": "reconstructed",
      "name": "Randolph Street line, State Street to the western limits",
      "legs": [(["Randolph Street"], "State Street", "end:w"), (["bridge:randolph_street_bridge"], "end:e", "end:w"),
@@ -142,27 +165,31 @@ LINES = [
      "name": "Blue Island Avenue line, to Twelfth Street",
      "legs": [(["Blue Island Avenue"], "end:n", "West Twelfth Street")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: cars 'running to Twelfth Street by December 22, 1863'; Edwards: cars for Blue Island av. every six minutes. How they reached it from Madison or Randolph is not stated and is not drawn."},
+     "note": "Andreas: cars 'running to Twelfth Street by December 22, 1863'; Edwards: cars for Blue Island av. every six minutes. How they reached it from Madison or Randolph is not stated and is not drawn.",
+     "service": {"headway_s": 360, "board": "BLUE ISLAND AV.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Blue Island av. every six minutes'. Drawn on the avenue's track as laid (T-3844)."}},
     {"id": "milwaukee_avenue", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
      "name": "Milwaukee Avenue line",
      "legs": [(["Milwaukee Avenue"], "end:s", "end:n")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: the Milwaukee line opened June 1864; Edwards: cars every ten minutes. Its extent in 1871 is not stated; the track runs the plan's length of the avenue (reconstructed)."},
-    {"id": "clinton_street", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
-     "name": "Clinton Street line, Randolph to Van Buren",
-     "legs": [(["North Clinton Street", "South Clinton Street"], "West Randolph Street", "West Van Buren Street")],
-     "route_grade": "attested", "sources": [EDWARDS, ANDREAS2],
-     "note": "Edwards: cars 'for Clinton south to Van Buren, Van Buren westward to Wood' and 'for Clinton and Jefferson to C. B. & Q. R. R. depot'. Where Clinton's track began is not stated: from Randolph here (reconstructed)."},
+     "note": "Andreas: the Milwaukee line opened June 1864; Edwards: cars every ten minutes. Its extent in 1871 is not stated; the track runs the plan's length of the avenue (reconstructed).",
+     "service": {"headway_s": 600, "board": "MILWAUKEE AV.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Milwaukee av. every ten minutes'. Drawn on the avenue's track as laid (T-3844)."}},
     {"id": "jefferson_street", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
      "name": "Jefferson Street line, Randolph to Van Buren",
      "legs": [(["North Jefferson Street", "South Jefferson Street"], "West Randolph Street", "West Van Buren Street")],
      "route_grade": "attested", "sources": [EDWARDS, ANDREAS2],
-     "note": "Edwards: cars 'for Clinton and Jefferson to C. B. & Q. R. R. depot' every twelve minutes; Andreas: the Clinton and Jefferson lines opened October 1864. The extent is reconstructed."},
-    {"id": "van_buren_street", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
-     "name": "Van Buren Street line, Clinton westward to Wood",
-     "legs": [(["West Van Buren Street"], "South Clinton Street", "e:-2790")],
-     "route_grade": "attested", "sources": [EDWARDS],
-     "note": "Edwards: 'Van Buren westward to Wood'. The plan does not name Wood Street; the track stops at 1800 west, where Wood Street runs (reconstructed)."},
+     "note": "Edwards: cars 'for Clinton and Jefferson to C. B. & Q. R. R. depot' every twelve minutes; Andreas: the Clinton and Jefferson lines opened October 1864. The extent is reconstructed.",
+     "service": {"headway_s": 720, "board": "JEFFERSON ST. — C. B. & Q. DEPOT", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Clinton and Jefferson to C. B. & Q. R. R. depot, every twelve minutes'. Drawn on Jefferson Street's track as laid (T-3844)."}},
+    {"id": "clinton_van_buren", "operator": "wdr", "track": "single", "track_grade": "reconstructed",
+     "name": "Clinton Street line, Randolph to Van Buren, and Van Buren Street west to Wood",
+     "legs": [(["North Clinton Street", "South Clinton Street"], "West Randolph Street", "West Van Buren Street"),
+              (["West Van Buren Street"], "South Clinton Street", "e:-2790")],
+     "route_grade": "attested", "sources": [EDWARDS, ANDREAS2],
+     "note": "Edwards: cars 'for Clinton south to Van Buren, Van Buren westward to Wood, every fifteen minutes' and 'for Clinton and Jefferson to C. B. & Q. R. R. depot'. Where Clinton's track began is not stated: from Randolph here (reconstructed). The plan does not name Wood Street; the track stops at 1800 west, where Wood Street runs (reconstructed). One line since T-3844, which runs its cars round the corner.",
+     "service": {"headway_s": 900, "board": "CLINTON & VAN BUREN", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Clinton south to Van Buren, Van Buren westward to Wood, every fifteen minutes'. Drawn from Randolph Street round the corner to Wood (T-3844)."}},
     {"id": "clark_street", "operator": "ncr", "track": "double", "track_grade": "attested",
      "name": "Clark Street line, Lake Street to Division Street",
      "legs": [(["Clark Street"], "Lake Street", "end:n"), (["bridge:clark_street_bridge"], "end:s", "end:n"),
@@ -170,33 +197,42 @@ LINES = [
      "route_grade": "attested", "sources": [ANDREAS2, COLBERT, EDWARDS],
      "note": "Andreas: the North Chicago company's Clark Street line from North Water Street, 'laid double to Division Street'; Colbert and Chamberlin: 'on north Clark Street from the river'. Edwards' cars 'leave city limits for Lake': the run across the Clark Street bridge to Lake Street is inferred from that.",
      "service": {"headway_s": 180, "board": "N. CLARK ST.", "terminal_a": "Lake Street", "terminal_b": "Division Street",
-                 "basis": "Edwards' 1871 timetable: cars every twelve minutes to the city limits, to Sedgwick and to Clybourn and Larrabee, and every fifteen to Chicago avenue, all up Clark Street: about one every three minutes. Run here between Lake Street and the end of the double track at Division (the single line beyond carries no car in this scene)."}},
+                 "basis": "Edwards' 1871 timetable: cars every twelve minutes to the city limits, to Sedgwick and to Clybourn and Larrabee, and every fifteen to Chicago avenue, all up Clark Street: about one every three minutes. Run here between Lake Street and the end of the double track at Division; beyond it the single line runs its own cars (T-3844)."}},
     {"id": "north_clark_street_single", "operator": "ncr", "track": "single", "track_grade": "attested",
      "name": "North Clark Street, Division Street to Fullerton Avenue",
      "legs": [(["North Clark Street"], "Division Street", "Fullerton Avenue")],
      "route_grade": "attested", "sources": [ANDREAS2, COLBERT],
-     "note": "Andreas: 'beyond that, a single track to Fullerton Avenue'. The turnouts are reconstructed."},
+     "note": "Andreas: 'beyond that, a single track to Fullerton Avenue'. The turnouts are reconstructed.",
+     "service": {"headway_s": 720, "board": "N. CLARK ST. — CITY LIMITS", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for city limits every twelve minutes'. Drawn on the single track from Division Street to Fullerton Avenue; the cars ran through from the river (T-3844)."}},
     {"id": "division_clybourn", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
      "name": "Division Street and Clybourn Avenue line",
      "legs": [(["Division Street"], "North Clark Street", "Clybourn Avenue"), (["Clybourn Avenue"], "Division Street", "end:n")],
      "route_grade": "attested", "sources": [ANDREAS2, COLBERT, EDWARDS],
-     "note": "Andreas: 'From Clark Street west, on Division, to Clybourn Avenue, and thence on Clybourn Avenue to city limits', completed 1859."},
+     "note": "Andreas: 'From Clark Street west, on Division, to Clybourn Avenue, and thence on Clybourn Avenue to city limits', completed 1859.",
+     "service": {"headway_s": 720, "board": "CLYBOURN AV.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Clybourn av. and Larrabee every twelve minutes'. Drawn on Division Street and Clybourn Avenue from Clark Street (T-3844)."}},
     {"id": "chicago_avenue", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
      "name": "Chicago Avenue line, Clark Street to the North Branch",
      "legs": [(["Chicago Avenue"], "North Clark Street", "end:w")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: 'West on Chicago Avenue ... to the North Branch', completed 1859; Edwards: cars for Chicago av. every fifteen minutes. Authorized from Rush Street; built from Clark here (reconstructed)."},
+     "note": "Andreas: 'West on Chicago Avenue ... to the North Branch', completed 1859; Edwards: cars for Chicago av. every fifteen minutes. Authorized from Rush Street; built from Clark here (reconstructed).",
+     "service": {"headway_s": 900, "board": "CHICAGO AV.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Chicago av. every fifteen minutes'. Drawn from Clark Street west (T-3844)."}},
     {"id": "larrabee_street", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
      "name": "Larrabee Street line, north from Chicago Avenue",
      "legs": [(["Larrabee Street"], "Chicago Avenue", "end:n")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS, COLBERT],
-     "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The plan carries Larrabee only to Division Street, where the track stops."},
+     "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The plan carries Larrabee only to Division Street, where the track stops.",
+     "service": {"headway_s": 720, "board": "LARRABEE ST.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars leave 'corner Larrabee and Center ... every twelve minutes'. The plan carries Larrabee Street from Chicago Avenue to Division Street only, and the cars are drawn there (T-3844)."}},
 ]
 NOT_LAID = [
     {"line": "Wells Street", "why": "Andreas vol. 3 p. 164: 'two and one-fifth miles of double track on Wells Street from Randolph to North Clark, by November, 1875' was built after the fire.", "sources": [ANDREAS3]},
-    {"line": "Sedgwick Street", "why": "Edwards: cars 'for Sedgwick' and from 'cor. N. av. and Sedgwick'; Andreas: the Sedgwick line of 1861. The context plan carries Sedgwick Street only south of Division, so the line north of Division is not drawn.", "sources": [EDWARDS, ANDREAS2]},
-    {"line": "Cottage Grove Avenue", "why": "Not on the context plan; Twenty-second Street's track stops at the plan's end.", "sources": [ANDREAS2]},
+    {"line": "Sedgwick Street", "why": "Edwards: cars 'for Sedgwick' every twelve minutes, leaving 'cor. N. av. and Sedgwick'; Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861. The line ran on Sedgwick Street north of Division, and the context plan carries Sedgwick only from Chicago Avenue to about Elm Street (T-3844 measured it: n 801 to 1705), south of the line. Between Division Street and North Avenue the plan's reconstructed grid has no street on Sedgwick's line (its nearest run 50 m either side and stop short of North Avenue) and context houses stand on it, so neither the track nor its cars are drawn there; the stretch of Division Street the cars used is laid, as the Division Street and Clybourn Avenue line.", "sources": [EDWARDS, ANDREAS2]},
+    {"line": "Cottage Grove Avenue", "why": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars 'to Cottage Grove av. and Douglas place every four minutes'. The context plan does not carry Cottage Grove Avenue at all: its only street south from the end of Twenty-second is a reconstructed grid street running due south, which leaves the avenue's south-south-easterly line at once, and context houses stand on that line (T-3844 measured it). So the avenue's track is not drawn; its cars run on Twenty-second Street's track, as far as the plan carries that street.", "sources": [ANDREAS2, EDWARDS]},
     {"line": "Clark Street south of Lake", "why": "Andreas pp. 120: the company deferred Clark Street for ten years from 1860, the Michigan Southern holding it below Harrison; no line is in the 1871 timetable.", "sources": [ANDREAS2]},
+    {"line": "Through cars on the single lines", "why": "Edwards' cars for the single lines leave State and Randolph (or the foot of North Water), so they ran through over the double lines. Each single line's cars are drawn as a shuttle on that line alone, turning back short of its junction (T-3844): a through car would need the junctions' curves, which no source read describes.", "sources": [EDWARDS]},
 ]
 FIRE = {
     "service_hours": [5.5, 24.0],
@@ -209,6 +245,31 @@ FIRE = {
                    "'warped and twisted ... forced up ... two feet above the ground'. The hour the service stopped on Sunday night is reconstructed."),
     "fire_sources": [{"id": "andreas_1885_v2", "locator": "The Burning of Chicago, pp. 706, 747, 753"},
                      {"id": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 389"}],
+}
+HORSE_PATH = {
+    "width_m": 1.95, "tone": [0.68, 0.64, 0.58], "grade": "reconstructed",
+    "basis": ("Between and beside each track's rails the horses' path, worn and darkened by their hoofs and droppings: a "
+              "band a little wider than the gauge, drawn as a darkening of whatever paving lies under it so that the track "
+              "reads down the street at a distance. Andreas vol. 2 p. 121 has the North Chicago company's first track laid "
+              "with 'an additional thickness of plank being placed in the horse-path'; the band's width and tone are "
+              "reconstructed (L-1871-horse-railways-3844)."),
+    "sources": [{"id": "andreas_1885_v2", "locator": "City Railways, p. 121"}],
+}
+FIRE_WARP = {
+    "after_catch_min": 20, "lift_max_m": 0.6, "grade": "attested",
+    "shape_grade": "reconstructed",
+    "basis": ("After the fire had passed a street its rails were thrown up and bent. Andreas vol. 2 p. 753 (a witness on Clark "
+              "Street): 'the iron rails were warped and twisted by the heat in a most extraordinary manner, being forced up, by "
+              "longitudinal expansion, to the height of two feet above the ground, and the formerly straight rails bent into "
+              "every manner of curve'; Colbert and Chamberlin p. 389: 'rails of street railways, warped so as to stand like huge "
+              "pot-bails all along the street'; Sheahan and Upton p. 100: 'It twisted many of the rails of the street railroads "
+              "into perfect U's, which stood inverted on the pavement.' Each rail of a burnt street is drawn so, twenty minutes "
+              "after the fire's clock has the street catching (data/fire/1871.json): bowed up in arches up to two feet high, "
+              "bent from side to side and turned on its edge. The fact is attested; each arch's place, height and span, and the "
+              "twenty minutes, are reconstructed (L-1871-horse-railways-3844)."),
+    "sources": [{"id": "andreas_1885_v2", "locator": "The Burning of Chicago, p. 753"},
+                {"id": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 389"},
+                {"id": "sheahan_upton_1871_great_conflagration", "locator": "p. 100"}],
 }
 CAR = {
     "body_m": 4.88, "platform_m": 1.0, "width_m": 2.13, "floor_m": 0.82, "eaves_m": 2.95, "roof_m": 3.35,
@@ -520,9 +581,200 @@ def rnd(pts):
     return [[r2(p[0]), r2(p[1])] for p in pts]
 
 
+# ---- T-3844: the single lines' cars ----------------------------------------------------------
+
+def run_time(L, v):
+    """horse-railway-1871.js runTime: a straight run of L m at v m/s, accelerating and braking over ACCEL_S."""
+    a = v / ACCEL_S
+    da = a * ACCEL_S * ACCEL_S / 2
+    return 2 * math.sqrt(L / a) if L <= 2 * da else 2 * ACCEL_S + (L - 2 * da) / v
+
+
+def run_distance(t, L, v):
+    """horse-railway-1871.js runDistance."""
+    a = v / ACCEL_S
+    ta = ACCEL_S
+    da = a * ta * ta / 2
+    if L <= 2 * da:
+        T = 2 * math.sqrt(L / a)
+        return a * t * t / 2 if t < T / 2 else L - a * (T - t) * (T - t) / 2
+    cruise = (L - 2 * da) / v
+    T = 2 * ta + cruise
+    if t <= ta:
+        return a * t * t / 2
+    if t <= ta + cruise:
+        return da + v * (t - ta)
+    if t >= T:
+        return L
+    r = T - t
+    return L - a * r * r / 2
+
+
+def timetable(cusp, length, headway):
+    """horse-railway-1871.js createTimetable: place(t) -> (loop distance, moving)."""
+    v, dwell = CAR["speed_m_s"], CAR["dwell_s"]
+    t_out, t_back = run_time(cusp, v), run_time(length - cusp, v)
+    count = max(1, math.ceil((2 * dwell + t_out + t_back) / headway))
+    T = count * headway
+    D = (T - t_out - t_back) / 2
+
+    def place(t):
+        u = t % T
+        if u < D:
+            return 0.0, False
+        u -= D
+        if u < t_out:
+            return run_distance(u, cusp, v), True
+        u -= t_out
+        if u < D:
+            return cusp, False
+        u -= D
+        return cusp + run_distance(u, length - cusp, v), True
+    return count, T, place
+
+
+def centre_frame(centre, c, x):
+    """The centreline's point at x and the unit right of its direction there."""
+    x = max(0.0, min(c[-1], x))
+    for i in range(1, len(centre)):
+        if c[i] >= x or i == len(centre) - 1:
+            de, dn = centre[i][0] - centre[i - 1][0], centre[i][1] - centre[i - 1][1]
+            L = math.hypot(de, dn) or 1e-9
+            f = (x - c[i - 1]) / ((c[i] - c[i - 1]) or 1e-9)
+            p = (centre[i - 1][0] + de * f, centre[i - 1][1] + dn * f)
+            return p, (dn / L, -de / L)
+    raise SystemExit("lay_horse_railways_1871: empty centreline")
+
+
+def lateral(x, starts, side):
+    """How far right of the centreline (signed by `side`) a track runs at x through the turnouts at `starts`."""
+    for m in starts:
+        if m <= x <= m + MEET_TURNOUT_LEN_M:
+            u = min(x - m, m + MEET_TURNOUT_LEN_M - x)
+            return side * TRACK_HALF_M * min(1.0, u / MEET_SPLAY_M)
+    return 0.0
+
+
+def track_through(centre, c, x0, x1, starts, side):
+    """The track from x0 to x1 (x1 < x0 runs backward) keeping `side` through every turnout: (points, xs)."""
+    lo, hi = min(x0, x1), max(x0, x1)
+    xs = {lo, hi}
+    xs.update(ci for ci in c if lo < ci < hi)
+    for m in starts:
+        for k in (m, m + MEET_SPLAY_M, m + MEET_TURNOUT_LEN_M - MEET_SPLAY_M, m + MEET_TURNOUT_LEN_M):
+            if lo < k < hi:
+                xs.add(k)
+    xs = sorted(xs, reverse=x1 < x0)
+    pts = []
+    for x in xs:
+        (e, n), (rx, rn) = centre_frame(centre, c, x)
+        h = lateral(x, starts, side)
+        pts.append((e + rx * h, n + rn * h))
+    return pts, xs
+
+
+def shuttle(centre, c, xa, xb, starts):
+    """A single line's closed run: out from xa to xb on the right of each turnout, back on its other side."""
+    out, out_x = track_through(centre, c, xa, xb, starts, 1)
+    back, back_x = track_through(centre, c, xb, xa, starts, -1)
+    loop = rnd(out[:-1] + back)
+    xs = out_x[:-1] + back_x
+    cl = cum([tuple(p) for p in loop])
+    return loop, xs, cl, cl[len(out) - 1]
+
+
+def meetings(loop, xs, cl, cusp, headway):
+    """Where on the centreline an out car meets a back car, by the renderer's own timetable."""
+    length = cl[-1] + math.hypot(loop[-1][0] - loop[0][0], loop[-1][1] - loop[0][1])
+    count, T, place = timetable(cusp, length, headway)
+
+    def x_at(s):
+        for i in range(1, len(cl)):
+            if cl[i] >= s:
+                f = (s - cl[i - 1]) / ((cl[i] - cl[i - 1]) or 1e-9)
+                return xs[i - 1] + (xs[i] - xs[i - 1]) * f
+        return xs[-1]
+    found = []
+    prev = {}
+    t, dt = 0.0, 0.5
+    while t < T:
+        s0, moving0 = place(t)
+        if moving0 and s0 < cusp:
+            x0 = x_at(s0)
+            for j in range(1, count):
+                sj, movingj = place(t + j * headway)
+                if movingj and sj > cusp:
+                    d = x0 - x_at(sj)
+                    if j in prev and prev[j][0] < 0 <= d:
+                        (d1, xa_), xb_ = prev[j], x0
+                        found.append(xa_ + (xb_ - xa_) * (-d1) / ((d - d1) or 1e-9))
+                    prev[j] = (d, x0)
+                else:
+                    prev.pop(j, None)
+        else:
+            prev.clear()
+        t += dt
+    out = []
+    for x in sorted(found):
+        if not out or x - out[-1] > 5:
+            out.append(x)
+    return count, out
+
+
+def ends_near(line_id, centre, centres, within=25.0):
+    """Whether each end of a line lies on another line's track (a junction): (start, end)."""
+    def near(p):
+        for other, pts in centres.items():
+            if other == line_id:
+                continue
+            for a, b in zip(pts, pts[1:]):
+                if seg_closest(p, a, b)[1] <= within:
+                    return True
+        return False
+    return near(centre[0]), near(centre[-1])
+
+
+def single_line(line, centre, c, ends_near):
+    """A single line with its own cars (T-3844): the turnouts where its cars meet, its rails and its run."""
+    sv = line["service"]
+    L = c[-1]
+    xa = JUNCTION_BACK_M if ends_near[0] else STOP_BACK_M
+    xb = L - (JUNCTION_BACK_M if ends_near[1] else STOP_BACK_M)
+    starts = []
+    for _ in range(6):
+        loop, xs, cl, cusp = shuttle(centre, c, xa, xb, starts)
+        count, meets = meetings(loop, xs, cl, cusp, sv["headway_s"])
+        new = [round(x - MEET_TURNOUT_LEN_M / 2, 2) for x in meets]
+        if len(new) == len(starts) and all(abs(a - b) < 0.05 for a, b in zip(new, starts)):
+            break
+        starts = new
+    for a, b in zip(starts, starts[1:]):
+        if b - a < MEET_TURNOUT_LEN_M + 20:
+            raise SystemExit(f"lay_horse_railways_1871: {line['id']}: turnouts overlap")
+    if starts and (starts[0] < xa + 10 or starts[-1] + MEET_TURNOUT_LEN_M > xb - 10):
+        raise SystemExit(f"lay_horse_railways_1871: {line['id']}: a turnout falls in a stub")
+    rails, s = [], 0.0
+    for m in starts:
+        rails.append({"section": line["id"], "pts": rnd(cut(centre, c, s, m))})
+        for side in (1, -1):
+            pts, _ = track_through(centre, c, m, m + MEET_TURNOUT_LEN_M, [m], side)
+            rails.append({"section": line["id"], "pts": rnd(pts), "turnout": True})
+        s = m + MEET_TURNOUT_LEN_M
+    rails.append({"section": line["id"], "pts": rnd(cut(centre, c, s, L))})
+    length = cl[-1] + math.hypot(loop[-1][0] - loop[0][0], loop[-1][1] - loop[0][1])
+    service = {"id": line["id"], "operator": line["operator"], "section": line["id"], "single": True,
+               "board": sv["board"], "headway_s": sv["headway_s"], "basis": sv["basis"], "grade": "reconstructed",
+               "liberty": LIBERTY_3844, "cars": count,
+               "turnouts_m": [round(m + MEET_TURNOUT_LEN_M / 2, 1) for m in starts],
+               "loop": loop, "cusp_m": [0.0, round(cusp, 2)], "length_m": round(length, 2),
+               "sources": [EDWARDS] + [x for x in line["sources"] if x is not EDWARDS]}
+    return rails, service
+
+
 def build():
     plan = load_plan()
     rails, sections, services = [], [], []
+    centres = {}
     for line in LINES:
         pts, prev = [], None
         for names, frm, to in line["legs"]:
@@ -531,7 +783,9 @@ def build():
                 leg = leg[1:]
             pts += leg
             prev = pts[-1]
-        centre = fillet(simplify(pts))
+        centres[line["id"]] = fillet(simplify(pts))
+    for line in LINES:
+        centre = centres[line["id"]]
         c = cum(centre)
         sec = {"id": line["id"], "operator": line["operator"], "name": line["name"], "track": line["track"],
                "route_grade": line["route_grade"], "track_grade": line["track_grade"],
@@ -568,6 +822,10 @@ def build():
                                  "loop": rnd(loop), "cusp_m": [0.0, round(cum(simplify(out, 0.02))[-1], 2)],
                                  "length_m": round(cl_loop[-1] + math.hypot(loop[-1][0] - loop[0][0], loop[-1][1] - loop[0][1]), 2),
                                  "sources": [EDWARDS] + [s for s in line["sources"] if s is not EDWARDS]})
+        elif "service" in line:
+            single_rails, single_service = single_line(line, centre, c, ends_near(line["id"], centre, centres))
+            rails += single_rails
+            services.append(single_service)
         else:
             # single track with passing turnouts about every fourth block
             L = c[-1]
@@ -585,11 +843,14 @@ def build():
     return {
         "format": "chicago4d_horse_railways_1871_v1", "ticket": TICKET, "scene": "1871",
         "generated_by": "tools/lay_horse_railways_1871.py", "liberty": LIBERTY,
-        "doc": ("The 1871 city's horse railways (T-3806): the track centrelines (`rails`; the renderer lays two strap rails "
-                "on each, flush with the paving) on every street a source gives a line, and the four double-track lines the cars "
-                "run (`services`), each a closed run out on the right-hand track and back on the other with a crossover at each "
-                "stub, and a car every `headway_s`. Each section cites its sources; the grades are the route's (where the line ran) "
-                "and the track's (single or double, and the turnouts)."),
+        "doc": ("The 1871 city's horse railways (T-3806, T-3844): the track centrelines (`rails`; the renderer lays two strap "
+                "rails on each, flush with the paving, over a worn horse path) on every street a source gives a line, and the "
+                "lines the cars run (`services`): the four double-track lines, each a closed run out on the right-hand track and "
+                "back on the other with a crossover at each stub, and each single line Edwards times (`single`), a shuttle out and "
+                "back on its one track that passes its other cars at the turnouts laid where its timetable makes them meet "
+                "(`turnouts_m`); a car every `headway_s`. Each section cites its sources; the grades are the route's (where the "
+                "line ran) and the track's (single or double, and the turnouts). `fire_warp` is how the rails of the burnt "
+                "district are drawn after the fire has passed them."),
         "corridor_line": "drawn",
         "corridor_line_why": "The tracks lie on the context city's drawn street centrelines (data/context/1871.json streets), the lines the roadway ribbons are laid on.",
         "gauge_m": GAUGE_M, "gauge_grade": "reconstructed",
@@ -598,6 +859,7 @@ def build():
                  "basis": "Andreas vol. 2 p. 121: on Clark Street 'the first railway was laid, by spiking the rails to the planks, an additional thickness of plank being placed in the horse-path'; the flat rail's width and colour are reconstructed."},
         "track_half_spacing_m": TRACK_HALF_M,
         "companies": COMPANIES, "livery_grade": "reconstructed", "livery_basis": LIVERY_BASIS,
+        "horse_path": HORSE_PATH, "fire_warp": FIRE_WARP, "liberty_3844": LIBERTY_3844,
         "car": CAR, "hours": FIRE, "sections": sections, "not_laid": NOT_LAID,
         "services": services, "rails": rails,
     }

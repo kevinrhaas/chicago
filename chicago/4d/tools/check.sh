@@ -799,6 +799,8 @@ step "People on foot rest their hands in, change stance, touch the hat brim to a
   node tools/test_human_actions.mjs
 step "The adults jaunts' fighting: a tomahawk, a knife, a pistol and a musket held in the hand, the blow, the thrust, the aim and one shot, and the hands to the body when struck, on the real figures; a figure handed no fight motions is unchanged (T-3553)" \
   node tools/test_human_fight.mjs
+step "People at work do it: every kind of work (weeding, hoeing, splitting, pounding corn, sewing, carrying...) has a finite looping pose and its tools, nearly every outdoor work span of every year names one, a lone stander at a lodge door is given the hour's work and a sentry or a council is not (T-3553)" \
+  node tools/test_human_tasks.mjs
 step "The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)" \
   node tools/test_human_duties.mjs
 step "The 1812 garrison's instance records are what place.py writes (T-3462, T-3490)" \
@@ -1524,6 +1526,13 @@ step "the background behind Prairie Avenue: what its walks see re-derives (T-300
   python3 tools/census_prairie_1904_background.py --check
 selftest "…and its sight-line and storey-height rules hold (T-3008)" \
   python3 tools/census_prairie_1904_background.py --self-test
+# Every target that census SEES has one 1904 ruling: a sheet census's frontage or vacant
+# ground, or a row of background_rulings.json (the seen ground those left out: 2133 Indiana's
+# corner, Pullman's 1800 Calumet, the unnumbered strips, the Illinois Central's strip).
+step "every patch of background Prairie's walks see has one 1904 ruling (T-3840)" \
+  python3 tools/check_background_rulings.py --check
+selftest "…and a seen lot with no ruling, a double ruling or a ruling on a missing building is refused (T-3840)" \
+  python3 tools/check_background_rulings.py --self-test
 
 step "the 1904 outer lakefront joins every through track, keeps rails dry and reproduces its mapped apron (T-2495)" \
   python3 tools/extend_ic_lakefront_1904.py --check
@@ -4926,6 +4935,12 @@ step "liberties derived from docs/LIBERTIES.md" \
 
 selftest "…and its own assertions still fire when broken" \
   python3 tools/compile_liberties.py --self-test
+
+# T-3859: the context cities' landmarks (churches, elevators, works, stacks) are placed by
+# tools/build_landmarks.py from data/landmarks/research.json. A hand edit of a placed file, a
+# source id that is not on disk, a landmark on a carriageway or over another fails here.
+step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
+  python3 tools/build_landmarks.py --check
 
 # The renderer reads the sidecars and never the dataset, which only keeps the
 # walkthrough and the archive together if a record edited without a recompile is

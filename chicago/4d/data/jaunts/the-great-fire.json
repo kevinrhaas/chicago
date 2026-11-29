@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_version": 4,
+  "content_version": 5,
   "category": "The Great Fire",
   "menu_group": "Stories",
   "menu_rank": 1,
@@ -1483,61 +1483,61 @@
             "dress": "flynn_mary_1835_dress_study",
             "name": "A woman watching (unnamed)",
             "at": [
-              834.33,
-              219.37
+              826.16,
+              238.65
             ],
-            "heading": 15.7
+            "heading": 53.2
           },
           {
             "extra": "fire_state_kinzie_watch_1",
             "dress": "peck_philip_1835",
             "name": "A man watching (unnamed)",
             "at": [
-              835.66,
-              212.93
+              829.45,
+              237.96
             ],
-            "heading": 12.6
+            "heading": 48.4
           },
           {
             "extra": "fire_state_kinzie_watch_2",
             "dress": "glessner_john_j_1904",
             "name": "A man watching (unnamed)",
             "at": [
-              838.29,
-              212.34
+              829.75,
+              234.61
             ],
-            "heading": 9.9
+            "heading": 43.6
           },
           {
             "extra": "fire_state_kinzie_watch_3",
             "dress": "child_girl_1904",
             "name": "A child watching (unnamed)",
             "at": [
-              839.61,
-              212.04
+              829.15,
+              232.27
             ],
-            "heading": 8.5
+            "heading": 41.6
           },
           {
             "extra": "fire_state_kinzie_flee_0",
             "dress": "reynolds_mary_1904_maid",
             "name": "A woman getting away (unnamed)",
             "at": [
-              834.48,
-              217.29
+              833.41,
+              244.29
             ],
-            "heading": 212.2,
+            "heading": 224.2,
             "beats": [
               {
                 "t": 2,
                 "walk": [
                   [
-                    829.91,
-                    212.68
+                    822.22,
+                    234.94
                   ],
                   [
-                    828.27,
-                    207.41
+                    813.01,
+                    223.34
                   ]
                 ],
                 "pace": "hurry"
@@ -1550,21 +1550,21 @@
             "dress": "anonymous_working_driver_1904",
             "name": "A man getting away (unnamed)",
             "at": [
-              837.71,
-              212.47
+              833.22,
+              238.49
             ],
-            "heading": 209.3,
+            "heading": 220.9,
             "beats": [
               {
                 "t": 3,
                 "walk": [
                   [
-                    837.38,
-                    208.95
+                    825.9,
+                    227.78
                   ],
                   [
-                    834.13,
-                    206.1
+                    816.6,
+                    219.31
                   ]
                 ],
                 "pace": "hurry"
@@ -1577,21 +1577,21 @@
             "dress": "bardwell_otis_1835",
             "name": "A man getting away (unnamed)",
             "at": [
-              835.53,
-              212.38
+              833.31,
+              241.39
             ],
-            "heading": 192.6,
+            "heading": 225.8,
             "beats": [
               {
                 "t": 6,
                 "walk": [
                   [
-                    833.37,
-                    209.57
+                    822.56,
+                    233.04
                   ],
                   [
-                    834.13,
-                    206.1
+                    813.81,
+                    222.45
                   ]
                 ],
                 "pace": "brisk"
@@ -1604,21 +1604,21 @@
             "dress": "reynolds_mary_1904_maid",
             "name": "A woman getting away (unnamed)",
             "at": [
-              834.21,
-              222.47
+              833.23,
+              246.0
             ],
-            "heading": 195.1,
+            "heading": 221.7,
             "beats": [
               {
                 "t": 9,
                 "walk": [
                   [
-                    833.58,
-                    214.42
+                    824.12,
+                    233.55
                   ],
                   [
-                    830.03,
-                    207.02
+                    813.01,
+                    223.34
                   ]
                 ],
                 "pace": "hurry"
@@ -1632,21 +1632,21 @@
             "dress": "child_girl_1904",
             "name": "A child getting away (unnamed)",
             "at": [
-              836.68,
-              212.7
+              833.26,
+              239.94
             ],
-            "heading": 201.1,
+            "heading": 224.1,
             "beats": [
               {
                 "t": 12,
                 "walk": [
                   [
-                    833.94,
-                    209.73
+                    823.14,
+                    231.64
                   ],
                   [
-                    834.13,
-                    206.1
+                    815.0,
+                    221.1
                   ]
                 ],
                 "pace": "brisk"

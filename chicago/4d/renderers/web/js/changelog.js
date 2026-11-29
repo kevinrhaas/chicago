@@ -1,4 +1,85 @@
 export const CHANGELOG = [ // newest first
+  { v: 3361, ts: '2026-11-29T07:33:06.320Z', date: 'Nov 29, 2026, 1:33 AM CT', title: 'Church spires, grain elevators and smokestacks over 1871 and 1904', kind: 'feature',
+    items: [
+      'Seen from above, both cities now show their churches\' towers and spires where the period directories place them.',
+      '1871 adds the river\'s grain elevators, lumber yards, gas works and mills, which burn on the fire clock.',
+      '1904 adds the stations\' clock towers, the Auditorium and the Edison power house\'s stacks. Tap one for its sources.',
+    ] },
+  { v: 3360, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'People at work now do their work', kind: 'feature',
+    items: [
+      'Ask someone to tend the garden and they kneel and weed it; woodcutters split wood at the block.',
+      'Corn is pounded, hides scraped, water and wood carried, tools in hand; idle people take up the work of the hour.',
+      'Nobody gardens after dark or in winter.',
+    ] },
+  { v: 3359, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: '1871 wood-block streets read as wood; Lake Street\'s newer blocks', kind: 'feature',
+    items: [
+      'The worn pine blocks are warm brown end grain in straight rows with tarred joints, even in shade.',
+      'Lake Street east of Clark has its 1870 blocks: fresher wood, pale gravel joints.',
+      'Bare yards, not lawn, behind the lots round the North Side bridges and the O\'Leary place.',
+    ] },
+  { v: 3358, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: '1871 corner buildings finished; shop signs readable on phones', kind: 'feature',
+    items: [
+      'Corner buildings round the 1871 stops have finished side walls: windows, string courses, the cornice carried round; taller fronts show brick party walls.',
+      'On a phone, the shop names over the stops\' storefronts are larger and sharper.',
+      'Couch, Calhoun and Benton places open onto the streets again.',
+    ] },
+  { v: 3357, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'Bridled horse cars on the single lines; fire-warped rails', kind: 'feature',
+    items: [
+      'Car horses wear bridles, blinkers and bits; at each end the team walks round the double-ended car instead of it flipping.',
+      'Cars run the single-track lines Edwards\' directory times, passing at turnouts; a worn horse path marks every track.',
+      'After the fire passes, the street railway\'s rails stand warped and twisted.',
+    ] },
+  { v: 3356, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'Wright\'s stable in view; St. Paul\'s corners and Huntoon\'s trees', kind: 'feature',
+    items: [
+      'The State and Kinzie fire stop now stands in State Street, facing Wright\'s burning stable across its yard.',
+      'Across from St. Paul\'s: the drug store and the frame row its firemen saved for a time; frame shops replace a warehouse.',
+      'The Huntoon Place stands among large trees, as Andreas describes it.',
+    ] },
+  { v: 3355, ts: '2026-11-29T06:34:33.642Z', date: 'Nov 29, 2026, 12:34 AM CT', title: '1871 runs smoother as you turn', kind: 'fix',
+    items: [
+      'The 1871 city spends far less time each frame working out which ground is in view, so turning on the fire night is steadier.',
+    ] },
+  { v: 3354, ts: '2026-11-29T06:27:10.119Z', date: 'Nov 29, 2026, 12:27 AM CT', title: 'No blob drawn over people standing close', kind: 'fix',
+    items: [
+      'Someone waiting to be drawn in full no longer shows as a rough shape inside the person beside them.',
+      'People you walk up to turn into themselves sooner: their simplest finished look is kept ready nearby.',
+    ] },
+  { v: 3353, ts: '2026-11-29T06:15:33.235Z', date: 'Nov 29, 2026, 12:15 AM CT', title: 'Cloud play on a Mac: no accent picker while walking', kind: 'fix',
+    items: [
+      'Holding A or any letter to walk keeps walking; the à á â choices stay away.',
+    ] },
+  { v: 3352, ts: '2026-11-29T05:38:53.896Z', date: 'Nov 28, 2026, 11:38 PM CT', title: '1871 in every season, snow on its streets', kind: 'improvement',
+    items: [
+      'In winter, 1871\'s roadways keep packed, rutted snow and the plank walks a trodden crust.',
+      'The townspeople dress for the season: wool, velvet and caps in winter, muslin and straw hats in summer.',
+      'The Great Fire walks still keep their October day.',
+    ] },
+  { v: 3351, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'A five-storey corner block now stands at Indiana and 22nd', kind: 'feature',
+    items: [
+      'Looking west down 22nd Street from Prairie Avenue in 1904, the empty corner lot now holds a brick block of stores and flats.',
+      'A two-storey frame house stands in the yard beside it.',
+      'Both are drafts from the 1911 fire-insurance map; nothing dates the tall block before 1904, and their cards say so.',
+    ] },
+  { v: 3350, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'East Twentieth\'s row houses checked against their photographs', kind: 'improvement',
+    items: [
+      '213, 215 and 217 East Twentieth each have their 2009 photographs placed where they were taken.',
+      '215 and 213 match their pictures; 217\'s flank gable, corner oriel and side windows are still to come.',
+    ] },
+  { v: 3349, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'The garage behind 2021 Prairie, with its tin-clad gable', kind: 'feature',
+    items: [
+      'The brick building behind 2021 Prairie stands on the alley as the 1911 map draws it, with carriage door, loft hatch and marked window.',
+      'Its one-storey south end has a flat roof, and the gable above it is clad in painted tin, as the map letters that wall.',
+    ] },
+  { v: 3348, ts: '2026-11-29T04:20:19.275Z', date: 'Nov 28, 2026, 10:20 PM CT', title: 'People stop to talk', kind: 'fix',
+    items: [
+      'Two people talking on Prairie Avenue now stand together, turned to each other, until their conversation is done, then go back to what they were doing.',
+    ] },
+  { v: 3347, ts: '2026-11-29T04:08:16.262Z', date: 'Nov 28, 2026, 10:08 PM CT', title: 'Smoother frame rate on every device, and in the cloud', kind: 'fix',
+    items: [
+      'The town draws up to five times as many frames a second at High and phone detail in 1904.',
+      'Cloud play turns at about 60% more frames a second.',
+      'The cloud picture streams at a steady 60 a second and eases its quality on a slow line.',
+    ] },
   { v: 3346, ts: '2026-11-29T02:19:32.697Z', date: 'Nov 28, 2026, 8:19 PM CT', title: 'Email accounts are confirmed, and invitations sign you in', kind: 'improvement',
     items: [
       'A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.',
