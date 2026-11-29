@@ -121,6 +121,16 @@ class ImportBoundaries(unittest.TestCase):
         np.testing.assert_allclose(result@np.array([.3,.59,.11]),rgb@np.array([.3,.59,.11]),atol=1e-12)
         np.testing.assert_array_equal(rgb,before)
 
+    def test_reviewed_dark_hair_does_not_turn_into_translucent_scan_stains(self):
+        outline=np.zeros((60,80),bool);outline[15:45,10:70]=True
+        detail=np.broadcast_to(np.linspace(.1,3,80),(60,80)).copy()
+        dark=P.reviewed_hair_coverage(outline,detail,[.15,.12,.095],.65)
+        np.testing.assert_allclose(dark[20:40,15:65],1,atol=1e-10)
+        np.testing.assert_array_equal(dark[:5],0)
+        self.assertTrue(((dark>0)&(dark<1)).any(),'only the silhouette edge is softened')
+        grey=P.reviewed_hair_coverage(outline,detail,[.44,.41,.36],.65)
+        self.assertLess(grey[30,20],grey[30,60],'pale fibres keep their observed coverage')
+
     def test_archive_hair_palette_survives_skin_calibration_without_scan_shadows(self):
         photo=np.full((30,30,3),3,dtype=np.uint8);before=photo.copy()
         body=np.broadcast_to(np.array([160,116,91],dtype=np.uint8),photo.shape).copy()
@@ -164,6 +174,21 @@ class ImportBoundaries(unittest.TestCase):
         self.assertEqual(corrected[70],[24.,42.]);self.assertEqual(points,before)
         for overrides in ({'478':[1,2]},{'70':[-1,2]},{'70':[1,100]},{'70':[1,float('nan')]},{'oops':[1,2]}):
             with self.assertRaises(ValueError):P.texture_landmarks(points,{'landmark_overrides':overrides},(100,100))
+
+    def test_concealed_mouth_texture_registration_cannot_fold_across_the_chin(self):
+        key='pa1904_keith_elbridge_g'
+        recipe=json.loads((P.ROOT/'data/humans/variation/historical_photo_faces.json').read_text())
+        original=next(e for e in recipe['faces'] if e['id']==key)['landmarks']
+        before=copy.deepcopy(original)
+        controls=json.loads((P.ROOT/'data/humans/variation/person_photo_references.json').read_text())['archive_texture_controls'][key]
+        with Image.open(P.ROOT/'assets/authored/humans/historical_photo_faces'/f'{key}.png') as image:
+            size=image.size
+        moved=np.asarray(P.texture_landmarks(original,controls,size))
+        order=np.argsort(np.asarray(original)[:,1])
+        self.assertTrue((np.diff(moved[order,1])>=0).all(),'lip-only relocation crosses chin marks and samples the moustache twice')
+        np.testing.assert_array_equal(moved[[2,152]],np.asarray(original)[[2,152]],'observed nose and chin remain fixed')
+        self.assertGreater(moved[13,1]-original[13][1],39,'the hidden mouth is seated beneath the hair')
+        self.assertEqual(original,before,'texture registration never edits canonical head-fit marks')
 
     def test_archive_lighting_and_grain_are_not_skin_complexion(self):
         entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_01_10')

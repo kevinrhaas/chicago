@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1294,
+  "count": 1295,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84311,6 +84311,48 @@
       "work_refs": [
         "T-3844",
         "T-3806"
+      ]
+    },
+    {
+      "id": "L-photo-lid-shading-3860",
+      "title": "Moving lid skin and bounded photographic moustaches",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Shade each blink by the actual lid surface change while retaining the native mesh and normal-target buffers. Quantized relative normals are bounded to their representable range. Re-bake Sarah Grey's older mapping with neighbouring skin gradients on moving lids, using her exact original turnaround and smile. For reviewed monochrome portraits, bound the photographed moustache separately from surrounding scan shadows; reconstruct that adjacent skin from the existing calibrated body surface and retain the existing hair palette. This includes the Charles Nelson stand-in and George A. McKinlock examples the owner supplied during the work. No new historical identity, age, skin hue or hair hue is asserted."
+        },
+        {
+          "label": "Evidence",
+          "text": "The owner's cloud-instance screenshots of Charles Nelson and McKinlock, the retained licensed portrait crops and their existing source records, and the reviewed polygons in the person photo references data. Sarah's original sheet and smile match the hashes already recorded by Sepia portrait supplied by the project owner, Kevin Haas, on 12 November 2026…."
+        },
+        {
+          "label": "Limits",
+          "text": "A normal-field correction adds no missing geometric detail. Coarse folds, single-view depth, unpictured features and undated reference ages remain limitations. A mapped source is not a certificate of photographic exactness. Physical-GPU timing remains unmeasured here."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28."
+        },
+        {
+          "label": "This work kinematic supplement",
+          "text": "After the head and ocular pivots are fitted, retarget each varied near-level skin's existing blink slots to its actual lid boundary. This corrects closure without changing any resting head vertex. Existing private targets are reused; otherwise only the two blink position/normal targets gain CPU copies. Target count, types and GPU morph-texture dimensions stay unchanged. Light levels without blink targets allocate nothing."
+        },
+        {
+          "label": "This work moustache supplement",
+          "text": "A reviewed dark moustache silhouette supplies opaque coverage with a soft boundary; the scan supplies only bounded colour detail, so illumination cannot punch translucent stain-like holes through it. Pale fibres retain observed coverage. Charles's floating curled tips are simplified at the face-contact edge rather than wrapped onto cheek skin; reproducing those free-standing curls needs hair geometry. His original reference and head fit remain intact."
+        },
+        {
+          "label": "This work concealed-lip supplement",
+          "text": "Keith's source walrus moustache conceals his lips. Texture-only lower-face correspondences receive a monotone piecewise-linear vertical warp: fixed at the nose and chin, shifted 40 source pixels at the concealed mouth beneath the observed hair edge. Intervening marks move together so the mapping cannot fold back across the unchanged chin and duplicate the mouth. The original detections, head fit and source remain intact. The profile review extends Shortall’s reviewed moustache silhouette over its photographed long tail. The former broad whisker-preservation region retained cheek illumination as a dark patch; that surrounding skin is restored, while the source hair is retained through the reviewed contour. Original portrait, canonical head fit, age and calibrated palette remain unchanged."
+        }
+      ],
+      "work_refs": [
+        "T-3860"
       ]
     },
     {

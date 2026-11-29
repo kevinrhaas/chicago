@@ -1,3 +1,16 @@
+## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
+
+The shared pass corrects the varying blink surface's normal field within the
+existing buffers, updates Sarah Grey's legacy lid texture and bounds photographed
+moustaches separately from scan shadows, including Charles Nelson and McKinlock.
+Fitted identities and the Light floor are retained. The coverage/intake page reads
+exact IDs and years, distinguishes historical portraits from selected references
+and stand-ins, and exposes stored unmapped portrait candidates. The existing
+importer gains six-view input, a read-only validation plan and exact reuse of
+reviewed marks/fits. Actual front/profile app views inform the geometry/hair review;
+coverage alone never certifies photographic exactness. Real-GPU performance is the
+separate, already-claimed T-3857 scope.
+
 ## T-3839 — Photo skin continuity and archive albedo (28 November 2026)
 
 Owner screenshots of John Glessner, Martha Williamson, August Billings and Marie Otis

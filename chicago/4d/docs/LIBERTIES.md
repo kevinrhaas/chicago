@@ -47919,3 +47919,19 @@ generic ocular detail, not measured individual anatomy; existing iris maps are r
 **Ticket:** T-3844.
 **Review:** `python3 tools/lay_horse_railways_1871.py --check`, `node tools/test_horse_railway_1871.mjs`.
 **Recorded:** 2026-11-28 (T-3844).
+
+### L-photo-lid-shading-3860 — Moving lid skin and bounded photographic moustaches
+
+**Decision:** Shade each blink by the actual lid surface change while retaining the native mesh and normal-target buffers. Quantized relative normals are bounded to their representable range. Re-bake Sarah Grey's older mapping with neighbouring skin gradients on moving lids, using her exact original turnaround and smile. For reviewed monochrome portraits, bound the photographed moustache separately from surrounding scan shadows; reconstruct that adjacent skin from the existing calibrated body surface and retain the existing hair palette. This includes the Charles Nelson stand-in and George A. McKinlock examples the owner supplied during the work. No new historical identity, age, skin hue or hair hue is asserted.
+**Evidence:** The owner's cloud-instance screenshots of Charles Nelson and McKinlock, the retained licensed portrait crops and their existing source records, and the reviewed polygons in data/humans/variation/person_photo_references.json. Sarah's original sheet and smile match the hashes already recorded by owner_grey_likeness_sarah_2026.
+**Limits:** A normal-field correction adds no missing geometric detail. Coarse folds, single-view depth, unpictured features and undated reference ages remain limitations. A mapped source is not a certificate of photographic exactness. Physical-GPU timing remains unmeasured here.
+**Ticket:** T-3860.
+**Recorded:** 2026-11-28.
+
+**T-3860 kinematic supplement:** After the head and ocular pivots are fitted, retarget each varied near-level skin's existing blink slots to its actual lid boundary. This corrects closure without changing any resting head vertex. Existing private targets are reused; otherwise only the two blink position/normal targets gain CPU copies. Target count, types and GPU morph-texture dimensions stay unchanged. Light levels without blink targets allocate nothing.
+
+**T-3860 moustache supplement:** A reviewed dark moustache silhouette supplies opaque coverage with a soft boundary; the scan supplies only bounded colour detail, so illumination cannot punch translucent stain-like holes through it. Pale fibres retain observed coverage. Charles's floating curled tips are simplified at the face-contact edge rather than wrapped onto cheek skin; reproducing those free-standing curls needs hair geometry. His original reference and head fit remain intact.
+
+**T-3860 concealed-lip supplement:** Keith's source walrus moustache conceals his lips. Texture-only lower-face correspondences receive a monotone piecewise-linear vertical warp: fixed at the nose and chin, shifted 40 source pixels at the concealed mouth beneath the observed hair edge. Intervening marks move together so the mapping cannot fold back across the unchanged chin and duplicate the mouth. The original detections, head fit and source remain intact.
+
+The T-3860 profile review extends Shortall’s reviewed moustache silhouette over its photographed long tail. The former broad whisker-preservation region retained cheek illumination as a dark patch; that surrounding skin is restored, while the source hair is retained through the reviewed contour. Original portrait, canonical head fit, age and calibrated palette remain unchanged.
