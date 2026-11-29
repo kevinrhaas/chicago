@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3369, ts: '2026-11-29T16:45:02.154Z', date: 'Nov 29, 2026, 10:45 AM CT', title: 'Cloud play looks for a machine in Canada too', kind: 'improvement',
+    items: [
+      'Pressing play searches every nearby place with a graphics machine, Toronto and Montreal included, nearest first.',
+      'Fewer tries end with every machine taken.',
+    ] },
   { v: 3368, ts: '2026-11-29T16:06:46.828Z', date: 'Nov 29, 2026, 10:06 AM CT', title: 'Shared spot links with a season open at the spot', kind: 'fix',
     items: [
       'A link to a spot in winter, spring or fall opened at the starting spot.',
