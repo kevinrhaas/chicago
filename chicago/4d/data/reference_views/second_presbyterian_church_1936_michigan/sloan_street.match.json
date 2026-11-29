@@ -1,0 +1,92 @@
+{
+  "structure_id": "second_presbyterian_church_1936_michigan",
+  "view": "sloan_street",
+  "glb": "assets/gltf/second_presbyterian_church_1936_michigan__draft_1904.glb",
+  "glb_sha256": "1297b81c1145862b541b7e21dd10fc9a49b0d48e40b04b735fec3813326f30b2",
+  "camera_sha256": "80c9fb326a03a67b1049eff555f61602243d76f4d4d2c4c3beb620e422defd8f",
+  "photo_sha256": "127aa0e0de5c06f49d3ba4eecc8cd0e32cf944a6f14cffa7129ef492027ed03d",
+  "side_by_side": "docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "tower: a 7.8 m square of rock-faced stone at the south-east corner, its corbelled parapet at about 37.7 m; the draft stood a plain prism with house sash in rows",
+      "status": "fixed",
+      "how": "T-3837: parapet top fitted at 37.7 m on the camera; the render's tower spans x 540-728 px at its parapet against the print's 517-730, its top at y 415-445 against 392-450; draft sash rows removed (window_rows_m empty)"
+    },
+    {
+      "what": "tower: angle buttresses at its corners in three stages, stopping under the belfry",
+      "status": "fixed",
+      "how": "T-3837: two buttresses at the south-east angle and one at each of the north-east and south-west, set off at 8 and 15 m and stopping at 25 m, in the walling's stone"
+    },
+    {
+      "what": "tower: a pointed window at its foot, a single lancet above it and a pair of tall lancets above that, on both faces the print shows",
+      "status": "fixed",
+      "how": "T-3837: sill/head 2.0/5.0, 8.65/11.4 and 15.1/20.9 m off the east face through the camera; the render's lancet pair lands at y 765-895 px as the print's"
+    },
+    {
+      "what": "tower: the open belfry stage, one great pointed arch to a face of two lights under an oculus, over a blind arcade",
+      "status": "fixed",
+      "how": "T-3837: arch 4.4 m wide from 25.25 m to its apex at 34.5 m with two lights and a rose head, the arcade a band from 22.9 to 24.5 m; apex at y 480 px against the print's 475"
+    },
+    {
+      "what": "tower: the print sees sky through the south arch of the belfry; the model's arches are dark voids, not open through",
+      "status": "open"
+    },
+    {
+      "what": "tower: the blind arcade's small arches and the parapet's corbels and merlons are drawn as flat bands proud of the wall",
+      "status": "within tolerance",
+      "how": "each element is under about 0.3 m in relief; the band heights land within 10 px of the print's"
+    },
+    {
+      "what": "spire: a square slated spire set inside the parapet, its hips crocketed, tapering to a knob and a rod finial at about 58.7 m; the draft stood a 16 m pyramid as wide as the tower",
+      "status": "fixed",
+      "how": "T-3837: 6.8 m across at its foot inside the parapet (x 548-705 px in the print, 548-708 in the render), a straight taper to 1.1 m at 54.4 m, a knob and rod to 58.7 m; crockets every 1.6 m up the hips from 39 to 50 m; no lucarne band, which the print does not show"
+    },
+    {
+      "what": "spire: its upper third clad in horizontal bands (a metal cap) in the print; the model's slate runs to the top",
+      "status": "within tolerance",
+      "how": "a change of covering on a taper already the right shape; tone in a monochrome print cannot say the metal"
+    },
+    {
+      "what": "east front: the great pointed window under the gable, its sill at about 13.7 m and its head at 18.9 m",
+      "status": "fixed",
+      "how": "T-3837: 4.2 m wide in four lights; the render's arch at x 775-860, y 825-935 px as the print's"
+    },
+    {
+      "what": "east front: two roundels south of the great window, one beside its head and one beside its sill",
+      "status": "fixed",
+      "how": "T-3837: 1.4 m across at v 6.14, 20.3 and 15.0 m; the north pair mirrors them (liberty L-2ndpres-tower-front-3837)"
+    },
+    {
+      "what": "east front: a row of lancets over the doorway, the doorway itself pointed with a rose in its head, and a carved panel over the great window",
+      "status": "fixed",
+      "how": "T-3837: lancets 8.8-11.7 m, doorway 5.3 m to its head on the gable's axis, panel 19.6-21.0 m"
+    },
+    {
+      "what": "east front: the gable's coping and its finial at the apex",
+      "status": "fixed",
+      "how": "T-3837: coping on the verge from 14.7 m to the HABS ridge of 26.7 m, a stone finial to 28.4 m; the print's apex at (832, 662) px, the render's at (832, 665)"
+    },
+    {
+      "what": "east front: its north half is hidden by the building on 20th Street's north side",
+      "status": "not shown",
+      "how": "the mirrored north half is T-3838's to confirm on the 1901 Tribune cut"
+    },
+    {
+      "what": "south flank: buttressed bays with pointed windows and gabled clerestory dormers; the model still stands the draft's rows of sash",
+      "status": "open",
+      "how": "T-3838's (piece 2 of T-1942)"
+    },
+    {
+      "what": "parish hall: its gable to 20th Street with pinnacles and a tall stack, at the left of the print; the model stands the draft's plain gable",
+      "status": "open",
+      "how": "T-3838's (HABS IL-328 sheet 4)"
+    },
+    {
+      "what": "walling: rock-faced ashlar in courses; the model's stone is a flat tone",
+      "status": "within tolerance",
+      "how": "material and colour are right (stone); the coursing is surface texture, not form"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
