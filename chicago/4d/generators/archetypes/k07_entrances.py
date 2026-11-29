@@ -1037,6 +1037,36 @@ class Entrance(Opening):
             if not sd or (sd["side"] == "left") != (k < 0):
                 self.quad("reveal", [(x, 0.0, -tf), (x, 0.0, -D), (x, Hc, -D), (x, Hc, -tf)], (-k, 0.0, 0.0))
                 continue
+            xo = x + k * sd["wall_m"]
+            if sd.get("head") == "flat":
+                # T-3730: square openings (2130's corner porch), each span `spans_m` [from, to]
+                # behind the front, from a parapet `sill_m` over the floor to the head
+                # `clear_height_m` up; the posts between them and the parapet are the wall left
+                sl, h = sd.get("sill_m", 0.0), sd["clear_height_m"]
+                spans = [tuple(sp) for sp in sd["spans_m"]]
+                if not tf + 0.1 <= spans[0][0] or not spans[-1][1] <= D - 0.1 or not h + 0.1 <= Hc:
+                    raise ValueError(f"the loggia's side openings {spans} (head {h} m) do not stand in its side "
+                                     f"wall ({tf}..{D} m, ceiling {Hc} m)")
+                edges = [tf] + [e for sp in spans for e in sp] + [D]
+                pieces = [[(lo, 0.0), (hi, 0.0), (hi, Hc), (lo, Hc)] for lo, hi in zip(edges[::2], edges[1::2])]
+                for d0, d1 in spans:
+                    pieces.append([(d0, h), (d1, h), (d1, Hc), (d0, Hc)])
+                    if sl > 0.0:
+                        pieces.append([(d0, 0.0), (d1, 0.0), (d1, sl), (d0, sl)])
+                for poly in pieces:
+                    self.quad("reveal", [(x, y, -d) for d, y in poly], (-k, 0.0, 0.0))
+                for d0, d1 in spans:
+                    c = (d0 + d1) / 2
+                    ring = [(d0, sl), (d1, sl), (d1, h), (d0, h)]
+                    for i in range(1, len(ring)):
+                        p0, p1 = ring[i], ring[(i + 1) % len(ring)]
+                        m = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+                        self.quad("reveal", [(x, p0[1], -p0[0]), (xo, p0[1], -p0[0]), (xo, p1[1], -p1[0]),
+                                             (x, p1[1], -p1[0])], (0.0, (sl + h) / 2 - m[1], m[0] - c))
+                    self.quad("threshold", [(x, sl, -d0), (xo, sl, -d0), (xo, sl, -d1), (x, sl, -d1)], Y)
+                self.meta["side_arch"] = {"s_m": round(xo, 4), "head": "flat", "sill_m": sl, "head_m": h,
+                                          "spans_m": [[round(d0, 4), round(d1, 4)] for d0, d1 in spans]}
+                continue
             c, w, h = sd["centre_m"], sd["clear_width_m"], sd["clear_height_m"]
             d0, d1 = c - w / 2, c + w / 2
             if not tf + 0.1 <= d0 or not d1 <= D - 0.1 or not h + 0.1 <= Hc:
@@ -1044,7 +1074,6 @@ class Entrance(Opening):
                                  f"its side wall ({tf}..{D} m, ceiling {Hc} m)")
             hd = Head("round", d0, d1, h - w / 2)
             ring = Region(d0, d1, 0.0, head=hd).outline()
-            xo = x + k * sd["wall_m"]
             for poly in round_hole([], tf, D, ring[2:]):
                 self.quad("reveal", [(x, y, -d) for d, y in poly], (-k, 0.0, 0.0))
             cy = h / 2

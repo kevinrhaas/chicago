@@ -1211,6 +1211,26 @@ def side_arch(a, frame, g):
     _voussoirs(a, frame, g, conf, k["wall"]["recess_m"])
 
 
+#: T-3730: how far a loggia's square side opening's lintel runs past each jamb, and stands proud
+SIDE_LINTEL_REACH_M, SIDE_LINTEL_PROUD_M = 0.15, 0.04
+
+
+def side_lintel(a, frame, fl):
+    """T-3730: the dressed lintel over a loggia's square side openings (2130's corner porch, the
+    entablature both 2140 photographs show over its posts), one run over every span, `lintel_m` deep over the head,
+    running SIDE_LINTEL_REACH_M past each jamb onto the wall and standing SIDE_LINTEL_PROUD_M
+    proud of it; the hole's soffit is the loggia room's (k07_entrances._loggia_room)."""
+    conf = a.p.worst_conf("footprint", "stories", "storey_heights_m", "construction", "stone_front",
+                          "entrance_kit")
+    s0, s1 = fl["spans"][0][0], fl["spans"][-1][1]
+    y0 = fl["head_m"]
+    seed = a.instance("k01.opening.loggia_side_lintel", "opening",
+                      {"length_m": round(s1 - s0 + 2 * SIDE_LINTEL_REACH_M, 4), "depth_m": fl["lintel_m"]},
+                      {"head": _P(frame, (s0 + s1) / 2, y0, 0.0)})
+    _box(a, "limestone_trim", frame, s0 - SIDE_LINTEL_REACH_M, s1 + SIDE_LINTEL_REACH_M, y0, y0 + fl["lintel_m"],
+         0.0, SIDE_LINTEL_PROUD_M, seed, conf, skip=("back",))
+
+
 def street_iron(a, frame, si, conf):
     """T-3184: a brick front's iron (k01_frontage_params._street_iron), read off 1834's
     photograph: the stoop's rails as `_rails` lays them on an arched front, and each

@@ -2,11 +2,11 @@
   "structure_id": "murdoch_house_2130_prairie",
   "view": "glessner_2140_vanosdel",
   "glb": "assets/gltf/murdoch_house_2130_prairie__as_mapped_1904.glb",
-  "glb_sha256": "b7c17c49ec5cb97657d1567a7a2b1bf59c1fd31c4e97fb12c5d40e8c60a21b9a",
+  "glb_sha256": "5decbf7e2b0a3185185f80ae0f24a6616bda4a2e884d9f769ac897fe60033e43",
   "camera_sha256": "3df21672242dca30d35a782b47dc9dcfa5810d5d602059bc46a070fbfccac399",
   "photo_sha256": "51d5e6b7c5501d56698d35581dab5edebebf4890f5fa75abb3d7b1989fd91e22",
   "side_by_side": "docs/RESEARCH/photo-match/murdoch_house_2130_prairie/glessner_2140_vanosdel-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "the tower's lights and drum (T-3729's build, on this camera): the south-east lights of the three stages at x 607-623 px, the east lights at the drum's right edge and the cone's eave at y 280 stand where the print draws them, within about 7 px (0.5 m at this copy's 13 px a metre)",
@@ -29,8 +29,8 @@
       "status": "fixed"
     },
     {
-      "what": "the columned porch across the front's south end (posts and an entablature at about the principal floor's head, the Chicagology print's x 1460-1680 px, y 1030-1200, wrapping onto the south flank's first metre; the Van Osdel print's x 546-575, y 399-440): not built, the door stands bare at the top of the stoop (L-k01-2130-murdoch-3729: no K01 part stands a recessed corner porch under a front)",
-      "status": "open"
+      "what": "the columned porch across the front's south end (the print's x 546-575 px, y 399-440): built (T-3730), K01's square-mouthed loggia; on this camera its corner post renders at x 555-565 px and the front's mouth ends at x 575, where the print's posts stand, within about 5 px. The flank's back opening (x 520-545 px) stands where 2140's north pavilion hides the print's",
+      "status": "fixed"
     },
     {
       "what": "the front's north part beside the tower: carried up as wall to its own eave at 11.2 m from v 3.8 to the north wall (k01_gable_roof raised_front, T-3730), roofed to the ridge and hipped south; on this camera the pale wall left of the drum now rises to an eave that runs on from the cone's eave course at about y 283-288 px, where the print's stands at about y 278-280, the two eave courses together spanning x about 553-640 px against the print's 548-638: within about 7 px (0.5 m at this copy's 13 px a metre)",
@@ -39,6 +39,10 @@
     {
       "what": "the attic light in the south gable (T-3730, gable_roof.ends.south.lights): on this camera it stands behind 2140's mansard and dormers (the render's x about 1218-1225 px of its 675 px frame, the print's x about 519, y 280-300), so the print cannot show it",
       "status": "not shown"
+    },
+    {
+      "what": "the porch's head: on this camera the openings' head renders at about y 389 px, about 8 px (some 0.6 m on this 675 px copy) over where the print's posts meet their entablature (about y 397); on the Chicagology camera the same head stands about 0.2 m under the print's. The two pictures' fits disagree by about 0.8 m between them, so the build keeps the larger, sharper print's reading (T-3153: a gap two pictures disagree about)",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
