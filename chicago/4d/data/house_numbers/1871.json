@@ -7,13 +7,13 @@
  "liberty": "L-1871-house-numbers-3738",
  "number_rule": "The old (pre-1909) number each building's own record reads from its sources, attested where 'No. NNN' is printed (137 DeKoven Street on Mountford's 1871 card, 133 and 134 in Andreas), inferred where the record places the house between printed neighbours (135). A building known only by name and corner, and every unnamed context front, shows none.",
  "form_rule": "Painted figures on the front door's top rail, about 4 in high (on the transom where a door has one): no picture of these fronts with their numbers is read, so the form is reconstructed.",
- "hand_rule": "White paint, a Roman or a block letter, dealt per house by a stable hash of its id.",
+ "hand_rule": "Weathered white paint, a Roman or a block letter, dealt per house by a stable hash of its id.",
  "hands": {
   "white_roman": {
    "face": "serif",
    "weight": "normal",
    "style": "normal",
-   "fill": "#d9d4c8",
+   "fill": "#a39d90",
    "edge": "#262422",
    "edge_px": 3,
    "scale": 0.9
@@ -22,7 +22,7 @@
    "face": "sans",
    "weight": "normal",
    "style": "normal",
-   "fill": "#d0cbbf",
+   "fill": "#9c978b",
    "edge": "#1f1e1c",
    "edge_px": 4,
    "scale": 0.8

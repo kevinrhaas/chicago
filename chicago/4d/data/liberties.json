@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1305,
+  "count": 1308,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -75729,7 +75729,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-27",
-      "revised": "2026-11-28",
+      "revised": "2026-11-29",
       "fields": [
         {
           "label": "Decision",
@@ -75748,6 +75748,10 @@
           "text": "every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices."
         },
         {
+          "label": "Quieter (revised 2026-11-29)",
+          "text": "the owner: *\"the overheard conversation as you walk down the street are a little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on the sidewalk past them but harder nearly cant hear them from the street\"*. A voice is now 0.45 at the speaker's side (a quarter under 0.6), holds it out to 1.5 m, then falls more steeply than the wheels and hooves: level × (1 − (d − 1.5 m) / 9.5 m)^2.5, silent from 11 m, captioned within 5 m. Passing them on the walk it is about a fifth quieter than before; from the roadway's middle, 5-8 m off, 9-22 dB quieter; across it, gone. These numbers are listening choices too."
+        },
+        {
           "label": "Re-opens on",
           "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded."
         },
@@ -75757,7 +75761,7 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-28."
+          "text": "2026-11-29."
         }
       ],
       "work_refs": [
@@ -81505,7 +81509,7 @@
         },
         {
           "label": "The form (reconstructed)",
-          "text": "no picture of these fronts with their numbers is read (Mountford's card looks at the cottages from the burnt lots behind), so each number is white painted figures, about 4 in high, on the front door's top rail, as earlier work's rule puts figures on a door without a transom; a Roman or a block letter, dealt per house."
+          "text": "no picture of these fronts with their numbers is read (Mountford's card looks at the cottages from the burnt lots behind), so each number is white painted figures, about 4 in high, on the front door's top rail, as earlier work's rule puts figures on a door without a transom; a Roman or a block letter, dealt per house. **Worn and unlit (the owner, 2026-11-29: \"the house numbers stand out...too much\"):** the white is a weathered off-white, the figures have no light of their own once the sun is down (a lamp, a fire or the moon shows them), and a house the fire has burned takes its number with it (*\"numbers hovering in the air?\"*)."
         },
         {
           "label": "How to resolve",
@@ -82850,6 +82854,10 @@
         {
           "label": "The night's crowd in the streets",
           "text": "beyond each stop's staged figures, the streets round the front carry the night's crowd, drawn far off by the crowd layer (the walkthrough's fire crowd code). Attested: that the streets ahead of the fire were crowded with people carrying what they could, bundles, bedding and trunks dragged on cords (\"The sidewalks were crowded with men, women and children, all carrying something\", A p. 734; A p. 746), that people ran near the fire (Frear, A p. 736), and that sightseers went the other way toward it (\"a continual stream of curious people... crowding eagerly forward\", Goodspeed 1871 pp. 292-293). Reconstructed: who is in which street and where (a seeded draw over the 1871 streets, wearing the dresses and looks of the scene's own carded townspeople); how many a metre of street and their shares fleeing, running and laden, by the minutes until the fire reaches that part of the street (`BANDS`: thickest in the half hour before it, none in its burnt district); their paces (a laden walk 1.0-1.45 m/s, a trunk 0.8-1.1, a hurry 1.5-2.1, a run 2.8-4.0, slowed by Weidmann's 1993 speed-density relation); that each stream keeps to the walk on its right, so the two take opposite walks (lanes in counterflow, Helbing and Molnár 1995), with runners and trunks at the roadway's edge and its middle left to the teams; that sightseers stop a quarter hour short of the heat; that Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked one way and begun again; the loads as plain shapes on them; the run as the gait layer's measured run baked on each dress's far body; and the burning district's glow on them, an even orange light on their own colours (strongest by night and near the fire), not lit from where each fire stands. **The scenes about the visitor in free roam (third part, 2026-11-29):** the owner, 2026-11-28: \"you can do things like this on a loop through the blocks, and duplicate those scenes as appropriate in the city... So you could stand and see them pass\". With the fire clock open, the street the visitor stands in has whole figures passing on it, from the same accounts: a trunk dragged on its cord with a boy beside the man (A p. 734), bundles on a shoulder and in a woman's arms (A pp. 729, 734), a feather bed on a man's back and a canary in its cage (A p. 746), the sick woman borne in her doubled mattress by two men (A p. 734), papers and a basket (A pp. 729, 732), people running from the fire where it has come to the street (Frear, A p. 736), sightseers going toward it (Goodspeed pp. 292-293), a mother and child resting at the walk's edge by their goods (A p. 746: \"Every block or two we would sit down on the edge of the sidewalk\"), and, far off, three people watching it (\"Very little was said by anyone\", A p. 746). Reconstructed: that these groups, and no others, are the ones on every street; their makeup, dresses and paces; which group comes to which street by the minutes until the fire reaches it (the walkthrough's fire scenes code `streetKind`: ahead within two hours, running within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a loop (a device of the reconstruction, not a claim that the same family went by twice). **The street's traffic in free roam (last part, 2026-11-29):** the owner, 2026-11-28: \"lots of things could do that and then you would have chaotic traffic the way I imagine it is\". In the same plan, the street's roadway carries wagons and a rider, from the same accounts: express wagons with a household's goods (\"Expressmen... asking from twenty to fifty dollars for conveying a small load a few blocks\", A p. 729), a dray with a store's goods (\"The draymen and expressmen... hurried their heavy teams\", A p. 756; \"A large truck, loaded with ready-made clothing\", A p. 725), loads alight on their wagons (Frear, A p. 736), and the one runaway (White, A p. 730). Reconstructed: the empty wagon going back toward the fire for another load (the carters' load after load at a price, A pp. 729, 757, read as an inference); the man riding his horse out of it (the accounts have horses in the streets, \"Droves of horses... moving under some sort of guidance\", A p. 734, but no rider described there); his saddle (the 1835 English hunting saddle, still the common one) and his dress (the 1904 working driver's); which town team stands for which wagon, their loads, paces (a trot 3.0 m/s, a dray's walk 1.7, a rider's canter 4.2, the runaway's gallop 9.5) and lanes; which come to which street by its minutes (the walkthrough's fire scenes code `TRAFFIC`: the load alight only within a quarter hour of the fire, the runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out of sight, on a loop, as the people's is."
+        },
+        {
+          "label": "The jaunt's scenes in free roam (2026-11-29)",
+          "text": "the owner: \"is there anything from the jaunts... that should also be in the great fire roaming? please add anything you may have had there that is not already in free roam\". The fire itself, its timed landmarks, the goods heaps, the burnt trees and the night's crowd were already the same in both; what only the jaunt had was each stop's staged scene. In free roam, within 90 m of a stop's stand from ten minutes before its hour (never before the barn catches) to three quarters of an hour after, that stop's scene (the student telling's, under `“The Great Chicago Fire jaunt: where you stand at each hour, and the crowd in the street”`) plays at its place, held at its end and played again when the visitor comes back (the walkthrough's fire scenes code `stopAt`). That the scene goes on that long about its hour is a device of free roam, not a claim that it did."
         },
         {
           "label": "Review",
@@ -84466,6 +84474,36 @@
       ]
     },
     {
+      "id": "L-fleet-1871-3877",
+      "title": "The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the port of Chicago's vessels in the 1871 scene: 250 hulls of six kinds (two- and three-masted lake schooners, barks, propellers, harbour tugs and Illinois and Michigan Canal boats), moored along the quays of the main river and both branches (thickest on the main river and near the forks, thinning upstream, now and then two abreast), at anchor in the outer basin inside the 1870 breakwater and in the offing head to the south-west wind, and under way by day: two tugs and a third with a schooner on her line steaming a round out between the piers and in again, and four schooners reaching across the wind in the offing. At night nothing moves and the canvas is furled; in winter only the moored hulls stay, laid up under snow. On the fire clock the nine vessels Andreas lists as destroyed burn where they lie when the fire reaches their quay and are left black hulks; every other hull on a quay the fire reached is gone before it comes. Each hull opens a card with its sources. Each kind is one template drawn as instances (the walkthrough's fleet model code, the walkthrough's fleet code), on the 1835 schooners' planking and canvas shader. On Balanced and Light detail hulls past 4.2 km and 2.8 km are left out; Full draws every one."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 2, p. 73 (12,330 arrivals in 1871; owned at Chicago that year 84 steam vessels, 333 sail and 233 canal boats; the harbour shut at least three months a year) and p. 77 (\"Losses of Vessels in the Great Fire\": \"A number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch, but the following were destroyed\": the propeller Navarino, the schooners N. C. Ford, Stampede, Ellington and Eclipse, the barks Fontenelle, Glen Beulah and Valetta, the barge Green Bay); Colbert and Chamberlin, pp. 130-131 (over fifty arrivals a day in 1870), p. 232 (a schooner waiting for a tug in the South Branch), p. 259 (a large propeller burning at a dock a short way up from the light-house), p. 260 (the tug Clifford in the river on the Monday), p. 280 (\"black hulks of vessels\" in the river); the Ruger view of 1868 for the crowding of masts along the river and the kinds in the offing."
+        },
+        {
+          "label": "Limits",
+          "text": "No source puts any hull at a quay, so every berth, every count by reach, every kind by reach, every heading, every paint and the working routes are this project's (the lay fleet 1871 tool, seeded), graded `reconstructed` on the card. The nine named losses' presence is attested; where each lay is ours, on a quay the fire reached, and the Navarino's spot follows Colbert's burning propeller, which neither book says was she. The barge Green Bay is drawn as a three-masted schooner (lake barges of 1871 were sailing hulls towed in consort: our reading). The tug Clifford's presence on the Sunday is inferred from the Monday. The hulls' sizes are within the run of their kinds, not any vessel's register; the side-wheel steamers the Ruger view also draws are not built. No crews are aboard, and none can be boarded or steered."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3877"
+      ]
+    },
+    {
       "id": "L-working-ground-3871",
       "title": "The depots, docks, yards, beach and made land of the 1871 and 1904 context cities are working ground, not lawn",
       "section": "per_subject",
@@ -84484,7 +84522,7 @@
         },
         {
           "label": "Limits",
-          "text": "The outlines of the yards and fills, the width of the Sands (95 m), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The context's generic stand-ins still stand where a yard's ground runs under them."
+          "text": "The outlines of the yards and fills, the width of the Sands (up to 95 m, stopping 6 m short of the North Side's houses, which stand on ordinary ground), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The lumber district, the Sands, the Michigan Southern and Wells Street yards and the 1904 terminal lands fray at their dry edges over 15 to 130 m (the lumber district reaching across its north street into the lots of workers' cottages) instead of ending on a ruled line; that margin is drawn, not surveyed. The context's generic stand-ins still stand where a yard's ground runs under them."
         },
         {
           "label": "Recorded",
@@ -84493,6 +84531,36 @@
       ],
       "work_refs": [
         "T-3871"
+      ]
+    },
+    {
+      "id": "L-union-depot-3879",
+      "title": "The 1871 Union Depot, its passenger shed, the Fort Wayne freight house and their yard between Canal Street and the river",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the West Side Union Depot on the east side of Canal Street at Madison as a three-storey stone house with a battlemented corner tower, a timber passenger shed behind its Canal Street front to Monroe Street, the Pittsburgh, Fort Wayne & Chicago freight house along the South Branch's west bank from Madison Street to Adams Street (in two lengths either side of Monroe Street, which the 1870 plan draws through to the river), a cinder yard with tracks between Canal Street and the quays, and the line's two tracks through the lots east of Canal Street from Adams Street to Van Buren Street. The context city's generic stand-ins give way to the depot, the sheds and the yard. The Oriental Mills move to the north side of Madison Street at the bridge's west end, because the freight house held the bank south of it."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 2, p. 148 (the union depot on Canal Street near Madison, ground broken in 1861; the freight house extended \"from Madison Street, along the river bank, to Adams Street\"), p. 100 (the temporary depot on Canal near Madison struck by lightning in March 1862, \"the great Union Depot was then in course of construction\"), pp. 705-706 (the tracks across the lots east of Canal Street to the passenger and freight depots south of Madison Street; the coach-yard north of Adams Street; the depots saved on the Saturday night), p. 728 (the baggage at the Union depot saved in the great fire), and p. 738 (the Oriental Mills directly across Madison Street bridge); C. R. Clark's pre-fire photograph \"Union Depot\" (the Newberry Library, NBY 1313) for the stone house, its storeys, parapet and tower."
+        },
+        {
+          "label": "Limits",
+          "text": "The photograph names no street, so the long front on Canal Street and the tower at the Madison corner are this project's; its length and heights are read from the print by eye, its camera not solved. Andreas's p. 148 says the repaired temporary depot served until 1881 while p. 100 has a great depot building in 1862; which building the photograph shows is not settled. The passenger shed, its size and place, the freight house's width and height, the yard's tracks and the line's place in the lots are this project's, graded `reconstructed` on each card. The 1870 plan's Monroe Street is kept through to the river."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3879"
       ]
     },
     {
@@ -84675,6 +84743,32 @@
       ],
       "work_refs": [
         "T-1934"
+      ]
+    },
+    {
+      "id": "L-work-tools-3553",
+      "title": "Work tools held as photographed: a broom's head on the ground, both hands on the handle, a box carried from one pile to another",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, of a maid sweeping before a Prairie Avenue stoop in 1904: *\"their brooms disappear into the ground if people are working the tools they are using should be photographic match and they should not disappear while using it\"*; *\"that does not look like realistic sweeping she is not holding the broom correctly and it sometimes disappears. work sequences must look photographic video realistic\"*; and of a cook lifting a box out of nothing: *\"she should either be carrying it between places or picking up and putting down or moving it from one place to another\"*. Added to “People at work do the work their day names, with its tools”, which stands as written. A broom, a hoe and a rake are keyed by where the head is (on the ground, or lifted off it), not by where the hand is: the upper hand is put on the handle on the line from the head to where that hand is asked to be, the lower hand down the same handle where its shoulder reaches it best, and the tool is laid from the head to the upper fist (the walkthrough's task props code `lineFrame`), so the head stands on the ground there and both hands are on the handle in every frame. Every tool stays in the hand from the moment the work is given until its worker goes indoors or is given other work: carried at the side on the walk between the work's places (a broom, hoe or rake by the handle with the head down clear of the ground, a pail by its bail, plumb), and carried off when the work ends. A box, an armful of wood or a pail is a haul: at each place the walk stops, a load in the hands is set down on the pile there (a new pile begun where there is none), empty hands take one up off the pile there, and at the first place there is a pile waiting (the delivery, the woodpile); the body stoops as low as the pile is, the knees bent, and the thing changes hands at the bottom of the stoop. **What is read, not invented.** The sweep's grip and stroke from Eadweard Muybridge's *Animal Locomotion* plate of a woman sweeping (1887; Library of Congress 92502831): the broom across the body, the left hand high on the handle before the chest, the right hand lower down it, the head out to the right on the ground, the stroke drawn round toward the feet with the body bending into it. The broom from Lewis Hine's photograph of sweepers in the Bennett Mill, 1912 (Library of Congress 2018676934), and the Midvale Steel works, 1914 (92522617): a long thin turned handle, a long fan of broomcorn wider at its foot than its shoulder, sewn through in rows below a bound shoulder, ragged at the ends. **What is reconstructed.** Every key, timing and amplitude; that the head is lifted about an inch on the broom's return; the hoe's and rake's make; how high piles stack (three boxes, five layers of wood) and how many a first pile holds; the box's make; that a haul's piles stay where they were set while the worker keeps at the work. Seeded per person."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or a film of the period's household or yard work showing a grip or a stroke otherwise; a record of a particular house's deliveries."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
       ]
     },
     {

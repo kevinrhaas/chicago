@@ -107,37 +107,50 @@ export const TASKS = Object.freeze({
       } }),
     hands: null,
   },
-  // Hoeing: up, the blade brought down into the ground ahead, drawn back, up again.
+  // Hoeing (owner, 2026-11-29: "the tools they are using should be photographic match and they
+  // should not disappear while using it"): keyed by where the blade is, so it strikes the ground and
+  // is drawn back along it, never into it. Up ahead, chopped down into the bed, drawn back toward the
+  // feet through the soil, lifted; the right hand on top near the end, the left lower down.
   hoe: {
     cycle: 1.7, label: 'hoeing', tool: { r: 'hoe' },
-    body: (u, d) => standing(d, { tip: 14 + 6 * pulse(u, 0.42, 0.25), stance: 0.3, look: -22 }),
-    hands: (u) => keyed(u, [
-      [0, R([0.12, -0.06, 0.32], [0.0, 0.3, 0.95], [1, 0, 0]), { fore: 0.42 }],
-      [0.4, R([0.14, -0.5, 0.36], [0.0, -0.72, 0.69], [1, 0, 0]), { fore: 0.42 }],
-      [0.7, R([0.14, -0.55, 0.2], [0.0, -0.82, 0.57], [1, 0, 0]), { fore: 0.42 }],
-      [1, R([0.12, -0.06, 0.32], [0.0, 0.3, 0.95], [1, 0, 0]), { fore: 0.42 }],
-    ]),
+    body: (u, d) => standing(d, { tip: 14 + 8 * pulse(u, 0.42, 0.25), stance: 0.32, look: -24 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
+      [0.36, [-0.02, 0, 0.82], [0.1, -0.42, 0.3]],
+      [0.62, [-0.02, 0, 0.5], [0.08, -0.36, 0.12]],
+      [0.8, [-0.02, 0.1, 0.56], [0.09, -0.32, 0.12]],
+      [1, [-0.02, 0.46, 0.86], [0.1, -0.26, 0.2]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
   },
-  // Raking leaves: reached out, drawn back toward the feet.
+  // Raking: the head reached out onto the ground, drawn back toward the feet along it, lifted a
+  // little and put out again.
   rake: {
     cycle: 2.0, label: 'raking', tool: { r: 'rake' },
-    body: (u, d) => standing(d, { tip: 12 + 5 * pulse(u, 0.15, 0.3), stance: 0.3, look: -24 }),
-    hands: (u) => keyed(u, [
-      [0, R([0.14, -0.38, 0.4], [0.05, -0.55, 0.83], [1, 0, 0]), { fore: 0.45 }],
-      [0.55, R([0.14, -0.58, 0.14], [0.02, -0.84, 0.54], [1, 0, 0]), { fore: 0.45 }],
-      [0.75, R([0.14, -0.5, 0.12], [0.02, -0.6, 0.8], [1, 0, 0]), { fore: 0.45 }],
-      [1, R([0.14, -0.38, 0.4], [0.05, -0.55, 0.83], [1, 0, 0]), { fore: 0.45 }],
-    ]),
+    body: (u, d) => standing(d, { tip: 12 + 7 * pulse(u, 0.12, 0.3), stance: 0.3, look: -24 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0, 0, 1.0], [0.1, -0.34, 0.28]],
+      [0.55, [0, 0, 0.46], [0.08, -0.32, 0.06]],
+      [0.72, [0, 0.07, 0.5], [0.08, -0.3, 0.08]],
+      [1, [0, 0, 1.0], [0.1, -0.34, 0.28]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1] }),
   },
-  // Sweeping: the broom swept across before the feet, quick one way, back slower.
+  // Sweeping, as Muybridge photographed a woman at it (Animal Locomotion, 1887; Library of Congress
+  // 92502831): the broom held across the body, the left hand high on the handle before the chest, the
+  // right hand lower down it, the head out on the ground to the right. Each stroke draws the head
+  // round from beside the right foot to before the feet, the body bending into it, and the head is
+  // carried back an inch off the ground. The head is on the ground through the stroke and never
+  // under it (the head is placed first, humans.js; the hands are put on the handle from it).
   sweep: {
-    cycle: 1.4, label: 'sweeping', tool: { r: 'broom' },
-    body: (u, d) => standing(d, { tip: 16, stance: 0.26, look: -26 }),
-    hands: (u) => keyed(u, [
-      [0, R([0.08, -0.4, 0.3], [-0.45, -0.68, 0.58], [1, 0, 0]), { fore: 0.36 }],
-      [0.4, R([0.2, -0.42, 0.32], [0.36, -0.7, 0.62], [1, 0, 0]), { fore: 0.36 }],
-      [1, R([0.08, -0.4, 0.3], [-0.45, -0.68, 0.58], [1, 0, 0]), { fore: 0.36 }],
-    ]),
+    cycle: 1.35, label: 'sweeping', tool: { r: 'broom' },
+    body: (u, d) => standing(d, { tip: 12 + 12 * pulse(u, 0.4, 0.32), stance: 0.3, look: -28, lean: -4 * pulse(u, 0.4, 0.32) }),
+    hands: (u) => lineKeyed(u, 'l', [
+      [0, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
+      [0.2, [-0.58, 0, 0.4], [-0.05, -0.27, 0.22]],
+      [0.42, [-0.24, 0, 0.52], [-0.02, -0.31, 0.27]],
+      [0.5, [-0.17, 0.025, 0.55], [-0.02, -0.31, 0.27]],
+      [0.76, [-0.56, 0.025, 0.5], [-0.05, -0.27, 0.22]],
+      [1, [-0.68, 0, 0.22], [-0.06, -0.24, 0.18]],
+    ], { top: [0.3, -0.3, -1], low: [-0.3, 0.2, 1] }),
   },
   // Splitting wood at a block: the axe up over the shoulder, a pause, down into the round, a
   // moment to set the next one.
@@ -243,40 +256,29 @@ export const TASKS = Object.freeze({
       return { r: R(mix([0.06, -0.5, 0.46], [0.08, -0.58, 0.36], k), [0.1, -0.3, 0.95], [0.4, -0.9, 0], [-0.9, -0.2, -0.2]) };
     },
   },
-  // Carrying: something held before the body in both arms, and at each end of the way set down
-  // and taken up again.
+  // Carrying (owner, 2026-11-29: "she lifts and raises a box not off of a pile and then the box
+  // disappears; she should either be carrying it between places or picking up and putting down or
+  // moving it from one place to another"): a haul. At each place the work goes between, a box is
+  // taken up off the pile there, or set down on it (humans.js keeps the piles and the box in the
+  // hands); on the way between the box is held before the body in both hands. `haul` is the stoop:
+  // `body(u, d, own, low)` a fraction `u` of the way down and up again to a thing `low` metres up.
   carry: {
-    cycle: 3.0, label: 'carrying', tool: { r: 'crate' }, carry: true,
-    body: (u, d) => standing(d, { tip: 38 * pulse(u, 0.5, 0.35), soft: 0.02 + 0.12 * pulse(u, 0.5, 0.35), stance: 0.24, look: -16 }),
-    hands: (u) => {
-      const k = pulse(u, 0.5, 0.35);
-      return { r: R([0.0, lerp(-0.38, -0.52, k), lerp(0.3, 0.42, k)], [0, 1, 0], [1, 0, 0], [-0.9, -0.5, -0.1]),
-        l: L([0.0, lerp(-0.38, -0.52, k), lerp(0.3, 0.42, k)], [0, 1, 0], [-1, 0, 0], [0.9, -0.5, -0.1]) };
-    },
-    walkHands: () => ({ r: R([0.0, -0.36, 0.3], [0, 1, 0], [1, 0, 0], [-0.9, -0.5, -0.1]),
-      l: L([0.0, -0.36, 0.3], [0, 1, 0], [-1, 0, 0], [0.9, -0.5, -0.1]) }),
+    cycle: 3.0, label: 'carrying', tool: { r: 'crate' }, carry: true, haul: 'crate',
+    body: (u, d, own, low = 0.3) => haulStoop(d, haulDepth(u), low),
+    hands: null,
   },
-  // An armful of firewood, carried to the pile or the hearth and stacked there.
+  // An armful of firewood, taken up off the woodpile and stacked on another.
   wood: {
-    cycle: 3.0, label: 'carrying wood', tool: { r: 'armful' }, carry: true,
-    body: (u, d) => standing(d, { tip: 40 * pulse(u, 0.5, 0.35), soft: 0.02 + 0.14 * pulse(u, 0.5, 0.35), stance: 0.24, look: -16 }),
-    hands: (u) => {
-      const k = pulse(u, 0.5, 0.35);
-      return { r: R([0.06, lerp(-0.46, -0.56, k), lerp(0.28, 0.4, k)], [0.9, 0.1, 0.1], [0, 1, 0.2], [-0.9, -0.5, 0]),
-        l: L([-0.04, lerp(-0.4, -0.5, k), lerp(0.24, 0.36, k)], [0.9, 0.1, 0.1], [0, 1, 0.2], [0.9, -0.5, 0]) };
-    },
-    walkHands: () => ({ r: R([0.06, -0.46, 0.28], [0.9, 0.1, 0.1], [0, 1, 0.2], [-0.9, -0.5, 0]),
-      l: L([-0.04, -0.4, 0.24], [0.9, 0.1, 0.1], [0, 1, 0.2], [0.9, -0.5, 0]) }),
+    cycle: 3.0, label: 'carrying wood', tool: { r: 'armful' }, carry: true, haul: 'armful',
+    body: (u, d, own, low = 0.2) => haulStoop(d, haulDepth(u), low),
+    hands: null,
   },
-  // Water: a pail carried in the hand, and at the river or the barrel stooped to fill it.
+  // Water: a pail carried in the hand, and at each end of the way set down (at the river, the pump
+  // or the barrel) and taken up again full.
   water: {
-    cycle: 3.4, label: 'fetching water', tool: { r: 'pail' }, carry: true, walkHold: 'hand',
-    body: (u, d) => standing(d, { tip: 44 * pulse(u, 0.5, 0.35), soft: 0.02 + 0.2 * pulse(u, 0.5, 0.35), stance: 0.3, look: -20 }),
-    hands: (u) => {
-      const k = pulse(u, 0.5, 0.35);
-      return { r: R([0.02, lerp(-0.56, -0.5, k), lerp(0.04, 0.3, k)], [0, 1, 0], [1, 0, 0], [-0.9, -0.2, -0.4]) };
-    },
-    walkHands: () => ({ r: R([-0.04, -0.6, 0.04], [0, 1, 0], [1, 0, 0], [-0.7, -0.2, -0.7]) }),
+    cycle: 3.4, label: 'fetching water', tool: { r: 'pail' }, carry: true, haul: 'pail', walkHold: 'hand',
+    body: (u, d, own, low = 0) => haulStoop(d, haulDepth(u), low),
+    hands: null,
   },
   // Grooming and harness: a strap or a cloth held up in the left hand, the right rubbing it down.
   harness: {
@@ -361,6 +363,65 @@ function keyed(u, keys) {
   return { r: hand(a[1], b[1]), l: a[2] ? hand(a[2], b[2]) : null };
 }
 
+/**
+ * A long-handled tool keyed by where its head is (owner, 2026-11-29: a broom's head "disappears into
+ * the ground"): keys [u, head, top] eased as `keyed` eases, `head` [x left, y up, z ahead] metres
+ * from the spot the worker stands on, y above the ground there (0: on it), and `top` the upper
+ * hand, from its own shoulder in the figure's frame. human-actions.js puts the upper hand on the
+ * handle on the line from the head to `top`, and the other hand lower down the same handle, where
+ * its shoulder reaches it best; humans.js lays the tool along the line from the head on the ground
+ * to the upper fist, so the head is where it was keyed and both hands are on the handle.
+ * `palms`: each hand's palm, figure frame (top and low).
+ */
+function lineKeyed(u, top, keys, palms) {
+  let i = 0;
+  while (i < keys.length - 2 && u >= keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[i + 1];
+  const k = smooth((u - a[0]) / Math.max(1e-6, b[0] - a[0]));
+  return { line: { top, head: mix(a[1], b[1], k), at: mix(a[2], b[2], k), palms } };
+}
+
+/** 0 → 1 → 0 over a haul's stoop: down by 0.42, held at the bottom to 0.56 (the hands close on the
+ *  thing, or let it go), up by 0.95. */
+export function haulDepth(u) {
+  if (u < 0.42) return smooth(u / 0.42);
+  if (u < 0.56) return 1;
+  return 1 - smooth((u - 0.56) / 0.39);
+}
+/** The fraction of a haul's stoop at which the hands close on the thing or let it go. */
+export const HAUL_CONTACT = 0.5;
+/**
+ * Stooped `k` (0-1) to a thing `low` metres up: lower and further over the lower it is, the knees
+ * bent as the back bends, as one lifts a box off the ground and not with straight legs.
+ */
+function haulStoop(d, k, low) {
+  const deep = clamp((0.75 - low) / 0.75, 0, 1);
+  const tip = k * lerp(16, 52, deep), soft = 0.02 + k * lerp(0.05, 0.36, deep);
+  return standing(d, { tip, soft, stance: 0.3, look: -14 - 18 * k });
+}
+
+/**
+ * How each tool is carried on the walk between places and to and from the work (owner,
+ * 2026-11-29: "they should not disappear while using it"): the right hand's grip [at, axis, palm,
+ * pole] as R keys, and `slide`, how far along the tool's own +Y (task-props.js: from its head for a
+ * long tool, from the fist for the rest) the fist holds it. A broom, a hoe or a rake is carried by
+ * the handle in the right hand at the side, head down clear of the ground and the handle up against
+ * the shoulder; an axe by the handle near its head; small things in the hand as it hangs.
+ */
+export const CARRY_HOLDS = Object.freeze({
+  broom: { r: R([0.02, -0.56, 0.1], [0.05, 0.96, -0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.56 },
+  hoe: { r: R([0.02, -0.56, 0.1], [0.05, 0.96, -0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.6 },
+  rake: { r: R([0.02, -0.56, 0.1], [0.05, 0.96, -0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.62 },
+  axe: { r: R([0.02, -0.6, 0.08], [0, -0.96, 0.26], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.5 },
+  pestle: { r: R([0.02, -0.56, 0.08], [0, -0.98, 0.18], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0.05 },
+  gun_upright: { r: R([0.02, -0.5, 0.08], [0, 0.98, 0.15], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
+  rod_fish: { r: R([0.02, -0.5, 0.1], [0, 0.85, 0.5], [1, 0, 0], [-0.9, -0.3, -0.3]), slide: 0 },
+  // A pail by its bail, the arm hanging a little out from the side with its weight.
+  pail: { r: R([-0.05, -0.6, 0.04], [0, 0.15, 1], [1, 0, 0], [-0.7, -0.2, -0.7]), slide: 0 },
+});
+/** Tools long enough to be keyed by their head (lineKeyed) and carried by `slide`. */
+export const LINE_TOOLS = Object.freeze(['broom', 'hoe', 'rake']);
+
 /** Each person's own: their pace and a little of their own in the pose. */
 export function taskOwn(id) {
   const r = seededRandom(`task:${id}`);
@@ -373,20 +434,25 @@ const DIMS = Object.freeze({ hipY: 0.94, thigh: 0.45, shin: 0.41 });
  * `dims` (human-life.js). `body` is a frame as human-motions.js motionFrame returns (w 1), or null
  * where the person stands as they stand; `hands` the held hands ({ r, l }, l possibly `fore`).
  */
-export function taskPose(kind, time, own = taskOwn('human'), dims = DIMS) {
+export function taskPose(kind, time, own = taskOwn('human'), dims = DIMS, { u: at = null, low = undefined } = {}) {
   const T = TASKS[kind];
   if (!T) return null;
   const cyc = T.cycle * own.tempo;
-  const u = (((time / cyc) + own.off) % 1 + 1) % 1;
+  const u = Number.isFinite(at) ? clamp(at, 0, 1) : (((time / cyc) + own.off) % 1 + 1) % 1;
   const d = { ...DIMS, ...dims };
-  let body = T.body ? T.body(u, d, own) : null;
+  let body = T.body ? T.body(u, d, own, low) : null;
   if (body) body = { side: 'r', spread: 0, lean: 0, look: 0, ...body, tip: (body.tip ?? 0) + own.tip * 0.5, w: 1,
     hands: { a: body.hands?.a ?? null, b: body.hands?.b ?? null } };
   return { u, body, hands: T.hands ? T.hands(u, own) : null };
 }
 
 /** The hands of a carried task on the walk (null: the arms swing as they walk). */
-export function walkHands(kind) { return TASKS[kind]?.walkHands?.() ?? null; }
+export function walkHands(kind) {
+  const T = TASKS[kind];
+  if (T?.walkHands) return T.walkHands();
+  const hold = CARRY_HOLDS[T?.tool?.r];
+  return hold ? { r: hold.r, l: null } : null;
+}
 
 // ── which work a span's words name ────────────────────────────────────────────────────────────
 // First match wins; read in order. `adult`: a child does not split wood or pound corn (a child

@@ -3096,6 +3096,8 @@ async function boot() {
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
     engine.onFire((iso) => { try { streetTrees.setBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] trees', err); } });
+    // T-3816: a house the fire has burned away takes its door's number with it.
+    engine.onFire((iso) => { try { api.houseNumbers?.setGone?.(iso ? (id) => engine.structureBurnt(id) : null); } catch (err) { console.warn('[fire] numbers', err); } });
     return fireState.engine;
   }).catch((err) => { fireState.loading = null; console.warn('[fire] not drawn:', err?.message ?? err); return null; });
   api.fire = {
@@ -3133,6 +3135,8 @@ async function boot() {
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
     alightNear: (e, n) => fireState.engine?.nearestAlight?.(e, n) ?? Infinity,
+    /** T-3816: metres to the nearest heap of the families' goods alight (fire-goods.js), or Infinity. */
+    goodsAlightNear: (e, n) => fireState.engine?.nearestGoodsAlight?.(e, n) ?? Infinity,
     // T-3865: the buildings alight heard from a place (city-fire.js heard), or null before the fire.
     heard: (e, n, o) => (fireState.engine?.active ? fireState.engine.heard(e, n, o) : null),
     snapshot: () => fireState.engine?.snapshot() ?? null,
@@ -3508,7 +3512,7 @@ async function boot() {
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
-    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null, fire: () => api.fire ?? null,
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -6639,7 +6643,7 @@ async function boot() {
   // in the city just outside the burning area"): the Great Fire on a clock the visitor runs, over
   // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
   // first use; Leave puts the fire out and gives back the scene's own hour.
-  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null };
+  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null, burnt: null };
   async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
     if (String(YEAR) !== '1871' || fireRoam.opening) return false;
     fireRoam.opening = true;
@@ -6668,7 +6672,9 @@ async function boot() {
       stand(place ? anchorAt(place) : null);
       const startMin = at ? fireMinutes(at) : (minute() ?? fireMinutes(clockMod.FIRE_START));
       await setMinute(startMin, { rate });
-      fireRoam.bar?.close();
+      // Opened again over an open bar (a moment, the Map's "here"): the old bar goes without putting
+      // the fire out (its Leave would set the fire to none just after the new hour was set).
+      if (fireRoam.bar) { const old = fireRoam.bar; fireRoam.reopen = true; try { old.close(); } finally { fireRoam.reopen = false; } }
       navigatorUi?.dock();
       // T-3893: inside the time window, which is the roam's one window.
       fireRoam.bar = mountFireClockBar(await timeNavHost(), {
@@ -6696,9 +6702,15 @@ async function boot() {
             return where;
           },
         },
-        standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
-          { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
-        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
+        standingNow: () => {
+          const e = walker.state.e, n = walker.state.n, m = minute(), engine = fireState.engine;
+          // The ruins in sight from out of the fire's way: looked for again a few metres or a fire minute on.
+          const key = `${Math.round(e / 8)},${Math.round(n / 8)},${Math.floor(m ?? 0)}`;
+          if (fireRoam.burnt?.key !== key) fireRoam.burnt = { key, m: engine ? clockMod.burntWithin((x, y) => engine.catchMinute(x, y), { e, n }, m) : Infinity };
+          return clockMod.standing(api.fire.stateAt(e, n), m, { alightM: engine?.nearestAlight?.(e, n) ?? null,
+            goodsM: engine?.nearestGoodsAlight?.(e, n) ?? null, burntM: fireRoam.burnt.m });
+        },
+        onLeave: () => { if (fireRoam.reopen) return; fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
         // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
         units: () => hud.settings.units,
       });
@@ -6740,13 +6752,21 @@ async function boot() {
     const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
       import('./jaunt-stage.js'), import('./stage-props.js'), import('./fire-scenes.js')]);
     if (fireRoam.scenes || !api.humans) return;
-    const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+    const made = () => createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
       eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
       goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+      doors: () => api.houseDoors ?? null,
       // T-3816, the last part: the street's traffic, the town's teams and a rider (fire-scenes.js MOVERS).
       ...stageTown() });
-    const fs = { stage, plan: null, seq: 0, since: 0, finder: null,
-      release() { stage.release(); fs.plan = null; },
+    // The street's scenes, and (the owner, 2026-11-29: "add anything you may have had there that
+    // is not already in free roam") the Great Fire jaunt's own scene at a stop's place in its hour,
+    // in a stage of its own (fire-scenes.js stopAt): the student telling's, read once.
+    const stage = made(), stopStage = made();
+    const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+    const fs = { stage, stopStage, plan: null, seq: 0, since: 0, finder: null, stops: null, stop: null,
+      release() { stage.release(); stopStage.release(); fs.plan = null; fs.stop = null; },
       update(dt) {
         const engine = fireState.engine;
         if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan) fs.release(); return; }
@@ -6755,20 +6775,33 @@ async function boot() {
           fs.since = 0;
           fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
           const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
-          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock })) {
-            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+          if (!fs.stops) void jauntDoc.then((doc) => { fs.stops ??= scenesMod.stopScenes(doc, anchorOf); });
+          const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
+          if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
+            fs.stop = stop; fs.plan = null;
+            if (stop) {
+              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: stop.stage }, { arrived: true });
+              if (stop.caption) hud.say(stop.caption, 6000);
+            } else stopStage.release();
+          }
+          const only = fs.stop ? (fs.stop.teams ? 'none' : 'traffic') : null;
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock }) || (fs.plan.only ?? null) !== only) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq, only });
             if (fs.plan.stage) stage.sync(fs.plan, { arrived: true }); else stage.release();
           }
         }
         stage.update(dt);
+        stopStage.update(dt);
       },
     };
     fireRoam.scenes = fs;
     api.fireScenes = {
-      pick: (ray) => stage.pick(ray), meet: (hit, v) => stage.meet(hit, v),
-      get named() { return stage.named; }, get plan() { return fs.plan; },
+      pick: (ray) => { const a = stage.pick(ray), b = stopStage.pick(ray); return a && b ? (a.distance <= b.distance ? a : b) : a ?? b; },
+      meet: (hit, v) => stage.meet(hit, v) || stopStage.meet(hit, v),
+      get named() { return [...stage.named, ...stopStage.named]; }, get plan() { return fs.plan; },
       snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
-        movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...stage.snapshot() }),
+        only: fs.plan.only ?? null, movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...stage.snapshot(),
+        stop: fs.stop ? { id: fs.stop.id, ...stopStage.snapshot() } : null }),
       update: (dt) => fs.update(dt),
     };
   }
