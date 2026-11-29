@@ -6018,6 +6018,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fire_clock.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fire_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6911,6 +6915,10 @@
       "wrote_ignored": []
     },
     "tools/test_log_notch_front.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_mail.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

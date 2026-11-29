@@ -25,6 +25,17 @@
     $$('.menu a').forEach(a => a.addEventListener('click', () => { bar.removeAttribute('data-open'); btn.setAttribute('aria-expanded', 'false'); }));
   }
 
+  // Home: Enter 4D Chicago fades into the bar once the hero has scrolled away (look first, then step in),
+  // and steps aside while the launch deck, with its own big Enter, is on screen.
+  const enter = $('.bar-enter'), hero = $('.hero'), deck = $('#launch');
+  if (bar && enter && hero && 'IntersectionObserver' in window) {
+    let pastHero = false, atDeck = false;
+    const sync = () => bar.toggleAttribute('data-enter', pastHero && !atDeck);
+    new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; sync(); },
+      { rootMargin: '-62px 0px 0px 0px' }).observe(hero);
+    if (deck) new IntersectionObserver(([e]) => { atDeck = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(deck);
+  }
+
   // Reveal on scroll.
   const rv = $$('.rv');
   if ('IntersectionObserver' in window && !reduced) {

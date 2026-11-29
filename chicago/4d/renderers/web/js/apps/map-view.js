@@ -17,6 +17,7 @@
 import { formatDistance } from '../units.js';
 import { displayName } from '../display-name.js';
 import { mountBlockGrowEntry } from '../block-grow-entry.js';
+import { mountFireClockEntry } from '../fire-clock-entry.js';
 import { metFound, placeIndex, sceneTitle } from '../met-found.js';
 import { metFoundRow } from '../met-found-view.js';
 import { t } from '../strings/index.js';
@@ -188,6 +189,8 @@ export function mount(el, ctx = {}) {
   el.append(scope, preview, bar, foot);
   // T-3676: Watch a block grow, a closed section under the map until it is opened (1904 only).
   if (ctx.actions?.blockGrow?.available) mountBlockGrowEntry(el, ctx);
+  // T-3816: the Great Fire in free roam, on a clock the visitor runs (1871 only).
+  if (ctx.actions?.fireRoam?.available) mountFireClockEntry(el, ctx);
 
   let legendOn = false;
   try { legendOn = win.localStorage?.getItem(LEGEND_KEY) === '1'; } catch { /* a convenience */ }

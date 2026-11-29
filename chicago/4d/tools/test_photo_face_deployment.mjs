@@ -23,7 +23,7 @@ const locationBefore=globalThis.location;globalThis.location=new URL('https://ex
 const off=await V.loadVariationKit('https://example.org/humans/web/',fetchFiles);
 assert(!off.photoFaces&&!off.photoChildren&&!off.photoPortraits,'an explicit comparison opt-out keeps the former appearance');
 if(locationBefore===undefined)delete globalThis.location;else globalThis.location=locationBefore;
-const docs=new Map(),summary=[],namedUsed=new Set();
+const docs=new Map(),summary=[],namedUsed=new Set(),fittedSkinsUsed=new Set();
 for(const year of ['1812','1835','1871','1904']){
  const own=['1835','1871'].includes(year)?(await read(`assets/humans/web/hm08_variation_persons_${year}.json`)).persons:{};
  const persons={...own,...main},assignments=new Map();
@@ -43,7 +43,18 @@ for(const year of ['1812','1835','1871','1904']){
    assert.equal(v.photoFace.id,key,`${key}: exactly this person’s photograph`);assert.equal(v.photoFace.historical.scene,year);
    if(v.photoFace.texture_only){const old=V.personVariation({...q,kit:noPhotos});assert.deepEqual(v.values,old.values);assert.deepEqual(v.option,old.option);assert.equal(v.height,old.height);}
    personal++;named++;namedUsed.add(key);
-  }else if(record.face?.values||record.skin||record.looks?.face_pick){assert.equal(v.photoFace,null,`${key}: personal/visitor likeness protected`);personal++;}
+  }else if(record.face?.values||record.skin||record.looks?.face_pick){
+   assert.equal(v.photoFace,null,`${key}: personal/visitor likeness protected`);personal++;
+   if(expected?.historical?.superseded_by_skin){
+    assert.equal(record.skin?.record,expected.historical.superseded_by_skin,`${key}: the archived atlas entry points to this person's replacement skin`);
+    const skin=await read(record.skin.record),fit=await read(`data/humans/variation/fits/${key}.json`);
+    assert.equal(year,'1904');assert.equal(skin.person_id,key);assert.equal(fit.person_id,key);
+    assert.equal(skin.source,fit.sources[0]);assert.equal(skin.views.length,6);
+    assert(record.skin.map.includes(key),`${key}: its own full-head image is bound`);
+    assert.equal(expected.historical.active_cast,false,'the superseded atlas layer cannot also be applied');
+    named++;namedUsed.add(key);fittedSkinsUsed.add(key);
+   }
+  }
   else if(v.age<18){
    assert(v.photoFace?.population==='child',`${year}/${key}: an age-appropriate child photo`);
    assert(v.photoFace.texture_only);assert.deepEqual(v.photoFace.values,{});
@@ -74,6 +85,10 @@ for(const year of ['1812','1835','1871','1904']){
  summary.push({year,people:chosen.size,assignments:assignments.size,adultPhotoAssignments:adults,childPhotoAssignments:children,personalAssignmentsProtected:personal,namedPhotoAssignments:named,distinctAdultFaces:adultFaces.size,distinctChildFaces:childFaces.size});
 }
 assert.equal(namedUsed.size,26,'all 26 currently cast named photo people are reached');
+assert.deepEqual([...fittedSkinsUsed].sort(),[
+ 'pa1904_stirling_william_r_c1900_alice_m_sterling',
+ 'pa1904_stirling_william_r_c1900_dorothy_sterling',
+],'both revised Stirling likenesses are reached on their actual assigned bodies');
 assert.deepEqual(kit.photoPortraits.faces.filter(f=>!namedUsed.has(f.id)).map(f=>f.id),['pa1904_glessner_john_j_c1900_kate_ryan'],'the retained former-cook reference has no active cast; importing a photograph does not create one');
 const bad=structuredClone(kit.photoChildren);bad.faces[0].values={head_shape:.8};
 assert.equal(V.attachChildPhotoLibrary({},bad,new URL('photo_faces/children/review.json',kit.base)),false,'adult shape transfer cannot enter the child library');
