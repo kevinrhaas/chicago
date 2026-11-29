@@ -194,11 +194,552 @@
                 "kind": "corner_tower",
                 "sides": 4,
                 "radius_m": 5.52,
-                "above_eave_m": 23.3,
-                "cap_m": 16.0,
+                "above_eave_m": 23.0,
+                "cap_m": 0.8,
+                "window_rows_m": [],
                 "at": [
                   28.37,
                   1.56
+                ]
+              },
+              {
+                "kind": "corner_tower",
+                "sides": 4,
+                "radius_m": 4.51,
+                "above_eave_m": 23.0,
+                "cap_m": 16.7,
+                "cap_top_r_m": 0.78,
+                "window_rows_m": [],
+                "at": [
+                  28.37,
+                  1.56
+                ]
+              },
+              {
+                "kind": "gothic_church",
+                "_doc": "T-3837: the tower's and the east front's Gothic dressing, read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json; about 21 px/m on the tower's east face). Offsets from `at` (the east front's plane, the body's south face): u from the front (negative behind it), v northward from the south face; heights over grade. A plane is [axis, offset, out].",
+                "planes": {
+                  "front": [
+                    "u",
+                    0.13,
+                    1
+                  ],
+                  "tower_e": [
+                    "u",
+                    -0.07,
+                    1
+                  ],
+                  "tower_s": [
+                    "v",
+                    -2.34,
+                    -1
+                  ]
+                },
+                "openings": [
+                  {
+                    "plane": "tower_e",
+                    "s": 1.56,
+                    "w": 1.4,
+                    "sill": 2.0,
+                    "head": 5.0,
+                    "lights": 2
+                  },
+                  {
+                    "plane": "tower_e",
+                    "s": 1.56,
+                    "w": 0.6,
+                    "sill": 8.65,
+                    "head": 11.4
+                  },
+                  {
+                    "plane": "tower_e",
+                    "s": 0.55,
+                    "w": 0.6,
+                    "sill": 15.1,
+                    "head": 20.9
+                  },
+                  {
+                    "plane": "tower_e",
+                    "s": 2.57,
+                    "w": 0.6,
+                    "sill": 15.1,
+                    "head": 20.9
+                  },
+                  {
+                    "plane": "tower_e",
+                    "s": 1.56,
+                    "w": 4.4,
+                    "sill": 25.25,
+                    "head": 34.5,
+                    "lights": 2,
+                    "rose": true,
+                    "fill": "open",
+                    "frame": 0.35
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": -3.97,
+                    "w": 1.4,
+                    "sill": 2.0,
+                    "head": 5.0,
+                    "lights": 2
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": -3.97,
+                    "w": 0.6,
+                    "sill": 8.65,
+                    "head": 11.4
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": -4.98,
+                    "w": 0.6,
+                    "sill": 15.1,
+                    "head": 20.9
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": -2.96,
+                    "w": 0.6,
+                    "sill": 15.1,
+                    "head": 20.9
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": -3.97,
+                    "w": 4.4,
+                    "sill": 25.25,
+                    "head": 34.5,
+                    "lights": 2,
+                    "rose": true,
+                    "fill": "open",
+                    "frame": 0.35
+                  },
+                  {
+                    "plane": "front",
+                    "s": 6.1,
+                    "w": 0.9,
+                    "sill": 8.8,
+                    "head": 11.7
+                  },
+                  {
+                    "plane": "front",
+                    "s": 8.6,
+                    "w": 0.9,
+                    "sill": 8.8,
+                    "head": 11.7
+                  },
+                  {
+                    "plane": "front",
+                    "s": 13.24,
+                    "w": 0.9,
+                    "sill": 8.8,
+                    "head": 11.7
+                  },
+                  {
+                    "plane": "front",
+                    "s": 15.74,
+                    "w": 0.9,
+                    "sill": 8.8,
+                    "head": 11.7
+                  },
+                  {
+                    "plane": "front",
+                    "s": 10.92,
+                    "w": 4.2,
+                    "sill": 13.7,
+                    "head": 18.9,
+                    "lights": 4,
+                    "frame": 0.3
+                  },
+                  {
+                    "plane": "front",
+                    "s": 10.92,
+                    "w": 0.9,
+                    "sill": 8.8,
+                    "head": 11.7
+                  },
+                  {
+                    "plane": "front",
+                    "s": 10.92,
+                    "w": 2.0,
+                    "sill": 0.0,
+                    "head": 5.3,
+                    "door_to": 3.6,
+                    "rose": true,
+                    "frame": 0.45
+                  }
+                ],
+                "roses": [
+                  {
+                    "plane": "front",
+                    "c_r": [
+                      6.14,
+                      20.3,
+                      0.7
+                    ]
+                  },
+                  {
+                    "plane": "front",
+                    "c_r": [
+                      6.14,
+                      15.0,
+                      0.7
+                    ]
+                  },
+                  {
+                    "plane": "front",
+                    "c_r": [
+                      15.7,
+                      20.3,
+                      0.7
+                    ]
+                  },
+                  {
+                    "plane": "front",
+                    "c_r": [
+                      15.7,
+                      15.0,
+                      0.7
+                    ]
+                  }
+                ],
+                "courses": [
+                  [
+                    "tower_e",
+                    -2.34,
+                    5.46,
+                    1.0,
+                    0.15
+                  ],
+                  [
+                    "tower_e",
+                    -2.34,
+                    5.46,
+                    8.0,
+                    0.15
+                  ],
+                  [
+                    "tower_e",
+                    -2.34,
+                    5.46,
+                    14.6,
+                    0.15
+                  ],
+                  [
+                    "tower_e",
+                    -2.34,
+                    5.46,
+                    22.9,
+                    0.2
+                  ],
+                  [
+                    "tower_e",
+                    -2.34,
+                    5.46,
+                    25.2,
+                    0.3
+                  ],
+                  [
+                    "tower_e",
+                    -2.34,
+                    5.46,
+                    36.2,
+                    0.35
+                  ],
+                  [
+                    "tower_s",
+                    -7.87,
+                    -0.07,
+                    1.0,
+                    0.15
+                  ],
+                  [
+                    "tower_s",
+                    -7.87,
+                    -0.07,
+                    8.0,
+                    0.15
+                  ],
+                  [
+                    "tower_s",
+                    -7.87,
+                    -0.07,
+                    14.6,
+                    0.15
+                  ],
+                  [
+                    "tower_s",
+                    -7.87,
+                    -0.07,
+                    22.9,
+                    0.2
+                  ],
+                  [
+                    "tower_s",
+                    -7.87,
+                    -0.07,
+                    25.2,
+                    0.3
+                  ],
+                  [
+                    "tower_s",
+                    -7.87,
+                    -0.07,
+                    36.2,
+                    0.35
+                  ],
+                  [
+                    "front",
+                    5.46,
+                    21.84,
+                    13.3,
+                    0.12
+                  ],
+                  [
+                    "front",
+                    5.46,
+                    21.84,
+                    7.9,
+                    0.12
+                  ],
+                  [
+                    "front",
+                    5.46,
+                    21.84,
+                    1.0,
+                    0.15
+                  ]
+                ],
+                "panels": [
+                  {
+                    "plane": "tower_e",
+                    "s": [
+                      -1.9,
+                      5.02
+                    ],
+                    "h": [
+                      22.9,
+                      24.5
+                    ],
+                    "proud": 0.12
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": [
+                      -7.43,
+                      -0.51
+                    ],
+                    "h": [
+                      22.9,
+                      24.5
+                    ],
+                    "proud": 0.12
+                  },
+                  {
+                    "plane": "tower_e",
+                    "s": [
+                      -2.34,
+                      5.46
+                    ],
+                    "h": [
+                      36.2,
+                      37.7
+                    ],
+                    "proud": 0.3
+                  },
+                  {
+                    "plane": "tower_s",
+                    "s": [
+                      -7.87,
+                      -0.07
+                    ],
+                    "h": [
+                      36.2,
+                      37.7
+                    ],
+                    "proud": 0.3
+                  },
+                  {
+                    "plane": "front",
+                    "s": [
+                      10.45,
+                      11.4
+                    ],
+                    "h": [
+                      19.6,
+                      21.0
+                    ],
+                    "proud": 0.15
+                  }
+                ],
+                "verge": {
+                  "u": 0.0,
+                  "v": [
+                    0.0,
+                    21.84
+                  ],
+                  "eave_m": 14.7,
+                  "apex_m": 26.7,
+                  "corbel_step_m": 0.7
+                },
+                "buttresses": [
+                  {
+                    "stages": [
+                      [
+                        -0.07,
+                        1.13,
+                        -2.34,
+                        -1.14,
+                        0.0,
+                        8.0
+                      ],
+                      [
+                        -0.07,
+                        0.83,
+                        -2.34,
+                        -1.14,
+                        8.0,
+                        15.0
+                      ],
+                      [
+                        -0.07,
+                        0.53,
+                        -2.34,
+                        -1.14,
+                        15.0,
+                        25.0
+                      ]
+                    ]
+                  },
+                  {
+                    "stages": [
+                      [
+                        -0.07,
+                        1.13,
+                        4.26,
+                        5.46,
+                        0.0,
+                        8.0
+                      ],
+                      [
+                        -0.07,
+                        0.83,
+                        4.26,
+                        5.46,
+                        8.0,
+                        15.0
+                      ],
+                      [
+                        -0.07,
+                        0.53,
+                        4.26,
+                        5.46,
+                        15.0,
+                        25.0
+                      ]
+                    ]
+                  },
+                  {
+                    "stages": [
+                      [
+                        -1.27,
+                        -0.07,
+                        -3.54,
+                        -2.34,
+                        0.0,
+                        8.0
+                      ],
+                      [
+                        -1.27,
+                        -0.07,
+                        -3.24,
+                        -2.34,
+                        8.0,
+                        15.0
+                      ],
+                      [
+                        -1.27,
+                        -0.07,
+                        -2.94,
+                        -2.34,
+                        15.0,
+                        25.0
+                      ]
+                    ]
+                  },
+                  {
+                    "stages": [
+                      [
+                        -7.87,
+                        -6.67,
+                        -3.54,
+                        -2.34,
+                        0.0,
+                        8.0
+                      ],
+                      [
+                        -7.87,
+                        -6.67,
+                        -3.24,
+                        -2.34,
+                        8.0,
+                        15.0
+                      ],
+                      [
+                        -7.87,
+                        -6.67,
+                        -2.94,
+                        -2.34,
+                        15.0,
+                        25.0
+                      ]
+                    ]
+                  }
+                ],
+                "stacks": [
+                  [
+                    -0.3,
+                    0.3,
+                    10.62,
+                    11.22,
+                    26.5,
+                    28.4
+                  ]
+                ],
+                "spire": {
+                  "at": [
+                    -3.97,
+                    1.56
+                  ],
+                  "lucarnes": false,
+                  "finial_m": [
+                    54.4,
+                    58.7
+                  ],
+                  "knob_m": [
+                    0.55,
+                    2.4
+                  ],
+                  "fleur_m": 57.6,
+                  "fleur_w_m": 0.5,
+                  "crockets": {
+                    "base_m": 37.7,
+                    "base_half_m": 3.4,
+                    "top_m": 54.4,
+                    "top_half_m": 0.55,
+                    "from_m": 39.0,
+                    "to_m": 50.2,
+                    "step_m": 1.6,
+                    "size_m": 0.24
+                  }
+                },
+                "buttress_mat": "stone",
+                "stack_mat": "stone",
+                "at": [
+                  32.34,
+                  0.0
                 ]
               }
             ],
@@ -210,7 +751,7 @@
             }
           },
           "confidence": "reconstructed",
-          "note": "RECONSTRUCTED by the site row: The nave's ridge stands at HABS sheet 4's 87'-8 1/4\" (26.7 m: a 48-degree gable over the 21.8 m nave) and the hall's gable at its 80'-1\" (24.4 m: 50 degrees over 16.2 m). The tower is HABS sheet 2's 7.9 m square at the south-east corner; its masonry to about 38 m and its spire about 16 m above are proportions read off Sloan's photograph against the nave's ridge (upper figures: the tower stands nearer the camera). Openings are the draft's sash in rows, not the church's lancets, rose and great window, which are T-1942's. The seed 169477518 only tints the fabric inside +-6 %. Liberty L-draft-district-edges-2982."
+          "note": "RECONSTRUCTED by the site row: The nave's ridge stands at HABS sheet 4's 87'-8 1/4\" (26.7 m: a 48-degree gable over the 21.8 m nave) and the hall's gable at its 80'-1\" (24.4 m: 50 degrees over 16.2 m). The tower is HABS sheet 2's 7.9 m square at the south-east corner; its masonry to about 38 m and its spire about 16 m above are proportions read off Sloan's photograph against the nave's ridge (upper figures: the tower stands nearer the camera). The tower and the east front carry the church's Gothic dressing (T-3837), read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json): the parapet at 37.7 m and the spire to its finial at 58.7 m (the camera's fit, which replaces the draft's proportion), the belfry, lancets, angle buttresses, great window, roundels and doorway; the north half of the front mirrors the south (liberty L-2ndpres-tower-front-3837). The south flank, the hall and the north aisle range keep the draft's sash rows until T-3838. The seed 169477518 only tints the fabric inside +-6 %. Liberty L-draft-district-edges-2982."
         },
         "draft": {
           "value": {
