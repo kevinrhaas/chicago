@@ -942,6 +942,8 @@ step "The 256-face photographic library keeps pinned sources, portable scalps an
   python3 tools/photo_face_library.py --check assets/humans/web/photo_faces/pilot/review.json
 step "Photo imports reject uncleared sources, changed photos, invalid crops and unsupported faces (T-3746)" \
   python3 tools/test_photo_face_library.py
+step "Six-view intake preserves reviewed sources and exact person/year coverage distinguishes portraits, stand-ins, aliases and missing mappings (T-3861)" \
+  python3 tools/test_photo_people.py
 step "Photo rollout preserves personal portraits, children and eye detail; nearby pages obey a fixed residency budget (T-3746, T-3761)" \
   node tools/test_photo_face_rollout.mjs
 step "Default photo faces cover every year and child proportions survive the shared photographic style (T-3767, T-3768)" \

@@ -811,6 +811,7 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
   g.setIndex(src.index);
   for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
   g.morphAttributes = morphs ?? src.morphAttributes;
+  if (morphs) g.userData.chiPrivateBlink = true;
   g.morphTargetsRelative = src.morphTargetsRelative;
   for (const grp of src.groups) g.addGroup(grp.start, grp.count, grp.materialIndex);
   g.setAttribute('position', quantised(pos, out));
@@ -1043,6 +1044,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       remember(src, key, g);
     }
     assign(mesh, g);
+    if (g) g.userData.chiVariedSkin = true;
     nameSmile(mesh, g);
     const idx = src.index?.array ?? null;
     const after = g ? bindOf(g.attributes.position, at.q) : at.bind;

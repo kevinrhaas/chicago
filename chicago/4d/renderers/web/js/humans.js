@@ -48,7 +48,7 @@ import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
-import { fitEyePivots } from './human-skin.js';
+import { fitEyePivots, fitBlinkTargets } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { HairBudget } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
@@ -1060,6 +1060,7 @@ export class HumanActor {
     // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
     // exist so every piece receives the same compensated inverse binds.
     fitEyePivots(scene);
+    fitBlinkTargets(scene);
     shareSkeletons(scene);
     const mixer = new THREE.AnimationMixer(scene);
     mixer.addEventListener('finished', (ev) => { if (ev.action === this.body?.oneShot) this.endGesture(); });

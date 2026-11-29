@@ -392,6 +392,17 @@ def body_lip_albedo(rgb):
     return rgb*(1-amount)+neutral*amount
 
 
+def reviewed_hair_coverage(outline, detail, hair_rgb, softness):
+    """A reviewed dark-hair silhouette supplies coverage, not the scan's shadows.
+
+    Dark hair made translucent by uneven scan illumination reads as dirty skin.
+    Its bounded luminance detail belongs in the pigment, not in the opacity.
+    Pale hair retains the source's fine light-fibre coverage between strands.
+    """
+    pigment = np.clip(detail, 0, 1) ** 2 if np.mean(hair_rgb) > .3 else np.ones_like(detail)
+    return gaussian_filter(outline.astype(float) * pigment, softness)
+
+
 def archive_hair_albedo(photo, fallback, skin_mask, hair_mask, detail, hair_rgb, gain):
     """One photographed hair silhouette with the person's existing hair palette.
 
@@ -495,17 +506,19 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
         if source_photo is None:raise ValueError('reviewed facial hair requires the original photograph')
         if len(polygon)<3 or not np.isfinite(polygon).all() or any(not(0<=x<im.width and 0<=y<im.height)for x,y in polygon):raise ValueError('facial hair polygon outside source')
         hair=Image.new('L',im.size);ImageDraw.Draw(hair).polygon([tuple(p)for p in polygon],fill=255)
-        hair=np.asarray(hair)>0;source=L.linear(np.asarray(source_photo));luma=source@np.array([.2126,.7152,.0722])
+        outline=np.asarray(hair)>0;hair=outline.copy();source=L.linear(np.asarray(source_photo));luma=source@np.array([.2126,.7152,.0722])
         anchor=float(np.median(luma[hair]));detail=luma/max(.004,anchor)
-        if np.mean(texture_controls['hair_rgb'])>.3:
-            pigment=np.clip(detail,0,1)**2  # white fibres, with skin between them
-        else:
-            field=reference_skin_field(source,points)@np.array([.2126,.7152,.0722])
-            pigment=np.clip((1-luma/np.maximum(.004,field))/.7,0,1)
-        hair=gaussian_filter(hair.astype(float)*pigment,max(.6,eye*.008))
+        hair=reviewed_hair_coverage(outline,detail,texture_controls['hair_rgb'],max(.6,eye*.008))
         p=np.asarray(points);yy,xx=np.indices(luma.shape);centre=(p[61]+p[291])*.5;centre[1]=(p[2,1]+p[17,1])*.5
         radius=np.sqrt(((xx-centre[0])/(eye*.95))**2+((yy-centre[1])/(eye*.65))**2)
         skin=np.clip((1.1-radius)/.2,0,1)
+        # T-3860: long/curled moustaches extend beyond the anatomical ellipse.
+        # Clear their full reviewed footprint and a soft skin margin before
+        # restoring strands; otherwise isolated scan-shadow patches survive
+        # beside the mouth even with an accurate hair silhouette.
+        halo=binary_dilation(outline,iterations=max(2,round(eye*.16)))
+        halo=gaussian_filter(halo.astype(float),max(.6,eye*.025))
+        skin=np.maximum(skin,halo)
         sample=lambda field:map_coordinates(field,[mapped[:,:,1],mapped[:,:,0]],order=1,mode='nearest')
         gain=np.asarray(texture_controls['face_gain_basis'])/(tone/np.maximum(base_tone,.001))
         warped=archive_hair_albedo(warped,fallback,sample(skin)*covered,sample(hair)*covered,sample(detail),texture_controls['hair_rgb'],gain)
