@@ -123,7 +123,7 @@ const routes = {
     // A pass that cannot be made only means signing in once more, inside the stream.
     const pass = await signInPass(g, { sa: FIREBASE_SA, uid: p.uid }).catch(() => '');
     const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host), play: playHost(year, PLAY_DOMAIN) });
-    if (!out.ok) return [503, { ok: false, why: out.why, message: out.why === 'quota' ? 'Google has not given this project the graphics capacity yet.' : 'Google has no free graphics machine anywhere in the US just now. Try again later.' }];
+    if (!out.ok) return [503, { ok: false, why: out.why, message: out.why === 'quota' ? 'Google has not given this project the graphics capacity yet.' : 'Google has no free graphics machine anywhere near Chicago just now. Try again later.' }];
     // Its address is usually known once the insert is done: name it now, so the record is there
     // well before the machine has booted and asks for its certificate.
     const made = (await g.machines().catch(() => [])).find((m) => m.name === out.name);

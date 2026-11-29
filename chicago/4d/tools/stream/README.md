@@ -53,15 +53,20 @@ image from before stages still works: the screen folds the machine's steps into 
 * The starter keeps its own count of the month's machine-hours and their cost ($0.75 an hour on Spot,
   $1.05 on demand, rounded up) and starts no machine that could take it past **$90** (90 % of the $100
   budget). Budget alerts lag by hours, so this count is the hard cap.
-* L4s are often all taken (2026-11-27: none free in any US zone, Spot or on demand, nor any T4). The
-  starter tries a Spot L4 in every US zone; if none is free a player hears so plainly, and an admin
-  falls back to on demand. The older T4 (n1-standard-4) can stand in when no L4 is free, but only
+* L4s are often all taken on demand, but Spot ones much less: from 2026-11-27 to 11-29 the hourly
+  probe found a Spot L4 in us-central1-a on all 35 of its tries with no session running. The starter
+  tries a Spot L4 in every zone of the US and Canada that offers one, nearest Chicago first (Iowa,
+  Toronto, Virginia, Montreal, South Carolina, Las Vegas, Oregon: 10 to 55 ms); if none is free a
+  player hears so plainly, and an admin falls back to on demand. Mexico has no L4 or T4, and Europe
+  is too far for play. The older T4 (n1-standard-4) can stand in when no L4 is free, but only
   with `GPUS=l4,t4` at setup: it is off until it is measured, so nobody is handed a weaker machine
   untested. The launch page names the machine before the stream opens.
-* The image build runs on demand and needs no GPU: with none free it builds on a plain machine and
-  the GPU is first checked by the first session.
+* Each region's quota is one L4 and one T4, Spot or on demand, and `GPUS_ALL_REGIONS` is one: one
+  machine at a time for the whole project. A second player at once needs that raised.
+* The image build tries a Spot L4 in the same zones, then a Spot T4, and with neither free builds on
+  a plain machine; the GPU is then first checked by the first session.
 * For a week from setup, Cloud Scheduler calls the starter's `/probe` hourly: it asks for a Spot
-  machine as the starter would (and on demand only if none), in the US and Canada, deletes it at
+  machine as the starter would (and on demand only if none), in the same zones, deletes it at
   once, and logs what was free. At most one machine-minute an hour, about $1 for the week. The
   tally is at `<starter>/probe`.
 * The $100 budget's 100 % alert reaches `/budget`, which deletes every machine and stops the starter
