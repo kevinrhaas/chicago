@@ -7510,6 +7510,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_tree_motion.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tree_phenology.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_tree_rebuilds.mjs": {
       "wrote": [],
       "wrote_ignored": []

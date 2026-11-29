@@ -39,8 +39,11 @@ test('the GLSL twin carries the same numbers as the JS', () => {
 });
 
 test('every swaying shader and the wind sound read the one gust', () => {
-  assert.match(src('tree-surface.js'), /chiS \*= chiTownGust\(chiW\);/);
-  assert.match(src('tree-surface.js'), /shader\.uniforms\.uGustClock = uGustClock;/);
+  const tree = src('tree-surface.js');
+  assert.match(tree, /float chiGust = chiTownGust\(chiW\);/);
+  assert.match(tree, /chiS \*= chiGust;/);
+  assert.match(tree, /float chiFlutter =[^;]+\* chiGust;/);
+  assert.match(tree, /shader\.uniforms\.uGustClock = uGustClock;/);
   assert.match(src('flora.js'), /\* chiTownGust\(chiInst\);/);
   assert.match(src('flora.js'), /uGustClock,\n/);
   assert.match(src('main.js'), /advanceGust\(dt\); syncGustUniform\(\);/);
