@@ -132,7 +132,7 @@ function install() {
   const g = P().governor;
   const setTier = g.setTier, frameDrawn = g.frameDrawn;
   let open = null;
-  g.setTier = function (...x) { open = performance.now(); return setTier.apply(this, x); };
+  g.setTier = function (...x) { open = performance.now(); fc.frameN++; return setTier.apply(this, x); };
   g.frameDrawn = function (...x) {
     const r = frameDrawn.apply(this, x);
     if (open !== null && fc.render) { fc.frames.push([open, performance.now() - open, fc.render]); fc.render = 0; }
@@ -140,11 +140,12 @@ function install() {
   };
   // Shadows every other frame: the governor's own switch, held.
   fc.shadowEvery = 1;
-  let drawnN = 0;
+  // The getter is read more than once a frame, so the frame is counted where it opens.
+  fc.frameN = 0;
   const fresh = Object.getOwnPropertyDescriptor(g, 'shadowFresh').get;
   Object.defineProperty(g, 'shadowFresh', { configurable: true, get() {
     if (fc.shadowEvery === 0) return false;
-    return fc.shadowEvery === 1 ? fresh.call(g) : (drawnN++ % fc.shadowEvery) === 0; } });
+    return fc.shadowEvery === 1 ? fresh.call(g) : (fc.frameN % fc.shadowEvery) === 0; } });
   // The draw, on screen only (gpu-pick's one-pixel passes are offscreen and counted apart).
   const r = a.renderer, gl = r.getContext();
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -208,16 +209,27 @@ async function setSwitch({ name, on }) {
     case 'shadowsEveryOther': fc.shadowEvery = on ? 1 : 2; return true;
     case 'shadowsFrozen': fc.shadowEvery = on ? 1 : 0; return true;
     case 'shadowsOff': a.renderer.shadowMap.enabled = on; a.scene3d.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); }); return true;
-    case 'viewOcclusion': return a.setGlessnerOcclusion(on);
-    case 'planarCovers': return a.setPlanarCovers(on);
+    // These return the state now in force, so `off` answers false when it worked.
+    case 'viewOcclusion': if (!('occluders' in a.glessnerOcclusionStats())) return false;
+      return a.setGlessnerOcclusion(on) === on;
+    case 'planarCovers': if (!('occluders' in a.glessnerOcclusionStats())) return false;
+      return a.setPlanarCovers(on) === on;
+    // three's BatchedMesh culls and sorts every instance on every pass (camera and shadow).
+    case 'batchCull': case 'batchSort': {
+      const key = name === 'batchCull' ? 'perObjectFrustumCulled' : 'sortObjects';
+      fc[key] ??= [];
+      if (!on) { a.scene3d.traverse((o) => { if (o.isBatchedMesh && o[key]) { o[key] = false; fc[key].push(o); } }); return fc[key].length > 0; }
+      for (const o of fc[key]) o[key] = true; fc[key] = []; return true;
+    }
+    case 'shadowsEveryThird': fc.shadowEvery = on ? 1 : 3; return true;
     case 'castersTowardView': return a.setCastersTowardView(on).on === on;
     case 'farMerge': a.setFarMerge(on); return true;
     case 'sharpnessDown': fc.ratio0 ??= a.renderer.getPixelRatio(); a.setSharpness(on ? fc.ratio0 : Math.max(1, fc.ratio0 - 0.5)); return true;
     default: return false;
   }
 }
-const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown'];
+const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };
@@ -248,9 +260,17 @@ for (const year of YEARS) for (const vp of VIEWPORTS) {
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${PORT}/renderers/web/index.html?year=${year}&anchor=${stand.anchor}`);
   await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 1_500_000 });
+  // Into the town as a visitor goes: the arrival's button, then the welcome's Free roam. Under
+  // the gate the walk and the people are held and every frame is fingerprinted (gate-frame.js),
+  // so a reading taken there is not a reading of the town.
+  if (await page.evaluate(() => window.__chicago4d.welcome?.state === 'arrival')) {
+    await page.locator('#gate-btn').click({ timeout: 120_000 });
+    await page.waitForFunction(() => window.__chicago4d.welcome?.state !== 'arrival', null, { timeout: 120_000 });
+  }
   const boot = await page.evaluate(async ({ detail, stand, pacing }) => {
     const a = window.__chicago4d;
-    if (a.welcome?.state === 'welcome' || a.welcome?.state === 'arrival') a.welcome.enter('spawn');
+    if (a.welcome?.state === 'welcome') a.welcome.enter('spawn');
+    if (a.welcome?.state !== 'world') throw new Error(`still under the gate: welcome ${a.welcome?.state}`);
     document.getElementById('control-help-gotit')?.click();
     document.exitPointerLock?.();
     if (detail) await a.setDetail(detail);
