@@ -1,0 +1,45 @@
+{
+ "structure_id": "tucker_smith_house_2140_prairie",
+ "view": "chicagology_2140_b",
+ "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
+ "glb_sha256": "cd770aa3caa909b9af78037b476f4ded6cf5a881f6eb3233f91c307517394149",
+ "camera_sha256": "2e6c4aef5fb9cce42f081231787bc0455edea9a9917593f7fc7ab0ce9631769d",
+ "photo_sha256": "82a1c262be3efdd70d62b4a0cd66d346946ac964e989964063e29f355febd249",
+ "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/chicagology_2140_b-side-by-side.jpg",
+ "verdict": "differs",
+ "differences": [
+  {
+   "what": "the same negative as the Van Osdel print, cropped closer: every reading on that print's record holds here at 3.15 times its scale (the round tower's place within about 15 px; the columned porch within about 15 px; the tall stack within about 40 px, about 0.5 m, as there)",
+   "status": "within tolerance"
+  },
+  {
+   "what": "the round tower's cap: the picture draws a tall concave slated cap from the drum's cornice with a gabled dormer in it, up to a moulded ring and an iron-crested deck; the build's cone rises about 2 m lower to a plain, uncrested top (K08 does not crest a cone) (here the cap's ring and cresting at about y 90-180 px over the build's top at about y 330)",
+   "status": "open"
+  },
+  {
+   "what": "the square tower on the Prairie front's north part: the picture carries its crown over the main roof under its own cornice and cresting; the build's crown does not read over the mansard (x 1170-1360, y 360-420 px)",
+   "status": "open"
+  },
+  {
+   "what": "the gabled dormers and wall gables: the picture draws the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, a gabled dormer over the flank and the tall gable over the front's middle, each with crockets and a finial; the build has one street dormer and one flank dormer",
+   "status": "open"
+  },
+  {
+   "what": "the polygonal tower on the 22nd Street flank stands about 4 m too far west. Its left edge, read on each picture through its own camera with the build's 2.1 m radius at 1.26 m out of the wall, puts its axis at u about 7.6 m (the 1898 plate, x 408 px), 6.9 m (the stereograph, x 154), 6.7 m (the 1928 Tribune, x 251) and 7.1 m (print A's x 420, T-3799); the record stands it at 3.07 m (sheet 35's canted projection near the rear). Four pictures spanning fifty years agree within 0.9 m. Not moved in T-3801: at 7.1 m the tower would cover the flank's light column and dormer at 7.2 m, which every picture shows between it and the round tower, and the house's rear corner would print left of the tower where the plate and the stereograph show none. So the flank's length along 22nd Street (13.38 m off the sheet) and these cameras' depth along it disagree; the flank wants refitting as a whole (here the tower's right face reaches about x 390 px, the build's about x 280)",
+   "status": "open"
+  },
+  {
+   "what": "the low iron fence and stone piers (y 1390-1490 px): not built (T-3786's boundaries)",
+   "status": "open"
+  },
+  {
+   "what": "the crowns: every tower crowned flat with iron cresting, as the record declares for 1904",
+   "status": "fixed"
+  },
+  {
+   "what": "the tone of the brick and stone: a monochrome copy",
+   "status": "not shown"
+  }
+ ],
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

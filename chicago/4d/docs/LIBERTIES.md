@@ -47576,15 +47576,32 @@ the fire reaches it (`renderers/web/js/fire-scenes.js` `streetKind`: ahead withi
 within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of
 the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a
 loop (a device of the reconstruction, not a claim that the same family went by twice).
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes in free roam).
+**The street's traffic in free roam (T-3816, last part, 2026-11-29):** the owner, 2026-11-28: "lots of
+things could do that and then you would have chaotic traffic the way I imagine it is". In the same
+plan, the street's roadway carries wagons and a rider, from the same accounts: express wagons with a
+household's goods ("Expressmen ... asking from twenty to fifty dollars for conveying a small load a few
+blocks", A p. 729), a dray with a store's goods ("The draymen and expressmen ... hurried their heavy
+teams", A p. 756; "A large truck, loaded with ready-made clothing", A p. 725), loads alight on their
+wagons (Frear, A p. 736), and the one runaway (White, A p. 730). Reconstructed: the empty wagon going
+back toward the fire for another load (the carters' load after load at a price, A pp. 729, 757, read
+as an inference); the man riding his horse out of it (the accounts have horses in the streets,
+"Droves of horses ... moving under some sort of guidance", A p. 734, but no rider described there);
+his saddle (the 1835 English hunting saddle, still the common one) and his dress (the 1904 working
+driver's); which town team stands for which wagon, their loads, paces (a trot 3.0 m/s, a dray's walk
+1.7, a rider's canter 4.2, the runaway's gallop 9.5) and lanes; which come to which street by its
+minutes (`fire-scenes.js` `TRAFFIC`: the load alight only within a quarter hour of the fire, the
+runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out
+of sight, on a loop, as the people's is.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
-(`GROUPS`, `WALKING`, `planScenes`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes in free roam).
+(`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
+`data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -47998,6 +48015,15 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Ticket:** T-3837.
 **Review:** `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg`.
 **Recorded:** 2026-11-28 (T-3837).
+
+### L-pullman-court-1934 (2026-11-29 supplement) — the court simplified to a landing and wide flights, and the awning's stripes to the print
+
+**Decision:** the owner, 2026-11-29 (thread "Simplify the Pullman courtyard to match photos"): the court east of the house was "overly complicated, with a bench and a walkway towards the east side", where the photographs show "a much simpler configuration with a series of landings and wide stair walkways"; and "small things like the density of the awning stripes". The sunken lawn court is now a flagged landing at +0.45 m from the 18th Street wall to the palm terrace's broad flight; the broad flight is one wide stair of six risers across the whole court (u -4.7 to 3.2), not 6 m about the drum; the east terrace walk is opened to the court along its whole length by a wide flight of six risers in place of the balustrade that walled it off; the west gate's stair stays a straight run of flight, half landing and flight (its lower run widened to the court's edge); the bench is withdrawn; the awning's stripes are 0.061 m, not 0.22 m.
+**What is read, not invented.** Taylor's 16555 read at five times its size through its solved camera: above the wall's low middle, a flat band under five risers of the broad flight (its back edge at y 659 px, the flight's top at 637-639 px), so a landing about 0.45 m over the walk at the flight's foot; the flight's treads running on right of the tree to x 496 px, so it spans the court; the west stair's two runs and the landing between (tops at y 660 and 622 px: +1.0 and +2.0); the east flight's seven or more treads rising from the walk; the awning's side curtain in about 36 light and dark pairs across 4.4 m (a 3.0 px period, 40 m off).
+**Reconstructed:** the landing's single level over the whole court and its south edge (the print sees it only over the wall's low middle); the east walk's wide flight (behind the print's gate pier and tree); the stair widths past what the print shows; the flags.
+**Re-opens on:** a plan of Beman's 1892 court, or any picture from inside it.
+**Ticket:** T-1934.
+**Recorded:** 2026-11-29.
 ### L-facial-hair-balance-3864 — Balanced grooming and thick eyelid closure
 
 **Decision:** Smooth and balance reviewed photographed moustache/beard envelopes about the native mouth axis after photographic registration. McKinlock and Charles use the owner-preferred viewer-right half as the coarse guide; other reviewed contours average signed distances, retaining bounded small edge variation. Mouth/lip exclusion and drooping outer ends are anatomical rendering choices. Monochrome sources keep the existing chosen hair palette, bounded nonperiodic source fibre contrast. Five explicitly reviewed colour-library styles retain their photographed pigments and grey/stubble detail. Other clean-shaven and already natural photographic regions are retained. Paired procedural roots project onto each cheek's own triangles, with independent fine strands and the previous per-style card ceiling. This is a shared grooming reconstruction, not evidence that historical faces or facial hair were perfectly symmetrical.
