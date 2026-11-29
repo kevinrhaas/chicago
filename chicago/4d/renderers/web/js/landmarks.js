@@ -421,6 +421,10 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   const out = {
     group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
+    // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
+    // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
+    clears: (doc.grounds ?? []).filter((g) => g.clears)
+      .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
     dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); group.clear(); },

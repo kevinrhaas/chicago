@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1306,
+  "count": 1307,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84523,6 +84523,36 @@
       ],
       "work_refs": [
         "T-3871"
+      ]
+    },
+    {
+      "id": "L-union-depot-3879",
+      "title": "The 1871 Union Depot, its passenger shed, the Fort Wayne freight house and their yard between Canal Street and the river",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the West Side Union Depot on the east side of Canal Street at Madison as a three-storey stone house with a battlemented corner tower, a timber passenger shed behind its Canal Street front to Monroe Street, the Pittsburgh, Fort Wayne & Chicago freight house along the South Branch's west bank from Madison Street to Adams Street (in two lengths either side of Monroe Street, which the 1870 plan draws through to the river), a cinder yard with tracks between Canal Street and the quays, and the line's two tracks through the lots east of Canal Street from Adams Street to Van Buren Street. The context city's generic stand-ins give way to the depot, the sheds and the yard. The Oriental Mills move to the north side of Madison Street at the bridge's west end, because the freight house held the bank south of it."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 2, p. 148 (the union depot on Canal Street near Madison, ground broken in 1861; the freight house extended \"from Madison Street, along the river bank, to Adams Street\"), p. 100 (the temporary depot on Canal near Madison struck by lightning in March 1862, \"the great Union Depot was then in course of construction\"), pp. 705-706 (the tracks across the lots east of Canal Street to the passenger and freight depots south of Madison Street; the coach-yard north of Adams Street; the depots saved on the Saturday night), p. 728 (the baggage at the Union depot saved in the great fire), and p. 738 (the Oriental Mills directly across Madison Street bridge); C. R. Clark's pre-fire photograph \"Union Depot\" (the Newberry Library, NBY 1313) for the stone house, its storeys, parapet and tower."
+        },
+        {
+          "label": "Limits",
+          "text": "The photograph names no street, so the long front on Canal Street and the tower at the Madison corner are this project's; its length and heights are read from the print by eye, its camera not solved. Andreas's p. 148 says the repaired temporary depot served until 1881 while p. 100 has a great depot building in 1862; which building the photograph shows is not settled. The passenger shed, its size and place, the freight house's width and height, the yard's tracks and the line's place in the lots are this project's, graded `reconstructed` on each card. The 1870 plan's Monroe Street is kept through to the river."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3879"
       ]
     },
     {
