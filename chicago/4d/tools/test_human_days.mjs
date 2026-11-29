@@ -499,6 +499,56 @@ console.log('1904 seasonal coverage, door calls, temporary activities and jaunt 
 }
 console.log('paired household discussions: outdoor/indoor partners, arrivals, return, timeouts and interruptions hold');
 
+// T-3812 (owner, 2026-11-28: "make sure that the people who are chatting are standing together
+// and chatting and not walking around aimlessly"): two at rest side by side are stood still to
+// talk (pairUp); their work waits until the talk is over, then goes on.
+{
+  let h = 10;
+  const house = 'kinzie_house_1812';
+  const make = (id, spans) => actorOf({ ...rec(id, { day: [{ spans }] }), scene: '1904' }, id);
+  const a = make('maid_a', [IN(0, 9, house), OUT(9, 18, 1150, 332, 0, { activity: 'work' }), IN(18, 24, house)]);
+  const b = make('cook_b', [IN(0, 9, house), OUT(9, 18, 1151.2, 332, 0, { activity: 'work' }), IN(18, 24, house)]);
+  const actors = [a, b];
+  for (const x of actors) x.stopPath = () => { x.pending = null; x.path = null; };
+  const layer = createHumanDays({ humans: { actors }, three, hour: () => h, date: () => '1904-07-01', doors, visitor: () => ({ e: 1150, n: 330 }) });
+  const tick = (seconds) => {
+    for (let t = 0; t < seconds; t += 0.25) {
+      for (const x of actors) if (x.pending) { const q = x.pending; x.pending = null; x.e = q.end.e; x.n = q.end.n; x.heading = q.endHeading ?? x.heading; x.state = 'standing'; q.onArrive?.(); }
+      layer.update(0.25);
+    }
+  };
+  tick(20);
+  const pa = layer.people.find((p) => p.actor === a), pb = layer.people.find((p) => p.actor === b);
+  assert(!a.indoors && !b.indoors, 'both out at their work');
+  // At rest side by side (the moment their work has them standing).
+  pa.job = null; pb.job = null; a.e = 1150; a.n = 332; b.e = 1151.2; b.n = 332;
+  b.pending = { end: { e: 1160, n: 332 }, t: 9 }; b.path = { arrived: false };
+  assert.equal(layer.pairUp(a, b, 40), null, 'not while one is walking');
+  b.pending = null; b.path = null; b.e = 1154;
+  assert.equal(layer.pairUp(a, b, 40), null, 'not two standing apart');
+  b.e = 1151.2;
+  const id = layer.pairUp(a, b, 90);
+  assert(Number.isFinite(id), 'two at rest side by side are stood to talk');
+  assert(pa.social && pa.social === pb.social, 'as one chat');
+  assert.equal(layer.pairUp(a, b, 40), null, 'and not twice');
+  const walks = a.walks.length + b.walks.length;
+  tick(30);
+  assert.equal(a.walks.length + b.walks.length, walks, 'neither walks off about the yard while they talk');
+  assert(Math.hypot(a.e - b.e, a.n - b.n) <= 2.2, 'they stand together');
+  const want = (x, y) => (Math.atan2(y.e - x.e, y.n - x.n) * 180 / Math.PI + 360) % 360;
+  assert(Math.abs((((want(a, b) - a.heading) % 360) + 540) % 360 - 180) <= days.FACE.slack_deg, 'turned to each other');
+  assert.deepEqual(layer.chats().map((c) => c.id), [id], 'their chat is listed for the voices');
+  tick(40);
+  assert(pa.social, 'the talk holds them past the minute of a plain chat');
+  layer.voiceChat(id, null); tick(3);
+  assert(!pa.social && !pb.social, 'the conversation over, the chat ends');
+  tick(20);
+  const after = layer.snapshot();
+  assert(after.every((x) => x.chat === null && ['work', 'indoors'].includes(x.span?.activity)), 'and their day goes on: their work (or its break indoors)');
+  assert(after.some((x) => x.span?.activity === 'work'), 'at least one back at the work they left');
+}
+console.log('two at rest stood to talk (pairUp): no walking off, face to face, back to work after');
+
 // T-3540/3541: every 1812 person, including lazy lodge residents and the garrison.
 {
   const root = new URL('data/humans/', here);

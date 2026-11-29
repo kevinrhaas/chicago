@@ -1,0 +1,254 @@
+{
+  "id": "corner_block_2133_indiana",
+  "name": "2133 Indiana Avenue and 202-210 East 22nd Street — five-storey corner block of stores and flats, Rueckert's saloon on the corner (district draft; refined by T-1946)",
+  "aka": [
+    "202-210 E. 22nd Street",
+    "2133 S. Indiana Avenue",
+    "Louis Rueckert's saloon"
+  ],
+  "archetype": "prairie_draft",
+  "function": {
+    "value": "store_residence",
+    "confidence": "inferred",
+    "sources": [
+      "sanborn_1911_chicago_v3_sheet_35",
+      "lakeside_city_directory_1902"
+    ],
+    "note": "The 1902 Lakeside directory (lakeside_city_directory_1902) lists 'Rueckert Louis saloon 2133 Indiana av', households at 202, 204, 206, 208 and 210 East 22nd Street and a grocer at 200, and the 1911 edition still has Rueckert's saloon at 2133 (T-3013's reading): the corner was a saloon with stores and dwellings along 22nd Street before and after the scene date, which is what the 1911 sheet draws (a corner saloon, stores marked S. and five storeys of rooms over them). The function is inferred from those two readings; the sheet's BRANCH P.O. is a 1911 use and is not carried back."
+  },
+  "review_required": false,
+  "research_note": "A DISTRICT DRAFT (T-1946, the owner's district pass of 2026-10-08): a serviceable first model, complete from the street, the walks, the alley and the air, that T-1946 refines in place under this same id. Written by tools/draft_prairie_1904.py from the rules' site row (data/components/prairie_1904/draft_prairie_1904.json; liberty L-draft-district-background-1946). The 22nd Street corner of the Indiana Avenue frontage, the one lot T-3009 and T-3013 left unread (the T-2983 census sees it from 6 stands of Prairie's walks, a third of its ground). Sanborn 1911 vol. 3 sheet 35 draws a brick block filling the corner: a five-storey range along 22nd Street and a five-storey wing up Indiana Avenue, both printed 68 ft, a four-storey range (61 ft) behind the saloon on the north line, a four-storey east end (58 ft) at 210, and an open light court between them with a platform on each floor; a two-storey frame dwelling (house_212_e22nd) stands in the yard to the east. Rueckert kept the corner saloon in 1902 and 1911 and households lived along 202-210 East 22nd in 1902, so the corner was built and in the same trade across 1904; no permit, date stone or view dates the five-storey block itself, so its form here is the 1911 sheet's, carried back under liberty L-draft-district-background-1946.",
+  "phases": [
+    {
+      "id": "draft_1904",
+      "documented_range": {
+        "from": "1904-07-01",
+        "to": "1911-12-31",
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "lakeside_city_directory_1902"
+        ],
+        "note": "The 1902 and 1911 Lakeside directories put the same saloon on the corner and dwellings along 202-210 East 22nd Street, so a building of this use stands across the 1904 target; the draft keeps the study's 1904-1911 window (study ruling 11). The five-storey form is the 1911 sheet's and is not dated."
+      },
+      "position": {
+        "utm_e": 448384.277,
+        "utm_n": 4633665.812,
+        "rotation_deg": 179.494,
+        "symbolic_location": "2133 S. Indiana Avenue, the south-east corner of Indiana Avenue and East Twenty-second Street, with 202 to 210 East 22nd Street along its south side, on sheet 35's Indiana frontage.",
+        "confidence": "reconstructed",
+        "note": "The rear corner of the main body (u -30.340, v -19.050 m from the building's front and southernmost faces), set from the corner at local (1281.41, -3749.31): Indiana Avenue's measured east line (data/street_grid/1904.json) with its centre 10.06 m (66 ft) west of it; the block stands 0.35 m behind that line and 0.15 m behind 22nd Street's north line, on the lot lines as the sheet draws it. Good to the scan's 0.19 m pixel and the sheet's fit. Rotation 179.494 degrees squares the plan to the avenue.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "The four derivation methods re-derive from the 1835 files; this position is re-derived from the 1904 street grid's faces and the rules' site row by tools/draft_prairie_1904.py --check instead."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            -9.38,
+            19.05
+          ],
+          [
+            30.34,
+            19.05
+          ],
+          [
+            30.34,
+            -11.15
+          ],
+          [
+            10.59,
+            -11.15
+          ],
+          [
+            10.59,
+            -2.79
+          ],
+          [
+            22.67,
+            -2.79
+          ],
+          [
+            22.67,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            9.29
+          ],
+          [
+            -2.88,
+            9.29
+          ],
+          [
+            -2.88,
+            -3.02
+          ],
+          [
+            -9.38,
+            -3.02
+          ]
+        ],
+        "confidence": "inferred",
+        "sources": [
+          "sanborn_1911_chicago_v3_sheet_35",
+          "lakeside_city_directory_1902"
+        ],
+        "note": "The block's outline as the sheet draws it: the 22nd Street range and the Indiana wing as an L round the open light court, with the four-storey north range and east end; the 22nd Street range (30.3 x 19.1 m) is draft_plan's first rectangle."
+      },
+      "form": {
+        "stories": {
+          "value": 5,
+          "confidence": "reconstructed",
+          "note": "The sheet's printed storeys: five on the corner range and wing, four on the north range and the east end. Each part's eave is the sheet's printed height (68, 61 and 58 ft), and the draft storeys of 4.6 m (the stores) and 4.0 m (the flats) only set the rows of openings."
+        },
+        "construction": {
+          "value": "brick",
+          "confidence": "inferred",
+          "sources": [
+            "sanborn_1911_chicago_v3_sheet_35",
+            "lakeside_city_directory_1902"
+          ],
+          "note": "Brick: the sheet colours it pink."
+        },
+        "draft_plan": {
+          "value": {
+            "parts": [
+              {
+                "id": "r1",
+                "role": "main",
+                "storeys": 5,
+                "roof": "flat",
+                "rect": [
+                  0.0,
+                  0.0,
+                  30.34,
+                  19.05
+                ],
+                "from": "the five-storey range along 22nd Street from the Indiana corner to the light-court stair, the sheet's '5' and '68'' printed on it at 202, 204 and 206 (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+              },
+              {
+                "id": "r2",
+                "role": "wing",
+                "storeys": 5,
+                "roof": "flat",
+                "rect": [
+                  22.67,
+                  -11.15,
+                  30.34,
+                  0.0
+                ],
+                "from": "the five-storey wing up Indiana Avenue to the north lot line, the saloon's end, '5 SAL.' and '68'' on it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+              },
+              {
+                "id": "r3",
+                "role": "range",
+                "storeys": 4,
+                "roof": "flat",
+                "rect": [
+                  10.59,
+                  -11.15,
+                  22.67,
+                  -2.79
+                ],
+                "from": "the four-storey range behind the saloon on the north line, '4' and '61'' printed on it, its south face on the open light court the sheet letters PLATFORM EACH FLOOR (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+              },
+              {
+                "id": "r4",
+                "role": "range",
+                "storeys": 4,
+                "roof": "flat",
+                "rect": [
+                  -9.38,
+                  9.29,
+                  0.0,
+                  19.05
+                ],
+                "from": "the four-storey east end at 210 with the stair hall beside the light court, '4' and '58'' printed on it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+              },
+              {
+                "id": "r5",
+                "role": "range",
+                "storeys": 4,
+                "roof": "flat",
+                "rect": [
+                  -9.38,
+                  -3.02,
+                  -2.88,
+                  9.29
+                ],
+                "from": "the same four-storey east end carried north to the court's back, the store marked S. beside it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+              }
+            ],
+            "lot_v": [
+              -11.3,
+              19.2
+            ],
+            "street_u": 30.69
+          },
+          "confidence": "inferred",
+          "sources": [
+            "sanborn_1911_chicago_v3_sheet_35",
+            "lakeside_city_directory_1902"
+          ],
+          "note": "Five rectangles read off the scan: the corner range and wing, the north range, and the east end in two; the light court and its platforms are left open, the frame stair beside the saloon range is not drafted."
+        },
+        "draft_elevation": {
+          "value": {
+            "kind": "house",
+            "seed": 1807145957,
+            "principal_floor_m": 0.0,
+            "storey_heights_m": [
+              4.6,
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ],
+            "roof_pitch_deg": 30,
+            "mansard_lower_m": 3.0,
+            "front_bays": 7,
+            "entrance": "south",
+            "side_spacing_m": 3.0,
+            "chimneys": 0,
+            "brackets": false,
+            "attic_dormers": false,
+            "stone": "stone",
+            "features": [],
+            "draft_label": {
+              "pass": "T-1946",
+              "refined_by": [
+                "T-1946"
+              ]
+            },
+            "v_toward": "south"
+          },
+          "confidence": "reconstructed",
+          "note": "RECONSTRUCTED by the site row: Flat roofs behind the draft's cornice and parapet on the Indiana and 22nd Street fronts, seven bays to Indiana Avenue and sash every 3 m along 22nd Street, the stores at grade with no raised floor. The shopfronts, the saloon's corner door and the iron columns the sheet marks are not drafted. The seed 1807145957 only tints the fabric inside +-6 %. Liberty L-draft-district-background-1946."
+        },
+        "draft": {
+          "value": {
+            "pass": "T-1946",
+            "liberty": "L-draft-district-background-1946",
+            "register_row": null,
+            "census_ids": [],
+            "trace_building": null,
+            "seed": 1807145957,
+            "replaceable_by": [
+              "T-1946"
+            ],
+            "card": "District draft — refined by T-1946."
+          },
+          "confidence": "reconstructed",
+          "note": "The draft's own provenance: the pass that wrote it, the rows it read and the tickets that replace it attribute by attribute under this id.",
+          "geometry": "record_only"
+        }
+      }
+    }
+  ]
+}

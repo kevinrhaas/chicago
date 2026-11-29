@@ -54,6 +54,12 @@
       "asset": "gltf/coleman_ames_house_1811_prairie_coach_house__draft_1904.glb"
     },
     {
+      "id": "corner_block_2133_indiana",
+      "name": "2133 Indiana Avenue and 202-210 East 22nd Street — five-storey corner block of stores and flats, Rueckert's saloon on the corner (district draft; refined by T-1946)",
+      "sidecar": "sidecars/1904/corner_block_2133_indiana.json",
+      "asset": "gltf/corner_block_2133_indiana__draft_1904.glb"
+    },
+    {
       "id": "dent_house_1823_prairie",
       "name": "1823 Prairie Avenue — Thomas Dent house",
       "sidecar": "sidecars/1904/dent_house_1823_prairie.json",
@@ -229,9 +235,9 @@
     },
     {
       "id": "high_house_2021_prairie_coach_house",
-      "name": "2021 S. Prairie Avenue — the alley building of the house at 2021 (district draft; refined by T-1938)",
+      "name": "2021 Prairie Avenue: the brick garage on the alley with its one-storey south end, K12",
       "sidecar": "sidecars/1904/high_house_2021_prairie_coach_house.json",
-      "asset": "gltf/high_house_2021_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/high_house_2021_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_1600_prairie",
@@ -1246,6 +1252,12 @@
       "name": "2128 S. Calumet Avenue — the alley building of the house at 2128 (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_2128_calumet_coach_house.json",
       "asset": "gltf/house_2128_calumet_coach_house__draft_1904.glb"
+    },
+    {
+      "id": "house_212_e22nd",
+      "name": "212 East 22nd Street — two-storey frame dwelling behind the corner block (district draft; refined by T-1946)",
+      "sidecar": "sidecars/1904/house_212_e22nd.json",
+      "asset": "gltf/house_212_e22nd__draft_1904.glb"
     },
     {
       "id": "house_213_e18th",

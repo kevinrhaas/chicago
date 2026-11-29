@@ -84,6 +84,29 @@ export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, 
 const ROADWAY_RANK = Object.freeze({ dirt: 0, setts: 0.01, woodblock: 0.02 });
 const DRESS_ORDER = Object.freeze({ yard: 9.5, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
 
+/**
+ * How much of a winter's snow each 1871 ground layer keeps: season.js chiSeason's `kind`
+ * (1 lawn and lot, about 0.5 an alley, 0.3 a travelled roadway, 0.15 a swept walk). T-3856:
+ * the shared default gave every layer whose mesh name lacks "street" a lawn's full cover, so
+ * in winter the plank walks, crossings and bridge decks drew as one flat untrodden white and
+ * the boards went; the roadways took 0.3, whose trodden grey is the grey of the setts and the
+ * wood block themselves, so the paved streets looked bare in the snow. Here the roadways and
+ * the bridge decks keep packed snow and slush worn through in the ruts (0.5), the plank walks
+ * and crossings a lighter trodden crust with the boards showing through it (0.6), and the
+ * stone flags before the finer fronts are shovelled nearly clean (0.18). A viewing choice
+ * under L-season-view-2481; no record of any one winter day stands behind it.
+ */
+export const SNOW_KIND = Object.freeze({
+  streets: 0.5, gutters: 0.5, walks: 0.6, crossings: 0.6, raised_walks: 0.6, flags: 0.18,
+  kerbstones: 0.18, bridges: 0.5, quays: 0.5, rail_bed: 0.6, saturday_fire_clearance: 0.6, yard_ground: 1,
+});
+/** The snow `kind` for one infrastructure mesh, by its layers (the least of them, since a
+ *  material shared by two layers is patched once); null for a mesh that is not ground. */
+export function snowKind(mesh) {
+  const kinds = (mesh?.userData?.layers ?? []).map(l => SNOW_KIND[l]).filter(Number.isFinite);
+  return kinds.length ? Math.min(...kinds) : null;
+}
+
 /** Metres one tile covers (square), its roughness and relief. */
 export const SURFACES = Object.freeze({
   woodblock: { metres: 2, roughness: 0.92, bump: 0.022 },

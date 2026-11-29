@@ -664,6 +664,28 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(el.src, 'https://media.test/narration/t1.mp3');
     el.dispatchEvent(new Event('ended')); c2.e = 9; t2.update(1);
     assert.equal(t2.state.talk, null, 'and stop when one walks off');
+    // With the day there (the owner, 2026-11-28: "standing together and chatting and not
+    // walking around aimlessly"): the two are stood still to talk first, or not voiced.
+    const m3 = mk('m', 4), c3 = mk('c', 5); m3.actions.owner = m3; c3.actions.owner = c3;
+    const ups = [], voiced3 = []; let upId = null;
+    t2.dispose();
+    const t3 = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+      humans: { actors: [m3, c3], get: (id) => ({ m: m3, c: c3 })[id] ?? null }, visitor: () => at, hour: () => 8,
+      days: { chats: () => [], pairUp: (a, b, sec) => { ups.push([a, b, sec]); return upId; }, voiceChat: (id, sec) => voiced3.push([id, sec]) },
+      speech: () => ({ ctx, bus: 'bus', audible: true }), media: () => (el = new FakeAudio()), random: () => 0 });
+    await t3.load(); t3.update(3);
+    assert.equal(t3.state.talk, null, 'two the day cannot stand still to talk are not voiced');
+    assert.ok(ups.length === 1 && ups[0][2] > 0, 'it was asked to stand them still for the talk');
+    upId = 21; t3.update(400);
+    assert.equal(t3.state.talk?.chat, 21, 'stood still, they talk it over as a chat of the day\'s');
+    assert.equal(voiced3.length, 0, 'held already for the whole conversation');
+    t3.update(1); assert.equal(el.src, 'https://media.test/narration/t1.mp3');
+    c3.path = { arrived: false }; t3.update(0.1);
+    assert.equal(t3.state.talk, null, 'the moment one sets off walking, the conversation stops');
+    assert.deepEqual(voiced3.at(-1), [21, null], 'and the day lets them go');
+    c3.path = null; t3.update(3);
+    assert.equal(t3.state.talk, null, 'the two are not taken up again straight away');
+    t3.dispose();
     at.e = 0;
     audible = false; assert.equal(t.greet('m'), false, 'with Narration off nobody answers aloud'); audible = true;
     assert.equal(t.greet('m'), true, 'a greeting is answered');
