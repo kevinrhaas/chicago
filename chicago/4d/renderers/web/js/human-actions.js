@@ -77,6 +77,13 @@ const NEEDED = ['pelvis', 'spine_03', 'head', 'thigh_l', 'thigh_r', 'foot_l', 'f
 
 /** The standing hand poses a person moves between; `rest` is no IK at all. */
 export const HAND_POSES = Object.freeze(['rest', 'hips', 'behind', 'clasp']);
+/** T-3553: hands behind the back, the elbows turned out to the sides rather than back, so the arm
+ * opens from the body and does not wring the cloth in the pit ("armpits are still a problem",
+ * the owner, 2026-11-29: a man's coat and a woman's dress pinched in front of the arm). */
+const BEHIND_POLE = (sx) => new THREE.Vector3(sx, -0.15, -0.1);
+/** The morph human-pits.js leaves on a piece whose armpit tuck can be let go (its PIT_OPEN.name;
+ * written out here, as this module is loaded on its own by its test). */
+const PIT_OPEN_MORPH = 'pit_open';
 // A woman in a full skirt (T-3434) never lets her hands hang, nor sets them on her hips: in
 // both the hand sinks into the skirt's bell. She stands with them clasped in front at the
 // waist, over the apron, or held at the waist behind.
@@ -181,9 +188,12 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const ownHold = holdOf(carry);
   let hold = ownHold;
 
+  // T-3553: the pieces whose armpit tuck can be let go (human-pits.js PIT_OPEN, its morph's name).
+  let pitOpen = [];
   function bind(next) {
     const found = {};
-    next.traverse((o) => { if (o.isBone) found[o.name] = o; });
+    pitOpen = [];
+    next.traverse((o) => { if (o.isBone) found[o.name] = o; if (o.morphTargetDictionary?.[PIT_OPEN_MORPH] !== undefined && o.morphTargetInfluences) pitOpen.push(o); });
     if (!NEEDED.every((n) => found[n])) { bound = false; return false; }
     next.updateMatrixWorld(true);
     const inv = next.matrixWorld.clone().invert();
@@ -608,7 +618,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         fingers: new THREE.Vector3(-sx * 0.85, -0.3, 0.2), palm: new THREE.Vector3(0, 0.1, -1), curl: s === 'r' ? 0.3 : 0.45 };
     }
     if (skirt && name === 'behind') {
-      return { wrist: new THREE.Vector3(sx * 0.045, L.waistY - 0.01, L.backZ - 0.06), pole: new THREE.Vector3(sx * 0.9, -0.25, -0.4),
+      return { wrist: new THREE.Vector3(sx * 0.045, L.waistY - 0.01, L.backZ - 0.06), pole: BEHIND_POLE(sx),
         fingers: new THREE.Vector3(-sx, -0.35, -0.1), palm: new THREE.Vector3(0, 0.15, -1), curl: s === 'l' ? 0.55 : 0.25 };
     }
     if (name === 'hips') {
@@ -616,7 +626,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         fingers: new THREE.Vector3(-sx * 0.15, -0.75, 0.62), palm: new THREE.Vector3(-sx, 0, 0), curl: 0.35 };
     }
     if (name === 'behind') {
-      return { wrist: new THREE.Vector3(sx * 0.045, L.pelvisY - 0.04, L.backZ - 0.03), pole: new THREE.Vector3(sx * 0.9, -0.25, -0.4),
+      return { wrist: new THREE.Vector3(sx * 0.045, L.pelvisY - 0.04, L.backZ - 0.03), pole: BEHIND_POLE(sx),
         fingers: new THREE.Vector3(-sx, -0.35, -0.1), palm: new THREE.Vector3(0, 0.15, -1), curl: s === 'l' ? 0.55 : 0.25 };
     }
     return null;
@@ -814,6 +824,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         }
       } else { gaitArm.l = 0; gaitArm.r = 0; }
 
+      // T-3553: the armpit tuck let go as far as the hands are held behind the back.
+      if (pitOpen.length) {
+        const behindW = standing ? (1 - still) * ((pose === 'behind' ? smooth(Math.min(1, poseW + dt / 0.9)) : 0) + (prevPose === 'behind' ? 1 - smooth(Math.min(1, poseW + dt / 0.9)) : 0)) : 0;
+        for (const m of pitOpen) m.morphTargetInfluences[m.morphTargetDictionary[PIT_OPEN_MORPH]] = Math.min(1, Math.max(0, behindW));
+      }
       // Standing: what the hands are doing.
       if (standing) {
         poseHold -= dt;
