@@ -47592,6 +47592,14 @@ driver's); which town team stands for which wagon, their loads, paces (a trot 3.
 minutes (`fire-scenes.js` `TRAFFIC`: the load alight only within a quarter hour of the fire, the
 runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out
 of sight, on a loop, as the people's is.
+**The jaunt's scenes in free roam (2026-11-29):** the owner: "is there anything from the jaunts ... that
+should also be in the great fire roaming? please add anything you may have had there that is not
+already in free roam". The fire itself, its timed landmarks, the goods heaps, the burnt trees and the
+night's crowd were already the same in both; what only the jaunt had was each stop's staged scene. In
+free roam, within 90 m of a stop's stand from ten minutes before its hour (never before the barn catches) to three quarters of an hour
+after, that stop's scene (the student telling's, under `L-1871-great-fire-jaunt`) plays at its place,
+held at its end and played again when the visitor comes back (`fire-scenes.js` `stopAt`). That the
+scene goes on that long about its hour is a device of free roam, not a claim that it did.
 **Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
