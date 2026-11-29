@@ -465,9 +465,14 @@ export async function createContext({
     return out;
   }
   out.doc = doc;
+  // T-3859: the skyline's landmarks (churches, elevators, works and their stacks), drawn
+  // before the stand-ins, which give way to each one drawn as to a placed structure.
+  const marks = await loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems,
+    fireTier: doc.kind === 'city_context_1871' });
+  if (marks) footprints = footprints.concat(marks.footprints);
   if (doc.kind === 'city_context_1871') {
     const { createCityContext } = await import('./city-context.js');
-    return createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems });
+    return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems }), marks);
   }
   const F = doc.fields?.buildings ?? [];
   const at = Object.fromEntries(F.map((k, i) => [k, i]));
@@ -731,5 +736,63 @@ export async function createContext({
     streetMaterial?.dispose();
     material.dispose();
   };
+  return withLandmarks(out, marks);
+}
+
+/* -------------------------------------------------------------------------- */
+/* T-3859: the landmarks, merged into the layer the scene already asks about   */
+/* -------------------------------------------------------------------------- */
+
+async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems, fireTier }) {
+  try {
+    const doc = await getJSON(new URL(`landmarks/${sceneId}.json`, dataBase));
+    const { createLandmarks } = await import('./landmarks.js');
+    return createLandmarks({ doc, terrain, footprints, confidence, detail, fireTier, fade: (hex, jitter) => fadeHex(hex, jitter) });
+  } catch (err) {
+    problems.push(`context landmarks: ${err.message} — none are drawn`);
+    return null;
+  }
+}
+
+function withLandmarks(out, marks) {
+  if (!marks) return out;
+  out.group.add(marks.group);
+  out.census = { ...(out.census ?? {}), landmarks: marks.census };
+  out.landmarks = marks;
+  const skyline = out.skyline;
+  out.skyline = () => [...(skyline?.() ?? []), ...marks.skyline()];
+  const pick = out.pickAt;
+  out.pickAt = (ndc, camera) => {
+    const a = pick?.(ndc, camera) ?? null;
+    const b = marks.pickAt(ndc, camera);
+    return !a ? b : !b ? a : (b.distance < a.distance ? b : a);
+  };
+  // What the walker and the route planner meet: the 1871 city's own index, and the landmarks.
+  const near = marks.footprints.map((f) => {
+    const es = f.pts.map((p) => p[0]); const ns = f.pts.map((p) => p[1]);
+    return { f, e0: Math.min(...es), e1: Math.max(...es), n0: Math.min(...ns), n1: Math.max(...ns) };
+  });
+  const around = (e0, e1, n0, n1) => near.filter((x) => x.e1 >= e0 && x.e0 <= e1 && x.n1 >= n0 && x.n0 <= n1).map((x) => x.f);
+  if (typeof out.footprintsNear === 'function') {
+    const base = out.footprintsNear;
+    out.footprintsNear = (e, n) => {
+      const extra = around(e - 64, e + 64, n - 64, n + 64);
+      return extra.length ? base(e, n).concat(extra) : base(e, n);
+    };
+  }
+  if (typeof out.containsBuilding === 'function') {
+    const base = out.containsBuilding;
+    out.containsBuilding = (e, n, pad = 0.25) => base(e, n, pad)
+      || around(e - pad, e + pad, n - pad, n + pad).some((f) => inPoly(e, n, f.pts));
+  }
+  if (typeof out.routeFeatures === 'function') {
+    const base = out.routeFeatures;
+    out.routeFeatures = (box) => {
+      const r = base(box);
+      return { ...r, footprints: [...r.footprints, ...around(box.e0, box.e1, box.n0, box.n1).map((f) => ({ id: f.id, pts: f.pts }))] };
+    };
+  }
+  const dispose = out.dispose;
+  out.dispose = () => { dispose?.(); marks.dispose(); };
   return out;
 }

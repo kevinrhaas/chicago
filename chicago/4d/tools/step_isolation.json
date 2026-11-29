@@ -2636,6 +2636,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_landmarks.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_lodging_model_1835.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6026,6 +6030,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fire_scenes.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_flag_anchors.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7099,6 +7107,10 @@
       "wrote_ignored": []
     },
     "tools/test_photo_match_flora.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_people.py": {
       "wrote": [],
       "wrote_ignored": []
     },

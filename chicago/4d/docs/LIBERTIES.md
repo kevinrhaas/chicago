@@ -47560,14 +47560,31 @@ Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked o
 again; the loads as plain shapes on them; the run as the gait layer's measured run baked on
 each dress's far body; and the burning district's glow on them, an even orange light on their own
 colours (strongest by night and near the fire), not lit from where each fire stands.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd).
+**The scenes about the visitor in free roam (T-3816, third part, 2026-11-29):** the owner, 2026-11-28:
+"you can do things like this on a loop through the blocks, and duplicate those scenes as
+appropriate in the city ... So you could stand and see them pass". With the fire clock open, the
+street the visitor stands in has whole figures passing on it, from the same accounts: a trunk dragged
+on its cord with a boy beside the man (A p. 734), bundles on a shoulder and in a woman's arms (A pp.
+729, 734), a feather bed on a man's back and a canary in its cage (A p. 746), the sick woman borne in
+her doubled mattress by two men (A p. 734), papers and a basket (A pp. 729, 732), people running from
+the fire where it has come to the street (Frear, A p. 736), sightseers going toward it (Goodspeed pp.
+292-293), a mother and child resting at the walk's edge by their goods (A p. 746: "Every block or two
+we would sit down on the edge of the sidewalk"), and, far off, three people watching it ("Very little
+was said by anyone", A p. 746). Reconstructed: that these groups, and no others, are the ones on
+every street; their makeup, dresses and paces; which group comes to which street by the minutes until
+the fire reaches it (`renderers/web/js/fire-scenes.js` `streetKind`: ahead within two hours, running
+within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of
+the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a
+loop (a device of the reconstruction, not a claim that the same family went by twice).
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes in free roam).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
-`renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816).
+`renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
+(`GROUPS`, `WALKING`, `planScenes`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes in free roam).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -47947,3 +47964,26 @@ generic ocular detail, not measured individual anatomy; existing iris maps are r
 **Ticket:** T-3844.
 **Review:** `python3 tools/lay_horse_railways_1871.py --check`, `node tools/test_horse_railway_1871.mjs`.
 **Recorded:** 2026-11-28 (T-3844).
+
+### L-photo-lid-shading-3860 — Moving lid skin and bounded photographic moustaches
+
+**Decision:** Shade each blink by the actual lid surface change while retaining the native mesh and normal-target buffers. Quantized relative normals are bounded to their representable range. Re-bake Sarah Grey's older mapping with neighbouring skin gradients on moving lids, using her exact original turnaround and smile. For reviewed monochrome portraits, bound the photographed moustache separately from surrounding scan shadows; reconstruct that adjacent skin from the existing calibrated body surface and retain the existing hair palette. This includes the Charles Nelson stand-in and George A. McKinlock examples the owner supplied during the work. No new historical identity, age, skin hue or hair hue is asserted.
+**Evidence:** The owner's cloud-instance screenshots of Charles Nelson and McKinlock, the retained licensed portrait crops and their existing source records, and the reviewed polygons in data/humans/variation/person_photo_references.json. Sarah's original sheet and smile match the hashes already recorded by owner_grey_likeness_sarah_2026.
+**Limits:** A normal-field correction adds no missing geometric detail. Coarse folds, single-view depth, unpictured features and undated reference ages remain limitations. A mapped source is not a certificate of photographic exactness. Physical-GPU timing remains unmeasured here.
+**Ticket:** T-3860.
+**Recorded:** 2026-11-28.
+
+**T-3860 kinematic supplement:** After the head and ocular pivots are fitted, retarget each varied near-level skin's existing blink slots to its actual lid boundary. This corrects closure without changing any resting head vertex. Existing private targets are reused; otherwise only the two blink position/normal targets gain CPU copies. Target count, types and GPU morph-texture dimensions stay unchanged. Light levels without blink targets allocate nothing.
+
+**T-3860 moustache supplement:** A reviewed dark moustache silhouette supplies opaque coverage with a soft boundary; the scan supplies only bounded colour detail, so illumination cannot punch translucent stain-like holes through it. Pale fibres retain observed coverage. Charles's floating curled tips are simplified at the face-contact edge rather than wrapped onto cheek skin; reproducing those free-standing curls needs hair geometry. His original reference and head fit remain intact.
+
+**T-3860 concealed-lip supplement:** Keith's source walrus moustache conceals his lips. Texture-only lower-face correspondences receive a monotone piecewise-linear vertical warp: fixed at the nose and chin, shifted 40 source pixels at the concealed mouth beneath the observed hair edge. Intervening marks move together so the mapping cannot fold back across the unchanged chin and duplicate the mouth. The original detections, head fit and source remain intact.
+
+The T-3860 profile review extends Shortall’s reviewed moustache silhouette over its photographed long tail. The former broad whisker-preservation region retained cheek illumination as a dark patch; that surrounding skin is restored, while the source hair is retained through the reviewed contour. Original portrait, canonical head fit, age and calibrated palette remain unchanged.
+### L-skyline-landmarks-3859 — Churches, elevators, works and their stacks in the 1871 and 1904 context cities
+
+**Decision:** Draw the tall landmarks a bird's-eye view of each year shows over its context city: 33 churches, ten grain elevators, the South Side gas works, the Oriental Mills, McCormick's Reaper Works, Lill's brewery, the North Chicago Rolling Mill and six lumber yards in 1871; twelve churches, the Auditorium, Grand Central, Dearborn and Illinois Central stations and the Edison Company's Adams Street power house in 1904. Each landmark is a few plain masses (a nave, roof, tower and spire; an elevator's bins and cupola; a works' shops and stacks; a yard's piles) at its kind's common heights, one draw per year, faded with the 1904 context and burning on the 1871 fire clock with the blocks round it. The context's own stand-ins give way to each landmark; a landmark a placed structure touches is not drawn.
+**Evidence:** Every landmark names its sources (data/landmarks/research.json): the 1871 and 1902 directories' church lists for corners and blocks; Andreas, vol. 2, for the churches' fabric and towers, the elevators (pp. 373-376), the Rolling Mill (p. 166) and the fire's account of which stood; Andreas, vol. 3, for St. John's, the Holy Family and Trinity; Colbert and Chamberlin for the river's lumber yards, elevators and works (pp. 176, 206, 213, 294, 340, 342); the Rand, McNally guide of 1893 for the stations' and the Auditorium's towers and the Edison power house. Where a source names the corner it is used; the card says when it names only the block, the stretch of river or the corner without its quarter.
+**Limits:** The heights of naves, towers and spires are the size class's (small, medium, large), not measured, except where the 1893 guide gives a tower's height. Which quarter of a named corner, the spot along a named bank, and the spots of six lumber yards and four elevators the sources name without a place, are this project's choices, graded `reconstructed` on the card. A 1904 landmark that fell on the 1904 context's filled street lines north of Twelfth Street moved up to 16 m off them. The many churches and works the sources list beyond these are not drawn.
+**Ticket:** T-3859.
+**Recorded:** 2026-11-29.

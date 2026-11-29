@@ -595,7 +595,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       else a.setIndoors?.(true);
     }
     if (Array.isArray(b.borne) || b.borne === false) bear(m, b.borne);
-    if (to) { a.path = null; a.e = to.e; a.n = to.n; a.standY = null; if (Number.isFinite(b.heading) && !Array.isArray(b.walk)) a.heading = b.heading; a.place?.(); }
+    // T-3816: placed afresh, a dragged trunk comes along behind them (not left where they were).
+    if (to) { m.dragAt = null; a.path = null; a.e = to.e; a.n = to.n; a.standY = null; if (Number.isFinite(b.heading) && !Array.isArray(b.walk)) a.heading = b.heading; a.place?.(); }
     if (b.show) {
       // Shown at a hung door: they come out of it, once it has opened.
       const door = a.indoors ? doorAt(a.e, a.n) : null;

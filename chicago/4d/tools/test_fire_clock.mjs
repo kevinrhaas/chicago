@@ -75,10 +75,26 @@ ok(fc.standing({ phase: 'before', minutesToFront: 200 }, at21).kind === 'safe', 
 ok(fc.standing({ phase: 'before', minutesToFront: 12.4 }, at21).minutes === 12, 'twelve minutes ahead of it');
 ok(fc.standing({ phase: 'burning' }, at21).kind === 'burning' && fc.standing({ phase: 'burnt' }, at21).kind === 'burnt', 'in it, and behind it');
 ok(fc.standing({ phase: 'before' }, minutesOf(fc.FIRE_END) + 1).kind === 'out', 'the fire out');
+// The owner, 2026-11-28: told he was in the fire in a yard by the barn, with only a glow in sight.
+// What burns is the buildings: "in the fire" is one alight beside the visitor.
+ok(fc.standing({ phase: 'burning' }, at21, { alightM: 60 }).kind === 'close' && fc.standing({ phase: 'burning' }, at21, { alightM: 60 }).metres === 60, 'the front come, a building alight 60 m off: said so, not in the fire');
+ok(fc.standing({ phase: 'burning' }, at21, { alightM: 4 }).kind === 'burning', 'a building alight beside them: in the fire');
+ok(fc.standing({ phase: 'before', minutesToFront: 20 }, at21, { alightM: 6 }).kind === 'burning', 'a building beside them alight before the front: in the fire');
+ok(fc.standing({ phase: 'before', minutesToFront: 20 }, at21, { alightM: 60 }).kind === 'ahead', 'ahead of the front with a fire in sight: how long until it comes');
+ok(fc.standing({ phase: 'burnt' }, at21, { alightM: 40 }).kind === 'close', 'in the burnt district beside a building still burning: said so');
+ok(fc.standing({ phase: 'burnt' }, at21, { alightM: Infinity }).kind === 'burnt', 'the burnt district, nothing alight near');
+ok(fc.standing({ phase: 'burning' }, at21, { alightM: Infinity }).kind === 'front' && fc.standing({ phase: 'burning' }, at21, { alightM: 400 }).kind === 'front', 'the front come, nothing alight near: the fire has reached the block');
+{
+  // The owner, 2026-11-28: distances as the units setting has them.
+  const view = await import(new URL('../renderers/web/js/fire-clock-view.js', import.meta.url).href);
+  const s = fc.standing({ phase: 'burning' }, at21, { alightM: 61 });
+  ok(view.standingText(s, 'imperial') === 'Buildings are burning about 200 ft from you.', `in feet by default: ${view.standingText(s, 'imperial')}`);
+  ok(view.standingText(s, 'metric') === 'Buildings are burning about 60 m from you.', `in metres when chosen: ${view.standingText(s, 'metric')}`);
+}
 
 // ── words ──────────────────────────────────────────────────────────────────────────────────
-const keys = ['title', 'leave', 'leaveShort', 'play', 'pause', 'slower', 'faster', 'back', 'ahead', 'time', 'moment', 'momentPick', 'barn', 'edge', 'noEdge',
-  'edgeAt', 'clock', 'am', 'pm', 'sunday', 'monday', 'tuesday', 'before', 'safe', 'aheadOne', 'aheadMany', 'burning', 'burnt', 'out',
+const keys = ['title', 'leave', 'leaveShort', 'fold', 'unfold', 'play', 'pause', 'slower', 'faster', 'back', 'ahead', 'time', 'moment', 'momentPick', 'barn', 'edge', 'noEdge',
+  'edgeAt', 'clock', 'am', 'pm', 'sunday', 'monday', 'tuesday', 'before', 'safe', 'aheadOne', 'aheadMany', 'burning', 'close', 'front', 'burnt', 'out',
   'entryIntro', 'entryStart', 'entryNow', 'only1871', ...fc.RATES.map((r) => `rate${r}`), ...fc.MOMENTS.map((m) => `m.${m.id}`)];
 for (const k of keys) ok(t(`fireclock.${k}`) !== '', `the bar's words: fireclock.${k}`);
 ok(t('fireclock.clock', { day: 'Sunday', date: 8, h: 8, mm: '57', ampm: 'pm' }) === 'Sunday 8 October, 8:57 pm', 'the clock reads as a clock');

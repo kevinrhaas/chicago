@@ -40,4 +40,8 @@ with generated period derivatives and separate reconstructed period spectacles f
 The full-head bake defaults to eyelids containing skin (`lid_skin: true`); the iris
 and sclera belong on the separate eye surfaces. Check the result with open eyes and
 during a natural blink. A face photograph must not paint another eye onto the lid.
-The reusable ingestion page/command and physical-GPU crowd timing remain T-3553 work.
+Run `python3 tools/photo_people.py` for the coverage and intake page, or use
+`photo_face.py --views FOLDER --source SOURCE --age YEARS --model MODEL --dry-run`
+with the six filenames above. A prepared six-view sheet uses `--sheet SHEET --layout six`.
+See [PHOTO-FACES.md](PHOTO-FACES.md) for validation, reuse of reviewed marks and limits.
+Physical-GPU crowd timing is tracked in T-3857; it is not established by an import.

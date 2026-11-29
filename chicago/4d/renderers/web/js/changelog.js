@@ -1,4 +1,25 @@
 export const CHANGELOG = [ // newest first
+  { v: 3364, ts: '2026-11-29T10:19:16.389Z', date: 'Nov 29, 2026, 4:19 AM CT', title: 'Smoother walking on Balanced and Light', kind: 'improvement',
+    items: [
+      'On Balanced and Light, shadows redraw every other frame while you move, so walking is smoother. Full detail and still views are unchanged.',
+    ] },
+  { v: 3363, ts: '2026-11-29T09:43:07.941Z', date: 'Nov 29, 2026, 3:43 AM CT', title: 'Cleaner blinking eyelids and a photo likeness review page', kind: 'improvement',
+    items: [
+      'Fitted eyelids close and shade more naturally. Sarah Grey\'s lids use skin colour, and photographed moustaches are separated from scan shadows.',
+      'Review photographic coverage by person and year, then prepare six-view imports with validation before faces change.',
+    ] },
+  { v: 3362, ts: '2026-11-29T08:49:33.383Z', date: 'Nov 29, 2026, 2:49 AM CT', title: 'The fire night\'s people pass you in free roam', kind: 'feature',
+    items: [
+      'With the fire clock open, families pass on your street dragging trunks, carrying bundles, feather beds and a sick neighbour.',
+      'Near the flames they run; far off, people watch. They pass again and again, on every block.',
+      'The fire clock folds down to one line, and says how far off the burning buildings are.',
+    ] },
+  { v: 3361, ts: '2026-11-29T07:33:06.320Z', date: 'Nov 29, 2026, 1:33 AM CT', title: 'Church spires, grain elevators and smokestacks over 1871 and 1904', kind: 'feature',
+    items: [
+      'Seen from above, both cities now show their churches\' towers and spires where the period directories place them.',
+      '1871 adds the river\'s grain elevators, lumber yards, gas works and mills, which burn on the fire clock.',
+      '1904 adds the stations\' clock towers, the Auditorium and the Edison power house\'s stacks. Tap one for its sources.',
+    ] },
   { v: 3360, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'People at work now do their work', kind: 'feature',
     items: [
       'Ask someone to tend the garden and they kneel and weed it; woodcutters split wood at the block.',

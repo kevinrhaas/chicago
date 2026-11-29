@@ -819,6 +819,8 @@ step "The fire night's crowd: at every Great Fire stop the streets in reach carr
   node tools/test_fire_crowd.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
   node tools/test_fire_clock.mjs
+step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
+  node tools/test_fire_scenes.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
@@ -944,6 +946,8 @@ step "The 256-face photographic library keeps pinned sources, portable scalps an
   python3 tools/photo_face_library.py --check assets/humans/web/photo_faces/pilot/review.json
 step "Photo imports reject uncleared sources, changed photos, invalid crops and unsupported faces (T-3746)" \
   python3 tools/test_photo_face_library.py
+step "Six-view intake preserves reviewed sources and exact person/year coverage distinguishes portraits, stand-ins, aliases and missing mappings (T-3861)" \
+  python3 tools/test_photo_people.py
 step "Photo rollout preserves personal portraits, children and eye detail; nearby pages obey a fixed residency budget (T-3746, T-3761)" \
   node tools/test_photo_face_rollout.mjs
 step "Default photo faces cover every year and child proportions survive the shared photographic style (T-3767, T-3768)" \
@@ -4937,6 +4941,12 @@ step "liberties derived from docs/LIBERTIES.md" \
 
 selftest "…and its own assertions still fire when broken" \
   python3 tools/compile_liberties.py --self-test
+
+# T-3859: the context cities' landmarks (churches, elevators, works, stacks) are placed by
+# tools/build_landmarks.py from data/landmarks/research.json. A hand edit of a placed file, a
+# source id that is not on disk, a landmark on a carriageway or over another fails here.
+step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
+  python3 tools/build_landmarks.py --check
 
 # The renderer reads the sidecars and never the dataset, which only keeps the
 # walkthrough and the archive together if a record edited without a recompile is
