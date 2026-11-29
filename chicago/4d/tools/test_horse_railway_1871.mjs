@@ -242,7 +242,8 @@ for (const c of cells) {
     }
   }
   const src = fs.readFileSync(new URL('renderers/web/js/horse-railway-1871.js', here), 'utf8');
-  assert.ok(/lod: \{ policy: 'fixed', fixed: crewLod\(\) \}/.test(src), 'the crew is drawn at one level, not by distance');
+  assert.ok(/lod: \{ policy: 'fixed', fixed: 3 \}/.test(src) && /crewLevel\(actor, /.test(src), 'the crew is drawn at a level it holds to, stepped only once drawn');
+  assert.equal(R.CREW_NEAR_M, 25);
 }
 
 // car

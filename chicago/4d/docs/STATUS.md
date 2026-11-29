@@ -46,8 +46,10 @@ the full and balanced tiers (desktop, full, with a first 640 m split: every stan
 T-3844's leftovers, at the owner's word ("Ok fix them then"). **Crews**: the drivers and conductors
 were never drawn because their figures were on the `auto` level policy: a figure with no level drawn
 yet asks for a new one at each 8/20/45 m band crossing and lets the awaited one go (its source thrown
-away with its last user), so on a moving car the load never finished. They are now drawn at one level
-(1 on full, 2 otherwise), as the driven wagons' teamsters and the rider are. The driver wears one of
+away with its last user), so on a moving car the load never finished. They are now on a fixed level,
+as the driven wagons' teamsters and the rider are: the coarse one (3), stepped to the near one (1 on
+full, 2 otherwise) inside 25 m of the eye and back past 35 m, and only once the level last asked for is
+drawn, so a figure never gives up a level on its way. The driver wears one of
 ten 1871 working men's carded dresses (shirt, vest, soft felt hat or cap) on the town's 1835 working
 body, the conductor one of ten tradesmen's (dark sack coat, waistcoat, round felt hat) on its 1904
 body, picked per car (`crew` in the lay). **Pole**: it ends at a neck yoke slung between the two

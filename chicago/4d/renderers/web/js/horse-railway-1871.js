@@ -76,6 +76,8 @@ const TACK_DETAIL_M = 45;
 const REINS_HOLD = Object.freeze({ side: 'l', wrist_from_shoulder: [0.06, -0.36, 0.34], elbow_pole: [0.75, -0.35, -0.55],
   fingers: [-0.15, -0.25, 0.95], palm: [-0.9, 0.3, 0], curl: 0.9 });
 /** Where a figure's left hand grips now (human-actions.js gripFrame), or null. */
+/** T-3868: inside this many metres of the eye a car's crew is drawn at the near level (the light tier's last band). */
+export const CREW_NEAR_M = 25;
 const handOf = actor => { try { return actor?.actions?.gripFrame?.('l')?.pos ?? null; } catch { return null; } };
 const DEG = Math.PI / 180;
 const yawOf = (de, dn) => Math.atan2(de, -dn);   // model forward is +z (horseYaw's convention)
@@ -856,15 +858,24 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   // when it came (and, its last user gone, thrown away), and the next asked for from the start. On a
   // moving car the wait never ended. A vehicle's crew is drawn at one level, as the driven wagons'
   // teamsters and the riding horse's rider are (driven-assembly-loader.js, riding.js): every car's
-  // driver and conductor then share two sources, loaded and worked once.
-  const crewLod = () => (detail() === 'full' && !coarse ? 1 : 2);
+  // driver and conductor then share their sources, loaded and worked once. Each starts at the
+  // coarse level and steps to the near one inside CREW_NEAR_M (back past it and 10 m more), but
+  // only once the level it last asked for is drawn, so it never gives up a level on its way.
+  const crewNear = () => (detail() === 'full' && !coarse ? 1 : 2);
+  const crewLevel = (actor, d) => {
+    const want = actor.instance.lod;
+    if (actor.lod < 0 && !actor.pending) { want.fixed = d < CREW_NEAR_M ? crewNear() : 3; return; }
+    if (actor.lod !== want.fixed && actor.lod !== Math.max(want.fixed, actor.tier === 'light' ? 2 : 0)) return;
+    if (want.fixed === 3 && d < CREW_NEAR_M) want.fixed = crewNear();
+    else if (want.fixed !== 3 && d > CREW_NEAR_M + 10) want.fixed = 3;
+  };
   const people = (role, line, c) => {
     const layer = humans();
     if (!layer?.createActor) return null;
     const instance = { id: `horse-car:${c?.id ?? line.service.id}:${role}`, contract_version: 1, display: 'shown', scene: '1871',
       appearance: crewOf(role, c), placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' },
       behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: role === 'driver' ? .1 : .6 },
-      lod: { policy: 'fixed', fixed: crewLod() }, interaction: { opens: 'none', selectable: false },
+      lod: { policy: 'fixed', fixed: 3 }, interaction: { opens: 'none', selectable: false },
       provenance: { grade: 'reconstructed', basis: `The ${role} of a ${doc.companies[line.service.operator].name} car (an anonymous figure; no source names him).`, liberty: doc.crew?.liberty ?? doc.liberty } };
     try {
       return layer.createActor(instance, { identity: { kind: 'anonymous', personId: null, person: null, profile: null, role: null } });
@@ -1033,7 +1044,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       const bearing = (180 - heading + 360) % 360;
       actor.standY = ey;
       actor.tow = () => ({ e: at.x, n: -at.z, heading: bearing });
-      actor.update(dt, cameraPosition ?? b.root.position, dt);
+      const eye = cameraPosition ?? b.root.position;
+      crewLevel(actor, Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z));
+      actor.update(dt, eye, dt);
     };
     const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
     const changing = pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85;
