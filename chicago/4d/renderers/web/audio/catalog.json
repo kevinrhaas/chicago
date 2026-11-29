@@ -9155,16 +9155,16 @@
       "id": "crowd-walla-1871",
       "kind": "candidate",
       "category": "voices",
-      "title": "Outdoor crowd talk (indistinct)",
-      "creator": "xkeril",
-      "source_url": "https://freesound.org/people/xkeril/sounds/741283/",
+      "title": "Large walla at an outdoor picnic",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675047/",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "acquired": "2026-11-29",
-      "original": "assets/audio/originals/intake/741283_13504080-hq.mp3",
+      "original": "assets/audio/originals/intake/675047_2524442-hq.mp3",
       "evidence": "assets/audio/evidence/crowd-walla-1871.json",
-      "source_duration_s": 70.848,
-      "excerpt_start_s": 20,
+      "source_duration_s": 45.79,
+      "excerpt_start_s": 4,
       "excerpt_duration_s": 16,
       "loop_seam_s": 2,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
@@ -9183,31 +9183,32 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "An evening crowd outside a film festival, mostly French and English voices, recorded in stereo and folded to mono; indistinct walla, not period speech. Audition for intelligible modern words. T-3865: talk from the people the 1871 scene draws about the listener.",
+      "placement_note": "A large crowd talking at an outdoor picnic, recorded in the open air (Craig Smith's library), the low rumble below 150 Hz taken off; stereo folded to mono. T-3865: street talk for the people drawn about the listener. Replaced an evening walla outside a festival that sounded indoors (the owner, 2026-11-29: \"sounds a bit echoey like it is indoors\").",
       "fauna_references": [],
       "scene_placement": {
         "mode": "crowd-talk",
         "scene": "1871",
-        "gain": 0.4,
+        "gain": 0.09,
         "radius_m": 40,
         "people_full": 8,
         "fire_night_share": 0.35,
         "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40, full at 8; on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent."
       },
+      "highpass_hz": 150,
       "original_integrity": {
-        "bytes": 1587168,
-        "sha256": "98ce38f2512d76ccb5303458b6fcfbf1a694aaa793e7a04a2875b4b90f5c3164"
+        "bytes": 988848,
+        "sha256": "8ebc97700c136c1b42a42169854ddf89cc18f936a2569996c8e8c7d3b4299043"
       },
       "duration_s": 14.0,
       "url": "candidates/crowd-walla-1871.mp3",
       "delivery": {
         "bytes": 225069,
-        "sha256": "f29aa55645e288fe09d313167d36c7c9f522dce34d37a79e5e02b65f53381a92"
+        "sha256": "b7964461032bbb36125bdce25a8fc5544fee68627d23e678fa85f621222f4174"
       },
       "loop": true,
       "gain_applied": 1,
-      "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. An evening crowd outside a film festival, mostly French and English voices, recorded in stereo and folded to mono; indistinct walla, not period speech. Audition for intelligible modern words. T-3865: talk from the people the 1871 scene draws about the listener."
+      "processing": "Mono 48 kHz MP3 128 kbps; 150 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A large crowd talking at an outdoor picnic, recorded in the open air (Craig Smith's library), the low rumble below 150 Hz taken off; stereo folded to mono. T-3865: street talk for the people drawn about the listener. Replaced an evening walla outside a festival that sounded indoors (the owner, 2026-11-29: \"sounds a bit echoey like it is indoors\")."
     },
     {
       "id": "crowd-panic-1871",

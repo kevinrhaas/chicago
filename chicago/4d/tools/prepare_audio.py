@@ -304,8 +304,10 @@ def encode_candidate(candidate, folder):
     proof = json.loads((ROOT / candidate['evidence']).read_text())
     if fingerprint(file)['sha256'] != proof['file_sha256']:
         raise ValueError(f'{file}: acquired source hash changed')
+    # T-3865: `highpass_hz` takes off a recording's low rumble (traffic, wind on the microphone).
+    shape = ['-af', f"highpass=f={candidate['highpass_hz']}"] if candidate.get('highpass_hz') else []
     raw = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(candidate['excerpt_start_s']),
-        '-i', str(file), '-t', str(candidate['excerpt_duration_s']), '-ac', '1', '-ar', '48000', '-f', 'f32le', '-'])
+        '-i', str(file), '-t', str(candidate['excerpt_duration_s']), *shape, '-ac', '1', '-ar', '48000', '-f', 'f32le', '-'])
     pcm = np.frombuffer(raw, dtype='<f4').copy()
     sr = 48000
     seam = candidate.get('loop_seam_s')
@@ -335,7 +337,7 @@ def encode_candidate(candidate, folder):
     return {**candidate, 'original_integrity': fingerprint(file),
         'duration_s': len(pcm)/48000, 'url': str(delivery.relative_to(OUT)), 'delivery': fingerprint(delivery),
         'loop': loop, 'gain_applied': gain,
-        'processing': 'Mono 48 kHz MP3 128 kbps; '+(seam_note if loop else (f"10 ms fade in, {candidate['fade_out_s']} s fade out on the decay." if candidate.get('fade_out_s') else '10 ms edge fades; excerpt requires event editing.')),
+        'processing': 'Mono 48 kHz MP3 128 kbps; '+(f"{candidate['highpass_hz']} Hz high-pass; " if candidate.get('highpass_hz') else '')+(seam_note if loop else (f"10 ms fade in, {candidate['fade_out_s']} s fade out on the decay." if candidate.get('fade_out_s') else '10 ms edge fades; excerpt requires event editing.')),
         'provenance': candidate['source_format']+'. '+candidate['placement_note']}
 
 

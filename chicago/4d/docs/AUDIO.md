@@ -261,7 +261,7 @@ second; every voice is owned by something the scene draws:
 | Fire roar | `fire-roar-1871` (7778, a layered house fire) | `city-fire.js` `heard`: the nearest six buildings alight plus the rest of the district, saturating; top falls with distance |
 | Fire crackle | `wood-fire` (the library's campfire) | the nearest building alight, within 45 m |
 | Smoulder | `wood-fire`, quieter, lowpassed at 2.5 kHz | the nearest ruin still glowing or smoking (`heard` `smoulder`) or coal heap alight (`api.postFire.coalHeaps`) |
-| Street talk | `crowd-walla-1871` (xkeril, an outdoor walla) | people drawn within 40 m (figures outdoors, `crowd.js` `heard`, `api.postFire.people`); a third of it on the fire night away from the front |
+| Street talk | `crowd-walla-1871` (craigsmith, a large outdoor picnic walla) | people drawn within 40 m (figures outdoors, `crowd.js` `heard`, `api.postFire.people`); a third of it on the fire night away from the front |
 | Shouting | `crowd-panic-1871` (IENBA, a performed panic) | the fire night, within 160 m of the front |
 | Court House bell | `bell-strike-1871` (craigsmith, one strike) | Box 342 from 9:28 pm, rung steadily from 10 until 1:30 am |
 | Open wind | `wind-open-1871` (tbsound101, Lincolnshire farmland) | the fire night's gale and the burnt district; not before the fire |
