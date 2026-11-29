@@ -50,7 +50,7 @@
       "baked_ao": false,
       "bytes": 5468056,
       "generator": "generators/k01_versions_emit.py",
-      "inputs_sha256": "51c98ccfb9df0152d91c7ce8cfdafe247a969ae9d27b2d5587a9bb719e81a3cf",
+      "inputs_sha256": "4b78d18f25529716502a28595d0a51d6a0458075733a192dc8ba5bd15123169c",
       "kind": "generated",
       "phase_id": "completed",
       "structure_id": "robbins_house_2126_prairie",

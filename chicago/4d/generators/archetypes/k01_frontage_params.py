@@ -8543,9 +8543,12 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
     if "porch_door" in door_kit_in:
         pd = door_kit_in["porch_door"]
         need = {"width_m", "offset_m", "height_m", "leaves", "panels", "transom_m"}
-        if not door_arch or "reveal_depth_m" not in door_kit_in or not need <= set(pd) <= need | {"glazed_rows"}:
+        # T-3634: or behind a brick front's round-headed door (2021's arch, its porch behind it)
+        if not (door_arch or round_door) or "reveal_depth_m" not in door_kit_in \
+                or not need <= set(pd) <= need | {"glazed_rows"}:
             raise ParamError(f"entrance_kit.porch_door takes {sorted(need)} and optionally glazed_rows, at the back "
-                             f"of a round-arched door's (`arch`) deep reveal (`reveal_depth_m`)")
+                             f"of a round-arched door's (`arch`, or street_front_round_heads.door) deep reveal "
+                             f"(`reveal_depth_m`)")
         wd, off, hd = float(pd["width_m"]), float(pd["offset_m"]), float(pd["height_m"])
         if "loggia" in door_kit_in:   # T-2910: the door stands in the loggia's back wall, checked there
             pass
@@ -8674,11 +8677,11 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
     if "loggia" in door_kit_in:
         lg = door_kit_in["loggia"]
         need = {"v_m", "depth_m", "ceiling_m"}
-        if not door_arch or "porch_door" not in door_kit_in \
-                or not need <= set(lg) <= need | {"side_arch", "carving", "columns", "round_arcade"}:
+        if not (door_arch or round_door) or "porch_door" not in door_kit_in \
+                or not need <= set(lg) <= need | {"side_arch", "carving", "columns", "round_arcade", "lights"}:
             raise ParamError(f"entrance_kit.loggia takes {sorted(need)} and optionally side_arch, carving, "
-                             f"columns and round_arcade, behind a "
-                             f"round-arched door's (`arch`) mouth with its porch_door at the back")
+                             f"columns, round_arcade and lights, behind a round-arched door's (`arch`, or "
+                             f"T-3634 street_front_round_heads.door) mouth with its porch_door at the back")
         v0, v1 = sorted(float(x) for x in lg["v_m"])
         D, Hc = float(lg["depth_m"]), float(lg["ceiling_m"])
         pd = door_kit["porch_door"]
@@ -8694,6 +8697,32 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
             raise ParamError(f"entrance_kit.porch_door: a {pd['width_m']} m door {pd['height_m']} m high does not "
                              f"stand 0.15 m inside the loggia's back wall (v {v0}-{v1}) under its {Hc} m ceiling")
         loggia = {"front_wall_m": ft, "depth_m": D, "ceiling_m": Hc, "s_m": [v0 - door_s, v1 - door_s]}
+        # T-3634: glazed lights in the room's back wall beside its door (2021's, the Chicagology
+        # photograph: a light at the porch's north end, its head level with the door's): each
+        # `v_m` [from, to] along the front, `sill_m` and `head_m` over the room's floor, standing
+        # 0.15 m inside the back wall's ends, clear of the door by as much, under the ceiling
+        if "lights" in lg:
+            if "side_arch" in lg or "round_arcade" in lg or not isinstance(lg["lights"], list) \
+                    or not 1 <= len(lg["lights"]) <= 3:
+                raise ParamError("entrance_kit.loggia.lights: one to three lights in a closed room's back wall "
+                                 "(no side_arch or round_arcade)")
+            lights = []
+            for li in lg["lights"]:
+                if set(li) != {"v_m", "sill_m", "head_m"}:
+                    raise ParamError("entrance_kit.loggia.lights: each takes v_m, sill_m and head_m")
+                l0, l1 = sorted(float(x) for x in li["v_m"])
+                ls, lh = float(li["sill_m"]), float(li["head_m"])
+                if not (v0 + 0.15 <= l0 and l1 <= v1 - 0.15 and 0.4 <= l1 - l0 <= 1.6
+                        and (l1 + 0.15 <= a_ or b_ + 0.15 <= l0) and 0.3 <= ls and ls + 0.5 <= lh <= Hc - 0.2):
+                    raise ParamError(f"entrance_kit.loggia.lights {li}: a light 0.4-1.6 m across, 0.15 m inside "
+                                     f"the back wall (v {v0}-{v1}) and clear of the door (v {a_:.3f}-{b_:.3f}), its "
+                                     f"sill 0.3 m up at least and its head 0.5 m over it, 0.2 m under the {Hc} m "
+                                     f"ceiling")
+                if any(l0 < q1 + 0.15 and q0 < l1 + 0.15 for q0, q1, _, _ in lights):
+                    raise ParamError(f"entrance_kit.loggia.lights {li}: lights stand 0.15 m apart")
+                lights.append((l0, l1, ls, lh))
+            loggia["lights"] = [{"s_m": [l0 - door_s, l1 - door_s], "sill_m": ls, "head_m": lh}
+                                for l0, l1, ls, lh in sorted(lights)]
         sa = lg.get("side_arch")
         if sa is not None:
             need = {"centre_m", "clear_width_m", "clear_height_m", "ring_m", "keystone_top_m", "keystone_m"}

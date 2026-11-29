@@ -290,7 +290,7 @@ check('T-3545: the season re-grow a Scene detail switch chains on is always a pr
   // 1904's woods are the empty layer (no setSeason), so a sync seasonPlants returned undefined
   // and `.then` threw halfway through the switch's commit outside summer: a frozen town.
   assert.match(main, /let seasonPlants = async \(\) => null;/);
-  assert.match(main, /\n  seasonPlants = async \(s\) => \{/);
+  assert.match(main, /\n  seasonPlants = async \(s, checkpoint = townCheckpoint\) => \{/);
 });
 
 console.log(`check_device_profile: ${checks.length} checks passed`);
