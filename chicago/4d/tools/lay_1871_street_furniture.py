@@ -50,6 +50,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
+STREET_WALLS = ROOT / "data" / "context" / "1871" / "street_walls.json"
 LAMPS_1904 = ROOT / "data" / "street_furniture" / "1904.json"
 SOURCES = ROOT / "data" / "sources"
 OUT = ROOT / "data" / "street_furniture" / "1871.json"
@@ -89,6 +90,64 @@ TREE_END_CLEAR_M = 9.0        # clear of the corner
 TREE_REACH_M = 3200.0         # from State and Madison: the residential streets a visitor walks to
 STATE_MADISON = (837.9, -525.7)
 HOUSE_DISTRICTS = ("south_residential", "north_residential", "west_residential", "mixed_neighborhood")
+
+# T-3846: the trees of a named ground an account says was planted, scattered in the ground's own
+# footprint (its structure record) clear of its buildings and its edges, and drawn by the street
+# trees layer with the ground's own card (`ground_trees` and `grounds` in data/street_trees/1871.json).
+GROUNDS = (
+    {"id": "huntoon_place", "structure": "huntoon_house_1871", "count": 24, "spacing_m": 7.2,
+     "clear_m": 3.6, "edge_m": 2.4, "y_m": 3.2, "scale": (1.0, 1.3),
+     "name": "A tree of the Huntoon Place",
+     "note": "Andreas (vol. 2, p. 717) on the north-west quarter of the block of Harrison, Mather, Canal and Clinton Streets: "
+             "the Huntoon Place, built by Judge J. D. Caton nearly half a century before, 'having the appearance of a large country "
+             "farm-house. The residence stood well back from the street, and the lot was filled with large trees.' How many trees, "
+             "where each stood and what kind they were are not recorded: two dozen grown trees are set about the house in its "
+             "grounds, drawn as the American elm the city's street trees are.",
+     "sources": ["andreas_1885_v2"], "tier": "inferred", "position_tier": "reconstructed",
+     "liberty": "L-1871-huntoon-trees-3846"},
+)
+
+
+def ground_trees():
+    """The named grounds' trees (GROUNDS), and each ground's card."""
+    trees, cards = [], {}
+    others = landmark_footprints()
+    for g in GROUNDS:
+        st = json.loads((ROOT / "data" / "structures" / f"{g['structure']}.json").read_text())
+        ph = st["phases"][-1]
+        poly = ph["footprint"]["polygon"]
+        blocks = [b["box"] for b in ph["form"]["composition"]["value"]["blocks"]]
+        side = json.loads((SIDECARS / f"{g['structure']}.json").read_text())["placement"]
+        th = math.radians(side.get("rotation_deg", 0))
+        c, s = math.cos(th), math.sin(th)
+        u0, u1 = min(p[0] for p in poly) + g["edge_m"], max(p[0] for p in poly) - g["edge_m"]
+        v0, v1 = min(p[1] for p in poly) + g["edge_m"], max(p[1] for p in poly) - g["edge_m"]
+        placed, k = [], 0
+        while len(placed) < g["count"] and k < 4000:
+            key = f"{g['id']}#{k}"
+            k += 1
+            u = u0 + (u1 - u0) * phase("gu" + key)
+            v = v0 + (v1 - v0) * phase("gv" + key)
+            if any(b[0] - g["clear_m"] < u < b[2] + g["clear_m"] and b[1] - g["clear_m"] < v < b[3] + g["clear_m"] for b in blocks):
+                continue
+            if any(math.hypot(u - q[0], v - q[1]) < g["spacing_m"] for q in placed):
+                continue
+            # clear of the other buildings that stand on or beside the ground (Bateham's west mill laps the
+            # Huntoon quarter's south-east corner)
+            p = (side["local_e"] + u * c + v * s, side["local_n"] - u * s + v * c)
+            if any(o["id"] != g["structure"] and poly_dist(p, o["pts"]) < g["clear_m"] for o in others):
+                continue
+            placed.append((u, v, key))
+        lo, hi = g["scale"]
+        for i, (u, v, key) in enumerate(placed):
+            trees.append({"id": f"{g['id']}.{i:02}", "ground": g["id"],
+                          "e": r2(side["local_e"] + u * c + v * s), "n": r2(side["local_n"] - u * s + v * c), "y_m": g["y_m"],
+                          "kind": "mature", "variant": int(phase("var" + key) * 12) % 12,
+                          "yaw_deg": r2(phase("yaw" + key) * 360), "scale": r2(lo + (hi - lo) * phase("sc" + key))})
+        cards[g["id"]] = {"name": g["name"], "note": g["note"], "structure": g["structure"], "sources": g["sources"],
+                          "tier": g["tier"], "position_tier": g["position_tier"], "liberty": g["liberty"],
+                          "trees": len(placed)}
+    return trees, cards
 
 
 def phase(text: str) -> float:
@@ -143,8 +202,30 @@ def load_sources(ids):
     return out
 
 
+def with_street_walls(ctx: dict) -> dict:
+    """T-3843: the city as city-context.js stands it up round the stops. The street walls
+    (data/context/1871/street_walls.json, tools/build_1871_street_walls.py, T-3804) restyle
+    the generated rows on the stops' block faces (their kit and eave) and add attached fronts
+    where a face had only side walls and gaps. Those fronts have doors and goods like the
+    rest, and a restyled row's cornice is where the cupola's wires reach, so the lay reads
+    the city with them, exactly as the renderer applies them."""
+    if not STREET_WALLS.exists():
+        return ctx
+    sw = json.loads(STREET_WALLS.read_text())
+    over = sw.get("rows", {})
+    rows = []
+    for b in ctx["buildings"]:
+        o = over.get(b["id"])
+        rows.append({**b, "kit": o[0], "eave_m": o[1], "row": "attached"} if o else b)
+    for fid, e, n, w, d, eave, bearing, kit, tone, facade, _style, _owner, base in sw.get("fill", []):
+        rows.append({"id": fid, "e": e, "n": n, "width_m": w, "depth_m": d, "eave_m": eave, "bearing_deg": bearing,
+                     "kit": kit, "tone": tone, "facade": facade, "district": "central_business", "base_m": base,
+                     "row": "attached", "walk_gap_m": 0.06, "added": True})
+    return {**ctx, "buildings": rows}
+
+
 def build() -> dict:
-    ctx = json.loads(CONTEXT.read_text())
+    ctx = with_street_walls(json.loads(CONTEXT.read_text()))
     lamp_kind = json.loads(LAMPS_1904.read_text())["kinds"]["gas_lamp"]
     core = ctx["street_names"]["core_polygon"]
     names = {}
@@ -366,6 +447,7 @@ def build() -> dict:
     for i, tr in enumerate(trees):
         tr["id"] = f"tree.{i:05}"
         tr.pop("face")
+    grounds_trees, grounds_cards = ground_trees()
     trees_doc = {
         "_doc": "The 1871 city's street trees (owner, 2026-11-21). GENERATED by tools/lay_1871_street_furniture.py "
                 "from data/context/1871.json -- do not hand-edit; re-run the tool. Drawn by "
@@ -383,8 +465,11 @@ def build() -> dict:
                             "picture names the kind. Every street tree is drawn as the American elm the 1904 layer grows."},
         "placement": {"tier": "reconstructed", "liberty": LIBERTY, "spacing_ft": 30, "variants": 12,
                       "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740). Reconstructed."},
-        "summary": {"trees": len(trees), "young": sum(1 for t in trees if t["kind"] == "young")},
+        "summary": {"trees": len(trees), "young": sum(1 for t in trees if t["kind"] == "young"),
+                    "ground_trees": len(grounds_trees)},
         "trees": trees,
+        "grounds": grounds_cards,
+        "ground_trees": grounds_trees,
     }
 
     items.sort(key=lambda it: it["id"])

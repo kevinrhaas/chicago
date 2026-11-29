@@ -55,6 +55,8 @@ import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
 import { createTerrain, enuToWorld, fetchPrebuiltBase, fetchPrebuiltGround, groundTiling, hazeReachM } from './terrain.js';
 import { createBuildings } from './buildings.js';
+import { fastCull, installFastCull } from './batch-cull-index.js';
+import { setSpatialBatchPrepare } from './spatial-batch.js';
 import { readGlassRequest, glassForDetail } from './glass.js';
 import { createConfidenceView } from './confidence.js';
 import { createRoughSurfaceLighting } from './rough-surface-lighting.js';
@@ -116,6 +118,7 @@ import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
+import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
@@ -1752,6 +1755,8 @@ function readQualityPreference() {
 }
 
 const params = new URLSearchParams(location.search);
+// T-3857: the ground's spatial batches cull from cached bounds (batch-cull-index.js).
+setSpatialBatchPrepare(installFastCull);
 /**
  * The year a visitor asked for. `?year=` wins; otherwise the page's own path
  * names it — chicago.polecat.live/4d/1812/ and /4d/dev/1880/ are front doors that
@@ -4603,8 +4608,12 @@ async function boot() {
           placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, provenance: entry.provenance ?? null } };
     };
     const dayClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
+      // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
+      // not the one whose work work-activity.js draws with its own kit and hands.
+      tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
       openCard: (actor) => api.humans.select(actor.id),
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
@@ -4682,6 +4691,7 @@ async function boot() {
         import('./work-activity.js'), getOptional('humans/work_1812.json'),
       ]);
       if (workConfig) {
+        for (const t of workConfig.tasks ?? []) workActors.add(t.actor_id);
         api.workActivity = createWorkActivity({ humans: api.humans, days: api.days, config: workConfig,
           assetBase: bases.assetBase, sceneRoot: scene3d, confidence,
           onError: message => problems.push({ layer: 'humans', error: message }) });
@@ -8908,6 +8918,14 @@ async function boot() {
     /** T-3152: the proven planar backings alone, for the same on/off proof. The filter
      *  caches its occluders by camera, so the next frame is re-projected either way. */
     setPlanarCovers(on) { const v=buildings.setPlanarCovers?.(on) ?? false; glessnerOcclusion?.setEnabled(glessnerOcclusion.enabled); return v; },
+    /** T-3857, HARNESS ONLY: the frame's passes the api does not otherwise hold, read live,
+     *  so tools/measure_frame_costs.mjs can time each one on the real animation loop and
+     *  leave it out for an on/off reading of what it costs in frames a second. */
+    framePasses: () => ({ nightLights, interactions, follow, travel, vessels, contextCity, streetTrees,
+      streetFurniture, frontYards, backYards, gardens, railway, flags, crossings, parkedTransport,
+      standingHorses, residency, interactKey, navigatorUi, governor, buildings, gateOpen, animationHold, fastCull }),
+    /** T-3857, HARNESS ONLY: the sharpness cap as Settings › Sharpness sets it; returns the ratio drawn. */
+    setSharpness(value) { applySharpness(value); return renderer.getPixelRatio(); },
     walkBudget: WALK,
   });
 

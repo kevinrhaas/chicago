@@ -803,6 +803,8 @@ step "People on foot rest their hands in, change stance, touch the hat brim to a
   node tools/test_human_actions.mjs
 step "The adults jaunts' fighting: a tomahawk, a knife, a pistol and a musket held in the hand, the blow, the thrust, the aim and one shot, and the hands to the body when struck, on the real figures; a figure handed no fight motions is unchanged (T-3553)" \
   node tools/test_human_fight.mjs
+step "People at work do it: every kind of work (weeding, hoeing, splitting, pounding corn, sewing, carrying...) has a finite looping pose and its tools, nearly every outdoor work span of every year names one, a lone stander at a lodge door is given the hour's work and a sentry or a council is not (T-3553)" \
+  node tools/test_human_tasks.mjs
 step "The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)" \
   node tools/test_human_duties.mjs
 step "The 1812 garrison's instance records are what place.py writes (T-3462, T-3490)" \
