@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3346, ts: '2026-11-29T02:19:32.697Z', date: 'Nov 28, 2026, 8:19 PM CT', title: 'Email accounts are confirmed, and invitations sign you in', kind: 'improvement',
+    items: [
+      'A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.',
+      'An invitation\'s button signs you straight in on any device, with no password to set up.',
+    ] },
   { v: 3345, ts: '2026-11-29T02:10:16.809Z', date: 'Nov 28, 2026, 8:10 PM CT', title: 'Cloud play shows its machine starting up', kind: 'feature',
     items: [
       'While a cloud machine starts, a green terminal ticks off each real step with a progress meter, over a shifting tunnel.',
