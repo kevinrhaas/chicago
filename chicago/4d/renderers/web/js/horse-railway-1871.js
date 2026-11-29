@@ -850,13 +850,21 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     for (const ch of String(c?.id ?? '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return list.length ? { asset_id: k.asset_id, dress_of: list[h % list.length] } : { asset_id: k.asset_id };
   };
+  // T-3868: why the crews were never drawn. On `auto` a figure picks its level by the camera's
+  // distance, and until one is drawn it has no level to hold to, so a car moving through the 8, 20 and
+  // 45 m bands asked for a new level at each crossing; the level it had been waiting for was let go
+  // when it came (and, its last user gone, thrown away), and the next asked for from the start. On a
+  // moving car the wait never ended. A vehicle's crew is drawn at one level, as the driven wagons'
+  // teamsters and the riding horse's rider are (driven-assembly-loader.js, riding.js): every car's
+  // driver and conductor then share two sources, loaded and worked once.
+  const crewLod = () => (detail() === 'full' && !coarse ? 1 : 2);
   const people = (role, line, c) => {
     const layer = humans();
     if (!layer?.createActor) return null;
     const instance = { id: `horse-car:${c?.id ?? line.service.id}:${role}`, contract_version: 1, display: 'shown', scene: '1871',
       appearance: crewOf(role, c), placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' },
       behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: role === 'driver' ? .1 : .6 },
-      lod: { policy: 'auto' }, interaction: { opens: 'none', selectable: false },
+      lod: { policy: 'fixed', fixed: crewLod() }, interaction: { opens: 'none', selectable: false },
       provenance: { grade: 'reconstructed', basis: `The ${role} of a ${doc.companies[line.service.operator].name} car (an anonymous figure; no source names him).`, liberty: doc.crew?.liberty ?? doc.liberty } };
     try {
       return layer.createActor(instance, { identity: { kind: 'anonymous', personId: null, person: null, profile: null, role: null } });

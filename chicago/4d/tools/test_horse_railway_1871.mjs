@@ -225,6 +225,26 @@ for (const c of cells) {
   }
 }
 
+// T-3868: the crews. Each car's driver and conductor wear the 1871 town's own carded dress, for the
+// body that dress was cut for, and are drawn at one level (on `auto` a moving car's crew never landed).
+{
+  const persons = JSON.parse(fs.readFileSync(new URL('assets/humans/web/hm08_variation_persons_1871.json', here), 'utf8')).persons;
+  const garment = { mahoney_patrick_1835: 'garment_upper__shirt_unbleached_1835', glessner_john_j_1904: 'garment_outer__frock_coat_black' };
+  assert.equal(doc.crew?.liberty, 'L-1871-horse-railways-3868');
+  assert.ok(liberties.includes('### L-1871-horse-railways-3868'), 'the crew liberty is recorded');
+  for (const role of ['driver', 'conductor']) {
+    const k = doc.crew[role];
+    assert.ok(garment[k.asset_id], `${role}: a body the town dresses (${k.asset_id})`);
+    assert.ok(k.dress_of.length >= 5, `${role}: a few dresses to go round the cars`);
+    for (const id of k.dress_of) {
+      const d = persons[id]?.dress;
+      assert.ok(d && d.colours?.[garment[k.asset_id]], `${role}: ${id} is a carded 1871 dress cut for ${k.asset_id}`);
+    }
+  }
+  const src = fs.readFileSync(new URL('renderers/web/js/horse-railway-1871.js', here), 'utf8');
+  assert.ok(/lod: \{ policy: 'fixed', fixed: crewLod\(\) \}/.test(src), 'the crew is drawn at one level, not by distance');
+}
+
 // car
 const g = R.carGeometry(car, doc.companies.ccr.livery, doc.gauge_m);
 g.computeBoundingBox();
