@@ -49,7 +49,8 @@ apt-get install -y docker-ce docker-ce-cli containerd.io nvidia-container-toolki
 # Google's driver is the compute-only "server" set: no OpenGL/EGL and no video encoder, so the
 # town drew in software and the stream was encoded by the CPU (found 2026-11-27). Add those parts
 # of the same driver, at the installed version.
-DRV=$(dpkg-query -W -f '${Package}\n' 'libnvidia-compute-*-server' | sed -n 's/^libnvidia-compute-\([0-9]*\)-server$/\1/p' | head -1)
+# Amazon's driver is not from packages: dpkg-query finds none and fails, which must not end the build.
+DRV=$( { dpkg-query -W -f '${Package}\n' 'libnvidia-compute-*-server' 2>/dev/null || true; } | sed -n 's/^libnvidia-compute-\([0-9]*\)-server$/\1/p' | head -1)
 if [ -n "$DRV" ]; then
   VER=$(dpkg-query -W -f '${Version}' "libnvidia-compute-$DRV-server")
   apt-get install -y "libnvidia-gl-$DRV-server=$VER" "libnvidia-encode-$DRV-server=$VER" \
