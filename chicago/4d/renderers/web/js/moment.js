@@ -79,6 +79,30 @@ export function nearestOpen(e, n, { inBounds, blockedAt, radius = 24, step = 2, 
   }
   return null;
 }
+/**
+ * T-3854: set a moment's view down. The visitor stands at the spot FIRST, then the season
+ * and the hour go on around them. Until T-3854 the stand waited on the whole season: in the
+ * town (not on the Welcome) its regrown trees build a slice per frame, and in headless
+ * Chromium that was 222 s with the visitor left at the start spot and no word said (a real
+ * GPU frame is shorter, but the wait still grows with the frame). `season.set` puts the
+ * look and its date on before its first await, so the hour that follows is read on the
+ * moment's own day; the trees take the season in place. Resolves once the visitor stands
+ * and the hour is lit, to `{ seasoned }`: the season's promise, already caught (true when it
+ * went on whole), for a caller that wants the whole view (a still for a picture).
+ */
+export async function landMoment(m, { stand, season, hour } = {}) {
+  stand();
+  let settled = Promise.resolve();
+  // Called, not awaited, inside this turn: its synchronous part (the look, the date) is in
+  // before the hour is solved.
+  if (m.season && season) {
+    try { settled = Promise.resolve(season(m.season, { transient: true, date: m.date ?? null })); }
+    catch (error) { settled = Promise.reject(error); }
+  }
+  if (m.hour && hour) await hour(m.hour, { date: m.date ?? undefined, transient: true });
+  // Wrapped: an async function returning the bare promise would make its caller wait on it.
+  return { seasoned: settled.then(() => true, () => false) };
+}
 /** Scene coverage and the normal navigation obstruction map must both allow the view. */
 export function momentFits(m, { year, inBounds, blockedAt } = {}) {
   return !!m && m.year === String(year) && inBounds?.(m.e, m.n) === true

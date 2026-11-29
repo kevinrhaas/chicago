@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3368, ts: '2026-11-29T16:06:46.828Z', date: 'Nov 29, 2026, 10:06 AM CT', title: 'Shared spot links with a season open at the spot', kind: 'fix',
+    items: [
+      'A link to a spot in winter, spring or fall opened at the starting spot.',
+      'You now arrive where it was taken; the trees turn to its season around you.',
+    ] },
   { v: 3367, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: 'Second Presbyterian\'s tower and spire built from their photograph', kind: 'feature',
     items: [
       'The tower now has its open belfry, buttresses, lancets and corbelled parapet, under a crocketed slate spire.',
