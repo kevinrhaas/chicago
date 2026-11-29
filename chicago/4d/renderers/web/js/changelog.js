@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3364, ts: '2026-11-29T10:19:16.389Z', date: 'Nov 29, 2026, 4:19 AM CT', title: 'Smoother walking on Balanced and Light', kind: 'improvement',
+    items: [
+      'On Balanced and Light, shadows redraw every other frame while you move, so walking is smoother. Full detail and still views are unchanged.',
+    ] },
   { v: 3363, ts: '2026-11-29T09:43:07.941Z', date: 'Nov 29, 2026, 3:43 AM CT', title: 'Cleaner blinking eyelids and a photo likeness review page', kind: 'improvement',
     items: [
       'Fitted eyelids close and shade more naturally. Sarah Grey\'s lids use skin colour, and photographed moustaches are separated from scan shadows.',

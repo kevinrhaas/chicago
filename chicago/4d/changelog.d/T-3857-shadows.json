@@ -1,7 +1,0 @@
-{
-  "title": "Smoother walking on Balanced and Light",
-  "kind": "improvement",
-  "items": [
-    "On Balanced and Light, shadows redraw every other frame while you move, so walking is smoother. Full detail and still views are unchanged."
-  ]
-}
