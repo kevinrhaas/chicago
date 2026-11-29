@@ -2885,7 +2885,7 @@
       "baked_ao": false,
       "bytes": 188464,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "21b642ac4acf3ea26653ff2aa8824d079882885115ec2d01c60131db275a4df1",
+      "inputs_sha256": "eb5efab23e95aa4026dce620c1ce0233fb42909dc6c57b285fc046f28eb5d4fe",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2101_prairie_coach_house"
