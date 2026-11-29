@@ -1,4 +1,31 @@
 export const CHANGELOG = [ // newest first
+  { v: 3346, ts: '2026-11-29T02:19:32.697Z', date: 'Nov 28, 2026, 8:19 PM CT', title: 'Email accounts are confirmed, and invitations sign you in', kind: 'improvement',
+    items: [
+      'A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.',
+      'An invitation\'s button signs you straight in on any device, with no password to set up.',
+    ] },
+  { v: 3345, ts: '2026-11-29T02:10:16.809Z', date: 'Nov 28, 2026, 8:10 PM CT', title: 'Cloud play shows its machine starting up', kind: 'feature',
+    items: [
+      'While a cloud machine starts, a green terminal ticks off each real step with a progress meter, over a shifting tunnel.',
+      'The stream opens only once its video is ready, so the black Connecting screen is brief.',
+    ] },
+  { v: 3344, ts: '2026-11-29T01:59:53.526Z', date: 'Nov 28, 2026, 7:59 PM CT', title: 'Updated Stirling likenesses, natural eyes and smoother bodices', kind: 'fix',
+    items: [
+      'Photographic eyes stay off the eyelids; eyes focus together naturally.',
+      'Photo faces blend into skin, with cleaner archival facial hair.',
+      'Fitted bodices soften small chest details.',
+      'Dorothy and Alice use updated period models and full-head photo textures.',
+    ] },
+  { v: 3343, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Enter 4D Chicago waits in the home page bar', kind: 'improvement',
+    items: [
+      'Once you scroll past the opening film, a quiet Enter 4D Chicago button fades into the top bar.',
+      'It steps aside at the Choose a year deck, which keeps its own large button.',
+    ] },
+  { v: 3342, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Walk the city through the Great Fire', kind: 'feature',
+    items: [
+      'In 1871, choose The Great Fire on Home to start at the O\'Leary barn just before it catches, with the fire spreading in real time.',
+      'Run the clock faster, hold it, jump to an hour and place, or go to the street the fire reaches next.',
+    ] },
   { v: 3341, ts: '2026-11-29T01:26:50.118Z', date: 'Nov 28, 2026, 7:26 PM CT', title: 'Cloud play opens at a chicago.polecat.live address', kind: 'improvement',
     items: [
       'Each cloud session now lands at its own name, such as 1904-k7m2.play.chicago.polecat.live, instead of a string of numbers.',

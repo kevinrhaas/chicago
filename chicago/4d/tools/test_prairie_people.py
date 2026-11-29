@@ -62,6 +62,16 @@ def main():
     assert len(young) == 35 and len(care) == 5
     assert not any(p['status'] == 'child_mesh_pending' for p in cast)
     byid = {p['person']: p for p in cast}
+    # A fitted owner model remains a stand-in even without a colouring/clothes
+    # override. A fit alone must not turn that model into a verified portrait.
+    verified = {p['person_id'] for p in read('docs/RESEARCH/prairie-portraits-3546/portraits.json')['portraits']}
+    for path in (ROOT / 'data/humans/variation/portraits').glob('pa1904_*.json'):
+        rec = json.loads(path.read_text())
+        pid = rec['person_id']
+        if rec.get('stand_in') and pid not in verified and pid in byid:
+            assert byid[pid]['portrait'] == 'stand_in', f'{pid}: owner model must not be labelled verified'
+    for pid in verified:
+        assert byid[pid]['portrait'] == 'verified', f'{pid}: keep its researched portrait classification'
     admission = read('data/humans/role_reviews/prairie_children_1904.json')
     assert admission['approval'] == 'Approve these five prototypes'
     roles = {r['asset_id'] for r in admission['roles']}

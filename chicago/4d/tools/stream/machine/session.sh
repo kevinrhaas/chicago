@@ -10,7 +10,10 @@
 #   2. starts Chromium in the Selkies streamer with the GPU, opening the town at that year
 #      (the player signs in inside the stream, as on any device: the machine holds no sign-in);
 #   3. sets the guest attributes chicago/host (the address that answered) and chicago/ready=1 once
-#      the stream answers through HTTPS, which the starter reads to hand back the link;
+#      the stream answers through HTTPS, the town's browser runs and the streamer's encoder takes
+#      a connection, which the starter reads to hand back the link. Each step on the way goes in
+#      chicago/stage (lib.mjs STAGES), so the launch page shows the player what the machine is
+#      doing while they wait;
 #   4. deletes its own machine after ten minutes with nobody connected. Google deletes it after
 #      two hours in any case (maxRunDuration, set by the starter).
 set -uo pipefail
@@ -25,6 +28,7 @@ TOKEN=$(md instance/attributes/session-token)
 # The stream cannot pass the pointer lock through to the player's browser, so the town looks by
 # dragging (js/controls/pointerlock.js, dragLook).
 URL="$URL?look=drag"
+guest stage boot
 # One sign-in: the starter's one-hour pass for the player's own account, which the town reads
 # from the address and forgets (js/sign-in.js). Without one the player signs in in the stream.
 PASS=$(md instance/attributes/sign-in-pass || true)
@@ -76,8 +80,12 @@ $SITES {
 }
 EOF
 systemctl start caddy
+guest stage gate
 
 docker rm -f town >/dev/null 2>&1 || true
+# Tuning without a new image (tools/stream/try.sh): extra container settings and browser flags.
+TRY_ENV=(); TRY_CHROME=""
+[ -f /etc/default/chicago-stream ] && . /etc/default/chicago-stream
 # The starter only asks for GPU machines; without one (an admin's plumbing test on a plain
 # machine) the town still opens, drawn by the CPU.
 # With the GPU the town draws on it and the stream is encoded on it (NVENC): the container gets
@@ -89,28 +97,61 @@ if grep -qi 0x10de /sys/bus/pci/devices/*/vendor; then
   nvidia-ctk cdi generate --output=/var/run/cdi/nvidia.yaml >/dev/null 2>&1 || true
   GPU=(--gpus all --runtime nvidia --device /dev/nvidia-modeset --device /dev/dri:/dev/dri
        -e NVIDIA_DRIVER_CAPABILITIES=all -e DRINODE=/dev/dri/renderD128 -e DRI_NODE=/dev/dri/renderD128)
+  guest stage gpu
 fi
 # The player gets the town and nothing else: no desktop menus or window frames, no file
 # transfer, no shared viewers, no clipboard and no Selkies side panel.
 LOCK=(-e HARDEN_DESKTOP=true -e HARDEN_OPENBOX=true -e NO_DECOR=true
       -e SELKIES_FILE_TRANSFERS=none -e SELKIES_ENABLE_SHARING=false
       -e "SELKIES_ENABLE_CLIPBOARD=false|locked" -e "SELKIES_UI_SHOW_SIDEBAR=false|locked")
-docker run -d --name town "${GPU[@]}" "${LOCK[@]}" \
+# Streamed as a game: every frame encoded at a steady 60 (Turbo; the image's own default sends
+# only what changed, then sharpens a still screen), at a constant bitrate that the streamer
+# lowers when the line congests, starting at 12 Mbps. Locked, because the player's browser
+# remembers its own picks from earlier sessions.
+STREAM=(-e "SELKIES_VIDEO_STREAMING_MODE=true|locked" -e "SELKIES_RATE_CONTROL_MODE=cbr|locked"
+        -e "SELKIES_VIDEO_BITRATE=12000,2000-40000" -e "SELKIES_FRAMERATE=60,30-60")
+docker run -d --name town "${GPU[@]}" "${LOCK[@]}" "${STREAM[@]}" "${TRY_ENV[@]}" \
   -e PUID=1000 -e PGID=1000 -e TZ=America/Chicago -e TITLE="Chicago 4D" \
-  -e CHROME_CLI="--kiosk --start-fullscreen --ignore-gpu-blocklist --enable-gpu-rasterization --autoplay-policy=no-user-gesture-required $URL" \
+  -e CHROME_CLI="--kiosk --start-fullscreen --ignore-gpu-blocklist --enable-gpu-rasterization --autoplay-policy=no-user-gesture-required $TRY_CHROME $URL" \
   -p 127.0.0.1:3000:3000 --shm-size=2g \
   lscr.io/linuxserver/chromium:latest
+guest stage streamer
 
-# Ready once the certificate is issued and the streamer answers through the gate. Should the
-# clean name's certificate not come within two minutes while the sslip.io one has, that one is
-# handed out instead.
+# Ready once the certificate is issued and the page answers through the gate, the town's browser
+# runs, and the streamer's own connection (/websocket, behind the container's web server) answers:
+# the web server answers at once, before the encoder behind it, and a player sent in then saw a
+# black "Connecting" screen. Anything but a bad-gateway answer there means the encoder is up. If it
+# never answers in 90 seconds the player is sent in anyway, as before. Should the clean name's
+# certificate not come within two minutes while the sslip.io one has, that one is handed out.
 answers() { curl -sf -o /dev/null --resolve "$1:443:127.0.0.1" -H "Cookie: chicago_stream=$TOKEN" "https://$1/"; }
+WSKEY=$(head -c 16 /dev/urandom | base64)
+https_ok=0; browser_ok=0; stream_ok=0; since=0; said=streamer
+say() { [ "$said" = "$1" ] || { guest stage "$1"; said=$1; }; }
 for i in $(seq 1 120); do
-  if answers "$HOST"; then
-    guest host "$HOST"; guest ready 1; echo "session ready on $HOST"; break
+  if [ "$https_ok" = 0 ]; then
+    if answers "$HOST"; then
+      https_ok=1; guest host "$HOST"
+    elif [ "$HOST" != "$SSLIP" ] && [ "$i" -ge 40 ] && answers "$SSLIP"; then
+      HOST=$SSLIP; https_ok=1; guest host "$HOST"; echo "no certificate for $PLAY: serving on $HOST"
+    fi
   fi
-  if [ "$HOST" != "$SSLIP" ] && [ "$i" -ge 40 ] && answers "$SSLIP"; then
-    HOST=$SSLIP; guest host "$HOST"; guest ready 1; echo "no certificate for $PLAY: session ready on $HOST"; break
+  # The container's processes show in the machine's own process list; the town's browser is the
+  # one started with --kiosk.
+  if [ "$browser_ok" = 0 ] && pgrep -f -- '--kiosk' >/dev/null 2>&1; then
+    browser_ok=1
+  fi
+  if [ "$https_ok" = 1 ] && [ "$stream_ok" = 0 ]; then
+    # An upgraded connection stays open, so curl ends it at -m and still prints the 101.
+    code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' --http1.1 --resolve "$HOST:443:127.0.0.1" \
+      -H "Cookie: chicago_stream=$TOKEN" -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+      -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $WSKEY" "https://$HOST/websocket" || true)
+    case "$code" in 000|502|503|504|"") ;; *) stream_ok=1 ;; esac
+  fi
+  if [ "$https_ok" = 1 ]; then
+    if [ "$browser_ok" = 1 ]; then say browser; else say cert; fi
+    if [ "$stream_ok" = 1 ] && [ "$browser_ok" = 1 ]; then say stream; guest ready 1; echo "session ready on $HOST"; break; fi
+    since=$((since + 3))
+    if [ "$since" -ge 90 ]; then guest ready 1; echo "session ready on $HOST (the encoder did not answer in 90 s)"; break; fi
   fi
   sleep 3
 done

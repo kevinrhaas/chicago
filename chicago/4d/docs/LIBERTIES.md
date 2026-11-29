@@ -47750,3 +47750,50 @@ one global resident-or-loading slot, recorded/seeded ages and child geometry are
 **How to resolve:** period views or parcel planting evidence can replace a generic record with a sourced location and habit. Preserve the generic reconstruction label until that evidence exists.
 **Ticket:** T-3760.
 **Recorded:** 2026-11-25 (T-3760).
+
+### L-human-eye-focus-3836 — Ocular pivots and binocular attention
+
+**Decision:** a fitted eye rotates about the sphere fitted to its existing sclera rather
+than the original body's eye pivot. Compensated inverse binds preserve the shared
+geometry; fixed transform offsets prevent authored animation tracks from undoing the fit.
+An unchanged globe may move vertically by at most 4 mm to sit in its fitted lid opening,
+with its centre just above the opening's middle (10 percent of its height, at most 1 mm).
+The head and lid shape are retained, including small skin weights on the eye bones: their
+binds compensate the offset while private ocular position buffers translate the globes.
+No extra vertex or skeleton upload is required. Gaze starts between the fitted eyes and follows a nearby point with smooth
+binocular convergence, bounded at a reconstructed minimum focus distance of 0.35 m.
+The existing iris direction is calibrated against the actor's forward axis. These are
+reconstructed animation choices, not evidence of a historical person's eyesight or
+behaviour. Original portraits, head fits, skin and iris colours remain their existing
+references. The older full-skin photographic irises take the same bounded exposure and
+white-balance correction as their measured whites (per-channel gain 0.25 to 4), reducing
+the contrast from a shadowed source iris inside de-shadowed whites. No new mesh, image
+texture, light or draw pass is introduced. The iris and pupil share an approximate
+7.8 mm spherical corneal normal field; their exported silhouette remains unchanged.
+An iris with no image map receives reconstructed radial fibres (up to 14 percent
+modulation) and a soft dark limbal rim, filtered by screen derivatives. These are
+generic ocular detail, not measured individual anatomy; existing iris maps are retained.
+**Ticket:** T-3836.
+**Recorded:** 2026-11-28.
+
+### L-photo-skin-albedo-3839 — Photo margins and monochrome skin reconstruction
+
+**Basis:** Owner reports on 28 November 2026 show scan shading/grain, a face/body colour boundary, unobserved profile smears and overlapping moustaches. Existing cleared reference photographs and the existing person's body/complexion remain the inputs.
+**Decision:** Outside observed photographic coverage, reconstruct skin using the original body's skin texture scaled to the measured face tone. Multiscale blending extends observed colour differences only, excluding unobserved source samples. Detail fades inside the measured hull over 12, 24 and 56 tile texels; outside it, albedo is exactly the calibrated body skin. For monochrome archival faces, estimate a robust quadratic illumination field from feature-free upper-face skin, then retain 10 percent scan contrast on skin while preserving brows, lid outlines, lips and reviewed facial-hair regions. Nasal cast shadows at landmarks 98, 327 and 2 are restored with neighbouring skin rather than protected as three dark pigment circles; the unchanged fitted nose supplies its own shading. The existing chosen complexion supplies hue; the scan does not attest it. Monochrome lip pigment uses the existing body palette within the photographic contour, with source luminance bounded to 0.8–1.1 of that palette; photographed facial hair takes priority. These are display reconstructions, not recovered historical colour. Default photo NPCs use one photographic facial-hair layer; visitors may retain explicit generated facial-hair choices. August Billings' cap obscures his forehead and confused the original brow detector: twenty texture-only brow correspondences were redetected using an analysis-only cap mask and visually checked against the untouched source; the unpictured forehead uses calibrated body skin and does not drive the runtime hairline. John Glessner and August Billings have separately reviewed source moustache silhouettes: the original scan supplies the fibre coverage and bounded 0.8–1.2 detail, the existing hair palette supplies unattested colour, and inverse skin-calibration gains keep grey hair neutral. Perioral scan shadows outside that silhouette use the calibrated body skin, including the same 60 percent lip hue correction the body already applies; photographic coverage must not restore its uncorrected saturated-pink source texture. Original head-fit landmarks, geometry, photographs, identities, rights and source hashes remain unchanged. The existing atlas dimensions, one-detail-page policy and runtime texture budgets are retained.
+**Limits:** A single photograph cannot supply unseen side-face detail or true skin colour from a monochrome scan. Profile margins and lip pigment remain reconstructed; removal of scan grain does not establish photographic perfection or physical-GPU crowd performance.
+**Ticket:** T-3839.
+**Recorded:** 2026-11-28.
+
+### L-bodice-detail-3847 — Fitted cloth softens small chest detail
+
+**Decision:** At the owner’s request, covered upper-torso points of fitted bodices are locally relaxed, tapered away from cut edges, with a four-millimetre adult-scale limit and skin clearance retained. Their final varied normals are filtered only inside that garment mask, so body-fitting clearance cannot restore the pointed shading; skin, eyes and unmarked meshes are unchanged. This is a reconstructed cloth fit, not a measured garment or an alteration of the person’s face. Topology, UVs, skinning, materials and draw/texture budgets remain. The owner-requested six-view face template is a synthetic capture guide; generated unseen head views are reconstructed and never substitute for archival evidence.
+**Ticket:** T-3847.
+**Recorded:** 2026-11-28.
+
+### L-stirling-multiview-3848 — Owner-selected Dorothy and Alice six-view likenesses
+
+**Decision:** Apply the owner's revised six-view reference models of 28 November 2026 to Dorothy Sterling and Alice May Stirling in the existing 1904 Stirling household. The stored sheets are generated period derivatives of those inline references: neutral closed mouths, high-neck period blouses, swept-back hair and reconstructed unseen angles. They are stand-ins, not photographs of the historical daughters. A front and one true profile constrain each fitted head; both three-quarter views and the opposite profile additionally supply colour coverage, with the rear supplying the hair. The profile texture camera preserves the fitted pose rather than letting hidden-cheek landmarks rotate it again. The pale studio background is separated from the head by its observed row-wise border gradient before fitting profiles and hair; the older white-ground records retain their original mask. Patterned blouse pixels are excluded at the observed per-panel boundary. A nape concealed by white lace may use a reconstructed midline height; the back camera's vertical placement follows the observed hair top. Alice wears separate reconstructed period wire spectacles rather than modern frames painted into the face. The earlier two atlas references remain archived; the new full-head skins take runtime priority only for these exact people in 1904. Existing historical names, ages, household roles and body builds remain their records' claims. Photographed iris and sclera pixels are removed from eyelid skin before baking: the separate moving eye surfaces carry the iris and pupil, and moving lids continue the neighbouring skin gradient, with a six-pixel lash-line margin on the new sheets, rather than taking one pale fill colour. Every supplied face view is cleaned before projection; the atlas importer uses the same shared gradient function with its existing margin. This avoids a second photographic eye appearing during blinks without leaving a flat pale lid patch. Shared eye fitting, body-tone calibration and fitted-bodice smoothing also apply.
+**Evidence:** The owner supplied and explicitly selected the revised models in this project conversation. Sources owner_stirling_dorothy_turnaround_2026_11_28 and owner_stirling_alice_turnaround_2026_11_28 record that permission and the derivative files' exact hashes. The modern inline uploads are not published; no original-upload hash or historical appearance is asserted.
+**Limits:** Generated side and rear views approximate unseen form and may disagree with the original sitter. Hair styling, spectacle dimensions, head depth and neutral expression are reconstructed. Additional original photographs can replace those assumptions. Physical-GPU crowd timing remains unmeasured.
+**Ticket:** T-3848.
+**Recorded:** 2026-11-28.

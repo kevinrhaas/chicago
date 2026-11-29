@@ -205,7 +205,7 @@ function materialsFor(spec) {
  */
 export function dressSpectacles(root, { lod = 0, person = null, spec: given = null } = {}) {
   if (!root || lod > 2) return null;
-  const reference=root.userData?.chiPhotoFace?.historical?.spectacles;
+  const reference=root.userData?.chiPhotoFace?.historical?.spectacles ?? root.userData?.chiLikenessSkin?.spectacles;
   // Explicit photographic spectacles stay visible in a close Light portrait.
   // Existing far-crowd spectacle policy remains with the older records.
   if(lod>1&&!reference)return null;

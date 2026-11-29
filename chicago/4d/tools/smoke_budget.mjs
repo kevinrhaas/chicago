@@ -248,6 +248,7 @@ const COVERAGE = [
   // and on the PR `changelog-entries.mjs --check` holds its shape and budget. Without
   // this row every PR, which now always carries one, would price at the whole gate.
   ['changelog.d/', NONE, 'changelog entry files — folded into changelog.js on dev, not served'],
+  ['firebase/', NONE, 'the mail function (T-3850) — deployed to Firebase, never published or served; tools/test_mail.mjs is its gate'],
   // T-2558: the H0 WebGPU spike (RENDERING.md section 8). publish.sh copies
   // renderers/web/ alone, so nothing here reaches the mirror, and walk/ imports nothing
   // from it (it reads walk/'s published files, never the reverse). The smoke body cannot

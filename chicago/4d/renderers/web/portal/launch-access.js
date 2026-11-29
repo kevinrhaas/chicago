@@ -11,9 +11,13 @@
  *                                     (let in, or remove), and people by email with their rights
  *   refreshAdmin()                  reread the list when the sheet opens
  *
+ * T-3850: with the mail function live (config.mail.function), a grant can email the person an
+ * invitation ("Email them an invitation", on by default) and Let in always does; the sheet reads
+ * back whether it went.
+ *
  * The rules are the gate; this page only shows what they allow.
  */
-import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist } from '../js/launch-rights.js';
+import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus } from '../js/launch-rights.js';
 
 const projectOf = (config) => config?.firebase?.projectId || '';
 let last = { cloudReady: false, note: '' };
@@ -32,17 +36,23 @@ export async function joinWaitlist({ account, config, year = '', check = '' }) {
 
 /**
  * T-3794: ask the starter (config.streamStarter, tools/stream/starter) for a cloud machine at
- * this year, then wait for it to be ready. `progress(seconds, status)` is told how it goes.
+ * this year, then wait for it to be ready. `progress(seconds, status, answer)` is told how it
+ * goes. On a page, the wait is shown as the machine's start-up (cloud-boot.js: a meter and every
+ * step the starter and the machine report, over a tunnel); `screen: false` leaves it out.
  * → { ok: true, link } or { ok: false, title, message }
  */
-export async function startCloud({ year, account, config, progress = () => {}, fetchFn = globalThis.fetch?.bind(globalThis), wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function startCloud({ year, account, config, progress = () => {}, fetchFn = globalThis.fetch?.bind(globalThis), wait = (ms) => new Promise((r) => setTimeout(r, ms)), screen } = {}) {
   const base = String(config?.streamStarter || '').replace(/\/$/, '');
   if (!base) {
     return { ok: false, title: 'Cloud play is opening soon',
       message: last.note || 'Your account has cloud play. The cloud machines are being set up; this button starts one for you once they are ready.' };
   }
+  const boot = await bootScreen(year, screen);
+  const bad = async (out) => { await boot?.fail(out.title); return { ok: false, ...out }; };
+  boot?.at({ phase: 'auth' });
   let token;
-  try { token = await account.idToken(); } catch { return { ok: false, title: 'Sign in again', message: 'Your sign-in has run out. Sign in, then press the cloud button again.' }; }
+  try { token = await account.idToken(); } catch { return bad({ title: 'Sign in again', message: 'Your sign-in has run out. Sign in, then press the cloud button again.' }); }
+  boot?.at({ phase: 'signed' });
   const call = async (path, init = {}) => {
     try {
       const r = await fetchFn(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
@@ -51,17 +61,25 @@ export async function startCloud({ year, account, config, progress = () => {}, f
   };
   const t0 = Date.now();
   const started = await call('/start', { method: 'POST', body: JSON.stringify({ year }) });
-  if (!started.ok) return { ok: false, ...CLOUD_WORDS(started) };
+  if (!started.ok) return bad(CLOUD_WORDS(started));
   let s = started;
+  boot?.at(s);
   for (let i = 0; i < 100 && !s.ready; i++) {
-    progress(Math.round((Date.now() - t0) / 1000), s.status || 'STARTING');
+    progress(Math.round((Date.now() - t0) / 1000), s.status || 'STARTING', s);
     await wait(3000);
     const next = await call(`/status?name=${encodeURIComponent(started.name)}`);
-    if (next.ok) s = next; else if (next.why === 'gone') return { ok: false, title: 'The cloud machine stopped', message: 'Google took the machine back before it was ready. Press the cloud button to try again.' };
+    if (next.ok) { s = next; boot?.at(s); } else if (next.why === 'gone') return bad({ title: 'The cloud machine stopped', message: 'Google took the machine back before it was ready. Press the cloud button to try again.' });
   }
-  if (!s.ready || !STREAM_LINK.test(s.link)) return { ok: false, title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' };
+  if (!s.ready || !STREAM_LINK.test(s.link)) return bad({ title: 'The cloud machine is slow to start', message: 'It did not answer in five minutes. Press the cloud button again to reach it, or play here.' });
   const gpu = s.gpu || started.gpu || 'l4';
-  return { ok: true, link: s.link, seconds: Math.round((Date.now() - t0) / 1000), gpu, machine: MACHINE_WORDS[gpu] || MACHINE_WORDS.l4 };
+  const machine = MACHINE_WORDS[gpu] || MACHINE_WORDS.l4;
+  boot?.ready(machine);
+  return { ok: true, link: s.link, seconds: Math.round((Date.now() - t0) / 1000), gpu, machine };
+}
+/** The start-up screen, on a page only; without it the launch page's own line still tells. */
+async function bootScreen(year, want) {
+  if (want === false || typeof document === 'undefined') return null;
+  try { return await (await import('./cloud-boot.js')).openCloudBoot({ year }); } catch { return null; }
 }
 /** The only links a player is sent to: a cloud machine's clean name under
  * play.chicago.polecat.live (the owner, 2026-11-28), or its sslip.io fallback. */
@@ -93,10 +111,27 @@ const rightsWords = (rights) => (rights.length ? rights.map((r) => RIGHT_WORD[r]
 const why = (r) => (r.why === 'refused' ? 'Refused. Only the owner can give or take away admin.' : r.why === 'offline' ? 'You look to be offline. Try again.'
   : r.why === 'not an email' ? 'That is not an email address.' : `That did not save (${r.why}).`);
 
+/** T-3850: the invitation's own line, once the mail function has answered (or not yet). */
+export function inviteWords(r) {
+  if (!r?.ok) return 'The invitation could not be checked; it may still arrive.';
+  if (r.status === 'sent') return 'Invitation sent.';
+  if (r.status === 'failed') return `The invitation did not go${r.error ? `: ${r.error}` : ''}.`;
+  return 'The invitation is on its way.';
+}
+const siteHere = () => (/^dev\./.test(globalThis.location?.hostname || '') ? 'dev' : 'live');
+
 let admin = null;
 export function mountAdmin({ account, config, body }) {
   const projectId = projectOf(config);
   if (!projectId || !body) return;
+  const mailOn = !!config?.mail?.function;
+  // Say the grant at once, then the invitation's fate when the mail function has marked it.
+  const followInvite = async (out, line, said) => {
+    if (!out.invite) return;
+    line.textContent = `${said} Emailing them…`;
+    const st = await inviteStatus({ projectId, account, id: out.invite });
+    if (line.textContent === `${said} Emailing them…`) line.textContent = `${said} ${inviteWords(st)}`;
+  };
   body.querySelector('.admin')?.remove();
   const root = n('div', 'admin');
 
@@ -125,6 +160,8 @@ export function mountAdmin({ account, config, body }) {
     boxes[r] = b; l.append(b, document.createTextNode(r === 'cloud' ? 'Cloud play' : 'Admin'));
     row2.append(l);
   }
+  const mailBox = n('input'); mailBox.type = 'checkbox'; mailBox.id = 'admin-invite'; mailBox.checked = true;
+  if (mailOn) { const l = n('label', 'admin-invite'); l.append(mailBox, document.createTextNode('Email them an invitation')); row2.append(l); }
   const note = n('input'); note.type = 'text'; note.id = 'admin-note'; note.maxLength = 200; note.placeholder = 'Note (optional), e.g. tester or teacher'; note.setAttribute('aria-label', 'Note');
   const save = n('button', 'primary', 'Save'); save.type = 'submit'; save.id = 'admin-save';
   const row3 = n('div', 'admin-row'); row3.append(note, save);
@@ -135,7 +172,7 @@ export function mountAdmin({ account, config, body }) {
   root.append(cloud, waits, people);
   body.append(root);
 
-  const fill = (p) => { email.value = p.email; boxes.cloud.checked = p.rights.includes('cloud'); boxes.admin.checked = p.rights.includes('admin'); note.value = p.note; email.focus(); };
+  const fill = (p) => { email.value = p.email; boxes.cloud.checked = p.rights.includes('cloud'); boxes.admin.checked = p.rights.includes('admin'); note.value = p.note; mailBox.checked = false; email.focus(); };
   async function paint() {
     cloudLine.classList.toggle('warn', !last.cloudReady);
     cloudLine.textContent = last.cloudReady ? '> OPEN · players with cloud play can start a machine'
@@ -152,9 +189,9 @@ export function mountAdmin({ account, config, body }) {
         const yes = n('button', 'quiet', 'Let in'); yes.type = 'button';
         yes.addEventListener('click', async () => {
           yes.disabled = true;
-          const out = await letIn({ projectId, account, email: p.email });
+          const out = await letIn({ projectId, account, email: p.email, invite: mailOn ? { site: siteHere() } : null });
           waitMsg.textContent = out.ok ? `${p.email} has cloud play now.` : why(out);
-          if (out.ok) await paint(); else yes.disabled = false;
+          if (out.ok) { void followInvite(out, waitMsg, waitMsg.textContent); await paint(); } else yes.disabled = false;
         });
         const no = n('button', 'quiet danger', 'Remove'); no.type = 'button';
         no.addEventListener('click', async () => {
@@ -196,10 +233,11 @@ export function mountAdmin({ account, config, body }) {
     if (!emailOk(email.value)) { msg.textContent = 'That is not an email address.'; email.focus(); return; }
     const rights = Object.entries(boxes).filter(([, b]) => b.checked).map(([r]) => r);
     save.disabled = true; msg.textContent = 'Saving…';
-    const out = await grant({ projectId, account, email: email.value, rights, note: note.value });
+    const invite = mailOn && mailBox.checked && rights.length ? { site: siteHere() } : null;
+    const out = await grant({ projectId, account, email: email.value, rights, note: note.value, invite });
     save.disabled = false;
     msg.textContent = out.ok ? (rights.length ? `${emailId(email.value)}: ${rightsWords(rights)}.` : `${emailId(email.value)} has no rights now.`) : why(out);
-    if (out.ok) { email.value = ''; note.value = ''; boxes.admin.checked = false; boxes.cloud.checked = true; await paint(); }
+    if (out.ok) { void followInvite(out, msg, msg.textContent); email.value = ''; note.value = ''; boxes.admin.checked = false; boxes.cloud.checked = true; mailBox.checked = true; await paint(); }
   });
   admin = { paint };
   void paint();
