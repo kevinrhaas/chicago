@@ -1135,9 +1135,9 @@
     },
     {
       "id": "house_2101_prairie_coach_house",
-      "name": "2101 S. Prairie Avenue — the alley building of the house at 2101 (district draft; refined by T-1938)",
+      "name": "2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end, K12",
       "sidecar": "sidecars/1904/house_2101_prairie_coach_house.json",
-      "asset": "gltf/house_2101_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2101_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2106_calumet",
