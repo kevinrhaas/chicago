@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1290,
+  "count": 1291,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -82682,6 +82682,48 @@
         }
       ],
       "work_refs": [
+        "T-3807",
+        "T-3685"
+      ]
+    },
+    {
+      "id": "L-1871-street-dress-3845",
+      "title": "The 1871 street surfaces finished: the wood block drawn as wood in shade, the Samuels blocks on Lake Street, and yard ground in the block interiors round the stops beyond the business blocks",
+      "section": "per_subject",
+      "subjects": [
+        "washington_square_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-28, on earlier work's leftovers: \"Go ahead and fix those then\". Three things a visitor sees round the 1871 jaunt stops change; the paving extents stay earlier work's (`“What the 1871 streets are made of: wood block, boulders and dirt, under raised plank walks”`)."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the wood block's make as `“The 1871 streets round the jaunt stops: the wood block as specified, stone-flag walks and crosswalks, gutters, steps between walks at different grades, and yard ground behind the fronts”` reads it (Andreas, Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, vol. 2 pp. 56-57: three-inch pine blocks on end in rows across the street, inch-wide cells of gravel and tar between the rows); the Court House stereograph ('Court House', stereograph, No. 22 [of a Chicago series), whose foreground shows the block as flat tops in long straight rows across the street with a dark joint between rows, and Carbutt's \"Lake street, East from Clark\" (John Carbutt, '70. Lake street, East from Clark.' Stereograph from Carbutt's…), where the roadway reads even and fine-ribbed. The Samuels blocks: the Board of Public Works' 1871 report (Chicago Board of Public Works. Tenth Annual Report to the Common Council, for…) pp. 22-23, \"A new kind of wooden-block pavement... All the wood... is first subjected to what is termed 'The Samuels Ironizing Process,' for the purpose of preserving it... the spaces between the blocks are filled and well rammed with Joliet gravel. No tar or lake-shore gravel is used\", with \"Lake Street, from Clark Street to Wabash Avenue\" first in its list of streets so paved in the year to 31 March 1871; Andreas vol. 2 p. 58's record of street improvements, \"Lake Street — Clark Street to Wabash Avenue, wooden block pavement, 1870\". The yard ground: as `“The 1871 streets round the jaunt stops: the wood block as specified, stone-flag walks and crosswalks, gutters, steps between walks at different grades, and yard ground behind the fronts”` (the cupola view of about 1858, a visual reference only, rights unchecked), and, for the West Division round the O'Leary place, an eyewitness in Colbert and Chamberlin's *Chicago and the Great Conflagration* (Colbert, Elias, and Everett Chamberlin, pp. 226-227): the ground north of DeKoven Street and east of Jefferson \"thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds innumerable; every wretched building within four feet of its neighbor\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every tile is still painted in the browser and copied from no picture. The worn block's colour (a warm brown, the photographs being monochrome), the rings' spacing and the joints' darkness are chosen so the block reads as wood beside the boulder pavement; the Samuels blocks' tone (the report does not say what colour the ironizing left the wood: they are drawn as a season-old pine, more even than the worn block), the buff of the Joliet gravel joints (the limestone of the flags), their square arrises, and the street grime laid over them at about half the worn block's strength (a year of traffic, not nine). Only the Lake Street stretch is laid with them; the report's five other Samuels streets lie far south of every stop and keep the common block. The yard ground's extents are boxes: the South Division from the South Branch to Michigan Avenue and from the main river to Van Buren Street (Parmelee's stables and the Van Buren bridge inside it); the North Division's river blocks from Wells Street past State Street to above Kinzie Street, kept clear of the river and its bend; and the West Division round the O'Leary place and St. Paul's. Lawn keeps where a lawn is known or likely: the Court House square inside its walks, Washington Square before the Ogden house, the old cemetery, and the pumping works' ground by the Water Tower, where no picture showing that ground in 1871 has been read."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated photograph of Lake Street east of Clark in 1870-71, or a description of the Samuels process's colour, settles the blocks' tone; a photograph of the Water Works ground in 1869-71 settles whether it was lawn; a fire-insurance atlas of 1868-71 for any block settles its yards. Andreas's same record gives \"Clark Street to Chicago River, the same, 1871\" for Lake Street west of Clark, so that stretch may have been relaid before October; it is still drawn worn ('s reading of the Board's March report) until a dated source settles it."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's street surfaces 1871 code (`paintSurface` woodblock and samuels, samuels blocks, yard ground, yard keep)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3845)."
+        }
+      ],
+      "work_refs": [
+        "T-3845",
         "T-3807",
         "T-3685"
       ]
