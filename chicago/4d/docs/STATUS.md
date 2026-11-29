@@ -38,6 +38,24 @@ Phone (light) at the six stops, triangles before → after: Lake and Clark 713k 
 LaSalle 930k → 965k, Crosby's 820k → 882k, St. James 1.137M → 1.196M, McVicker's 1.198M → 1.257M, all within
 the 1.305M light ceiling; draw calls unchanged. McVicker's has the least headroom (48k).
 
+## T-3845 — 1871 street surfaces finished (28 November 2026)
+
+T-3807's leftovers, on the owner's "Go ahead and fix those then" (liberty `L-1871-street-dress-3845`).
+The worn Nicholson block is repainted so it reads as wood beside the boulder pavement in shade at
+mid-distance: warm brown pine end grain with its annual rings, flat tops in long straight rows
+across the street and a dark tar-and-gravel joint between every row (the Court House stereograph's
+foreground). Lake Street from Clark to Wabash, laid 1870-71 by the Samuels process with its cells
+rammed with Joliet gravel and no tar (Board of Public Works 1871, pp. 22-23; Andreas vol. 2 p. 58),
+is laid over with its own tile (`SAMUELS_BLOCKS`): a season old, square arrises, buff gravel joints,
+the grime at about half strength. The yard ground (`YARD_GROUND`) now also covers the South
+Division west to the river and south to Van Buren, the North Division's river blocks round the Clark
+and State Street bridges up to Kinzie, and the West Division round the O'Leary place and St. Paul's
+(Colbert and Chamberlin pp. 226-227); the Court House square, Washington Square, the old cemetery
+and the pumping works' ground keep their grass. The raised-walk steps view on Lake Street is
+re-shot from the walk's lot side. Not done: Andreas records Lake Street west of Clark as relaid in
+1871, still drawn worn after the Board's March report; the report's five other Samuels streets are
+far from every stop and keep the common block.
+
 ## T-3807 — 1871 street surfaces round the jaunt stops (28 November 2026)
 
 The ground round the 1871 jaunt stops is matched to the photographs and the paving
