@@ -6,7 +6,7 @@ It reads the town's own counters (window.__chicago4d.stats()), counts requestAni
 three seconds, then turns the camera by dragging for six seconds under the JavaScript profiler
 and prints where the main thread spent that time: the town's own functions, the garbage
 collector, and (idle), which is the main thread waiting on the GPU process or the display."""
-import functools, base64, json, os, socket, struct, sys, time, urllib.request
+import functools, threading, base64, json, os, socket, struct, sys, time, urllib.request
 from collections import Counter
 print = functools.partial(print, flush=True)
 
@@ -159,6 +159,20 @@ def main():
     print(f"main thread while turning, {total} samples:")
     for k, v in by.most_common(18):
         print(f"  {100 * v / total:5.1f} %  {k}")
+    # The town's own CPU-for-triangles trades, each off for one turning reading and back on.
+    def turning(label):
+        d = CDP(t["webSocketDebuggerUrl"])
+        th = threading.Thread(target=drag, args=(d, 4))
+        th.start()
+        time.sleep(0.3)
+        print(f"{label}:", json.dumps({k: v for k, v in evaluate(c, READ).items() if k in ("raf_per_s", "gap_median_ms", "gap_p90_ms", "town_fps", "draw_calls", "triangles")}))
+        th.join()
+    turning("turning, all on")
+    for setter in ("setGlessnerOcclusion", "setPlanarCovers"):
+        if evaluate(c, f"typeof window.__chicago4d?.{setter} === 'function'"):
+            evaluate(c, f"window.__chicago4d.{setter}(false)")
+            turning(f"turning, {setter} off")
+            evaluate(c, f"window.__chicago4d.{setter}(true)")
 
 
 if __name__ == "__main__":
