@@ -37,6 +37,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | `users/<uid>/classes/<id>` | The class a student is in, and the name they gave | The same class on every device | The visitor |
 | `access/<email>` | Launch access (T-3797): the sign-in address the owner gave rights to, the rights (cloud play, admin), his note, who added it and when | Who may start a cloud machine and who may manage people | That person (their own), the owner and admins |
 | `waitlist/<email>` | The cloud play waitlist (T-3797): the address and name of a player who asked for cloud play, the year they had chosen, the system check's verdict, when | The owner lets people in, those who need it most first | That person, the owner and admins |
+| `invites/<id>` | An invitation email (T-3850): the address an admin gave rights to and emailed, the admin's address, which site (live or dev), when, and whether the mail function sent it | The Admin sheet says whether the email went; at most 3 to one person in 10 minutes | The owner and admins; removed with that person's `access/<email>` row |
 | `launch/cloud` | Whether cloud play is open yet, a note, who changed it and when | The launch page's cloud button | Anyone signed in |
 
 Classes (T-3778, `js/classes.js`) never run for a sign-in with the email alone; the rules refuse
@@ -53,6 +54,11 @@ Cloud save (T-3777, `js/cloud-save.js`) never runs for a sign-in with the email 
 password; the rules refuse it too). A delete on one device is kept on the account as an empty
 record marked `deleted`, so the student's other devices learn of it; Delete my saved data removes
 those as well.
+
+Email (T-3850, docs/SIGN-IN.md § Email): the mail function sends the contact page's messages,
+bug reports, waitlist asks and invitations from 4D Chicago's own address through Resend, which
+keeps the email (the recipient, subject and words) in its log for its own short retention; it
+marks the Firestore row it sent from (`mail`, `mailNote`, `mailAt`), and adds nothing else.
 
 Launch access (T-3797, `js/launch-rights.js`) is the owner's own record, made by him in the
 launch page's Admin sheet before or after the person signs in; nothing in it comes from playing.

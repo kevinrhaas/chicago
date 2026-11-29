@@ -25104,7 +25104,7 @@ and its draft attributes are gone.
 
 ### L-draft-prairie-20-22-west-2351 — The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state
 
-**Covers:** `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `rothschild_house_2112_prairie_coach_house.draft_1904.form.draft_elevation`, `rothschild_house_2112_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`
+**Covers:** `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`
 **Decision:** the district draft's 20th-22nd block, west side (T-2351, piece 1 of T-2161), run
 by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is invented"
 and "What is not" hold here word for word, reading sheet 35's trace (T-2340) and the T-1842
@@ -25151,12 +25151,13 @@ its record's `draft.replaceable_by`) replaces its attributes in place, under the
 buildings are T-1937's.
 **Retired in part:** 2000 and 2010, the two frame dwellings at the 20th Street end, by T-1909, which refined both in place on the K16 timber kit under `L-k16-2000-2010-frame-1909`, under the same ids; their draft attributes are gone (their alley buildings are still the draft's, T-1935's); and 2018, the stone-front house with its bow, by T-3607 (piece 1 of T-1910), which refined it in place on the K01 frontage kit under `L-k01-2018-stone-front-3607`, under the same id; its draft attributes are gone (its alley building is still the draft's, T-1935's); and 2026, the Louis Wahl house, by T-3608 (piece 2 of T-1910), which refined it in place on the K01 frontage kit to its 1874 Land Owner engraving under `L-k01-2026-wahl-3608`, under the same id; its draft attributes are gone (its alley building is still the draft's, T-1935's).
 **Retired in part:** 2108, the Mark Kimball house, by T-3667 (piece 1 of T-1921, the S11 package), which refined it in place on the K01 frontage kit under `L-k01-2108-kimball-3667`, under the same id; its draft attributes are gone (the coach house it shares with 2110 is still this draft's, T-1937's).
-**Retired in part:** 2112, the Max M. Rothschild house, by T-3668 (piece 2 of T-1921, the S11 package), which refined it in place on the K01 frontage kit under `L-k01-2112-rothschild-3668`, under the same id; its draft attributes are gone (its alley building is still this draft's, T-1937's).
+**Retired in part:** 2112, the Max M. Rothschild house, by T-3668 (piece 2 of T-1921, the S11 package), which refined it in place on the K01 frontage kit under `L-k01-2112-rothschild-3668`, under the same id; its draft attributes are gone (its alley building is now T-1937's, below).
 **Retired in part:** 2110, the Harriet Rees house, by T-1922 (the S12A package), which refined it in place on the K01 frontage kit under `L-k01-2110-rees-1922`, under the same id; its draft attributes are gone (the coach house it shares with 2108 is still this draft's, T-1937's; its tympanum, loggia colonettes and carved bands are T-1923's).
 **Retired in part:** 2036, the Ebenezer Buckingham house at the 21st Street corner, by T-1911 (the S08 package's corner house), which refined it in place on the K01 frontage kit under `L-k01-2036-buckingham-1911`, under the same id; its draft attributes are gone (its alley stable is still this draft's, T-1938's).
 **Retired in part:** 2100, the John B. Sherman house at the 21st Street corner, by T-1919 (the S10A envelope package), which refined it in place on the K01 frontage kit under `L-k01-2100-sherman-1919`, under the same id; its draft attributes are gone (the 21st Street wall is still not built).
 **Retired in part:** 2120, the two-storey brick house with an iron-clad north bay, by T-3720 (piece 1 of T-1926, the S15 package), which refined it in place on the K01 frontage kit under `L-k01-2120-prairie-3720`, under the same id; its draft attributes are gone (its alley building is still this draft's, T-1937's).
 **Retired in part:** 2100's alley building, the Sherman wagon house and stable, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2100-wagon-house-1937`, under the same id `sherman_house_2100_prairie_coach_house`, as one rectangle under the hip and deck the sheet draws; its draft attributes are gone.
+**Retired in part:** 2112's alley building, the Rothschild barn, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2112-barn-1937`, under the same id `rothschild_house_2112_prairie_coach_house`, as one rectangle between two party walls on the outline and window marks the sheet draws; its draft attributes are gone.
 **Retired in part:** the coach house 2108 and 2110 shared, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2108-2110-coach-house-1937`, under the same id `mark_kimball_house_2108_prairie_coach_house`, as one building divided on the lot line under a flat roof; its draft attributes are gone.
 **Ticket:** T-2351 (piece 1 of T-2161, the district draft's 20th-22nd block).
 **Review:** `docs/RESEARCH/prairie-draft-20-22-west-2351/README.md`.
@@ -25271,7 +25272,7 @@ this refine keeps it: a view dated by July 1904 showing the spires replaces it (
 beyond the photographs' proportion; the walls' thickness; the stone's quarry; the roof's deck pitch; the north
 flank's, the rear's and the rear range's windows, the range's three storeys and flat deck; the second stack; the
 gutters and downpipes; the kits' sash, hoods and door; the stoop; the yard's flagged walk.
-**What is built otherwise than the evidence, and why.** The round tower stands on the 22nd Street wall, its centre 1.3 m out and 10.78 m from the rear, its ring stopping 0.3 m short of the Prairie front's plane, where the sheet's circle stands across the corner about 1.95 m further east and 1.7 m past the front: K08 builds a round tower on one wall, clear of its end, and a many-sided ring across the corner fails the K08 kit's gate (its lights are wider than a face). Its cap is K08's two-stage cone, a steep slate stage to a ledge and a low top, where the second photograph draws a crested deck. The square tower is a K08 projection
+**What is built otherwise than the evidence, and why.** The round tower stands across the corner (T-3800, K08's round tower across its corner), its axis where both photographs put it on T-3799's joint fit, 0.38 m behind the Prairie front's plane and 0.8 m inside the 22nd Street wall; the sheet's circle agrees along the flank but stands 2.1 m further south, 1.3 m out of the wall, and the photographs are followed (the record's note gives the reading). Its cap is K08's two-stage cone, a steep slate stage to a ledge and a low top, where the second photograph draws a crested deck. The square tower is a K08 projection
 under a K01 mansard crown, its walls stopped 0.15 m under the main eave on the crown's soffit. The stack beside the
 round tower stands on the deck just inside the curb (K01 refuses a stack astride the curb), where the photographs'
 rises from the wall. The rear wall's south half (about 0.7 m further in on the sheet) and the cut south-west corner
@@ -25287,6 +25288,7 @@ photo-match down and signs off the image gate; a dated view of the towers settle
 **Review:** `docs/RESEARCH/k01-2140-tucker-3770/README.md`.
 **Recorded:** 2026-11-26 (T-3770).
 **Revised:** 2026-11-27 (T-3771) — the door's kit, the stoop's width and its landing left this entry's covers: T-3771 built the columned porch and its stair there off the second photograph, so they are read now, not invented (`L-k01-2140-tucker-3771` says what of their numbers is still proportion).
+**Revised:** 2026-11-28 (T-3800) — the round tower no longer stands 2 m west of the corner on the flank: K08 now sets a round tower across its house's corner, and it stands at the photographs' axis.
 
 ### L-k01-2108-kimball-3667 — 2108 Prairie, the Mark Kimball house, refined from the district draft onto K01: its plan off the 1911 sheet, its pale stone front, round-arched door, round-headed lights and iron-railed stoop off the Tribune's 1898 cut and the early-1890s street photograph, everything neither shows the kits'
 
@@ -44937,9 +44939,10 @@ door's hinge and swing, as L-prairie-front-passages-3554's.
 
 **Decision:** the owner, 2026-11-27, after asking about *"adding voices background dialog for the people in 1904"*: *"Let's do great fire plus street talk"*. On the 1904 street, now and then someone within about 9 m of the visitor, out of doors and not a jaunt's host, says a short line aloud: a greeting fit for the hour when the visitor greets them or passes close in front, otherwise a remark to the street (`renderers/web/js/street-talk.js`). The 141 lines are written in `docs/RESEARCH/street-talk-3812/1904.txt` and built into `data/narration/street/1904.json` (`tools/build_street_talk.mjs`). Each is voiced once by the narration workflow in one of seven stock synthetic voices (`data/narration/voices.json` `street:<voice>`): gentleman, lady, young man, young lady, manservant, maid and cook. Who speaks in which voice is read off the roles, sex, age and origin the tales library already holds for each person (`data/tales/1904.json` `tellers`); a person with a voice of their own (the Glessner household) keeps it and is left out, and children are not voiced. A caption names who said what, for anyone without sound.
 **Invented:** every line. They are what such a person might say on this street in 1904, kept to the town's own business (callers and calling days, carriages and the first automobiles, the Illinois Central's smoke, the stockyards on a southwest wind, the Iroquois Theater fire of December 1903, the St. Louis fair, servants' half days, the coal and ice men) and to things the tales and asks libraries already record; none is a quotation or anything a source says a person said. The voices are chosen by ear and shared by everyone of a kind: none is a recording of anyone, or claims to be how a particular person sounded. The 9 m reach, the 16-34 s between remarks and the 150 s before the same person speaks again unasked are listening choices.
+**Conversations (revised 2026-11-28):** the owner: *"they deliver a line very loud and it like it's directed at me, I want to overhear their conversations and it should use the same distance algorithm for close up far away and they should be conversations not just a one off line"*. Nobody now speaks to the visitor unasked: a greeting is answered only when the visitor greets. Two people the day has standing together in a chat (`human-days.js` `chats`) talk one of 26 written conversations for their two voices through, four to six turns, each turn from the speaker's own place, panned in space and as loud as the street's other sounds at that distance (level × (1 − d / 22 m)^1.5, the wheels' and hooves' falloff), and the day keeps them at it until it ends. The conversations are written for the pairs households put together most (gentleman and maid, cook and maid, lady and maid, gentleman and lady, maid and manservant, two maids, and the young people with each of the others), most of them for the evening hours when households come out to talk; 19 of their turns are lines already recorded. When both are of one kind the second speaks in a second stock voice (maid, lady). **Invented:** every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices.
 **Re-opens on:** a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded.
 **Ticket:** T-3812.
-**Recorded:** 2026-11-27.
+**Recorded:** 2026-11-27. **Revised:** 2026-11-28.
 
 ### L-kimball-1801-return-slate-lean-1890 — 1801 Prairie's slate over its south return leans in as one face to the deck, read off HABS photograph 1's coursing
 
@@ -46709,6 +46712,15 @@ the screen wall's depth and thickness are the scroll pier's, which a square-on v
 **Review:** `tools/place_prairie_1904_house_numbers.py`, `data/house_numbers/1904.json`, `renderers/web/js/house-numbers.js`.
 **Recorded:** 2026-11-23 (T-3737).
 
+### L-1871-house-numbers-3738 — The 1871 DeKoven Street houses' street numbers, painted on their front doors
+
+**Decision:** the owner, 2026-11-23 (thread "Add period street numbers to buildings"): *"yes start with 1904, the other years can come later, you can add tickets for the other years for later to the queue"* (T-3738). **The numbers:** a building shows a number only where its own record reads it from a source: the O'Learys' cottage at No. 137 DeKoven Street (Mountford's 1871 stereograph card, `loc_cph_3b04891_oleary_cottage`, prints "No. 137 DeKoven St."; Andreas gives it), the Forbes house at No. 133 and Dennis Sullivan's at No. 134 (Andreas vol. 2, pp. 708-712, `andreas_1885_v2`) are **attested**; Dalton's cottage at 135 is **inferred**: its record places it next east of the O'Learys, between the printed 133 and 137, and no source read prints "No. 135". These are the old numbers, before the 1909-11 renumbering. The downtown landmarks (the Sherman, Tremont and Palmer houses, the Tribune, Crosby's Opera House, Field & Leiter's, the Court House, the Chamber of Commerce) are known by name and corner in every source read for them, so they show none, and the context city's unnamed fronts show none. **The form (reconstructed):** no picture of these fronts with their numbers is read (Mountford's card looks at the cottages from the burnt lots behind), so each number is white painted figures, about 4 in high, on the front door's top rail, as T-3737's rule puts figures on a door without a transom; a Roman or a block letter, dealt per house.
+
+**How to resolve:** a picture of a DeKoven Street front showing its number's place and form replaces the rule for that house; a directory or a source printing "No. 135" for Dalton's lifts it to attested; a directory entry giving a landmark's street number adds it (tools/place_1871_house_numbers.py reads it from the landmark's own `symbolic_location`).
+**Ticket:** T-3738.
+**Review:** `tools/place_1871_house_numbers.py`, `data/house_numbers/1871.json`, `renderers/web/js/house-numbers.js`.
+**Recorded:** 2026-11-28 (T-3738).
+
 ### L-pullman-corner-elm-withdrawn-3739 — The Pullman corner's parkway elm left out, where the Detroit print shows a trunk near the 18th Street crossing
 
 **Decision:** left out: the pictured elm at the north-east corner of Prairie Avenue and 18th Street
@@ -46829,7 +46841,9 @@ ordinances for these blocks.
 
 **The attic light (a later T-3730 pass, 2026-11-27).** The light in the south gable is built. K01 can now stand a light in a gable roof's end parapet (`gable_roof.ends.<side>.lights`, `generators/archetypes/k01_gable_lights.py`): the roof's one solid is cut to K06's reveal depth behind the parapet's face, K06 sets its frame, sashes, dark room and stone sill in the recess, and K01 lays its flat stone lintel over the head; the light must stand wholly in the parapet, its sill 0.15 m over the soffit and its lintel 0.1 m under the gable's top line. **Read:** on the Chicagology camera, the print's light (x 1460-1493 px, y 787-867) cast onto the south wall's plane stands with its jambs at u 19.04 and 19.82 and its clear head and sill at about 10.87 and 9.39 m, so it is built 0.75 m by 1.5 m, its centre 2.5 m behind the front, its sill at 9.35 m; rendered, it stands within about 5 px of the print's. **Invented:** its sash (K06's two-over-two flat sash, the kit's; the print shows two sashes, the upper one pale, at about 33 px across), its lintel and sill (K01's and K06's, the print showing a paler head and sill at that resolution), and its reveal in the kit's dressed stone. The Van Osdel camera cannot see it: 2140's mansard stands in front of it there.
 
-**How to resolve:** a recessed corner porch under a K01 front; the front's north part carried up to the cone's eave beside the tower; then both cameras re-run; a `to_m` per wall would lay the north flank's stone.
+**The front's north part (a later T-3730 pass, 2026-11-28).** The wall beside the tower is carried up. K01's gable roof can now raise the front's high-v part to an eave of its own (`gable_roof.raised_front`, `generators/archetypes/k01_gable_roof.py`): a wall block from inside the walls' tops to its soffit, and over it one closed roof solid — an eave box out the house's 0.3 m to the front and the south, a street face rising from that eave to just under the ridge, a hip falling south over the lower front's street slope, and a rear face buried in the attic behind the ridge. Its street face and the cheek it shows over the lower slope are laid in the front's rock-faced stone; its north end, the north wall carried up, keeps that wall's brick. **Read:** the eave at 11.2 m, the cone's eave course, which both pictures run on to the left of the drum (the Van Osdel print's pale wall up to about y 280 px, the Chicagology print's course at about y 790-800 px); where it starts, v 3.8, from where the Chicagology print's raised eave stops short of the valley (about x 1596 px); and the hip's 52 degrees, the roof's own pitch, which puts the valley where that print draws it climbing to the ridge near x 1554 px. On both cameras the build now stands within about 10 px of those (0.4 m on the Chicagology print, 0.5 m on the Van Osdel copy). **Invented:** the hip itself — neither picture sees the raised roof's south face whole, only the valley and the slate over the eave, and a hip is the plainest roof that makes that valley; the street face's 34 degrees, which is only what joins an 11.2 m eave to the ridge 4.0 m back; the eave box's section, the house's own; and the rear face, which no one can see. The eave box is plain fascia where the prints draw a moulded course continuing the cone's; at their scale that is under the stopping rule's foot.
+
+**How to resolve:** a recessed corner porch under a K01 front; then both cameras re-run; a `to_m` per wall would lay the north flank's stone.
 **Ticket:** T-3730 (piece 2 of T-1927, the S16 package of T-1837).
 **Review:** `data/reference_views/murdoch_house_2130_prairie/` (both match records, verdict `differs`); `docs/RESEARCH/photo-match/murdoch_house_2130_prairie/`.
 **Recorded:** 2026-11-26 (T-3730).
@@ -46983,6 +46997,38 @@ taking a deck that runs through to an end wall (a hip on three sides) would clos
 **Covers:** `sherman_house_2100_prairie_coach_house.as_standing_1904.form.coach_house`, `sherman_house_2100_prairie_coach_house.as_standing_1904.form.stories`, `sherman_house_2100_prairie_coach_house.as_standing_1904.form.construction`
 **Ticket:** T-1937.
 **Recorded:** 2026-11-27 (T-1937).
+
+### L-k12-2112-barn-1937 — The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks
+
+**Decision:** the district draft's alley building behind 2112 Prairie Avenue (T-1937) is refined in place, under its
+own id `rothschild_house_2112_prairie_coach_house`, onto the K12 coach-house kit (L-k12-coach-house-kit-2320), facing the
+alley on its west (`alley_side: west`), under the kit's gable, with a party wall at both ends (`east_end: party`), as
+1824's (L-k12-1824-stable-1935) and 2011's (L-k12-2011-stable-1938) stables are.
+**What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, by darkness centroids
+through the sheet's fitted similarity: one plain two-storey brick rectangle on the alley line, 8.62 m deep (columns 474.00
+and 520.36) and 14.50 m between its own wall lines (rows 1208.0 and 1286.0), lettered AUTO, with no roof line, wing or
+porch; the key's fire-wall sign at the alley end of its north and its south wall; two of the key's window marks on the
+alley wall, centred 2.69 m and 11.43 m south of the north wall line. Its north wall line is the one the sheet draws once
+with 2108 and 2110's shared coach house; its south wall stands 0.37 m from 2120's alley building. The draft had fitted a
+13.0 x 8.5 m rectangle short of both end walls; it is gone.
+**The date.** The 1911 sheet and the T-1842 census's carry-back (present_as_mapped), with the Chicago Daily Tribune's
+classified of 31 May 1910 ('2112 Prairie-av., brick barn' to rent; image record
+nps-2112-tribune-1910-05-31-brick-barn-to-rent, not yet a source record); the range claims 1904 and no more.
+**What is invented.** **The north end, 0.25 m:** 2108 and 2110's committed record takes its length from the Glessner
+House post (two 25 ft halves) and stands its south face 0.25 m north of the sheet's line, so this building's north face
+is carried on to that face, back to back as the sheet draws them, and it stands 14.75 m long, not 14.50. The roof: the
+kit's 40-degree gable, its ridge along the alley between the two party walls (the sheet draws none); the party walls'
+parapets and their 0.5 m returns past both eaves. The use for 1904 (a stable and coach house; AUTO is the 1911 use). The
+split of the two storeys into the kit's 3.6 m carriage room and 2.7 m loft. Every opening but the two marks' places: on
+the alley, a carriage bay 3.0 m clear between the marks under the loft hatch and hoist, a man door, a loft sash over each
+mark and over the door; on the yard, a door toward the house and three stable sash, a loft sash over each. The kit's
+1.8 m basement, its brick colour and 13-inch walls, its slate. **What is not.** The outline, its place, the two storeys,
+the brick, the two party walls and the two window marks' places are the sheet's.
+**How to resolve:** a view down the alley, a permit, or the Rothschild estate's papers would place the carriage door and
+the roof; the barn's 1910 rental notice or a later conversion permit might give its size.
+**Covers:** `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.coach_house`, `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.stories`, `rothschild_house_2112_prairie_coach_house.as_standing_1904.form.construction`
+**Ticket:** T-1937.
+**Recorded:** 2026-11-28 (T-1937).
 
 ### L-k12-2031-stable-1938 — The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark
 
@@ -47438,13 +47484,34 @@ Street and up Clark Street past the Sherman House; their flames, drawn as the ci
 fire over the load; and the people in the street stepping out of the way, which White's words allow
 and the staging holds everywhere (nobody comes within 2 m of a moving team). Frear's runaway
 "dashed her to the ground", a woman kneeling in the street: that is not staged in any telling.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight).
+
+**The night's crowd in the streets (T-3816, 2026-11-28):** beyond each stop's staged figures, the
+streets round the front carry the night's crowd, drawn far off by the crowd layer
+(`renderers/web/js/fire-crowd.js`). Attested: that the streets ahead of the fire were crowded with
+people carrying what they could, bundles, bedding and trunks dragged on cords ("The sidewalks were
+crowded with men, women and children, all carrying something", A p. 734; A p. 746), that people
+ran near the fire (Frear, A p. 736), and that sightseers went the other way toward it ("a continual
+stream of curious people ... crowding eagerly forward", Goodspeed 1871 pp. 292-293). Reconstructed:
+who is in which street and where (a seeded draw over the 1871 streets, wearing the dresses and
+looks of the scene's own carded townspeople); how many a metre of street and their shares
+fleeing, running and laden, by the minutes until the fire reaches that part of the street
+(`BANDS`: thickest in the half hour before it, none in its burnt district); their paces (a laden
+walk 1.0-1.45 m/s, a trunk 0.8-1.1, a hurry 1.5-2.1, a run 2.8-4.0, slowed by Weidmann's 1993
+speed-density relation); that each stream keeps to the walk on its right, so the two take opposite
+walks (lanes in counterflow, Helbing and Molnár 1995), with runners and trunks at the roadway's
+edge and its middle left to the teams; that sightseers stop a quarter hour short of the heat; that
+Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked one way and begun
+again; the loads as plain shapes on them; the run as the gait layer's measured run baked on
+each dress's far body; and the burning district's glow on them, an even orange light on their own
+colours (strongest by night and near the fire), not lit from where each fire stands.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
-(`createTeamsterAssembly` `loose`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815).
+(`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
+`renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -47676,3 +47743,50 @@ one global resident-or-loading slot, recorded/seeded ages and child geometry are
 **How to resolve:** period views or parcel planting evidence can replace a generic record with a sourced location and habit. Preserve the generic reconstruction label until that evidence exists.
 **Ticket:** T-3760.
 **Recorded:** 2026-11-25 (T-3760).
+
+### L-human-eye-focus-3836 — Ocular pivots and binocular attention
+
+**Decision:** a fitted eye rotates about the sphere fitted to its existing sclera rather
+than the original body's eye pivot. Compensated inverse binds preserve the shared
+geometry; fixed transform offsets prevent authored animation tracks from undoing the fit.
+An unchanged globe may move vertically by at most 4 mm to sit in its fitted lid opening,
+with its centre just above the opening's middle (10 percent of its height, at most 1 mm).
+The head and lid shape are retained, including small skin weights on the eye bones: their
+binds compensate the offset while private ocular position buffers translate the globes.
+No extra vertex or skeleton upload is required. Gaze starts between the fitted eyes and follows a nearby point with smooth
+binocular convergence, bounded at a reconstructed minimum focus distance of 0.35 m.
+The existing iris direction is calibrated against the actor's forward axis. These are
+reconstructed animation choices, not evidence of a historical person's eyesight or
+behaviour. Original portraits, head fits, skin and iris colours remain their existing
+references. The older full-skin photographic irises take the same bounded exposure and
+white-balance correction as their measured whites (per-channel gain 0.25 to 4), reducing
+the contrast from a shadowed source iris inside de-shadowed whites. No new mesh, image
+texture, light or draw pass is introduced. The iris and pupil share an approximate
+7.8 mm spherical corneal normal field; their exported silhouette remains unchanged.
+An iris with no image map receives reconstructed radial fibres (up to 14 percent
+modulation) and a soft dark limbal rim, filtered by screen derivatives. These are
+generic ocular detail, not measured individual anatomy; existing iris maps are retained.
+**Ticket:** T-3836.
+**Recorded:** 2026-11-28.
+
+### L-photo-skin-albedo-3839 — Photo margins and monochrome skin reconstruction
+
+**Basis:** Owner reports on 28 November 2026 show scan shading/grain, a face/body colour boundary, unobserved profile smears and overlapping moustaches. Existing cleared reference photographs and the existing person's body/complexion remain the inputs.
+**Decision:** Outside observed photographic coverage, reconstruct skin using the original body's skin texture scaled to the measured face tone. Multiscale blending extends observed colour differences only, excluding unobserved source samples. Detail fades inside the measured hull over 12, 24 and 56 tile texels; outside it, albedo is exactly the calibrated body skin. For monochrome archival faces, estimate a robust quadratic illumination field from feature-free upper-face skin, then retain 10 percent scan contrast on skin while preserving brows, lid outlines, lips and reviewed facial-hair regions. Nasal cast shadows at landmarks 98, 327 and 2 are restored with neighbouring skin rather than protected as three dark pigment circles; the unchanged fitted nose supplies its own shading. The existing chosen complexion supplies hue; the scan does not attest it. Monochrome lip pigment uses the existing body palette within the photographic contour, with source luminance bounded to 0.8–1.1 of that palette; photographed facial hair takes priority. These are display reconstructions, not recovered historical colour. Default photo NPCs use one photographic facial-hair layer; visitors may retain explicit generated facial-hair choices. August Billings' cap obscures his forehead and confused the original brow detector: twenty texture-only brow correspondences were redetected using an analysis-only cap mask and visually checked against the untouched source; the unpictured forehead uses calibrated body skin and does not drive the runtime hairline. John Glessner and August Billings have separately reviewed source moustache silhouettes: the original scan supplies the fibre coverage and bounded 0.8–1.2 detail, the existing hair palette supplies unattested colour, and inverse skin-calibration gains keep grey hair neutral. Perioral scan shadows outside that silhouette use the calibrated body skin, including the same 60 percent lip hue correction the body already applies; photographic coverage must not restore its uncorrected saturated-pink source texture. Original head-fit landmarks, geometry, photographs, identities, rights and source hashes remain unchanged. The existing atlas dimensions, one-detail-page policy and runtime texture budgets are retained.
+**Limits:** A single photograph cannot supply unseen side-face detail or true skin colour from a monochrome scan. Profile margins and lip pigment remain reconstructed; removal of scan grain does not establish photographic perfection or physical-GPU crowd performance.
+**Ticket:** T-3839.
+**Recorded:** 2026-11-28.
+
+### L-bodice-detail-3847 — Fitted cloth softens small chest detail
+
+**Decision:** At the owner’s request, covered upper-torso points of fitted bodices are locally relaxed, tapered away from cut edges, with a four-millimetre adult-scale limit and skin clearance retained. Their final varied normals are filtered only inside that garment mask, so body-fitting clearance cannot restore the pointed shading; skin, eyes and unmarked meshes are unchanged. This is a reconstructed cloth fit, not a measured garment or an alteration of the person’s face. Topology, UVs, skinning, materials and draw/texture budgets remain. The owner-requested six-view face template is a synthetic capture guide; generated unseen head views are reconstructed and never substitute for archival evidence.
+**Ticket:** T-3847.
+**Recorded:** 2026-11-28.
+
+### L-stirling-multiview-3848 — Owner-selected Dorothy and Alice six-view likenesses
+
+**Decision:** Apply the owner's revised six-view reference models of 28 November 2026 to Dorothy Sterling and Alice May Stirling in the existing 1904 Stirling household. The stored sheets are generated period derivatives of those inline references: neutral closed mouths, high-neck period blouses, swept-back hair and reconstructed unseen angles. They are stand-ins, not photographs of the historical daughters. A front and one true profile constrain each fitted head; both three-quarter views and the opposite profile additionally supply colour coverage, with the rear supplying the hair. The profile texture camera preserves the fitted pose rather than letting hidden-cheek landmarks rotate it again. The pale studio background is separated from the head by its observed row-wise border gradient before fitting profiles and hair; the older white-ground records retain their original mask. Patterned blouse pixels are excluded at the observed per-panel boundary. A nape concealed by white lace may use a reconstructed midline height; the back camera's vertical placement follows the observed hair top. Alice wears separate reconstructed period wire spectacles rather than modern frames painted into the face. The earlier two atlas references remain archived; the new full-head skins take runtime priority only for these exact people in 1904. Existing historical names, ages, household roles and body builds remain their records' claims. Photographed iris and sclera pixels are removed from eyelid skin before baking: the separate moving eye surfaces carry the iris and pupil, and moving lids continue the neighbouring skin gradient, with a six-pixel lash-line margin on the new sheets, rather than taking one pale fill colour. Every supplied face view is cleaned before projection; the atlas importer uses the same shared gradient function with its existing margin. This avoids a second photographic eye appearing during blinks without leaving a flat pale lid patch. Shared eye fitting, body-tone calibration and fitted-bodice smoothing also apply.
+**Evidence:** The owner supplied and explicitly selected the revised models in this project conversation. Sources owner_stirling_dorothy_turnaround_2026_11_28 and owner_stirling_alice_turnaround_2026_11_28 record that permission and the derivative files' exact hashes. The modern inline uploads are not published; no original-upload hash or historical appearance is asserted.
+**Limits:** Generated side and rear views approximate unseen form and may disagree with the original sitter. Hair styling, spectacle dimensions, head depth and neutral expression are reconstructed. Additional original photographs can replace those assumptions. Physical-GPU crowd timing remains unmeasured.
+**Ticket:** T-3848.
+**Recorded:** 2026-11-28.

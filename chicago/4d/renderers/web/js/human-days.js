@@ -763,6 +763,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   let clock = 0;
   const talks = new Map();
   const socials = new Set();
+  let socialSerial = 0;      // T-3812: a chat's id, for the street talk that voices it
   /** T-3504: how today's spans are played (planDay), made again when the date or the people change. */
   let plan = { date: undefined, map: new Map() };
   const playOf = (span) => {
@@ -1316,7 +1317,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const next = [0, 90, 180, 270].map((h) => ({ e: at.e + Math.sin(h * Math.PI / 180) * 1.4,
       n: at.n + Math.cos(h * Math.PI / 180) * 1.4 })).find((to) => clear(at, to) && !standClear?.(to));
     if (!next) return { ok: false, why: 'There is no room to chat here' };
-    const session = { members: [p, q], supervised: supervised || !!q.entry?.supervised, outing: (supervised || walk) && span.activity !== 'talk' ? span : null, walk, date: date(), started: clock, chatting: null, visitorRequested,
+    const session = { id: ++socialSerial, voiced: null, members: [p, q], supervised: supervised || !!q.entry?.supervised, outing: (supervised || walk) && span.activity !== 'talk' ? span : null, walk, date: date(), started: clock, chatting: null, visitorRequested,
       originals: [p, q].map((m) => spanAt(dayOn(m.b, date(), keyOf(m)), hour())) };
     socials.add(session);
     for (const [i, m] of session.members.entries()) {
@@ -1420,7 +1421,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const want = bearing(other.e - a.e, other.n - a.n);
       const off = Math.abs((((want - (a.heading ?? want)) % 360) + 540) % 360 - 180);
       if (off > FACE.slack_deg && !a.path) a.turnTo?.(want);
-      talk(a, Math.floor((clock - (s.chatting ?? clock)) / 4) % 2 === i);
+      // T-3812: while street talk voices this chat, its voice says who is talking.
+      if (!s.voiced) talk(a, Math.floor((clock - (s.chatting ?? clock)) / 4) % 2 === i);
       look(a, other, 1);
     }
   }
@@ -1431,8 +1433,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (s.walk && clock > s.walk.until && s.members.some((m) => followed(m.actor))) s.walk.until = clock + OUTING.followed_s;
       if (s.date !== date() || s.members.some((m, i) => unavailable(m)
         || spanAt(dayOn(m.b, date(), keyOf(m)), hour()) !== s.originals[i])
-        || (s.walk ? clock > s.walk.until
-          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60)))) {
+        || (!(s.voiced && clock < s.voiced.until) && (s.inPlace || (s.walk ? clock > s.walk.until
+          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60)))))) {
         endSocial(s); continue;
       }
       if (s.members.some(m => m.attending)) { for (const m of s.members) talk(m.actor, false); continue; }
@@ -2400,6 +2402,61 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       p.mode = p.actor.indoors ? 'in' : 'out';
       return true;
     },
+    /**
+     * T-3812 (the owner, 2026-11-28: "they should be conversations not just a one off line"):
+     * the two-person chats under way now, standing together and talking (not walking a leg of
+     * an outing), for street-talk.js to voice: [{ id, members: [actor, actor], since }].
+     */
+    chats() {
+      const out = [];
+      for (const s of socials) {
+        if (s.chatting === null || s.moving || s.members.length !== 2) continue;
+        if (!s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing && !m.attending)) continue;
+        if (dist(s.members[0].actor, s.members[1].actor) > 2.2) continue;
+        // (Still walking the last steps up to the other: not talking yet.)
+        if (s.members.some((m) => m.actor.path && !m.actor.path.arrived)) continue;
+        out.push({ id: s.id, members: s.members.map((m) => m.actor), since: s.chatting });
+      }
+      return out;
+    },
+    /** T-3812: a chat being voiced keeps going until its conversation is over (at most
+     *  `seconds` more), and its voice, not the four-second turns, says who talks. Off: null. */
+    voiceChat(id, seconds) {
+      const s = [...socials].find((x) => x.id === id);
+      if (!s) return false;
+      s.voiced = Number.isFinite(seconds) && seconds > 0 ? { until: clock + Math.min(seconds, 180) } : null;
+      return true;
+    },
+    /**
+     * T-3812 (the owner, 2026-11-28: "make sure that the people who are chatting are standing
+     * together and chatting and not walking around aimlessly"): two people out of doors and
+     * at rest side by side (a household at its door, two at their work by the same steps) stop
+     * where they stand and talk, turned to each other, as a chat of the day's: their work or
+     * round waits until the conversation is over (`seconds`, at most 180), then their day goes
+     * on. Returns the chat's id (for voiceChat and chats) or null when either is not free.
+     */
+    pairUp(a, b, seconds) {
+      if (!a || !b || a === b || !(Number.isFinite(seconds) && seconds > 0)) return null;
+      const pair = [a, b].map((x) => people.find((p) => p.actor === x));
+      const today = date(), h = hour();
+      if (pair.some((p) => !p || p.absent || unavailable(p) || !free(p) || p.mode !== 'out' || p.actor.indoors
+        || p.child || p.entry?.supervised || (p.actor.path && !p.actor.path.arrived) || p.job?.moving || followed(p.actor))) return null;
+      if (dist(a, b) > 2.2) return null;
+      const originals = pair.map((m) => spanAt(dayOn(m.b, today, keyOf(m)), h));
+      if (originals.some((s) => !s || s.indoors || s.away || s.duty)) return null;
+      const session = { id: ++socialSerial, voiced: { until: clock + Math.min(seconds, 180) }, members: pair, supervised: false,
+        outing: null, walk: null, date: today, started: clock, chatting: clock, visitorRequested: false, inPlace: true, originals };
+      socials.add(session);
+      for (const [i, m] of pair.entries()) {
+        m.social = session; m.job = null; m.round = null; m.phase = null; m.cur = null;
+        m.token = (m.token ?? 0) + 1;
+        m.actor.stopPath?.(); m.actor.path = null; talk(m.actor, false);
+        const here = { ...originals[i], round: undefined, at: local({ e: m.actor.e, n: m.actor.n }), activity: 'talk' };
+        m.span = here; m.play = here; m.mode = 'out';
+        m.actor.setState?.('standing');
+      }
+      return session.id;
+    },
     /** T-3525: whether a jaunt holds this figure as a host. */
     isHosted: (actor) => !!people.find((p) => p.actor === actor)?.hosted,
     /** Whether a person is held out by a call (human-duties.js leaves them be). */
@@ -2435,7 +2492,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         span: p.span ? { from: p.span.from, to: p.span.to, where: p.span.where ?? null,
           activity: p.span.indoors || p.phase === 'in' ? 'indoors' : ((p.round ? p.cur : null) ?? p.play ?? p.span).activity ?? 'stand' } : null,
         phase: p.phase ?? null, home: p.round?.home ?? null,
-        called: !!p.called, e: +p.actor.e.toFixed(2), n: +p.actor.n.toFixed(2),
+        called: !!p.called, chat: p.social?.id ?? null, e: +p.actor.e.toFixed(2), n: +p.actor.n.toFixed(2),
         on_way: p.passing?.door.id ?? null,
       }));
     },

@@ -13,6 +13,11 @@
 #                     admin account (Token Creator on that one account), so players sign in once
 #   <project>-ledger  the bucket holding each month's machine-hours (hours/YYYY-MM.json)
 #   a firewall rule   HTTPS (and HTTP for the certificate) to machines tagged chicago-stream
+#   play-chicago      the Cloud DNS zone play.chicago.polecat.live (the owner, 2026-11-28): each
+#                     session lands at <year>-<four letters>.play.chicago.polecat.live, an A record
+#                     the starter writes and deletes (DNS Administrator in this project). The zone is
+#                     delegated from polecat.live's own DNS by four NS records named play.chicago,
+#                     one for each of the zone's name servers (printed below)
 #   chicago-stream-starter  the Cloud Run service (tools/stream/starter), open to the browser;
 #                     who may start a machine is checked inside it, against the Firestore rules
 #   budget-alerts     the Pub/Sub topic the $100 budget reports to, pushed to the starter's
@@ -29,7 +34,7 @@ gc() { gcloud --project "$PROJECT" "$@"; }
 echo "== APIs"
 gc services enable compute.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
   pubsub.googleapis.com storage.googleapis.com billingbudgets.googleapis.com iam.googleapis.com cloudscheduler.googleapis.com \
-  iamcredentials.googleapis.com
+  iamcredentials.googleapis.com dns.googleapis.com
 
 echo "== accounts"
 for sa in stream-starter stream-machine; do
@@ -56,6 +61,17 @@ else
   echo "!! no firebase-adminsdk account readable in $FIREBASE_PROJECT: players sign in again inside the stream"
 fi
 
+# Clean addresses: the starter names each machine in the play zone, and takes the name away.
+gcloud projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:$STARTER" --role roles/dns.admin --condition None >/dev/null
+
+echo "== play zone"
+PLAY_ZONE=play-chicago
+PLAY_DOMAIN=play.chicago.polecat.live
+gc dns managed-zones describe "$PLAY_ZONE" >/dev/null 2>&1 || gc dns managed-zones create "$PLAY_ZONE" \
+  --dns-name "$PLAY_DOMAIN." --description "Chicago 4D cloud play: one name per session"
+echo "polecat.live needs NS records named play.chicago for each of:"
+gc dns managed-zones describe "$PLAY_ZONE" --format "value(nameServers)" | tr ';' '\n'
+
 echo "== ledger bucket"
 BUCKET="$PROJECT-ledger"
 gcloud storage buckets describe "gs://$BUCKET" >/dev/null 2>&1 \
@@ -79,7 +95,7 @@ SECRET=$(gc run services describe "$SERVICE" --region "$REGION" --format=json 2>
 [ -n "$SECRET" ] || SECRET=$(python3 -c 'import secrets; print(secrets.token_hex(24))')
 gc run deploy "$SERVICE" --source "$HERE/starter" --region "$REGION" --service-account "$STARTER" \
   --allow-unauthenticated --max-instances 2 --memory 256Mi --cpu 1 --timeout 600 --quiet \
-  --set-env-vars "LEDGER_BUCKET=$BUCKET,MACHINE_SA=$MACHINE,MAX_MACHINES=1,BUDGET_SECRET=$SECRET,GPUS=${GPUS:-l4},FIREBASE_SA=$FIREBASE_SA"
+  --set-env-vars "LEDGER_BUCKET=$BUCKET,MACHINE_SA=$MACHINE,MAX_MACHINES=1,BUDGET_SECRET=$SECRET,GPUS=${GPUS:-l4},FIREBASE_SA=$FIREBASE_SA,PLAY_ZONE=$PLAY_ZONE,PLAY_DOMAIN=$PLAY_DOMAIN"
 URL=$(gc run services describe "$SERVICE" --region "$REGION" --format "value(status.url)")
 
 echo "== budget stop"

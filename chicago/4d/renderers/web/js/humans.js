@@ -46,6 +46,7 @@ import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
+import { fitEyePivots } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { HairBudget } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
@@ -203,11 +204,39 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   if (typeof loader?.register === 'function') shareImageSources(loader);
   const entries = new Map();
   // Loading stays parallel; only one source's clothing work grids are live at once.
-  let preparing = Promise.resolve();
-  function prepare(gltf) {
-    const work = preparing.then(() => dress(gltf));
-    preparing = work.then(() => {}, () => {});
-    return work;
+  //
+  // T-3553 (owner, 2026-11-28, iPhone at 1619 Prairie: "Still a close up person problem"):
+  // the two maids a few steps off were the crowd's coarse body, faceless, for over a minute.
+  // Their figures were made, but their dress waited its turn to be worked as cloth behind
+  // every source asked for before it: the crowd's far bodies (lod3) and figures at the start
+  // point. The sources now wait NEAREST FIRST: each is ranked by the nearest figure that
+  // wants it (`rank`, metres, read again at each turn), a source with no figure by its
+  // level's own distance (LEVEL_M); equal ranks keep the order asked. The crowd's bodies are
+  // ranked by the nearest person it draws in each (crowd.js), so the stand-in of someone close
+  // is not left behind a figure far off, nor the far town behind figures further still.
+  // One at a time still.
+  const LEVEL_M = [0, 8, 20, 45];
+  const waiting = [];
+  let working = false;
+  const rankOf = (e) => {
+    if (!e.ranks.length) return LEVEL_M[e.lod] ?? LEVEL_M[LEVEL_M.length - 1];
+    let best = Infinity;
+    for (const r of e.ranks) { const m = typeof r === 'function' ? r() : r; if (m < best) best = m; }
+    return best;
+  };
+  async function work() {
+    if (working) return;
+    working = true;
+    while (waiting.length) {
+      let k = 0, best = rankOf(waiting[0].e);
+      for (let i = 1; i < waiting.length; i++) { const m = rankOf(waiting[i].e); if (m < best) { best = m; k = i; } }
+      const job = waiting.splice(k, 1)[0];
+      try { job.resolve(await dress(job.gltf)); } catch (err) { job.reject(err); }
+    }
+    working = false;
+  }
+  function prepare(gltf, e) {
+    return new Promise((resolve, reject) => { waiting.push({ gltf, e, resolve, reject }); void work(); });
   }
   let decoder = null;
   let variation = null;
@@ -237,10 +266,10 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     }
     return buf;
   }
-  async function parse(href) {
+  async function parse(href, e) {
     const gltf = await loader.parseAsync(await bodyBytes(href), String(new URL('.', href)));
     gltf.parser = null; // Geometry, materials and clips own the decoded resources.
-    return prepare(gltf);
+    return prepare(gltf, e);
   }
   async function dress(gltf) {
     // T-3553: collars, straps and belts sit on the cloth beneath, trousers bridge the seat, a
@@ -275,10 +304,23 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
 
   return {
     url,
-    acquire(assetId, lod) {
+    /**
+     * `rank` (T-3553): how near, in metres, the figure that wants it stands, or a function
+     * read at each turn (Infinity once it no longer wants it); the nearest wait goes first.
+     */
+    /** T-3553: whether `<assetId>.lod<lod>` is loaded and worked as cloth already (no wait). */
+    ready(assetId, lod) { return entries.get(`${assetId}.lod${lod}`)?.ready === true; },
+    acquire(assetId, lod, rank = null) {
       const key = `${assetId}.lod${lod}`;
       let e = entries.get(key);
-      if (!e) { e = { refs: 0, gltf: parse(url(assetId, lod)) }; entries.set(key, e); }
+      if (!e) {
+        e = { refs: 0, lod, ranks: [], gltf: null };
+        e.gltf = parse(url(assetId, lod), e);
+        // Ready, its rank no longer matters: let go of who asked.
+        e.gltf.then(() => { e.ranks = []; e.ready = true; }, () => {});
+        entries.set(key, e);
+      }
+      if (rank != null && !e.ready) e.ranks.push(rank);
       e.refs++;
       e.gltf.catch(() => entries.get(key) === e && entries.delete(key));
       return e.gltf;
@@ -651,7 +693,9 @@ export class HumanActor {
     }
     this.wanted = lod;
     const assetId = this.instance.appearance.asset_id;
-    const job = Promise.all([this.assets.acquire(assetId, lod), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
+    // T-3553: this figure's source is worked as cloth in its turn by how near it stands.
+    const rank = () => (this.disposed || this.wanted !== lod ? Infinity : this.distance ?? Infinity);
+    const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
       if (this.disposed || this.wanted !== lod) { this.assets.release(assetId, lod); return this.body; }
       // T-3572: built in its turn (queueBuild), and not at all if it is no longer wanted then.
       const next = await queueBuild(this, () => (this.disposed || this.wanted !== lod ? null
@@ -671,6 +715,39 @@ export class HumanActor {
     this.pending = job;
     job.finally(() => { if (this.pending === job) this.pending = null; }).catch(() => {});
     return job;
+  }
+
+  /**
+   * T-3553 (owner, 2026-11-28, cloud play at 1726 Prairie: James R. Walker "looked like a box
+   * of triangles here for about 20 secs before he came to look real"). A figure come near
+   * waits for its level's source to be worked as cloth; meanwhile the crowd drew its coarse
+   * shared body in his place. Where a coarser level the tier allows is ready already (the
+   * crowd's own lod3 usually is: it built that shared body from it), the figure is built at
+   * that level first, his own face, colours and clothes, in a fraction of a second, and the
+   * level he wants takes its place when it comes (the interim is parked, as any level is).
+   */
+  interimFor(lod) {
+    const store = this.assets, assetId = this.instance.appearance.asset_id;
+    if (!(lod >= 0) || typeof store.ready !== 'function' || store.ready(assetId, lod)) return;
+    const allowed = HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full;
+    const at = allowed.find((x) => x > lod && store.ready(assetId, x));
+    if (at == null) return;
+    this.interim = at;
+    this.counters.interims = (this.counters.interims ?? 0) + 1;
+    Promise.all([store.acquire(assetId, at), store.variation?.() ?? null]).then(async ([gltf, variation]) => {
+      const unwanted = () => this.disposed || !!this.body;
+      const next = unwanted() ? null : await queueBuild(this, () => (unwanted() ? null
+        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, at, variation) : this.build(gltf, at, variation)));
+      if (!next) { store.release(assetId, at); return; }
+      if (this.prepare) {
+        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = false; m.receiveShadow = this.distance < SHADOW_M; }
+        try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
+      }
+      if (this.disposed) { this.teardown(next); return; }
+      // The level wanted came first after all: kept for a swap back, as a level drawn before is.
+      if (this.body) { if (this.parked.has(at) || this.body.lod === at) this.teardown(next); else { next.parkedAt = this.clock; this.parked.set(at, next); this.prune(); } return; }
+      this.show(next);
+    }).catch(() => {});
   }
 
   /** Draw `next` in place of the body drawn now, which is parked, not let go. */
@@ -795,7 +872,7 @@ export class HumanActor {
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
-    dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null });
+    dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true });
     if (this.variation?.photoFace) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
@@ -852,6 +929,9 @@ export class HumanActor {
     if (hair?.face?.morphTargetDictionary && Object.keys(hair.face.morphTargetDictionary).length) faces.push(hair.face);
     // T-3639: the pieces skinned to the same bones share one skeleton, so each figure's bone
     // matrices are computed and uploaded once a frame, not once per piece (human-skeletons.js).
+    // Late tailoring creates skinned coat/tie pieces. Fit the eyes after those
+    // exist so every piece receives the same compensated inverse binds.
+    fitEyePivots(scene);
     shareSkeletons(scene);
     const mixer = new THREE.AnimationMixer(scene);
     mixer.addEventListener('finished', (ev) => { if (ev.action === this.body?.oneShot) this.endGesture(); });
@@ -1179,6 +1259,7 @@ export class HumanActor {
     this.counters.updates++;
     this.root.visible = !!this.body;
     if (lod !== this.lod && lod !== this.wanted) this.setLod(lod).catch(() => {});
+    if (!this.body && this.interim == null) this.interimFor(lod);
     if (!walkedAway) this.walk(dt);
     // T-3472: the ground covered this frame, which is what the gait's phase advances by.
     const moved = Math.hypot(this.e - e0, this.n - n0);

@@ -24,6 +24,8 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
+/** T-3816: free roam through the Great Fire starts here, three minutes before the barn catches. */
+const FIRE_ROAM_FROM = '1871-10-08T20:57';
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -111,6 +113,7 @@ import { createVessels } from './vessels.js';
 import { insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions } from './humans.js';
 import { createCrowd } from './crowd.js';
+import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
 import { createJauntHosts } from './jaunt-hosts.js';
@@ -2886,12 +2889,19 @@ async function boot() {
     // heap for Full's backing triangles. Balanced shares Light's asset and stands inside
     // its ceiling without it. Receipts: docs/RESEARCH/calumet-walk-budget-3012/.
     if (!inspectionLod || detailLevel==='balanced') return;
-    // NOT ON A WEAK DESKTOP (2026-11-24). The filter trades CPU for triangles, and
-    // an integrated-graphics desktop is CPU-bound: on an i5-10400 / UHD 630 it
-    // tested ~10,000 pieces a frame to leave out 44,000 of 2.7M triangles, and
-    // took Light from 22.1 fps to 8.4 (Light then ran at less than half of
-    // Balanced's 20.9). Phones keep it; `?viewocclude=1` forces it on to compare.
-    if (weakDesktop && params.get('viewocclude') !== '1') return;
+    // OFF UNLESS ASKED, ON EVERY DEVICE (2026-11-29). The filter trades CPU for
+    // triangles, and measured on real hardware the CPU costs more than the triangles
+    // save, everywhere it was read. 1904, walking eye height, filter on / off, fps:
+    //   Apple M5 Max, Full   east down 18th 7.3 / 33.7, between Prairie's east houses
+    //                        29 / 44.7, Calumet's east walk at 20th 15.7 / 31
+    //   Apple M5 Max, Light  8 / 39.7, 35.3 / 58.7, 18 / 39
+    //   cloud L4 machine     turning, 10.7 / 17
+    //   i5-10400 / UHD 630   Light 8.4 / 22.1 (2026-11-24)
+    // At Calumet, the stand it was built for, it leaves out 2.7M of Full's 5.6M
+    // triangles and still halves the frame rate: it tests ~50,000 pieces a frame in
+    // JavaScript. The 2026-10 budget readings it was kept on were triangle counts on
+    // software GL, not frame times. `?viewocclude=1` turns it on to compare.
+    if (params.get('viewocclude') !== '1') return;
     const batches=[...buildings.batches];
     for(const group of [railway.group,terrain.group,streets.group])
       group.traverse(o=>{if(o.isBatchedMesh)batches.push(o);});
@@ -4623,17 +4633,37 @@ async function boot() {
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
     api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel,
-      heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'),
+      heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
         ...(api.humans.records ?? []).map((r) => r.appearance?.asset_id)].filter(Boolean))] });
     scene3d.add(api.crowd.group);
-    // T-3812 (the owner, 2026-11-27: "street talk"): people near the visitor say short things
-    // aloud now and then, and answer a greeting, in the stock voice for their kind (street-talk.js).
+    // T-3816 (the owner, 2026-11-27: crowds "running around ... carrying things", drawn without
+    // blowing the budgets): at a fire time, the night's crowd in the streets round the front,
+    // fleeing laden, running near it and sightseers going the other way (fire-crowd.js), drawn
+    // by the same layer within its tier's caps. The city before the fire has none.
+    if (daysScene === '1871' && typeof contextCity?.streetRows === 'function') {
+      let fireCrowd = null;
+      api.crowd.addSource({
+        outdoors: (v, within, limit) => {
+          const engine = fireState.engine;
+          if (!engine || engine.minute === null || engine.minute === undefined) return [];
+          fireCrowd ??= createFireCrowd({ streets: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n),
+            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel });
+          return fireCrowd.outdoors(v, within, limit);
+        },
+      });
+      api.fireCrowd = { get stats() { return fireCrowd?.stats ?? null; } };
+    }
+    // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
+    // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
+    // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
+    // for their kind (street-talk.js).
     if (daysScene === '1904') {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
-          humans: api.humans, hour: sunHour, season: () => api.humans?.season ?? null,
+          humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
+          ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open.
           busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open,
@@ -6497,6 +6527,92 @@ async function boot() {
     } finally { blockGrow.opening = false; }
   }
   api.blockGrow = blockGrow;
+  // T-3816 (the owner, 2026-11-28: free roam "starting at the O'Leary barn at the start of the
+  // fire", watching it spread "in real time", speeding it up, jumping to an hour or to "an area
+  // in the city just outside the burning area"): the Great Fire on a clock the visitor runs, over
+  // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
+  // first use; Leave puts the fire out and gives back the scene's own hour.
+  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 } };
+  async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
+    if (String(YEAR) !== '1871' || fireRoam.opening) return false;
+    fireRoam.opening = true;
+    try {
+      const [{ mountFireClockBar }, clockMod, { isoOf: fireIso, minutesOf: fireMinutes }] = await Promise.all([
+        import('./fire-clock-view.js'), import('./fire-clock.js'), import('./fire-map.js')]);
+      // A jaunt runs its own fire hours: the clock is free roam's.
+      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      const anchorAt = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+      const stand = (where) => {
+        if (!where) return false;
+        hud.setFly(false, { announce: false });
+        walker.teleport({ local_e: where.local_e ?? where.e, local_n: where.local_n ?? where.n, yaw_deg: where.yaw_deg ?? 0, pitch_deg: 0 });
+        return true;
+      };
+      const minute = () => fireState.engine?.minute ?? null;
+      const setMinute = (m, { rate: r = fireState.engine?.rate ?? 0 } = {}) => {
+        fireRoam.sky.m = m; fireRoam.sky.at = performance.now();
+        return api.fire.set(fireIso(Math.floor(clockMod.clampMinute(m))), { rate: r, light: true });
+      };
+      stand(place ? anchorAt(place) : null);
+      const startMin = at ? fireMinutes(at) : (minute() ?? fireMinutes(clockMod.FIRE_START));
+      await setMinute(startMin, { rate });
+      fireRoam.bar?.close();
+      navigatorUi?.dock();
+      fireRoam.bar = mountFireClockBar(document.body, {
+        clock: {
+          minute, rate: () => fireState.engine?.rate ?? 0,
+          set: (m, o) => { void setMinute(m, o); },
+          setRate: (r) => { fireState.rate = r; fireState.engine?.setRate(r); },
+        },
+        go: {
+          barn: () => stand(anchorAt(clockMod.BARN.anchor)),
+          moment: (id) => {
+            const mo = clockMod.MOMENTS.find((x) => x.id === id);
+            if (!mo) return;
+            stand(anchorAt(mo.anchor));
+            void setMinute(fireMinutes(mo.at));
+          },
+          edge: () => {
+            const m = minute();
+            if (m === null || !fireState.engine || typeof contextCity?.streetRows !== 'function') return null;
+            const engine = fireState.engine;
+            fireRoam.edges ??= clockMod.createEdgeFinder({ rows: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n) });
+            const where = fireRoam.edges.edge({ e: walker.state.e, n: walker.state.n }, m, clockMod.edgeAhead(engine.rate));
+            if (where) stand(where);
+            return where;
+          },
+        },
+        standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute()),
+        onLeave: () => { fireRoam.bar = null; void api.fire.set(null); },
+      });
+      return true;
+    } finally { fireRoam.opening = false; }
+  }
+  // The sky follows the running clock: relit every ten fire minutes at most every two seconds
+  // (a relight is a sky bake, too dear for every frame or every fire minute at speed).
+  api.fire.onFire((iso) => {
+    if (!fireRoam.bar || !iso || !(fireState.engine?.rate > 0)) return;
+    const m = fireState.engine.minute, now = performance.now();
+    if (fireRoam.sky.m !== null && Math.abs(m - fireRoam.sky.m) < 10) return;
+    if (now - fireRoam.sky.at < 2000) return;
+    fireRoam.sky.m = m; fireRoam.sky.at = now;
+    void api.timeOfDay.set(iso.slice(11, 16), { date: iso.slice(0, 10), transient: true });
+  });
+  api.fireRoam = {
+    open: (o) => openFireRoam(o),
+    get bar() { return fireRoam.bar; },
+  };
+  // Home's fourth choice in 1871: free roam from the O'Leary barn, the fire about to catch.
+  {
+    const fireBtn = document.getElementById('welcome-fire');
+    if (fireBtn && String(YEAR) === '1871') {
+      fireBtn.hidden = false;
+      fireBtn.addEventListener('click', () => {
+        if (!api.welcome?.enter('spawn')) return;
+        void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 });
+      });
+    }
+  }
   let guideFaq = null; // T-2662
   const jauntCatalogs = {}; // T-2666: each destination's Jaunt catalog, for Guide › For teachers
   // T-2634: Free roam's one-time tip, once per device.
@@ -7792,6 +7908,13 @@ async function boot() {
           open: (id) => openBlockGrow(id),
           get active() { return !!blockGrow.bar; },
         },
+        // T-3816: the Great Fire in free roam (1871): from the barn, or where the visitor stands.
+        fireRoam: {
+          available: String(YEAR) === '1871',
+          start: () => openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 }),
+          here: () => openFireRoam({ rate: 1 }),
+          get active() { return !!fireRoam.bar; },
+        },
         // T-2825: the record as the card says it — its notes without a ticket, a record id or
         // a file path, once the scene's reader overlay is in (inspectSummaries waits for it).
         record: (id) => {
@@ -8363,6 +8486,8 @@ async function boot() {
     // A 0.05 s visual-effects step made human clips/routes crawl on slow devices.
     api.humans?.update(frameDt, camera, walker.state, visualDt);
     // T-3555: after the figures, so a figure that left its range this frame is a card at once.
+    // T-3816: the burning district's light on the crowd (none when the fire is out).
+    api.crowd?.setGlow?.(fireState.engine?.glow ?? 0);
     api.crowd?.update(frameDt, camera, walker.state);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with

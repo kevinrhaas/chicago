@@ -1,4 +1,96 @@
 export const CHANGELOG = [ // newest first
+  { v: 3348, ts: '2026-11-29T04:20:19.275Z', date: 'Nov 28, 2026, 10:20 PM CT', title: 'People stop to talk', kind: 'fix',
+    items: [
+      'Two people talking on Prairie Avenue now stand together, turned to each other, until their conversation is done, then go back to what they were doing.',
+    ] },
+  { v: 3347, ts: '2026-11-29T04:08:16.262Z', date: 'Nov 28, 2026, 10:08 PM CT', title: 'Smoother frame rate on every device, and in the cloud', kind: 'fix',
+    items: [
+      'The town draws up to five times as many frames a second at High and phone detail in 1904.',
+      'Cloud play turns at about 60% more frames a second.',
+      'The cloud picture streams at a steady 60 a second and eases its quality on a slow line.',
+    ] },
+  { v: 3346, ts: '2026-11-29T02:19:32.697Z', date: 'Nov 28, 2026, 8:19 PM CT', title: 'Email accounts are confirmed, and invitations sign you in', kind: 'improvement',
+    items: [
+      'A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.',
+      'An invitation\'s button signs you straight in on any device, with no password to set up.',
+    ] },
+  { v: 3345, ts: '2026-11-29T02:10:16.809Z', date: 'Nov 28, 2026, 8:10 PM CT', title: 'Cloud play shows its machine starting up', kind: 'feature',
+    items: [
+      'While a cloud machine starts, a green terminal ticks off each real step with a progress meter, over a shifting tunnel.',
+      'The stream opens only once its video is ready, so the black Connecting screen is brief.',
+    ] },
+  { v: 3344, ts: '2026-11-29T01:59:53.526Z', date: 'Nov 28, 2026, 7:59 PM CT', title: 'Updated Stirling likenesses, natural eyes and smoother bodices', kind: 'fix',
+    items: [
+      'Photographic eyes stay off the eyelids; eyes focus together naturally.',
+      'Photo faces blend into skin, with cleaner archival facial hair.',
+      'Fitted bodices soften small chest details.',
+      'Dorothy and Alice use updated period models and full-head photo textures.',
+    ] },
+  { v: 3343, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Enter 4D Chicago waits in the home page bar', kind: 'improvement',
+    items: [
+      'Once you scroll past the opening film, a quiet Enter 4D Chicago button fades into the top bar.',
+      'It steps aside at the Choose a year deck, which keeps its own large button.',
+    ] },
+  { v: 3342, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Walk the city through the Great Fire', kind: 'feature',
+    items: [
+      'In 1871, choose The Great Fire on Home to start at the O\'Leary barn just before it catches, with the fire spreading in real time.',
+      'Run the clock faster, hold it, jump to an hour and place, or go to the street the fire reaches next.',
+    ] },
+  { v: 3341, ts: '2026-11-29T01:26:50.118Z', date: 'Nov 28, 2026, 7:26 PM CT', title: 'Cloud play opens at a chicago.polecat.live address', kind: 'improvement',
+    items: [
+      'Each cloud session now lands at its own name, such as 1904-k7m2.play.chicago.polecat.live, instead of a string of numbers.',
+    ] },
+  { v: 3340, ts: '2026-11-29T01:26:50.118Z', date: 'Nov 28, 2026, 7:26 PM CT', title: 'No more triangle people right in front of you', kind: 'fix',
+    items: [
+      'Someone who walks up close is drawn at once in a lighter version of their own figure, face and clothes, never the rough far shape.',
+      'Their finest detail replaces it when ready.',
+    ] },
+  { v: 3339, ts: '2026-11-29T00:27:27.438Z', date: 'Nov 28, 2026, 6:27 PM CT', title: 'Launch page: each year offers Play here or the cloud', kind: 'feature',
+    items: [
+      'Choosing a year opens its two ways in on the tile itself; on a phone, tap it.',
+      'Play here runs on your own computer; how smooth depends on the machine.',
+      'The cloud offers Play from the cloud, or Join the cloud waitlist.',
+    ] },
+  { v: 3338, ts: '2026-11-28T22:40:37.429Z', date: 'Nov 28, 2026, 4:40 PM CT', title: 'Crowds fill the streets on the fire night', kind: 'feature',
+    items: [
+      'At every Great Fire stop, the streets ahead of the fire fill with people fleeing with bundles, bedding and trunks.',
+      'Near the fire they run, and sightseers push the other way along the opposite sidewalk.',
+    ] },
+  { v: 3337, ts: '2026-11-28T21:01:34.437Z', date: 'Nov 28, 2026, 3:01 PM CT', title: '2140 Prairie\'s round tower now stands on its corner', kind: 'fix',
+    items: [
+      'The Tucker/Smith house\'s round tower moved about two metres to the Prairie and 22nd Street corner, where both old photographs show it.',
+      'Its drum now meets the columned porch directly, as the photographs show it.',
+    ] },
+  { v: 3336, ts: '2026-11-28T20:47:15.719Z', date: 'Nov 28, 2026, 2:47 PM CT', title: 'The Rothschild barn behind 2112 Prairie', kind: 'feature',
+    items: [
+      'Behind 2112 Prairie stands a two-storey brick barn on the alley, wall to wall with its neighbours, as the 1911 fire-insurance map draws it.',
+      'Brick fire walls close both ends of its slate gable; stable windows sit where the map marks them, a carriage door and hoist between.',
+    ] },
+  { v: 3335, ts: '2026-11-28T20:38:19.110Z', date: 'Nov 28, 2026, 2:38 PM CT', title: 'Overhear the people of 1904 talking', kind: 'improvement',
+    items: [
+      'Two people chatting on Prairie Avenue now talk it through, turn by turn. Faint from across the street, clear beside them.',
+      'Nobody calls out to you unasked; greet someone and they answer.',
+    ] },
+  { v: 3334, ts: '2026-11-28T17:55:30.559Z', date: 'Nov 28, 2026, 11:55 AM CT', title: 'People right beside you are drawn whole sooner', kind: 'fix',
+    items: [
+      'Walking up to a household on its front steps, the people nearest you are now dressed first, instead of after the far crowd.',
+      'On a phone the two maids at 1619 Prairie waited over a minute as rough grey shapes.',
+    ] },
+  { v: 3333, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '2130 Prairie\'s front wall rises beside its tower', kind: 'improvement',
+    items: [
+      'The north part of 2130 Prairie\'s front now rises as stone wall to the tower\'s eave, as both photographs show, under its own slate roof.',
+    ] },
+  { v: 3332, ts: '2026-11-28T16:12:17.685Z', date: 'Nov 28, 2026, 10:12 AM CT', title: '1871\'s DeKoven Street houses show their street numbers', kind: 'feature',
+    items: [
+      'The O\'Leary cottage at No. 137 and its neighbours at 133, 134 and 135 carry painted numbers on their front doors.',
+      'Only numbers the period\'s sources print are shown; landmarks known by name and corner show none.',
+    ] },
+  { v: 3331, ts: '2026-11-28T15:11:12.032Z', date: 'Nov 28, 2026, 9:11 AM CT', title: 'The fire\'s West Side stops show the buildings they name', kind: 'feature',
+    items: [
+      'St. Paul\'s is a white frame church with a cupola, burning, with Bateham\'s mills and kindling piles behind.',
+      'Parmelee\'s new brick stable stands empty at Jackson and Franklin; Wright\'s livery stable burns at State and Kinzie.',
+      'The Sherman House stop now faces the Sherman House.',
+    ] },
   { v: 3330, ts: '2026-11-28T14:53:38.890Z', date: 'Nov 28, 2026, 8:53 AM CT', title: 'One ticket, one builder: a live claim can\'t be overridden', kind: 'fix',
     items: [
       'Nothing in the town changed. Two builders took the same ticket 33 seconds apart this morning and built one stable twice.',
