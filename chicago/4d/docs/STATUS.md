@@ -5,8 +5,9 @@
   front now records its vertex ranges per cell buffer (`userData.ranges`), and city-fire.js binds
   them like the far tier: charred (soot or char), glowing at its openings while it burns (the heat
   rides in the vertex colour in steps of 4), brought down with a frame front, its signs burned
-  away, and once a masonry roof has burned through, a ragged shell: wall tops broken between 0.74
-  and 1.0 of the eave in 2.7 m stretches, the stand-in lowered to 0.74 under it.
+  away, and once a masonry roof has burned through, a broken shell: each front's wall top falls
+  away from one end to the other between 0.74 and 1.0 of its eave (one line for all its parts,
+  so no cornice bracket is left in the air), the stand-in lowered to 0.74 under it.
 - **Fire light.** One directional light from the burning district (strength the sky glow's
   `glowNear`, x night), and ember fires and a red char on a fallen named frame structure. The
   church is down at the stop's hour by the account (Andreas p. 717), so it is its smouldering ruin
