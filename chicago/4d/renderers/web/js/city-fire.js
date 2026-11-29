@@ -368,8 +368,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         col.setRGB(p.paint.r * lerp(1, mult[0], charK), p.paint.g * lerp(1, mult[1], charK), p.paint.b * lerp(1, mult[2], charK));
         // T-3869: a frame structure brought down glows dull red through its char while it smoulders.
         if (nb.rec.fate === 'collapses' && st.embers > 0.05) {
-          const em = st.embers * lerp(0.25, 0.6, night);
-          col.r += 0.55 * em; col.g += 0.1 * em; col.b += 0.02 * em;
+          const em = st.embers * lerp(0.3, 0.8, night);
+          col.r += 0.75 * em; col.g += 0.16 * em; col.b += 0.03 * em;
         }
         p.batch.setColorAt(p.i, col);
       }
