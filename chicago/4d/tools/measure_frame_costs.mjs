@@ -260,16 +260,13 @@ for (const year of YEARS) for (const vp of VIEWPORTS) {
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${PORT}/renderers/web/index.html?year=${year}&anchor=${stand.anchor}`);
   await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 1_500_000 });
-  // Into the town as a visitor goes: the arrival's button, then the welcome's Free roam. Under
+  // Into the town as a visitor goes: the welcome, then its Free roam. Under
   // the gate the walk and the people are held and every frame is fingerprinted (gate-frame.js),
   // so a reading taken there is not a reading of the town.
-  if (await page.evaluate(() => window.__chicago4d.welcome?.state === 'arrival')) {
-    await page.locator('#gate-btn').click({ timeout: 120_000 });
-    await page.waitForFunction(() => window.__chicago4d.welcome?.state !== 'arrival', null, { timeout: 120_000 });
-  }
   const boot = await page.evaluate(async ({ detail, stand, pacing }) => {
     const a = window.__chicago4d;
-    if (a.welcome?.state === 'welcome') a.welcome.enter('spawn');
+    if (a.welcome?.state !== 'welcome') a.welcome.show();
+    a.welcome.enter('spawn');
     if (a.welcome?.state !== 'world') throw new Error(`still under the gate: welcome ${a.welcome?.state}`);
     document.getElementById('control-help-gotit')?.click();
     document.exitPointerLock?.();
