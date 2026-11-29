@@ -2624,6 +2624,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_directory_fronts.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_1871_street_walls.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_book_page_index.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6810,6 +6818,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_k07_swept_straight.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_k08_apron_band.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6867,10 +6879,6 @@
       "wrote_ignored": []
     },
     "tools/test_k10_mansard_cornice.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_k07_swept_straight.py": {
       "wrote": [],
       "wrote_ignored": []
     },
