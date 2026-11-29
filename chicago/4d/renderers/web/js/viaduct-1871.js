@@ -33,12 +33,16 @@ const IRON = [0.2, 0.2, 0.22];
 
 class Mesher {
   constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; this.i = []; }
+  /** A quad a-b-c-d, wound to face `nrm` whichever order its corners come in. */
   quad(a, b, c, d, nrm, color, us = 1, vs = 1) {
     const k = this.p.length / 3;
     for (const [q, u, v] of [[a, 0, 0], [b, us, 0], [c, us, vs], [d, 0, vs]]) {
       this.p.push(q[0], q[1], q[2]); this.n.push(nrm[0], nrm[1], nrm[2]); this.uv.push(u, v); this.c.push(color[0], color[1], color[2]);
     }
-    this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const facing = (uy * vz - uz * vy) * nrm[0] + (uz * vx - ux * vz) * nrm[1] + (ux * vy - uy * vx) * nrm[2];
+    if (facing >= 0) this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    else this.i.push(k, k + 2, k + 1, k, k + 3, k + 2);
   }
   /** A box from a centre (world x, y, z), half sizes along its own axes u (horizontal), up, w. */
   box(cx, cy, cz, ux, uz, hu, hy, hw, color) {

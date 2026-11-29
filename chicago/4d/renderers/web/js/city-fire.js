@@ -51,7 +51,11 @@ const SOOT = [0.2, 0.17, 0.155];      // stone and brick walls, smoked black but
 const TREE = [0.16, 0.13, 0.1];       // a scorched tree
 const TREE_BARE_MIN = 12;             // T-3751: minutes after the front before a tree's leaves are gone
 /** T-3869: the fire glow's light on the town at full strength (night, at the front). */
-const GLOW_K = 1.6;
+const GLOW_K = 2.2;
+/** T-3869: where a burnt-out masonry block's broken wall tops begin, a share of its eave height. */
+const SHELL_FOOT = 0.74;
+/** A stretch of wall's own 0..1, cheap enough to ask per vertex. */
+const jag = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 } };
 
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
@@ -405,7 +409,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       en.code = en.rec.code; dirty.add(en.mesh);
       const st = en.rec.st, a = en.mesh.instanceMatrix.array, c = en.mesh.instanceColor.array, o = en.i * 16;
       for (let k = 0; k < 16; k++) a[o + k] = en.m0[k];
-      const ys = en.rec.kind === 'frame' ? 1 - 0.94 * st.fall : en.rec.kind === 'tree' ? 1 - st.fall : 1 - 0.68 * st.fall;
+      // T-3869: a masonry block whose roof has burned through is a shell: its stand-in comes down
+      // to the foot of its broken wall tops (SHELL_FOOT), which its detail front draws jagged above.
+      const ys = en.rec.kind === 'frame' ? 1 - 0.94 * st.fall : en.rec.kind === 'tree' ? 1 - st.fall
+        : (1 - 0.68 * st.fall) * lerp(1, SHELL_FOOT, smooth(st.roof));
       if (ys !== 1) { a[o + 4] *= ys; a[o + 5] *= ys; a[o + 6] *= ys; }
       const mult = en.rec.kind === 'frame' ? CHAR : en.rec.kind === 'tree' ? TREE : SOOT;
       const heatQ = en.rec.kind === 'tree' ? 0 : Math.round(clamp(Math.max(st.heat, st.embers * 0.55), 0, 1) * 15);
@@ -442,13 +449,19 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const st = en.rec.st, frame = en.rec.kind === 'frame', base = en.rec.base;
       const pos = en.mesh.geometry.getAttribute('position').array;
       const ys = frame ? 1 - 0.94 * st.fall : 1 - 0.68 * st.fall;
-      const eave = base + en.rec.h + 1.2, unroof = frame ? 0 : smooth(st.roof);
+      const h = en.rec.h, unroof = frame ? 0 : smooth(st.roof);
       const gone = en.sign && st.char > 0.3;
       for (let v = en.v0, j = 0; v <= en.v1; v++, j += 3) {
         if (gone) { pos[v * 3] = en.p0[0]; pos[v * 3 + 1] = en.p0[1]; pos[v * 3 + 2] = en.p0[2]; continue; }
+        const x = en.p0[j], z = en.p0[j + 2];
         let y = en.p0[j + 1];
-        if (unroof > 0 && y > eave) y = lerp(y, eave, unroof);
-        pos[v * 3] = en.p0[j]; pos[v * 3 + 1] = base + (y - base) * ys; pos[v * 3 + 2] = en.p0[j + 2];
+        if (unroof > 0 && y > base + SHELL_FOOT * h) {
+          // The wall's broken top: its cornice, mansard and roof gone, the wall standing ragged
+          // between SHELL_FOOT and its full height in 2.7 m stretches.
+          const cut = base + h * (SHELL_FOOT + (1 - SHELL_FOOT) * jag(Math.floor(x / 2.7), Math.floor(z / 2.7)) * 0.95);
+          if (y > cut) y = lerp(y, cut, unroof);
+        }
+        pos[v * 3] = x; pos[v * 3 + 1] = base + (y - base) * ys; pos[v * 3 + 2] = z;
       }
       if (en.c0) {
         const cl = en.mesh.geometry.getAttribute('color').array, mult = frame ? CHAR : SOOT;
@@ -630,7 +643,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           if (flames >= F * 0.75) break;
           const I = st.embers * (0.6 + 0.4 * hash01(`${rec.key}:${h.seed}`));
           if (I < 0.1) continue;
-          fx.flame(h.x, rec.base + 0.1, h.z, 1.4 + rec.w * 0.12, (0.5 + 1.8 * I) * flick(h.seed), 0.55 + 0.4 * I, h.seed);
+          const hy = rec.named ? rec.base + (rec.top - rec.base) * 0.1 : rec.base + 0.1;
+          fx.flame(h.x, hy, h.z, 1.4 + Math.min(rec.w, rec.d) * 0.12, (0.5 + 1.8 * I) * flick(h.seed), 0.55 + 0.4 * I, h.seed);
           flames++;
         }
       }
