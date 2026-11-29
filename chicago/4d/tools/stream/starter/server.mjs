@@ -20,7 +20,7 @@
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
-import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS } from './lib.mjs';
+import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf } from './lib.mjs';
 
 const env = process.env;
 const PROJECT = env.GOOGLE_CLOUD_PROJECT || env.PROJECT || 'chicago-stream';
@@ -99,7 +99,7 @@ const describe = async (m) => {
   const said = m.status === 'RUNNING' && m.ip ? await g.guest(m.zone, m.name) : {};
   const ready = said.ready === '1';
   const host = ready ? streamHost({ said: said.host, ip: m.ip, play: m.play, domain: PLAY_DOMAIN }) : '';
-  return { name: m.name, year: m.labels.year, gpu: m.labels.gpu || 'l4', status: m.status, ready, link: ready ? `https://${host}/?k=${m.token}` : '' };
+  return { name: m.name, year: m.labels.year, gpu: m.labels.gpu || 'l4', zone: m.zone, status: m.status, stage: stageOf(said), ready, link: ready ? `https://${host}/?k=${m.token}` : '' };
 };
 
 const routes = {
@@ -129,7 +129,7 @@ const routes = {
     const made = (await g.machines().catch(() => [])).find((m) => m.name === out.name);
     if (made) await nameMachine(made);
     await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, uid: p.uid, by: p.admin ? 'admin' : 'player' }; return d; });
-    return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, spentThisMonth: Number(used.dollars.toFixed(2)) }];
+    return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, zone: out.zone, spentThisMonth: Number(used.dollars.toFixed(2)) }];
   },
   'GET /status': async (req, url) => {
     const p = await player(req);
