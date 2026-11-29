@@ -700,7 +700,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
         if (!envelope) continue;
         const actor = built.get(row.id);
         if (actor) {
-          if (actor.disposed || !actor.pose || (actor.mode !== 'staged' && offHours(row.hours, hour))) continue;
+          if (actor.disposed || !actor.pose || actor.stageHidden || (actor.mode !== 'staged' && offHours(row.hours, hour))) continue;
           const snap = actor.snapshot();
           const pace = actor.mode === 'route' && actor.state === 'moving' && !(snap.dwell_s > 0) ? (actor.speed_m_s ?? row.speed_m_s ?? 0) : 0;
           list.push(times.map(t => (actor.mode === 'route' && pace ? footprintAt(route, row, snap.distance_m + pace * t, margin)

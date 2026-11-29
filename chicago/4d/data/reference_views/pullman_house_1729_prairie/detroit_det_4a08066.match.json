@@ -61,7 +61,7 @@
         0.0018971781228114964
       ],
       "rotation_y": 3.1490277562032887,
-      "glb_sha256": "33753cacaa38e5035e8d72e0f568c4efa6c9770272b67ef2f03738313beeb916"
+      "glb_sha256": "72fbe2b3d0ca5af811b3d857ff535c43da49e4507dd7e2a1f767fa21b8a4d24d"
     },
     {
       "structure_id": "fort_dearborn_massacre_monument_1893",
@@ -83,7 +83,7 @@
       "glb_sha256": "e9117c04d3ebb784dbec3112814faa76e0f96d594df0c457f6082cd4fe32e626"
     }
   ],
-  "group_sha256": "a51d83dd5f8fc0e82b050b22da892c89e83f9a28ea002cc42068bc75373b551e",
+  "group_sha256": "385e95b6fb6ba169bdf39ab3f8737c135d8b36f597057322e8b3001c6d1efb12",
   "rendered_flora": {
     "season": "winter",
     "creeper_in_leaf": true,
@@ -96,7 +96,7 @@
         "creeper": 54
       }
     ],
-    "street_trees": 36,
+    "street_trees": 35,
     "street_trees_m": 70,
     "street_furniture": [
       "hydrant.pictured.pullman",
@@ -131,38 +131,38 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "1d76c4415a93713c9e01d4b8400d4dbb0175f88a8eadb3414a66b7666f3be2ff"
+      "sha256": "3a75ba09bba414a944c828e1da83895c2e901a37f827befbe2f7f73e832b3199"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "90d02b3e6b6ac5d1ab27a0eb3088f72719a8c1f59a7624dd833db80b127268f2"
+      "sha256": "ad6a3705a8068b8cf60d0890b6780ac390e51e92fa99efbf0b85ce7dae5e794e"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "a103f17c2d5a18b12a39126c62c539dd69ad9a118939254589b0b579d4cb9c61"
+      "sha256": "b0b39325fb5ccf1e65af9388a9a7bf52df9c43876642d97767f174484f069778"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "e14bdeefac786c05cb3e4a7a65e262c792491d4f4b62951a122f8fec7eac9ea0"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "90a8598a636582d098a0161609b227cd5db06c7cd25d77a330664a226bcceb40"
+      "sha256": "3d6717f3a805ac3302f550e9f4e937c9d88608fdb557249e3e195cc37f562b5a"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "38eb51f4eb2f6833341537404ff93b1079c262486cab9e196f38be655be2ac7a"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "7429b5e761fd94cc348bcea6b781637f13f202da3111b102ffac8d9c3f7283fd"
+      "sha256": "018e0415f0a0609f206c5f0dc5c7e1e0ccabcdf0e17f2a5e7e59e3f12ad0526a"
     },
     {
       "file": "renderers/web/js/street-furniture.js",
-      "sha256": "b838523b13e22a6c73a887a81abebcb7dd1bf7e827647117784c29505423fa59"
+      "sha256": "e321705ed6609cba33382fcc302bdca193037e17ee622bebe36e70c8d950af65"
     }
   ],
-  "flora_sha256": "0d477f31a2c127a067b2aaa9f8ff55fe1ec486182901ecb030bd5533f1c29af9",
+  "flora_sha256": "9b188dc2ccd8911ef9cc793427371b9a5d5621aa0f592c8f615b2c474537ed70",
   "side_by_side": "docs/RESEARCH/photo-match/pullman_house_1729_prairie/detroit_det_4a08066-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -258,6 +258,10 @@
     {
       "what": "the Fort Dearborn Massacre monument (fort_dearborn_massacre_monument_1893, drawn with the house since T-3568), right foreground: at the print's bearing (x 787 against 800) but drawn at 0.57 of its size, because this camera does not hold its foreground (its solve), and with its bronze group, where the print shows the lettered pedestal with no group on it. Both are argued in the monument's own record for this print (data/reference_views/fort_dearborn_massacre_monument_1893/detroit_det_4a08066.match.json); nothing of the house changed [T-3589: the monument's inscription and pale panels are drawn since; nothing else in this view moved] [T-3594: the weapons and ornaments are modelled on the group since (the tomahawk, the feathers, the headband, the hip ornament, the musket); a few pixels at this distance, nothing in this view moved] [T-3594: the warrior's and Black Partridge's heads and chests are turned as the plates show since; at this distance 23-52 px of the group change and nothing else in this view moved] [T-3594: Black Partridge's short fringed breechcloth and the child's smock are modelled since; at this distance 20 px of the group change and nothing else in this view moved]",
       "status": "open"
+    },
+    {
+      "what": "[T-1934, 2026-11-29] re-rendered after the court was simplified to a flagged landing at +0.45 with one wide flight across it and the east walk opened to it, and the awning's stripes set to 16555's (0.061 m): from this camera the court lies behind the 18th Street wall and the change is at most a few pixels.",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
