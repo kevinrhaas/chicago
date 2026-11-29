@@ -154,13 +154,25 @@ export function createEdgeFinder({ rows = [], catchAt = () => null } = {}) {
  * (it comes within the hour: `minutes`), 'burning' (it is here now), 'burnt' (it has passed),
  * 'out' (the clock past the fire's end).
  */
-export function standing(state, minute) {
+/** "In the fire": a building alight within this (m) of the visitor. */
+export const IN_FIRE_M = 12;
+/** Where the front has come, buildings alight within this are named by their distance. */
+export const CLOSE_M = 150;
+export function standing(state, minute, { alightM = null } = {}) {
   if (!Number.isFinite(minute)) return { kind: 'safe' };
   if (minute < minutesOf(FIRE_START)) return { kind: 'before', minutes: Math.max(1, Math.round(minutesOf(FIRE_START) - minute)) };
   if (minute >= minutesOf(FIRE_END)) return { kind: 'out' };
   const phase = state?.phase ?? 'none';
-  if (phase === 'burning') return { kind: 'burning' };
-  if (phase === 'burnt') return { kind: 'burnt' };
+  // The owner, 2026-11-28 (in a yard by the barn at 9:27, told he was in the fire with only a glow
+  // in sight): the map's front passes over yards and streets, but what burns is the buildings.
+  // With their distance known, "in the fire" is a building alight beside the visitor; otherwise
+  // how far off the nearest is, where the front has come.
+  if (Number.isFinite(alightM) || alightM === Infinity) {
+    if (alightM <= IN_FIRE_M) return { kind: 'burning' };
+    if (alightM <= CLOSE_M && phase !== 'before') return { kind: 'close', metres: Math.max(IN_FIRE_M, Math.round(alightM / 5) * 5) };
+    if (phase === 'burning') return Number.isFinite(alightM) ? { kind: 'close', metres: Math.round(alightM / 10) * 10 } : { kind: 'burnt' };
+  } else if (phase === 'burning') return { kind: 'burning' };
+  if (phase === 'burning' || phase === 'burnt') return { kind: 'burnt' };
   const dm = state?.minutesToFront;
   if (phase === 'before' && Number.isFinite(dm) && dm <= 60) return { kind: 'ahead', minutes: Math.max(1, Math.round(dm)) };
   return { kind: 'safe' };

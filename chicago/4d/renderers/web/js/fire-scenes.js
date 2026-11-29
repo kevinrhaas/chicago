@@ -1,0 +1,306 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * fire-scenes.js — T-3816, third part: the fire night's scenes about the visitor in free roam,
+ * played on a loop, wherever in the city they stand.
+ *
+ * The owner, 2026-11-28: "Yes you can do things like this on a loop through the blocks, and
+ * duplicate those scenes as appropriate in the city" and "like the firemen could be on a loop / So
+ * you could stand and see them pass". The jaunt's stops stage their scenes once, at their place
+ * (jaunt-stage.js, T-3814); the night's crowd is drawn past 28 m (fire-crowd.js, the first part).
+ * This is the near ground between them in free roam: on the street the visitor stands in, small
+ * groups of whole figures out of the accounts pass them, walking a stretch of the street and
+ * beginning it again out of sight, so a visitor who stands still sees them go by again and again,
+ * and one who walks on finds the same kinds of scene on the next block.
+ *
+ * What they are, by the minutes until the fire reaches the visitor's street (fire-map.js catchAt):
+ *
+ *   AHEAD (the fire due within two hours): families going away from it with what they could
+ *     carry, along the walk on their right, the way the fire reaches later: a man dragging a
+ *     trunk on a cord with a boy beside him, a sick woman borne in a doubled mattress by two men,
+ *     bundles on shoulders and in arms, a feather bed on a man's back and a canary in its cage
+ *     (Andreas vol. 2 pp. 729, 732, 734, 746); a few going the other way to look at it (Goodspeed
+ *     1871 pp. 292-293, "counter-currents"); and, with half an hour or more in hand, a mother and
+ *     child sitting at the walk's edge by their goods ("Every block or two we would sit down on
+ *     the edge of the sidewalk, and rest until the fire made us move onward", A p. 746). Within a
+ *     quarter hour of it, they hurry.
+ *   WATCHING (the fire burning but not due here for hours, or never): people stood at the walk's
+ *     edge looking toward it, quiet ("Very little was said by anyone", A p. 746), and sightseers
+ *     going toward it along their walk.
+ *   FLEEING (the fire come to the visitor's street, up to FLEE_MIN minutes): people running out
+ *     of it with what they hold in their arms ("A mob of men and women, all screaming and
+ *     shouting, ran about wildly", Frear, A p. 736), and others hurrying under bundles.
+ *   Behind it (the burnt district), and before the barn catches: none.
+ *
+ * `planScenes` is pure (no three.js, no DOM): it gives a jaunt stage (jaunt-stage.js) to play,
+ * `{ id, stage: { cast, props } }`, each castmate an unnamed figure whose beats loop: shown at
+ * the head of the stretch, walked to its foot, hidden there, and placed back, for LOOP_S seconds.
+ * The page (main.js) builds it in a stage of its own, plays it, and plans again when the
+ * visitor has walked off the block, when the fire changes what the street is, or when the loop
+ * runs out. Reconstructed throughout (liberty L-1871-fire-night-3814): who, and exactly where, is
+ * a seeded draw; the kinds of people, what they carried and which way they went are the accounts'.
+ */
+import { streetChains, alongChain, stretch, hash01 } from './fire-crowd.js';
+import { minutesOf } from './fire-map.js';
+
+/** How long one plan loops (s), after which it is planned again where the visitor is. */
+export const LOOP_S = 480;
+/** A plan holds while the visitor is within this of where it was made (m). */
+export const REPLAN_M = 60;
+/** The street a plan is made on is the nearest within this (m); none further. */
+export const STREET_NEAR_M = 45;
+/** The stretch the groups walk: from this far behind the visitor (toward the fire) ... */
+export const BACK_M = 38;
+/** ... to this far ahead of them (m). */
+export const AHEAD_M = 44;
+/** The shortest stretch worth a scene (m). */
+export const MIN_STRETCH_M = 34;
+/** The stretch's ends are at least this far along from the visitor (m). */
+export const END_CLEAR_M = 26;
+/** AHEAD: the fire due at the visitor's street within this many minutes. */
+export const AHEAD_MIN = 120;
+/** Within this, the groups hurry. */
+export const HURRY_MIN = 15;
+/** With this much in hand or more, some sit and rest. */
+export const REST_MIN = 30;
+/** Seconds between a group's hiding at the stretch's foot and showing again at its head. */
+export const GAP_S = 4;
+
+const FIRE_START_MIN = minutesOf('1871-10-08T21:00');
+
+const MEN = ['mahoney_patrick_1835', 'bardwell_otis_1835', 'peck_philip_1835', 'anonymous_working_driver_1904', 'glessner_john_j_1904'];
+const WOMEN = ['reynolds_mary_1904_maid', 'ryan_kate_1904_cook', 'flynn_mary_1835_dress_study'];
+const DRESS = { man: MEN, woman: WOMEN, boy: ['child_boy_1904'], girl: ['child_girl_1904'] };
+const WHO = { man: 'A man', woman: 'A woman', boy: 'A boy', girl: 'A girl' };
+
+/**
+ * The groups that walk, each a few people one behind another (`along`, m behind the first) and
+ * side by side (`side`, m to the right), at the slowest's pace (m/s), from the accounts (`after`).
+ * `tier: 'desktop'` is left out at the Light tier (phones keep the scene with fewer).
+ */
+export const GROUPS = Object.freeze({
+  trunk: { after: 'A p. 734', pace: 1.2, members: [
+    { who: 'man', carry: 'trunk', doing: 'dragging a trunk', along: 0, side: 0 },
+    { who: 'boy', doing: 'going with his father', along: 0.4, side: -0.8 }] },
+  bundles: { after: 'A pp. 729, 734', pace: 1.45, members: [
+    { who: 'man', carry: 'bundle', doing: 'carrying a bundle of clothes', along: 0, side: 0.4 },
+    { who: 'woman', carry: 'shawl_bundle', doing: 'carrying what she could', along: 0.2, side: -0.5 },
+    { who: 'girl', doing: 'going with her mother', along: -1.1, side: -0.3 }] },
+  featherbed: { after: 'A p. 746', pace: 1.3, members: [
+    { who: 'man', carry: 'featherbed', doing: 'carrying a feather bed', along: 0, side: 0.3 },
+    { who: 'woman', carry: 'birdcage', doing: 'carrying a canary in its cage', along: -1.3, side: -0.4 }] },
+  mattress: { after: 'A p. 734', pace: 1.1, tier: 'desktop', members: [
+    { who: 'man', doing: 'carrying a sick neighbour', along: 0, side: 0, bearer: 'lead' },
+    { who: 'man', doing: 'carrying a sick neighbour', along: -2.1, side: 0, bearer: 'tail' },
+    { who: 'woman', doing: 'carried in her mattress, sick', along: -1.05, side: 0, borne: true }] },
+  goods: { after: 'A pp. 729, 732', pace: 1.6, tier: 'desktop', members: [
+    { who: 'man', carry: 'papers', doing: 'carrying his papers', along: 0, side: 0.2 },
+    { who: 'woman', carry: 'basket', doing: 'carrying a basket', along: -0.9, side: -0.4 }] },
+  // Where it burns: running out of it, what they hold in their arms (A p. 736, Frear).
+  runners: { after: 'A p. 736', pace: 3.2, members: [
+    { who: 'man', carry: 'bundle', doing: 'running from the fire', along: 0, side: 0.3 },
+    { who: 'woman', carry: 'shawl_bundle', doing: 'running from the fire', along: -1.6, side: -0.4 },
+    { who: 'man', doing: 'running from the fire', along: -3.4, side: 0.1 }] },
+  // The counter-current: toward the fire, on the other walk (their own right).
+  sightseers: { after: 'Goodspeed pp. 292-293', pace: 1.6, toward: true, members: [
+    { who: 'man', doing: 'going to see the fire', along: 0, side: 0.3 },
+    { who: 'man', doing: 'going to see the fire', along: -0.6, side: -0.5 }] },
+});
+
+/** The groups that walk, by what the street is: AHEAD and WATCHING. */
+export const WALKING = Object.freeze({
+  ahead: ['trunk', 'bundles', 'featherbed', 'mattress', 'sightseers'],
+  fleeing: ['runners', 'bundles', 'goods'],
+  watching: ['sightseers', 'bundles'],
+});
+/** FLEEING: the fire at the visitor's street, burning there up to this many minutes. */
+export const FLEE_MIN = 45;
+
+/** What the street is for scenes, `m` minutes until the fire reaches it (null: never). */
+export function streetKind(dm, minute) {
+  if (!Number.isFinite(minute) || minute < FIRE_START_MIN) return 'none';
+  if (dm === null || !Number.isFinite(dm) || dm > AHEAD_MIN) return 'watching';
+  if (dm > 0) return 'ahead';
+  if (dm > -FLEE_MIN) return 'fleeing';
+  return 'none';
+}
+
+const deg = (de, dn) => ((Math.atan2(de, dn) * 180) / Math.PI + 360) % 360;
+const round2 = (x) => Math.round(x * 100) / 100;
+const finite = (m) => m !== null && m !== undefined && Number.isFinite(m);
+
+/**
+ * The street finder over the context's rows: nearest(e, n) → { c, s, d } (the chain, how far
+ * along it, how far off), within STREET_NEAR_M, or null.
+ */
+export function createStreetFinder(rows) {
+  const chains = streetChains(rows);
+  return {
+    chains,
+    nearest(e, n) {
+      let best = null;
+      for (const c of chains) {
+        const [e0, n0, e1, n1] = c.box;
+        if (e < e0 - STREET_NEAR_M || e > e1 + STREET_NEAR_M || n < n0 - STREET_NEAR_M || n > n1 + STREET_NEAR_M) continue;
+        for (let i = 1; i < c.pts.length; i++) {
+          const [ax, ay] = c.pts[i - 1], [bx, by] = c.pts[i];
+          const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1;
+          const t = Math.max(0, Math.min(1, ((e - ax) * dx + (n - ay) * dy) / L));
+          const d = Math.hypot(ax + t * dx - e, ay + t * dy - n);
+          if (d <= STREET_NEAR_M && (!best || d < best.d)) best = { c, s: c.cum[i - 1] + t * Math.sqrt(L), d };
+        }
+      }
+      return best;
+    },
+  };
+}
+
+/**
+ * Which way along the chain is away from the fire at `s`: +1 or -1, the way whose stretch (from
+ * BACK_M behind to AHEAD_M ahead) ends where the fire comes latest against where it begins
+ * (never-burning counts as latest: where the fire crosses a street, its people go off it either
+ * way, and this takes the way that gains most); or, where the street gives no way, `toward` (a
+ * bearing to the fire) decides; else +1.
+ */
+export function awayAlong(c, s, catchAt, toward = null) {
+  const at = (x) => { const [e, n] = alongChain(c, Math.max(0, Math.min(c.len, x))); const m = catchAt(e, n); return finite(m) ? m : Infinity; };
+  const gain = (dir) => {
+    const a = at(s - dir * BACK_M), b = at(s + dir * AHEAD_M);
+    if (a === b) return 0;
+    if (b === Infinity) return 1e6;
+    if (a === Infinity) return -1e6;
+    return b - a;
+  };
+  const up = gain(1), down = gain(-1);
+  if (up !== down && (up !== 0 || down !== 0)) return up >= down ? 1 : -1;
+  if (Number.isFinite(toward)) {
+    const [, , de, dn] = alongChain(c, s), t = (toward * Math.PI) / 180;
+    return de * Math.sin(t) + dn * Math.cos(t) > 0 ? -1 : 1;
+  }
+  return 1;
+}
+
+/**
+ * The bearing from (e, n) toward the fire as it burns at `minute`: the nearest of rings of
+ * places about the visitor (150, 300, 600, 1200 m, 16 bearings) that is burning or due within
+ * half an hour; null where none is.
+ */
+export function towardFire(e, n, minute, catchAt) {
+  for (const r of [150, 300, 600, 1200]) {
+    let best = null;
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8, m = catchAt(e + r * Math.sin(a), n + r * Math.cos(a));
+      if (!finite(m) || m > minute + 30) continue;
+      if (!best || m < best.m) best = { m, deg: k * 22.5 };
+    }
+    if (best) return best.deg;
+  }
+  return null;
+}
+
+/**
+ * THE PLAN. `visitor` { e, n }, `minute` the fire's, `catchAt(e, n)`, `finder` a
+ * createStreetFinder. `seq` makes each plan's id its own (a stage plans again under a new id).
+ * Returns { id, kind, anchor: { e, n }, dm, street, stage } or { kind: 'none', anchor } where
+ * nothing is staged.
+ */
+export function planScenes({ visitor, minute, catchAt = () => null, finder, seq = 0 } = {}) {
+  const anchor = visitor && Number.isFinite(visitor.e) && Number.isFinite(visitor.n) ? { e: visitor.e, n: visitor.n } : null;
+  const none = (why) => ({ id: null, kind: 'none', why, anchor, stage: null });
+  if (!anchor || !finder) return none('nowhere');
+  const near = finder.nearest(anchor.e, anchor.n);
+  if (!near) return none('no street');
+  const { c, s } = near;
+  const [se, sn] = alongChain(c, s);
+  const here = catchAt(se, sn);
+  const dm = finite(here) ? here - minute : null;
+  const kind = streetKind(dm, minute);
+  if (kind === 'none') return { ...none(minute < FIRE_START_MIN ? 'before the fire' : 'burnt'), dm };
+  const toward = towardFire(se, sn, minute, catchAt);
+  const dir = awayAlong(c, s, catchAt, toward);
+  // The stretch, walked away from the fire: from behind the visitor to ahead of them.
+  const head = Math.max(1, Math.min(c.len - 1, s - dir * BACK_M)), foot = Math.max(1, Math.min(c.len - 1, s + dir * AHEAD_M));
+  const span = Math.abs(foot - head);
+  // Shown and hidden out of the visitor's near view: at a street's end, none here.
+  if (span < MIN_STRETCH_M || Math.abs(s - head) < END_CLEAR_M || Math.abs(foot - s) < END_CLEAR_M) return { ...none('a short street'), dm };
+  const key = `${c.id}:${Math.round(s / 10)}:${kind}`;
+  const seed = (k) => hash01(`${key}:${seq}:${k}`);
+  const walkOff = c.width / 2 + Math.max(0.9, (c.walk || 2.4) / 2);
+  const hurry = kind === 'fleeing' || (kind === 'ahead' && dm <= HURRY_MIN);
+  const cast = [], props = [];
+  const groups = WALKING[kind];
+  groups.forEach((g, gi) => {
+    const spec = GROUPS[g];
+    const toward = !!spec.toward;
+    const a0 = toward ? foot : head, a1 = toward ? head : foot;
+    const pace = round2(spec.pace * (hurry && !toward && spec.pace < 2 ? 1.45 : 1));
+    const walkT = span / pace;
+    const period = walkT * 1.12 + GAP_S + 2 + seed(`p${gi}`) * 6;
+    const offset = (gi / groups.length) * period + seed(`o${gi}`) * 4;
+    spec.members.forEach((mb, mi) => {
+      const dress = DRESS[mb.who][Math.floor(seed(`d${gi}:${mi}`) * DRESS[mb.who].length)];
+      // Each member's own line, beside the group's: the walk on the right of the way they go.
+      const off = walkOff + mb.side;
+      const path = stretch(c, a0 + Math.sign(a1 - a0) * mb.along, a1 + Math.sign(a1 - a0) * mb.along, off).map(([e, n]) => [round2(e), round2(n)]);
+      const start = path[0], heading = round2(deg(path[1][0] - start[0], path[1][1] - start[1]));
+      const id = `fire_roam_${g}_${mi}`;
+      const beats = [];
+      if (mb.borne) beats.push({ t: 0, borne: [`fire_roam_${g}_0`, `fire_roam_${g}_1`] });
+      if (offset > 0.5) beats.push({ t: 0, hide: true });
+      for (let t = offset; t + walkT * 1.1 + 1 <= LOOP_S - 6; t += period) {
+        const at = round2(t);
+        if (mb.borne) beats.push({ t: at, show: true });
+        else beats.push({ t: at, place: start, heading, show: true, walk: path.slice(1), pace });
+        beats.push({ t: round2(t + walkT * 1.1 + 1), hide: true });
+      }
+      cast.push({ extra: id, dress, name: `${WHO[mb.who]} ${mb.doing} (unnamed)`, at: start, heading,
+        ...(mb.carry ? { carry: mb.carry } : {}), ...(mb.borne ? { bier: 'mattress', pose: 'lie' } : {}),
+        ...(spec.tier ? { tier: spec.tier } : {}), after: spec.after, beats });
+    });
+  });
+  if (kind === 'ahead' && dm >= REST_MIN) {
+    // A mother and child at the walk's edge by their goods, resting, facing the street.
+    const [e, n, de, dn] = alongChain(c, Math.max(1, Math.min(c.len - 1, s + dir * 12)));
+    const side = dir, edge = c.width / 2 + 0.35;            // their back to the houses, on the walk
+    const pe = e + dn * side * edge, pn = n - de * side * edge, face = round2(deg(-dn * side, de * side));
+    cast.push({ extra: 'fire_roam_rest_0', dress: WOMEN[Math.floor(seed('r0') * WOMEN.length)], name: 'A woman resting by her goods (unnamed)',
+      at: [round2(pe), round2(pn)], heading: face, pose: 'sit', tier: 'desktop', after: 'A p. 746', beats: [] });
+    cast.push({ extra: 'fire_roam_rest_1', dress: seed('r1') < 0.5 ? 'child_girl_1904' : 'child_boy_1904', name: 'A child resting by the goods (unnamed)',
+      at: [round2(pe + de * dir * 0.9), round2(pn + dn * dir * 0.9)], heading: face, pose: 'sit', tier: 'desktop', after: 'A p. 746', beats: [] });
+    props.push({ kind: 'trunk', at: [round2(pe - de * dir * 1.0), round2(pn - dn * dir * 1.0)], heading: round2(deg(de * dir, dn * dir)) });
+    props.push({ kind: 'bundle', at: [round2(pe - de * dir * 0.2 + dn * side * 0.6), round2(pn - dn * dir * 0.2 - de * side * 0.6)], heading: face });
+  }
+  if (kind === 'watching') {
+    // Three at the walk's edge, looking toward the fire.
+    const [e, n, de, dn] = alongChain(c, Math.max(1, Math.min(c.len - 1, s + dir * 9)));
+    const look = Number.isFinite(toward) ? toward : deg(-de * dir, -dn * dir);
+    const edge = c.width / 2 + 0.4;
+    for (let i = 0; i < 3; i++) {
+      const along = (i - 1) * 1.1, side = i === 1 ? -1 : 1;
+      const pe = e + de * along + dn * side * edge, pn = n + dn * along - de * side * edge;
+      const who = i === 2 ? 'woman' : 'man';
+      cast.push({ extra: `fire_roam_watch_${i}`, dress: DRESS[who][Math.floor(seed(`w${i}`) * DRESS[who].length)], name: `${WHO[who]} watching the fire (unnamed)`,
+        at: [round2(pe), round2(pn)], heading: round2((look + (i - 1) * 9 + 360) % 360), after: 'A p. 746', beats: [], ...(i === 2 ? { tier: 'desktop' } : {}) });
+    }
+  }
+  return { id: `fire-roam:${key}:${seq}`, kind, anchor, dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id,
+    stage: { liberty: 'L-1871-fire-night-3814', cast, props } };
+}
+
+/**
+ * Whether a plan made at `plan` still holds for `visitor` at `minute` with the stage `clock`:
+ * false once they have walked REPLAN_M off, the loop has run out, or the street's kind has
+ * changed (the fire due, or come).
+ */
+export function planHolds(plan, { visitor, minute, clock = 0, catchAt = () => null, finder } = {}) {
+  if (!plan?.anchor || !visitor) return false;
+  if (Math.hypot(visitor.e - plan.anchor.e, visitor.n - plan.anchor.n) > REPLAN_M) return false;
+  if (plan.kind !== 'none' && clock >= LOOP_S - 5) return false;
+  const near = finder?.nearest?.(plan.anchor.e, plan.anchor.n);
+  let dm = null;
+  if (near) { const [e, n] = alongChain(near.c, near.s); const m = catchAt(e, n); dm = finite(m) ? m - minute : null; }
+  const kind = near ? streetKind(dm, minute) : 'none';
+  if (kind !== plan.kind) return false;
+  // Into the last quarter hour: the plan again, to hurry.
+  if (kind === 'ahead' && plan.dm > HURRY_MIN && finite(dm) && dm <= HURRY_MIN) return false;
+  return true;
+}

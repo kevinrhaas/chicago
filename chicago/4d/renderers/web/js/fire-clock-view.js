@@ -16,6 +16,8 @@ import { minutesOf } from './fire-map.js';
 
 export const REFRESH_MS = 250;
 export const STEP_MIN = 15;
+/** Where the bar's folded or open is kept (this browser only; T-3816). */
+export const FOLD_KEY = 'chicago4d.fireclock.folded';
 
 export function clockText(m) {
   const p = clockParts(m);
@@ -27,6 +29,7 @@ export function standingText(s) {
     case 'before': return t('fireclock.before', { n: s.minutes });
     case 'ahead': return s.minutes <= 1 ? t('fireclock.aheadOne') : t('fireclock.aheadMany', { n: s.minutes });
     case 'burning': return t('fireclock.burning');
+    case 'close': return t('fireclock.close', { n: s.metres });
     case 'burnt': return t('fireclock.burnt');
     case 'out': return t('fireclock.out');
     default: return t('fireclock.safe');
@@ -69,7 +72,13 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
   const time = make('output', 'fire-clock-time');
   titles.append(h, time);
   const leave = button('fire-clock-leave', t('fireclock.leaveShort'), () => close(), t('fireclock.leave'));
-  head.append(titles, leave);
+  // The owner, 2026-11-28: "make that great fire controller collapsible": folded, the bar is its
+  // clock and Run / Hold on one line; the choice is kept for the next time (this browser only).
+  const fold = button('fire-clock-fold', '', () => setFolded(root.dataset.folded !== 'yes'));
+  const quickPlay = button('fire-clock-play fire-clock-quick', t('fireclock.play'), () => (clock.rate() > 0 ? hold() : run()));
+  const ends = make('div', 'fire-clock-ends');
+  ends.append(quickPlay, fold, leave);
+  head.append(titles, ends);
 
   const line = make('p', 'fire-clock-line');
   line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite');
@@ -104,8 +113,23 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
   for (const m of MOMENTS) { const o = make('option', null, t(`fireclock.m.${m.id}`)); o.value = m.id; moments.append(o); }
   moments.addEventListener('change', () => { if (moments.value) go.moment(moments.value); moments.value = ''; refresh(); });
 
-  root.append(head, line, controls, slider, places, moments);
+  const body = make('div', 'fire-clock-body');
+  body.id = `fire-clock-body-${Math.floor(Math.random() * 1e9)}`;
+  body.append(line, controls, slider, places, moments);
+  fold.setAttribute('aria-controls', body.id);
+  root.append(head, body);
   host.append(root);
+  function setFolded(on, { keep = true } = {}) {
+    root.dataset.folded = on ? 'yes' : 'no';
+    fold.textContent = on ? '▴' : '▾';
+    const words = t(on ? 'fireclock.unfold' : 'fireclock.fold');
+    fold.setAttribute('aria-label', words); fold.title = words;
+    fold.setAttribute('aria-expanded', on ? 'false' : 'true');
+    if (keep) { try { win?.localStorage?.setItem(FOLD_KEY, on ? '1' : '0'); } catch { /* not kept: the bar still folds */ } }
+  }
+  let foldedBefore = false;
+  try { foldedBefore = win?.localStorage?.getItem(FOLD_KEY) === '1'; } catch { foldedBefore = false; }
+  setFolded(foldedBefore, { keep: false });
 
   let shownEdgeUntil = 0;
   function run() { clock.setRate(speed); refresh(); }
@@ -119,8 +143,10 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
     if (m >= hi && clock.rate() > 0) clock.setRate(0);
     if (!dragging) { slider.value = String(Math.round(m)); time.textContent = clockText(m); }
     const running = clock.rate() > 0;
-    play.textContent = running ? t('fireclock.pause') : t('fireclock.play');
-    play.setAttribute('aria-pressed', running ? 'true' : 'false');
+    for (const b of [play, quickPlay]) {
+      b.textContent = running ? t('fireclock.pause') : t('fireclock.play');
+      b.setAttribute('aria-pressed', running ? 'true' : 'false');
+    }
     speedOut.textContent = t(`fireclock.rate${speed}`);
     slower.disabled = speed === RATES[0]; faster.disabled = speed === RATES[RATES.length - 1];
     if (Date.now() > shownEdgeUntil) {
@@ -142,5 +168,6 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
     try { onLeave(); } catch { /* the bar is gone regardless */ }
   }
   refresh();
-  return { root, refresh, close, get closed() { return closed; }, get speed() { return speed; } };
+  return { root, refresh, close, fold: (on) => setFolded(!!on), get folded() { return root.dataset.folded === 'yes'; },
+    get closed() { return closed; }, get speed() { return speed; } };
 }

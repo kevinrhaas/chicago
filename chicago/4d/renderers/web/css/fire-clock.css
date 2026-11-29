@@ -21,6 +21,15 @@
 }
 .fire-clock button:disabled { opacity: .45; cursor: default; }
 .fire-clock-leave { flex: none; font-size: .8125rem !important; }
+/* Folded (T-3816): the clock and Run / Hold on one line; the rest hidden. */
+.fire-clock-ends { display: flex; gap: .3rem; flex: none; align-items: center; }
+.fire-clock-fold { font-size: 1rem !important; line-height: 1; }
+.fire-clock-body { display: flex; flex-direction: column; gap: inherit; }
+.fire-clock-quick { display: none; }
+.fire-clock[data-folded="yes"] .fire-clock-body { display: none; }
+.fire-clock[data-folded="yes"] .fire-clock-quick { display: inline-block; min-width: 4em !important; }
+.fire-clock[data-folded="yes"] .fire-clock-head { align-items: center; }
+.fire-clock[data-folded="yes"] h2 { font-size: .8rem; }
 .fire-clock-line { margin: 0; font-size: .875rem; color: var(--ink-dim, #A7B4C8); min-height: 1.2em; }
 .fire-clock-controls { display: flex; align-items: center; gap: .3rem; }
 .fire-clock-step { font-size: 1rem !important; line-height: 1; }
