@@ -330,6 +330,16 @@ for (const { row, d } of fronts) {
     ok(yb >= ya - 1e-9, `${d.id}: the way in only climbs (${i})`);
     if (yb - ya > 1e-4) ok(yb - ya <= 0.26 && Math.hypot(b.u - a.u, b.v - a.v) <= 0.25, `${d.id}: a riser at a time, stepped up (${i})`);
   }
+  // Kevin, 2026-11-29 ("a little disco move up and down and spin a little"): the way only ever
+  // goes on, never back over itself: 22 fronts' eased risers stepped up a cell, back 7 cm, on and
+  // back again, and whoever climbed them turned round and back at every one.
+  for (let i = 2; i < way.length; i += 1) {
+    const a = way[i - 2], b = way[i - 1], c = way[i];
+    const ux = b.u - a.u, uy = b.v - a.v, vx = c.u - b.u, vy = c.v - b.v;
+    const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    if (lu < 1e-6 || lv < 1e-6) continue;
+    ok((ux * vx + uy * vy) / (lu * lv) > -1e-6, `${d.id}: the way never turns back on itself (${i}: ${(Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lu * lv)))) * 180 / Math.PI).toFixed(0)} degrees)`);
+  }
   // The answering place is the way's foot, in the world.
   const [e, n] = [row.placement.local_e, row.placement.local_n];
   const th = (row.placement.rotation_deg ?? 0) * Math.PI / 180;
@@ -406,6 +416,30 @@ for (const sid of ['house_1626_prairie', 'hibbard_house_1701_prairie']) {
   const risers = new Set(plan.way.filter((p) => p[2] !== null).map((p) => p[2].toFixed(3)));
   ok([...risers].every((y) => ys.some((h) => near(h, BASE + Number(y), 0.03))), `${sid}: stood on every tread (${risers.size})`);
   ok(res.track.filter((x) => x.y != null && near(x.y, sillW, 1e-3)).some((x) => x.swing >= 0.9), `${sid}: through the open door`);
+}
+
+// ---------------------------------------------------------------- the walk itself (Kevin 2026-11-29)
+// Any path a figure is handed that doubles back over a short hop (a way written before the
+// derivation was fixed, a router's grid) is walked straight on, facing up the flight.
+{
+  const { HumanActor, smoothPathPoints } = await import('../renderers/web/js/humans.js');
+  // Goodman 1612's front way as it was derived before: up a cell, back 4 cm, on 24 cm, back again.
+  const old = [[24.1, null], [23.77, null], [23.53, 0.17], [23.37, 0.17], [23.13, 0.34], [23.17, 0.34], [22.93, 0.51], [22.87, 0.51],
+    [22.63, 0.68], [22.47, 0.68], [22.23, 0.85], [22.27, 0.85], [22.03, 1.02], [21.87, 1.02], [21.63, 1.19], [21.67, 1.19],
+    [21.43, 1.36], [21.37, 1.36], [21.13, 1.53], [21.07, 1.53], [20.83, 1.7], [20.0, 1.7]].map(([e, y]) => ({ e, n: 5.625, y: y ?? 0 }));
+  const kept = smoothPathPoints(old);
+  ok(kept.every((q, i) => !i || q.e < kept[i - 1].e) && kept.length < old.length && kept.at(-1) === old.at(-1), `a doubled-back way is walked straight on (${old.length} -> ${kept.length} points)`);
+  const walker = Object.assign(Object.create(HumanActor.prototype), { e: 24.1, n: 5.625, heading: 270, standY: null, body: null, gait: null,
+    walkSpeed: 1.3, state: 'standing', posture: null, path: null, setState(v) { this.state = v; }, place() {} });
+  ok(walker.walkPath(old), 'the walker takes the old way');
+  let turned = 0, fell = 0, y0 = 0, frames = 0;
+  while (walker.path && !walker.path.arrived && frames < 900) {
+    walker.followPath(1 / 30); frames += 1;
+    turned = Math.max(turned, Math.abs(((walker.heading - 270 + 540) % 360) - 180));
+    if ((walker.standY ?? 0) < y0 - 1e-9) fell += 1;
+    y0 = walker.standY ?? 0;
+  }
+  ok(turned < 1 && fell === 0 && frames / 30 < 4, `up the flight facing up it (turned ${turned.toFixed(1)} degrees), never dipping, in ${(frames / 30).toFixed(1)} s`);
 }
 
 console.log(`PASS: ${checks} checks — Glessner's court and side doors open and shut as people pass, up and down their stairs (T-3524; passages ${PASSAGE.follow_s} s apart)`);

@@ -1383,7 +1383,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // Height on the ground: read again only once they have moved a little (a card's
         // further: GROUND_CARD_M is under a pixel of it at the middle tier's far edge).
-        if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
+        // Kevin, 2026-11-29 (people bob on stairs): one walking a way up a stoop stands at the
+        // height the way gives (humans.js standY, eased across each riser), not at whichever
+        // tread the ground under them is read from, a jump of a riser at a time.
+        const standY = (p.actor ?? p.handing)?.standY;
+        if (Number.isFinite(standY)) { p.y = standY; p.ye = p.e; p.yn = p.n; }
+        else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
           const h = heightAt(p.e, p.n);
           groundMs += performance.now() - g0;

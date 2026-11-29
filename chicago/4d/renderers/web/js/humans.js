@@ -154,6 +154,61 @@ const PATH_STAND_TURN_DEG = 75;
  *  constant) from a walking pace, and run down at RUN_STOP_M_S2 into its end (reconstructed:
  *  a few strides to get up to a run, a couple of metres to pull up). */
 export const RUN_GATHER_FROM = 2.0, RUN_GATHER_S = 0.45, RUN_STOP_M_S2 = 3.5;
+/** Kevin, 2026-11-29 ("when people go down stairs or up stairs they do a little disco move up
+ *  and down and spin a little"): a walked path never doubles back over a hop shorter than
+ *  PATH_BACKTRACK_M (a stoop's eased riser read off a grid went up a cell, back 7 cm, on, back),
+ *  and a leg shorter than PATH_SHORT_LEG_M is faced across, toward the way PATH_LOOK_M on, not
+ *  turned to on its own (a cell's diagonal hop is not a turn of the body). */
+export const PATH_BACKTRACK_M = 0.35, PATH_SHORT_LEG_M = 0.3, PATH_LOOK_M = 0.6;
+
+/**
+ * The points of a walked path without the hops that double back: a point whose leg in and
+ * leg out turn by more than 120 degrees, either of them shorter than PATH_BACKTRACK_M, is
+ * dropped (its neighbours keep their heights; the follower eases between them), again until
+ * none is left. A path that truly turns round (a walk to a gate and back) has long legs and
+ * is kept as it is.
+ */
+export function smoothPathPoints(pts) {
+  const out = pts.slice();
+  for (let changed = true; changed && out.length > 2;) {
+    changed = false;
+    for (let i = 1; i < out.length - 1; i += 1) {
+      const a = out[i - 1], b = out[i], c = out[i + 1];
+      const ux = b.e - a.e, uy = b.n - a.n, vx = c.e - b.e, vy = c.n - b.n;
+      const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+      if (lu < 1e-6 || lv < 1e-6) continue;
+      if (Math.min(lu, lv) >= PATH_BACKTRACK_M) continue;
+      if ((ux * vx + uy * vy) / (lu * lv) > -0.5) continue;
+      // Drop the far end of the short hop back (never the path's last point).
+      const k = lu <= lv || i + 1 >= out.length - 1 ? i : i + 1;
+      out.splice(k, 1);
+      changed = true;
+      break;
+    }
+  }
+  return out;
+}
+
+/**
+ * The bearing (compass degrees) a figure on path `p` (its `pts`, `leg`, `t`) at (e, n) faces:
+ * along its leg, or, on a leg shorter than PATH_SHORT_LEG_M, toward the way PATH_LOOK_M on
+ * (the path's end if nearer), so a run of short hops is walked facing where they lead.
+ */
+export function pathBearing(p, e, n) {
+  const a = p.pts[p.leg], b = p.pts[Math.min(p.leg + 1, p.pts.length - 1)];
+  const len = Math.hypot(b.e - a.e, b.n - a.n);
+  const deg = (dx, dy) => (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+  if (len >= PATH_SHORT_LEG_M) return deg(b.e - a.e, b.n - a.n);
+  let left = PATH_LOOK_M, x = a.e + (b.e - a.e) * p.t, y = a.n + (b.n - a.n) * p.t;
+  for (let i = p.leg; i < p.pts.length - 1 && left > 0; i += 1) {
+    const q0 = i === p.leg ? { e: x, n: y } : p.pts[i], q1 = p.pts[i + 1];
+    const l = Math.hypot(q1.e - q0.e, q1.n - q0.n);
+    const f = l > left ? left / l : 1;
+    x = q0.e + (q1.e - q0.e) * f; y = q0.n + (q1.n - q0.n) * f;
+    left -= l;
+  }
+  return Math.hypot(x - e, y - n) > 1e-4 ? deg(x - e, y - n) : deg(b.e - a.e, b.n - a.n);
+}
 /** T-3553: seconds a person takes to get down to their work (human-tasks.js) and up from it. */
 export const TASK_EASE_S = 0.7;
 const TASK_Q = new THREE.Quaternion(), TASK_A = new THREE.Vector3(), TASK_P = new THREE.Vector3(), TASK_F = new THREE.Vector3();
@@ -1217,9 +1272,10 @@ export class HumanActor {
     // T-3553: getting up off the ground, the walk waits for him to be up (human-motions.js release).
     const rising = this.posture?.motion;
     if (rising && !rising.released) { rising.queued = { points, opts: { endHeading, onArrive, speed } }; return true; }
-    const pts = (points ?? []).map((p) => ({ e: p.e ?? p.local_e ?? p[0], n: p.n ?? p.local_n ?? p[1], y: Number.isFinite(p.y) ? p.y : null }))
+    let pts = (points ?? []).map((p) => ({ e: p.e ?? p.local_e ?? p[0], n: p.n ?? p.local_n ?? p[1], y: Number.isFinite(p.y) ? p.y : null }))
       .filter((p) => Number.isFinite(p.e) && Number.isFinite(p.n));
     if (pts.length < 2) return false;
+    pts = smoothPathPoints(pts);
     this.path = { pts, leg: 0, t: 0, endHeading, onArrive, speed, arrived: false };
     this.e = pts[0].e;
     this.n = pts[0].n;
@@ -1297,7 +1353,7 @@ export class HumanActor {
     }
     this.pathV = speed;
     const a0 = p.pts[p.leg], b0 = p.pts[p.leg + 1];
-    const off = turnToward((Math.atan2(b0.e - a0.e, b0.n - a0.n) * 180 / Math.PI + 360) % 360);
+    const off = turnToward(pathBearing(p, this.e, this.n));
     // A figure facing well away from its way turns before it walks on.
     let left = speed * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     while (left > 0 && p.leg < p.pts.length - 1) {
