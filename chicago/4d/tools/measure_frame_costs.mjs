@@ -174,6 +174,7 @@ function install() {
 /** Runs in the page: one turn of `seconds` at the stand, and what it cost. */
 async function turn({ seconds, pose }) {
   const a = window.__chicago4d, fc = window.__fc;
+  if (a.framePasses().gateOpen || a.welcome?.state !== 'world') throw new Error(`the town is held under the gate (welcome ${a.welcome?.state})`);
   fc.ms = {}; fc.frames = []; fc.gpu = []; fc.offscreen = { n: 0, ms: 0 };
   const t0 = performance.now();
   await new Promise((resolve) => {
@@ -222,6 +223,17 @@ async function setSwitch({ name, on }) {
       for (const o of fc[key]) o[key] = true; fc[key] = []; return true;
     }
     case 'shadowsEveryThird': fc.shadowEvery = on ? 1 : 3; return true;
+    // The sun's pass of the static batches in the cull's own order, not sorted by depth.
+    case 'shadowSort': a.framePasses().fastCull.shadowSort = on; return true;
+    // The view filter and the batches' depth sort together (the filter sorts batches itself).
+    case 'occlusionAndSort': {
+      if (!('occluders' in a.glessnerOcclusionStats())) return false;
+      a.setGlessnerOcclusion(on);
+      fc.sortObjects ??= [];
+      if (!on) a.scene3d.traverse((o) => { if (o.isBatchedMesh && o.sortObjects) { o.sortObjects = false; fc.sortObjects.push(o); } });
+      else { for (const o of fc.sortObjects) o.sortObjects = true; fc.sortObjects = []; }
+      return true;
+    }
     case 'castersTowardView': return a.setCastersTowardView(on).on === on;
     case 'farMerge': a.setFarMerge(on); return true;
     case 'sharpnessDown': fc.ratio0 ??= a.renderer.getPixelRatio(); a.setSharpness(on ? fc.ratio0 : Math.max(1, fc.ratio0 - 0.5)); return true;
@@ -229,7 +241,7 @@ async function setSwitch({ name, on }) {
   }
 }
 const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort'];
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'shadowSort', 'occlusionAndSort'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };
@@ -260,6 +272,9 @@ for (const year of YEARS) for (const vp of VIEWPORTS) {
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${PORT}/renderers/web/index.html?year=${year}&anchor=${stand.anchor}`);
   await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 1_500_000 });
+  // The arrival's year card plays out on its own clock and then shows the welcome, which holds
+  // the town again: so wait for that welcome before entering, or the reading lands under it.
+  await page.waitForFunction(() => window.__chicago4d.welcome?.state === 'welcome', null, { timeout: 120_000 }).catch(() => {});
   // Into the town as a visitor goes: the welcome, then its Free roam. Under
   // the gate the walk and the people are held and every frame is fingerprinted (gate-frame.js),
   // so a reading taken there is not a reading of the town.

@@ -55,6 +55,7 @@ import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
 import { createTerrain, enuToWorld, fetchPrebuiltBase, fetchPrebuiltGround, groundTiling, hazeReachM } from './terrain.js';
 import { createBuildings } from './buildings.js';
+import { fastCull } from './batch-cull-index.js';
 import { readGlassRequest, glassForDetail } from './glass.js';
 import { createConfidenceView } from './confidence.js';
 import { createRoughSurfaceLighting } from './rough-surface-lighting.js';
@@ -8901,7 +8902,7 @@ async function boot() {
      *  leave it out for an on/off reading of what it costs in frames a second. */
     framePasses: () => ({ nightLights, interactions, follow, travel, vessels, contextCity, streetTrees,
       streetFurniture, frontYards, backYards, gardens, railway, flags, crossings, parkedTransport,
-      standingHorses, residency, interactKey, navigatorUi, governor, buildings }),
+      standingHorses, residency, interactKey, navigatorUi, governor, buildings, gateOpen, animationHold, fastCull }),
     /** T-3857, HARNESS ONLY: the sharpness cap as Settings › Sharpness sets it; returns the ratio drawn. */
     setSharpness(value) { applySharpness(value); return renderer.getPixelRatio(); },
     walkBudget: WALK,

@@ -51,7 +51,7 @@ export const FAST_CULL_ON = (() => {
   try { return new URLSearchParams(globalThis.location?.search ?? '').get('fastcull') !== '0'; } catch { return true; }
 })();
 /** The live switch, for an A/B of one frame in one page (the probe flips `on`). */
-export const fastCull = { on: FAST_CULL_ON };
+export const fastCull = { on: FAST_CULL_ON, shadowSort: true };
 
 const native = THREE.BatchedMesh.prototype.onBeforeRender;
 const _m = new THREE.Matrix4();
@@ -246,6 +246,12 @@ export function sortByDepth(w, k, descending) {
   return order.subarray(0, k);
 }
 
+function identityOrder(w, k) {
+  const order = w.order;
+  for (let j = 0; j < k; j += 1) order[j] = j;
+  return order.subarray(0, k);
+}
+
 /**
  * three's BatchedMesh.onBeforeRender for a static, sorted, frustum-culled batch, read
  * off the cache. The same multi-draw, entry for entry, as the prototype's.
@@ -302,7 +308,9 @@ export function fastPrepare(renderer, scene, camera, geometry, material, group) 
   // matrices' version, so the cache is new): nothing else can be missed.
 
   // three's stable sort of a list pushed in instance order: depth, then instance
-  const sorted = sortByDepth(w, k, material.transparent);
+  // T-3857: the sun's pass (three hands it no scene) draws depth only, where the order of
+  // opaque pieces changes no pixel; `fastCull.shadowSort` false keeps the cull's own order.
+  const sorted = scene === null && !fastCull.shadowSort ? identityOrder(w, k) : sortByDepth(w, k, material.transparent);
 
   let changed = list.texture.version === 0 || k !== list.count;
   for (let j = 0; j < k; j += 1) {
