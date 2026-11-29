@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675047/",
+  "creator": "craigsmith",
+  "description": "Large walla at outdoor picnic event",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "b772612b74921463c98638a8116871b4da716c2d0edd652da1250bce93a22153",
+  "download_url": "https://cdn.freesound.org/previews/675/675047_2524442-hq.mp3",
+  "file_sha256": "8ebc97700c136c1b42a42169854ddf89cc18f936a2569996c8e8c7d3b4299043",
+  "file_bytes": 988848,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

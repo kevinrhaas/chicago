@@ -2,7 +2,7 @@
   "structure_id": "high_house_2021_prairie",
   "view": "chicagology_photo",
   "glb": "assets/gltf/high_house_2021_prairie__as_mapped_1904.glb",
-  "glb_sha256": "dbd6945d342f4d44b50cd51be67b08ef33577c32037fe937717cabc391fda311",
+  "glb_sha256": "a8b5e086c78c5dde35148d59437c4b446657d60a425c86bf1ed8b1e5da5fc543",
   "camera_sha256": "31f4e79f431095049899c7efa1abef58e63bd0f4ac99681ff2e6cb782fb05aa1",
   "photo_sha256": "0b34cbeac19178d9f667bca892a9bf5cc692d534ee917d89a3a18e67e3fa05be",
   "rendered_flora": {
@@ -38,34 +38,34 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "5cf6c35af8ed24b83036b24c9b4ca32864aea408c63b0624a35bed88e3ddb52c"
+      "sha256": "bc9be3cbda4e5cd16048123b52be34afd584d7cdcd0f7be8272e4ab8d4a75e73"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "e7f6102e3c649b32a68e1d1be744fc17b608a0c544dfb98fafce6402ebc82b27"
+      "sha256": "e13960a901aaf438b2205e430d916a34b8847f75dd8b0353b82af70f08dc36ac"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "d76a3e255869efe6c8d818f486a16d0433ed6a4a3cb23ffe010fa9981261660f"
+      "sha256": "c006f78294d5646d746ff71e07a6f2d069515f9d0612253e77530fed59f36865"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "2a39b2890c9a084f183a7f9ce2584c136a754f9a5b8c44649ce00c6ca423bde2"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "90a8598a636582d098a0161609b227cd5db06c7cd25d77a330664a226bcceb40"
+      "sha256": "d85359f55f6424e6e657e9869f844b9e02c752dd3b6e519a36d17a20df172dbe"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "095bdfed61eeaed8698677507ede5bfff6995b28173bbe202df4842fd333b138"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "a04b5afd8b04f1d4c448f1c2f1ac5912d766a190a5d0a2d3c0ac1b208fd2faa2"
+      "sha256": "63934989ebb2af96ed03ac2452a7acac3761f89818228325097c9629c581d4d4"
     }
   ],
-  "flora_sha256": "38f82872d71b6c90f0dcc04e542c54ccb969e69916d66f92a9b24faf7da04847",
+  "flora_sha256": "b701eaffc2304b75a0fdc8beb5608c765cb06aed6e9691753dfa96f3e81b193a",
   "side_by_side": "docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -86,8 +86,8 @@
       "status": "fixed"
     },
     {
-      "what": "the arched porch: the render's round-headed doorway x 258-414 px under the turret matches the photograph's arch x 235-420 in place and height, but K01 cuts it as a door in a 0.45 m reveal; the photograph's arch opens on a porch with a small light in its north wall and the door at its south end (K01 builds an open porch behind an arch only behind a stone front's voussoirs)",
-      "status": "open"
+      "what": "the arched porch (T-3634): the photograph's arch (x 228-420 px) opens on a dark porch, not on a door in its reveal: in its back wall, seen past the north jamb, a pale light (x 236-288 px, y 1265-1340, its sill's shadow under it) and, behind the arch's south half, a door's pale frame (x 362-413 px) whose head is level with the light's. Both read square-on, so both are in the back wall; a light in the north side wall would print edge-on from this camera. Built as K01's loggia behind the brick round door: a room 1.05 m deep behind the front wall (v 0.33-3.75, ceiling 3.0 m), the light 0.5 m across in the back wall's north end (sill 1.1 m, head 1.9 m over the porch floor) printing at x 287-314 px, y 1265-1340, and the door 1.0 m across with a transom, its north frame at x 362 px and its south half behind the jamb as the print's. The light stands about 0.2 m south of the print's (the room cannot run past the 0.33 m side wall); the porch's lit brick against the print's deep shadow is tone, not form",
+      "status": "fixed"
     },
     {
       "what": "the stoop (T-3634): re-read through the solved camera, the photograph's flight runs straight out of the arch toward the street, not along the front: the south cheek's coping lands on the arch's south jamb at x 400 px and on its foot block at x 227 px, both on v 3.35 m and within 5 px of a straight stoop's, and the nosings climb at about 0.65. The render's flight now has the picture's reach and cheeks: 0.26 m goings off a 0.5 m landing put its foot about 3.6 m before the front (u 11.4 m, against the print's 11.3-11.6), where it stood 4.8 m out, and its cheeks fall in one straight rake to a 0.55 m block 0.9 m high; the south coping prints from (220, 1565) to (400, 1430) px against the print's (230, 1560) to (410, 1425), its block at x 220-260 against 220-285",

@@ -3,6 +3,7 @@
 import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
 import { createWorkAudio } from './work-audio.js';
+import { createCityAudio } from './city-audio.js';
 import { gustAtScene, windGustGain } from './wind-gust.js';
 
 export const AUDIO_BASE = new URL('../audio/', import.meta.url);
@@ -58,6 +59,19 @@ export function scoreCueFor(catalog, jaunt, played = new Set()) {
   return bed();
 }
 
+/** T-3865: the bed a roam wants when no jaunt plays its own, from catalog.roam_score: `roam` is
+ * { kind, at } (kind 'city', 'fire' or 'ruins'; `at` the fire clock 'YYYY-MM-DDTHH:MM' or null).
+ * A roam with phases plays the first whose `until` is later than `at` (none: the last). null: no
+ * bed for this roam, and the era's playlist plays if it has one. */
+export function roamCueFor(catalog, year, roam) {
+  const phases = roam?.kind ? catalog?.roam_score?.roams?.[String(year)]?.[roam.kind] : null;
+  if (!Array.isArray(phases) || !phases.length) return null;
+  const at = typeof roam.at === 'string' ? roam.at : '';
+  const row = phases.find((p) => p.until && at && at < p.until) ?? phases.findLast((p) => !p.until) ?? phases.at(-1);
+  const asset = catalog.assets.find((a) => a.id === row.cue && a.kind === 'music' && a.runtime_enabled !== false);
+  return asset ? { asset, loop: true, role: 'roam' } : null;
+}
+
 /** T-3569: shuffled eras (catalog.music_shuffle_eras) start at a random track and
  * play every track once before any repeats; a fresh shuffle never reopens with the
  * track that just ended. Other eras keep their catalogue order. */
@@ -79,7 +93,8 @@ export function playlistOrder(n, shuffle, random = Math.random, avoid = -1) {
  * a bounded increase beside the scene's classified lake shore. */
 export function windGain(year, season, water, distance = Infinity) {
   if (season === 'winter') return 0;
-  const town = { '1812': .03, '1835': .022, '1904': .012 }[String(year)] ?? .012;
+  // T-3865: 1871's wooden city sits between 1835's town and 1904's paved avenue.
+  const town = { '1812': .03, '1835': .022, '1871': .016, '1904': .012 }[String(year)] ?? .012;
   const shore = water === 'lake' && Number.isFinite(distance)
     ? Math.max(0, 1 - Math.max(0, distance) / 56) ** 2 : 0;
   return (town + (.055 - town) * shore) * (season === 'fall' ? .5 : 1);
@@ -110,6 +125,14 @@ export function waterKind(wet, terrain, zone) {
     const shore=line.e[i]*(1-(t-i))+line.e[i+1]*(t-i);
     if (x>shore+6) return 'lake';
   }
+  // T-3865: 1871's river is centre lines with widths (its epoch's river.geojson), not polygons.
+  for (const f of zone.features.filter(f=>f.kind==='river_line')) {
+    for (let i=1;i<f.line.length;i++) {
+      const a=f.line[i-1],b=f.line[i],dx=b[0]-a[0],dn=b[1]-a[1];
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(n-a[1])*dn)/(dx*dx+dn*dn||1)));
+      if (Math.hypot(x-a[0]-t*dx,n-a[1]-t*dn)<=f.width_m/2+8) return 'river';
+    }
+  }
   for (const f of zone.features.filter(f=>f.kind==='river')) {
     if (insideRing(x,n,f.polygon[0]) && !f.polygon.slice(1).some(r=>insideRing(x,n,r))) return 'river';
   }
@@ -131,16 +154,19 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // T-3710: what the one streamed player is playing ({ kind: 'era' } or a jaunt's score cue),
   // the fader it plays through (a cue change dips it rather than cutting), and the jaunt.
   let current = null, fader = null, switching = false, attemptId = 0;
-  let jaunt = null, session = null, played = new Set();
+  let jaunt = null, session = null, played = new Set(), roam = null;
   const habitat = createHabitatAudio({ ctx, output: ambience, catalog: () => catalog, environment,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const work = createWorkAudio({ ctx, output: effects, catalog: () => catalog,
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
+  // T-3865: 1871's fire, crowd and Court House bell, on the ambience bus.
+  const city = createCityAudio({ ctx, output: ambience, catalog: () => catalog, environment,
+    fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
-  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes,
-    track: track?.title ?? null, playing: !!player && !player.paused, score: current?.kind === 'cue' ? current.asset.id : null, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading, habitat: habitat.state, transport: transport.state, work: work.state }; }
+  function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes,
+    track: track?.title ?? null, playing: !!player && !player.paused, score: current?.kind === 'cue' ? current.asset.id : null, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
   function fade(param, value) { param.setTargetAtTime(value, ctx.currentTime, 0.3); }
   function stopVoice(id) {
     const v = voices.get(id); if (!v) return;
@@ -154,7 +180,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     current = null; switching = false;
   }
   function reset() {
-    habitat.reset(); transport.reset(); work.reset();
+    habitat.reset(); transport.reset(); work.reset(); city.reset();
     generation++; controller?.abort(); controller = null; pending = null;
     loads.clear(); targets.clear(); failed.clear(); buffers.clear();
     decoder = null;
@@ -280,6 +306,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     const cue = scoreCueFor(catalog, jaunt, played);
     if (cue?.quiet) return { kind: 'quiet' };
     if (cue) return { kind: 'cue', asset: cue.asset, loop: cue.loop, role: cue.role };
+    // T-3865: no jaunt cue: the roam's own bed, where the year gives its roams one.
+    const bed = jaunt ? null : roamCueFor(catalog, year, roam);
+    if (bed) return { kind: 'cue', asset: bed.asset, loop: true, role: 'roam' };
     return musicFor(catalog, year).length ? { kind: 'era' } : { kind: 'quiet' };
   }
   function start(want) {
@@ -317,7 +346,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   function playMusic() { steer(); }
   function update() {
     if (disposed || (!enabled && !musicOn && !effectsOn)) {
-      habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); return;
+      habitat.sync({ enabled: false, year, duck }); transport.sync({ enabled: false, year, duck }); city.sync({ enabled: false, year, duck }); return;
     }
     if (!catalog) { void readCatalog(); return; }
     const env = environment() ?? {}, camera = env.camera;
@@ -354,12 +383,15 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       for (const id of [...voices.keys()]) stopVoice(id);
     }
     habitat.sync({ enabled, year, duck });
+    city.sync({ enabled, year, duck });
     transport.sync({ enabled: effectsOn, year, duck });
     playMusic();
   }
   return {
-    sync({ active, ambienceOn, effectsOn: wantsEffects, musicOn: wantsMusic, year: nextYear, musicLevel: level = .4, jaunt: nextJaunt = null } = {}) {
+    sync({ active, ambienceOn, effectsOn: wantsEffects, musicOn: wantsMusic, year: nextYear, musicLevel: level = .4, jaunt: nextJaunt = null, roam: nextRoam = null } = {}) {
       if (disposed) return;
+      // T-3865: the roam under way ({ kind, at }), for its bed when no jaunt plays.
+      roam = nextRoam?.kind ? nextRoam : null;
       // T-3710: the jaunt under way, if any ({ id, version_of, phase, stop, session }).
       jaunt = nextJaunt?.id ? nextJaunt : null;
       const outing = jaunt ? `${jaunt.id}#${jaunt.session ?? ''}` : null;
@@ -385,8 +417,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       work.frame({ ...workEnvironment(), enabled: true });
     },
     // Future narration can duck both buses without coupling to a voice provider.
-    setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
     get state() { return state(); },
-    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); habitat.dispose(); transport.dispose(); work.dispose(); },
+    dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); },
   };
 }
