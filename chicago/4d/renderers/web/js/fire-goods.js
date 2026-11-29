@@ -188,7 +188,9 @@ export function createFireGoods({ doc, map, parent, groundAt = () => 3.2 }) {
   for (const h of heaps) for (const p of h.pieces) { const k = meshes[p.kind]; slots.push({ heap: h, p, mesh: k.mesh, i: k.next++, code: -1 }); }
   // The scorch under each heap, and over a square the fire went through.
   const tex = heaps.length ? scorchTexture() : null;
-  const scorchMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: true });
+  // Lit like the ground it lies on (the owner, 2026-11-29: white blotches round a burning heap at
+  // night): unlit, its grey ash kept its daytime value against the dark grass and read as white.
+  const scorchMat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   scorchMat.name = 'city_fire_goods_scorch';
   const disc = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const scorch = new THREE.InstancedMesh(disc, scorchMat, Math.max(1, heaps.length * 4 + patches.length));

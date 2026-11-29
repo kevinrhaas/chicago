@@ -3092,6 +3092,8 @@ async function boot() {
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
     engine.onFire((iso) => { try { streetTrees.setBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] trees', err); } });
+    // T-3816: a house the fire has burned away takes its door's number with it.
+    engine.onFire((iso) => { try { api.houseNumbers?.setGone?.(iso ? (id) => engine.structureBurnt(id) : null); } catch (err) { console.warn('[fire] numbers', err); } });
     return fireState.engine;
   }).catch((err) => { fireState.loading = null; console.warn('[fire] not drawn:', err?.message ?? err); return null; });
   api.fire = {
@@ -3129,6 +3131,8 @@ async function boot() {
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
     alightNear: (e, n) => fireState.engine?.nearestAlight?.(e, n) ?? Infinity,
+    /** T-3816: metres to the nearest heap of the families' goods alight (fire-goods.js), or Infinity. */
+    goodsAlightNear: (e, n) => fireState.engine?.nearestGoodsAlight?.(e, n) ?? Infinity,
     // T-3865: the buildings alight heard from a place (city-fire.js heard), or null before the fire.
     heard: (e, n, o) => (fireState.engine?.active ? fireState.engine.heard(e, n, o) : null),
     snapshot: () => fireState.engine?.snapshot() ?? null,
@@ -6632,7 +6636,7 @@ async function boot() {
   // in the city just outside the burning area"): the Great Fire on a clock the visitor runs, over
   // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
   // first use; Leave puts the fire out and gives back the scene's own hour.
-  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null };
+  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null, burnt: null };
   async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
     if (String(YEAR) !== '1871' || fireRoam.opening) return false;
     fireRoam.opening = true;
@@ -6658,7 +6662,9 @@ async function boot() {
       stand(place ? anchorAt(place) : null);
       const startMin = at ? fireMinutes(at) : (minute() ?? fireMinutes(clockMod.FIRE_START));
       await setMinute(startMin, { rate });
-      fireRoam.bar?.close();
+      // Opened again over an open bar (a moment, the Map's "here"): the old bar goes without putting
+      // the fire out (its Leave would set the fire to none just after the new hour was set).
+      if (fireRoam.bar) { const old = fireRoam.bar; fireRoam.reopen = true; try { old.close(); } finally { fireRoam.reopen = false; } }
       navigatorUi?.dock();
       fireRoam.bar = mountFireClockBar(document.body, {
         clock: {
@@ -6684,9 +6690,15 @@ async function boot() {
             return where;
           },
         },
-        standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
-          { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
-        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
+        standingNow: () => {
+          const e = walker.state.e, n = walker.state.n, m = minute(), engine = fireState.engine;
+          // The ruins in sight from out of the fire's way: looked for again a few metres or a fire minute on.
+          const key = `${Math.round(e / 8)},${Math.round(n / 8)},${Math.floor(m ?? 0)}`;
+          if (fireRoam.burnt?.key !== key) fireRoam.burnt = { key, m: engine ? clockMod.burntWithin((x, y) => engine.catchMinute(x, y), { e, n }, m) : Infinity };
+          return clockMod.standing(api.fire.stateAt(e, n), m, { alightM: engine?.nearestAlight?.(e, n) ?? null,
+            goodsM: engine?.nearestGoodsAlight?.(e, n) ?? null, burntM: fireRoam.burnt.m });
+        },
+        onLeave: () => { if (fireRoam.reopen) return; fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
         // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
         units: () => hud.settings.units,
       });
