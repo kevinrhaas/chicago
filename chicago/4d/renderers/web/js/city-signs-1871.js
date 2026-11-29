@@ -76,6 +76,10 @@ const TIER = {
   light: { pages: 1, w: 2048, h: 1024, density: 64, secondaries: false },
 };
 
+/** T-3843: the light tier's deeper name board over a stop's storefront, its foot just clear of
+ * the awning's head (city-fronts.js hangs the board from the lintel down). */
+export const FASCIA_BIG_M = 0.8;
+
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
 /** The six period faces, loaded before anything is painted; false when any failed. */
@@ -222,11 +226,16 @@ export function planSigns(doc, fronts, detail) {
     if (fr.bays >= 3) forms.push('glassmain');
     let main = forms[h0 % forms.length];
     if (main === 'band' && fr.storeys < 2) main = 'fascia';
-    if (main === 'fascia') add('fascia', fr.w - 0.4, 0.61, { lines, board, number, framed: true });
-    else if (main === 'band') add('band', fr.w - 0.6, Math.min(0.85, fr.bandH), { lines, board: BOARDS[(pick(BOARDS.length, 'band') + 3) % BOARDS.length], framed: true });
+    // T-3843: on the light tier (the phone's) the stops' own fronts letter the name alone, and a
+    // name board over the storefront runs deeper, down over the transom, so the lettering reads
+    // at the phone's size: about twice the height it has in two lines on the shallow board.
+    const big = !tier.secondaries && fr.focus;
+    const mainLines = big ? [lines[0]] : lines, fasciaH = big ? FASCIA_BIG_M : 0.61;
+    if (main === 'fascia') add('fascia', fr.w - 0.4, fasciaH, { lines: mainLines, board, number: big ? null : number, framed: true });
+    else if (main === 'band') add('band', fr.w - 0.6, Math.min(0.85, fr.bandH), { lines: mainLines, board: BOARDS[(pick(BOARDS.length, 'band') + 3) % BOARDS.length], framed: true });
     else if (main === 'frieze') add('frieze', fr.w - 0.6, 0.46, { lines: [lines[0]], bare: BARE[pick(BARE.length, 'bare')] });
     else {
-      add('fascia', fr.w - 0.4, 0.61, { lines: [{ text: trade || name, face, size: 1 }], board, framed: true });
+      add('fascia', fr.w - 0.4, fasciaH, { lines: [{ text: trade || name, face, size: 1 }], board, framed: true });
       if (name) add('glass', Math.min(fr.bw - 0.5, 3.2), 0.5, { lines: [{ text: name, face: 'roman', size: 1 }], bare: BARE[0], arch: true });
     }
     if (tier.secondaries) {
@@ -260,7 +269,7 @@ export function planSigns(doc, fronts, detail) {
       add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0] });
     }
     census.signs += signs.length;
-    plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus });
+    plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });
   }
   return { plans, census };
 }
@@ -392,7 +401,7 @@ export async function paintSigns(plans, cellOf, detail, problems = []) {
   for (const [rowId, plan] of plans) {
     const key = cellOf(rowId);
     if (!cells.has(key)) cells.set(key, []);
-    for (const s of plan.signs) cells.get(key).push({ s, focus: plan.focus });
+    for (const s of plan.signs) cells.get(key).push({ s, focus: plan.focus, near: plan.near });
   }
   const order = [...cells.keys()].sort();
   let density = tier.density;
@@ -431,9 +440,12 @@ function pack(order, cells, tier, density) {
   let page = 0, x = 0, y = 0, row = 0;
   const gap = 4;
   for (const key of order) {
-    const list = cells.get(key).map(({ s, focus }) => {
-      // The stops themselves get the sharpest lettering.
-      const d = density * (focus ? 1.25 : 0.7) * (s.kind === 'pier' || s.kind === 'hanging' ? 0.9 : 1);
+    const list = cells.get(key).map(({ s, focus, near }) => {
+      // The stops themselves get the sharpest lettering. T-3843: the light tier's one page is
+      // spent by distance from the stop's line: the fronts a phone can read (within 30 m) at
+      // over twice the texels of those past 60 m, which it cannot read at any density.
+      const share = !tier.secondaries && Number.isFinite(near) ? (near < 30 ? 2.2 : near < 60 ? 1 : 0.3) : focus ? 1.25 : 0.7;
+      const d = density * share * (s.kind === 'pier' || s.kind === 'hanging' ? 0.9 : 1);
       const w = Math.max(8, Math.round(s.wM * d)), h = Math.max(6, Math.round(s.hM * d));
       return { s, w: Math.min(w, tier.w - gap), h };
     }).sort((a, b) => b.h - a.h);

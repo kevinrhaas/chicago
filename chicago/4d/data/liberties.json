@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1281,
+  "count": 1282,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -83712,6 +83712,45 @@
       ],
       "work_refs": [
         "T-3760"
+      ]
+    },
+    {
+      "id": "L-1871-side-walls-3843",
+      "title": "The 1871 street walls' side walls round the jaunt stops: corner sides finished as second fronts, party walls in common brick, the alleys' mouths kept open",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-28",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-28, on earlier work's leftovers (\"Go ahead and fix those then\"): the side walls round the 1871 stops were still the kit's stand-in walls. the walkthrough's city fronts code now reads, for each side of every shop front inside the detail rings, what stands against it (the other placements and the scene's own structures) and faces whatever is left open. A side open onto a street or an alley is finished as a second front; a side standing above a lower neighbour, or over a gap, is faced in common brick with the front's cornice returned onto it, a stone coping and a chimney stack. the 1871 street walls generator no longer closes a street's or an alley's mouth with an added front, and keeps every added front behind its walk."
+        },
+        {
+          "label": "What is attested",
+          "text": "that the corner buildings of the business streets were finished on both their streets, with windows, courses and cornice carried round (Carbutt's \"Lake street, East from Clark\", John Carbutt, '70. Lake street, East from Clark.' Stereograph from Carbutt's…, and \"Clark street, North from Washington\", '58. Clark street, North from Washington.' Stereograph from Carbutt's Views of…); that fronts standing above their neighbours showed plain brick party walls with the cornice returned (the same two views); that the alleys Couch Place, Calhoun Place, Benton Place, Haddock Place and Court House Place opened onto the streets there (the 1871 city's own street plan, the 1871 context data, `“A complete context city on the afternoon before the Great Fire”`). The late-1860s Lake Street stereoview in the owner's references (rights check required) was read as a cross-check only for the chimney stacks along a side wall's head; nothing is derived from it."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which sides are open (read from the generated placements, not from any lot survey); a corner side's window rhythm (about 3.2 m), its ground-storey windows, and that it wears its front's material and window heads; the party walls' brick colour, coping and the one chimney stack on a wall over 7 m deep; the lengths of the cornice and storefront returns. On the light grade an arch is drawn in fewer segments and a front more than 60 m from its stop's line carries every other bracket; a corner side more than 100 m from its stop's line is faced without windows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "photographs or an insurance atlas of particular corner buildings, solved as reference views; then each side moves to what is recorded."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's city fronts code, the 1871 street walls generator, the street walls data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-28 (T-3843)."
+        }
+      ],
+      "work_refs": [
+        "T-3804",
+        "T-3843"
       ]
     },
     {
