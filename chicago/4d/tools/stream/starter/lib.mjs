@@ -19,16 +19,21 @@
 import crypto from 'node:crypto';
 
 export const FIREBASE_PROJECT = 'chicago-61643';
-/** L4 zones, nearest Chicago first. us-central1 (Iowa) had no L4 free at all on 2026-11-27, Spot
- * or on demand, so the starter goes on to Virginia, South Carolina, Oregon and Las Vegas. */
-export const ZONES = ['us-central1-a', 'us-central1-b', 'us-central1-c', 'us-east4-a', 'us-east4-c', 'us-east1-b', 'us-east1-c', 'us-east1-d',
-  'us-west1-a', 'us-west1-b', 'us-west4-a', 'us-west4-c'];
+/** L4 zones, nearest Chicago first by round trip: Iowa (about 10 ms), Toronto (about 15), Virginia
+ * (20), Montreal (25), South Carolina (30), Las Vegas and Oregon (50 to 55). These are every zone in
+ * the US and Canada that offers an L4 (Google's list, 2026-11-29); each region holds a quota of one,
+ * Spot and on demand. Mexico (Queretaro), us-east5, us-south1, us-west2 and us-west3 have no L4, and
+ * Europe is past 90 ms, too far for play. */
+export const ZONES = ['us-central1-a', 'us-central1-b', 'us-central1-c', 'northamerica-northeast2-a', 'northamerica-northeast2-b',
+  'us-east4-a', 'us-east4-c', 'northamerica-northeast1-b', 'northamerica-northeast1-c', 'us-east1-b', 'us-east1-c', 'us-east1-d',
+  'us-west4-a', 'us-west4-c', 'us-west1-a', 'us-west1-b', 'us-west1-c'];
 export const MACHINE_TYPE = 'g2-standard-4';
-/** T4 zones, nearest first. When no L4 is free anywhere (2026-11-27: none, and no T4 either, for an
- * hour) the starter tries a T4 on an n1-standard-4: older and slower, still a real GPU, and cheaper
- * (the ledger counts it at the L4's price, so the cap only errs on the safe side). */
+/** T4 zones, nearest first (every US and Canadian zone that offers one, 2026-11-29). When no L4
+ * is free anywhere (2026-11-27: none, and no T4 either, for an hour) the starter tries a T4 on an
+ * n1-standard-4: older and slower, still a real GPU, and cheaper (the ledger counts it at the L4's price, so the cap only errs on the safe side). */
 export const T4_ZONES = ['us-central1-a', 'us-central1-b', 'us-central1-c', 'us-central1-f', 'us-east4-a', 'us-east4-b', 'us-east4-c',
-  'us-east1-c', 'us-east1-d', 'us-west1-a', 'us-west1-b', 'us-west4-a', 'us-west4-b'];
+  'northamerica-northeast1-c', 'us-east1-b', 'us-east1-c', 'us-east1-d', 'us-west3-b', 'us-west4-a', 'us-west4-b', 'us-west2-b', 'us-west2-c',
+  'us-west1-a', 'us-west1-b'];
 export const GPUS = Object.freeze([
   { gpu: 'l4', machineType: MACHINE_TYPE, zones: ZONES },
   { gpu: 't4', machineType: 'n1-standard-4', accelerator: 'nvidia-tesla-t4', zones: T4_ZONES },
@@ -322,12 +327,8 @@ export function machineBody({ project, zone, name, year, token, player, spot = t
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- The availability probe (owner, 2026-11-27: "yes" to a week of tries) ----------------
-/** Canada (Montreal, Toronto: as near Chicago as Virginia) is probed before the starter uses it;
- * a zone that does not offer the GPU, or a region with no quota, is logged as such. */
-export const PROBE_ZONES = Object.freeze({
-  l4: [...ZONES, 'northamerica-northeast2-a', 'northamerica-northeast2-b', 'northamerica-northeast2-c'],
-  t4: [...T4_ZONES, 'northamerica-northeast1-a', 'northamerica-northeast1-b', 'northamerica-northeast1-c'],
-});
+/** The probe looks where the starter looks: since 2026-11-29 that takes in Canada too. */
+export const PROBE_ZONES = Object.freeze({ l4: ZONES, t4: T4_ZONES });
 export const PROBE_DAYS = 7;
 /** A probe machine: the smallest disk, no address, gone by itself after ten minutes whatever
  * happens to the starter. It is deleted as soon as Google says it exists. */

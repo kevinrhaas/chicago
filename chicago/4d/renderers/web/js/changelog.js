@@ -1,4 +1,37 @@
 export const CHANGELOG = [ // newest first
+  { v: 3374, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Smoother detail changes and jaunt starts on slower computers', kind: 'fix',
+    items: [
+      'The first switch to Light no longer stands still for seconds.',
+      'Changing detail in 1835 and 1812 no longer uses more memory each time.',
+      '"A Message for the Opera House" starts, and the Great Fire\'s first jaunt begins without a long pause.',
+    ] },
+  { v: 3373, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Pullman\'s court simplified to its photographs', kind: 'change',
+    items: [
+      '1904: Pullman\'s court is a flagged landing with one broad flight across it, not a sunken lawn.',
+      'The east walk opens onto the court by wide steps, and the bench is gone.',
+      'The east terrace awning has the photograph\'s narrow stripes.',
+    ] },
+  { v: 3372, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'The Water Tower stands through the Great Fire', kind: 'fix',
+    items: [
+      'The ground round the Water Tower no longer burns, so the tower no longer looks alight.',
+      'Only the pumping works\' roof across the street burns, as it did.',
+    ] },
+  { v: 3371, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'Wagons and riders on the Great Fire\'s streets', kind: 'feature',
+    items: [
+      'In The Great Fire, wagons now pass you with households\' goods, store goods, and loads on fire.',
+      'Empty wagons go back toward the fire for another load, and men ride their horses out of it.',
+      'Where the fire has reached the street, the night\'s one runaway team gallops by.',
+    ] },
+  { v: 3370, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: '2140 Prairie checked against four more old pictures', kind: 'improvement',
+    items: [
+      'The 1898 book plate, a close photograph and a stereograph from about 1880 now sit beside the Tucker/Smith house.',
+      'So does the Tribune\'s 1928 view, after its three tall spires were added.',
+    ] },
+  { v: 3369, ts: '2026-11-29T16:45:02.154Z', date: 'Nov 29, 2026, 10:45 AM CT', title: 'Cloud play looks for a machine in Canada too', kind: 'improvement',
+    items: [
+      'Pressing play searches every nearby place with a graphics machine, Toronto and Montreal included, nearest first.',
+      'Fewer tries end with every machine taken.',
+    ] },
   { v: 3368, ts: '2026-11-29T16:06:46.828Z', date: 'Nov 29, 2026, 10:06 AM CT', title: 'Shared spot links with a season open at the spot', kind: 'fix',
     items: [
       'A link to a spot in winter, spring or fall opened at the starting spot.',
