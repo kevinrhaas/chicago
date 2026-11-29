@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3353, ts: '2026-11-29T06:15:33.235Z', date: 'Nov 29, 2026, 12:15 AM CT', title: 'Cloud play on a Mac: no accent picker while walking', kind: 'fix',
+    items: [
+      'Holding A or any letter to walk keeps walking; the à á â choices stay away.',
+    ] },
   { v: 3352, ts: '2026-11-29T05:38:53.896Z', date: 'Nov 28, 2026, 11:38 PM CT', title: '1871 in every season, snow on its streets', kind: 'improvement',
     items: [
       'In winter, 1871\'s roadways keep packed, rutted snow and the plank walks a trodden crust.',
