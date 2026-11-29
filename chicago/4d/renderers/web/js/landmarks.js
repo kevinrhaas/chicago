@@ -21,6 +21,8 @@
  * the better record), and the context city's own stand-ins give way to each landmark drawn.
  */
 import * as THREE from 'three';
+import { patchSeason } from './season.js';
+import { WATER_Y } from './terrain.js';
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
 
@@ -92,6 +94,174 @@ function faces(shape, w, h, d, segs) {
   return [];
 }
 
+/* -------------------------------------------------------------------------- */
+/* the working ground (T-3871)                                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * T-3871 — THE WORKING GROUND under the landmarks: the railways' cinder yards and their tracks,
+ * the docks' planks, coal and cordwood behind the quays, the lumber district's yards, the made
+ * land at the river's mouth, the Sands of the North Side's beach, the raw fill of the lake
+ * front. The owner, 2026-11-29: "around the grain elevators and lake front and train lines I
+ * wonder if there is not so much grass like they are probably working areas".
+ *
+ * DATA. `grounds` in data/landmarks/<scene>.json: each a record with its sources and grade and
+ * one or more polygons of a kind (`ground_kinds` gives each kind's colour), and `tracks`, the
+ * yard and line tracks as straight runs [e0, n0, e1, n1].
+ *
+ * HOW. One mesh, one draw: each polygon triangulated, its triangles halved along their longest
+ * edge until they follow the ground (GROUND_EDGE_M, finer where the ground bends or meets the
+ * water) and dropped where they stand in the water. It lies a centimetre and a half over the
+ * terrain with a polygon offset, under the 1871 streets (3 cm over the ground) and the 1904
+ * faded streets (their own offset is stronger), so a street crossing a yard stays a street.
+ * Its colour is mottled in the shader (two octaves of world-space noise), and it takes the
+ * season's snow as a yard does (patchSeason, kind GROUND_SNOW_KIND).
+ */
+const GROUND_LIFT_M = 0.015;
+const TRACK_LIFT_M = 0.024;
+const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
+const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
+const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
+const GROUND_BEND_M = 0.08;        // a triangle is halved where the ground leaves its plane by more
+const GROUND_SNOW_KIND = 0.55;     // about an alley's: trodden, yet white between the tracks
+
+function hash2(e, n) {
+  const v = Math.sin(e * 12.9898 + n * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
+function groundSoup(doc, terrain, colourOfHex, edgeM) {
+  const pos = []; const col = []; const ranges = [];
+  const kinds = doc.ground_kinds ?? {};
+  const h = (e, n) => terrain.surfaceHeight(e, n);
+  const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
+  const emit = (a, b, c, rgb, jit) => {
+    for (const [e, n] of [a, b, c]) {
+      const k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
+      pos.push(e, h(e, n) + GROUND_LIFT_M, -n);
+      col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)));
+    }
+  };
+  const refine = (a, b, c, rgb, jit, depth) => {
+    const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]); const d1 = Math.hypot(c[0] - b[0], c[1] - b[1]); const d2 = Math.hypot(a[0] - c[0], a[1] - c[1]);
+    const L = Math.max(d0, d1, d2);
+    const wa = wet(a[0], a[1]); const wb = wet(b[0], b[1]); const wc = wet(c[0], c[1]);
+    const m = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3];
+    const wm = wet(m[0], m[1]);
+    const mixed = !(wa === wb && wb === wc && wc === wm);
+    const bend = Math.abs(h(m[0], m[1]) - (h(a[0], a[1]) + h(b[0], b[1]) + h(c[0], c[1])) / 3) > GROUND_BEND_M;
+    if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M))) {
+      // halve along the longest edge
+      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
+      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      return;
+    }
+    // a triangle with one foot in the water is kept: it dips under the water's face at the
+    // shore, so the ground meets the water there instead of stopping a triangle short of it
+    if ((wa ? 1 : 0) + (wb ? 1 : 0) + (wc ? 1 : 0) > 1 || (wm && (wa || wb || wc))) return;
+    emit(a, b, c, rgb, jit);
+  };
+  for (const g of doc.grounds ?? []) {
+    const first = pos.length / 9;
+    for (const poly of g.polys ?? []) {
+      const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
+      const rgb = colourOfHex(kind.hex);
+      const pts = poly.pts.slice();
+      if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+      if (pts.length < 3) continue;
+      const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
+      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
+        // wound counter-clockwise in (e, n), which seen from above is the face looking up
+        const A = pts[i]; let B = pts[j]; let C = pts[k];
+        if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
+        refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
+      }
+    }
+    if (pos.length / 9 > first) ranges.push({ first, count: pos.length / 9 - first, ground: g });
+  }
+  // the tracks: a dark strip a tie long, in pieces that follow the ground
+  const track = colourOfHex(kinds.track?.hex ?? '#2f2a25');
+  const half = TRACK_WIDTH_M / 2;
+  for (const [e0, n0, e1, n1] of doc.tracks ?? []) {
+    const L = Math.hypot(e1 - e0, n1 - n0);
+    if (!(L > 0)) continue;
+    const ue = (e1 - e0) / L; const un = (n1 - n0) / L;
+    const k = Math.max(1, Math.ceil(L / 24));
+    for (let i = 0; i < k; i++) {
+      const a = (L * i) / k; const b = (L * (i + 1)) / k;
+      const P = [e0 + ue * a, n0 + un * a]; const Q = [e0 + ue * b, n0 + un * b];
+      if (wet(P[0], P[1]) || wet(Q[0], Q[1])) continue;
+      const l1 = [P[0] - un * half, P[1] + ue * half]; const r1 = [P[0] + un * half, P[1] - ue * half];
+      const l2 = [Q[0] - un * half, Q[1] + ue * half]; const r2 = [Q[0] + un * half, Q[1] - ue * half];
+      for (const [A, B, C] of [[l1, r1, r2], [l1, r2, l2]]) {
+        const ccw = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0;
+        for (const [e, n] of ccw ? [A, B, C] : [A, C, B]) {
+          pos.push(e, h(e, n) + TRACK_LIFT_M, -n);
+          col.push(Math.round(track.r * 255), Math.round(track.g * 255), Math.round(track.b * 255));
+        }
+      }
+    }
+  }
+  return { pos, col, ranges };
+}
+
+/** The card the working ground opens: what kind of ground, on whose word, how sure. */
+export function groundCard(g, doc) {
+  const conf = (x) => (x === 'documented' ? 'attested' : x === 'inferred' ? 'inferred' : 'reconstructed');
+  const ids = [...new Set(g.sources.map((s) => s.id))];
+  return {
+    id: `ground:${doc.scene}:${g.id}`,
+    libertyIds: doc.ground_liberty ? [doc.ground_liberty] : [],
+    sidecar: {
+      name: g.name,
+      phase: null,
+      change_note: g.says,
+      placement: {
+        symbolic_location: g.where,
+        position_confidence: conf(g.position_grade ?? g.grade),
+        position_sources: ids,
+        position_note: `${g.placed_by}.${g.note ? ` ${g.note}` : ''}`,
+      },
+      attributes: {
+        what_the_sources_say: { value: g.where, confidence: conf(g.grade), sources: ids, note: g.sources.map((s) => s.locator).join(' · ') },
+        surface: { value: g.surface, confidence: conf(g.surface_grade ?? 'reconstructed'), sources: [], note: 'The ground’s colour is its kind’s (cinders, sand, fill, planks, coal, cordwood, lumber), mottled; not a survey of this yard.' },
+      },
+      citations: [],
+      research_note: 'The working ground of the context city: where the period sources put rail yards, docks, '
+        + 'lumber and coal yards, beach and made land, the ground is drawn as that and not as grass.',
+    },
+  };
+}
+
+function groundMaterial(confidence) {
+  const material = new THREE.MeshStandardMaterial({
+    color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, name: 'context-grounds',
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'varying vec2 vChiYardXZ;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    shader.fragmentShader = `varying vec2 vChiYardXZ;
+float chiYardHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float chiYardNoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(chiYardHash(i), chiYardHash(i + vec2(1.0, 0.0)), u.x), mix(chiYardHash(i + vec2(0.0, 1.0)), chiYardHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    // trodden patches and the grain of the yard: two octaves of world-space noise
+    float chiYard = chiYardNoise(vChiYardXZ * 0.21) * 0.6 + chiYardNoise(vChiYardXZ * 1.3) * 0.4;
+    diffuseColor.rgb *= 0.8 + 0.4 * chiYard;
+  }`);
+  };
+  material.customProgramCacheKey = () => 'chicago4d-context-grounds';
+  confidence?.patch(material);
+  patchSeason(material, GROUND_SNOW_KIND);
+  return material;
+}
+
 /** The card a landmark opens: what the source says, where it puts it, how much is ours. */
 export function landmarkCard(r, doc) {
   const conf = (g) => (g === 'documented' ? 'attested' : g === 'inferred' ? 'inferred' : 'reconstructed');
@@ -161,7 +331,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   for (const L of kept) {
     const t = (L.bearing * Math.PI) / 180;
     const u = [Math.sin(t), Math.cos(t)]; const v = [u[1], -u[0]];
-    const base = Math.min(...L.pts.map(([e, n]) => terrain.surfaceHeight(e, n)), terrain.surfaceHeight(L.e, L.n)) - 0.2;
+    // a pier stands on its cribs in the lake: its parts rise from a metre under the water
+    const base = L.kind === 'pier' ? WATER_Y - 1.0
+      : Math.min(...L.pts.map(([e, n]) => terrain.surfaceHeight(e, n)), terrain.surfaceHeight(L.e, L.n)) - 0.2;
     const jitter = ((Math.sin(L.e * 12.9898 + L.n * 78.233) * 43758.5453) % 1) * 0.05;
     const first = idx.length / 3;
     // the main mass: the tallest part of real plan area (a nave, the bins, a shop), which the
@@ -202,13 +374,45 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     rows.push(row);
     ranges.push({ first, count: idx.length / 3 - first, row });
   }
+  // the working ground (T-3871): one mesh of its own, under everything
+  const colourOfHex = (hex) => (doc.fade && fade ? fade(hex, 0) : hexRGB(hex));
+  const soup = groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full);
+  let groundMesh = null; let groundGeo = null; let groundMat = null;
+  if (soup.pos.length) {
+    groundGeo = new THREE.BufferGeometry();
+    groundGeo.setAttribute('position', new THREE.Float32BufferAttribute(soup.pos, 3));
+    groundGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    groundGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.col), 3, true));
+    groundGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length / 3).fill(1), 1));
+    groundGeo.computeBoundingSphere(); groundGeo.computeBoundingBox();
+    groundMat = groundMaterial(confidence);
+    groundMesh = new THREE.Mesh(groundGeo, groundMat);
+    groundMesh.name = `grounds:${doc.scene}`;
+    groundMesh.castShadow = false; groundMesh.receiveShadow = true;
+    groundMesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: soup.pos.length / 9, ranges: soup.ranges };
+    group.add(groundMesh);
+  }
+  const groundTriangles = soup.pos.length / 9;
   const out = {
-    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3 },
+    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
-    dispose: () => {},
+    dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); group.clear(); },
   };
+  const raycaster = new THREE.Raycaster();
+  const pickGround = (ndc, camera) => {
+    if (!groundMesh || !camera || !group.visible || confidence?.hidden?.reconstructed) return null;
+    raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
+    raycaster.far = Math.max(900, camera.position.y * 5);
+    const hit = raycaster.intersectObject(groundMesh, false)[0];
+    if (!hit) return null;
+    const g = soup.ranges.find((r) => hit.faceIndex >= r.first && hit.faceIndex < r.first + r.count)?.ground;
+    if (!g) return null;
+    const record = groundCard(g, doc);
+    return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
+  };
+  out.pickAt = pickGround;
   if (!idx.length) return out;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -227,18 +431,17 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   // binds a far-tier mesh by its ranges; its paint is the byte colour it chars).
   if (fireTier) mesh.userData.contextTier = 'far';
   group.add(mesh);
-  const raycaster = new THREE.Raycaster();
   out.pickAt = (ndc, camera) => {
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
     raycaster.far = Math.max(900, camera.position.y * 5);
     const hit = raycaster.intersectObject(mesh, false)[0];
-    if (!hit) return null;
+    if (!hit) return pickGround(ndc, camera);
     const r = ranges.find((g) => hit.faceIndex >= g.first && hit.faceIndex < g.first + g.count)?.row;
     if (!r) return null;
     const record = landmarkCard(r.landmark, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.dispose = () => { geometry.dispose(); material.dispose(); group.clear(); };
+  out.dispose = () => { geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
   return out;
 }

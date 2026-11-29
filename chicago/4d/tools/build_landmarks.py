@@ -75,10 +75,14 @@ def load(path):
 
 def canonical(v):
     """One landmark to a line, so a diff reads by landmark and the file stays small."""
-    head = {k: x for k, x in v.items() if k != "landmarks"}
-    lines = [json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in v.get("landmarks", [])]
+    head = {k: x for k, x in v.items() if k not in ("landmarks", "grounds", "tracks")}
+    one = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
     body = json.dumps(head, indent=1, ensure_ascii=False)[:-2]
-    return (body + ',\n "landmarks": [\n  ' + ",\n  ".join(lines) + "\n ]\n}\n").encode()
+    out = body + ',\n "landmarks": [\n  ' + ",\n  ".join(one(r) for r in v.get("landmarks", [])) + "\n ]"
+    if "grounds" in v:
+        out += ',\n "grounds": [\n  ' + ",\n  ".join(one(r) for r in v["grounds"]) + "\n ]"
+        out += ',\n "tracks": ' + one(v["tracks"])
+    return (out + "\n}\n").encode()
 
 
 # ------------------------------------------------------------------------------------------
@@ -381,8 +385,45 @@ def tower_building_parts(f):
     return finish(parts)
 
 
+def shed_parts(f):
+    """A depot's train shed or a railway's freight house: one long low house under a gable
+    (a train shed's high roof), its doors or arches in a row along both sides; a passenger
+    depot's head house across its front if the form gives one."""
+    w, d, eave, rise = f.get("w", 20), f.get("d", 120), f.get("eave", 6.5), f.get("rise", 3.5)
+    mat, roof = f.get("mat", "brick"), f.get("roof_mat", "roof_dark")
+    parts = [["box", 0, 0, 0, w, eave, d, mat], ["gable", 0, 0, eave, w, rise, d, roof]]
+    windows(parts, w, d, min(3.6, eave * 0.6), 0.2 if f.get("doors", True) else eave * 0.4,
+            max(4, round(d / 12)))
+    if f.get("lantern"):
+        parts.append(["box", 0, 0, eave + rise * 0.55, w * 0.18, rise * 0.55, d * 0.9, roof])
+    hd = f.get("head")
+    if hd:
+        parts.append(["box", 0, -d / 2 - hd["d"] / 2 + 0.5, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
+        parts.append(["gable", 0, -d / 2 - hd["d"] / 2 + 0.5, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+    return finish(parts)
+
+
+def pier_parts(f):
+    """A harbour pier or breakwater: a timber crib's deck a little over the lake (its parts rise
+    from a metre under the water; landmarks.js), and the light-house on it if it carries one."""
+    w, d, deck = f.get("w", 12), f.get("d", 200), f.get("deck", 2.8)
+    parts = [["box", 0, 0, 0, w, deck, d, "timber_pier"]]
+    lh = f.get("light")
+    if lh:
+        z = lh.get("at", d / 2 - 12)
+        s, h = lh.get("s", 5.0), lh.get("h", 14.0)
+        parts.append(["box", 0, z, deck, s, h, s, "frame_white"])
+        parts.append(["box", 0, z, deck + h, s * 0.7, 2.4, s * 0.7, "glass_dark"])
+        parts.append(["pyramid", 0, z, deck + h + 2.4, s * 0.9, 2.2, s * 0.9, "iron_dark"])
+    return finish(parts)
+
+
 def parts_for(L):
     k, f = L["kind"], L.get("form", {})
+    if k == "shed":
+        return shed_parts(f)
+    if k == "pier":
+        return pier_parts(f)
     if k == "church":
         return church_parts(f)
     if k == "elevator":
@@ -595,8 +636,170 @@ def overlaps(a, b):
     return True
 
 
+# ------------------------------------------------------------------------------------------
+# the working ground (T-3871): rail yards, docks, the lumber district, the beach, made land
+# ------------------------------------------------------------------------------------------
+
+def in_poly(e, n, pts):
+    ok = False
+    j = len(pts) - 1
+    for i in range(len(pts)):
+        (xi, yi), (xj, yj) = pts[i], pts[j]
+        if (yi > n) != (yj > n) and e < xi + (n - yi) * (xj - xi) / (yj - yi):
+            ok = not ok
+        j = i
+    return ok
+
+
+def offset_line(a, b, off):
+    """The run a..b moved `off` metres to its right (east of a northward run)."""
+    L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+    ue, un = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    return [a[0] + un * off, a[1] - ue * off], [b[0] + un * off, b[1] - ue * off]
+
+
+def clip_run(a, b, polys, step=2.0):
+    """The parts of the run a..b that lie inside any of the polygons, as runs."""
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    k = max(1, int(L / step))
+    pts = [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k + 1)]
+    inside = [any(in_poly(p[0], p[1], q) for q in polys) for p in pts]
+    runs, start = [], None
+    for i, ok in enumerate(inside):
+        if ok and start is None:
+            start = i
+        if (not ok or i == k) and start is not None:
+            end = i if ok else i - 1
+            if end > start:
+                runs.append([list(pts[start]), list(pts[end])])
+            start = None
+    return runs
+
+
+def quay_band_polys(doc, inland_m, mix, seed):
+    """Behind each of the plan's quays, a strip of the working bank the quay serves: the land
+    edge moved inland, its kind drawn by a seeded hand from the mix the source names."""
+    out = []
+    h = int(hashlib.sha256(seed.encode()).hexdigest()[:8], 16)
+    total = sum(w for _, w in mix)
+    for w in doc["walk_decks"]:
+        if w["kind"] != "quay":
+            continue
+        (a, b) = w["land_edge"]
+        cx = sum(p[0] for p in w["pts"]) / len(w["pts"]); cy = sum(p[1] for p in w["pts"]) / len(w["pts"])
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        ux, uy = mid[0] - cx, mid[1] - cy
+        L = math.hypot(ux, uy) or 1
+        ux, uy = ux / L, uy / L
+        h = (h * 1103515245 + 12345) & 0x7FFFFFFF
+        r = (h % 10000) / 10000 * total
+        kind = mix[-1][0]
+        for k, wt in mix:
+            if r < wt:
+                kind = k; break
+            r -= wt
+        pts = [a, b, [b[0] + ux * inland_m, b[1] + uy * inland_m], [a[0] + ux * inland_m, a[1] + uy * inland_m]]
+        out.append({"kind": kind, "pts": [[round(v, 1) for v in p] for p in pts]})
+    return out
+
+
+def band_polys(line, width, kind):
+    out = []
+    for a, b in zip(line, line[1:]):
+        l0, l1 = offset_line(a, b, -width / 2)
+        r0, r1 = offset_line(a, b, width / 2)
+        out.append({"kind": kind, "pts": [[round(v, 1) for v in p] for p in (l0, r0, r1, l1)]})
+    return out
+
+
+def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
+    """1904: the made ground of the new lake front east of the Illinois Central's right of way,
+    from its east verge to the crest of the lake's edge, where the two stand apart."""
+    made = {round(s[1]): s for s in rail_doc["right_of_way"]["made_ground"]}
+    face = {round(s[1]): s for s in rail_doc["lake_edge"]["face"]}
+    ns = sorted((n for n in set(made) & set(face) if n >= n_min), reverse=True)
+    rows = []
+    last = None
+    for n in ns:
+        if last is not None and last - n < step_m:
+            continue
+        w, f = made[n][2], face[n][2]
+        rows.append((n, w, f)); last = n
+    out, run = [], []
+    for n, w, f in rows + [(None, 0, 0)]:
+        if n is not None and f - w > 8:
+            run.append((n, w, f)); continue
+        if len(run) >= 2:
+            pts = [[round(w, 1), n] for n, w, f in run] + [[round(f, 1), n] for n, w, f in reversed(run)]
+            out.append({"kind": kind, "pts": pts})
+        run = []
+    return out
+
+
+def build_grounds(R, year, plan, rail04, box, src_ids, problems):
+    rows, tracks = [], []
+    explicit = []
+    for g in R.get("grounds", []):
+        if year in g["years"] and ("polys" in g or "outline" in g):
+            explicit += [p["pts"] for p in g.get("polys", [])] + ([g["outline"]] if "outline" in g else [])
+    for g in R.get("grounds", []):
+        if year not in g["years"]:
+            continue
+        for s in g["sources"]:
+            if s["id"] not in src_ids:
+                problems.append(f"ground {g['id']}: source {s['id']} not in data/sources")
+        polys = [dict(p) for p in g.get("polys", [])]
+        if "outline" in g:
+            polys.append({"kind": g["kind"], "pts": g["outline"]})
+        dv = g.get("derive")
+        if dv and dv["from"] == "quays":
+            polys += [p for p in quay_band_polys(plan.doc, dv["inland_m"], dv["mix"], g["id"])
+                      if not any(in_poly(sum(q[0] for q in p["pts"]) / 4, sum(q[1] for q in p["pts"]) / 4, x) for x in explicit)]
+        elif dv and dv["from"] == "railways":
+            lines = {r["id"]: r["points"] for r in load(ROOT / "data/context/1871/plan.json")["railways"]}
+            for rid in dv["ids"]:
+                line = lines.get(rid)
+                if not line:
+                    problems.append(f"ground {g['id']}: no railway {rid} on the 1871 plan"); continue
+                for p in band_polys(line, dv["width_m"], g["kind"]):
+                    c = (sum(q[0] for q in p["pts"]) / 4, sum(q[1] for q in p["pts"]) / 4)
+                    if not any(in_poly(c[0], c[1], x) for x in explicit):
+                        polys.append(p)
+                for a, b in zip(line, line[1:]):
+                    for off in dv.get("tracks", []):
+                        tracks.append(offset_line(a, b, off))
+        elif dv and dv["from"] == "ic_fill_1904":
+            polys += ic_fill_1904_polys(rail04, dv["step_m"], g["kind"], dv.get("n_min", -1e9))
+        elif dv:
+            problems.append(f"ground {g['id']}: unknown derivation {dv['from']}")
+        for t in g.get("tracks", []):
+            clip = [x for x in ([p["pts"] for p in polys] if t.get("clip", True) else [])]
+            for off in t["offsets"]:
+                a, b = offset_line(t["a"], t["b"], off)
+                tracks += clip_run(a, b, clip) if clip else [[a, b]]
+        if not polys:
+            problems.append(f"ground {g['id']} ({year}): no ground drawn"); continue
+        for p in polys:
+            if len(p["pts"]) < 3:
+                problems.append(f"ground {g['id']}: a polygon of fewer than three points")
+            if p["kind"] not in R["ground_kinds"]:
+                problems.append(f"ground {g['id']}: unknown ground kind {p['kind']}")
+            if box and not all(box[0] - 150 <= q[0] <= box[1] + 150 and box[2] - 150 <= q[1] <= box[3] + 150 for q in p["pts"]):
+                problems.append(f"ground {g['id']} ({year}): outside the context's extent")
+        rows.append({"id": g["id"], "name": g["name"], "where": g["where"], "says": g["says"],
+                     "surface": g["surface"], "grade": g["grade"],
+                     "position_grade": g.get("position_grade", g["grade"]),
+                     "surface_grade": g.get("surface_grade", "reconstructed"),
+                     "placed_by": g["placed_by"], "sources": g["sources"], "note": g.get("note", ""),
+                     "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys]})
+    tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
+              if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]
+    return rows, tracks
+
+
 KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
-              "yard": "A lumber yard", "tower_building": "A tower"}
+              "yard": "A lumber yard", "tower_building": "A tower", "shed": "A railway's depot or freight house",
+              "pier": "A harbour pier"}
 GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
                "reconstructed": "of a sort the sources name here, its spot this project's choice"}
 
@@ -605,6 +808,7 @@ def build(check=False):
     R = load(RESEARCH)
     plan = Plan(load(ROOT / "data/context/1871.json"))
     g04 = Grid1904(load(ROOT / "data/context/1904.json"))
+    rail04 = load(ROOT / "data/railway/1904_context.json")
     src_ids = {p.stem for p in (ROOT / "data/sources").glob("*.json")}
     problems = []
     outs = {}
@@ -642,6 +846,8 @@ def build(check=False):
                 if hit:
                     problems.append(f"{L['id']} (1904): stands on {hit} at {p['e']:.0f},{p['n']:.0f}")
             for other in rows:
+                if L["kind"] == "pier" and other["kind"] == "pier":
+                    continue      # a breakwater runs on from the pier it is built out from
                 if overlaps(other["pts"], p["pts"]):
                     problems.append(f"{L['id']} ({year}) overlaps {other['id']}")
             name = L.get("names", {}).get(year, L["name"])
@@ -655,17 +861,24 @@ def build(check=False):
             if L.get("burned_1871") and year == "1871":
                 row["burned_1871"] = True
             rows.append(row)
+        grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems)
         doc = {
             "_doc": f"GENERATED by tools/build_landmarks.py from data/landmarks/research.json -- do not hand-edit. "
                     f"The tall landmarks of the {year} context city: each a few primitive parts in its own frame "
                     f"(x across, z along `bearing`, front at -z, y up from its ground; [shape, dx, dz, y0, w, h, d, material]). "
+                    f"And its working ground (T-3871): `grounds`, each a sourced record with polygons of a kind "
+                    f"(`ground_kinds`), and `tracks`, straight runs [e0, n0, e1, n1]. "
                     f"Drawn by renderers/web/js/landmarks.js.",
             "ticket": R["ticket"], "liberty": R["liberty"], "scene": year,
+            "ground_ticket": R["ground_ticket"], "ground_liberty": R["ground_liberty"],
             "fade": year == "1904",
             "materials": R["materials"],
+            "ground_kinds": R["ground_kinds"],
             "count": len(rows),
             "parts": sum(len(r["parts"]) for r in rows),
             "landmarks": rows,
+            "grounds": grounds,
+            "tracks": tracks,
         }
         outs[year] = doc
     return outs, problems
