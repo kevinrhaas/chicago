@@ -33,7 +33,7 @@ import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
-import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment } from './moment.js';
+import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment, landMoment } from './moment.js';
 import { huntSet, huntSpotSafe } from './photo-hunt.js';
 import './strings/moment.js';
 // T-3672: a teacher's route, read from its link once and opened after the landing.
@@ -6626,6 +6626,19 @@ async function boot() {
   // stand in, on a loop (fire-scenes.js plans them by the fire's minutes to that street), played
   // as a jaunt stop's scene is (jaunt-stage.js), in a stage of their own. Planned again when the
   // visitor walks off the block, the fire changes the street, or the loop runs out.
+  // What a stage takes from the town: its own horse teams (the 1812 column's wagons; T-3814: a
+  // streamed team a stage takes is built for it at any hour, wherever the visitor is), saddle
+  // horses for the castmates who ride (T-3560: Wells, the surgeon's mate, 1812; T-3816: the fire
+  // night's riders), and a team's load alight (T-3815), drawn by the Great Fire once it is up.
+  function stageTown() {
+    return {
+      teams: { get: (id) => api.townTransport?.actorById?.(id) ?? null,
+        load: (ids = []) => { for (const id of ids) void api.townTransport?.stageWant?.(id)?.catch?.(() => {}); void api.townTransport?.ready?.()?.catch?.(() => {}); },
+        release: (id) => api.townTransport?.stageRelease?.(id) },
+      horses: { create: (spec) => api.riding?.stageHorse?.(spec) ?? null },
+      burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null },
+    };
+  }
   async function startFireScenes() {
     if (fireRoam.scenes || !api.humans) return;
     const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
@@ -6633,7 +6646,9 @@ async function boot() {
     if (fireRoam.scenes || !api.humans) return;
     const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
       eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
-      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null } });
+      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+      // T-3816, the last part: the street's traffic, the town's teams and a rider (fire-scenes.js MOVERS).
+      ...stageTown() });
     const fs = { stage, plan: null, seq: 0, since: 0, finder: null,
       release() { stage.release(); fs.plan = null; },
       update(dt) {
@@ -6656,7 +6671,8 @@ async function boot() {
     api.fireScenes = {
       pick: (ray) => stage.pick(ray), meet: (hit, v) => stage.meet(hit, v),
       get named() { return stage.named; }, get plan() { return fs.plan; },
-      snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null } : null, ...stage.snapshot() }),
+      snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
+        movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...stage.snapshot() }),
       update: (dt) => fs.update(dt),
     };
   }
@@ -7098,15 +7114,8 @@ async function boot() {
             api.jauntStage ??= createJauntStage({ humans: api.humans, parent: api.humans.group,
               resolve: (id) => api.stagePerson?.(id) ?? null, tier: () => api.humans?.tier ?? 'full',
               eye: () => camera.getWorldPosition(new THREE.Vector3()),
-              // The town's own horse teams, taken for a scene (the 1812 column's wagons).
-              // T-3814: a streamed team a stage takes is built for it at any hour, wherever the visitor is.
-              teams: { get: (id) => api.townTransport?.actorById?.(id) ?? null,
-                load: (ids = []) => { for (const id of ids) void api.townTransport?.stageWant?.(id)?.catch?.(() => {}); void api.townTransport?.ready?.()?.catch?.(() => {}); },
-                release: (id) => api.townTransport?.stageRelease?.(id) },
-              // T-3560: saddle horses for the castmates who ride (Wells, the surgeon's mate, 1812).
-              horses: { create: (spec) => api.riding?.stageHorse?.(spec) ?? null },
-              // T-3815: a team's load alight (the fire night), drawn by the Great Fire once it is up.
-              burning: { add: (fn) => fireState.engine?.alight?.(fn) ?? null },
+              // The town's teams, saddle horses and loads alight a stage takes (stageTown above).
+              ...stageTown(),
               // The adults jaunts (2026-11-15): weapons in the hand, and the guns' flash and smoke.
               fight: humanFight, blood: humanBlood,
               // The burning of the fort (2026-11-16): its buildings' fire, smoke and fall, and the
@@ -8189,13 +8198,19 @@ async function boot() {
       }
       if (api.welcome?.state === 'welcome') api.welcome.enter('spawn');
       travel.stop('shared-moment'); follow.stop('input');
-      if (sharedMoment.season) await api.season.set(sharedMoment.season,
-        { transient: true, date: sharedMoment.date ?? null });
-      if (sharedMoment.hour) await api.timeOfDay.set(sharedMoment.hour, { date: sharedMoment.date ?? undefined, transient: true });
-      hud.setFly(sharedMoment.altitude !== null, { announce: false });
-      walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,
-        yaw_deg: sharedMoment.bearing, pitch_deg: sharedMoment.pitch, altitude_m: sharedMoment.altitude });
-      target?.invalidate();
+      // T-3854: stand at the spot first; the season's regrown trees come in around the visitor.
+      // The stand used to wait on them, and a link with season= sat at the start spot for minutes.
+      const { seasoned } = await landMoment(sharedMoment, {
+        stand: () => {
+          hud.setFly(sharedMoment.altitude !== null, { announce: false });
+          walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,
+            yaw_deg: sharedMoment.bearing, pitch_deg: sharedMoment.pitch, altitude_m: sharedMoment.altitude });
+          target?.invalidate();
+        },
+        season: (s, opts) => api.season.set(s, opts),
+        hour: (h, opts) => api.timeOfDay.set(h, opts),
+      });
+      api.momentSeasoned = seasoned;
       let missingPerson = false;
       if (sharedMoment.person) {
         const directory = await peopleDirectory.load().catch(() => null);
