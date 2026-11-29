@@ -2,6 +2,7 @@
 // Cheap gate controls; --acquisition is one separately admitted REAL GitHub
 // blobless acquisition test, never an automatic per-commit network loop.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,6 +23,16 @@ function run(args,{network=false,timeout=10000,okay=true}={}){
 }
 let controls=0;
 try{
+  // The offline rederive writer needs these historical objects in a fresh
+  // checkout. The retained inputs must remain the recipe's exact existing
+  // Git blobs, so checkout itself supplies the immutable cache entries.
+  for(const row of rows){
+    const raw=fs.readFileSync(path.join(APP,'docs/RESEARCH/charles-coat-parent-inputs',path.basename(row.file)));
+    assert.equal(raw.length,row.bytes);
+    assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),row.sha256);
+    assert.equal(crypto.createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${raw.length}\0`),raw])).digest('hex'),row.gitBlob);
+    controls++;
+  }
   run(['init','-q']);assert(!fs.existsSync(path.join(temp,'.git/objects/info/alternates')));controls++;
   assert.throws(()=>ensureParents({root:temp,recipeRaw,acquire:false}));controls++;
   const bad=Buffer.from(recipeRaw);bad[0]=32;assert.throws(()=>ensureParents({root:temp,recipeRaw:bad,acquire:true}));controls++;

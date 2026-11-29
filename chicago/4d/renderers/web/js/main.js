@@ -148,7 +148,7 @@ import { jobsState } from './jobs/pool.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
-import { SEASONS, SEASON_TREE_MODE, SEASON_CROWN, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage }
+import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
 import { createViewOcclusion } from './view-occlusion.js';
@@ -3092,7 +3092,7 @@ async function boot() {
   };
   // T-3377: `own` is the visitor's Season; `held` is a jaunt's, set for the outing and
   // given back by api.season.restore() (a choice made by hand ends the hold).
-  const seasonState = { season: 'summer', treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
+  const seasonState = { season: 'summer', date: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
   let structuresSeasoned = false;
   let seasonPlants = async () => null;
   /**
@@ -3112,7 +3112,7 @@ async function boot() {
   /** T-3399: a GLB's wall creepers (Glessner's Boston ivy and Virginia creeper,
    *  masonry_house_v4_vines.py) are batched under their own atlas; they take the
    *  creeper's season (season.js FOLIAGE.vine), never the ground's. */
-  const applySeason = async (season) => {
+  const applySeason = async (season, date = null) => {
     const s = SEASONS.includes(season) ? season : 'summer';
     // The lawns, steps and roofs inside the building GLBs take the season too.
     // Their materials learn it the first time a season other than summer is
@@ -3159,10 +3159,11 @@ async function boot() {
       if (api.programWarm) void api.programWarm.rekey(changes).catch(() => { for (const [m, c] of changes) c.change(m); });
       else for (const [m, c] of changes) c.change(m);
     }
-    seasonState.season = applySeasonLook(s);
     // T-3331: the season moves the date; a named hour (sunset, dusk) is solved again
     // on it, and a jaunt stop's own hour, while one holds, is left alone.
-    const day = seasonDate(s, loaded.scene.target_date) || loaded.scene.target_date;
+    const day = seasonDate(s, date || loaded.scene.target_date) || loaded.scene.target_date;
+    seasonState.season = applySeasonLook(s, day);
+    seasonState.date = day;
     if (timeState.transient) timeState.ownDate = day;
     else world.setSun({ date: day, time: world.resolveTime(timeState.own, day).hhmm });
     paintChipDay(timeState.transient?.date);
@@ -3175,8 +3176,8 @@ async function boot() {
     // T-3488: the back yards' kitchen rows replanted for the day (their paving's snow is a uniform).
     backYards.setSeason?.(s);
     await seasonPlants(s);
-    await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer');
-    return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown));
+    await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer', { date: day });
+    return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown), { date: day });
   };
   if (seasonPref.season !== 'summer'
     || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date)
@@ -3189,16 +3190,17 @@ async function boot() {
      * Set the season. `transient` is a jaunt's (T-3377): not the visitor's choice, not
      * stored, and `restore()` gives the visitor's own back.
      */
-    set: (s, { transient = false } = {}) => {
+    set: (s, { transient = false, date = null } = {}) => {
       if (transient) seasonState.held = s;
       else { seasonState.own = s; seasonState.held = null; }
-      return applySeason(s);
+      return applySeason(s, date);
     },
     async restore() {
       if (!seasonState.held) return seasonState.season;
       seasonState.held = null;
-      if (seasonState.season !== (SEASONS.includes(seasonState.own) ? seasonState.own : 'summer'))
-        await applySeason(seasonState.own);
+      const own = SEASONS.includes(seasonState.own) ? seasonState.own : 'summer';
+      if (seasonState.season !== own || seasonState.date !== seasonDate(own, loaded.scene.target_date))
+        await applySeason(own);
       gateFrame.invalidate();
       return seasonState.season;
     },
@@ -3943,7 +3945,8 @@ async function boot() {
         }
       });
     }
-    return trees.setSeason?.(SEASON_CROWN[s] ?? {}, { foliage: on ? (m, role, opts) => patchFoliage(m, role, opts) : null });
+    return trees.setSeason?.(seasonCrown(s, seasonState.date || seasonDate(s, loaded.scene.target_date)),
+      { foliage: on ? (m, role, opts) => patchFoliage(m, role, opts) : null });
   };
   if (seasonState.season !== 'summer') await seasonPlants(seasonState.season);
   await flora.prepare?.(camera, bootCheckpoint, plantingProgress);
@@ -8186,7 +8189,8 @@ async function boot() {
       }
       if (api.welcome?.state === 'welcome') api.welcome.enter('spawn');
       travel.stop('shared-moment'); follow.stop('input');
-      if (sharedMoment.season) await api.season.set(sharedMoment.season, { transient: true });
+      if (sharedMoment.season) await api.season.set(sharedMoment.season,
+        { transient: true, date: sharedMoment.date ?? null });
       if (sharedMoment.hour) await api.timeOfDay.set(sharedMoment.hour, { date: sharedMoment.date ?? undefined, transient: true });
       hud.setFly(sharedMoment.altitude !== null, { announce: false });
       walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,

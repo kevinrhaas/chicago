@@ -1454,6 +1454,26 @@ function trackPictureFiles(p) {
 }
 async function settlePictureWork(p, filesOnWire) {
   const from = Date.now();
+  await p.evaluate(() => new Promise((done) => {
+    const w = window;
+    if (!w.__chiRafHold) {
+      const raf = w.requestAnimationFrame.bind(w);
+      const caf = w.cancelAnimationFrame.bind(w);
+      const h = { raf, on: false, held: new Map(), next: 0 };
+      w.requestAnimationFrame = (cb) => {
+        if (!h.on) return raf(cb);
+        const id = -(++h.next);
+        h.held.set(id, cb);
+        return id;
+      };
+      w.cancelAnimationFrame = (id) => (id < 0 ? h.held.delete(id) : caf(id));
+      w.__chiRafHold = h;
+    }
+    w.__chiRafHold.on = true;
+    // Native rAF callbacks run in the order asked, so this one resolves after
+    // the frame the loop had already requested: nothing is drawing at the shot.
+    w.__chiRafHold.raf(() => done());
+  }));
   const peak = { decoding: 0, reading: 0, transcoding: 0, files: 0 };
   let quietSince = null;
   let last = null;
