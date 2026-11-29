@@ -6,7 +6,7 @@ It reads the town's own counters (window.__chicago4d.stats()), counts requestAni
 three seconds, then turns the camera by dragging for six seconds under the JavaScript profiler
 and prints where the main thread spent that time: the town's own functions, the garbage
 collector, and (idle), which is the main thread waiting on the GPU process or the display."""
-import functools, threading, base64, json, os, socket, struct, sys, time, urllib.request
+import functools, threading, base64, json, math, os, socket, struct, sys, time, urllib.request
 from collections import Counter
 print = functools.partial(print, flush=True)
 
@@ -107,25 +107,47 @@ def drag(c, secs):
     c.call("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
 
 
+STANDS = (  # tools/qa_draft_t3008.mjs: walking eye height, looking at the second point
+    ("east down 18th", (1418, -3207), (1495, -3290)),
+    ("between Prairie's east houses", (1392, -3330), (1495, -3345)),
+    ("Calumet's east walk at 20th", (1539, -3470), (1505, -3360)),
+)
+
+
+def sway(c, secs):
+    """A turn that comes back: right for half the time, then left, so every reading looks the same way."""
+    x, y = 800, 450
+    c.call("Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        x += 4 if time.time() - t0 < secs / 2 else -4
+        c.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y, button="left", buttons=1)
+        time.sleep(1 / 60)
+    c.call("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+
+
 def levels(c, t):
-    """Full, Balanced and Light at one stand: each read standing and turning, twice, after the
+    """Full, Balanced and Light at the same three stands, each read standing and swaying, once the
     level has loaded and settled; then the level the town chose is put back."""
-    keys = ("raf_per_s", "gap_median_ms", "gap_p90_ms", "town_fps", "draw_calls", "triangles")
+    keys = ("raf_per_s", "gap_median_ms", "town_fps", "draw_calls", "triangles")
     chose = evaluate(c, "window.__chicago4d.detail")
     print("level the town chose:", chose, "| window:", json.dumps({k: v for k, v in evaluate(c, READ).items() if k in ("dpr", "css")}))
-    for level in ("full", "balanced", "light", "full"):
+    for level in ("full", "balanced", "light"):
         evaluate(c, f"window.__chicago4d.setDetail('{level}')")
         time.sleep(20)
-        for i in (1, 2):
+        for name, (e, n), (te, tn) in STANDS:
+            yaw = math.degrees(math.atan2(te - e, tn - n))
+            evaluate(c, f"window.__chicago4d.walker.teleport({{local_e: {e}, local_n: {n}, yaw_deg: {yaw}, pitch_deg: 0}})")
+            time.sleep(4)
             stand = {k: v for k, v in evaluate(c, READ).items() if k in keys}
             d = CDP(t["webSocketDebuggerUrl"])
-            th = threading.Thread(target=drag, args=(d, 4))
+            th = threading.Thread(target=sway, args=(d, 4))
             th.start()
             time.sleep(0.3)
             turn = {k: v for k, v in evaluate(c, READ).items() if k in keys}
             th.join()
-            print(f"{level} #{i} standing:", json.dumps(stand))
-            print(f"{level} #{i} turning: ", json.dumps(turn))
+            print(f"{level:8} | {name:30} | standing {stand['raf_per_s']:5} fps | turning {turn['raf_per_s']:5} fps"
+                  f" | {stand['draw_calls']} draws, {stand['triangles']} triangles")
     evaluate(c, f"window.__chicago4d.setDetail('{chose}')")
 
 

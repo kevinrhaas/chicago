@@ -10,8 +10,8 @@
 #
 #   bash tools/stream/diagnose.sh [branch] [levels]
 #
-# `levels` compares the town's detail levels at one stand instead: Full, Balanced and Light, each
-# read standing and turning, then the level the town chose is put back.
+# `levels` compares the town's detail levels instead: Full, Balanced and Light at three 1904 stands,
+# each read standing and turning, then the level the town chose is put back.
 set -uo pipefail
 REF=${1:-dev}; MODE=${2:-}
 [[ -z "$MODE" || "$MODE" == levels ]] || { echo "unknown mode: $MODE"; exit 1; }
