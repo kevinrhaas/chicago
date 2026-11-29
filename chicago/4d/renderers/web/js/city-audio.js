@@ -1,0 +1,298 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * city-audio.js — 1871's city and the Great Fire, heard (T-3865).
+ *
+ * The owner, 2026-11-29: "How are we on audio for the great fire and 1871 I would think we would
+ * have a lot of distance based ambiance, like the sound of fire lots of background street talk and
+ * horses noise, the sounds of the activity ... we should have the same in 1871 pre and during the
+ * fire". The teams' hoofs, harness and wheels are the transport layer's (transport-audio.js, now
+ * bound to 1871's thirteen wagons too); this is the rest, every sound owned by something the scene
+ * draws (docs/AUDIO.md, activity contract):
+ *
+ *   the fire     a roar from the buildings alight round the listener (city-fire.js `heard`), louder
+ *                the more of the city burns and the nearer it is, its top falling away with
+ *                distance; and the crackle of the nearest one, within a few tens of metres. Both
+ *                follow the fire clock, since the buildings alight are the clock's.
+ *   the crowd    talk from the people the scene draws about the listener (the near figures and the
+ *                crowd layer's), and on the fire night shouting and screaming near the front fading
+ *                to near silence away from it, as the accounts have it ("A mob of men and women,
+ *                all screaming and shouting" near it, Andreas vol. 2 p. 736; "Very little was said
+ *                by anyone" on the North Side, p. 746; docs/RESEARCH/fire-night-scenes-3814).
+ *   the ruins    after the fire, the burnt district (the post-fire roam): the crackle, quieter and dulled,
+ *                of the ruins still smouldering and the coal heaps alight; sightseers' and salvage
+ *                crews' talk from the figures drawn there; and wind over the open ground, nothing
+ *                left standing to rustle. The fire night's gale is the same wind, stronger.
+ *   the bell     the Court House bell, struck from the tower from Schaffer's alarm at 9:28 until he
+ *                and Denene were driven out at half past one (Andreas pp. 711-712, 724-725), heard
+ *                across the city, its top falling away with distance.
+ *
+ * Recordings are catalogued proxies (assets/audio/intake.json): a layered house-fire roar, a
+ * campfire's crackle, an outdoor walla, a panicking crowd and one struck church bell. Liberty
+ * L-city-audio-1871-3865: the levels, reaches, the bell's striking pattern and its height are
+ * reconstructed listening choices, not measurements.
+ */
+export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 16 * 1024 * 1024,
+  loops: 5, bellVoices: 3 });
+export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind']);
+const finite = Number.isFinite;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const point = (p) => !!p && [p.x, p.y, p.z].every(finite);
+/** Minutes from 1871-10-08T00:00 (the fire map's clock) of 'YYYY-MM-DDTHH:MM'. */
+export function clockMinutes(iso) {
+  const m = /^1871-10-(\d{2})T(\d{2}):(\d{2})$/.exec(String(iso ?? ''));
+  return m ? (+m[1] - 8) * 1440 + +m[2] * 60 + +m[3] : null;
+}
+
+/** The scene's own placements, by mode: only runtime-enabled, 1871-approved, hosted recordings. */
+export function cityPlacements(catalog, year) {
+  const out = {};
+  if (String(year) !== '1871') return out;
+  for (const a of catalog?.assets ?? []) {
+    const p = a.scene_placement?.city_1871 ?? (a.scene_placement?.scene === '1871' ? a.scene_placement : null);
+    if (a.runtime_enabled !== true || !a.approved_eras?.includes('1871') || !p || !CITY_MODES.includes(p.mode)
+      || typeof a.url !== 'string' || !a.delivery?.sha256 || !finite(p.gain) || p.gain <= 0 || p.gain > .4) continue;
+    out[p.mode] ??= { asset: a, ...p };
+  }
+  return out;
+}
+
+/** The fire's roar: { gain, at, lowpassHz } from the buildings alight (`fire.sources`, each
+ *  { x, y, z, heat, area, d }). Each adds heat x size, falling with the square of its distance past
+ *  `falloff_m`; the sum saturates, so a burning district a kilometre off is a low rumble and the street
+ *  alight beside the listener is the roar at its full level. */
+export function fireRoar(p, fire) {
+  if (!p || !fire || !Array.isArray(fire.sources) || !fire.sources.length) return null;
+  const near = p.falloff_m ?? 25, size = p.size_m2 ?? 300, reach = p.max_distance_m ?? 1200;
+  let loud = 0, wx = 0, wy = 0, wz = 0, w = 0, wd = 0;
+  for (const s of fire.sources) {
+    if (!point(s) || !finite(s.d) || s.d > reach || !(s.heat > 0)) continue;
+    const k = s.heat * Math.min(4, Math.max(.25, (s.area ?? size) / size)) / (1 + (s.d / near) ** 2);
+    loud += k; wx += s.x * k; wy += s.y * k; wz += s.z * k; wd += s.d * k; w += k;
+  }
+  // The rest of the district beyond the nearest sources, already summed by the fire (`far`).
+  if (finite(fire.far) && fire.far > 0) loud += fire.far;
+  if (!(loud > 0) || !(w > 0)) return null;
+  const gain = p.gain * (1 - Math.exp(-loud / (p.saturate ?? 1.5)));
+  if (gain < .002) return null;
+  const d = wd / w, top = p.lowpass_hz ?? [9000, 450];
+  return { gain, at: { x: wx / w, y: wy / w, z: wz / w }, distance: d,
+    lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 600))) };
+}
+
+/** The crackle of the nearest building alight, within `max_distance_m`. */
+export function fireCrackle(p, fire) {
+  const s = fire?.sources?.[0];
+  if (!p || !point(s) || !finite(s.d) || !(s.heat > 0) || s.d >= p.max_distance_m) return null;
+  return { gain: p.gain * s.heat * (1 - s.d / p.max_distance_m) ** 1.5, at: { x: s.x, y: s.y, z: s.z }, distance: s.d };
+}
+
+/** The smoulder of ruins and coal heaps: the nearest of `sources` ({ x, y, z, glow, d }), the same
+ *  crackle as a fire's (`p` the fire-crackle placement), quieter (`p.smoulder.gain`) and dulled. */
+export function smoulder(p, sources) {
+  const q = p?.smoulder, s = (sources ?? []).filter((x) => point(x) && finite(x.d) && x.glow > 0).sort((a, b) => a.d - b.d)[0];
+  if (!q || !s || s.d >= q.max_distance_m) return null;
+  return { gain: q.gain * Math.min(1, s.glow) * (1 - s.d / q.max_distance_m) ** 1.5, at: { x: s.x, y: s.y, z: s.z },
+    distance: s.d, lowpassHz: q.lowpass_hz ?? 2500 };
+}
+
+/** The open wind: the fire night's gale (the fire clock set, the fire burning) or the wind over the
+ *  burnt district (`ruins`); none before the fire, where the leaf rustle is the wind. */
+export function openWind(p, { burning = false, ruins = false } = {}) {
+  if (!p || (!burning && !ruins)) return null;
+  return { gain: p.gain * (burning ? 1 : p.ruins_share ?? .8) };
+}
+
+/** Crowd levels: { talk, panic } (gains). `crowd` = { people, runners, frontM, minute }: `people`
+ *  is the weighted count of people drawn about the listener (each 1 - d/reach), `runners` of those
+ *  running, `frontM` the metres to the nearest building alight, `minute` the fire clock (null: the
+ *  city before the fire). Before the fire, and far from the front, people talk as a street does;
+ *  near the front they shout and scream; between, the night was hushed. */
+export function crowdLevels(talk, panic, crowd) {
+  const out = { talk: 0, panic: 0 };
+  if (!crowd || !finite(crowd.people) || crowd.people <= 0) return out;
+  const fireNight = finite(crowd.minute);
+  const front = fireNight && finite(crowd.frontM) ? crowd.frontM : Infinity;
+  if (talk) {
+    const many = clamp(crowd.people / (talk.people_full ?? 8), 0, 1) ** .7;
+    // The fire night away from the front: "Very little was said by anyone" (Andreas p. 746).
+    const hush = fireNight ? (talk.fire_night_share ?? .35) : 1;
+    out.talk = talk.gain * many * hush * (fireNight && panic ? 1 - smooth(1 - front / (panic.front_m ?? 160)) : 1);
+  }
+  if (panic && fireNight && front < (panic.front_m ?? 160)) {
+    const many = clamp((crowd.people + 2 * (crowd.runners ?? 0)) / (panic.people_full ?? 10), 0, 1) ** .7;
+    out.panic = panic.gain * many * smooth(1 - front / (panic.front_m ?? 160));
+  }
+  return out;
+}
+
+/** The bell's windows: which is in force at fire-clock minute `m`, or null. */
+export function bellWindow(p, m) {
+  if (!p || !finite(m)) return null;
+  for (const w of p.windows ?? []) {
+    const a = clockMinutes(w.from), b = clockMinutes(w.to);
+    if (a !== null && b !== null && m >= a && m < b) return w;
+  }
+  return null;
+}
+
+/** Strike offsets (s) in one round of a pattern, and the round's length. `box`: the alarm box's
+ *  number struck in groups (3-4-2 for Box 342); `rung`: rung steadily. */
+export function bellRound(w) {
+  if (w?.pattern === 'box') {
+    const digits = String(w.box ?? '').split('').map(Number).filter((n) => n > 0);
+    const out = []; let t = 0;
+    for (const n of digits) { for (let i = 0; i < n; i++) { out.push(t); t += w.stroke_s ?? 1.3; } t += (w.group_gap_s ?? 2.6) - (w.stroke_s ?? 1.3); }
+    return { strikes: out, length: t + (w.round_gap_s ?? 12) };
+  }
+  if (w?.pattern === 'rung') return { strikes: [0], length: w.stroke_s ?? 2.3 };
+  return null;
+}
+
+/** The bell's level and top at a distance. */
+export function bellHeard(p, d) {
+  if (!p || !finite(d) || d > (p.max_distance_m ?? 2400)) return null;
+  const gain = p.gain / (1 + d / (p.half_m ?? 140)) * (1 - smooth((d - (p.max_distance_m ?? 2400) * .7) / ((p.max_distance_m ?? 2400) * .3)));
+  const top = p.lowpass_hz ?? [9000, 1400];
+  return { gain, lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 1500))) };
+}
+
+export function createCityAudio({ ctx, output, catalog, environment, decodeAudio,
+  fetcher = globalThis.fetch?.bind(globalThis), base = new URL('../audio/', import.meta.url), onError = () => {} } = {}) {
+  let disposed = false, active = false, year = '', generation = 0, duck = 1, controller = null;
+  let bellAt = null, bellRoundStart = null, bellPattern = '', lastStrike = -1;
+  const buffers = new Map(), loads = new Set(), failed = new Set(), voices = new Map(), strikes = new Set(), errors = new Set();
+  const bytes = () => [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0);
+  const report = (m) => { errors.add(m); onError(m); };
+  function stop(key, now = false) {
+    const v = voices.get(key); if (!v) return;
+    voices.delete(key);
+    const end = () => { for (const n of [v.source, v.filter, v.gain, v.pan]) n?.disconnect(); };
+    if (now) { try { v.source.stop(); } catch { /* ended */ } end(); return; }
+    v.gain.gain.setTargetAtTime(0, ctx.currentTime, .4);
+    v.source.onended = end;
+    v.source.stop(ctx.currentTime + 2);
+  }
+  function reset() {
+    generation++; active = false; controller?.abort(); controller = null;
+    for (const key of [...voices.keys()]) stop(key, true);
+    for (const s of strikes) { try { s.source.stop(); } catch { /* ended */ } }
+    strikes.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
+  }
+  async function load(asset, cut = null) {
+    if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
+    const own = generation; controller ??= new AbortController(); loads.add(asset.id);
+    try {
+      const r = await fetcher(new URL(asset.url, base), { signal: controller.signal });
+      if (!r.ok) throw Error(`HTTP ${r.status}`);
+      const raw = await r.arrayBuffer(); if (own !== generation || disposed) return;
+      let buffer = await decodeAudio(raw); if (own !== generation || disposed) return;
+      if (buffer.numberOfChannels !== 1 || buffer.duration > CITY_AUDIO_LIMITS.sourceSeconds + .01) throw Error('recording exceeds the city audio budget');
+      if (cut) {
+        // A loop cut out of a longer catalogued recording: copied, and the whole decode let go.
+        const sr = buffer.sampleRate, from = Math.round(cut.from_s * sr), n = Math.round(cut.seconds * sr), fade = Math.round(sr * 1.5);
+        if (from + n + fade > buffer.length) throw Error('loop cut outside the recording');
+        const src = buffer.getChannelData(0), out = ctx.createBuffer(1, n, sr), dst = out.getChannelData(0);
+        // The tail crossfades into the head, so the cut loops without a seam.
+        for (let i = 0; i < n; i++) dst[i] = src[from + i];
+        for (let i = 0; i < fade; i++) { const k = i / fade; dst[i] = src[from + i] * k + src[from + n + i] * (1 - k); }
+        buffer = out;
+      }
+      if (bytes() + buffer.length * 4 > CITY_AUDIO_LIMITS.decodedBytes) throw Error('decoded city audio exceeds 16 MiB');
+      buffers.set(asset.id, buffer);
+    } catch (e) {
+      if (own === generation && e.name !== 'AbortError') { failed.add(asset.id); report(`${asset.id}: ${e.message}`); }
+    } finally { if (own === generation) loads.delete(asset.id); }
+  }
+  /** A loop voice for `key` at `target` ({ gain, at?, lowpassHz? }), started or eased to it. */
+  function loop(key, p, target) {
+    if (!target || target.gain < .002) { stop(key); return; }
+    const buffer = buffers.get(p.asset.id);
+    if (!buffer) { void load(p.asset, p.loop_cut ?? null); return; }
+    let v = voices.get(key);
+    if (!v) {
+      if (voices.size >= CITY_AUDIO_LIMITS.loops) return;
+      const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+      source.buffer = buffer; source.loop = true; gain.gain.value = 0;
+      filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = target.lowpassHz ?? 18000;
+      source.connect(filter); filter.connect(gain);
+      let pan = null;
+      if (target.at) {
+        pan = ctx.createPanner(); pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
+        for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = target.at[axis];
+        gain.connect(pan); pan.connect(output);
+      } else gain.connect(output);
+      v = { source, gain, filter, pan }; voices.set(key, v);
+      source.start(0, Math.random() * buffer.duration);
+    }
+    v.gain.gain.setTargetAtTime(target.gain * duck, ctx.currentTime, .5);
+    if (finite(target.lowpassHz)) v.filter.frequency.setTargetAtTime(target.lowpassHz, ctx.currentTime, .5);
+    if (v.pan && target.at) for (const axis of ['x', 'y', 'z']) v.pan[`position${axis.toUpperCase()}`].setTargetAtTime(target.at[axis], ctx.currentTime, .4);
+  }
+  function strike(p, when, heard) {
+    const buffer = buffers.get(p.asset.id);
+    if (!buffer || strikes.size >= CITY_AUDIO_LIMITS.bellVoices) return;
+    const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createPanner();
+    source.buffer = buffer; gain.gain.value = heard.gain * duck;
+    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = heard.lowpassHz;
+    pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
+    for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = bellAt[axis];
+    source.connect(filter); filter.connect(gain); gain.connect(pan); pan.connect(output);
+    const s = { source };
+    strikes.add(s);
+    source.onended = () => { strikes.delete(s); for (const n of [source, filter, gain, pan]) n.disconnect(); };
+    source.start(when);
+  }
+  function bell(p, env, eye) {
+    const m = finite(env.fire?.minute) ? env.fire.minute : null, w = bellWindow(p, m);
+    const g = Number.isFinite(env.groundAt?.(p.at.e, p.at.n)) ? env.groundAt(p.at.e, p.at.n) : 3;
+    bellAt = { x: p.at.e, y: g + (p.at.up_m ?? 30), z: -p.at.n };
+    const d = Math.hypot(bellAt.x - eye.x, bellAt.y - eye.y, bellAt.z - eye.z), heard = w && bellHeard(p, d);
+    if (!w || !heard) { bellRoundStart = null; bellPattern = ''; return; }
+    if (!buffers.has(p.asset.id)) { void load(p.asset); return; }
+    const round = bellRound(w); if (!round) return;
+    const t = ctx.currentTime;
+    if (bellPattern !== w.pattern || bellRoundStart === null || bellRoundStart + round.length < t - 1) { bellPattern = w.pattern; bellRoundStart = t + .1; }
+    // Schedule the strikes that fall in the next half second (the sync runs four times a second).
+    while (bellRoundStart < t + .5) {
+      for (const at of round.strikes) {
+        const when = bellRoundStart + at;
+        if (when >= t && when < t + .5 && when > lastStrike + .05) { strike(p, when, heard); lastStrike = when; }
+      }
+      if (bellRoundStart + round.length >= t + .5) break;
+      bellRoundStart += round.length;
+    }
+  }
+  return {
+    sync({ enabled, year: nextYear, duck: nextDuck = 1 } = {}) {
+      if (disposed) return;
+      const y = String(nextYear ?? '');
+      if (y !== year) { reset(); year = y; }
+      duck = nextDuck;
+      if (!enabled || year !== '1871') { if (active) reset(); return; }
+      active = true;
+      const placements = cityPlacements(catalog(), year), env = environment() ?? {}, eye = env.camera?.position;
+      if (!point(eye)) return;
+      const city = env.city1871 ?? {};
+      loop('fire-roar', placements['fire-roar'], placements['fire-roar'] && fireRoar(placements['fire-roar'], city.fire));
+      const crackle = placements['fire-crackle'];
+      loop('fire-crackle', crackle, crackle && fireCrackle(crackle, city.fire));
+      // The ruins and coal heaps share the crackle's recording, as a second, duller voice.
+      const embers = [...(city.fire?.smoulder ?? []), ...(city.heaps ?? [])];
+      if (crackle?.smoulder) loop('smoulder', crackle, voices.has('fire-crackle') ? null : smoulder(crackle, embers));
+      if (placements['open-wind']) loop('open-wind', placements['open-wind'],
+        openWind(placements['open-wind'], { burning: (city.fire?.sources?.length ?? 0) > 0, ruins: !!city.ruins }));
+      const levels = crowdLevels(placements['crowd-talk'], placements['fire-crowd'], city.crowd);
+      if (placements['crowd-talk']) loop('crowd-talk', placements['crowd-talk'], { gain: levels.talk });
+      if (placements['fire-crowd']) loop('fire-crowd', placements['fire-crowd'], { gain: levels.panic });
+      if (placements['struck-bell']) bell(placements['struck-bell'], { ...city, groundAt: env.groundAt }, eye);
+    },
+    setDuck(next) { duck = next; },
+    reset,
+    get state() {
+      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : [])], decodedBytes: bytes(), loading: loads.size,
+        errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])) };
+    },
+    dispose() { disposed = true; reset(); },
+  };
+}

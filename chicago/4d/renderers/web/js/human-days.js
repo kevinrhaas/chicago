@@ -1175,7 +1175,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
 
   function startActivity(p, span) {
     const a = p.actor;
-    const act = span.activity ?? 'stand';
+    let act = span.activity ?? 'stand';
     if (!p.hosted) p.safeHostTravel = false; // returned to the everyday post
     p.visitorReturn = false;
     p.safeRoutineTravel = false;
@@ -1193,6 +1193,9 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     // The hour and the season choose among them: nobody weeds after dark or in January (owner,
     // 2026-11-29); the job keeps the span's kind and syncTasks re-fits it as the light goes.
     const task = spanTask && taskNow(spanTask, { ...p.taskWho, hour: hour() });
+    // A haul (a box, the wood, the water) goes between places even where the span only names one
+    // (human-tasks.js `haul`, owner 2026-11-29: "carrying it between places").
+    if (act === 'stand' && spanTask && TASKS[spanTask]?.haul) { act = 'work'; a.setState?.('working'); }
     if (act === 'stand' && spanTask) {
       a.setState?.('working');
       p.job = { kind: 'work', spots: [pt(span.at)], at: 0, until: Infinity, moving: false, face: span.at.heading_deg, task: spanTask };
@@ -1210,7 +1213,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const route = [pt(span.at), ...(span.via ?? []).map(pt), pt(span.to_point)];
       p.job = { kind: 'walk', route, at: 0, dir: 1, once: !!span.once, until: clock + (span.once ? 0 : between(p, WALK.pause_s)),
         moving: false, face: span.at.heading_deg, task: spanTask };
-      if (task && !TASKS[task]?.carry) a.setState?.('working');
+      if (task) a.setState?.('working');
     }
   }
 
@@ -1260,7 +1263,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // its end, turned the way they came in.
       const last = j.route.length - 1;
       if (j.once && j.at === last) {
-        if (!j.task || TASKS[j.task]?.carry) { p.job = null; p.actor.setState?.('standing'); } else { j.moving = false; j.until = Infinity; }
+        if (!j.task) { p.job = null; p.actor.setState?.('standing'); } else { j.moving = false; j.until = Infinity; }
         return;
       }
       if (j.at === last) j.dir = -1;
@@ -1270,9 +1273,12 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       face = bearing(to.e - other.e, to.n - other.n);
       const end = next === 0 || next === last;
       go(p, to, Number.isFinite(j.face) && next === 0 && !j.once ? j.face : face, () => {
-        j.at = next; j.moving = false; j.until = clock + (end && !j.once ? between(p, WALK.pause_s) : 0);
-        // T-3553: at each end of the way, the work the walk is for (sweeping the entrance) is done.
-        if (end && j.task && !TASKS[j.task]?.carry) p.actor.setState?.('working');
+        // A haul waits at each end for the thing to be taken up or set down (human-tasks.js).
+        const pause = TASKS[j.task]?.haul ? [Math.max(4, WALK.pause_s[0]), WALK.pause_s[1]] : WALK.pause_s;
+        j.at = next; j.moving = false; j.until = clock + (end && !j.once ? between(p, pause) : 0);
+        // T-3553: at each end of the way, the work the walk is for (sweeping the entrance, a box
+        // carried in) is done.
+        if (end && j.task) p.actor.setState?.('working');
       });
     }
   }

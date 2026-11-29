@@ -823,7 +823,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         grade: m.c.person ? (m.actor.person?.grade ?? null) : 'reconstructed' }));
     },
     sync(next, { arrived = false } = {}) {
-      const key = next?.stage?.cast?.length ? String(next.id ?? '') : null;
+      // (T-3816: a free-roam street's stage may be its traffic alone, teams and no cast.)
+      const key = next?.stage?.cast?.length || next?.stage?.teams?.length ? String(next.id ?? '') : null;
       if (!key) { if (stop) teardown(); stopKey = null; return api; }
       if (key !== stopKey || !stop) { stopKey = key; build(next); }
       if (arrived && !playing) { playing = true; clock = 0; }

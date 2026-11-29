@@ -1,0 +1,28 @@
+{
+  "id": "andreas_1886_v3_kerfoot_block",
+  "type": "illustration",
+  "citation": "'First building erected after the fire', wood engraving in A. T. Andreas, History of Chicago, vol. 3 (Chicago: A. T. Andreas, 1886), p. 62.",
+  "author": "Blomgren Bros., engravers, Chicago (signed at the foot of the plate)",
+  "date": "1886",
+  "describes_date": "1871-10, W. D. Kerfoot's office in Washington Street in the days after the fire",
+  "repository": "Internet Archive, item historyofchicago03andruoft (printed page 62). The engraving is committed at data/sources/assets/after_fire_t3863/andreas_v3_p62_kerfoot_block.jpg.",
+  "url": "https://archive.org/details/historyofchicago03andruoft",
+  "locator": "p. 62: the board shanty from in front and to its right, its front with the door in the middle and a sash of twelve panes either side, horizontal boards, a shed roof; along the roof 'W.D. KERFOOT'S BLOCK' and 'FIRST IN THE BURNT DISTRICT'; over the door 'REAL ESTATE OFFICE W.D. KERFOOT' and '89 Washington Street'; a long board of notices leaning by the door; nine men in coats and top or soft hats standing before it and in the doorway; ruined walls and a chimney behind.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1886 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3863) from the Internet Archive's page image of p. 62 (page/62_w1600.jpg, 2404 x 3354 px); the engraving cropped at x 250-2170, y 300-1500 and committed, 1920 x 1200 px, sha256 68730b20c738e6267673061abc8f825392bd17bcdd7f792342c05621e096af40.",
+  "note": "Drawn for the 1886 history, fifteen years after; the only picture found of the shanty. An engraving's perspective is drawn, not optical, so its proportions are read as drawn; the text on the same pages gives its size (12 by 16 feet).",
+  "what_it_supplies": [
+    "the shanty's form: boards, a shed roof, a door between two sashes",
+    "its signs' words",
+    "the notice board by its door, and men gathered before it"
+  ],
+  "what_it_does_not_supply": [
+    "where in Washington Street it stood, beyond the text's 'a few feet from the pavement, in the middle of the street'",
+    "which way it faced",
+    "colour"
+  ]
+}

@@ -1825,15 +1825,14 @@
     "1871"
    ],
    "at": {
-    "river": "south_branch",
-    "near": [
-     -30,
-     -560
+    "local": [
+     -106.1,
+     -500.0
     ],
-    "inland": "w",
-    "back_m": 2
+    "bearing": 1.29,
+    "basis": "at the west end of Madison Street bridge, on the north side of Madison Street: the Fort Wayne freight house held the bank south of it (Andreas vol. 2 p. 148)"
    },
-   "where": "at the west end of Madison Street bridge",
+   "where": "at the west end of Madison Street bridge, the north side",
    "form": {
     "shops": [
      [
@@ -2897,6 +2896,207 @@
    "form_grade": "reconstructed"
   },
   {
+   "id": "union_depot_west_side_1871",
+   "name": "The Union Depot",
+   "kind": "tower_building",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -127.07,
+     -575.7
+    ],
+    "bearing": 179.16,
+    "basis": "on the east side of Canal Street at Madison, its long front on Canal Street and its tower at the Madison Street corner"
+   },
+   "where": "Canal Street near Madison, the east side, south of Madison Street",
+   "form": {
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 18,
+      "d": 52,
+      "h": 15,
+      "mat": "stone_grey",
+      "storeys": 3,
+      "bays": 13,
+      "parapet": 1.2
+     }
+    ],
+    "tower": {
+     "at": [
+      3.8,
+      -21.5
+     ],
+     "s": 11,
+     "h": 25,
+     "mat": "stone_grey",
+     "battlement": true,
+     "stages": [
+      3.0,
+      7.6,
+      12.2
+     ]
+    },
+    "turrets": [
+     [
+      -7.6,
+      24.6,
+      2.6,
+      18.5
+     ],
+     [
+      7.6,
+      24.6,
+      2.6,
+      18.5
+     ]
+    ]
+   },
+   "form_note": "Three storeys of rock-faced stone under a crenellated parapet, a long front of about thirteen bays, and a square tower of five stages with a battlemented top, as C. R. Clark's pre-fire photograph shows it; its length and heights are read from the print by eye.",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: specifications of July 1858 for a union depot of the Pittsburgh, Fort Wayne & Chicago, the St. Paul & Fond du Lac, the Chicago & Milwaukee and the Alton roads; 'ground was not broken on Canal Street, near Madison, until 1861'; the temporary depot burned in March 1862, was repaired and served 'with additions and slight improvements, until the present magnificent brick structure was erected, in 1881'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The paid fire department, p. 100: on 15 March 1862 'the temporary depot of the Pittsburgh, Fort Wayne & Chicago Railroad Company, on Canal, near Madison Street, was struck by lightning and destroyed by fire. The great Union Depot was then in course of construction'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the company's tracks 'reached to the passenger and freight depots, south of Madison Street'; on the Saturday night the 'destruction of the Pittsburgh & Fort Wayne Railway freight and passenger depots ... seemed inevitable. But by the demolition of the outstanding sheds, the great disaster was averted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 728: a traveller's letter, 'the baggage at the Union depot was all moved and protected'"
+    },
+    {
+     "id": "newberry_clark_union_depot_nby1313",
+     "locator": "the whole print: the stone depot with its corner tower, captioned 'Union Depot'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "inferred",
+   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither."
+  },
+  {
+   "id": "union_depot_train_shed_1871",
+   "name": "The Union Depot's passenger shed",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -123.33,
+     -636.1
+    ],
+    "bearing": 179.16,
+    "basis": "behind the Canal Street front south of the depot, to Monroe Street, the tracks running in from the south"
+   },
+   "where": "the east side of Canal Street, the depot to Monroe Street",
+   "form": {
+    "w": 24,
+    "d": 64.8,
+    "eave": 9,
+    "rise": 6,
+    "mat": "timber_grey",
+    "lantern": true,
+    "doors": false
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: 'the passenger and freight depots, south of Madison Street', and north of Adams Street 'the sheds and coach-yard of the railroad, in the latter of which were the usual number of cars'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "fort_wayne_freight_house_1871",
+   "name": "The Fort Wayne freight house, Madison to Monroe",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -90.79,
+     -610.66
+    ],
+    "bearing": 171.42,
+    "basis": "along the South Branch's west bank from Madison Street to Monroe Street, 4.5 m back from the plan's quays"
+   },
+   "where": "the river bank, Madison Street to Adams Street, the West Side",
+   "form": {
+    "w": 20,
+    "d": 114.3,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
+   "id": "fort_wayne_freight_house_south_1871",
+   "name": "The Fort Wayne freight house, Monroe to Adams",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -69.81,
+     -749.66
+    ],
+    "bearing": 171.42,
+    "basis": "along the South Branch's west bank from Monroe Street to Adams Street, 4.5 m back from the plan's quays"
+   },
+   "where": "the river bank, Monroe Street to Adams Street, the West Side",
+   "form": {
+    "w": 20,
+    "d": 120.3,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
    "id": "north_pier_1871",
    "name": "The north pier and its light-house",
    "kind": "pier",
@@ -3459,7 +3659,7 @@
    "what": "the dock's trodden earth and planking"
   },
   "lumber": {
-   "hex": "#9a8463",
+   "hex": "#86705a",
    "jitter": 0.12,
    "what": "a lumber yard's ground: bark, sawdust and trodden earth between the piles"
   },
@@ -3575,7 +3775,8 @@
      ]
     }
    ],
-   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street."
+   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street.",
+   "feather_m": 15
   },
   {
    "id": "ic_breakwater_1871",
@@ -3728,40 +3929,848 @@
    "kind": "sand",
    "outline": [
     [
-     1634.54,
-     184.61
+     1634.5,
+     184.6
     ],
     [
-     1707.25,
-     315.91
+     1639.4,
+     193.4
     ],
     [
-     1559.08,
-     644.06
+     1644.2,
+     202.1
     ],
     [
-     1357.52,
-     1070.66
+     1649.1,
+     210.9
+    ],
+    [
+     1653.9,
+     219.6
+    ],
+    [
+     1658.8,
+     228.4
+    ],
+    [
+     1663.6,
+     237.1
+    ],
+    [
+     1668.5,
+     245.9
+    ],
+    [
+     1673.3,
+     254.6
+    ],
+    [
+     1678.2,
+     263.4
+    ],
+    [
+     1683.0,
+     272.1
+    ],
+    [
+     1687.9,
+     280.9
+    ],
+    [
+     1692.7,
+     289.6
+    ],
+    [
+     1697.6,
+     298.4
+    ],
+    [
+     1702.4,
+     307.2
+    ],
+    [
+     1707.2,
+     315.9
+    ],
+    [
+     1703.1,
+     325.0
+    ],
+    [
+     1699.0,
+     334.1
+    ],
+    [
+     1694.9,
+     343.3
+    ],
+    [
+     1690.8,
+     352.4
+    ],
+    [
+     1686.7,
+     361.5
+    ],
+    [
+     1682.6,
+     370.6
+    ],
+    [
+     1678.4,
+     379.7
+    ],
+    [
+     1674.3,
+     388.8
+    ],
+    [
+     1670.2,
+     397.9
+    ],
+    [
+     1666.1,
+     407.1
+    ],
+    [
+     1662.0,
+     416.2
+    ],
+    [
+     1657.9,
+     425.3
+    ],
+    [
+     1653.7,
+     434.4
+    ],
+    [
+     1649.6,
+     443.5
+    ],
+    [
+     1645.5,
+     452.6
+    ],
+    [
+     1641.4,
+     461.8
+    ],
+    [
+     1637.3,
+     470.9
+    ],
+    [
+     1633.2,
+     480.0
+    ],
+    [
+     1629.0,
+     489.1
+    ],
+    [
+     1624.9,
+     498.2
+    ],
+    [
+     1620.8,
+     507.3
+    ],
+    [
+     1616.7,
+     516.4
+    ],
+    [
+     1612.6,
+     525.6
+    ],
+    [
+     1608.5,
+     534.7
+    ],
+    [
+     1604.4,
+     543.8
+    ],
+    [
+     1600.2,
+     552.9
+    ],
+    [
+     1596.1,
+     562.0
+    ],
+    [
+     1592.0,
+     571.1
+    ],
+    [
+     1587.9,
+     580.3
+    ],
+    [
+     1583.8,
+     589.4
+    ],
+    [
+     1579.7,
+     598.5
+    ],
+    [
+     1575.5,
+     607.6
+    ],
+    [
+     1571.4,
+     616.7
+    ],
+    [
+     1567.3,
+     625.8
+    ],
+    [
+     1563.2,
+     634.9
+    ],
+    [
+     1559.1,
+     644.1
+    ],
+    [
+     1554.8,
+     653.1
+    ],
+    [
+     1550.5,
+     662.2
+    ],
+    [
+     1546.2,
+     671.3
+    ],
+    [
+     1541.9,
+     680.4
+    ],
+    [
+     1537.6,
+     689.4
+    ],
+    [
+     1533.3,
+     698.5
+    ],
+    [
+     1529.1,
+     707.6
+    ],
+    [
+     1524.8,
+     716.7
+    ],
+    [
+     1520.5,
+     725.7
+    ],
+    [
+     1516.2,
+     734.8
+    ],
+    [
+     1511.9,
+     743.9
+    ],
+    [
+     1507.6,
+     753.0
+    ],
+    [
+     1503.3,
+     762.1
+    ],
+    [
+     1499.0,
+     771.1
+    ],
+    [
+     1494.8,
+     780.2
+    ],
+    [
+     1490.5,
+     789.3
+    ],
+    [
+     1486.2,
+     798.4
+    ],
+    [
+     1481.9,
+     807.4
+    ],
+    [
+     1477.6,
+     816.5
+    ],
+    [
+     1473.3,
+     825.6
+    ],
+    [
+     1469.0,
+     834.7
+    ],
+    [
+     1464.7,
+     843.7
+    ],
+    [
+     1460.4,
+     852.8
+    ],
+    [
+     1456.2,
+     861.9
+    ],
+    [
+     1451.9,
+     871.0
+    ],
+    [
+     1447.6,
+     880.1
+    ],
+    [
+     1443.3,
+     889.1
+    ],
+    [
+     1439.0,
+     898.2
+    ],
+    [
+     1434.7,
+     907.3
+    ],
+    [
+     1430.4,
+     916.4
+    ],
+    [
+     1426.1,
+     925.4
+    ],
+    [
+     1421.8,
+     934.5
+    ],
+    [
+     1417.6,
+     943.6
+    ],
+    [
+     1413.3,
+     952.7
+    ],
+    [
+     1409.0,
+     961.7
+    ],
+    [
+     1404.7,
+     970.8
+    ],
+    [
+     1400.4,
+     979.9
+    ],
+    [
+     1396.1,
+     989.0
+    ],
+    [
+     1391.8,
+     998.0
+    ],
+    [
+     1387.5,
+     1007.1
+    ],
+    [
+     1383.3,
+     1016.2
+    ],
+    [
+     1379.0,
+     1025.3
+    ],
+    [
+     1374.7,
+     1034.4
+    ],
+    [
+     1370.4,
+     1043.4
+    ],
+    [
+     1366.1,
+     1052.5
+    ],
+    [
+     1361.8,
+     1061.6
+    ],
+    [
+     1357.5,
+     1070.7
+    ],
+    [
+     1351.7,
+     1079.1
+    ],
+    [
+     1345.9,
+     1087.6
+    ],
+    [
+     1340.2,
+     1096.1
+    ],
+    [
+     1334.4,
+     1104.6
+    ],
+    [
+     1328.6,
+     1113.0
+    ],
+    [
+     1322.8,
+     1121.5
     ],
     [
      1317.0,
      1130.0
     ],
     [
-     1226.5,
-     1076.4
+     1236.8,
+     1083.5
     ],
     [
-     1260.5,
-     1028.3
+     1263.8,
+     1089.4
     ],
     [
-     1460.9,
-     604.1
+     1282.7,
+     1089.9
     ],
     [
-     1601.5,
-     300.5
+     1297.4,
+     1087.5
+    ],
+    [
+     1303.2,
+     1079.0
+    ],
+    [
+     1309.0,
+     1070.6
+    ],
+    [
+     1289.4,
+     1044.8
+    ],
+    [
+     1300.6,
+     1040.0
+    ],
+    [
+     1315.9,
+     1045.6
+    ],
+    [
+     1320.2,
+     1036.5
+    ],
+    [
+     1332.8,
+     1031.3
+    ],
+    [
+     1337.1,
+     1022.3
+    ],
+    [
+     1281.1,
+     984.7
+    ],
+    [
+     1305.1,
+     984.9
+    ],
+    [
+     1327.5,
+     984.4
+    ],
+    [
+     1331.8,
+     975.4
+    ],
+    [
+     1336.1,
+     966.3
+    ],
+    [
+     1344.4,
+     959.1
+    ],
+    [
+     1361.9,
+     956.3
+    ],
+    [
+     1366.2,
+     947.2
+    ],
+    [
+     1370.5,
+     938.1
+    ],
+    [
+     1319.7,
+     903.0
+    ],
+    [
+     1331.7,
+     897.6
+    ],
+    [
+     1350.9,
+     895.6
+    ],
+    [
+     1375.7,
+     896.2
+    ],
+    [
+     1395.4,
+     894.4
+    ],
+    [
+     1399.6,
+     885.3
+    ],
+    [
+     1403.9,
+     876.2
+    ],
+    [
+     1384.8,
+     856.1
+    ],
+    [
+     1389.1,
+     847.0
+    ],
+    [
+     1358.3,
+     821.3
+    ],
+    [
+     1362.5,
+     812.2
+    ],
+    [
+     1378.1,
+     808.5
+    ],
+    [
+     1382.4,
+     799.4
+    ],
+    [
+     1420.3,
+     806.2
+    ],
+    [
+     1424.6,
+     797.2
+    ],
+    [
+     1428.9,
+     788.1
+    ],
+    [
+     1435.5,
+     780.1
+    ],
+    [
+     1448.8,
+     775.3
+    ],
+    [
+     1453.1,
+     766.2
+    ],
+    [
+     1457.3,
+     757.1
+    ],
+    [
+     1405.4,
+     721.5
+    ],
+    [
+     1421.5,
+     718.0
+    ],
+    [
+     1438.7,
+     715.0
+    ],
+    [
+     1467.7,
+     717.6
+    ],
+    [
+     1472.0,
+     708.5
+    ],
+    [
+     1476.3,
+     699.4
+    ],
+    [
+     1480.6,
+     690.3
+    ],
+    [
+     1497.6,
+     687.3
+    ],
+    [
+     1501.9,
+     678.2
+    ],
+    [
+     1506.2,
+     669.2
+    ],
+    [
+     1454.2,
+     633.5
+    ],
+    [
+     1458.5,
+     624.4
+    ],
+    [
+     1496.5,
+     631.3
+    ],
+    [
+     1514.7,
+     628.8
+    ],
+    [
+     1518.7,
+     620.3
+    ],
+    [
+     1522.9,
+     611.2
+    ],
+    [
+     1519.7,
+     598.8
+    ],
+    [
+     1523.8,
+     589.7
+    ],
+    [
+     1528.0,
+     580.6
+    ],
+    [
+     1485.2,
+     550.3
+    ],
+    [
+     1489.3,
+     541.2
+    ],
+    [
+     1528.7,
+     548.0
+    ],
+    [
+     1543.1,
+     543.5
+    ],
+    [
+     1547.2,
+     534.4
+    ],
+    [
+     1551.3,
+     525.3
+    ],
+    [
+     1556.2,
+     516.5
+    ],
+    [
+     1560.3,
+     507.4
+    ],
+    [
+     1564.4,
+     498.2
+    ],
+    [
+     1568.5,
+     489.1
+    ],
+    [
+     1526.4,
+     459.1
+    ],
+    [
+     1530.5,
+     450.0
+    ],
+    [
+     1575.2,
+     459.2
+    ],
+    [
+     1590.2,
+     455.0
+    ],
+    [
+     1594.3,
+     445.9
+    ],
+    [
+     1598.4,
+     436.8
+    ],
+    [
+     1602.5,
+     427.7
+    ],
+    [
+     1555.2,
+     395.3
+    ],
+    [
+     1559.3,
+     386.2
+    ],
+    [
+     1563.4,
+     377.1
+    ],
+    [
+     1567.5,
+     368.0
+    ],
+    [
+     1571.6,
+     358.9
+    ],
+    [
+     1575.7,
+     349.7
+    ],
+    [
+     1579.9,
+     340.6
+    ],
+    [
+     1602.6,
+     339.9
+    ],
+    [
+     1641.0,
+     346.3
+    ],
+    [
+     1645.1,
+     337.2
+    ],
+    [
+     1649.2,
+     328.0
+    ],
+    [
+     1600.4,
+     295.0
+    ],
+    [
+     1604.6,
+     285.9
+    ],
+    [
+     1608.7,
+     276.8
+    ],
+    [
+     1650.7,
+     329.1
+    ],
+    [
+     1645.9,
+     320.4
+    ],
+    [
+     1641.0,
+     311.6
+    ],
+    [
+     1606.9,
+     319.1
+    ],
+    [
+     1602.0,
+     310.3
+    ],
+    [
+     1583.1,
+     309.4
+    ],
+    [
+     1578.2,
+     300.7
+    ],
+    [
+     1573.4,
+     291.9
+    ],
+    [
+     1595.8,
+     268.0
+    ],
+    [
+     1591.0,
+     259.3
+    ],
+    [
+     1586.1,
+     250.5
+    ],
+    [
+     1564.5,
+     251.1
+    ],
+    [
+     1549.1,
+     248.1
+    ],
+    [
+     1544.3,
+     239.4
     ],
     [
      1539.4,
@@ -3774,7 +4783,7 @@
    "grade": "documented",
    "position_grade": "documented",
    "surface_grade": "documented",
-   "placed_by": "the 1870 plan's lake shore from the north pier to Chicago Avenue, 95 m inland",
+   "placed_by": "the 1870 plan's lake shore from the north pier to Chicago Avenue, up to 95 m inland and stopping short of the blocks' houses",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -3785,7 +4794,8 @@
      "locator": "the 1868 view draws a broad sand beach along the North Side's shore"
     }
    ],
-   "note": "How far inland the sand runs (95 m) is read off the 1868 view, not measured."
+   "note": "How far inland the sand runs (up to 95 m) is read off the 1868 view, not measured; it stops 6 m short of the houses, which stand on ordinary ground.",
+   "feather_m": 25
   },
   {
    "id": "northwestern_wells_depot_1871",
@@ -3869,7 +4879,8 @@
      ]
     }
    ],
-   "note": "The depot's and freight house's places on the ground and the tracks are this project's."
+   "note": "The depot's and freight house's places on the ground and the tracks are this project's.",
+   "feather_m": 15
   },
   {
    "id": "michigan_southern_yard_1871",
@@ -3955,7 +4966,175 @@
      ]
     }
    ],
-   "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots."
+   "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots.",
+   "feather_m": 20
+  },
+  {
+   "id": "fort_wayne_depot_yard_1871",
+   "name": "The Union Depot's yard",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "clears": true,
+   "outline": [
+    [
+     -136.6,
+     -549.2
+    ],
+    [
+     -86.0,
+     -549.2
+    ],
+    [
+     -84.0,
+     -558.2
+    ],
+    [
+     -79.2,
+     -591.4
+    ],
+    [
+     -75.2,
+     -590.8
+    ],
+    [
+     -73.3,
+     -624.3
+    ],
+    [
+     -68.5,
+     -657.5
+    ],
+    [
+     -63.6,
+     -690.6
+    ],
+    [
+     -58.8,
+     -723.8
+    ],
+    [
+     -57.8,
+     -723.6
+    ],
+    [
+     -53.9,
+     -756.9
+    ],
+    [
+     -49.1,
+     -790.0
+    ],
+    [
+     -46.0,
+     -810.0
+    ],
+    [
+     -132.2,
+     -810.0
+    ]
+   ],
+   "where": "between Canal Street and the river, Madison Street to Adams Street, the West Side",
+   "surface": "cinders and ballast, the depot's tracks and coach-yard",
+   "says": "The Pittsburgh, Fort Wayne & Chicago's ground behind the Union Depot: its tracks, the coach-yard by Adams Street, and the freight house along the bank. Saved on the Saturday night before the great fire by pulling down the sheds nearest the flames.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "inferred",
+   "placed_by": "the ground the 1870 plan leaves between Canal Street's east walk, the river's quays, Madison Street and Adams Street",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: 'The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street, and reached to the passenger and freight depots, south of Madison Street'; north of Adams 'the sheds and coach-yard of the railroad'; 'An iron viaduct spanned the tracks from Canal Street to the bridge, along Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: the freight house 'from Madison Street, along the river bank, to Adams Street'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -85.88,
+      -546
+     ],
+     "b": [
+      -45.74,
+      -812
+     ],
+     "offsets": [
+      13.0,
+      17.6,
+      22.2,
+      26.8,
+      31.4,
+      36.0
+     ]
+    }
+   ],
+   "note": "The yard's tracks, their number and spacing, and the coach-yard's extent are this project's."
+  },
+  {
+   "id": "fort_wayne_line_canal_1871",
+   "name": "The Fort Wayne's tracks east of Canal Street",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "clears": true,
+   "polys": [
+    {
+     "kind": "cinders",
+     "pts": [
+      [
+       -97.5,
+       -810.9
+      ],
+      [
+       -85.5,
+       -811.1
+      ],
+      [
+       -91.0,
+       -1093.1
+      ],
+      [
+       -103.0,
+       -1092.9
+      ]
+     ]
+    }
+   ],
+   "where": "east of Canal Street, Adams Street to Van Buren Street",
+   "surface": "the line's cinder bed, two tracks",
+   "says": "The Pittsburgh, Fort Wayne & Chicago's line into the Union Depot, through the coal, wood and lumber yards east of Canal Street. The Saturday fire of 7 October burned across it between Adams and Van Buren.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "40 m east of Canal Street's building line, Adams Street to Van Buren Street",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: between Jackson and Van Buren, 'Extensive coal and wood yards occupied most of the space between the river and Canal Street ... The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -91.5,
+      -811.0
+     ],
+     "b": [
+      -97.0,
+      -1093.0
+     ],
+     "offsets": [
+      -2.3,
+      2.3
+     ]
+    }
+   ],
+   "note": "Where in the lots the line ran is this project's: the source says only that it crossed the lots east of Canal Street."
   },
   {
    "id": "lumber_district_1871",
@@ -3966,12 +5145,12 @@
    "kind": "lumber",
    "outline": [
     [
-     -750,
-     -3830
+     -680,
+     -3790
     ],
     [
-     -2310,
-     -3830
+     -2380,
+     -3790
     ],
     [
      -2310,
@@ -4036,7 +5215,7 @@
    "grade": "documented",
    "position_grade": "inferred",
    "surface_grade": "reconstructed",
-   "placed_by": "the 1870 plan's South Branch from Halsted Street to Reuben Street, north to the heads of the slips on Mitchell's 1870 map",
+   "placed_by": "the 1870 plan's South Branch from Halsted Street to Reuben Street, north past the heads of the slips on Mitchell's 1870 map; its edge frays over about 130 m into the lots round it, a district of yards and workers' cottages on trodden ground",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
@@ -4051,7 +5230,8 @@
      "locator": "west of Halsted on the South Branch's north bank: six slips drawn and named, Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals"
     }
    ],
-   "note": "The slips are cut into the 1871 terrain from the map's centrelines (data/context/1871/plan.json `slips`, T-3880), each 20 m wide (L-lumber-slips-3880). How far north the yards ran, and the piles' rows, are this project's."
+   "note": "The slips are cut into the 1871 terrain from the map's centrelines (data/context/1871/plan.json `slips`, T-3880), each 20 m wide (L-lumber-slips-3880). How far north the yards ran, and the piles' rows, are this project's.",
+   "feather_m": 130
   },
   {
    "id": "river_docks_1871",
@@ -4212,7 +5392,8 @@
      ]
     }
    ],
-   "note": "The yards' tracks are drawn in even bunches; which ran where is this project's."
+   "note": "The yards' tracks are drawn in even bunches; which ran where is this project's.",
+   "feather_m": 35
   },
   {
    "id": "ic_yards_1904",
