@@ -6282,6 +6282,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_cloth_worker.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_coachman_1904.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6810,6 +6814,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_k07_swept_straight.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_k08_apron_band.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6867,10 +6875,6 @@
       "wrote_ignored": []
     },
     "tools/test_k10_mansard_cornice.py": {
-      "wrote": [],
-      "wrote_ignored": []
-    },
-    "tools/test_k07_swept_straight.py": {
       "wrote": [],
       "wrote_ignored": []
     },
