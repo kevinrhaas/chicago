@@ -1621,6 +1621,14 @@
   "clinton_mather_se_row_1871": {
    "fate": "collapses",
    "note": "Frame stores and cottages south of Mather Street, in the fire's path north from Taylor Street (Andreas pp. 712-718); the fire map's hour."
+  },
+  "water_tower_grounds_1871": {
+   "fate": "survives",
+   "note": "Open ground round the Water Tower (Kurz's 1866 lithograph): nothing on it to burn, and the tower in its middle stood ('Water Tower not burned', Conzen's plate C2). Drawn without flames, so the fire's light round the tower is the works' roof across Pine Street, not the tower."
+  },
+  "pumping_works_grounds_1871": {
+   "fate": "survives",
+   "note": "Open ground before the pumping works (Kurz's 1866 lithograph): nothing on it is recorded burning; what burned here is the works' roof (chicago_pumping_station_1871, Andreas vol. 2, p. 742)."
   }
  },
  "model": {
