@@ -10,12 +10,17 @@ const selected = catalog.assets.filter(a => a.runtime_enabled && a.scene_placeme
 assert.deepEqual(selected.map(a => a.id).sort(), ['horse-harness', 'wood-wagon']);
 for (const a of selected) {
   assert.equal(a.license, 'CC0-1.0');
-  assert.deepEqual(a.approved_eras, ['1812', '1835', '1904']);
+  assert.deepEqual(a.approved_eras, ['1812', '1835', '1871', '1904']);
   // T-3587: every year's team at its scene's own seasonal viewing dates (season.js SEASON_DAY).
-  const keys = a.scene_placement.bindings.map(b => `${b.scene}:${b.season ?? 'summer'}`).sort();
+  const keys = a.scene_placement.bindings.filter(b => b.scene !== '1871').map(b => `${b.scene}:${b.season ?? 'summer'}`).sort();
   assert.deepEqual(keys, ['1812', '1835', '1904'].flatMap(y => ['fall', 'spring', 'summer', 'winter'].map(s => `${y}:${s}`)).sort());
+  // T-3865: 1871's own day is 8 October (fall), its summer view 15 July (season.js seasonDate),
+  // and the fire night runs on into the 9th.
+  assert.deepEqual(a.scene_placement.bindings.filter(b => b.scene === '1871').map(b => `${b.season}:${b.scene_date}`).sort(),
+    ['fall:1871-10-08', 'fall:1871-10-09', 'spring:1871-04-15', 'summer:1871-07-15', 'winter:1871-02-15']);
   for (const b of a.scene_placement.bindings) {
-    if (b.season) {
+    if (b.scene === '1871') assert.deepEqual(b.actor_ids, rows.filter(r => r.scene === '1871').map(r => r.id));
+    else if (b.season) {
       const day = { spring: '04-15', fall: '10-15', winter: '02-15' }[b.season];
       assert.equal(b.scene_date, `${b.scene}-${day}`, 'only the existing seasonal viewing dates are added');
     } else assert.equal(b.scene_date, read(`data/scenes/${b.scene}.json`).target_date);

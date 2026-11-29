@@ -1915,13 +1915,18 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
+    roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
       snowCover: seasonUniforms.uChiSnow.value,
       flora: api.flora, faunaZones: api.fauna?.records, time: api.timeOfDay?.current,
       // T-3585: 1904's nature sounds perch in the parkway elms the scene draws.
       streetTrees: api.streetTrees?.records,
       transport: api.townTransport?.audioSources ?? [],
-      sunElevation: api.world?.sun?.elevationDeg }),
+      sunElevation: api.world?.sun?.elevationDeg,
+      // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
+      groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
+      get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -1929,6 +1934,39 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     },
   })))
   .catch(() => { api.soundReady = null; return null; }));
+// T-3865: what of the 1871 city is heard where the visitor stands: the fire's buildings alight
+// (city-fire.js heard), and the people drawn about them, the near figures outdoors and the crowd
+// layer's, each counted 1 - d/40 (crowd.js heard), with the metres to the front. After the fire
+// (the burnt-district roam, api.postFire), the coal heaps alight and the figures staged among the
+// ruins too, and the crowd talks as sightseers do, not hushed as on the fire night.
+function cityHeard1871() {
+  const eye = api.camera?.position;
+  if (!eye) return null;
+  const e = eye.x, n = -eye.z, R = 40;
+  const fire = api.fire?.heard?.(e, n) ?? null;
+  let people = 0, runners = 0;
+  try {
+    for (const a of api.humans?.actors ?? []) {
+      if (!a?.root?.visible || a.indoors) continue;
+      const d = Math.hypot(a.e - e, a.n - n);
+      if (d < R) people += 1 - d / R;
+    }
+    const far = api.crowd?.heard?.(R);
+    if (far) { people += far.people; runners += far.runners; }
+  } catch { /* a layer being replaced is heard on the next read */ }
+  const after = api.postFire?.active ? api.postFire : null, heaps = [];
+  if (after) {
+    try {
+      for (const h of after.coalHeaps?.() ?? []) {
+        const d = Math.hypot(h.e - e, h.n - n);
+        if (d < 60) heaps.push({ x: h.e, y: (api.terrain?.surfaceHeight?.(h.e, h.n) ?? 0) + 0.5, z: -h.n, glow: 1, d });
+      }
+      for (const who of after.people?.() ?? []) { const d = Math.hypot(who.e - e, who.n - n); if (d < R) people += 1 - d / R; }
+    } catch { /* the roam being rebuilt is heard on the next read */ }
+  }
+  return { fire, heaps, ruins: !!after,
+    crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
+}
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); } });
 api.gesture = gesture;
@@ -3085,6 +3123,8 @@ async function boot() {
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
     alightNear: (e, n) => fireState.engine?.nearestAlight?.(e, n) ?? Infinity,
+    // T-3865: the buildings alight heard from a place (city-fire.js heard), or null before the fire.
+    heard: (e, n, o) => (fireState.engine?.active ? fireState.engine.heard(e, n, o) : null),
     snapshot: () => fireState.engine?.snapshot() ?? null,
     /** QA: run the drawn fire on (smoke and sparks fill in) without moving the fire time. */
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),
@@ -4164,6 +4204,8 @@ async function boot() {
       applyShadowTier(level);
       applyFurnitureReach(level);
       applyGroundDetailReach(level);
+      // As in applyDetail: the level's programs started before the next frame draws.
+      void api.programWarm?.prewarm?.();
       if (lowMem) releaseAfterUpload(scene3d);
       void Promise.resolve(streetsRebuilt).then((rebuilt) => {
         if (rebuilt && lowMem) releaseAfterUpload(scene3d);
@@ -4244,6 +4286,9 @@ async function boot() {
     // than left pointing at geometry that has been disposed (T-0150).
     applyFurnitureReach(level);
     applyGroundDetailReach(level);
+    // The programs the level now asks for, started before the next frame (program-warm.js
+    // `prewarm`): the first switch to Light froze 4.2 s on Bill's PC linking them in a frame.
+    void api.programWarm?.prewarm?.();
     // Serialise: a visitor clicking through the options faster than the rebuild
     // would otherwise interleave two plantings into one scene.
     // PLANTED A FEW ROWS AT A TIME, AND SWAPPED WHEN READY (weak PC, 2026-11-24).
@@ -4663,7 +4708,9 @@ async function boot() {
           const engine = fireState.engine;
           if (!engine || engine.minute === null || engine.minute === undefined) return [];
           fireCrowd ??= createFireCrowd({ streets: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n),
-            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel });
+            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
+            // T-3863: in the days after, the burnt streets' sightseers and errands (after-fire.js).
+            after: () => api.postFire?.crowd ?? null });
           return fireCrowd.outdoors(v, within, limit);
         },
       });
@@ -5173,6 +5220,8 @@ async function boot() {
       for (const m of api.jauntStage?.named ?? []) if (m.name) out.push(m);
       // T-3816: and the fire night's scenes about the visitor in free roam.
       for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
+      // T-3863: and the burnt district's people in the days after.
+      for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
       return out;
     },
   });
@@ -6504,16 +6553,42 @@ async function boot() {
       : resolved);
   }
 
+  /**
+   * THE NEAREST OPEN STAND TO A BLOCKED ONE (Bill's PC, 2026-11-29). 1871's Sherman House and
+   * Crosby's viewpoints stand on cells the router calls blocked, so a jaunt starting at one was
+   * refused every time ("A Message for the Opera House" never began). Rings of 1 m out to
+   * SPAWN_SEARCH_M, sixteen bearings each, the nearest open point first; null if none.
+   */
+  const SPAWN_SEARCH_M = 12;
+  function openStandNear(e, n) {
+    if (!router.blockedAt(e, n)) return { e, n };
+    for (let r = 1; r <= SPAWN_SEARCH_M; r += 1) {
+      for (let k = 0; k < 16; k += 1) {
+        const a = (k / 16) * Math.PI * 2;
+        const q = { e: e + Math.sin(a) * r, n: n + Math.cos(a) * r };
+        if (!router.blockedAt(q.e, q.n)) return q;
+      }
+    }
+    return null;
+  }
   /** The future welcome picker shares resolution, but starts exploration without a ride. */
   function spawnAtDestination(target) {
     const resolved = destinations.resolve(target, { card: false });
-    if (!resolved || router.blockedAt(resolved.standOff.e, resolved.standOff.n)) return false;
+    if (!resolved) return false;
+    const stand = openStandNear(resolved.standOff.e, resolved.standOff.n);
+    if (!stand) return false;
     api.townTransport?.cancelDriverApproaches();
     travel.stop('spawn'); lastArrival = null; popup.close(); hud.setPanel(false);
     hud.setFly(false, { announce: false });
-    if (resolved.structureId) applyFraming(resolved.standOff);
-    else walker.teleport({ local_e: resolved.standOff.e, local_n: resolved.standOff.n,
-      yaw_deg: resolved.yaw_deg ?? 0, pitch_deg: resolved.pitch_deg ?? 0 });
+    const moved = stand.e !== resolved.standOff.e || stand.n !== resolved.standOff.n;
+    if (resolved.structureId && !moved) applyFraming(resolved.standOff);
+    else {
+      // Stepped off a blocked stand: still facing what the viewpoint looks at.
+      const yaw = moved && resolved.structureId && Number.isFinite(resolved.e) && Number.isFinite(resolved.n)
+        ? (Math.atan2(resolved.e - stand.e, resolved.n - stand.n) * 180 / Math.PI + 360) % 360
+        : resolved.yaw_deg ?? 0;
+      walker.teleport({ local_e: stand.e, local_n: stand.n, yaw_deg: yaw, pitch_deg: resolved.pitch_deg ?? 0 });
+    }
     return true;
   }
 
@@ -6559,6 +6634,8 @@ async function boot() {
         import('./fire-clock-view.js'), import('./fire-clock.js'), import('./fire-map.js')]);
       // A jaunt runs its own fire hours: the clock is free roam's.
       if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      // T-3863: the days after give way to the night itself.
+      afterRoam.bar?.close();
       const anchorAt = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
       const stand = (where) => {
         if (!where) return false;
@@ -6602,7 +6679,7 @@ async function boot() {
         },
         standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
           { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
-        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); void api.fire.set(null); },
+        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); if (!afterRoam.opening) void api.fire.set(null); },
         // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
         units: () => hud.settings.units,
       });
@@ -6681,15 +6758,231 @@ async function boot() {
     get bar() { return fireRoam.bar; },
     get scenes() { return api.fireScenes?.snapshot() ?? null; },
   };
+  // T-3863 (the owner, 2026-11-29: "a post fire version of the roam also, allowing a wander
+  // though the burnt district"): the city in the days after the Great Fire, Tuesday 10 to Friday
+  // 13 October 1871, on a day clock the visitor runs (after-fire.js, after-fire-view.js). The
+  // same fire engine draws the ruins at that time (weathered, a share of cellars still smoking),
+  // fire-ruins.js adds the rubble, the safes, the coal heaps alight along the river and Kerfoot's
+  // shanty (data/fire/1871_after.json), and the burnt streets' people pass about the visitor (a
+  // stage of their own, as the fire night's) with the crowd layer's sightseers beyond. The
+  // everyday Sunday townspeople are held out while it runs. Leave gives back the city before the fire.
+  const afterRoam = { bar: null, opening: false, docLoading: null, doc: null, mod: null, clock: null, ruins: null, scenes: null, places: [], sky: { m: null, at: 0 } };
+  const afterDoc = () => afterRoam.docLoading ??= fetch(new URL('fire/1871_after.json', resolveBases().dataBase))
+    .then((r) => { if (!r.ok) throw Error(`after the fire: ${r.status}`); return r.json(); })
+    .catch((err) => { afterRoam.docLoading = null; console.warn('[after fire] not drawn:', err?.message ?? err); return null; });
+  async function openAfterFire({ at = null, place = 'court-house' } = {}) {
+    if (String(YEAR) !== '1871' || afterRoam.opening) return false;
+    afterRoam.opening = true;
+    try {
+      const [{ mountAfterFireBar }, mod, { isoOf: fireIso, minutesOf: fireMinutes }, { createFireRuins }, doc] = await Promise.all([
+        import('./after-fire-view.js'), import('./after-fire.js'), import('./fire-map.js'), import('./fire-ruins.js'), afterDoc()]);
+      if (!doc) return false;
+      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      // The night's clock gives way to the days after (its Leave does not put the fire out here),
+      // and a bar already up is closed before the time is set (its Leave neither).
+      fireRoam.bar?.close();
+      afterRoam.bar?.close();
+      afterRoam.doc = doc; afterRoam.mod = mod;
+      const clock = afterRoam.clock = mod.afterClock(doc);
+      const anchorAt = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+      afterRoam.places = mod.afterPlaces(doc, anchorAt);
+      const stand = (id) => {
+        const spot = afterRoam.places.find((x) => x.id === id);
+        if (!spot) return false;
+        hud.setFly(false, { announce: false });
+        walker.teleport({ local_e: spot.e, local_n: spot.n, yaw_deg: spot.yaw, pitch_deg: 0 });
+        afterRoam.ruins?.invalidate();
+        return true;
+      };
+      const minute = () => fireState.engine?.minute ?? null;
+      const setMinute = (m, { rate: r = fireState.engine?.rate ?? 0 } = {}) => {
+        afterRoam.sky.m = m; afterRoam.sky.at = performance.now();
+        afterRoam.ruins?.invalidate();
+        return api.fire.set(fireIso(Math.floor(mod.clampAfter(m, clock))), { rate: r, light: true });
+      };
+      if (place) stand(place);
+      await setMinute(at ? fireMinutes(at) : clock.start, { rate: 0 });
+      const engine = fireState.engine;
+      if (!engine) return false;
+      engine.setCellars?.(doc.cellars ?? null);
+      afterRoam.ruins ??= createFireRuins({ parent: scene3d, engine, doc, rows: () => (typeof contextCity?.streetRows === 'function' ? contextCity.streetRows() : []),
+        groundAt: (e, n) => terrain.surfaceHeight(e, n), tier: () => api.humans?.tier ?? 'full' });
+      afterRoam.ruins.setOn(true);
+      // The telegraph poles of the burnt district burned with it, and its wires came down.
+      api.streetFurniture?.setBurnt?.((e, n) => {
+        const t = fireState.engine?.catchMinute(e, n), m = fireState.engine?.minute;
+        return t !== null && t !== undefined && Number.isFinite(t) && Number.isFinite(m) && t <= m;
+      });
+      api.humans?.holdCrowd?.([]);
+      navigatorUi?.dock();
+      afterRoam.bar = mountAfterFireBar(document.body, {
+        clock: {
+          minute, rate: () => fireState.engine?.rate ?? 0,
+          set: (m, o) => { void setMinute(m, o); },
+          setRate: (r) => { fireState.rate = r; fireState.engine?.setRate(r); },
+        },
+        span: clock,
+        places: afterRoam.places.map((spot) => spot.id),
+        go: (id) => stand(id),
+        standingNow: () => mod.standingAfter({ e: walker.state.e, n: walker.state.n }, minute() ?? clock.start, (e, n) => fireState.engine?.catchMinute(e, n) ?? null),
+        onLeave: () => leaveAfterFire(),
+      });
+      void startAfterScenes();
+      gateFrame.invalidate?.();
+      return true;
+    } finally { afterRoam.opening = false; }
+  }
+  function leaveAfterFire() {
+    afterRoam.bar = null;
+    afterRoam.detailAt = null;
+    contextCity?.hideDetail?.(null);
+    afterRoam.scenes?.release();
+    afterRoam.ruins?.setOn(false);
+    fireState.engine?.setCellars?.(null);
+    api.streetFurniture?.setBurnt?.(null);
+    if (!jauntRuntime?.state.jaunt) api.humans?.releaseCrowd?.();
+    if (!fireRoam.opening && !afterRoam.opening) void api.fire.set(null);
+  }
+  // The sky follows the day clock when it runs: relit every half hour of fire time, at most every two seconds.
+  api.fire.onFire((iso) => {
+    if (!afterRoam.bar || !iso || !(fireState.engine?.rate > 0)) return;
+    const m = fireState.engine.minute, now = performance.now();
+    if (afterRoam.sky.m !== null && Math.abs(m - afterRoam.sky.m) < 30) return;
+    if (now - afterRoam.sky.at < 2000) return;
+    afterRoam.sky.m = m; afterRoam.sky.at = now;
+    void api.timeOfDay.set(iso.slice(11, 16), { date: iso.slice(0, 10), transient: true });
+  });
+  async function startAfterScenes() {
+    if (afterRoam.scenes || !api.humans) return;
+    const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
+      import('./jaunt-stage.js'), import('./stage-props.js'), import('./fire-scenes.js')]);
+    if (afterRoam.scenes || !api.humans) return;
+    const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+      eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
+      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null } });
+    const as = { stage, plan: null, seq: 0, since: 0, finder: null,
+      release() { stage.release(); as.plan = null; },
+      update(dt) {
+        const engine = fireState.engine, mod = afterRoam.mod;
+        if (!afterRoam.bar || !engine || !mod || jauntRuntime?.state.jaunt) { if (as.plan) as.release(); return; }
+        as.since += dt;
+        if (as.since >= 1) {
+          as.since = 0;
+          as.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
+          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n),
+            finder: as.finder, kerfoot: afterRoam.doc?.kerfoot ?? null };
+          if (!mod.afterHolds(as.plan, { ...at, clock: stage.clock })) {
+            as.plan = mod.planAfter({ ...at, seq: ++as.seq, clock: afterRoam.clock ?? mod.afterClock() });
+            if (as.plan.stage) stage.sync(as.plan, { arrived: true }); else stage.release();
+          }
+        }
+        stage.update(dt);
+      },
+    };
+    afterRoam.scenes = as;
+    api.afterScenes = {
+      pick: (ray) => (afterRoam.bar ? stage.pick(ray) : null), meet: (hit, v) => stage.meet(hit, v),
+      get named() { return afterRoam.bar ? stage.named : []; }, get plan() { return as.plan; },
+      snapshot: () => ({ plan: as.plan ? { id: as.plan.id, kind: as.plan.kind, why: as.plan.why ?? null, street: as.plan.street ?? null } : null, ...stage.snapshot() }),
+    };
+  }
+  // The roam's state for the rest of the page: the sound (T-3865 reads `active`), the crowd, QA.
+  api.postFire = {
+    open: (o) => openAfterFire(o),
+    get active() { return !!afterRoam.bar; },
+    get bar() { return afterRoam.bar; },
+    get minute() { return afterRoam.bar ? (fireState.engine?.minute ?? null) : null; },
+    /** The crowd layer's after mode (fire-crowd.js `after`): null unless the roam is up. */
+    get crowd() {
+      const mod = afterRoam.mod, clock = afterRoam.clock;
+      if (!afterRoam.bar || !mod) return null;
+      return { density: (burnt, m) => mod.afterDensity(burnt, m, clock), kinds: mod.AFTER_CROWD.kinds };
+    },
+    /** The coal heaps still alight, local metres: [{ e, n }]. */
+    coalHeaps() {
+      const m = fireState.engine?.minute, c = afterRoam.doc?.coal_heaps;
+      if (!afterRoam.bar || !c || !Number.isFinite(m)) return [];
+      const until = typeof c.burn_until === 'string' ? Date.parse(`${c.burn_until}:00Z`) : NaN;
+      const now = Date.parse(`${fireState.engine.iso}:00Z`);
+      if (Number.isFinite(until) && Number.isFinite(now) && now >= until) return [];
+      return (c.at ?? []).map(([e, n]) => ({ e, n }));
+    },
+    /** The near staged people about the visitor: [{ e, n, kind }] (kind: what the group is doing). */
+    people() {
+      if (!afterRoam.bar || !api.afterScenes) return [];
+      const snap = api.afterScenes.snapshot();
+      return (snap.cast ?? []).filter((c) => c.drawn && !c.hidden).map((c) => ({ e: c.e, n: c.n, kind: String(c.extra ?? '').replace(/^after_roam_/, '').replace(/_\d+$/, '') }));
+    },
+    update(dt) {
+      if (!afterRoam.bar) return;
+      afterRoam.scenes?.update(dt);
+      afterRoam.ruins?.update({ e: walker.state.e, n: walker.state.n });
+      // The detailed street fronts round the stops stand only outside the burnt district: inside
+      // it the stand-ins below them are the fire's ruins (city-context.js hideDetail).
+      const m = fireState.engine?.minute;
+      if (Number.isFinite(m) && afterRoam.detailAt !== Math.floor(m / 30)) {
+        afterRoam.detailAt = Math.floor(m / 30);
+        const engine = fireState.engine;
+        contextCity?.hideDetail?.((cell) => {
+          let burnt = 0;
+          for (const [de, dn] of [[0, 0], [35, 35], [-35, 35], [35, -35], [-35, -35]]) {
+            const t = engine.catchMinute(cell.e + de, cell.n + dn);
+            if (t !== null && Number.isFinite(t) && t <= m) burnt++;
+          }
+          return burnt >= 3;
+        });
+      }
+    },
+    snapshot: () => ({ active: !!afterRoam.bar, time: fireState.engine?.iso ?? null, ruins: afterRoam.ruins?.snapshot() ?? null,
+      scenes: api.afterScenes?.snapshot() ?? null, crowd: api.fireCrowd?.stats ?? null }),
+  };
   // Home's fourth choice in 1871: free roam from the O'Leary barn, the fire about to catch.
+  // T-3863 (the owner, 2026-11-29: "the three roams are organized together alongside the other
+  // two options of [Jaunt] and go to"): in 1871 Free roam is a group of three, before the fire
+  // (the Sunday city, #home-roam as ever), the Great Fire and after it, under Jaunt and Go to.
   {
-    const fireBtn = document.getElementById('welcome-fire');
+    const fireBtn = document.getElementById('welcome-fire'), afterBtn = document.getElementById('welcome-after-fire');
     if (fireBtn && String(YEAR) === '1871') {
       fireBtn.hidden = false;
       fireBtn.addEventListener('click', () => {
         if (!api.welcome?.enter('spawn')) return;
         void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 });
       });
+      const actions = fireBtn.closest('.welcome-actions'), head = document.getElementById('welcome-roams-head');
+      const roamBtn = document.getElementById('home-roam');
+      if (actions && afterBtn) {
+        actions.dataset.roams = '3';
+        if (head) head.hidden = false;
+        actions.querySelector('.welcome-roams')?.setAttribute('role', 'group');
+        actions.querySelector('.welcome-roams')?.setAttribute('aria-labelledby', 'welcome-roams-head');
+        const words = (btn, strong, span) => {
+          const title = btn?.querySelector('strong'), sub = btn?.querySelector(':scope > span');
+          if (title) title.textContent = strong;
+          if (sub) sub.textContent = span;
+        };
+        void Promise.all([import('./strings/after-fire.js'), import('./menu-icons.js')]).then(([, { iconSvg }]) => {
+          // Before the fire is Free roam itself: as a tab (inside a choice) it says so.
+          const strong = roamBtn?.querySelector('strong');
+          if (strong) {
+            const full = document.createElement('span'), tab = document.createElement('span');
+            full.className = 'welcome-roam-full'; full.textContent = t('afterfire.before');
+            tab.className = 'welcome-roam-tab'; tab.textContent = t('afterfire.roamTab');
+            strong.replaceChildren(full, tab);
+          }
+          const sub = roamBtn?.querySelector(':scope > span');
+          if (sub) sub.textContent = t('afterfire.beforeSub');
+          if (!fireBtn.querySelector('.menu-icon')) fireBtn.insertAdjacentHTML('afterbegin', iconSvg('night', 22));
+          if (!afterBtn.querySelector('.menu-icon')) afterBtn.insertAdjacentHTML('afterbegin', iconSvg('day', 22));
+          words(fireBtn, t('afterfire.fire'), t('afterfire.fireSub'));
+          words(afterBtn, t('afterfire.welcome'), t('afterfire.welcomeSub'));
+          if (head) head.textContent = t('afterfire.roams');
+        }).catch(() => {});
+        afterBtn.hidden = false;
+        afterBtn.addEventListener('click', () => {
+          if (!api.welcome?.enter('spawn')) return;
+          void openAfterFire({ place: 'court-house' });
+        });
+      }
     }
   }
   let guideFaq = null; // T-2662
@@ -7519,14 +7812,15 @@ async function boot() {
   // T-3553: the staged castmate of a jaunt stop under `ndc` (the crosshair when null), or null.
   const stageRay = new THREE.Raycaster();
   function pickStaged(ndc = null) {
-    if (!api.jauntStage?.pick && !api.fireScenes?.pick) return null;
+    if (!api.jauntStage?.pick && !api.fireScenes?.pick && !api.afterScenes?.pick) return null;
     stageRay.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
     stageRay.far = 220;
     // T-3816: the fire night's scenes in free roam are staged the same way.
-    const a = api.jauntStage?.pick?.(stageRay) ?? null, b = api.fireScenes?.pick?.(stageRay) ?? null;
-    return a && b ? (a.distance <= b.distance ? a : b) : a ?? b;
+    // T-3863: and the burnt district's in the days after.
+    const hits = [api.jauntStage?.pick?.(stageRay), api.fireScenes?.pick?.(stageRay), api.afterScenes?.pick?.(stageRay)].filter(Boolean);
+    return hits.length ? hits.reduce((x, y) => (y.distance < x.distance ? y : x)) : null;
   }
-  const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor));
+  const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor) || api.afterScenes?.meet?.(hit, visitor));
   // T-3404: the tag (and only the tag) also names a person under the crosshair — a driver
   // on their box, a figure on the walk — nearer than the building behind them.
   const peopleLook = createPeopleLook({
@@ -8596,6 +8890,8 @@ async function boot() {
     api.jauntStage?.update(frameDt);
     // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
     api.fireScenes?.update(frameDt);
+    // T-3863: the burnt district in the days after: its people, ruins and coal heaps.
+    api.postFire?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).
     api.fire?.update(frameDt, camera);
     // T-3524: the doors people hold open swing toward open, or shut behind them.
@@ -8707,6 +9003,16 @@ async function boot() {
   // program is ready, its link started off the frame, instead of the frame waiting on the link.
   // `?warm=0` draws as before, for comparison.
   api.programWarm = warmBeforeDraw(renderer, { scene: scene3d, camera, enabled: params.get('warm') !== '0' });
+  // Bill's PC, 2026-11-29: 1871's Great Fire brings two point lights (city-fire.js) the first
+  // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
+  // that frame: a 17 s freeze on the UHD 630. Their programs are linked in the background once
+  // the town has settled, with stand-in lights like the fire's, so they are ready when it comes.
+  if (YEAR === '1871' && api.programWarm.active) {
+    setTimeout(() => {
+      const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
+      void api.programWarm.prewarmLights?.(fireLights);
+    }, 8000);
+  }
   // T-2555. Whether the camera moved in the frame just drawn — position or
   // facing, so a turn in place is moving too. The governor reads only this and
   // the interval between drawn frames.

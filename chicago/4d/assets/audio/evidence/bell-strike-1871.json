@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/438222/",
+  "creator": "craigsmith",
+  "description": "Church bells, single hits with overtones. Deep reverberant hits from medium distance, varying levels of loudness. Some birds chirping.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "3268ff1df03816b3dfa031f17593b2f1478124f25aeec132d12146d934404511",
+  "download_url": "https://cdn.freesound.org/previews/438/438222_2524442-hq.mp3",
+  "file_sha256": "b8abedce67a25358dd86874ab1b2fd0b595fb4dc1b5f8d5401e417d2670c530c",
+  "file_bytes": 1280160,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

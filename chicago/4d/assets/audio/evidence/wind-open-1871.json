@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/tbsound101/sounds/487541/",
+  "creator": "tbsound101",
+  "description": "2:21 field recording of exterior daytime environmental windy day in an exposed Lincolnshire countryside location, but with mics partially shielded inside a bus-shelter for less in your face perspective.\n\nRecorded with a balanced stereo pair of mics and edited to remove intrusions.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "933f1b4b5b206aff12bcc87ecbaf3b05e38143e947542a6c7cd88276a964ea68",
+  "download_url": "https://cdn.freesound.org/previews/487/487541_10432520-hq.mp3",
+  "file_sha256": "23fab1508213c08996cb3a71a5b6b5cc089e238f0bc680927514a709ff8d9412",
+  "file_bytes": 3183216,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}
