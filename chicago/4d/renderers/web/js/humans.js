@@ -34,6 +34,8 @@ import * as THREE from 'three';
 import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
+import { TASKS, taskPose, taskOwn, walkHands } from './human-tasks.js';
+import { createTaskThing, placeTool } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanGait } from './human-gait.js';
 import { createHumanSkirt } from './human-skirt.js';
@@ -152,6 +154,9 @@ const PATH_STAND_TURN_DEG = 75;
  *  constant) from a walking pace, and run down at RUN_STOP_M_S2 into its end (reconstructed:
  *  a few strides to get up to a run, a couple of metres to pull up). */
 export const RUN_GATHER_FROM = 2.0, RUN_GATHER_S = 0.45, RUN_STOP_M_S2 = 3.5;
+/** T-3553: seconds a person takes to get down to their work (human-tasks.js) and up from it. */
+export const TASK_EASE_S = 0.7;
+const TASK_Q = new THREE.Quaternion(), TASK_A = new THREE.Vector3(), TASK_P = new THREE.Vector3(), TASK_F = new THREE.Vector3();
 const BLINK = ['eyeBlinkLeft', 'eyeBlinkRight'];
 
 /**
@@ -521,6 +526,9 @@ export class HumanActor {
     // figure hold a kneel beyond ANIMATE_M, where nobody else is animated.
     this.posture = null;
     this.animateM = null;
+    // T-3553: the work under way (human-tasks.js kind or null), and how far into it the body is.
+    this.task = null;
+    this.taskState = null;
     this.root.rotation.order = 'YXZ';
     this.place();
   }
@@ -555,6 +563,126 @@ export class HumanActor {
     if (seconds <= 0 && kind === 'stand') this.posture = null;
     this.place();
     return true;
+  }
+
+  /**
+   * T-3553 (owner, 2026-11-29: "they should actually do what they need"): the work this person is
+   * at (a human-tasks.js kind: weed, hoe, sweep, split, ...), or null. It is played while they are
+   * `working` and standing at their place: the body's pose and the hands from human-tasks.js, the
+   * tool in the hand and its things on the ground (task-props.js); a carried task (a pail, an
+   * armful of wood, a box) keeps its tool and hold on the walk between places. Easing in and out
+   * over TASK_EASE_S; a walk asked for while they are down at the work waits for them to be up.
+   */
+  setTask(kind = null) {
+    const next = kind && TASKS[kind] ? kind : null;
+    if (next === this.task) return true;
+    this.task = next;
+    const s = this.taskState ??= { w: 0, t: 0, own: taskOwn(this.personId ?? this.id), kind: null, tools: {}, props: [] };
+    if (next) { s.kind = next; s.t = 0; this.dropTaskThings(); }
+    return true;
+  }
+
+  /** T-3553: the tools and ground things of the last task, let go. */
+  dropTaskThings() {
+    const s = this.taskState;
+    if (!s) return;
+    for (const g of [...Object.values(s.tools), ...s.props]) g?.removeFromParent();
+    s.tools = {}; s.props = [];
+    if (s.posed) { this.actions?.hold?.(null); s.posed = false; }
+  }
+
+  /** T-3553: whether the work is being done where they stand now (not walking, not indoors). */
+  get atTask() {
+    return !!this.task && this.state === 'working' && (!this.path || this.path.arrived) && !this.tow && !this.indoors
+      && (!this.posture || this.posture.task);
+  }
+
+  /** T-3553: one frame of the work: its weight, its clock, its pose. Before the posture's own step. */
+  stepTask(dt) {
+    const s = this.taskState;
+    if (!s || (!this.task && s.w <= 0)) return;
+    const T = TASKS[s.kind];
+    const on = this.atTask;
+    s.w = Math.min(1, Math.max(0, s.w + (on ? 1 : -1) * Math.max(0, dt) / TASK_EASE_S));
+    if (on) s.t += Math.max(0, dt);
+    if (!this.task && s.w <= 0) { if (this.posture?.task) this.posture = null; this.dropTaskThings(); s.kind = null; return; }
+    const pose = T ? taskPose(s.kind, s.t, s.own, this.life?.dims ?? undefined) : null;
+    s.pose = pose;
+    if (pose?.body && s.w > 0 && (!this.posture || this.posture.task)) {
+      const w = s.w * s.w * (3 - 2 * s.w);
+      this.posture = { kind: 'task', task: true, w: 1, to: 1, rate: Infinity, frame: { ...pose.body, w } };
+    } else if (this.posture?.task && (!pose?.body || s.w <= 0)) this.posture = null;
+    if (T?.handPose && !s.posed && on) { this.actions?.hold?.(T.handPose); s.posed = true; }
+    else if (s.posed && !on) { this.actions?.hold?.(null); s.posed = false; }
+  }
+
+  /** T-3553: the hands the work asks of human-actions.js this frame (null: none). */
+  taskHands() {
+    const s = this.taskState;
+    if (!s?.kind || !s.pose) return null;
+    const T = TASKS[s.kind];
+    if (this.state === 'walking' && T.carry && this.task) {
+      const h = walkHands(s.kind);
+      return h ? { ...h, w: 1 } : null;
+    }
+    const h = s.pose.hands;
+    return h && s.w > 0 ? { ...h, w: s.w } : null;
+  }
+
+  /**
+   * T-3553: a held tool lies along the axis the work asks of it (human-tasks.js, the figure's
+   * frame), from the fist where the hand got to: a wrist cannot always turn as far as a long
+   * handle's line asks, and the handle, not the hand, is what reads.
+   */
+  taskGrip(f, side) {
+    const k = this.taskHands()?.[side];
+    if (!k?.axis || !this.body) return f;
+    const q = this.body.scene.getWorldQuaternion(TASK_Q);
+    const a = TASK_A.set(...k.axis).applyQuaternion(q).normalize();
+    const p = TASK_P.set(...k.palm).applyQuaternion(q);
+    p.addScaledVector(a, -p.dot(a));
+    if (p.lengthSq() < 1e-6) return f;
+    p.normalize();
+    const fz = side === 'r' ? TASK_F.copy(p).cross(a) : TASK_F.copy(a).cross(p);
+    return { pos: f.pos, a, p, f: fz.normalize(), scale: f.scale };
+  }
+
+  /** T-3553: after the arms, the tools into the hands that hold them and the ground things before the worker. */
+  placeTaskThings() {
+    const s = this.taskState;
+    const T = s?.kind ? TASKS[s.kind] : null;
+    const parent = this.root.parent;
+    if (!T || !parent) return;
+    const carried = T.carry && this.task && this.state === 'walking';
+    const shown = this.root.visible && !this.indoors && !!this.body && (s.w > 0.35 || carried);
+    for (const side of ['r', 'l']) {
+      const kind = T.tool?.[side];
+      if (!kind) continue;
+      let g = s.tools[side];
+      if (!g && shown) { g = s.tools[side] = createTaskThing(kind); if (g) parent.add(g); }
+      if (!g) continue;
+      const f = shown ? this.actions?.gripFrame?.(side) : null;
+      g.visible = !!f;
+      if (f) placeTool(g, this.taskGrip(f, side));
+    }
+    (T.props ?? []).forEach(([kind, fwd, out, turn], i) => {
+      let g = s.props[i];
+      if (!g && shown) { g = s.props[i] = createTaskThing(kind, { ground: true }); if (g) parent.add(g); }
+      if (!g) return;
+      // Set down where the work is, and left there while the worker is near it.
+      if (shown && !s.propAt?.[i]) {
+        const h = (this.heading ?? 0) * (Math.PI / 180), r = (this.heading + 90) * (Math.PI / 180);
+        const e = this.e + Math.sin(h) * fwd + Math.sin(r) * out, n = this.n + Math.cos(h) * fwd + Math.cos(r) * out;
+        (s.propAt ??= [])[i] = { e, n, heading: this.heading + 180 + (turn ?? 0) };
+      }
+      const at = s.propAt?.[i];
+      g.visible = !!at && this.root.visible && !this.indoors && (s.w > 0.05 || !!this.task) && Math.hypot(at.e - this.e, at.n - this.n) < 4;
+      if (at) {
+        enuToWorld(at.e, at.n, this.heightAt(at.e, at.n), g.position);
+        g.rotation.set(0, headingToYaw(at.heading % 360), 0);
+      }
+    });
+    if (!this.task || s.w <= 0) s.propAt = null;
   }
 
   /** T-3553: move the spot it stands on `d` metres along its heading. */
@@ -1131,6 +1259,8 @@ export class HumanActor {
   /** T-3442: one frame of a walkPath. */
   followPath(dt) {
     const p = this.path;
+    // T-3553: down at the work (kneeling, sat, bent over), they get up before they walk off.
+    if (this.posture?.task && this.taskState?.w > 0.02 && !p.arrived) return;
     const turnToward = (want) => {
       const diff = ((want - this.heading + 540) % 360) - 180;
       const turn = Math.sign(diff) * Math.min(Math.abs(diff), PATH_TURN_DEG_S * dt);
@@ -1264,6 +1394,7 @@ export class HumanActor {
     // T-3472: the ground covered this frame, which is what the gait's phase advances by.
     const moved = Math.hypot(this.e - e0, this.n - n0);
     const b = this.body;
+    this.stepTask(dt);
     if (this.posture) { if (!risenAway) this.stepPosture(dt); this.place(); }
     if (!b) { this.visualIdleBody = null; return true; }
     const every = animateEvery(this.distance);
@@ -1292,9 +1423,10 @@ export class HumanActor {
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
-        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted() });
+        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands() });
         if (this.actions.takeNod()) this.life?.nod();
       }
+      if (this.taskState?.kind) this.placeTaskThings();
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) this.skirt.apply(clipDt, { state: this.state, root: this.root, gait });
       this.visualIdleBody = naturalStanding ? b : null;
@@ -1320,6 +1452,7 @@ export class HumanActor {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.dropTaskThings();
     this.hairBudget?.unregister(this);
     this.hairBudget = null;
     this.wanted = -1;
