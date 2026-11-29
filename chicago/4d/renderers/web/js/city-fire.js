@@ -56,6 +56,17 @@ const GLOW_K = 2.2;
 const SHELL_FOOT = 0.74;
 /** A stretch of wall's own 0..1, cheap enough to ask per vertex. */
 const jag = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+/** T-3869: a detail front's broken top, as a line across its longer plan axis between two seeded
+ * heights: one line for all of a front's parts (its walls, cornice, signs), across all their buffers. */
+function brokenTop(ps) {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const p of ps) for (let j = 0; j < p.length; j += 3) {
+    if (p[j] < x0) x0 = p[j]; if (p[j] > x1) x1 = p[j];
+    if (p[j + 2] < z0) z0 = p[j + 2]; if (p[j + 2] > z1) z1 = p[j + 2];
+  }
+  const ax = z1 - z0 > x1 - x0 ? 1 : 0, i = Math.floor(x0 / 2.7), k = Math.floor(z0 / 2.7);
+  return { ax, lo: ax ? z0 : x0, span: Math.max(0.01, ax ? z1 - z0 : x1 - x0), jA: jag(i, k), jB: jag(k + 7, i + 3) };
+}
 const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 } };
 
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
@@ -254,7 +265,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           const rec = recordOf(range.row, byRow);
           if (!rec) continue;
           const { v0, v1 } = range;
-          detailEntries.push({ mesh: o, v0, v1, rec, p0: pos.array.slice(v0 * 3, v1 * 3 + 3),
+          const p0 = pos.array.slice(v0 * 3, v1 * 3 + 3);
+          detailEntries.push({ mesh: o, v0, v1, rec, row: range.row, p0, brk: null,
             c0: tinted ? col.array.slice(v0 * 3, v1 * 3 + 3) : null, sign: !tinted, code: -1 });
         }
       } else if (tierName === 'far' && o.isMesh && Array.isArray(o.userData.ranges)) {
@@ -272,6 +284,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         }
       }
     });
+    const byFront = new Map();
+    for (const en of detailEntries) { const k = en.row; if (!byFront.has(k)) byFront.set(k, []); byFront.get(k).push(en); }
+    for (const ens of byFront.values()) { const brk = brokenTop(ens.map((en) => en.p0)); for (const en of ens) en.brk = brk; }
   }
 
   // T-3802: the named structures' records, fetched as the fire is first drawn (a few small
@@ -456,9 +471,12 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         const x = en.p0[j], z = en.p0[j + 2];
         let y = en.p0[j + 1];
         if (unroof > 0 && y > base + SHELL_FOOT * h) {
-          // The wall's broken top: its cornice, mansard and roof gone, the wall standing ragged
-          // between SHELL_FOOT and its full height in 2.7 m stretches.
-          const cut = base + h * (SHELL_FOOT + (1 - SHELL_FOOT) * jag(Math.floor(x / 2.7), Math.floor(z / 2.7)) * 0.95);
+          // The wall's broken top: its cornice, mansard and roof gone, the wall standing between
+          // SHELL_FOOT and its full height, falling away across the front from one end to the
+          // other. The cut is linear in plan, so a wall quad's top edge and the cornice brackets
+          // along it come down to one line and nothing is left floating over the wall.
+          const b = en.brk, t = clamp(((b.ax ? z : x) - b.lo) / b.span, 0, 1);
+          const cut = base + h * (SHELL_FOOT + (1 - SHELL_FOOT) * lerp(b.jA, b.jB, t) * 0.95);
           if (y > cut) y = lerp(y, cut, unroof);
         }
         pos[v * 3] = x; pos[v * 3 + 1] = base + (y - base) * ys; pos[v * 3 + 2] = z;
