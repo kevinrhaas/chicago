@@ -4164,6 +4164,8 @@ async function boot() {
       applyShadowTier(level);
       applyFurnitureReach(level);
       applyGroundDetailReach(level);
+      // As in applyDetail: the level's programs started before the next frame draws.
+      void api.programWarm?.prewarm?.();
       if (lowMem) releaseAfterUpload(scene3d);
       void Promise.resolve(streetsRebuilt).then((rebuilt) => {
         if (rebuilt && lowMem) releaseAfterUpload(scene3d);
@@ -4244,6 +4246,9 @@ async function boot() {
     // than left pointing at geometry that has been disposed (T-0150).
     applyFurnitureReach(level);
     applyGroundDetailReach(level);
+    // The programs the level now asks for, started before the next frame (program-warm.js
+    // `prewarm`): the first switch to Light froze 4.2 s on Bill's PC linking them in a frame.
+    void api.programWarm?.prewarm?.();
     // Serialise: a visitor clicking through the options faster than the rebuild
     // would otherwise interleave two plantings into one scene.
     // PLANTED A FEW ROWS AT A TIME, AND SWAPPED WHEN READY (weak PC, 2026-11-24).
@@ -6504,16 +6509,42 @@ async function boot() {
       : resolved);
   }
 
+  /**
+   * THE NEAREST OPEN STAND TO A BLOCKED ONE (Bill's PC, 2026-11-29). 1871's Sherman House and
+   * Crosby's viewpoints stand on cells the router calls blocked, so a jaunt starting at one was
+   * refused every time ("A Message for the Opera House" never began). Rings of 1 m out to
+   * SPAWN_SEARCH_M, sixteen bearings each, the nearest open point first; null if none.
+   */
+  const SPAWN_SEARCH_M = 12;
+  function openStandNear(e, n) {
+    if (!router.blockedAt(e, n)) return { e, n };
+    for (let r = 1; r <= SPAWN_SEARCH_M; r += 1) {
+      for (let k = 0; k < 16; k += 1) {
+        const a = (k / 16) * Math.PI * 2;
+        const q = { e: e + Math.sin(a) * r, n: n + Math.cos(a) * r };
+        if (!router.blockedAt(q.e, q.n)) return q;
+      }
+    }
+    return null;
+  }
   /** The future welcome picker shares resolution, but starts exploration without a ride. */
   function spawnAtDestination(target) {
     const resolved = destinations.resolve(target, { card: false });
-    if (!resolved || router.blockedAt(resolved.standOff.e, resolved.standOff.n)) return false;
+    if (!resolved) return false;
+    const stand = openStandNear(resolved.standOff.e, resolved.standOff.n);
+    if (!stand) return false;
     api.townTransport?.cancelDriverApproaches();
     travel.stop('spawn'); lastArrival = null; popup.close(); hud.setPanel(false);
     hud.setFly(false, { announce: false });
-    if (resolved.structureId) applyFraming(resolved.standOff);
-    else walker.teleport({ local_e: resolved.standOff.e, local_n: resolved.standOff.n,
-      yaw_deg: resolved.yaw_deg ?? 0, pitch_deg: resolved.pitch_deg ?? 0 });
+    const moved = stand.e !== resolved.standOff.e || stand.n !== resolved.standOff.n;
+    if (resolved.structureId && !moved) applyFraming(resolved.standOff);
+    else {
+      // Stepped off a blocked stand: still facing what the viewpoint looks at.
+      const yaw = moved && resolved.structureId && Number.isFinite(resolved.e) && Number.isFinite(resolved.n)
+        ? (Math.atan2(resolved.e - stand.e, resolved.n - stand.n) * 180 / Math.PI + 360) % 360
+        : resolved.yaw_deg ?? 0;
+      walker.teleport({ local_e: stand.e, local_n: stand.n, yaw_deg: yaw, pitch_deg: resolved.pitch_deg ?? 0 });
+    }
     return true;
   }
 
@@ -8692,6 +8723,16 @@ async function boot() {
   // program is ready, its link started off the frame, instead of the frame waiting on the link.
   // `?warm=0` draws as before, for comparison.
   api.programWarm = warmBeforeDraw(renderer, { scene: scene3d, camera, enabled: params.get('warm') !== '0' });
+  // Bill's PC, 2026-11-29: 1871's Great Fire brings two point lights (city-fire.js) the first
+  // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
+  // that frame: a 17 s freeze on the UHD 630. Their programs are linked in the background once
+  // the town has settled, with stand-in lights like the fire's, so they are ready when it comes.
+  if (YEAR === '1871' && api.programWarm.active) {
+    setTimeout(() => {
+      const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
+      void api.programWarm.prewarmLights?.(fireLights);
+    }, 8000);
+  }
   // T-2555. Whether the camera moved in the frame just drawn — position or
   // facing, so a turn in place is moving too. The governor reads only this and
   // the interval between drawn frames.
