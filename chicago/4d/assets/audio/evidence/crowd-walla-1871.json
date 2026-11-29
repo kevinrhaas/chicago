@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/xkeril/sounds/741283/",
+  "creator": "xkeril",
+  "description": "Crowd at an evening of a film festival, in exterior. Background ambiance walla, mostly French and English voices, men and women.\n\nStereo recording with zoom h5n.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "0a77c1c344519c284531a8ac006dd7d1b18d20ea3607acdce98c0df73ee9ae4f",
+  "download_url": "https://cdn.freesound.org/previews/741/741283_13504080-hq.mp3",
+  "file_sha256": "98ce38f2512d76ccb5303458b6fcfbf1a694aaa793e7a04a2875b4b90f5c3164",
+  "file_bytes": 1587168,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

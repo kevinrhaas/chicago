@@ -248,6 +248,34 @@ standing together and chatting and not walking around aimlessly"*): two found at
 (`pairUp(a, b, s)`: their work or round waits, then resumes), or are not voiced; a day's chat
 still walking its last steps is not listed; and a talk stops the moment either sets off walking.
 
+### 1871 and the Great Fire heard — T-3865 (2026-11-29)
+
+The owner asked for "a lot of distance based ambiance, like the sound of fire lots of background
+street talk and horses noise" in 1871 before and during the fire, music of its own for each 1871
+roam, and sound for the burnt district after. `renderers/web/js/city-audio.js` (on the ambience
+bus, created by `recorded-audio.js`) reads `environment.city1871` from `main.js` four times a
+second; every voice is owned by something the scene draws:
+
+| Layer | Recording (CC0, Freesound) | Owned by |
+|---|---|---|
+| Fire roar | `fire-roar-1871` (7778, a layered house fire) | `city-fire.js` `heard`: the nearest six buildings alight plus the rest of the district, saturating; top falls with distance |
+| Fire crackle | `wood-fire` (the library's campfire) | the nearest building alight, within 45 m |
+| Smoulder | `wood-fire`, quieter, lowpassed at 2.5 kHz | the nearest ruin still glowing or smoking (`heard` `smoulder`) or coal heap alight (`api.postFire.coalHeaps`) |
+| Street talk | `crowd-walla-1871` (xkeril, an outdoor walla) | people drawn within 40 m (figures outdoors, `crowd.js` `heard`, `api.postFire.people`); a third of it on the fire night away from the front |
+| Shouting | `crowd-panic-1871` (IENBA, a performed panic) | the fire night, within 160 m of the front |
+| Court House bell | `bell-strike-1871` (craigsmith, one strike) | Box 342 from 9:28 pm, rung steadily from 10 until 1:30 am |
+| Open wind | `wind-open-1871` (tbsound101, Lincolnshire farmland) | the fire night's gale and the burnt district; not before the fire |
+| Teams | `horse-harness`, `wood-wagon`, `horse-walking` | the thirteen 1871 driven teams, at 1871's season dates and the fire night |
+| River | the river loop | the 1871 river lines (`river_line` water zones) |
+
+Five loops at most and 16 MiB decoded (`CITY_AUDIO_LIMITS`). Each roam's bed comes from the
+jaunts' score by `data/music/roams.json` → `catalog.roam_score` (`recorded-audio.js`
+`roamCueFor`): the city bed before the fire, the fire's rising, inferno and ruins cues by the fire
+clock, the ruins cue in the burnt district; a jaunt's own cue always wins. Levels and the bell's
+pattern are listening choices (liberty L-city-audio-1871-3865). Tests:
+`node --test tools/test_city_audio_1871.mjs`. Not yet heard: steam fire engines (T-3830), falling
+walls, salvage crews' tools.
+
 ## Generated music trials (T-3710)
 
 The owner (2026-11-20) wanted to hear what generated period music might sound like, without

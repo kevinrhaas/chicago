@@ -4046,6 +4046,811 @@
         }
       ]
     },
+    "1871": {
+      "epoch": "e1871_prefire",
+      "features": [
+        {
+          "id": "main_stem",
+          "kind": "river_line",
+          "width_m": 65,
+          "line": [
+            [
+              -34.16,
+              -33.42
+            ],
+            [
+              128.38,
+              48.68
+            ],
+            [
+              323.85,
+              56.96
+            ],
+            [
+              360.48,
+              61.08
+            ],
+            [
+              566.17,
+              61.15
+            ],
+            [
+              686.32,
+              61.19
+            ],
+            [
+              843.1,
+              69.45
+            ],
+            [
+              1054.21,
+              215.17
+            ],
+            [
+              1317.11,
+              176.29
+            ],
+            [
+              1724.48,
+              160.03
+            ],
+            [
+              2091.06,
+              160.16
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "north_branch",
+          "kind": "river_line",
+          "width_m": 52,
+          "line": [
+            [
+              -34.16,
+              -33.42
+            ],
+            [
+              -109.2,
+              335.78
+            ],
+            [
+              -283.21,
+              530.58
+            ],
+            [
+              -510.71,
+              840.24
+            ],
+            [
+              -515.3,
+              951.01
+            ],
+            [
+              -528.14,
+              1084.34
+            ],
+            [
+              -538.56,
+              1135.62
+            ],
+            [
+              -532.57,
+              1160.24
+            ],
+            [
+              -589.89,
+              1225.86
+            ],
+            [
+              -630.68,
+              1238.15
+            ],
+            [
+              -659.15,
+              1229.93
+            ],
+            [
+              -736.62,
+              1246.32
+            ],
+            [
+              -828.35,
+              1264.74
+            ],
+            [
+              -920.1,
+              1287.27
+            ],
+            [
+              -969.11,
+              1315.97
+            ],
+            [
+              -1010.09,
+              1369.29
+            ],
+            [
+              -1063.19,
+              1402.09
+            ],
+            [
+              -1503.78,
+              1553.73
+            ],
+            [
+              -1561.32,
+              1664.48
+            ],
+            [
+              -1610.66,
+              1762.92
+            ],
+            [
+              -1637.72,
+              1888.04
+            ],
+            [
+              -1660.53,
+              1976.23
+            ],
+            [
+              -1669.15,
+              2078.8
+            ],
+            [
+              -1677.74,
+              2173.15
+            ],
+            [
+              -1657.89,
+              2283.93
+            ],
+            [
+              -1617.64,
+              2386.5
+            ],
+            [
+              -1573.51,
+              2530.11
+            ],
+            [
+              -1573.93,
+              2620.36
+            ],
+            [
+              -1586.68,
+              2735.23
+            ],
+            [
+              -1579.53,
+              2948.57
+            ],
+            [
+              -1612.54,
+              3038.81
+            ],
+            [
+              -1674.08,
+              3133.15
+            ],
+            [
+              -1731.4,
+              3198.77
+            ],
+            [
+              -1821.37,
+              3276.68
+            ],
+            [
+              -1927.44,
+              3313.57
+            ],
+            [
+              -2008.68,
+              3264.31
+            ],
+            [
+              -2065.49,
+              3219.16
+            ],
+            [
+              -2102.18,
+              3227.35
+            ],
+            [
+              -2139.15,
+              3292.98
+            ],
+            [
+              -2155.71,
+              3350.41
+            ],
+            [
+              -2168.09,
+              3385.27
+            ],
+            [
+              -2184.72,
+              3457.06
+            ],
+            [
+              -2205.37,
+              3518.59
+            ],
+            [
+              -2246.42,
+              3588.32
+            ],
+            [
+              -2283.41,
+              3658.05
+            ],
+            [
+              -2324.35,
+              3703.17
+            ],
+            [
+              -2569.67,
+              3904.1
+            ],
+            [
+              -2713.27,
+              4129.69
+            ],
+            [
+              -2799.54,
+              4285.56
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "south_branch",
+          "kind": "river_line",
+          "width_m": 60,
+          "line": [
+            [
+              -34.16,
+              -33.42
+            ],
+            [
+              -44.27,
+              -484.71
+            ],
+            [
+              18.84,
+              -915.45
+            ],
+            [
+              102.02,
+              -1284.65
+            ],
+            [
+              267.43,
+              -1817.92
+            ],
+            [
+              367.0,
+              -2207.63
+            ],
+            [
+              408.09,
+              -2285.56
+            ],
+            [
+              457.47,
+              -2392.21
+            ],
+            [
+              490.82,
+              -2556.3
+            ],
+            [
+              507.59,
+              -2658.86
+            ],
+            [
+              491.66,
+              -2736.81
+            ],
+            [
+              447.16,
+              -2802.47
+            ],
+            [
+              374.21,
+              -2880.44
+            ],
+            [
+              293.19,
+              -2974.83
+            ],
+            [
+              252.81,
+              -3048.69
+            ],
+            [
+              208.39,
+              -3130.76
+            ],
+            [
+              180.43,
+              -3249.74
+            ],
+            [
+              144.14,
+              -3327.7
+            ],
+            [
+              71.23,
+              -3413.88
+            ],
+            [
+              -18.01,
+              -3491.86
+            ],
+            [
+              -111.46,
+              -3541.13
+            ],
+            [
+              -184.4,
+              -3623.2
+            ],
+            [
+              -212.72,
+              -3664.24
+            ],
+            [
+              -281.0,
+              -3869.39
+            ],
+            [
+              -373.8,
+              -4058.14
+            ],
+            [
+              -438.68,
+              -4119.7
+            ],
+            [
+              -556.68,
+              -4144.36
+            ],
+            [
+              -658.49,
+              -4148.5
+            ],
+            [
+              -731.79,
+              -4150.58
+            ],
+            [
+              -821.37,
+              -4156.76
+            ],
+            [
+              -914.9,
+              -4189.62
+            ],
+            [
+              -1004.37,
+              -4218.37
+            ],
+            [
+              -1118.36,
+              -4230.72
+            ],
+            [
+              -1350.34,
+              -4267.72
+            ],
+            [
+              -1472.57,
+              -4259.56
+            ],
+            [
+              -1594.74,
+              -4263.71
+            ],
+            [
+              -1676.01,
+              -4304.76
+            ],
+            [
+              -1757.24,
+              -4354.02
+            ],
+            [
+              -1818.22,
+              -4378.66
+            ],
+            [
+              -1878.94,
+              -4460.73
+            ],
+            [
+              -1939.73,
+              -4526.4
+            ],
+            [
+              -2000.48,
+              -4600.26
+            ],
+            [
+              -2081.8,
+              -4629.01
+            ],
+            [
+              -2183.47,
+              -4661.87
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "south_fork",
+          "kind": "river_line",
+          "width_m": 44,
+          "line": [
+            [
+              -2183.47,
+              -4661.87
+            ],
+            [
+              -2207.66,
+              -4715.21
+            ],
+            [
+              -2223.76,
+              -4756.24
+            ],
+            [
+              -2223.5,
+              -4813.68
+            ],
+            [
+              -2251.72,
+              -4875.22
+            ],
+            [
+              -2271.8,
+              -4936.77
+            ],
+            [
+              -2269.53,
+              -4986.0
+            ],
+            [
+              -2255.12,
+              -5018.81
+            ],
+            [
+              -2234.57,
+              -5059.83
+            ],
+            [
+              -2226.23,
+              -5100.85
+            ],
+            [
+              -2221.96,
+              -5141.88
+            ],
+            [
+              -2213.63,
+              -5182.9
+            ],
+            [
+              -2213.24,
+              -5264.95
+            ],
+            [
+              -2208.98,
+              -5305.98
+            ],
+            [
+              -2196.57,
+              -5347.0
+            ],
+            [
+              -2188.23,
+              -5388.02
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "illinois_michigan_canal",
+          "kind": "river_line",
+          "width_m": 28,
+          "line": [
+            [
+              -2269.53,
+              -4986.0
+            ],
+            [
+              -2397.68,
+              -5018.87
+            ],
+            [
+              -2527.73,
+              -5080.45
+            ],
+            [
+              -2670.0,
+              -5142.04
+            ],
+            [
+              -2804.21,
+              -5183.11
+            ],
+            [
+              -2934.36,
+              -5224.19
+            ],
+            [
+              -3084.83,
+              -5273.47
+            ],
+            [
+              -3218.99,
+              -5326.85
+            ],
+            [
+              -3357.19,
+              -5388.44
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "west_fork_south_branch",
+          "kind": "river_line",
+          "width_m": 44,
+          "line": [
+            [
+              -2183.47,
+              -4661.87
+            ],
+            [
+              -2244.68,
+              -4637.27
+            ],
+            [
+              -2320.24,
+              -4594.22
+            ],
+            [
+              -2399.71,
+              -4584.0
+            ],
+            [
+              -2477.08,
+              -4588.13
+            ],
+            [
+              -2550.28,
+              -4612.77
+            ],
+            [
+              -2594.87,
+              -4657.91
+            ],
+            [
+              -2655.7,
+              -4715.37
+            ],
+            [
+              -2732.87,
+              -4760.53
+            ],
+            [
+              -2814.27,
+              -4772.86
+            ],
+            [
+              -2883.34,
+              -4809.81
+            ],
+            [
+              -2976.91,
+              -4834.46
+            ],
+            [
+              -3054.01,
+              -4896.03
+            ],
+            [
+              -3127.04,
+              -4957.59
+            ],
+            [
+              -3208.3,
+              -4998.64
+            ],
+            [
+              -3285.54,
+              -5031.49
+            ],
+            [
+              -3342.45,
+              -5056.13
+            ],
+            [
+              -3399.75,
+              -4994.61
+            ],
+            [
+              -3448.96,
+              -4924.89
+            ],
+            [
+              -3489.95,
+              -4867.46
+            ],
+            [
+              -3555.33,
+              -4822.36
+            ],
+            [
+              -3628.76,
+              -4797.77
+            ],
+            [
+              -3710.3,
+              -4781.39
+            ],
+            [
+              -3767.48,
+              -4748.59
+            ],
+            [
+              -3812.32,
+              -4740.4
+            ],
+            [
+              -3889.61,
+              -4760.94
+            ],
+            [
+              -4015.76,
+              -4785.6
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "south_fork_outer_extension",
+          "kind": "river_line",
+          "width_m": 44,
+          "line": [
+            [
+              -2188.23,
+              -5388.02
+            ],
+            [
+              -1981.54,
+              -6950
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "illinois_michigan_canal_outer_extension",
+          "kind": "river_line",
+          "width_m": 28,
+          "line": [
+            [
+              -3357.19,
+              -5388.44
+            ],
+            [
+              -4800,
+              -5700
+            ],
+            [
+              -6100,
+              -6280
+            ],
+            [
+              -7300,
+              -6840
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        },
+        {
+          "id": "north_branch_canal",
+          "kind": "river_line",
+          "width_m": 26,
+          "line": [
+            [
+              -1573.93,
+              2620.36
+            ],
+            [
+              -1508.72,
+              2612.18
+            ],
+            [
+              -1451.57,
+              2583.49
+            ],
+            [
+              -1394.35,
+              2542.48
+            ],
+            [
+              -1345.19,
+              2480.96
+            ],
+            [
+              -1287.82,
+              2407.14
+            ],
+            [
+              -1230.42,
+              2325.11
+            ],
+            [
+              -1172.99,
+              2238.97
+            ],
+            [
+              -1115.61,
+              2161.05
+            ],
+            [
+              -1070.44,
+              2083.11
+            ],
+            [
+              -1025.22,
+              1992.87
+            ],
+            [
+              -963.65,
+              1892.38
+            ],
+            [
+              -902.24,
+              1824.71
+            ],
+            [
+              -836.65,
+              1734.48
+            ],
+            [
+              -775.13,
+              1644.25
+            ],
+            [
+              -725.8,
+              1545.8
+            ],
+            [
+              -692.81,
+              1459.66
+            ],
+            [
+              -676.12,
+              1373.52
+            ],
+            [
+              -663.48,
+              1283.26
+            ],
+            [
+              -630.68,
+              1238.15
+            ]
+          ],
+          "source_path": "data/terrain/epochs/e1871_prefire/river.geojson"
+        }
+      ]
+    },
     "1904": {
       "epoch": "e1871_postfire",
       "features": []
@@ -5697,11 +6502,13 @@
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "approved_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "seasons_proposed": [
@@ -5711,7 +6518,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Recorded harness hardware; coordinate with the visible horse/wagon assembly and movement.",
+      "placement_note": "Recorded harness hardware; coordinate with the visible horse/wagon assembly and movement. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "moving-transport",
@@ -5863,6 +6670,106 @@
               "prairie_driven_brougham_south_loop_1904",
               "prairie_driven_brougham_glessner_1904"
             ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-08",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-09",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-07-15",
+            "season": "summer",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-04-15",
+            "season": "spring",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-02-15",
+            "season": "winter",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
           }
         ],
         "note": "Reconstructed acoustic proxy attached only to the visible moving team; quiet during holds, stops, hidden layers and off-hours. Short unpitched excerpts follow actual vehicle position and speed. Modern recording, not evidence of this historical vehicle; listening quality remains to be reviewed. The 1812 spring/fall/winter dates follow the existing seasonal viewing choices, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. T-3587 (owner, 2026-11-13: \"i could barely hear them\"): the 1835 and 1904 teams sound at each scene's spring/fall/winter viewing dates too, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. Level and reach are listening choices (L-team-sounds-3587)."
@@ -5880,7 +6787,7 @@
       "loop": false,
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. Recorded harness hardware; coordinate with the visible horse/wagon assembly and movement."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Recorded harness hardware; coordinate with the visible horse/wagon assembly and movement. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
     },
     {
       "id": "dirt-footstep",
@@ -6217,11 +7124,13 @@
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "approved_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "seasons_proposed": [
@@ -6231,7 +7140,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Creator describes a large wooden wagon rolling down a mountain. Match speed, load, road surface and visible assembly before use.",
+      "placement_note": "Creator describes a large wooden wagon rolling down a mountain. Match speed, load, road surface and visible assembly before use. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "moving-transport",
@@ -6387,6 +7296,106 @@
               "prairie_driven_brougham_glessner_1904"
             ],
             "gain": 0.18
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-08",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-09",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-07-15",
+            "season": "summer",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-04-15",
+            "season": "spring",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-02-15",
+            "season": "winter",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
           }
         ],
         "note": "Reconstructed acoustic proxy attached only to the visible moving team; quiet during holds, stops, hidden layers and off-hours. Short unpitched excerpts follow actual vehicle position and speed. Modern recording, not evidence of this historical vehicle; listening quality remains to be reviewed. The source describes a large wooden wagon rolling downhill; use is a mechanical-texture proxy, not a claim about Chicago road surface. The 1904 brougham (T-3587) takes it at a lower binding gain, a light carriage rolling on the street paving: a wheel-rumble proxy, not a recording of rubber or iron tyres on asphalt or brick. The 1812 spring/fall/winter dates follow the existing seasonal viewing choices, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. T-3587 (owner, 2026-11-13: \"i could barely hear them\"): the 1835 and 1904 teams sound at each scene's spring/fall/winter viewing dates too, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. Level and reach are listening choices (L-team-sounds-3587)."
@@ -6404,7 +7413,7 @@
       "loop": false,
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. Creator describes a large wooden wagon rolling down a mountain. Match speed, load, road surface and visible assembly before use."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Creator describes a large wooden wagon rolling down a mountain. Match speed, load, road surface and visible assembly before use. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
     },
     {
       "id": "summer-cicada-proxy",
@@ -7498,11 +8507,13 @@
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "approved_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "seasons_proposed": [
@@ -7512,7 +8523,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch.",
+      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "hoof-contact",
@@ -7666,6 +8677,106 @@
               "prairie_driven_brougham_south_loop_1904",
               "prairie_driven_brougham_glessner_1904"
             ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-08",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-09",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-07-15",
+            "season": "summer",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-04-15",
+            "season": "spring",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-02-15",
+            "season": "winter",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
           }
         ],
         "note": "Reconstructed short dirt-contact proxies on the two visible moving 1812 wagon teams, timed by each actual horse gait. Non-summer dates are existing seasonal viewing reconstructions, not attested presence on those dates. Actual renderer snow-look amount damps and low-passes the dirt recording; this is not a real snow recording or measured local snow depth. No extra mechanical voices are removed. T-3587: the 1835 Western Hotel wagon team and the 1904 Prairie Avenue brougham pair are heard hoof by hoof the same way; on the 1904 asphalt and brick the dirt recording is a declared proxy for a harder street, not a recording of it. T-3587 (owner, 2026-11-13: \"i could barely hear them\"): the 1835 and 1904 teams sound at each scene's spring/fall/winter viewing dates too, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. Level and reach are listening choices (L-team-sounds-3587)."
@@ -7701,7 +8812,7 @@
       "loop": false,
       "gain_applied": 0.7968029172642422,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
     },
     {
       "id": "hand-saw",
@@ -7877,14 +8988,17 @@
       "excerpt_start_s": 0,
       "excerpt_duration_s": 24,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
-      "status": "audition-and-placement-pending",
-      "runtime_enabled": false,
+      "status": "reconstructed-fire-proxy",
+      "runtime_enabled": true,
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
-      "approved_eras": [],
+      "approved_eras": [
+        "1871"
+      ],
       "seasons_proposed": [
         "spring",
         "summer",
@@ -7892,8 +9006,25 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Real campfire in Ozark National Forest, Arkansas. Requires visible/located burning source and scheduled fire activity.",
+      "placement_note": "Real campfire in Ozark National Forest, Arkansas. T-3865: the crackle of the nearest 1871 building alight on the Great Fire clock (city-fire.js), within 45 m; a campfire's wood is a declared proxy for a burning frame building, not a recording of one. Also, quieter and dulled, the smouldering ruins and coal heaps after the fire passed.",
       "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-crackle",
+        "scene": "1871",
+        "gain": 0.26,
+        "max_distance_m": 45,
+        "loop_cut": {
+          "from_s": 2,
+          "seconds": 12
+        },
+        "note": "Only a building the fire map has alight at the fire clock's minute sounds; a loop of 12 s is cut from the delivery at decode with a 1.5 s crossfade, and the rest of the decode released.",
+        "smoulder": {
+          "gain": 0.16,
+          "max_distance_m": 40,
+          "lowpass_hz": 2500,
+          "note": "Ruins still smoking (city-fire st.smoke or embers on a building no longer alight) and the coal heaps the burnt-district roam draws alight (api.postFire.coalHeaps): the same crackle, quieter and with its top taken off, within 40 m."
+        }
+      },
       "original_integrity": {
         "bytes": 778756,
         "sha256": "2475437e0e9dee8aa94696a897919b7971519dc1a94fbda4e19f404ffb1a778b"
@@ -7907,7 +9038,7 @@
       "loop": false,
       "gain_applied": 0.8613147693820431,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. Real campfire in Ozark National Forest, Arkansas. Requires visible/located burning source and scheduled fire activity."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Real campfire in Ozark National Forest, Arkansas. T-3865: the crackle of the nearest 1871 building alight on the Great Fire clock (city-fire.js), within 45 m; a campfire's wood is a declared proxy for a burning frame building, not a recording of one. Also, quieter and dulled, the smouldering ruins and coal heaps after the fire passed."
     },
     {
       "id": "wood-dock",
@@ -7955,6 +9086,326 @@
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
       "provenance": "Freesound HQ MP3 preview; not a lossless master. Modern yacht-club dock with water lapping. Not a wagon sample; inspect for boat hardware and site noise."
+    },
+    {
+      "id": "fire-roar-1871",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Roaring house fire (layered)",
+      "creator": "7778",
+      "source_url": "https://freesound.org/people/7778/sounds/196619/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/196619_3184722-hq.mp3",
+      "evidence": "assets/audio/evidence/fire-roar-1871.json",
+      "source_duration_s": 31.294694,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 14,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-fire-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "The creator layered several public-domain recordings of small fires into one house fire (the wall falling in, at 15 s, is left out of the loop). A composite, not a recording of a building burning. T-3865: the Great Fire's roar from the 1871 buildings alight round the listener.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-roar",
+        "scene": "1871",
+        "gain": 0.34,
+        "near_m": 25,
+        "size_m2": 300,
+        "max_distance_m": 1500,
+        "saturate": 1.5,
+        "lowpass_hz": [
+          9000,
+          450
+        ],
+        "lowpass_far_m": 600,
+        "note": "Each building alight adds heat x size (area / 300 m2, 0.25-4) over 1 + (d / 25 m)^2; the sum saturates (1 - e^(-sum/1.5)) to the placement gain; the sound sits at the weighted middle of the nearest buildings alight and loses its top with their weighted distance (9 kHz near to 450 Hz past 600 m). Silent before the fire and where nothing burns."
+      },
+      "original_integrity": {
+        "bytes": 749595,
+        "sha256": "5d17fcea2b250e4b9250d67ea894fdb6cd549dda70e438331d3e26f57110da5f"
+      },
+      "duration_s": 12.0,
+      "url": "candidates/fire-roar-1871.mp3",
+      "delivery": {
+        "bytes": 192813,
+        "sha256": "9656ac2c0432a85e51ad45dd3ebee9fe17cabd8c81bd18c86d08a79b94456812"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. The creator layered several public-domain recordings of small fires into one house fire (the wall falling in, at 15 s, is left out of the loop). A composite, not a recording of a building burning. T-3865: the Great Fire's roar from the 1871 buildings alight round the listener."
+    },
+    {
+      "id": "crowd-walla-1871",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Outdoor crowd talk (indistinct)",
+      "creator": "xkeril",
+      "source_url": "https://freesound.org/people/xkeril/sounds/741283/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/741283_13504080-hq.mp3",
+      "evidence": "assets/audio/evidence/crowd-walla-1871.json",
+      "source_duration_s": 70.848,
+      "excerpt_start_s": 20,
+      "excerpt_duration_s": 16,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "An evening crowd outside a film festival, mostly French and English voices, recorded in stereo and folded to mono; indistinct walla, not period speech. Audition for intelligible modern words. T-3865: talk from the people the 1871 scene draws about the listener.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "crowd-talk",
+        "scene": "1871",
+        "gain": 0.4,
+        "radius_m": 40,
+        "people_full": 8,
+        "fire_night_share": 0.35,
+        "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40, full at 8; on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent."
+      },
+      "original_integrity": {
+        "bytes": 1587168,
+        "sha256": "98ce38f2512d76ccb5303458b6fcfbf1a694aaa793e7a04a2875b4b90f5c3164"
+      },
+      "duration_s": 14.0,
+      "url": "candidates/crowd-walla-1871.mp3",
+      "delivery": {
+        "bytes": 225069,
+        "sha256": "f29aa55645e288fe09d313167d36c7c9f522dce34d37a79e5e02b65f53381a92"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. An evening crowd outside a film festival, mostly French and English voices, recorded in stereo and folded to mono; indistinct walla, not period speech. Audition for intelligible modern words. T-3865: talk from the people the 1871 scene draws about the listener."
+    },
+    {
+      "id": "crowd-panic-1871",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Crowd yelling and screaming in panic",
+      "creator": "IENBA",
+      "source_url": "https://freesound.org/people/IENBA/sounds/491405/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/491405_9616576-hq.mp3",
+      "evidence": "assets/audio/evidence/crowd-panic-1871.json",
+      "source_duration_s": 39.0,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 14,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A performed panic by a mixed crowd of students in Uruguay (a sound-design workshop), stereo folded to mono. Performed, not a recording of a disaster. T-3865: the fire night's shouting and screaming near the front.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-crowd",
+        "scene": "1871",
+        "gain": 0.14,
+        "front_m": 160,
+        "people_full": 10,
+        "note": "Only on the fire night and only with people drawn about the listener: rising as the nearest building alight comes within 160 m (runners count three times), from \"A mob of men and women, all screaming and shouting, ran about wildly\" (Andreas vol. 2 p. 736, Frear on Michigan Avenue)."
+      },
+      "original_integrity": {
+        "bytes": 829296,
+        "sha256": "995217e66185ee85649b940dd9bdd99206f9a9339d224e0ac6bfa8abf34293dc"
+      },
+      "duration_s": 12.0,
+      "url": "candidates/crowd-panic-1871.mp3",
+      "delivery": {
+        "bytes": 192813,
+        "sha256": "b090c5a9224cde9ee813baee5d5173b5b55ad650d15a9f73552678f7bba7d629"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A performed panic by a mixed crowd of students in Uruguay (a sound-design workshop), stereo folded to mono. Performed, not a recording of a disaster. T-3865: the fire night's shouting and screaming near the front."
+    },
+    {
+      "id": "bell-strike-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Church bell, one deep strike",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438222/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/438222_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/bell-strike-1871.json",
+      "source_duration_s": 56.952,
+      "excerpt_start_s": 10.4,
+      "excerpt_duration_s": 2.25,
+      "fade_out_s": 0.8,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-bell-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "struck-bell",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 140,
+        "max_distance_m": 2400,
+        "lowpass_hz": [
+          9000,
+          1400
+        ],
+        "lowpass_far_m": 1500,
+        "at": {
+          "e": 516.7,
+          "n": -328.2,
+          "up_m": 30,
+          "structure": "cook_county_court_house_1871"
+        },
+        "windows": [
+          {
+            "from": "1871-10-08T21:28",
+            "to": "1871-10-08T22:00",
+            "pattern": "box",
+            "box": "342",
+            "stroke_s": 1.3,
+            "group_gap_s": 2.6,
+            "round_gap_s": 12
+          },
+          {
+            "from": "1871-10-08T22:00",
+            "to": "1871-10-09T01:30",
+            "pattern": "rung",
+            "stroke_s": 2.3
+          }
+        ],
+        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+      },
+      "original_integrity": {
+        "bytes": 1280160,
+        "sha256": "b8abedce67a25358dd86874ab1b2fd0b595fb4dc1b5f8d5401e417d2670c530c"
+      },
+      "duration_s": 2.25,
+      "url": "candidates/bell-strike-1871.mp3",
+      "delivery": {
+        "bytes": 36909,
+        "sha256": "3845ab375eb74f70be8c5554766a63cd05f066de284b62b791f4dd9c4693f81b"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 0.8 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower."
+    },
+    {
+      "id": "wind-open-1871",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Strong wind gusts over open farmland",
+      "creator": "tbsound101",
+      "source_url": "https://freesound.org/people/tbsound101/sounds/487541/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/487541_10432520-hq.mp3",
+      "evidence": "assets/audio/evidence/wind-open-1871.json",
+      "source_duration_s": 140.59,
+      "excerpt_start_s": 40,
+      "excerpt_duration_s": 18,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-wind-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A windy day in exposed Lincolnshire farmland, the microphones half sheltered in a bus shelter, the creator having edited out intrusions; stereo folded to mono. T-3865: the gale of the fire night and the wind over the open ruins after it, where no leaves are left to rustle.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "open-wind",
+        "scene": "1871",
+        "gain": 0.2,
+        "ruins_share": 0.8,
+        "note": "Only while the fire clock is set: the fire night's gale from the south-west (data/fire/1871.json wind) and the burnt district after it (the post-fire roam, api.postFire). The city before the fire keeps its leaf rustle. Not positional."
+      },
+      "original_integrity": {
+        "bytes": 3183216,
+        "sha256": "23fab1508213c08996cb3a71a5b6b5cc089e238f0bc680927514a709ff8d9412"
+      },
+      "duration_s": 16.0,
+      "url": "candidates/wind-open-1871.mp3",
+      "delivery": {
+        "bytes": 256941,
+        "sha256": "74cbc4d7c8d66da829a93b64af6c311a27a2b35af01b938b9a09a18fe27d9cb7"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A windy day in exposed Lincolnshire farmland, the microphones half sheltered in a bus shelter, the creator having edited out intrusions; stereo folded to mono. T-3865: the gale of the fire night and the wind over the open ruins after it, where no leaves are left to rustle."
     }
   ],
   "jaunt_score": {
@@ -9574,6 +11025,36 @@
         "opening": "score-jaunt-opening-1835",
         "bed": "score-bed-1835-trades",
         "closing": "score-jaunt-closing-1835"
+      }
+    }
+  },
+  "roam_score": {
+    "source": "data/music/roams.json",
+    "roams": {
+      "1871": {
+        "city": [
+          {
+            "cue": "score-bed-1871-city"
+          }
+        ],
+        "fire": [
+          {
+            "until": "1871-10-08T23:30",
+            "cue": "score-fire-1-rising"
+          },
+          {
+            "until": "1871-10-09T23:00",
+            "cue": "score-fire-2-inferno"
+          },
+          {
+            "cue": "score-fire-3-ruins"
+          }
+        ],
+        "ruins": [
+          {
+            "cue": "score-fire-3-ruins"
+          }
+        ]
       }
     }
   }
