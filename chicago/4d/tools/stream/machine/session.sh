@@ -24,6 +24,9 @@ TOKEN=$(md instance/attributes/session-token)
 # The stream cannot pass the pointer lock through to the player's browser, so the town looks by
 # dragging (js/controls/pointerlock.js, dragLook).
 URL="$URL?look=drag"
+# The town knows it is cloud play, and leaves out what costs CPU for little on a server's CPU
+# (js/main.js: the view-occlusion filter, 10.7 fps turning with it, 17 without; 2026-11-29).
+URL="$URL&cloud=1"
 # One sign-in: the starter's one-hour pass for the player's own account, which the town reads
 # from the address and forgets (js/sign-in.js). Without one the player signs in in the stream.
 PASS=$(md instance/attributes/sign-in-pass || true)
@@ -77,7 +80,13 @@ fi
 LOCK=(-e HARDEN_DESKTOP=true -e HARDEN_OPENBOX=true -e NO_DECOR=true
       -e SELKIES_FILE_TRANSFERS=none -e SELKIES_ENABLE_SHARING=false
       -e "SELKIES_ENABLE_CLIPBOARD=false|locked" -e "SELKIES_UI_SHOW_SIDEBAR=false|locked")
-docker run -d --name town "${GPU[@]}" "${LOCK[@]}" "${TRY_ENV[@]}" \
+# Streamed as a game: every frame encoded at a steady 60 (Turbo; the image's own default sends
+# only what changed, then sharpens a still screen), at a constant bitrate that the streamer
+# lowers when the line congests, starting at 12 Mbps. Locked, because the player's browser
+# remembers its own picks from earlier sessions.
+STREAM=(-e "SELKIES_VIDEO_STREAMING_MODE=true|locked" -e "SELKIES_RATE_CONTROL_MODE=cbr|locked"
+        -e "SELKIES_VIDEO_BITRATE=12000,2000-40000" -e "SELKIES_FRAMERATE=60,30-60")
+docker run -d --name town "${GPU[@]}" "${LOCK[@]}" "${STREAM[@]}" "${TRY_ENV[@]}" \
   -e PUID=1000 -e PGID=1000 -e TZ=America/Chicago -e TITLE="Chicago 4D" \
   -e CHROME_CLI="--kiosk --start-fullscreen --ignore-gpu-blocklist --enable-gpu-rasterization --autoplay-policy=no-user-gesture-required $TRY_CHROME $URL" \
   -p 127.0.0.1:3000:3000 --shm-size=2g \

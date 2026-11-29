@@ -1,0 +1,8 @@
+{
+  "title": "Cloud play runs smoother",
+  "kind": "fix",
+  "items": [
+    "The town in the cloud draws about 60% more frames a second as you turn.",
+    "The picture streams at a steady 60 a second and eases its quality on a slow line."
+  ]
+}

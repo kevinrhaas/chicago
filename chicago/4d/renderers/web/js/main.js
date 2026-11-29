@@ -2893,6 +2893,11 @@ async function boot() {
     // took Light from 22.1 fps to 8.4 (Light then ran at less than half of
     // Balanced's 20.9). Phones keep it; `?viewocclude=1` forces it on to compare.
     if (weakDesktop && params.get('viewocclude') !== '1') return;
+    // NOR IN CLOUD PLAY (2026-11-29). The cloud machine (tools/stream, `?cloud=1`) has
+    // an L4 and a 2.2 GHz server CPU, so it is CPU-bound the same way: turning in 1904
+    // the filter took about 40% of each frame to leave out 6,000 of 5.08M triangles,
+    // 10.7 fps with it and 17 without.
+    if (params.get('cloud') === '1' && params.get('viewocclude') !== '1') return;
     const batches=[...buildings.batches];
     for(const group of [railway.group,terrain.group,streets.group])
       group.traverse(o=>{if(o.isBatchedMesh)batches.push(o);});
