@@ -1,4 +1,34 @@
 export const CHANGELOG = [ // newest first
+  { v: 3360, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'People at work now do their work', kind: 'feature',
+    items: [
+      'Ask someone to tend the garden and they kneel and weed it; woodcutters split wood at the block.',
+      'Corn is pounded, hides scraped, water and wood carried, tools in hand; idle people take up the work of the hour.',
+      'Nobody gardens after dark or in winter.',
+    ] },
+  { v: 3359, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: '1871 wood-block streets read as wood; Lake Street\'s newer blocks', kind: 'feature',
+    items: [
+      'The worn pine blocks are warm brown end grain in straight rows with tarred joints, even in shade.',
+      'Lake Street east of Clark has its 1870 blocks: fresher wood, pale gravel joints.',
+      'Bare yards, not lawn, behind the lots round the North Side bridges and the O\'Leary place.',
+    ] },
+  { v: 3358, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: '1871 corner buildings finished; shop signs readable on phones', kind: 'feature',
+    items: [
+      'Corner buildings round the 1871 stops have finished side walls: windows, string courses, the cornice carried round; taller fronts show brick party walls.',
+      'On a phone, the shop names over the stops\' storefronts are larger and sharper.',
+      'Couch, Calhoun and Benton places open onto the streets again.',
+    ] },
+  { v: 3357, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'Bridled horse cars on the single lines; fire-warped rails', kind: 'feature',
+    items: [
+      'Car horses wear bridles, blinkers and bits; at each end the team walks round the double-ended car instead of it flipping.',
+      'Cars run the single-track lines Edwards\' directory times, passing at turnouts; a worn horse path marks every track.',
+      'After the fire passes, the street railway\'s rails stand warped and twisted.',
+    ] },
+  { v: 3356, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'Wright\'s stable in view; St. Paul\'s corners and Huntoon\'s trees', kind: 'feature',
+    items: [
+      'The State and Kinzie fire stop now stands in State Street, facing Wright\'s burning stable across its yard.',
+      'Across from St. Paul\'s: the drug store and the frame row its firemen saved for a time; frame shops replace a warehouse.',
+      'The Huntoon Place stands among large trees, as Andreas describes it.',
+    ] },
   { v: 3355, ts: '2026-11-29T06:34:33.642Z', date: 'Nov 29, 2026, 12:34 AM CT', title: '1871 runs smoother as you turn', kind: 'fix',
     items: [
       'The 1871 city spends far less time each frame working out which ground is in view, so turning on the fire night is steadier.',
