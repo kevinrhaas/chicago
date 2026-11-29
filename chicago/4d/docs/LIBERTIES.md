@@ -48024,3 +48024,24 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Re-opens on:** a plan of Beman's 1892 court, or any picture from inside it.
 **Ticket:** T-1934.
 **Recorded:** 2026-11-29.
+
+### L-k01-1919-tower-saddle-3882 — 1919 Prairie's round north tower joined into the main roof by a saddle
+
+**Decision:** the round tower on 1919 Prairie's north flank (T-3882, the owner's report of
+2026-11-29) is joined into the main hip: the main roof is carried up to the tower's back as a steep
+saddle, a K05 gable whose ridge runs in from the flank's wall plane at the tower's wall top (14.0 m)
+and whose slopes fall across the tower's chord to the eave on the wall line, run in until its ridge is
+buried in the hip's slope; its end stands 0.05 m past the wall plane inside the tower's ring. The near
+stack moves from 1.5 m clear of the tower to its roof-side shoulder (u 14.8, v 0.75), and the tower is
+widened from 2.6 to 3.1 m across. K01 learns one additive thing for it, byte-identical for every other
+house (`k01_emit.py --check`): a round tower on a side wall, its top a metre or more over the eave, may
+carry `saddle: true`.
+**What is read, not invented.** That the roof runs up into the tower with no sky between them and the
+stack stands tight against the tower (the 1912, 1913 and 1919 plates; the 1981 and 2004 photographs);
+the tower's width (the three plates' edges through their solved cameras).
+**What is invented.** The saddle's pitch and plan, which follow from the tower's chord, its top and the
+eave: no picture shows the tower's back. That the saddle is a straight gable and not a curved cricket or
+a conical hood.
+**Re-opens on:** any picture of the house from the rear or from above.
+**Ticket:** T-3882.
+**Recorded:** 2026-11-29.
