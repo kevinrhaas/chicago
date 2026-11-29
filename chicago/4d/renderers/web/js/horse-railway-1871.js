@@ -1231,7 +1231,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       for (const line of lines) for (const c of line.cars) if (c.built && c.pose) built.push({ id: c.id, e: +c.pose.e.toFixed(2), n: +c.pose.n.toFixed(2),
         yaw: +c.pose.yaw.toFixed(3), dwell: !!c.pose.dwell, held: c.why ?? null, horses: c.built.horses.length, people: [c.built.driver, c.built.conductor].filter(Boolean).length,
         bridled: c.built.horses.filter(h => h.tack).length, reins: !!c.built.reinsHeld,
-        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver) } : null });
+        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver),
+          at: [+(+c.built.driver.e).toFixed(2), +(+c.built.driver.n).toFixed(2)] } : null,
+        conductor: c.built.conductor ? { body: !!c.built.conductor.body, lod: c.built.conductor.lod ?? null } : null });
       return { running, hour: lastHour, date: lastDate, clock: +clock.toFixed(2), cells: cells.length, cellsShown: cells.filter(x => x.mesh.visible).length,
         fire: !!fire, minute: warpNow === null ? null : Math.round(warpNow),
         warped: cells.reduce((a, x) => a + (x.warped?.visible ? Math.max(0, x.shown) : 0), 0),
