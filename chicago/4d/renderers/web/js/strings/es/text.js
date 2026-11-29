@@ -207,6 +207,7 @@ export default {
  "go to a viewpoint, a building, a corner or a photo": "ir a un mirador, un edificio, una esquina o una foto",
  "the whole map": "el mapa completo",
  "change your pace": "cambiar tu ritmo",
+ "the time: set the hour, run the clock faster or slower": "la hora: fija la hora, corre el reloj más rápido o más lento",
  "open or close the Navigator": "abrir o cerrar el Navegador",
  "open a Navigator app, in the order of its rail": "abrir una app del Navegador, en el orden de su barra",
  "the Navigator": "el Navegador",
