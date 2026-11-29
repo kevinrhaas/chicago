@@ -2732,6 +2732,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_background_rulings.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_bank_decal_depth.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6911,6 +6915,10 @@
       "wrote_ignored": []
     },
     "tools/test_log_notch_front.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_mail.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

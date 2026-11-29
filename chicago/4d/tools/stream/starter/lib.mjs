@@ -45,6 +45,12 @@ export const gpusFrom = (setting) => {
 export const IMAGE_FAMILY = 'chicago-stream';
 export const MAX_RUN_SECONDS = 2 * 3600;
 export const YEARS = ['1835', '1904', '1812', '1871'];
+/** The steps machine/session.sh reports in its guest attribute chicago/stage, in order: booted,
+ * the private gate up, the graphics card found, the streamer started, HTTPS answering, the town's
+ * browser running, the stream's encoder answering. */
+export const STAGES = Object.freeze(['boot', 'gate', 'gpu', 'streamer', 'cert', 'browser', 'stream']);
+/** The stage a machine's guest attributes name, passed on only when it is one of STAGES. */
+export const stageOf = (said) => (STAGES.includes(said?.stage) ? said.stage : '');
 /** All in, an L4 hour with its streamed bytes costs about $0.71 on Spot and $1.00 on demand
  * (plan, 2026-11-23), rounded up here. The starter stops at 90 % of the $100 budget by its own
  * count, since the budget's alerts can lag by hours. */

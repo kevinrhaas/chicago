@@ -1,0 +1,141 @@
+/* 4D Chicago public site: the Systems page (Technicians) — how the town works, with live diagrams.
+   Loaded after show.css on /systems/ and /technicians/. The diagrams are drawn by js/systems.js on
+   <canvas>, only while on screen, and hold one still frame under prefers-reduced-motion. */
+
+/* ---- Hero: a live schematic behind the title ------------------------------------------------ */
+.sys-hero{position:relative;overflow:hidden;padding:clamp(56px,8vw,104px) 0 clamp(40px,6vw,72px);border-bottom:1px solid var(--edge)}
+.sys-hero .dia-bg{position:absolute;inset:0;z-index:-1;opacity:.9}
+.sys-hero .dia-bg canvas{width:100%;height:100%;display:block}
+.sys-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--page) 18%,color-mix(in srgb,var(--page) 55%,transparent) 55%,transparent),linear-gradient(0deg,var(--page),transparent 30%);pointer-events:none}
+.sys-hero .sys-hero-in{position:relative;max-width:700px;display:grid;gap:18px}
+.sys-hero h1{font:300 clamp(40px,6vw,80px)/.98 var(--display);letter-spacing:-.035em;margin:0;text-wrap:balance}
+.sys-hero h1 em{font:400 1.02em var(--serif);font-style:italic;color:var(--accent)}
+.sys-hero .lede{color:var(--ink-dim);font-size:clamp(17px,1.6vw,19px);margin:0;max-width:620px}
+
+/* ---- The chapter index ---------------------------------------------------------------------- */
+.sys-index{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sys-index a{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:16px 16px 18px;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel);text-decoration:none;transition:border-color .3s,transform .3s var(--ease),box-shadow .3s}
+.sys-index a:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 14px 44px var(--glow)}
+.sys-index .n{grid-row:span 2;font:500 11px/1 var(--mono);letter-spacing:.12em;color:var(--accent);padding-top:5px}
+.sys-index b{font:500 19px/1.15 var(--display)}
+.sys-index small{color:var(--ink-dim);font-size:13.5px;line-height:1.45}
+.sys-index svg{position:absolute;right:14px;top:14px;width:22px;height:22px;color:var(--ink-faint);transition:color .3s}
+.sys-index a:hover svg{color:var(--accent)}
+.sys-index.compact a{padding:14px 14px 16px}
+@media(max-width:1000px){.sys-index{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sys-index{grid-template-columns:1fr}}
+
+/* ---- A chapter ------------------------------------------------------------------------------ */
+.sys{padding:clamp(64px,9vw,112px) 0;border-top:1px solid color-mix(in srgb,var(--edge) 55%,transparent);scroll-margin-top:110px}
+.sys-head{display:grid;gap:14px;max-width:800px;margin-bottom:clamp(30px,4.5vw,50px)}
+.sys-head .chap{display:flex;align-items:center;gap:14px}
+.sys-head .chap .num{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--ink-faint);padding:6px 8px;border:1px solid var(--edge-strong);border-radius:3px}
+.sys-head .h em{font:400 1.04em var(--serif);font-style:italic;color:var(--accent)}
+.sys-head p{color:var(--ink-dim);margin:0;text-wrap:pretty;font-size:18px}
+.sys-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(26px,4.5vw,60px);align-items:start}
+.sys-row+.sys-row{margin-top:clamp(48px,7vw,88px)}
+.sys-row.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.sys-row.flip>:first-child{order:2}
+.sys-row .copy h3{font:300 clamp(26px,2.8vw,36px)/1.05 var(--display);letter-spacing:-.02em;margin:0}
+.sys-row .copy h3 em{font:400 1.04em var(--serif);font-style:italic;color:var(--accent)}
+.sys-row .specs li{font-size:14.5px}
+.sys-row .specs li b{width:8.6em}
+@media(max-width:900px){.sys-row,.sys-row.flip{grid-template-columns:minmax(0,1fr)}.sys-row.flip>:first-child{order:0}}
+
+/* ---- The diagram frame: a console screen --------------------------------------------------- */
+.dia{position:relative;margin:0}
+.dia .scr,.vw .scr{position:relative;border-radius:var(--r-screen);background:radial-gradient(ellipse at 50% 0%,rgba(90,140,230,.10),transparent 70%),var(--screen);box-shadow:var(--bezel),0 0 0 1px var(--edge-strong);overflow:hidden;isolation:isolate}
+.dia .scr::after,.vw .scr::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px);z-index:2}
+.dia canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+.dia .scr-top,.vw .scr-top{position:relative;padding:11px 14px 2px;z-index:3;display:flex;align-items:center;gap:8px;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);pointer-events:none}
+.dia .scr-top i,.vw .scr-top i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 2.4s steps(1,end) infinite}
+.dia .ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dia .ctl button{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid var(--edge-strong);border-radius:999px;background:transparent;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.dia .ctl button:hover{color:var(--ink);border-color:var(--ink-faint)}
+.dia .ctl button[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.dia .ctl .ctl-l{align-self:center;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-right:4px}
+
+/* ---- Try it: how to reach the system yourself ----------------------------------------------- */
+.try{display:grid;gap:10px;padding:16px 18px;border:1px dashed color-mix(in srgb,var(--sky) 45%,var(--edge));border-radius:var(--r);background:rgba(126,200,227,.04)}
+.try .label{color:var(--sky)}
+.try p{margin:0;font-size:15px;color:var(--ink-dim)}
+.try kbd{display:inline-block;min-width:1.7em;padding:2px 6px;border:1px solid var(--edge-strong);border-bottom-width:2px;border-radius:4px;background:var(--panel-solid);font:500 11.5px/1.3 var(--mono);color:var(--ink);text-align:center}
+.try code,.sys .copy p code{font:400 .9em var(--mono);color:var(--accent)}
+.try pre.code{font-size:12.5px;padding:12px 14px}
+
+/* ---- Memory ceilings: a plain HTML bar chart ------------------------------------------------ */
+.mem{display:grid;gap:18px;padding:18px 18px 16px}
+.mem-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+.mem-legend span{display:inline-flex;align-items:center;gap:8px}
+.mem-legend .sw{width:16px;height:8px;border-radius:2px;background:var(--accent)}
+.mem-legend .tk{width:2px;height:12px;background:var(--lamp)}
+.mem-year{display:grid;gap:7px}
+.mem-year h4{margin:0 0 2px;font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--ink)}
+.mem-row{display:grid;grid-template-columns:9.5em 1fr;align-items:center;gap:10px;font-size:13px;color:var(--ink-dim)}
+.mem-row .track{position:relative;height:14px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,var(--edge) 1px,transparent 1px) 0 0/25% 100%}
+.mem-row .bar{position:absolute;left:0;top:2px;bottom:2px;width:calc(var(--v) * 100%);background:color-mix(in srgb,var(--accent) 82%,transparent);border-radius:0 4px 4px 0;transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease);transition-delay:calc(var(--i,0) * 60ms)}
+.mem-row .cl{position:absolute;top:-2px;bottom:-2px;left:calc(var(--c) * 100%);width:2px;background:var(--lamp);opacity:0;transition:opacity .6s .9s}
+.mem-row .val{position:absolute;left:calc(var(--c) * 100% + 8px);top:50%;transform:translateY(-50%);font:400 10.5px/1 var(--mono);color:var(--ink-dim);white-space:nowrap;opacity:0;transition:opacity .6s 1s}
+.mem.in .bar,html:not(.js) .mem .bar{transform:none}.mem.in .cl,.mem.in .val{opacity:1}
+.mem-row:hover .bar{background:var(--accent)}
+.mem-axis{display:grid;grid-template-columns:9.5em 1fr;gap:10px;font:400 10px/1 var(--mono);color:var(--ink-faint)}
+.mem-axis div{display:flex;justify-content:space-between}
+@media(max-width:520px){.mem-row,.mem-axis{grid-template-columns:7.2em 1fr;font-size:12px}.mem-row .val{display:none}}
+@media(prefers-reduced-motion:reduce){.mem .bar{transform:none}.mem .cl,.mem .val{opacity:1}}
+
+/* ---- Small cards: hands-on extras ----------------------------------------------------------- */
+.sys-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sys-cards article{display:grid;gap:10px;align-content:start;padding:20px;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel)}
+.sys-cards article svg{width:34px;height:34px;color:var(--accent)}
+.sys-cards h4{margin:0;font:500 20px/1.15 var(--display)}
+.sys-cards p{margin:0;font-size:14.5px;color:var(--ink-dim)}
+.sys-cards code{font:400 .9em var(--mono);color:var(--accent)}
+@media(max-width:900px){.sys-cards{grid-template-columns:1fr}}
+
+/* ---- Technicians overview: the systems teaser ---------------------------------------------- */
+.sys-teaser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(26px,4.5vw,60px);align-items:center}
+@media(max-width:900px){.sys-teaser{grid-template-columns:1fr}}
+@media(max-width:760px){.sys-hero .dia-bg{opacity:.32}}
+
+/* ---- Extend page: the building viewer, the kit pair ---------------------------------------- */
+.vw{display:grid;gap:14px}
+.vw-bar{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px}
+.vw-bar label{display:grid;gap:6px;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.vw-bar label.grow{flex:1 1 260px;min-width:0}
+.vw-bar select{min-height:38px;width:100%;max-width:100%;padding:0 34px 0 12px;border:1px solid var(--edge-strong);border-radius:6px;background:var(--panel-solid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23A7B4C8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center/16px;-webkit-appearance:none;appearance:none;font:400 14px/1.2 var(--body,inherit);color:var(--ink);text-overflow:ellipsis}
+.vw-btn{min-height:38px;padding:0 14px;border:1px solid var(--edge-strong);border-radius:999px;background:transparent;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.vw-btn:hover:not(:disabled){color:var(--ink);border-color:var(--ink-faint)}
+.vw-btn:disabled{opacity:.5;cursor:default}
+.vw-btn[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.vw-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.vw-stage{position:relative;aspect-ratio:4/3;min-height:260px}
+.vw-stage .scr-top{position:absolute;left:0;top:0}
+.vw-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+.vw-stage .vw-3d{cursor:grab}.vw-stage .vw-3d:active{cursor:grabbing}
+.vw-legend{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:10px;padding:7px 10px;border-radius:4px;background:rgba(7,19,15,.78);font:400 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+.vw-legend span{display:inline-flex;align-items:center;gap:6px}.vw-legend span::before{content:'';width:9px;height:9px;border-radius:2px;background:var(--c)}
+.vw-card{display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel);min-width:0;transition:opacity .25s}
+.vw-card.busy{opacity:.55}
+.vw-card h4{margin:0;font:500 21px/1.15 var(--display);text-wrap:balance}
+.vw-card dl{margin:0;display:grid;gap:8px}
+.vw-card dl div{display:grid;grid-template-columns:5.2em 1fr;gap:10px;align-items:baseline}
+.vw-card dt{font:400 9.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)}
+.vw-card dd{margin:0;font-size:13.5px;color:var(--ink-dim);min-width:0;overflow-wrap:anywhere}
+.vw-card dd code{font:400 12px var(--mono);color:var(--ink)}
+.vw-card .chips{display:flex;flex-wrap:wrap;gap:5px}
+.vw-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:999px;font:400 9.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c);white-space:nowrap}
+.vw-cites{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:12.5px;color:var(--ink-faint);line-height:1.45}
+.vw-cites b{display:block;font:400 9px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sky)}
+.vw-cites .more{font-style:italic}
+.vw-card .btn{justify-self:start}
+.vw-note{margin:0;font:400 10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink-faint)}
+.vw-err,.vw-note-in{margin:0;color:var(--ink-faint);font-size:14px}
+#vw-src{font-size:12px;white-space:pre;max-height:340px}
+#vw-src:empty{display:none}
+@media(max-width:900px){.vw-main{grid-template-columns:1fr}.vw-stage{aspect-ratio:1/1}}
+.kitpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kitpair div{position:relative;border-radius:var(--r-screen);overflow:hidden;box-shadow:var(--bezel),0 0 0 1px var(--edge-strong);background:var(--screen)}
+.kitpair img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.kitpair span{position:absolute;left:8px;bottom:8px;padding:5px 8px;border-radius:3px;background:rgba(7,19,15,.8);font:400 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.sys-row>pre.code,.sys-row>.copy,.try{min-width:0}
+.sys .copy code,.try code,.sys-head code{overflow-wrap:anywhere}

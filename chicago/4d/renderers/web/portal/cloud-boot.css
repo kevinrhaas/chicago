@@ -1,0 +1,66 @@
+/* cloud-boot.css — the wait for a cloud machine (cloud-boot.js): the tunnel, the year at its far
+   end and a phosphor terminal with the meter and steps. Screen colours come from the skin
+   (--screen, --screen-ink, ../css/skins.css), so each appearance keeps its own phosphor. */
+.cboot{--ink-p:var(--screen-ink,#8cf5a8);position:fixed;inset:0;z-index:60;overflow:hidden;background:#000;color:var(--ink-p);
+  font:500 12px/1.42 var(--font-mono,ui-monospace,monospace);letter-spacing:.08em;animation:cboot-in .45s ease both}
+@keyframes cboot-in{from{opacity:0}}
+.cboot-tunnel{position:absolute;inset:0;width:100%;height:100%;display:block;filter:saturate(1.15)}
+/* Scanlines and a vignette over the tunnel, as on a tube. */
+.cboot-veil{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.78) 100%)}
+.cboot--flat .cboot-veil{background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),
+    repeating-radial-gradient(circle at 50% 45%,transparent 0 22px,color-mix(in srgb,var(--ink-p) 26%,transparent) 23px 25px),
+    radial-gradient(ellipse at center,transparent 25%,#000 90%);animation:cboot-flat 1.6s linear infinite}
+@keyframes cboot-flat{to{background-size:auto,auto,auto;background-position:0 3px,0 0,0 0}}
+.cboot-centre{position:absolute;left:0;right:0;top:27%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.cboot-eyebrow{margin:0 0 6px;font-size:11px;letter-spacing:.3em;text-shadow:0 0 8px color-mix(in srgb,var(--ink-p) 70%,transparent)}
+.cboot-year{margin:0;font:var(--display-weight,700) clamp(80px,14vw,180px)/1 var(--font-display,system-ui,sans-serif);letter-spacing:-.05em;color:#fff;
+  mix-blend-mode:screen;text-shadow:0 0 28px color-mix(in srgb,var(--ink-p) 55%,transparent),0 0 2px #fff;animation:cboot-breathe 3.2s ease-in-out infinite}
+@keyframes cboot-breathe{50%{opacity:.82;letter-spacing:-.045em}}
+
+.cboot-term{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(16px,4vh,44px);width:min(560px,calc(100% - 32px));padding:14px 16px 12px;
+  border:1px solid color-mix(in srgb,var(--ink-p) 45%,transparent);border-radius:6px;
+  background:color-mix(in srgb,var(--screen,#06120c) 86%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 32px color-mix(in srgb,var(--ink-p) 18%,transparent),inset 0 0 40px color-mix(in srgb,var(--ink-p) 7%,transparent);
+  text-shadow:0 0 6px color-mix(in srgb,var(--ink-p) 55%,transparent)}
+.cboot-head{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.16em;padding-bottom:8px;margin-bottom:10px;
+  border-bottom:1px dashed color-mix(in srgb,var(--ink-p) 35%,transparent)}
+.cboot-clock{font-variant-numeric:tabular-nums}
+.cboot-meter{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.cboot-bar{position:relative;flex:1;height:14px;border:1px solid color-mix(in srgb,var(--ink-p) 60%,transparent);padding:2px;overflow:hidden}
+.cboot-fill{position:absolute;inset:2px;transform-origin:left center;transform:scaleX(0);
+  background:repeating-linear-gradient(90deg,var(--ink-p) 0 7px,transparent 7px 9px);box-shadow:0 0 10px var(--ink-p)}
+.cboot-pct{min-width:4ch;text-align:right;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.cboot-steps{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.cboot-steps li{display:flex;gap:10px;align-items:baseline;white-space:nowrap;min-width:0;transition:opacity .3s,color .3s}
+.cboot-tag{flex:none;font-variant-numeric:tabular-nums;white-space:pre}
+.cboot-words{overflow:hidden;text-overflow:ellipsis}
+.cboot-note{margin-left:auto;padding-left:8px;font-style:normal;font-size:10px;letter-spacing:.12em;opacity:.7;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.cboot-steps li[data-state="todo"]{opacity:.34}
+.cboot-steps li[data-state="done"]{opacity:.78}
+.cboot-steps li[data-state="live"]{opacity:1;color:#fff;text-shadow:0 0 8px var(--ink-p)}
+.cboot-steps li[data-state="live"] .cboot-words::after{content:"";display:inline-block;width:.55em;height:1em;margin-left:6px;vertical-align:-2px;background:currentColor;animation:cboot-blink 1s steps(1) infinite}
+.cboot-steps li[data-state="fail"]{opacity:1;color:#ff6b5e;text-shadow:0 0 8px rgba(255,90,70,.6)}
+.cboot-steps li.is-folded{display:none}
+@keyframes cboot-blink{50%{opacity:0}}
+.cboot-log{margin:10px 0 0;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--ink-p) 30%,transparent);font:inherit;font-size:10px;line-height:1.45;opacity:.55;min-height:calc(4 * 1.45em);white-space:pre-wrap;overflow:hidden}
+.cboot-foot{margin:8px 0 0;font-size:10px;letter-spacing:.16em;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cboot-said{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cboot.is-ready .cboot-term{border-color:var(--ink-p);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 48px color-mix(in srgb,var(--ink-p) 40%,transparent)}
+.cboot.is-ready::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--ink-p) 60%,transparent) 30%,transparent 70%);
+  opacity:0;animation:cboot-flash 2.2s ease-in forwards;pointer-events:none}
+@keyframes cboot-flash{0%,55%{opacity:0}100%{opacity:.95}}
+.cboot.is-failed .cboot-term{border-color:#ff6b5e}
+
+/* Phone: the terminal spans the foot of the screen; the log and the done steps step aside so the
+   step under way and the meter stay in reach. */
+@media (max-width:600px){
+  .cboot{font-size:11px;letter-spacing:.06em}
+  .cboot-centre{top:27%}
+  .cboot-term{left:12px;right:12px;bottom:12px;width:auto;padding:12px 12px 10px}
+  .cboot-log{display:none}
+  .cboot-note{max-width:38%}
+}
+@media (max-height:620px){.cboot-log{display:none}.cboot-centre{top:26%}}
+@media (prefers-reduced-motion:reduce){.cboot-year,.cboot.is-ready::after{animation:none}}

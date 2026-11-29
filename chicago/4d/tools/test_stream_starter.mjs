@@ -249,6 +249,31 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
   ok(/fetchSessions\(/.test(vis) && /\/sessions/.test(vis) && Object.keys(lib.ENDINGS).length === 6 && lib.ENDINGS.every((k) => new RegExp(`\\b${k}:`).test(vis)), 'the visitors page shows the sessions and words every ending');
 }
 
+// ---- The start-up screen's steps (T-3853) ------------------------------------------------
+{
+  const boot = await import('../renderers/web/portal/cloud-boot.js');
+  ok(JSON.stringify(boot.STAGES) === JSON.stringify(lib.STAGES), 'the start-up screen knows the machine\'s stages in the starter\'s order');
+  const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
+  const at = lib.STAGES.map((st) => sess.search(new RegExp(`(guest stage|say) ${st}\\b`)));
+  ok(at.every((i) => i > 0), `session.sh reports every stage (${lib.STAGES.filter((_, i) => at[i] < 0).join(', ') || 'all'})`);
+  ok(at.slice(0, 4).every((i, k) => k === 0 || i > at[k - 1]), 'session.sh reports its first stages in order');
+  ok(/Upgrade: websocket/.test(sess) && /\/websocket"/.test(sess) && /since" -ge 90/.test(sess), 'the machine is ready only once the stream\'s encoder answers, or after 90 s as before');
+  const fr = [{ phase: 'auth' }, { phase: 'signed' }, { status: 'STARTING' }, { status: 'PROVISIONING' }, { status: 'STAGING' }, { status: 'RUNNING' },
+    ...lib.STAGES.map((stage) => ({ status: 'RUNNING', stage })), { status: 'RUNNING', stage: 'stream', ready: true }].map(boot.frontierOf);
+  ok(fr.every((f, i) => i === 0 || f >= fr[i - 1]) && fr.at(-1) === boot.STEPS.length && fr.at(-2) < boot.STEPS.length, `the steps tick in order and finish only at ready (${fr.join(' ')})`);
+  ok(fr.every((f) => boot.meterOf(f, 999) < 1 || f === boot.STEPS.length), 'the meter reaches 100 % only at ready');
+  ok(boot.meterOf(boot.STEPS.findIndex((x) => x.id === 'boot'), 60, { folded: true }) > boot.meterOf(boot.STEPS.findIndex((x) => x.id === 'boot'), 60), 'a starter without stages: booting carries the machine\'s steps');
+  const guestOf = (items) => lib.google({ project: 'p', tokenFn: async () => 'x', fetchFn: async (u) => {
+    assert.match(String(u), /getGuestAttributes\?queryPath=chicago%2F$/);
+    return { ok: true, status: 200, text: async () => JSON.stringify({ queryValue: { items } }) };
+  } });
+  ok((await guestOf([{ key: 'ready', value: '0' }, { key: 'stage', value: 'cert' }]).guest('z', 'n')).stage === 'cert' && lib.stageOf({ stage: 'cert' }) === 'cert', 'the starter reads the machine\'s stage');
+  ok(lib.stageOf({ stage: '<b>' }) === '' && lib.stageOf({}) === '' && lib.stageOf(undefined) === '', 'a stage the starter does not know is not passed on');
+  ok(await guestOf([{ key: 'ready', value: '1' }, { key: 'stage', value: 'stream' }]).ready('z', 'n') === true, 'ready still reads ready=1');
+  const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  ok(/await g\.guest\(m\.zone, m\.name\)/.test(srv) && /zone: m\.zone, status: m\.status, stage: stageOf\(said\), ready/.test(srv), 'GET /status names the machine\'s zone and stage');
+}
+
 // ---- Clean addresses: <year>-<four letters>.play.chicago.polecat.live (the owner, 2026-11-28) ---
 {
   const D = 'play.chicago.polecat.live';
@@ -277,7 +302,7 @@ ok(/usage\(data\)/.test(server) && /SPEND_CAP/.test(server), 'the starter checks
   ok(/play: playHost\(year, PLAY_DOMAIN\)/.test(srv) && /'POST \/stop'[\s\S]*?unname\(m\)/.test(srv) && /'POST \/ended'[\s\S]*?unname\(m\)/.test(srv) && /await tidyNames\(running\)/.test(srv), 'the starter names each machine and takes the name away when it ends');
   ok(/streamHost\(\{ said: said\.host/.test(srv) && !/sslipHost\(m\.ip\)/.test(srv), 'the link is the host the machine said answered');
   const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');
-  ok(/dig \+short \+norecurse @"\$ns" "\$PLAY" A/.test(sess) && /SITES="\$PLAY, \$SSLIP"/.test(sess) && /guest host "\$HOST"; guest ready 1/.test(sess), 'the machine serves its clean name once the zone says it is out, and says which name answered');
+  ok(/dig \+short \+norecurse @"\$ns" "\$PLAY" A/.test(sess) && /SITES="\$PLAY, \$SSLIP"/.test(sess) && /https_ok=1; guest host "\$HOST"/.test(sess) && /guest ready 1/.test(sess), 'the machine serves its clean name once the zone says it is out, and says which name answered');
   ok(/"\$i" -ge 40 \] && answers "\$SSLIP"/.test(sess), 'no certificate for the clean name in two minutes: the sslip.io name');
   const setup = fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8');
   ok(/roles\/dns\.admin/.test(setup) && /PLAY_ZONE=\$PLAY_ZONE/.test(setup) && /dns\.googleapis\.com/.test(setup), 'setup lets the starter write the zone and tells it the zone');

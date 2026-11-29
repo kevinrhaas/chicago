@@ -1,4 +1,47 @@
 export const CHANGELOG = [ // newest first
+  { v: 3351, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'A five-storey corner block now stands at Indiana and 22nd', kind: 'feature',
+    items: [
+      'Looking west down 22nd Street from Prairie Avenue in 1904, the empty corner lot now holds a brick block of stores and flats.',
+      'A two-storey frame house stands in the yard beside it.',
+      'Both are drafts from the 1911 fire-insurance map; nothing dates the tall block before 1904, and their cards say so.',
+    ] },
+  { v: 3350, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'East Twentieth\'s row houses checked against their photographs', kind: 'improvement',
+    items: [
+      '213, 215 and 217 East Twentieth each have their 2009 photographs placed where they were taken.',
+      '215 and 213 match their pictures; 217\'s flank gable, corner oriel and side windows are still to come.',
+    ] },
+  { v: 3349, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'The garage behind 2021 Prairie, with its tin-clad gable', kind: 'feature',
+    items: [
+      'The brick building behind 2021 Prairie stands on the alley as the 1911 map draws it, with carriage door, loft hatch and marked window.',
+      'Its one-storey south end has a flat roof, and the gable above it is clad in painted tin, as the map letters that wall.',
+    ] },
+  { v: 3348, ts: '2026-11-29T04:20:19.275Z', date: 'Nov 28, 2026, 10:20 PM CT', title: 'People stop to talk', kind: 'fix',
+    items: [
+      'Two people talking on Prairie Avenue now stand together, turned to each other, until their conversation is done, then go back to what they were doing.',
+    ] },
+  { v: 3347, ts: '2026-11-29T04:08:16.262Z', date: 'Nov 28, 2026, 10:08 PM CT', title: 'Smoother frame rate on every device, and in the cloud', kind: 'fix',
+    items: [
+      'The town draws up to five times as many frames a second at High and phone detail in 1904.',
+      'Cloud play turns at about 60% more frames a second.',
+      'The cloud picture streams at a steady 60 a second and eases its quality on a slow line.',
+    ] },
+  { v: 3346, ts: '2026-11-29T02:19:32.697Z', date: 'Nov 28, 2026, 8:19 PM CT', title: 'Email accounts are confirmed, and invitations sign you in', kind: 'improvement',
+    items: [
+      'A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.',
+      'An invitation\'s button signs you straight in on any device, with no password to set up.',
+    ] },
+  { v: 3345, ts: '2026-11-29T02:10:16.809Z', date: 'Nov 28, 2026, 8:10 PM CT', title: 'Cloud play shows its machine starting up', kind: 'feature',
+    items: [
+      'While a cloud machine starts, a green terminal ticks off each real step with a progress meter, over a shifting tunnel.',
+      'The stream opens only once its video is ready, so the black Connecting screen is brief.',
+    ] },
+  { v: 3344, ts: '2026-11-29T01:59:53.526Z', date: 'Nov 28, 2026, 7:59 PM CT', title: 'Updated Stirling likenesses, natural eyes and smoother bodices', kind: 'fix',
+    items: [
+      'Photographic eyes stay off the eyelids; eyes focus together naturally.',
+      'Photo faces blend into skin, with cleaner archival facial hair.',
+      'Fitted bodices soften small chest details.',
+      'Dorothy and Alice use updated period models and full-head photo textures.',
+    ] },
   { v: 3343, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Enter 4D Chicago waits in the home page bar', kind: 'improvement',
     items: [
       'Once you scroll past the opening film, a quiet Enter 4D Chicago button fades into the top bar.',

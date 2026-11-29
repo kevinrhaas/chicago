@@ -28,8 +28,8 @@
     256,
     213
    ],
-   "bytes": 12954,
-   "sha256": "a574dd451ef4844f6f64959c5fbf46f6943e097ebdc032cd6fe8e81c089af09b",
+   "bytes": 16288,
+   "sha256": "c66742072f71ae6fefc28b3b0011c8e674778c123c57ec18e8a5a1dfa3d59227",
    "gpu_bytes_rgba8_mipmaps": 290816
   }
  },
@@ -49,8 +49,8 @@
       1024,
       1024
      ],
-     "bytes": 115121,
-     "sha256": "7a03c215734336bd21498b26f7f8dcef0f7ce36dd3af68daeed4f32d128d72f5",
+     "bytes": 159165,
+     "sha256": "67410c692a76ff8adc05e50a3dbe6901f0ce7f37ebfbc897d343e39ae606e24a",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -59,8 +59,8 @@
       512,
       512
      ],
-     "bytes": 36748,
-     "sha256": "4358f343a725bc44353f5dcb1b8126c23fae7305508444ab17488588323e4030",
+     "bytes": 48455,
+     "sha256": "510ea99c231a14c8c38eaab2810ddd41721ea7788b26474e50b28b48f65972b0",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -102,8 +102,8 @@
       1024,
       768
      ],
-     "bytes": 87854,
-     "sha256": "d9946ccba58d53faba3d7344699c9cb97a317068d8f9c5e3b69506f39ed118ab",
+     "bytes": 122722,
+     "sha256": "4ced0b1deaceccbfd69dc2e757313a5718c1e7efbca1e1fc70574cc3caa7e223",
      "gpu_bytes_rgba8_mipmaps": 4194304
     },
     "light": {
@@ -112,8 +112,8 @@
       512,
       384
      ],
-     "bytes": 27605,
-     "sha256": "c3ee06168c6c04370763e5d682c3e08104fc29b632ee48745f37e3cf942158b2",
+     "bytes": 37057,
+     "sha256": "163b19fc4b2d4d0b693269682cf09b556797a4fd5f204106fb9dde308277639c",
      "gpu_bytes_rgba8_mipmaps": 1048576
     }
    },
@@ -236,14 +236,14 @@
     ]
    },
    "tone_rgb": [
-    0.2704977910130658,
-    0.2704977910130658,
-    0.2704977910130658
+    0.2788942634768104,
+    0.2788942634768104,
+    0.2788942634768104
    ],
    "body_gain": [
-    0.38648946354857444,
-    0.9018231025449679,
-    1.856357242035819
+    0.3984864123075988,
+    0.9298164285508049,
+    1.9139800877058368
    ],
    "hair_rgb": [
     0.062,
@@ -408,11 +408,21 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.862241022240138,
+     1.079498164163215,
+     1.3737306209979057
+    ],
     "original_source": "chm_ichi_061818_frances_glessner_conservatory_1892",
     "source_publication_date": "1892-03-04",
     "skin_calibration": {
-     "skin_contrast": 0.2,
+     "skin_contrast": 0.1,
      "basis": "Owner review rejected dark, mottled cheeks. Reduce scan/paper contrast on skin only; retain measured eye, brow, nostril and lip features and the original head and source."
+    },
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
     },
     "source_describes_date": "1892-03-04",
     "photo_age_basis": "The photograph is dated 4 March 1892 by the museum's record; born in 1848, she was 44. It is fitted as her face's shape: the renderer's ageing pair takes her to 56 at the scene date, as it does for every face.",
@@ -505,14 +515,14 @@
     ]
    },
    "tone_rgb": [
-    0.3005437944157765,
-    0.3005437944157765,
-    0.3005437944157765
+    0.24228112246555486,
+    0.24228112246555486,
+    0.24228112246555486
    ],
    "body_gain": [
-    0.3813901437290772,
-    0.6926670321295755,
-    1.1948231640128064
+    0.30745479972262424,
+    0.5583883252870407,
+    0.9631977192794523
    ],
    "hair_rgb": [
     0.44,
@@ -676,8 +686,88 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.9210236986370202,
+     1.0326714022194776,
+     1.2088249225845487
+    ],
     "original_source": "glessner_commercial_club_1910_presidents_plate",
     "source_publication_date": "1910",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. The source shows a white moustache. Its reviewed source silhouette uses the existing grey hair palette; scan shadows outside it are reconstructed as surrounding skin.",
+     "facial_hair_polygon": [
+      [
+       270,
+       348
+      ],
+      [
+       285,
+       341
+      ],
+      [
+       305,
+       338
+      ],
+      [
+       325,
+       337
+      ],
+      [
+       340,
+       347
+      ],
+      [
+       350,
+       363
+      ],
+      [
+       360,
+       380
+      ],
+      [
+       348,
+       381
+      ],
+      [
+       335,
+       375
+      ],
+      [
+       315,
+       375
+      ],
+      [
+       298,
+       380
+      ],
+      [
+       278,
+       391
+      ],
+      [
+       258,
+       398
+      ],
+      [
+       241,
+       403
+      ],
+      [
+       245,
+       390
+      ],
+      [
+       258,
+       373
+      ]
+     ]
+    },
     "source_describes_date": "1910",
     "photo_age_basis": "The photograph is undated and was printed in 1910, when he was 67. It is fitted as his face at the scene date (61, from born 1843): between 61 and 67 the renderer's ageing pair moves these landmarks by under a millimetre, far inside the marks' uncertainty.",
     "limits": [
@@ -769,14 +859,14 @@
     ]
    },
    "tone_rgb": [
-    0.2561674736262113,
-    0.2561674736262113,
-    0.2561674736262113
+    0.31398871337571754,
+    0.31398871337571754,
+    0.31398871337571754
    ],
    "body_gain": [
-    0.3660141884693089,
-    0.8540467002391796,
-    1.75801193443782
+    0.44862965031395197,
+    1.0468191795581603,
+    2.154824332611159
    ],
    "hair_rgb": [
     0.062,
@@ -940,8 +1030,18 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.862241022240138,
+     1.079498164163215,
+     1.3737306209979057
+    ],
     "original_source": "glessner_blog_mattie_williamson_portrait_1890s",
     "source_publication_date": "1890s",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1890s",
     "photo_age_basis": "The portrait is captioned 'in the 1890s'; her leg-o'-mutton sleeves date it to about 1893-1897, and she was born in October 1859, so she was about 36. The renderer's ageing pair takes her to 44 at the scene date.",
     "limits": [
@@ -1033,14 +1133,14 @@
     ]
    },
    "tone_rgb": [
-    0.20155625379439707,
-    0.20155625379439707,
-    0.20155625379439707
+    0.32557616421202396,
+    0.32557616421202396,
+    0.32557616421202396
    ],
    "body_gain": [
-    0.2557749320812602,
-    0.46452921243743994,
-    0.8012944714207951
+    0.4131562267155142,
+    0.7503594470657815,
+    1.294340292093362
    ],
    "hair_rgb": [
     0.44,
@@ -1204,8 +1304,22 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "beard_short"
+    ],
+    "before_photo_gain_basis": [
+     0.9210236986370202,
+     0.9810378321085037,
+     1.0879424303260938
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "beard"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -1297,14 +1411,14 @@
     ]
    },
    "tone_rgb": [
-    0.38132601143253014,
-    0.38132601143253014,
-    0.38132601143253014
+    0.5088813208549338,
+    0.5088813208549338,
+    0.5088813208549338
    ],
    "body_gain": [
-    0.4839027955662694,
-    0.878846815407459,
-    1.5159759075573929
+    0.6457705123447322,
+    1.1728251282245146,
+    2.023076840008749
    ],
    "hair_rgb": [
     0.44,
@@ -1468,8 +1582,22 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "moustache"
+    ],
+    "before_photo_gain_basis": [
+     0.957864646582501,
+     1.0326714022194776,
+     1.1725601749070123
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -1561,14 +1689,14 @@
     ]
    },
    "tone_rgb": [
-    0.47353149614800955,
-    0.47353149614800955,
-    0.47353149614800955
+    0.41254261348390375,
+    0.41254261348390375,
+    0.41254261348390375
    ],
    "body_gain": [
-    0.6009115767211264,
-    1.0913539462503756,
-    1.882542281690122
+    0.5235166706963487,
+    0.9507921075673824,
+    1.6400786836777737
    ],
    "hair_rgb": [
     0.44,
@@ -1732,8 +1860,22 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.8289213287733181,
+     0.8158104077533873,
+     0.7857361996799567
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -1825,14 +1967,14 @@
     ]
    },
    "tone_rgb": [
-    0.29177064981753587,
-    0.29177064981753587,
-    0.29177064981753587
+    0.2874408377269175,
+    0.2874408377269175,
+    0.2874408377269175
    ],
    "body_gain": [
-    0.41688429877695926,
-    0.9727455136123527,
-    2.002347437935703
+    0.41069782773073765,
+    0.9583101847382268,
+    1.9726330435926993
    ],
    "hair_rgb": [
     0.062,
@@ -1996,8 +2138,18 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.8881082529073422,
+     0.928368421180365,
+     1.0989844967983247
+    ],
     "original_source": "chicago_tribune_society_women_1907",
     "source_publication_date": "1907-03-03",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1907",
     "photo_age_basis": "Approximate age at 1907 publication, from an inferred birth date; the undated exposure may be earlier. The scene figure uses the 1904 age.",
     "limits": [
@@ -2089,14 +2241,14 @@
     ]
    },
    "tone_rgb": [
-    0.5906188409193369,
-    0.5906188409193369,
-    0.5906188409193369
+    0.5332764040105052,
+    0.5332764040105052,
+    0.5332764040105052
    ],
    "body_gain": [
-    0.873897713399665,
-    2.1721624673340894,
-    5.104579655635046
+    0.7890520887369116,
+    1.9612699583092232,
+    4.608982467448944
    ],
    "hair_rgb": [
     0.24,
@@ -2149,7 +2301,8 @@
      1,
      1
     ],
-    "hairline_v": 0.23348918918918918
+    "hairline_v": 0.23348918918918918,
+    "hairline_reliable": false
    },
    "eyes": {
     "sclera_linear": [
@@ -2264,8 +2417,179 @@
      0.18,
      0.11
     ],
+    "before_facial_hair": [
+     "moustache"
+    ],
+    "before_photo_gain_basis": [
+     0.8533616159352557,
+     1.0867003929633374,
+     1.4844695811152089
+    ],
     "original_source": "vbg_vmvp3391_nordstrom_kusk_1903",
     "source_publication_date": "1903",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed source portrait: the cap hides the forehead. Original detector brow points follow its brim. Texture-only brow correspondences were redetected with an analysis-only cap mask and checked on the untouched portrait; original head-fit landmarks and head shape remain pinned. Preserve the photographed curled moustache. The curled moustache silhouette is reviewed separately from the scan shadow and rendered in the existing hair palette.",
+     "forehead_unpictured": true,
+     "landmark_overrides": {
+      "70": [
+       67.2841,
+       114.7731
+      ],
+      "63": [
+       71.4242,
+       109.1079
+      ],
+      "105": [
+       79.7301,
+       105.8136
+      ],
+      "66": [
+       92.0129,
+       105.9256
+      ],
+      "107": [
+       107.4131,
+       107.4007
+      ],
+      "55": [
+       109.9536,
+       116.1514
+      ],
+      "65": [
+       93.5317,
+       111.854
+      ],
+      "52": [
+       81.7715,
+       111.3929
+      ],
+      "53": [
+       73.8769,
+       113.3336
+      ],
+      "46": [
+       69.5223,
+       117.6519
+      ],
+      "336": [
+       142.42,
+       108.408
+      ],
+      "296": [
+       161.828,
+       107.3111
+      ],
+      "334": [
+       179.5187,
+       107.444
+      ],
+      "293": [
+       193.3894,
+       111.4919
+      ],
+      "300": [
+       202.5651,
+       118.1946
+      ],
+      "285": [
+       139.7507,
+       117.3317
+      ],
+      "295": [
+       160.2071,
+       113.4796
+      ],
+      "282": [
+       176.0043,
+       113.1754
+      ],
+      "283": [
+       188.0683,
+       115.8172
+      ],
+      "276": [
+       196.7679,
+       120.9642
+      ]
+     },
+     "facial_hair_polygon": [
+      [
+       63,
+       185
+      ],
+      [
+       78,
+       189
+      ],
+      [
+       95,
+       183
+      ],
+      [
+       106,
+       175
+      ],
+      [
+       119,
+       173
+      ],
+      [
+       135,
+       179
+      ],
+      [
+       149,
+       184
+      ],
+      [
+       162,
+       180
+      ],
+      [
+       183,
+       166
+      ],
+      [
+       178,
+       183
+      ],
+      [
+       166,
+       199
+      ],
+      [
+       149,
+       210
+      ],
+      [
+       135,
+       209
+      ],
+      [
+       120,
+       204
+      ],
+      [
+       105,
+       208
+      ],
+      [
+       91,
+       215
+      ],
+      [
+       76,
+       212
+      ],
+      [
+       65,
+       204
+      ]
+     ]
+    },
     "source_describes_date": "1903",
     "photo_age_basis": "The record gives no age; he looks to be in his late twenties, so 27 is a reading of the picture. The renderer's ageing pair takes the face to August Billings's own 29 at the scene date.",
     "limits": [
@@ -2358,14 +2682,14 @@
     ]
    },
    "tone_rgb": [
-    0.3467040563550296,
-    0.3467040563550296,
-    0.3467040563550296
+    0.31854677812509186,
+    0.31854677812509186,
+    0.31854677812509186
    ],
    "body_gain": [
-    0.43996752666857813,
-    0.799053163648077,
-    1.3783350223399107
+    0.40423593416635795,
+    0.7341587332630126,
+    1.2663947031924756
    ],
    "hair_rgb": [
     0.15,
@@ -2533,8 +2857,20 @@
      0.12,
      0.095
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.7657147646253788,
+     0.7298594513281469,
+     0.7675850478817329
+    ],
     "original_source": "vlm_blom_p157_kusken_kalen",
     "source_publication_date": "undated",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "undated",
     "photo_age_basis": "The record gives no date and no age; he looks to be in his fifties, so 55 is a reading of the picture. The renderer's ageing pair takes the face to Charles Nelson's own 56 at the scene date.",
     "limits": [
@@ -2627,14 +2963,14 @@
     ]
    },
    "tone_rgb": [
-    0.3467040563550296,
-    0.3467040563550296,
-    0.3467040563550296
+    0.4178850708481375,
+    0.4178850708481375,
+    0.4178850708481375
    ],
    "body_gain": [
-    0.4953736008302473,
-    1.155890133505436,
-    2.3793413744615974
+    0.5970776184610446,
+    1.393203285276691,
+    2.8678384939939146
    ],
    "hair_rgb": [
     0.062,
@@ -2802,8 +3138,18 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.862241022240138,
+     1.079498164163215,
+     1.3737306209979057
+    ],
     "original_source": "bhm_umfa53226_1855_hembitrade_anna_akerman",
     "source_publication_date": "1890-1895",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1890-1895",
     "photo_age_basis": "Born 1863 by the card and photographed in 1890-1895, she was 27 to 32; 30 is the middle. The renderer's ageing pair takes the face to Christine Nelson's own 31 at the scene date.",
     "limits": [
@@ -2896,14 +3242,14 @@
     ]
    },
    "tone_rgb": [
-    0.27467731206038465,
-    0.27467731206038465,
-    0.27467731206038465
+    0.26225065752969623,
+    0.26225065752969623,
+    0.26225065752969623
    ],
    "body_gain": [
-    0.39246119751881675,
-    0.9157573702664481,
-    1.885040227339964
+    0.37470589155021,
+    0.8743276635721756,
+    1.7997592716400101
    ],
    "hair_rgb": [
     0.042,
@@ -3071,8 +3417,18 @@
      0.026,
      0.016
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.862241022240138,
+     1.0255232559550542,
+     1.236357558898115
+    ],
     "original_source": "loc_stereo_1s27248_achill_spinning_wheel_1903",
     "source_publication_date": "c1903",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1903",
     "photo_age_basis": "The stand-in is unnamed and her age is not recorded; she looks to be in her fifties, so 55 is a reading of the picture. The renderer's ageing pair takes the face to Kate Ryan's own 54 at the scene date.",
     "limits": [
@@ -3165,14 +3521,14 @@
     ]
    },
    "tone_rgb": [
-    0.5647115057049292,
-    0.5647115057049292,
-    0.5647115057049292
+    0.5332764040105052,
+    0.5332764040105052,
+    0.5332764040105052
    ],
    "body_gain": [
-    0.8068644334661628,
-    1.8827136451293993,
-    3.875470810131906
+    0.7619497022035848,
+    1.7779109373782196,
+    3.6597397371866274
    ],
    "hair_rgb": [
     0.042,
@@ -3340,8 +3696,18 @@
      0.026,
      0.016
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.862241022240138,
+     1.079498164163215,
+     1.3737306209979057
+    ],
     "original_source": "loc_cph_3b15107_ge_house_maid_ironing_1908",
     "source_publication_date": "1908",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1908",
     "photo_age_basis": "The stand-in is unnamed and her age is not recorded; she looks to be in her twenties, so 25 is a reading of the picture. The renderer's ageing pair takes the face to Mary Reynolds's own 33 at the scene date.",
     "limits": [
@@ -3434,14 +3800,14 @@
     ]
    },
    "tone_rgb": [
-    0.5520114015120001,
-    0.5520114015120001,
-    0.5520114015120001
+    0.4620769996544071,
+    0.4620769996544071,
+    0.4620769996544071
    ],
    "body_gain": [
-    0.7005025945453345,
-    1.2722275631419036,
-    2.194542098624311
+    0.5863758180556334,
+    1.064954625292226,
+    1.837004499852823
    ],
    "hair_rgb": [
     0.022,
@@ -3605,8 +3971,22 @@
      0.015,
      0.011
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.8289213287733181,
+     0.8158104077533873,
+     0.7857361996799567
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -3698,14 +4078,14 @@
     ]
    },
    "tone_rgb": [
-    0.2874408377269175,
-    0.2874408377269175,
-    0.2874408377269175
+    0.18116424424986022,
+    0.18116424424986022,
+    0.18116424424986022
    ],
    "body_gain": [
-    0.364762488699453,
-    0.6624684843956685,
-    1.142731866638531
+    0.22989746731365834,
+    0.41753149365961756,
+    0.7202252701353539
    ],
    "hair_rgb": [
     0.15,
@@ -3869,8 +4249,22 @@
      0.12,
      0.095
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.9486544095961308,
+     0.8880974059087507,
+     0.967059938067639
+    ],
     "original_source": "glessner_commercial_club_1910_keith_plate",
     "source_publication_date": "1910",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1910",
     "photo_age_basis": "Undated portrait; age is an approximate modelling estimate from the period of the plate. Scene age uses the separately sourced birth date. The printed presidency year for Keith is not a photographic date.",
     "limits": [
@@ -3962,14 +4356,14 @@
     ]
    },
    "tone_rgb": [
-    0.238397573812271,
-    0.238397573812271,
-    0.238397573812271
+    0.07818742180518633,
+    0.07818742180518633,
+    0.07818742180518633
    ],
    "body_gain": [
-    0.302526575594976,
-    0.5494378622604126,
-    0.947758525472326
+    0.09921985612131026,
+    0.18019952638495987,
+    0.3108370375401526
    ],
    "hair_rgb": [
     0.15,
@@ -4133,8 +4527,22 @@
      0.12,
      0.095
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.9486544095961308,
+     0.8880974059087507,
+     0.967059938067639
+    ],
     "original_source": "hall_successful_men_1896",
     "source_publication_date": "1896",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1896",
     "photo_age_basis": "Undated portrait; age is an approximate modelling estimate from the period of the plate. Scene age uses the separately sourced birth date. The printed presidency year for Keith is not a photographic date.",
     "limits": [
@@ -4226,14 +4634,14 @@
     ]
    },
    "tone_rgb": [
-    0.3613067797835095,
-    0.3613067797835095,
-    0.3613067797835095
+    0.4793201831008268,
+    0.4793201831008268,
+    0.4793201831008268
    ],
    "body_gain": [
-    0.4584983860331845,
-    0.8327082424956581,
-    1.4363886988230223
+    0.6082574217858339,
+    1.104695205281624,
+    1.905555424496446
    ],
    "hair_rgb": [
     0.062,
@@ -4397,8 +4805,18 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.9486544095961308,
+     0.8880974059087507,
+     0.967059938067639
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -4490,14 +4908,14 @@
     ]
    },
    "tone_rgb": [
-    0.4793201831008268,
-    0.4793201831008268,
-    0.4793201831008268
+    0.3005437944157765,
+    0.3005437944157765,
+    0.3005437944157765
    ],
    "body_gain": [
-    0.6082574217858339,
-    1.104695205281624,
-    1.905555424496446
+    0.3813901437290772,
+    0.6926670321295755,
+    1.1948231640128064
    ],
    "hair_rgb": [
     0.062,
@@ -4661,8 +5079,22 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [
+     "moustache"
+    ],
+    "before_photo_gain_basis": [
+     0.8289213287733181,
+     0.8158104077533873,
+     0.7857361996799567
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -4925,8 +5357,18 @@
      0.036,
      0.02
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.862241022240138,
+     1.0255232559550542,
+     1.236357558898115
+    ],
     "original_source": "chicago_tribune_society_women_1907",
     "source_publication_date": "1907-03-03",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1907",
     "photo_age_basis": "Approximate age at 1907 publication, from an inferred birth date; the undated exposure may be earlier. The scene figure uses the 1904 age.",
     "limits": [
@@ -5018,14 +5460,14 @@
     ]
    },
    "tone_rgb": [
-    0.33011481720136077,
-    0.33011481720136077,
-    0.33011481720136077
+    0.5271151257058131,
+    0.5271151257058131,
+    0.5271151257058131
    ],
    "body_gain": [
-    0.41891577839517685,
-    0.7608197372278229,
-    1.3123838778397159
+    0.668909214863355,
+    1.2148488057222973,
+    2.0955660173223896
    ],
    "hair_rgb": [
     0.44,
@@ -5189,8 +5631,22 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "beard_short"
+    ],
+    "before_photo_gain_basis": [
+     0.957864646582501,
+     1.0326714022194776,
+     1.1725601749070123
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "beard"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -5282,14 +5738,14 @@
     ]
    },
    "tone_rgb": [
-    0.5711248294648731,
-    0.5711248294648731,
-    0.5711248294648731
+    0.5647115057049292,
+    0.5647115057049292,
+    0.5647115057049292
    ],
    "body_gain": [
-    0.7247575389812091,
-    1.3162785189757267,
-    2.270528250679706
+    0.7166190296656506,
+    1.3014976517030494,
+    2.245031840741879
    ],
    "hair_rgb": [
     0.44,
@@ -5453,8 +5909,22 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "moustache"
+    ],
+    "before_photo_gain_basis": [
+     0.9210236986370202,
+     0.9810378321085037,
+     1.0879424303260938
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -5546,14 +6016,14 @@
     ]
    },
    "tone_rgb": [
-    0.5972017883637634,
-    0.5972017883637634,
-    0.5972017883637634
+    0.5332764040105052,
+    0.5332764040105052,
+    0.5332764040105052
    ],
    "body_gain": [
-    0.8532868159496775,
-    1.9910342617237782,
-    4.098443320493753
+    0.7619497022035848,
+    1.7779109373782196,
+    3.6597397371866274
    ],
    "hair_rgb": [
     0.44,
@@ -5717,8 +6187,18 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.8967306631297436,
+     1.079498164163215,
+     1.3325187023679685
+    ],
     "original_source": "harris_ewing_pullman_1908",
     "source_publication_date": "1908",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1908",
     "photo_age_basis": "1908 photograph; born April 1842. Exact day of exposure is unknown. The figure uses age 62 in July 1904.",
     "limits": [
@@ -5810,14 +6290,14 @@
     ]
    },
    "tone_rgb": [
-    0.40197777983219574,
-    0.40197777983219574,
-    0.40197777983219574
+    0.5583403896342679,
+    0.5583403896342679,
+    0.5583403896342679
    ],
    "body_gain": [
-    0.5101098943803337,
-    0.9264432036590636,
-    1.5980777899459946
+    0.7085340819174278,
+    1.2868140610183822,
+    2.219703229061049
    ],
    "hair_rgb": [
     0.44,
@@ -5981,8 +6461,18 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.957864646582501,
+     1.0326714022194776,
+     1.1725601749070123
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -6074,14 +6564,14 @@
     ]
    },
    "tone_rgb": [
-    0.4851499400560704,
-    0.4851499400560704,
-    0.4851499400560704
+    0.30946892281750854,
+    0.30946892281750854,
+    0.30946892281750854
    ],
    "body_gain": [
-    0.6156553846929969,
-    1.1181311188597929,
-    1.9287318426428597
+    0.3927161337085208,
+    0.713236886893739,
+    1.2303053478220167
    ],
    "hair_rgb": [
     0.44,
@@ -6245,8 +6735,23 @@
      0.41,
      0.36
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.9210236986370202,
+     0.9810378321085037,
+     1.0879424303260938
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache",
+      "whiskers"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -6338,14 +6843,14 @@
     ]
    },
    "tone_rgb": [
-    0.4620769996544071,
-    0.4620769996544071,
-    0.4620769996544071
+    0.3915724777497232,
+    0.3915724777497232,
+    0.3915724777497232
    ],
    "body_gain": [
-    0.5863758180556334,
-    1.064954625292226,
-    1.837004499852823
+    0.49690556366210026,
+    0.9024619741484415,
+    1.5567111199708041
    ],
    "hair_rgb": [
     0.25,
@@ -6509,8 +7014,22 @@
      0.13,
      0.06
     ],
+    "before_facial_hair": [
+     "moustache_full"
+    ],
+    "before_photo_gain_basis": [
+     0.957864646582501,
+     1.0326714022194776,
+     1.1725601749070123
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [
+      "moustache"
+     ],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -6602,14 +7121,14 @@
     ]
    },
    "tone_rgb": [
-    0.32314320911295075,
-    0.32314320911295075,
-    0.32314320911295075
+    0.4341536361747489,
+    0.4341536361747489,
+    0.4341536361747489
    ],
    "body_gain": [
-    0.41006880613933605,
-    0.7447521850990008,
-    1.2846679875461113
+    0.5509410634249218,
+    1.000599301150105,
+    1.7259941175972195
    ],
    "hair_rgb": [
     0.022,
@@ -6773,8 +7292,18 @@
      0.015,
      0.011
     ],
+    "before_facial_hair": [],
+    "before_photo_gain_basis": [
+     0.9210236986370202,
+     0.9810378321085037,
+     1.0879424303260938
+    ],
     "original_source": "witherspoon_men_of_illinois_1902",
     "source_publication_date": "1902",
+    "texture_controls": {
+     "facial_hair": [],
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+    },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
     "limits": [
@@ -6974,7 +7503,7 @@
      "label": "STAND-IN \u00b7 owner-chosen reference model",
      "card_note": "The owner chose this reference model for Dorothy Sterling. It is a reconstructed likeness, not a photograph of the historical person. Period styling and neutral expression are edited."
     },
-    "active_cast": true,
+    "active_cast": false,
     "shape_mode": "new_photo_fit",
     "monochrome": false,
     "scene_age": 19,
@@ -7037,7 +7566,13 @@
      0.015,
      0.011
     ],
+    "before_facial_hair": [],
     "original_source": "owner_stirling_dorothy_reference_2026",
+    "before_photo_gain_basis": [
+     0.8881082529073422,
+     0.928368421180365,
+     1.0989844967983247
+    ],
     "reference": "assets/authored/humans/historical_photo_faces/stirling_period_reference.png",
     "reference_crop_px": [
      0,
@@ -7081,7 +7616,8 @@
      "The owner chose this reference model for Dorothy Sterling. It is a reconstructed likeness, not a photograph of the historical person. Period styling and neutral expression are edited.",
      "Only one photographic view was supplied; hidden profile depth is reconstructed.",
      "Period hair/clothes, neutral expression and removed spectacles in the texture companion are edited, not historical evidence."
-    ]
+    ],
+    "superseded_by_skin": "data/humans/variation/skins/pa1904_stirling_william_r_c1900_dorothy_sterling.json"
    },
    "texture_only": false,
    "population": "person"
@@ -7272,7 +7808,7 @@
      "label": "STAND-IN \u00b7 owner-chosen reference model",
      "card_note": "The owner chose this reference model for Alice M. Stirling. It is a reconstructed likeness, not a photograph of the historical person. Period styling and neutral expression are edited."
     },
-    "active_cast": true,
+    "active_cast": false,
     "shape_mode": "new_photo_fit",
     "monochrome": false,
     "scene_age": 20,
@@ -7335,7 +7871,13 @@
      0.015,
      0.011
     ],
+    "before_facial_hair": [],
     "original_source": "owner_stirling_alice_may_reference_2026",
+    "before_photo_gain_basis": [
+     0.8881082529073422,
+     0.928368421180365,
+     1.0989844967983247
+    ],
     "reference": "assets/authored/humans/historical_photo_faces/stirling_period_reference.png",
     "reference_crop_px": [
      768,
@@ -7385,7 +7927,8 @@
      "The owner chose this reference model for Alice M. Stirling. It is a reconstructed likeness, not a photograph of the historical person. Period styling and neutral expression are edited.",
      "Only one photographic view was supplied; hidden profile depth is reconstructed.",
      "Period hair/clothes, neutral expression and removed spectacles in the texture companion are edited, not historical evidence."
-    ]
+    ],
+    "superseded_by_skin": "data/humans/variation/skins/pa1904_stirling_william_r_c1900_alice_m_sterling.json"
    },
    "texture_only": false,
    "population": "person"
@@ -7393,11 +7936,11 @@
  ],
  "capacity": 512,
  "inputs_sha256": {
-  "tools/photo_face_library.py": "c1185db9281d33a7f2469c28ca3e1a889a4c5c1c41ea2c19a65c935ddd94440e",
-  "tools/fit_portrait_face.py": "12f977e5c2d7969a57ff94cc5836afcf6cdb47bb07d81d9507bbfaab28900640",
+  "tools/photo_face_library.py": "94424e3f64dd1b224f069e3a421def68c87f65c018fc747e75cca0c56a99abd2",
+  "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
   "tools/face_library.py": "b7e409cd1b1a7007c82f5ac8488c1dd367809aa7a50c2fd8051b5782d3e42e82",
-  "tools/bake_likeness_skin.py": "cdd7ddad9faba5c922243b360542e20fc5ec862709cf42cdfbb94d459b304427",
-  "renderers/web/js/human-skin.js": "49406c90c17f394faa6dbe37e5ed8983aa5092045d2e01d2076022a9159b1981",
+  "tools/bake_likeness_skin.py": "374a9b7c05d15c28a5c291304644ad90a9f970f9a71bc6fe2cf434a97356d7dd",
+  "renderers/web/js/human-skin.js": "51eb071b88299c2c51b8e3fdb839d2b657bc2757a848d5a0c31121ef07836d72",
   "assets/humans/web/hm08_variation_kit.json": "4702c06f2c2853bd1e38ca9671689b6e2bec0550e3c9696d74261fd4dcb8291c",
   "assets/humans/web/hm08_variation_kit.bin": "244b25e9f31bf1b45b13339cf7e5721ea8512657e7dbcff1eb365e3a100f8282",
   "data/humans/variation/axes.json": "f6c98f53c074b1a85760a09e2dc4a87eb14286840a805aef15f00e98270bf4f3",
@@ -7412,14 +7955,16 @@
   "assets/authored/humans/makehuman_hm08/makehuman/data/3dobjs/base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
   "assets/authored/humans/makehuman_hm08/prepared.json": "afe49bc1396a537dd376bc7e4f3ec7cad32cca2fe45f67450e4d9501d1d33920",
   "tools/photo_reference_fit.py": "698cde3a6101dc87cdf84c7388dcd308cc932e99092370e5c8b979d056b28260",
-  "tools/historical_photo_shape.py": "a654ac737edfb798fb2d8fa5bd7ca113c49c4a6bc0f2485c48fb3bc130508712",
-  "tools/historical_photo_faces.py": "e93fa2db56760c1a0d75ed28bd7e2ce4910c5be1b1e6ebc4bf1b9ce33287211e",
-  "data/humans/variation/person_photo_references.json": "3c215b4dde457677ac68b43c728245ee1621aca97b411c9c5c550604c0287b3d",
+  "tools/historical_photo_shape.py": "c9747fe7be8c85fd32a3eb32b5fecccdf2fb372a44d1fe47a319bdb8cf5355f3",
+  "tools/historical_photo_faces.py": "db7605a7b77bbb42512c6f33211c7f639319452a21756f3d05e585eedc67110e",
+  "data/humans/variation/person_photo_references.json": "082e2330f008c00bff930dad355e3a35d6177d144663f8b80983bd453a5a0545",
   "data/humans/variation/fits/glessner_frances_m.json": "9c1cd3245a1d4485619cf1a144313f3df2d5c0a05a291e08873bf93071adc83b",
   "data/humans/variation/portraits/glessner_frances_m.json": "3657b3c37fbee13f3db263047cfc3a26f6299e88c3699760d822bf01270540a0",
-  "tools/historical_photo_state.mjs": "de9ed47a175b9d218a832b833801fc42a8414489b06390e6f8d9ad69e65168f3",
-  "renderers/web/js/human-variation.js": "a45ddfe5d856b0e25bda8563394f602ebda3065011a740b76c9c9ec2c43968b4",
-  "assets/humans/web/hm08_variation_persons.json": "447c9e039201ee3dd63e58181c910fd4f8b7b75c90f479eb3ca7229a6131b509",
+  "tools/historical_photo_state.mjs": "963ce07a93e86e89bf467d6dfde16394bbf0d4984d9b507a5ef21d0690ba576b",
+  "renderers/web/js/human-variation.js": "7cddce1082acba7ae3932d76f9e8775df57374a91acd2dcd2d97dffb5bec32fe",
+  "renderers/web/js/human-looks.js": "77607a2af12169e7b52ab1c118e1afedf94a9cd114f3e49eeec7be5cda21d00d",
+  "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
+  "assets/humans/web/hm08_variation_persons.json": "3e323b3d012925e271b001146a069aca0aa63bee7651707fd27b1de207f20913",
   "data/humans/variation/fits/glessner_john_j.json": "fe467d7b57439631829291c336ef5b94ff50692844e37f9a791471573ad211cf",
   "data/humans/variation/portraits/glessner_john_j.json": "5410bbb90884433d2a6d9400f01fa6c821a366efce101547b27d217e3c9a584f",
   "data/humans/variation/fits/glessner_williamson_martha_l.json": "4a59e2ef41273088618c40dd4b48ddc8a425678cf23632cf146209964b4f328b",
@@ -7490,7 +8035,7 @@
  "limits": [
   "Front photo fits do not establish profile depth.",
   "Hair, ears, bodies and dress are reconstructed.",
-  "Unpictured forehead/face-edge skin extends the same reference; it is reconstructed, not another photographic view.",
+  "Unpictured forehead/face-edge skin uses the original body skin calibrated to the face tone; it is reconstructed, not another photographic view.",
   "Texture budget is additional atlas memory, not whole-scene memory or a hardware performance pass."
  ],
  "activation": {
@@ -7504,5 +8049,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "b48c9d8d060da05fdeaecbe9753669f56197db24fe03ad97b5e563d169356cc7"
+ "recipe_sha256": "1dcb98f6402303cee4d5ebeb7e3b532876bc85764497f8a81e0931dcfc8a4ce7"
 }

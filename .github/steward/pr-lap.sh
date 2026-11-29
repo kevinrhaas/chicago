@@ -590,6 +590,26 @@ while IFS=$'\t' read -r N BR; do
       fi
     fi
 
+    # ...AND A HAND FILE BOTH SIDES ONLY ADDED TO (2026-11-29). docs/LIBERTIES.md is
+    # appended by nearly every building PR, so the batch PR #2460 (three members, its
+    # gate green) was left alone here for it and went dirty for good: two blocks of new
+    # liberties at the same end of the file. tools/merge_additions.py keeps both, and
+    # only when EVERY conflicting hunk has an empty base (pure additions, .md/.sh);
+    # anything else stays a real conflict. pr-batch.sh has run the same step since #2416.
+    # Before the derived layer below, because its --resolvable answers for the set.
+    if [ -n "$REAL" ] && [ -f chicago/4d/tools/merge_additions.py ]; then
+      ADD=""
+      for p in $REAL; do
+        case "$p" in *.md|*.sh) ;; *) continue ;; esac
+        python3 chicago/4d/tools/merge_additions.py --resolve "$p" >>/tmp/lap-additions.log 2>&1 && ADD="$ADD $p"
+      done
+      if [ -n "$ADD" ]; then
+        say "  both sides only added lines, kept both:$ADD"
+        REAL=$(comm -23 <(echo "$REAL" | sort -u) <(echo $ADD | tr ' ' '\n' | sort -u))
+        U=$(comm -23 <(echo "$U" | sort -u) <(echo $ADD | tr ' ' '\n' | sort -u))
+      fi
+    fi
+
     # ...AND THE DERIVED RESEARCH LAYER, WHICH IS THE SAME KIND OF THING AS THE
     # GENERATED FIVE and was left out only because nobody had enumerated it.
     # Measured 2026-09-10, on the first laps that could merge at all (#1058):
