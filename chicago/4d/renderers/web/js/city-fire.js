@@ -648,12 +648,15 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       sky.material.uniforms.uSpread.value = clamp(Math.atan2(900, Math.max(dist, 1)), 0.35, 1.5);
       sky.material.uniforms.uAround.value = smooth(1 - dist / 1800);
       sky.material.uniforms.uK.value = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.04, 0.35, night);
+      // T-3816: the same glow's light on the people in the streets (crowd.js setGlow).
+      glowNear = clamp(Math.sqrt(heatSum) / 70, 0, 1) * lerp(0.1, 1, night) * lerp(0.35, 1, smooth(1 - dist / 1800));
       const far = camera.far ?? 20000;
       sky.scale.setScalar(Math.min(far * 0.85, 30000));
       sky.position.copy(cam);
       sky.visible = true;
-    } else sky.visible = false;
+    } else { sky.visible = false; glowNear = 0; }
   }
+  let glowNear = 0;
   let chimneyAt = new THREE.Vector3(Infinity, 0, 0), chimneyClock = -1;
   function placeChimneys(camera) {
     camera.getWorldPosition(v3);
@@ -679,6 +682,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
 
   const listeners = new Set();
   const api = {
+    /** T-3816: the burning district's light near the eye, 0..1 (strongest by night, near it). */
+    get glow() { return minute === null ? 0 : glowNear; },
     map, group,
     get minute() { return minute; },
     get iso() { return minute === null ? null : isoOf(minute); },
@@ -734,6 +739,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     },
     /** The same, as 'YYYY-MM-DDTHH:MM'. */
     catchTime(e, n) { const m = map.catchAt(e, n); return m === null ? null : isoOf(m); },
+    /** T-3816: the minute (fire-map.js's clock) the fire reaches a place, or null where it never burned. */
+    catchMinute(e, n) { return map.catchAt(e, n); },
     /** What the fire is doing at a place now: { phase, heat, ... } ('none' outside the district). */
     stateAt(e, n) {
       const tc = map.catchAt(e, n);

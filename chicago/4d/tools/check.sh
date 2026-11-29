@@ -305,6 +305,8 @@ step "The black box keeps the page's last steps in local storage, and the next p
   node tools/test_blackbox.mjs
 step "Crash reports and Report a bug write only what the bugs rule allows, only from the live hosts, a crash once, and cap their emails (T-3743)" \
   node tools/test_bug_report.mjs
+step "Email goes out from the project's own address: every email's words and links, the contact page and the app on one switch, invitations only with a grant and only by an admin (T-3850)" \
+  node tools/test_mail.mjs
 step "A pick draws only the building batches its ray meets, and a phone's look-around answers from the parts' boxes without drawing (T-2827)" \
   node tools/test_pick_boxes.mjs
 step "The drawn cells of one structure mesh join into one draw, drawing the same triangles with the same instance data (T-2927)" \
@@ -807,6 +809,10 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
+  node tools/test_fire_crowd.mjs
+step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
+  node tools/test_fire_clock.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
@@ -1449,6 +1455,14 @@ selftest "the house-number check refuses a number shown twice, a second 1800 for
 step "the house numbers read left to right from the street, sit on their doors through each house's placement, in one draw (T-3737)" \
   node tools/test_house_numbers.mjs
 
+# T-3738. ...and 1871's: the old street number each named building's own record reads from its
+# sources (the four DeKoven Street houses round the O'Learys'), on its front door's top rail; no
+# number for a building known only by name and corner, nor for an unnamed context front.
+step "the 1871 house numbers are each building's own record's reading, on its front door (T-3738)" \
+  python3 tools/place_1871_house_numbers.py --check
+selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
+  python3 tools/place_1871_house_numbers.py --self-test
+
 # T-3488. ...and the back and side yards behind them: a back door and its steps on each house's
 # rear wall, a paved terrace at their foot, walks to the coach house, the alley and the front, drying
 # yards, kitchen gardens and side-lawn planting. Nothing it lays may stand in a building, a fence or a
@@ -1508,6 +1522,13 @@ step "the background behind Prairie Avenue: what its walks see re-derives (T-300
   python3 tools/census_prairie_1904_background.py --check
 selftest "…and its sight-line and storey-height rules hold (T-3008)" \
   python3 tools/census_prairie_1904_background.py --self-test
+# Every target that census SEES has one 1904 ruling: a sheet census's frontage or vacant
+# ground, or a row of background_rulings.json (the seen ground those left out: 2133 Indiana's
+# corner, Pullman's 1800 Calumet, the unnumbered strips, the Illinois Central's strip).
+step "every patch of background Prairie's walks see has one 1904 ruling (T-3840)" \
+  python3 tools/check_background_rulings.py --check
+selftest "…and a seen lot with no ruling, a double ruling or a ruling on a missing building is refused (T-3840)" \
+  python3 tools/check_background_rulings.py --self-test
 
 step "the 1904 outer lakefront joins every through track, keeps rails dry and reproduces its mapped apron (T-2495)" \
   python3 tools/extend_ic_lakefront_1904.py --check

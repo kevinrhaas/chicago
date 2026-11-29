@@ -7,7 +7,7 @@ const three = new URL('renderers/web/vendor/three-0.185.1/three.module.js', root
 registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: three, shortCircuit: true } : next(s, c) });
 const V = await import('../renderers/web/js/human-variation.js');
 const { hairFor, HAIR_COLOURS } = await import('../renderers/web/js/human-hair-styles.js');
-const { looksHairStyle } = await import('../renderers/web/js/human-looks.js');
+const { looksHairStyle, COMPLEXION_TINT } = await import('../renderers/web/js/human-looks.js');
 const read = async p => JSON.parse(await fs.readFile(new URL(p, root)));
 const files = async url => {
   const name = String(url).split('/humans/web/')[1];
@@ -41,10 +41,18 @@ for (const key of process.argv.slice(2)) {
   const values = { ...v.values };
   for (const [axis, option] of Object.entries(v.option)) values[axis + '.option'] = option;
   const hair = record.looks ? looksHairStyle(record.looks, hairFor(key, Number(record.scene))) : hairFor(key, Number(record.scene));
+  const referenceBody=kit.header.faces.bodies[asset],skinBody=kit.header.faces.bodies[record.skin_of??asset]??referenceBody;
+  const balance=V.skinColourBalance(skinBody.tone_rgb),tint=COMPLEXION_TINT[record.looks?.complexion?.drawn]??[1,1,1];
+  const glb=await fs.readFile(new URL('assets/humans/web/'+asset+'.lod0.glb',root));
+  const document=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());
+  const factor=document.materials.find(m=>m.name==='skin').pbrMetallicRoughness?.baseColorFactor??[1,1,1,1];
   let label = key;
   if (record.record) label = named(await read(record.record), key) ?? key;
   result[key] = { label, asset, sex: v.sex, age: v.age, height: v.height, values,
+    own_skin_record: record.skin?.record ?? null,
     drawn_as:record.drawn_as??[],hair_rgb: HAIR_COLOURS[hair?.colour] ?? HAIR_COLOURS.dark_brown,
+    facial_hair: (hair?.facial ?? []).filter(name => !/^(brow|lash)/.test(name)),
+    photo_gain_basis:balance.map((v,i)=>v*skinBody.gain[i]/referenceBody.gain[i]*tint[i]*factor[i]),
     complexion: record.looks?.complexion?.drawn ?? null, eyes: record.looks?.eyes ?? null };
 }
 process.stdout.write(JSON.stringify(result));

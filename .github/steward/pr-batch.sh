@@ -227,9 +227,25 @@ for N in $MEMBERS; do
   if git merge --no-ff --no-edit -m "Batch: merge #$N ($BR)" "origin/$BR" >/tmp/batch-merge.log 2>&1; then
     IN="$IN $N"; continue
   fi
+  # THE CLONE IS BLOBLESS (--filter=blob:none), so the merge fetches the blobs it reads
+  # on demand. If a run pushed this branch since our fetch, objects only the old head
+  # reached can be gone ("upload-pack: not our ref … could not fetch … from promisor
+  # remote", the 2026-11-28 builds: #2429, #2430, #2432). Not a conflict: fetch the
+  # branch again and merge its new head, once.
+  if [ -z "$(git diff --name-only --diff-filter=U)" ] && grep -q "promisor remote\|not our ref" /tmp/batch-merge.log; then
+    abort_merge
+    if git fetch -q origin "+refs/heads/$BR:refs/remotes/origin/$BR"; then
+      say "    objects the old head reached are gone (the branch moved) — merging its new head $(git rev-parse --short "origin/$BR")"
+      if git merge --no-ff --no-edit -m "Batch: merge #$N ($BR)" "origin/$BR" >/tmp/batch-merge.log 2>&1; then
+        IN="$IN $N"; continue
+      fi
+    fi
+  fi
   if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
     say "    the merge failed with no conflict to resolve — left out:"; tail -3 /tmp/batch-merge.log | sed 's/^/      /'
     abort_merge
+    release "$N"; LOCKED=$(echo $LOCKED | tr ' ' '\n' | grep -vx "$N" | tr '\n' ' ')
+    DROPPED="$DROPPED $N(fetch)"; continue   # not the member's fault: no no-batch label
   elif resolve_conflicts && git -c core.editor=true commit -q --no-edit; then
     IN="$IN $N"; continue
   else
@@ -273,6 +289,18 @@ step "re-stamp stale meshes (pure emitters, byte-identical)" bash -c 'cd chicago
 for t in $LAID_TOOLS; do
   [ -f "chicago/4d/$t" ] && step "lay again: $t" bash -c "cd chicago/4d && python3 $t"
 done
+# Charles's coat (human_charles_coat.py, in the rebuild) reads its two reviewed parent
+# meshes from Git with lazy fetching OFF, so a blobless clone must hold them first. The
+# gate does this with the same bootstrap (check.sh: check_human_charles_coat.mjs
+# --acquire-reviewed-parents); the 2026-11-28 19:54 build failed at step 156/209 for
+# want of it. It fetches the two exact blobs by id from origin and verifies both hashes.
+if [ -f chicago/4d/tools/check_human_charles_coat.mjs ]; then
+  step "fetch the reviewed parents Charles's coat is built from" bash -c 'cd chicago/4d && node --input-type=module -e "
+import fs from \"node:fs\"; import path from \"node:path\";
+const m = await import(path.resolve(\"tools/check_human_charles_coat.mjs\"));
+console.log(JSON.stringify(m.ensureParents({ root: path.resolve(\"../..\"),
+  recipeRaw: fs.readFileSync(\"data/humans/materials/charles-coat-woven-v1.json\"), acquire: true })));"'
+fi
 step "rebuild the derived layer" bash -c 'cd chicago/4d && node tools/rederive.mjs --run'
 step "the lap's regeneration tail" bash -c 'cd chicago/4d \
   && node tools/stamp-changelog.mjs \

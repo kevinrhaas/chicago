@@ -18,6 +18,13 @@ shaded brows, strand-card hair, flat-coloured eyes opened wider than the picture
 picture of a face that face is its surface. So the stand-in's own pictures are laid on the
 fitted head:
 
+T-3848 also accepts six-view sheets: front, both three-quarter views, both profiles
+and rear. New records may name a pale studio background, observed per-panel clothing
+boundaries and a profile camera held to the head fit's pose. The three-quarter views
+keep their own cameras and visible sides; all six contribute to the same fixed-size
+runtime sheets. Those additions are opt-in; the earlier Grey records retain their
+four-view camera and background treatment.
+
   - the record data/humans/variation/skins/<PERSON>.json names the owner's turnaround sheet (four
     pictures of the stand-in's head on one sheet: front, the two sides, the back; kept in
     kevinrhaas/chicago-evidence, not in this repository) and, for each view, its quadrant and
@@ -206,7 +213,7 @@ EYES = {'px': (528, 838), 'size': 96}         # each eye's own iris, drawn from 
 EYE_CHROMA = (0.5, 0.8)                       # an iris shows where the picture has under this share of the cheek's chroma; the white, this
 EYE_ABOVE = 0.15                              # ...read from this share of its radius above its centre, and all below
 EYE_WHITE_COLOUR = 0.5                        # the whites keep this share of the colour read for them
-EYE_SHUT_PX = 2                               # no skin takes the front picture's eye openings, nor this many pixels round them (the lashes' line)
+EYE_SHUT_PX = 6                               # exclude the photographed opening and lash line from moving lid skin
 EYE_SKIN_M = (0.004, 0.007)                   # ...and the lids are skin, never hair: what lies this much past each opening's corners, and above and below it
 EYE_LID_COLOUR = 0.6                          # ...and take this share of the colour read for them (the lid lies in the brow's shade, which the renderer warms)
 EYE_DISC = 0.455                              # the iris fills this much of its square, centre to rim (the eye meshes' own UVs)
@@ -389,6 +396,7 @@ def fitted_head(person):
         X, rest, uv, tri, splits = refine(X, rest, uv, tri, lm)
     return {'X': X, 'rest': rest, 'tri': tri, 'uv': uv, 'asset': asset, 'person': person, 'kit_n': kit_n, 'splits': splits,
             'side_turn_deg': abs(side['yaw_deg']) if 'yaw_deg' in side else None,
+            'side_pose': side,
             'mp': {int(k[3:]): kidx[v['vertex']] for k, v in table['points'].items()},
             'lm': {k: kidx[v] for k, v in F.landmarks().items() if isinstance(v, int)}}
 
@@ -471,10 +479,21 @@ def solve_camera(P, ob, centre, yaws):
     return best.x
 
 
-def figure_mask(img):
+def figure_mask(img, pale_studio=False):
     """The figure against the sheet's white ground."""
     from scipy import ndimage
-    m = (img.min(2) < 236 / 255) | ((img.max(2) - img.min(2)) > 18 / 255)
+    if pale_studio:
+        # New reference sheets may have a softly shaded grey studio ground.
+        # Read its row-wise gradient from the empty side margins rather than
+        # classifying the entire panel as a head because it is not white.
+        H, W = img.shape[:2]
+        edges = [ndimage.median_filter(np.median(img[:, s], axis=1), size=(9, 1))
+                 for s in (slice(0, 8), slice(W - 8, W))]
+        across = np.linspace(0, 1, W)[None, :, None]
+        background = edges[0][:, None] * (1 - across) + edges[1][:, None] * across
+        m = np.max(np.abs(img - background), axis=2) > 14 / 255
+    else:
+        m = (img.min(2) < 236 / 255) | ((img.max(2) - img.min(2)) > 18 / 255)
     m = ndimage.binary_opening(m, iterations=1)
     lab, n = ndimage.label(m)
     if n > 1:
@@ -578,6 +597,56 @@ def side_camera(head, T, pts, fg, turn_deg, centre, size, scale, lower='menton')
     return cam, float(miss), {'rows': rows, 'edge': E}
 
 
+def view_turn_deg(spec, fitted_profile_turn):
+    """Only a true profile inherits the fitted profile camera.
+
+    A six-view sheet also has three-quarter pictures; turning those through the
+    profile's ninety degrees misregisters the cheeks and nose. Existing four-view
+    records retain their calibrated profile turns.
+    """
+    turn = spec['turn_deg']
+    return float(np.copysign(fitted_profile_turn or abs(turn), turn)) if spec['name'] in ('left', 'right') else float(turn)
+
+
+def fitted_profile_camera(head, pts, turn_deg, centre):
+    """Register a new turnaround to the pose that its profile head fit solved.
+
+    Dense profile landmarks on the hidden cheek are approximate. Letting those
+    rotate the head again can put its entire visible outline off the picture.
+    Hold the fitted pose and solve only positive scale and image translation
+    from the visible half, including the nose and lips on the midline.
+    """
+    from scipy.optimize import least_squares
+    pose, X, mp = head['side_pose'], head['X'], head['mp']
+    same = np.sign(turn_deg) == np.sign(pose['yaw_deg'])
+    cam = np.array([np.radians(turn_deg), np.radians(pose['pitch_deg']),
+                    np.radians(pose['nod_deg']) * (1 if same else -1), 1., 0., 0.])
+    near = 1 if turn_deg < 0 else -1
+    idx = [i for i in sorted(mp) if X[mp[i], 0] * near > -.003]
+    rows = np.array([mp[i] for i in idx])
+    ob = pts[idx]
+    Q = project(X[rows], cam, centre)[0]
+    cam[3] = np.linalg.norm(ob.max(0) - ob.min(0)) / np.linalg.norm(Q.max(0) - Q.min(0))
+    cam[4:] = ob.mean(0) - project(X[rows], cam, centre)[0].mean(0)
+    def res(q):
+        return (project(X[rows], np.r_[cam[:3], q], centre)[0] - ob).ravel()
+    cam[3:] = least_squares(res, cam[3:], bounds=([1e-6, -np.inf, -np.inf], [np.inf]*3),
+                           x_scale='jac', loss='soft_l1', f_scale=3).x
+    miss = np.linalg.norm(project(X[rows], cam, centre)[0] - ob, axis=1).mean() / cam[3] * 1000
+    if not np.isfinite(cam).all() or not np.isfinite(miss):
+        raise ValueError('turnaround profile camera did not register')
+    return cam, float(miss), {'rows': rows, 'at': ob}
+
+
+def clothing_cut_row(spec):
+    """An optional observed clothing boundary, translated from sheet to view."""
+    if spec.get('clothing_below_px') is None:return None
+    row = int(round(spec['clothing_below_px'] - spec['crop_px'][1]))
+    if not 0 <= row < spec['crop_px'][3] - spec['crop_px'][1]:
+        raise ValueError('clothing boundary outside view')
+    return row
+
+
 def read_views(rec, sheet, head):
     """Each view of the record: its picture, the figure in it, its camera, and what of it is
     clothing or jewellery."""
@@ -592,9 +661,10 @@ def read_views(rec, sheet, head):
         x0, y0, x1, y1 = spec['crop_px']
         img = sheet[y0:y1, x0:x1].copy()
         size = (x1 - x0, y1 - y0)
-        fg = figure_mask(img)
+        fg = figure_mask(img, rec.get('background') == 'pale_studio')
         pts = np.asarray(spec['points_px'], float) - np.array([x0, y0]) if spec.get('points_px') else None
-        v = {'name': spec['name'], 'img': img, 'fg': fg, 'size': size, 'pts': pts, 'mouth': spec.get('mouth')}
+        v = {'name': spec['name'], 'img': img, 'fg': fg, 'size': size, 'pts': pts, 'mouth': spec.get('mouth'),
+             'side': 'left' if spec.get('turn_deg', 0) < 0 else 'right', 'clothing_cut_row': clothing_cut_row(spec)}
         if spec['name'] == 'front':
             use = [i for i in idx if spec.get('camera') != 'upper_face' or X[mp[i], 1] > X[lm['subnasale'], 1] + 0.004]
             v['cam'] = solve_camera(X[[mp[i] for i in use]], pts[use], centre, (-0.3, 0.0, 0.3))
@@ -602,12 +672,25 @@ def read_views(rec, sheet, head):
             v['fit'] = {'rows': np.array([mp[i] for i in use]), 'at': pts[use]}
         elif spec['name'] == 'back':
             v['cam'] = np.array([np.pi, 0.0, 0.0, np.mean([w['cam'][3] for w in views if w['name'] in ('left', 'right')]), 0.0, 0.0])
+        elif abs(spec['turn_deg']) < 70:
+            # Three-quarter pictures show both eyes. Their camera is solved from
+            # the face correspondences; a profile-only silhouette solve can have
+            # no valid outline rows at this angle.
+            rows = np.array([mp[i] for i in idx])
+            turn = np.radians(spec['turn_deg'])
+            v['cam'] = solve_camera(X[rows], pts[idx], centre, (turn - .15, turn, turn + .15))
+            v['miss_mm'] = float(np.linalg.norm(project(X[rows], v['cam'], centre)[0] - pts[idx], axis=1).mean() / v['cam'][3] * 1000)
+            v['fit'] = {'rows': rows, 'at': pts[idx]}
         else:
             # A side view is turned as the fit placed its own side view (the face was shaped to
             # match the picture from there); with no such fit, as the record reads it by eye.
-            turn = np.copysign(head['side_turn_deg'] or abs(spec['turn_deg']), spec['turn_deg'])
-            v['cam'], v['miss_mm'], v['fit'] = side_camera(head, T, pts, fg, turn, centre, size, views[0]['cam'][3],
-                                                           'subnasale' if (rec.get('grow') or {}).get('beard') else 'menton')
+            turn = view_turn_deg(spec, head['side_turn_deg'])
+            if rec.get('profile_camera') == 'fitted_pose':
+                v['cam'], v['miss_mm'], v['fit'] = fitted_profile_camera(head, pts, turn, centre)
+                v['pose_locked'] = True
+            else:
+                v['cam'], v['miss_mm'], v['fit'] = side_camera(head, T, pts, fg, turn, centre, size, views[0]['cam'][3],
+                                                               'subnasale' if (rec.get('grow') or {}).get('beard') else 'menton')
         views.append(v)
     for v in views:
         img, fg, cam = v['img'], v['fg'], v['cam']
@@ -630,7 +713,9 @@ def read_views(rec, sheet, head):
         else:
             chin_row = project(X[lm['menton']][None], cam, centre)[0][0, 1]
         cloth = np.zeros((H, W), bool)
-        for k in big:
+        # An explicit observed boundary replaces colour-based collar detection:
+        # pale skin can connect to white lace and must not be cut out with it.
+        for k in big if v['clothing_cut_row'] is None else ():
             ys, xs = np.nonzero(lab == k)
             if ys.mean() < chin_row + 4:        # a grey temple, not a collar
                 continue
@@ -646,6 +731,11 @@ def read_views(rec, sheet, head):
             cloth[int(np.median(tops[:6])):, :cols.min()] = True
             cloth[int(np.median(tops[-6:])):, cols.max() + 1:] = True
         cloth = ndimage.binary_dilation(cloth, iterations=9)
+        if v['clothing_cut_row'] is not None:
+            # An explicit source-sheet reading also handles patterned lace that
+            # has no large, uniformly bright component. Coordinates stay in the
+            # original sheet; no clothing is copied onto the neck texture.
+            cloth[v['clothing_cut_row']:, :] = True
         if cloth.any():                          # below the collar's lowest top everything is clothing
             cloth[int(max(np.nonzero(cloth[:, x])[0].min() for x in np.nonzero(cloth.any(0))[0])):, :] = True
         if v['name'] in ('left', 'right') and (cloth & fg).any():
@@ -658,6 +748,12 @@ def read_views(rec, sheet, head):
             yx, yy = (px - cam[4]) / cam[3], -(py - cam[5]) / cam[3]
             yz = (xmid - centre[0] - Rt[0, 0] * yx - Rt[0, 1] * yy) / Rt[0, 2]
             v['nape_y'] = float(centre[1] + Rt[1, 0] * yx + Rt[1, 1] * yy + Rt[1, 2] * yz)
+        if v['name'] in ('left', 'right') and 'nape_y' not in v:
+            # White lace can merge into the pale background. The back camera's
+            # horizontal centring needs a point on the midline, not a measured
+            # nape height; its vertical position is set by the observed hair top.
+            v['nape_y'] = float(X[lm['menton'], 1] - .035)
+            v['nape_reconstructed'] = True
         jewel = np.zeros((H, W), bool)
         if rec.get('jewellery') == 'earrings':
             lobes = project(X[[lm['ear_lobe_r'], lm['ear_lobe_l']]], cam, centre)[0]
@@ -671,7 +767,8 @@ def read_views(rec, sheet, head):
                 v['img'] = diffuse_fill(img, jewel)
         v['good'] = (ndimage.binary_erosion(fg, iterations=6) & ~cloth).astype(np.float32)   # in from the white ground's halo
         v['head'] = fg & ~cloth                  # the head and its hair, down to the collar
-        v['left_out'] = {'clothing_px': int((cloth & fg).sum()), 'jewellery_px': int(jewel.sum())}
+        v['left_out'] = {'clothing_px': int((cloth & fg).sum()), 'jewellery_px': int(jewel.sum()),
+                         **({'nape_reconstructed':True} if v.get('nape_reconstructed') else {})}
     if len(views) > 2 and rec.get('line_up', True):
         line_up(views, X, np.unique(T), lm, centre, (rec.get('grow') or {}).get('max_cm', 8) / 100)
     return views, T, centre, xmid
@@ -965,6 +1062,28 @@ def lid_colours(front):
     return out
 
 
+def skin_around_eyes(img, points, pad_px=1):
+    """Replace photographic eye openings with the skin above and below them.
+
+    Preserve the surrounding photograph and its skin gradient. A single pale
+    colour on the moving lid made an obvious flat patch during a blink. Shared
+    by the atlas importer and full-head bake; eyeballs keep the original irises.
+    """
+    from PIL import Image, ImageDraw
+    rgb = np.asarray(img, dtype=float).copy()
+    H, W = rgb.shape[:2]
+    for ring, _, _ in EYE_RIMS:
+        mask = Image.new('1', (W, H))
+        ImageDraw.Draw(mask).polygon([tuple(points[i]) for i in ring], fill=1)
+        opening = np.asarray(mask)
+        for x in np.where(opening.any(axis=0))[0]:
+            ys = np.where(opening[:, x])[0]
+            top, bottom = max(0, ys[0] - pad_px), min(H - 1, ys[-1] + pad_px)
+            a, b = rgb[max(0, top - 2), x].copy(), rgb[min(H - 1, bottom + 2), x].copy()
+            rgb[top:bottom + 1, x] = np.linspace(a, b, bottom - top + 1)
+    return rgb
+
+
 def weld(rest):
     """The kit's vertices that are one point of the body (its UV layout splits them): a group each."""
     _, group = np.unique(np.round(rest / 1e-6).astype(np.int64), axis=0, return_inverse=True)
@@ -1213,12 +1332,17 @@ def line_up(views, X, hv, lm, centre, most):
     prices = [0.0] * n
     best = float(before.sum())
     step = np.tile(LINE_UP_STEP, (n, 1)).astype(float)
+    for i, v in enumerate(views):
+        if v.get('pose_locked'):
+            step[i, :3] = 0  # Keep the pose used to fit this profile's head.
     # A pattern search (the cost is a count of pixels, so it has no slope to follow): each
     # move in turn is tried a step either way and the better kept; when none helps the steps halve.
     while (step > LINE_UP_STEP / 16 + 1e-12).any():
         better = False
         for i in range(n):
             for k in range(d.shape[1]):
+                if step[i, k] == 0:
+                    continue
                 for sgn in (1.0, -1.0):
                     di = d[i].copy()
                     di[k] += sgn * step[i, k]
@@ -2027,6 +2151,12 @@ def bake(rec, sheet, head, smile_at=None):
         lids.pop('shut')
     X0, uv, mp, lm = head['X'], head['uv'], head['mp'], head['lm']
     eyes = read_eyes(views[0])
+    if rec.get('lid_skin'):
+        # Read the real irises first. Every photographed view then contributes
+        # skin to the lids, including profiles and three-quarter pictures.
+        for v in views:
+            if v['pts'] is not None:
+                v['img'] = skin_around_eyes(v['img'], v['pts'], EYE_SHUT_PX)
     # The hair's own shape: the skin pushed out to the pictures' outlines, and the pictures
     # laid on that (the cameras were found on the bare, fitted head).
     head['hair'], read = hair_shown(views, head, T, centre)
@@ -2086,15 +2216,6 @@ def bake(rec, sheet, head, smile_at=None):
                     src[use.index(i)] = at
             v['warp'] = RBFInterpolator(src, dst - src, kernel='thin_plate_spline', smoothing=2.0)
             Pw[hv] = P[hv] + v['warp'](P[hv])
-            # A record with `lid_skin`: the picture's eye openings, and the lashes round them, are
-            # the eyes' and never the lids'. Laid on William Grey's lids, which rest lower over the
-            # eye than the picture's, they stood as a dark band over each eye from the front
-            # (2026-11-15); laid on Sarah's they are what makes her eyes the picture's, so she has none.
-            if rec.get('lid_skin') and len(v['pts']) >= 478:
-                im = Image.new('L', v['size'], 0)
-                for rim, _, _ in EYE_RIMS:
-                    ImageDraw.Draw(im).polygon([tuple(q) for q in v['pts'][list(rim)]], fill=1)
-                v['eyes_px'] = ndimage.binary_dilation(np.asarray(im, bool), iterations=EYE_SHUT_PX).astype(np.float32)
         low = v['img'].min(2)
         ground = ndimage.binary_dilation((low > HAIR_GROUND[0]) & (v['img'].max(2) - low < HAIR_GROUND[1]), iterations=2)
         v.update(P=P, Pw=Pw, z=z, zb=ndimage.maximum_filter(zb, 3), nz=((normals(Xv) if smiling else N) @ F.rot(*v['cam'][:3]).T)[:, 2], ground=ground.astype(np.float32))
@@ -2109,8 +2230,6 @@ def bake(rec, sheet, head, smile_at=None):
     stand = np.zeros((TH, TW), np.float32)
     hairy = np.zeros((TH, TW), np.float32)
     facing = np.zeros((TH, TW, 3), np.float32)
-    lidded = np.zeros((TH, TW), np.float32)
-    across = np.zeros((TH, TW), np.float32)
     chin = X[lm['menton'], 1]
     ears_z = max(X0[lm[k], 2] for k in ('ear_top_l', 'ear_top_r', 'ear_lobe_l', 'ear_lobe_r'))
     tops_y = min(X0[lm['ear_top_l'], 1], X0[lm['ear_top_r'], 1])
@@ -2129,7 +2248,6 @@ def bake(rec, sheet, head, smile_at=None):
         lat = np.abs(pos[:, 0] - xmid)
         th = (thick[t] * b).sum(1)
         raw, square, cols, graze = [], [], [], []
-        lid_here = np.zeros(len(pos))
         for v in views:
             W, H = v['size']
             p = (v['P'][t] * b[:, :, None]).sum(1)
@@ -2141,18 +2259,16 @@ def bake(rec, sheet, head, smile_at=None):
             # ...and where the hair stands out, not the sheet's white ground seen through it
             w = w * (1 - smooth(0.002, 0.004, th) * smooth(0.1, 0.4, sample(v['ground'][:, :, None], pw)[:, 0]))
             shut = np.ones(len(pw))
-            for k in ('open_px', 'eyes_px'):
+            for k in ('open_px',):
                 if k in v:
                     shut = shut * (1 - sample(v[k][:, :, None], pw)[:, 0])
             graze.append(w * smooth(GRAZE[0], GRAZE[1], nz) * shut)
             if v['name'] == 'front':
                 w = w * smooth(0.12, 0.45, nz) * shut
-                if 'eyes_px' in v:
-                    lid_here = sample(v['eyes_px'][:, :, None], pw)[:, 0] * (zz > v['zb'][yi, xi] - 0.012)
             elif v['name'] == 'back':
                 w = w * smooth(0.10, 0.5, nz)
             else:
-                w = w * smooth(0.08, 0.4, nz) * smooth(-0.005, 0.02, (1.0 if v['name'] == 'left' else -1.0) * (pos[:, 0] - xmid))
+                w = w * smooth(0.08, 0.4, nz) * smooth(-0.005, 0.02, (1.0 if v['side'] == 'left' else -1.0) * (pos[:, 0] - xmid))
             raw.append(w)
             square.append(np.clip(nz, 0, 1))
             cols.append(sample(v['img'], pw))
@@ -2162,7 +2278,8 @@ def bake(rec, sheet, head, smile_at=None):
         # and laid on the hair's own front it stood as a dark strip down the temple from the side.
         temple = (smooth(ears_z - 0.01, ears_z + 0.005, pos[:, 2]) * smooth(0.035, 0.05, lat) * smooth(0.001, 0.004, th)
                   * smooth(tops_y - 0.035, tops_y - 0.015, pos[:, 1]))
-        raw[:, 0] *= 1 - HAIR_TEMPLE * temple * smooth(0.05, 0.25, raw[:, 1:3].max(1))
+        side_views = [k for k, v in enumerate(views) if v['name'] not in ('front', 'back')]
+        raw[:, 0] *= 1 - HAIR_TEMPLE * temple * smooth(0.05, 0.25, raw[:, side_views].max(1))
         # ...and what the front picture shows of it as shade (it looks past the locks, into the
         # hair's own shadow: laid on the hair, a black notch at the hairline from the side) is
         # no picture's, and the hair there takes the hair's beside it.
@@ -2186,10 +2303,10 @@ def bake(rec, sheet, head, smile_at=None):
         # over an ear, and what it shows there, laid on hair a side picture also sees, stood as
         # scraps of another colour round the ear), and the skin, an ear above all, to its own
         # side's picture before any other.
-        less = np.ones((len(pos), 4))
+        less = np.ones((len(pos), len(views)))
         less[:, 0] = 1 - HAIR_FRONT_LESS * smooth(lobes_y - 0.01, lobes_y + 0.005, pos[:, 1])
         each = (raw * square ** 2 * less) ** 2
-        side = (raw * np.array([0.2, 1.0, 1.0, 0.2])) ** 2
+        side = (raw * np.array([.2 if v['name'] in ('front', 'back') else 1. for v in views])) ** 2
         stands = smooth(0.002, 0.006, th)[:, None]
         each = each / np.maximum(each.sum(1, keepdims=True), 1e-9) * stands + side / np.maximum(side.sum(1, keepdims=True), 1e-9) * (1 - stands)
         each = each * np.clip(raw.max(1, keepdims=True) * 3, 0, 1)
@@ -2206,8 +2323,6 @@ def bake(rec, sheet, head, smile_at=None):
         seen[y0:y1, x0:x1][m] = np.clip(tot, 0, 1)
         cover[y0:y1, x0:x1][m] = True
         front[y0:y1, x0:x1][m] = ws[:, 0]
-        lidded[y0:y1, x0:x1][m] = lid_here
-        across[y0:y1, x0:x1][m] = pos[:, 0] - xmid
         lateral[y0:y1, x0:x1][m] = lat
         height[y0:y1, x0:x1][m] = pos[:, 1]
         stand[y0:y1, x0:x1][m] = th
@@ -2237,12 +2352,6 @@ def bake(rec, sheet, head, smile_at=None):
         tex = mirror_fill(tex, hole & hairs, hairs & ~hole)
         hole &= ~hairs
     tex = diffuse_fill(tex, hole | ~cover, known=cover & ~hole)
-    # The lids the front picture's eye openings fell on take its own lids' skin, one colour for
-    # each eye: filled from beside them they took the lashes' and the crease's shade.
-    for rim, colour in lid_colours(views[0]) if rec.get('lid_skin') else ():
-        c = X0[[mp[i] for i in rim if i in mp]][:, 0].mean() - xmid
-        on = cover & (np.sign(across) == np.sign(c))
-        tex[on] = tex[on] * (1 - smooth(0.25, 0.75, lidded[on]))[:, None] + colour * smooth(0.25, 0.75, lidded[on])[:, None]
     # The mask draws in from where the pictures stop, feathered, and bleeds past each island's edge.
     alpha = np.where(cover, ndimage.minimum_filter(np.where(cover, alpha, 1.0), 9), 0)
     soft = ndimage.gaussian_filter(np.where(cover, alpha, 0), 4.0) / np.maximum(ndimage.gaussian_filter(cover.astype(np.float32), 4.0), 1e-3)
@@ -2515,6 +2624,9 @@ def run(person, sheet_path, model=None, preview_path=None, smile_at=None):
     from PIL import Image
     path = SKINS / f'{person}.json'
     rec = json.loads(path.read_text())
+    # Eyeballs carry the photographic eyes; moving eyelids carry skin.
+    # Record the choice explicitly on every newly baked full-head mapping.
+    rec.setdefault('lid_skin', True)
     if rec['sheet'].get('sha256') and sha256(sheet_path) != rec['sheet']['sha256']:
         sys.exit(f"{person}: {sheet_path} is not the sheet the record names (SHA-256 differs)")
     if model:
@@ -2552,6 +2664,17 @@ def check():
         if not t:
             bad.append(f'{person}: no texture baked')
             continue
+        if rec.get('profile_camera') == 'fitted_pose':
+            expected = {'front', 'left45', 'left', 'right45', 'right', 'back'}
+            cameras = rec.get('cameras') or {}
+            if {v['name'] for v in rec['views']} != expected or set(cameras) != expected:
+                bad.append(f'{person}: the six-view turnaround has missing coverage')
+            side = json.loads((F.FITS / f'{person}.json').read_text())['fit']['views']['side_camera']
+            for name, c in cameras.items():
+                if not all(np.isfinite(c.get(k, np.nan)) for k in ('yaw_deg', 'pitch_deg', 'roll_deg', 'px_per_m')) or c.get('px_per_m', 0) <= 0:
+                    bad.append(f'{person}: {name} camera is not finite and positive')
+                if name in ('left', 'right') and abs(abs(c['yaw_deg']) - abs(side['yaw_deg'])) > .2:
+                    bad.append(f'{person}: {name} texture camera no longer uses the fitted profile pose')
         f = ROOT / t['file']
         if not f.exists():
             bad.append(f"{person}: {t['file']} is missing")
