@@ -13,7 +13,7 @@
  */
 import assert from 'node:assert/strict';
 import { deleteMyData } from '../renderers/web/js/student-data.js';
-import { myRights, cloudState, setCloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist } from '../renderers/web/js/launch-rights.js';
+import { myRights, cloudState, setCloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist, inviteWrite, inviteId, inviteStatus } from '../renderers/web/js/launch-rights.js';
 
 const HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
 const PROJECT = 'demo-test';
@@ -91,6 +91,22 @@ ok((await leaveWaitlist({ ...as(owner), email: 'fay@school.org' })).ok && (await
 await joinWaitlist(as(ann));
 const gone2 = await deleteMyData(as(ann));
 ok(!gone2.failed.includes('waitlist') && !(await myRights(as(ann))).waiting, `Delete my saved data takes her waitlist row (${gone2.failed})`);
+
+// T-3850: invitations ride the grant, as the admin themself, only for an address with rights.
+const g = await grant({ ...as(owner), email: 'gus@school.org', rights: ['cloud'], invite: { site: 'live' } });
+ok(g.ok && g.invite, `the owner's grant carries its invitation in one commit (${g.why || ''})`);
+ok((await inviteStatus({ ...as(owner), id: g.invite, tries: 1 })).status === 'waiting', 'the owner reads it back (no function here, so it waits)');
+ok((await inviteStatus({ ...as(eve), id: g.invite, tries: 1 })).why === 'refused', 'a player cannot read it');
+ok((await grant({ ...as(owner), email: 'ben@school.org', rights: ['cloud', 'admin'] })).ok, 'the owner makes Ben an admin again');
+ok((await letIn({ ...as(ben), email: 'hal@school.org', invite: { site: 'dev' } })).ok, 'an admin lets someone in and invites them');
+raw = await commitAs(owner, [inviteWrite(root, { id: inviteId(), email: 'nobody@school.org', by: 'owner@example.com' })]);
+ok(raw.status === 403, 'no invitation to an address without rights');
+raw = await commitAs(ben, [inviteWrite(root, { id: inviteId(), email: 'gus@school.org', by: 'owner@example.com' })]);
+ok(raw.status === 403, 'nor in someone else\'s name');
+raw = await commitAs(eve, [inviteWrite(root, { id: inviteId(), email: 'eve@school.org', by: 'eve@school.org' })]);
+ok(raw.status === 403, 'nor by a player, even to herself');
+raw = await commitAs(owner, [{ ...inviteWrite(root, { id: inviteId(), email: 'gus@school.org', by: 'owner@example.com' }), update: { ...inviteWrite(root, { id: 'x'.repeat(20), email: 'gus@school.org', by: 'owner@example.com' }).update, name: `${root}/invites/${inviteId()}`, fields: { ...inviteWrite(root, { id: 'y'.repeat(20), email: 'gus@school.org', by: 'owner@example.com' }).update.fields, to: { stringValue: 'stranger@else.org' } } } }]);
+ok(raw.status === 403, 'nor with a field the rule does not list');
 
 ok((await cloudState(as(ann))).ready === false, 'cloud play is closed until the owner opens it');
 ok((await setCloudState({ ...as(ann), ready: true })).why === 'refused', 'a player cannot open it');

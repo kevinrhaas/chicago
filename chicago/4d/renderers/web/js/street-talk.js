@@ -24,6 +24,13 @@
  * across the street and plain words beside it. While their chat is voiced the day keeps them at it
  * until the conversation ends (`voiceChat`), and the speaker's jaw follows the voice.
  *
+ * The owner, 2026-11-28 again: "make sure that the people who are chatting are standing together
+ * and chatting and not walking around aimlessly". Two found at rest side by side who are not a
+ * chat of the day's are stood still where they are and turned to each other first (human-days.js
+ * `pairUp`: their work waits until the talk is over), or not voiced at all; a day's chat still
+ * walking its last steps together is not yet talking; and a conversation stops the moment either
+ * of the two sets off walking.
+ *
  * Who answers a greeting: an adult of the scene's `people` (their voice, and where they come from), drawn
  * and out of doors within STREET.reach_m of the visitor, not a jaunt's host, and not one who
  * spoke in the last STREET.again_s. Nobody speaks over a jaunt's voice (`busy`), with sound or
@@ -48,7 +55,7 @@ export const STREET = Object.freeze({
   look_s: 2,            // between looks for a chat to overhear
   turn_gap_s: [0.35, 0.9], // between one turn and the next
   caption_m: 7,         // near enough that the words are captioned
-  pair_m: 2.6,          // two standing this near, out of doors, are taken to be talking together
+  pair_m: 2.2,          // two standing this near, out of doors, are taken to be talking together
   apart_m: 3.6,         // and once they stand further apart than this, they have stopped
   again_s: 300,         // before the same two are overheard again
   greet_level: 0.85,    // a greeting answered is said to you, a little louder
@@ -243,6 +250,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   }
 
   const standing = (a) => !a.path || !!a.path.arrived;
+  const walking = (a) => !!a && !standing(a);
   /** Who is talking together: the day's two-person chats (human-days.js `chats`), and any two
    *  voiced people standing out of doors within STREET.pair_m of each other (a household out at
    *  its door together, as the crowd hands them over), each pair once. */
@@ -276,11 +284,22 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       if (fits.length) best = { chat, pair, d, pick: fits[Math.floor(random() * fits.length) % fits.length] };
     }
     if (!best) return;
-    const { chat, pair, pick } = best;
-    chatsDone.set(chat.id, clock); talked.add(pick.talk.id);
+    let { chat } = best;
+    const { pair, pick } = best;
+    chatsDone.set(chat.id, clock);
+    const hold = 12 * pick.talk.turns.length + 20;   // long enough for every turn and its breath
+    // Two met at rest are stood still to talk it through, turned to each other, their day
+    // waiting (human-days.js pairUp): nobody talks a conversation walking off about the yard.
+    if (chat.pair && days?.pairUp) {
+      const id = days.pairUp(pair[0].actor, pair[1].actor, hold);
+      if (id == null) return;
+      chatsDone.set(id, clock);
+      chat = { id, members: chat.members, pair: false, held: true };
+    }
+    talked.add(pick.talk.id);
     if (talked.size >= doc.conversations.length * 0.8) talked.clear();
-    // Long enough for every turn and its breath; the day lets them part when it is done.
-    if (!chat.pair) days?.voiceChat?.(chat.id, 12 * pick.talk.turns.length + 20);
+    // The day lets them part when it is done.
+    if (!chat.pair && !chat.held) days?.voiceChat?.(chat.id, hold);
     talk = { chat: chat.id, pair: !!chat.pair, talk: pick.talk, speakers: pick.a ? [pair[1], pair[0]] : pair, turn: 0, wait: clock };
   }
 
@@ -306,6 +325,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
       if (speaking) {
         const a = speaking.actor;
         if (!a || a.disposed || a.indoors || busy() || speech()?.audible === false) { stop(); return; }
+        if (talk && talk.speakers.some((p) => walking(p.actor))) { stop(); return; }   // one has set off: the talk is over
         place(a, speaking.level);
         let level = null;
         if (routed?.ear && el && !el.paused) { routed.ear.getByteTimeDomainData(routed.samples); level = voiceLevel(routed.samples); }
@@ -318,7 +338,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
         const t = talk.talk.turns[talk.turn], who = talk.speakers[t.who === 'a' ? 0 : 1];
         if (!who?.actor || who.actor.disposed || who.actor.indoors) { endTalk(); return; }
         const [x, y] = talk.speakers.map((p) => p.actor);
-        if (Math.hypot(x.e - y.e, x.n - y.n) > STREET.apart_m) { endTalk(); return; }   // they have parted
+        if (Math.hypot(x.e - y.e, x.n - y.n) > STREET.apart_m || walking(x) || walking(y)) { endTalk(); return; }   // they have parted
         if (!(distanceTo(who.actor) < STREET.hear_m)) { endTalk(); return; }   // walked out of earshot: they talk on unheard
         if (!play(who, byId.get(t.line), 'talk', STREET.level)) endTalk();
         return;
