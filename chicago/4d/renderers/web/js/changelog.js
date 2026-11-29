@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3354, ts: '2026-11-29T06:27:10.119Z', date: 'Nov 29, 2026, 12:27 AM CT', title: 'No blob drawn over people standing close', kind: 'fix',
+    items: [
+      'Someone waiting to be drawn in full no longer shows as a rough shape inside the person beside them.',
+      'People you walk up to turn into themselves sooner: their simplest finished look is kept ready nearby.',
+    ] },
   { v: 3353, ts: '2026-11-29T06:15:33.235Z', date: 'Nov 29, 2026, 12:15 AM CT', title: 'Cloud play on a Mac: no accent picker while walking', kind: 'fix',
     items: [
       'Holding A or any letter to walk keeps walking; the à á â choices stay away.',

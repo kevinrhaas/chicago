@@ -1,8 +1,0 @@
-{
-  "title": "No blob drawn over people standing close",
-  "kind": "fix",
-  "items": [
-    "Someone waiting to be drawn in full no longer shows as a rough shape inside the person beside them.",
-    "People you walk up to turn into themselves sooner: their simplest finished look is kept ready nearby."
-  ]
-}
