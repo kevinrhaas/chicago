@@ -5,6 +5,7 @@
  *   node tools/measure_frame_costs.mjs [--years 1904,1871,1812] [--only desktop|phone]
  *        [--seconds 5] [--min-ms 0.25] [--toggles a,b] [--headless] [--json f]
  *        [--detail full|balanced|light|auto] [--quality 2|1.5|1|auto] [--pacing fixed|fast|adaptive]
+ *        [--desktop-size 1280x800@2]
  *
  * The view-occlusion filter was kept on for months from triangle counts and was about 40 % of
  * every frame (T-3855, 2026-11-29). This asks the same question of everything else the frame
@@ -54,6 +55,8 @@ const DESKTOP_DETAIL = arg('detail', 'full');
 const DESKTOP_QUALITY = arg('quality', '2');
 // `--pacing fast` keeps a weak computer's own Fast pacing (shadows every other frame, lower scale).
 const PACING = arg('pacing', 'fixed');
+// `--desktop-size 1920x1080@1`: the desktop window as a weak PC's monitor is.
+const [DW, DH, DS] = (arg('desktop-size', '1280x800@2').match(/^(\d+)x(\d+)@([\d.]+)$/) ?? [0, 1280, 800, 2]).slice(1).map(Number);
 
 /** Where each year is read: its busiest everyday stand, and for 1871 the fire night downtown. */
 const STANDS = {
@@ -63,7 +66,7 @@ const STANDS = {
 };
 const VIEWPORTS = [
   // Kevin's "High": Full detail, Sharpness High (2x).
-  { id: 'desktop', width: 1280, height: 800, scale: 2, touch: false, mobile: false, detail: DESKTOP_DETAIL === 'auto' ? null : DESKTOP_DETAIL,
+  { id: 'desktop', width: DW, height: DH, scale: DS, touch: false, mobile: false, detail: DESKTOP_DETAIL === 'auto' ? null : DESKTOP_DETAIL,
     quality: DESKTOP_QUALITY === 'auto' ? null : Number(DESKTOP_QUALITY) },
   // A phone as the town treats one: touch, its own detail and sharpness choice.
   { id: 'phone', width: 390, height: 780, scale: 3, touch: true, mobile: true, detail: null, quality: null },
