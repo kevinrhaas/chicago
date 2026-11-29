@@ -1,0 +1,28 @@
+{
+ "structure_id": "tucker_smith_house_2140_prairie",
+ "source_id": "chicagology_2140_photo_b",
+ "library_image": "a20-chicagology-2140-photo-b",
+ "photo": "../../sources/assets/tucker_2140_photos_t3801/chicagology_2140_photo_b.jpg",
+ "image_px": [
+  1462,
+  1606
+ ],
+ "principal_px": [
+  782.8,
+  1416.2
+ ],
+ "focal_px": 5597.0,
+ "eye": [
+  41.13,
+  -62.84,
+  1.18
+ ],
+ "yaw_deg": -24.81,
+ "sun_uvy": [
+  0.55,
+  -0.6,
+  0.58
+ ],
+ "scene": "1904",
+ "solve": "DERIVED FOR T-3801, not fitted anew: this print is a crop of the same negative as the Van Osdel print (glessner_2140_vanosdel.json; the same hydrant, gas lamp, bare tree and tree guards in the same places). Registered by normalised cross-correlation of this copy, resampled, against the Van Osdel copy over scales 2.90-3.25: peak 0.99 at a scale of 3.150 (3.1509 across, 3.1490 down, so square pixels) with this print's origin at the Van Osdel copy's (89, 10). So a point at (x, y) here is (89 + x/3.150, 10 + y/3.150) there, and this camera is that one's eye, yaw and light with focal 1776.8 x 3.150 = 5597.0 px and principal ((337.5 - 89) x 3.150, (459.6 - 10) x 3.150) = (782.8, 1416.2). Its residuals are that camera's (1.9 px RMS on that copy, so about 6 px here, plus about 1.6 px from the registration's whole-pixel offset). DATE: after 1890 (the Murdoch house at 2130 in the uncropped print), and before the spires (photo A, no earlier than 1905): every tower crowned flat with iron cresting."
+}

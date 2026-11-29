@@ -351,7 +351,9 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
   const config = await json('transport/riding/saddle_horses.json');
   const rows = (config.rows ?? []).filter(r => r.scene === sceneId);
   const riderRows = (config.riders ?? []).filter(r => r.scene === sceneId);
-  if ((!rows.length && !riderRows.length) || !config.tack?.[sceneId]) return null;
+  // T-3816: a year with neither still mounts for its scenes' riders (saddle_horses.json stage_scenes).
+  const stageOnly = (config.stage_scenes ?? []).includes(sceneId);
+  if ((!rows.length && !riderRows.length && !stageOnly) || !config.tack?.[sceneId]) return null;
   const loops = await json('transport/driven/loops.json');
   const spec = loops.horse_models?.[config.horse_model];
   if (!spec?.walk_clip_file) throw Error('riding: the saddle horse model is not in the driven horses');

@@ -1342,7 +1342,10 @@ export async function createFlora({
   /** Resolved once, from the scene graph, at the first update. */
   let sunFound = false;
   // T-3331: a new hour moves the sun, its colour and the fill; find them again.
-  onDaylight(() => { sunFound = false; });
+  // Let go of on dispose (Bill's PC, 2026-11-29): the listener held this whole planting, its
+  // meshes and their arrays, after a detail change replaced it, ~150 MB more per change in
+  // 1835 and 1812 that no collection could free.
+  disposables.push({ dispose: onDaylight(() => { sunFound = false; }) });
 
   // One procedural atlas for every understory family; no network texture or
   // extra draw call. Alpha is clipped before lighting and still writes depth.
@@ -8646,7 +8649,7 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
       uChiSunCol: uniforms.uChiSunCol,
       uChiSky: uniforms.uChiSky,
       uChiFoliage: uniforms.uChiFoliage,
-      uChiSpring: seasonUniforms.uChiFresh,
+      uChiSpring: seasonUniforms.uChiSpringView,
     });
     if (gpuNear) Object.assign(shader.uniforms, gpuNear.uniforms);
     shader.vertexShader = `

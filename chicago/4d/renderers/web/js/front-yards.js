@@ -52,6 +52,7 @@ import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
 import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
 import { resolveBases } from './scene-loader.js';
 import { patchSeason } from './season.js';
+import { datedLeafColour } from './tree-phenology.js';
 
 const CONF = { attested: 0, inferred: 0.5, reconstructed: 1 };
 // The level-topped ivy of a stretch a picture shows wholly clothed (T-1881): the mantle itself,
@@ -210,10 +211,15 @@ const SEASON_LOOK = {
 const BEDDED = { summer: true, fall: true };
 
 /** A plant's spec as the Season shows it: its own leaf, crown and bloom for the day. */
-export function seasonSpec(key, spec, mode) {
+export function seasonSpec(key, spec, mode, date = null) {
   const look = SEASON_LOOK[key]?.[mode];
   if (!look) return spec;
-  const out = { ...spec, dark: look.dark ?? spec.dark, light: look.light ?? spec.light };
+  const phase = datedLeafColour(mode, date);
+  const k = mode === 'spring' ? phase?.fresh : mode === 'fall' ? phase?.turn : null;
+  const colour = name => Number.isFinite(k) && look[name] != null && spec[name] != null
+    ? new THREE.Color(spec[name]).lerp(new THREE.Color(look[name]), k).getHex() : look[name] ?? spec[name];
+  const out = { ...spec, dark: colour('dark'), light: colour('light'),
+    summerPalette: spec.summerPalette ?? { dark: spec.dark, light: spec.light } };
   if (look.crown) out.seasonCrown = look.crown;
   if ('bloom' in look) {
     if (look.bloom) out.bloom = look.bloom; else delete out.bloom;
@@ -565,13 +571,13 @@ export async function createFrontYards({
     bark: 0x6b5a48, conf, sinkM: 0 });
 
   let forest = null;
-  let current = { mode: null, detail: null }, applied = { ...current };
+  let current = { mode: null, detail: null, date: null }, applied = { ...current };
   let buildRevision = 0, disposed = false;
   let pending = Promise.resolve();
-  const build = (wantMode, wantDetail) => {
+  const build = (wantMode, wantDetail, date = current.date) => {
     if (disposed) return pending;
     const mine = ++buildRevision;
-    current = { mode: wantMode, detail: wantDetail };
+    current = { mode: wantMode, detail: wantDetail, date };
     pending = pending.catch(() => {}).then(async () => {
       if (disposed || mine !== buildRevision) return;
       try {
@@ -585,19 +591,21 @@ export async function createFrontYards({
             // Its +x out of the wall: a compass bearing turned into the batches' yaw.
             // a pictured stretch wholly clothed keeps its own level-topped variants, and the low
             // patches under its windows theirs, so neither is grown at the other's height (T-1881)
-            const spec = { ...seasonSpec('ivy', ivySpec(p.mantle === 'mantle_ring' ? RING_W_M : 2.4, 6, p.conf), wantMode),
+            const spec = { ...seasonSpec('ivy', ivySpec(p.mantle === 'mantle_ring' ? RING_W_M : 2.4, 6, p.conf), wantMode, date),
               ...(p.mantle ? { arch: p.mantle } : {}) };
             grown.add({ ...spec, h: [p.h, p.h] }, p.x, p.y, p.z, 1,
               { yaw: Math.PI / 2 - (p.facing * Math.PI) / 180, crownW: p.w });
             continue;
           }
-          const spec = seasonSpec(p.plant, specOf(p.plant, p.conf), wantMode);
+          const spec = seasonSpec(p.plant, specOf(p.plant, p.conf), wantMode, date);
           const own = spec.own && p.w ? { crownW: [p.w, p.w], own: `${p.h}x${p.w}` } : {};
           grown.add({ ...spec, h: [p.h, p.h], ...own }, p.x, p.y, p.z, 1, { crownW: p.w ?? null });
         }
         const pause = checkpoint(); if (pause) await pause;
-        const candidate = await grown.build({ ...mats, checkpoint, season: SEASON[wantMode] ?? {} });
+        const candidate = await grown.build({ ...mats, checkpoint,
+          season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
         if (disposed || mine !== buildRevision) { candidate.dispose(); return; }
+        mats.setLeafFlutter?.(wantDetail !== 'light');
         const bumpMap = wantDetail === 'light' ? null : leafRelief;
         if (mats.leafMat.bumpMap !== bumpMap) {
           mats.leafMat.bumpMap = bumpMap;
@@ -610,7 +618,7 @@ export async function createFrontYards({
         stats.mode = wantMode; stats.detail = wantDetail;
         stats.drawCalls = forest.stats.drawCalls + (beds.length ? 1 : 0);
         stats.grown = forest.stats;
-        applied = { mode: wantMode, detail: wantDetail };
+        applied = { mode: wantMode, detail: wantDetail, date };
       } catch (error) {
         if (mine === buildRevision) current = { ...applied };
         throw error;
@@ -633,10 +641,10 @@ export async function createFrontYards({
     if (d === current.detail) return pending;
     await build(current.mode, d);
   };
-  out.setSeason = async (m) => {
+  out.setSeason = async (m, { date = current.date } = {}) => {
     const want = SEASON[m] ? m : 'summer';
-    if (want === current.mode) return pending;
-    await build(want, current.detail);
+    if (want === current.mode && date === current.date) return pending;
+    await build(want, current.detail, date);
   };
   /** Deal now, from this eye (a still frame for a reading or a shot). */
   out.settle = (camera) => {

@@ -33205,7 +33205,7 @@ setback or in the court before 1946, when the court was paved for parking.
 ### L-draft-district-edges-2982 — The district's four named context buildings stood up as drafts: the three East Twentieth Street rowhouses, the Hanford and Wheeler-Kohn houses on Calumet, and Second Presbyterian with its 1904 spire
 
 **Covers:** `hanford_house_2008_calumet_coach_house.draft_1904.form.draft_elevation`, `hanford_house_2008_calumet_coach_house.draft_1904.form.draft`, `wheeler_kohn_house_2018_calumet.draft_1904.form.draft_elevation`, `wheeler_kohn_house_2018_calumet.draft_1904.form.draft`, `wheeler_kohn_house_2018_calumet_coach_house.draft_1904.form.draft_elevation`, `wheeler_kohn_house_2018_calumet_coach_house.draft_1904.form.draft`, `second_presbyterian_church_1936_michigan.draft_1904.form.draft_elevation`, `second_presbyterian_church_1936_michigan.draft_1904.form.draft`, `second_presbyterian_church_1936_michigan.draft_1904.position`, `second_presbyterian_church_1936_michigan.draft_1904.form.stories`
-**Retired in part:** 217 East Twentieth Street, the corner rowhouse, by T-3781 (piece 1 of T-1939), which refined it in place on the K01 frontage kit under `L-k01-217-e20th-3781`, under the same id; its draft attributes are gone. 213 and 215 by T-3782 (piece 2 of T-1939), which refined them in place on the K01 frontage kit under `L-k01-213-215-e20th-3782`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by T-3790 (piece 1 of T-1940, the X02 package), which refined it in place on the K01 frontage kit under `L-k01-2008-calumet-3790`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are T-3791's).
+**Retired in part:** 217 East Twentieth Street, the corner rowhouse, by T-3781 (piece 1 of T-1939), which refined it in place on the K01 frontage kit under `L-k01-217-e20th-3781`, under the same id; its draft attributes are gone. 213 and 215 by T-3782 (piece 2 of T-1939), which refined them in place on the K01 frontage kit under `L-k01-213-215-e20th-3782`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by T-3790 (piece 1 of T-1940, the X02 package), which refined it in place on the K01 frontage kit under `L-k01-2008-calumet-3790`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are T-3791's). Second Presbyterian's tower and east front, in part, by T-3837 (piece 1 of T-1942): its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `L-2ndpres-tower-front-3837`; the south flank, the hall and the north aisle range keep the draft's sash until T-3838.
 **Decision:** the district draft's named context buildings off Prairie Avenue (T-2982, piece 1 of
 T-2162), run by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is
 invented" and "What is not" hold here word for word. The five houses are read off sheet 35 in a
@@ -45374,7 +45374,7 @@ eave (11.0 m) and its south-facing gable (to 14.6 m); the places of two of its t
 
 **What is invented.** The brick's colour (pressed red: the print is monochrome); the walls' thickness; the
 north flank's and rear's common brick and every light there; the plain stone heads over the street lights;
-the stoop's width, tread and landing; the turret's rounded apron; the slopes behind the gable (a hip at 49
+the stoop's width (its going, landing and straight-falling cheeks are read off the print since T-3634); the turret's rounded apron; the slopes behind the gable (a hip at 49
 degrees, its street end hidden by the gable); the body behind the front block (a slate hip, two storeys)
 and the ranges' storeys, flat roofs and lights; the picket fence's run past the print's right edge, to the south
 wing's rear corner, and its pale paint's colour (T-3634); the yard.
@@ -45402,7 +45402,7 @@ record (`data/reference_views/high_house_2021_prairie/chicagology_photo.match.js
 **How to resolve:** T-3635 signs off the image gate for 2021 with 2017's; a picture of the north flank or the
 rear, the 1940 Daily News article's own illustration, or a K01 brick porch behind an arch would replace the
 invented parts.
-**Covers:** `high_house_2021_prairie.as_mapped_1904.form.wall_thickness_front_m`, `high_house_2021_prairie.as_mapped_1904.form.wall_thickness_side_m`, `high_house_2021_prairie.as_mapped_1904.form.service_wall_brick`, `high_house_2021_prairie.as_mapped_1904.form.street_front_trim`, `high_house_2021_prairie.as_mapped_1904.form.stair_tread_m`, `high_house_2021_prairie.as_mapped_1904.form.stair_landing_depth_m`, `high_house_2021_prairie.as_mapped_1904.form.stoop_width_m`, `high_house_2021_prairie.as_mapped_1904.form.side_bays`, `high_house_2021_prairie.as_mapped_1904.form.rear_bays`, `high_house_2021_prairie.as_mapped_1904.form.boundary`, `high_house_2021_prairie.as_mapped_1904.form.yard`
+**Covers:** `high_house_2021_prairie.as_mapped_1904.form.wall_thickness_front_m`, `high_house_2021_prairie.as_mapped_1904.form.wall_thickness_side_m`, `high_house_2021_prairie.as_mapped_1904.form.service_wall_brick`, `high_house_2021_prairie.as_mapped_1904.form.street_front_trim`, `high_house_2021_prairie.as_mapped_1904.form.stoop_width_m`, `high_house_2021_prairie.as_mapped_1904.form.side_bays`, `high_house_2021_prairie.as_mapped_1904.form.rear_bays`, `high_house_2021_prairie.as_mapped_1904.form.boundary`, `high_house_2021_prairie.as_mapped_1904.form.yard`
 **Ticket:** T-3633 (piece 1 of T-1917, S08).
 **Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
 **Recorded:** 2026-11-17 (T-3633).
@@ -47576,15 +47576,32 @@ the fire reaches it (`renderers/web/js/fire-scenes.js` `streetKind`: ahead withi
 within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of
 the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a
 loop (a device of the reconstruction, not a claim that the same family went by twice).
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes in free roam).
+**The street's traffic in free roam (T-3816, last part, 2026-11-29):** the owner, 2026-11-28: "lots of
+things could do that and then you would have chaotic traffic the way I imagine it is". In the same
+plan, the street's roadway carries wagons and a rider, from the same accounts: express wagons with a
+household's goods ("Expressmen ... asking from twenty to fifty dollars for conveying a small load a few
+blocks", A p. 729), a dray with a store's goods ("The draymen and expressmen ... hurried their heavy
+teams", A p. 756; "A large truck, loaded with ready-made clothing", A p. 725), loads alight on their
+wagons (Frear, A p. 736), and the one runaway (White, A p. 730). Reconstructed: the empty wagon going
+back toward the fire for another load (the carters' load after load at a price, A pp. 729, 757, read
+as an inference); the man riding his horse out of it (the accounts have horses in the streets,
+"Droves of horses ... moving under some sort of guidance", A p. 734, but no rider described there);
+his saddle (the 1835 English hunting saddle, still the common one) and his dress (the 1904 working
+driver's); which town team stands for which wagon, their loads, paces (a trot 3.0 m/s, a dray's walk
+1.7, a rider's canter 4.2, the runaway's gallop 9.5) and lanes; which come to which street by its
+minutes (`fire-scenes.js` `TRAFFIC`: the load alight only within a quarter hour of the fire, the
+runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out
+of sight, on a loop, as the people's is.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
 stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
 `loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
-(`GROUPS`, `WALKING`, `planScenes`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes in free roam).
+(`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
+`data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -47897,6 +47914,34 @@ generic ocular detail, not measured individual anatomy; existing iris maps are r
 **Ticket:** T-3848.
 **Recorded:** 2026-11-28.
 
+
+### L-1871-tree-ways-3740 — Reconstructed street planting clear of ways in
+**Liberty:** the existing 1871 street planting keeps its identities, age mix, species proxy and density, but its virtual 0.9 m tree-box envelope now stands clear of reconstructed house doors, picket gates and steps, board crossings, corners and street furniture. The planter projects the same house-front and kit entrance rules the renderer uses onto the walk and moves an obstructing stem to the nearest clear position within 4.2 m. These are usable reconstructed ways, not measured historical planting locations. The original basis remains L-1871-streetscape.
+**Evidence:** the current generated planting has 6,693 street trees, of which 807 move and none are dropped. The stricter check finds 1,376 old violations on 803 stems and none in the resulting planting; the extra four moves preserve a clearance margin. Five affected stems are in the bounded Water Tower review area (1050–1190 E, 1060–1220 N): tree.00216, tree.04351, tree.04355, tree.04357 and tree.04365. No context planting or building is changed. The 1866 Kurz intended waterworks scene (chm_kurz_1866_chicago_water_works_lithograph) helps read the open approaches but does not locate planted stems. The LOC 1s12375 image is after the October 1871 fire, and chm_ichi_05902_water_tower_1890 is about nineteen years later; neither establishes that a tree was absent before the fire. No planting is withdrawn on that basis.
+**How to resolve:** dated pre-fire views or planting records could replace the general street rule with individually sourced planting and entrances.
+**Ticket:** T-3740.
+**Recorded:** 2026-11-28 (T-3740).
+
+### L-tree-close-wood-3833 — Curved sprays, continuous bark and uneven close roots
+**Liberty:** the established species skeletons and size bands still govern the grown trees. Full's close crown holds its three existing sprays at different pitches as well as depths, its branch roots swell slightly into collars, and its bole eases through uneven buttresses into the ground. Accumulated branch length folds within the existing bark tile so adjacent tube segments share the same bark coordinates at a joint. These shading and shape choices suggest woody growth; they are not scans of particular trees. No extra spray, texture or tube face is introduced by this detail refinement.
+**Evidence:** this refines the same elm, oak and willow models and existing bark/leaf atlases under L-tree-architecture-2743. Fixed seeds, cameras and light permit a direct model comparison; the gallery is a diagnostic fixture, not a historical picture or hardware performance reading.
+**How to resolve:** species-specific bark and branch scans, and dated photographs of individually identified trees, could replace these generic surface and junction approximations.
+**Ticket:** T-3833.
+**Recorded:** 2026-11-28 (T-3833).
+
+### L-tree-dated-leaf-3834 — A continuous seasonal viewing model
+**Liberty:** the date shown by the sun and year chip now controls a smooth, deterministic viewing model for tree leaf-out and leaf loss. Broad willow/poplar, elm, maple/linden and oak timing groups and bounded five-day variant offsets give different crowns a different stage. The numerical timing curves are artistic approximations, not observations of Chicago weather in a historical year. Existing yard plants retain their own representative seasonal crown and bloom rules. A surviving bud has a fixed rank and spray orientation, and changing a leaf palette no longer changes the seed that grew its supporting limbs. Evergreen foliage, bare winter wood, the four viewing choices and their representative dates retain their existing contracts. Dated jaunts use their own dates and restore the visitor's view afterward. July flowers stay withheld throughout spring even as leaf colour matures.
+**Evidence:** species identities and yard planting remain the existing records; this adds no species occurrence, historical tree position or new weather source. L-season-view-2481 and L-seasonal-flora-3748 remain the basis for viewing another season. The scene's own date remains its date, including 8 October 1871; choosing summer there still shows 15 July.
+**How to resolve:** dated Chicago phenology observations by species and individual, with uncertainty and weather, could replace the broad timing curves.
+**Ticket:** T-3834.
+**Recorded:** 2026-11-28 (T-3834).
+
+### L-tree-leaf-wind-3835 — Fine leaf motion and quiet distance boundaries
+**Liberty:** grown leaf cards on capable tiers carry a small faster flutter over the existing spatial branch sway and shared gust. The colour, directional-shadow and point-shadow passes use the same deformation and clock; the new motion has zero rest offset at clock zero and is suppressed for wall vines. Light disables the extra motion through a shared uniform, including after a detail switch. Distance hysteresis also applies to trees whose tier has no dissolve, without adding ghost slots or render batches. Full's existing dissolves remain. The oscillation and boundary widths are viewing approximations, not measured tree mechanics or historical wind observations.
+**Evidence:** existing wind controls, rooted flex and outward-only wall-vine attachment stay the authority. No new texture, species, stem or batch is added.
+**How to resolve:** observed motion by branch stiffness, leaf mass and species could replace the current bounded oscillators.
+**Ticket:** T-3835.
+**Recorded:** 2026-11-28 (T-3835).
 ### L-1871-seasons-3856 — 1871's streets in the snow and its people dressed for winter and summer
 **Liberty:** under the Season setting (L-season-view-2481, L-seasonal-flora-3748), the 1871 city's ground keeps winter snow by layer: its roadways and bridge decks packed, rutted snow and slush, its plank walks and crossings a trodden crust with the boards showing through, and the stone flags before the finer fronts shovelled nearly clean (`SNOW_KIND` in `renderers/web/js/street-surfaces-1871.js`). Every 1871 townsperson's October dress (L-wardrobe-1871) stands for spring and fall; winter and summer are laid over it as `seasons` in `data/humans/variation/dress_1871_town.json`. In winter a lady wears her day dress in a deep velvet and a small felt or velvet toque with a feather or a bow; other women and girls wear the same cuts in dark wool; a working man's shirt is flannel and about half the soft felts become cloth caps; boys wear caps; men's light trousers turn dark wool. In summer a lady wears muslin, lawn or barège in light colours with a small straw hat trimmed with flowers; working women and children wear light prints; about half the working men and some men in sack coats wear straw hats. Each person's own draws choose these, so nobody's October clothes change. No body gains a garment it does not have: no overcoat, cloak, shawl, muff or furs are drawn. The 13 wagon drivers keep their October dress in every season for now: their rows sit in the shared persons table, which the photo-face library pins by hash, and they take a season when that library is next rebuilt.
 **Evidence:** the cuts, cloths and hats remain L-wardrobe-1871's sources (`met_ci_1872_afternoon_dress`, `met_ci_1870_1875_walking_dress`, `met_ci_1875_top_hat`, `loc_leslies_1871_wells_street_briggs_house`). No record of any 1871 winter or summer day, of its snow, or of what any reconstructed person wore on it stands behind these; they are viewing approximations.
@@ -47970,3 +48015,23 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Ticket:** T-3863.
 **Review:** `node tools/test_after_fire.mjs`; `node tools/qa_after_fire_t3863.mjs` (renders).
 **Recorded:** 2026-11-29 (T-3863).
+
+### L-2ndpres-tower-front-3837 — Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain
+
+**Decision:** Second Presbyterian's tower and east front (1936 S. Michigan Avenue) are dressed in place on the district draft's Gothic church kit from Percy Sloan's photograph (1901-1929, `newberry_sloan_second_presbyterian_street`), read through its solved camera (`data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json`): the tower's angle buttresses in three stages, a pointed window at its foot, a single lancet, a pair of tall lancets, the blind arcade under the belfry, the open belfry arch of two lights under an oculus, the corbelled parapet at 37.7 m, and a square slated spire inside it, its hips crocketed, tapering to a knob and rod finial at 58.7 m; on the east front the great window under the gable, the two roundels beside it, a row of lancets over the doorway, and the doorway with a rose in its head.
+**What is attested:** every element above on the tower's east and south faces and on the east front's south half, and its height read on the solved camera.
+**What is inferred:** the north half of the east front mirrors the south half the photograph shows (the building on 20th Street's north side hides it): the roundels at v 15.7 and the lancets at 13.24 and 15.74; the 1901 Tribune cut, T-3838's picture, shows the front whole and will confirm or move them. The tower's south face repeats its east face's openings, which the photograph shows edge-on.
+**What is reconstructed:** the belfry's open arches are drawn as dark voids, not open through (the photograph sees sky through the south arch); the blind arcade and the corbel table are flat bands proud of the wall, not arches and corbels; the spire's upper third, which the print shows clad in bands, is drawn as one slated taper; the buttress stage heights (8, 15 and 25 m) are read at the photograph's set-offs to about a metre.
+**How to resolve:** T-3838 solves a camera on the 1901 Tribune cut and works the front's north half, the south flank and the parish hall to both pictures; a picture of the front square-on (Renwick's 1874 east elevation at the Art Institute, not yet in the image store) would settle the front's openings.
+**Ticket:** T-3837.
+**Review:** `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg`.
+**Recorded:** 2026-11-28 (T-3837).
+
+### L-pullman-court-1934 (2026-11-29 supplement) — the court simplified to a landing and wide flights, and the awning's stripes to the print
+
+**Decision:** the owner, 2026-11-29 (thread "Simplify the Pullman courtyard to match photos"): the court east of the house was "overly complicated, with a bench and a walkway towards the east side", where the photographs show "a much simpler configuration with a series of landings and wide stair walkways"; and "small things like the density of the awning stripes". The sunken lawn court is now a flagged landing at +0.45 m from the 18th Street wall to the palm terrace's broad flight; the broad flight is one wide stair of six risers across the whole court (u -4.7 to 3.2), not 6 m about the drum; the east terrace walk is opened to the court along its whole length by a wide flight of six risers in place of the balustrade that walled it off; the west gate's stair stays a straight run of flight, half landing and flight (its lower run widened to the court's edge); the bench is withdrawn; the awning's stripes are 0.061 m, not 0.22 m.
+**What is read, not invented.** Taylor's 16555 read at five times its size through its solved camera: above the wall's low middle, a flat band under five risers of the broad flight (its back edge at y 659 px, the flight's top at 637-639 px), so a landing about 0.45 m over the walk at the flight's foot; the flight's treads running on right of the tree to x 496 px, so it spans the court; the west stair's two runs and the landing between (tops at y 660 and 622 px: +1.0 and +2.0); the east flight's seven or more treads rising from the walk; the awning's side curtain in about 36 light and dark pairs across 4.4 m (a 3.0 px period, 40 m off).
+**Reconstructed:** the landing's single level over the whole court and its south edge (the print sees it only over the wall's low middle); the east walk's wide flight (behind the print's gate pier and tree); the stair widths past what the print shows; the flags.
+**Re-opens on:** a plan of Beman's 1892 court, or any picture from inside it.
+**Ticket:** T-1934.
+**Recorded:** 2026-11-29.

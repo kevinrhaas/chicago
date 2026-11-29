@@ -6874,6 +6874,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_k07_swept_straight.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_k11_side_pickets.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7507,6 +7511,14 @@
       "wrote_ignored": []
     },
     "tools/test_travel_estimate.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tree_motion.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tree_phenology.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

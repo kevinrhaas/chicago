@@ -1951,7 +1951,9 @@ def host_dress(h: House, host: dict):
         x0 = -tr["west_m"] + 0.02 if tr.get("west_m") else x0   # it stops at the house's own wall
         sx0, sx1 = sw["centre_m"] - sw["width_m"] / 2, sw["centre_m"] + sw["width_m"] / 2
         _prism(h, "stonework", [(x0, D), (x1, D), (x1, -0.04), (x0, -0.04)], 0.0, T)
-        k = max(1, round(T / sw["riser_m"]))
+        k = max(1, round(T / sw["riser_m"])) if sw["width_m"] > 0 else 0
+        # T-1934 (owner, 2026-11-29): a terrace whose flight the court builds (from its own
+        # landing, the court's width) gives its own a width of 0
         for i in range(1, k):             # the terrace itself is the top tread
             y1 = T * (k - i) / k
             z0 = D + sw["tread_m"] * i
@@ -2069,6 +2071,12 @@ def _flight(h: House, f: dict, cheeks: dict | None):
     slabs, each running 2 cm into the head's platform. `base` stands it on a solid block from the
     ground, where it climbs from a landing; `cheeks` closes either side in a sloped stone cheek
     wall standing `over_m` above the nosings."""
+    if f.get("axis") == "x":
+        # T-1934 (owner, 2026-11-29): a flight climbing along x (`run_m` foot to head) across
+        # the z span `across_m`: drawn as the z flight it is with the plan's axes swapped
+        sw_ = HouseSwap(h)
+        _flight(sw_, {**f, "axis": "z", "x_m": f["across_m"], "z_m": f["run_m"]}, cheeks)
+        return
     (x0, x1), (zf, zh) = f["x_m"], f["z_m"]
     y0, y1, k = f["from_m"], f["to_m"], f["risers"]
     d = 1.0 if zh > zf else -1.0
@@ -2091,6 +2099,18 @@ def _flight(h: House, f: dict, cheeks: dict | None):
             h.face("stonework", [(xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb)], (0, abs(zb - za), -d * (yb - ya)))
             for z, y, s in ((za, ya, -d), (zb, yb, d)):
                 h.face("stonework", [(xa, 0.0, z), (xb, 0.0, z), (xb, y, z), (xa, y, z)], (0, 0, s))
+
+
+class HouseSwap:
+    """T-1934: a House seen with its plan's x and z exchanged, so a drawer that climbs along z
+    draws the same thing climbing along x. Swapping two axes mirrors, so each face's points run
+    backwards (keeping it outward) and its normal swaps x and z with it."""
+
+    def __init__(self, h):
+        self.h = h
+
+    def face(self, role, pts, n):
+        self.h.face(role, [(z, y, x) for x, y, z in pts][::-1], (n[2], n[1], n[0]))
 
 
 def _pedestal(h: House, x, z, y0, w, ht, urn):

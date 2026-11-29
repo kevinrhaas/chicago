@@ -530,6 +530,10 @@ step "1871 context shadows use the same confidence controls as their surfaces (T
   node tools/test_city_context_depth.mjs
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
+step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
+  node tools/test_tree_phenology.mjs
+step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
+  node tools/test_tree_motion.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -2118,6 +2122,13 @@ step "a K01 gable parapet takes a light read off the picture, wholly inside it (
 # walk or too tall is refused.
 step "an open front lays a picket fence along a side lot line, and nothing across the street (T-3634)" \
   python3 tools/test_k11_side_pickets.py
+
+# T-3634. ...and 2021 Prairie's stoop cheeks: a swept cheek may fall in one straight rake from
+# beside the landing to its foot block (`cheek_form.fall: "straight"`, the Chicagology
+# photograph's coping) instead of the kit's reversed curve; one that would come within 0.1 m
+# of a tread is refused.
+step "a swept stoop cheek falls straight where its record says so (T-3634)" \
+  python3 tools/test_k07_swept_straight.py
 
 # T-2900. ...and what 1801 Prairie's east range needed, held on its record: a K01 wing may run
 # past its host wall's ends when it says `past_host` (still standing on 1.0 m of that wall),
@@ -4982,6 +4993,8 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 
 # T-3805: the street dress round the jaunt stops is laid clear of doorways, board crossings,
 # carriage ways and the walk's through-path; the furniture check refuses each of those.
+# T-3740: and the street trees' boxes clear of the houses' doors, gates and steps, the board
+# crossings, the corners and the posts; the trees' check refuses each of those.
 selftest "1871 street furniture check refuses doorways, crossings and the through-path (T-3805)" \
   python3 tools/lay_1871_street_furniture.py --self-test
 

@@ -89,7 +89,15 @@ let r = await lib.startMachine(g, { year: '1904', player: 'x', wait: noWait });
 ok(r.ok && r.zone === 'us-central1-c' && r.spot && /^[0-9a-f]{48}$/.test(r.token), `Spot moves on to the next zone (${g.tried})`);
 const SPOT_TRIES = lib.GPUS.reduce((n, x) => n + x.zones.length, 0);
 const everywhere = () => Array.from({ length: SPOT_TRIES }, () => stockout);
-ok(lib.ZONES[0].startsWith('us-central1') && lib.ZONES.every((z) => z.startsWith('us-')), 'L4 zones: Iowa first, then the rest of the US');
+ok(lib.ZONES[0].startsWith('us-central1') && lib.ZONES.every((z) => /^(us-|northamerica-northeast)/.test(z)) && lib.ZONES.some((z) => z.startsWith('northamerica-northeast2')), 'L4 zones: Iowa first, then the rest of the US and Canada');
+ok(new Set(lib.ZONES).size === lib.ZONES.length && new Set(lib.T4_ZONES).size === lib.T4_ZONES.length, 'no zone is tried twice');
+{
+  // The image build looks in the starter's own zones, Spot first, so the two never drift apart.
+  const build = fs.readFileSync(path.join(STREAM, 'build-image.sh'), 'utf8');
+  const list = (name) => (build.match(new RegExp(`^${name}="([^"]*)"`, 'm'))?.[1] ?? '').split(' ');
+  ok(list('L4_ZONES').join() === lib.ZONES.join() && list('T4_ZONES').join() === lib.T4_ZONES.join(), 'build-image.sh tries the starter\'s zones in the starter\'s order');
+  ok(/try "\$z" g2-standard-4 SPOT/.test(build) && /n1-standard-4 SPOT type=nvidia-tesla-t4/.test(build) && !/g2-standard-4 STANDARD/.test(build), 'the build asks for Spot GPUs, never an on-demand one');
+}
 g = fakeG(everywhere());
 r = await lib.startMachine(g, { year: '1904', player: 'x', wait: noWait });
 ok(!r.ok && r.why === 'no capacity' && g.tried.length === SPOT_TRIES && g.tried.every((t) => t.endsWith('SPOT')), 'a player never gets an on-demand machine');
@@ -157,7 +165,7 @@ let pg = probeG([stockout, stockout]);
 let po = await lib.probe(pg, { wait: noWait });
 ok(po.spot?.gpu === 'l4' && po.spot.zone === 'us-central1-c' && po.demand === 'not tried' && pg.removed.length === 1 && pg.made.length === 3, `a free Spot L4 ends the probe, deleted at once (${pg.made})`);
 const allSpot = lib.PROBE_ZONES.l4.length + lib.PROBE_ZONES.t4.length;
-ok(lib.PROBE_ZONES.l4.some((z) => z.startsWith('northamerica-')) && lib.PROBE_ZONES.t4.some((z) => z.startsWith('northamerica-')), 'Canada is probed');
+ok(lib.PROBE_ZONES.l4 === lib.ZONES && lib.PROBE_ZONES.t4 === lib.T4_ZONES && lib.ZONES.some((z) => z.startsWith('northamerica-')), 'the probe looks where the starter looks, Canada included');
 pg = probeG(Array.from({ length: allSpot }, () => stockout));
 po = await lib.probe(pg, { wait: noWait });
 ok(po.spot === null && po.demand?.gpu === 'l4' && pg.made[allSpot].endsWith(':STANDARD') && pg.removed.length === 1, 'no Spot anywhere: on demand is tried, and that machine deleted');

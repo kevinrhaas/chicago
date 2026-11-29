@@ -1,0 +1,9 @@
+{
+  "title": "Smoother detail changes and jaunt starts on slower computers",
+  "kind": "fix",
+  "items": [
+    "The first switch to Light no longer stands still for seconds.",
+    "Changing detail in 1835 and 1812 no longer uses more memory each time.",
+    "\"A Message for the Opera House\" starts, and the Great Fire's first jaunt begins without a long pause."
+  ]
+}

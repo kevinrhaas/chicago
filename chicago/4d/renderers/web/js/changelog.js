@@ -1,4 +1,48 @@
 export const CHANGELOG = [ // newest first
+  { v: 3372, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'The Water Tower stands through the Great Fire', kind: 'fix',
+    items: [
+      'The ground round the Water Tower no longer burns, so the tower no longer looks alight.',
+      'Only the pumping works\' roof across the street burns, as it did.',
+    ] },
+  { v: 3371, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'Wagons and riders on the Great Fire\'s streets', kind: 'feature',
+    items: [
+      'In The Great Fire, wagons now pass you with households\' goods, store goods, and loads on fire.',
+      'Empty wagons go back toward the fire for another load, and men ride their horses out of it.',
+      'Where the fire has reached the street, the night\'s one runaway team gallops by.',
+    ] },
+  { v: 3370, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: '2140 Prairie checked against four more old pictures', kind: 'improvement',
+    items: [
+      'The 1898 book plate, a close photograph and a stereograph from about 1880 now sit beside the Tucker/Smith house.',
+      'So does the Tribune\'s 1928 view, after its three tall spires were added.',
+    ] },
+  { v: 3369, ts: '2026-11-29T16:45:02.154Z', date: 'Nov 29, 2026, 10:45 AM CT', title: 'Cloud play looks for a machine in Canada too', kind: 'improvement',
+    items: [
+      'Pressing play searches every nearby place with a graphics machine, Toronto and Montreal included, nearest first.',
+      'Fewer tries end with every machine taken.',
+    ] },
+  { v: 3368, ts: '2026-11-29T16:06:46.828Z', date: 'Nov 29, 2026, 10:06 AM CT', title: 'Shared spot links with a season open at the spot', kind: 'fix',
+    items: [
+      'A link to a spot in winter, spring or fall opened at the starting spot.',
+      'You now arrive where it was taken; the trees turn to its season around you.',
+    ] },
+  { v: 3367, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: 'Second Presbyterian\'s tower and spire built from their photograph', kind: 'feature',
+    items: [
+      'The tower now has its open belfry, buttresses, lancets and corbelled parapet, under a crocketed slate spire.',
+      'The east front gains its great window, roundels, lancets and pointed doorway.',
+    ] },
+  { v: 3366, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: '2021 Prairie\'s front steps now match its photograph', kind: 'improvement',
+    items: [
+      'The High house\'s front steps at 2021 Prairie are shorter and steeper, as in the old photograph: about 3.6 m out, not 5 m.',
+      'Their stone side walls now slope straight down to a low block at the foot, as photographed, instead of curving.',
+      'Still different from the photograph: the open porch behind the arch, the south wing\'s cut corner, and the side yard sloping to the street.',
+    ] },
+  { v: 3365, ts: '2026-11-29T13:43:45.766Z', date: 'Nov 29, 2026, 7:43 AM CT', title: 'Trees grow into the seasons and clear the walks', kind: 'change',
+    items: [
+      '1871 street trees leave crossings, gates and house steps clear.',
+      'Nearby trees show deeper leaf sprays, joined bark and uneven roots.',
+      'Spring buds open gradually; autumn crowns turn and shed at different rates.',
+      'Leaves flutter with the wind; walking past detail boundaries stays steadier.',
+    ] },
   { v: 3364, ts: '2026-11-29T10:19:16.389Z', date: 'Nov 29, 2026, 4:19 AM CT', title: 'Smoother walking on Balanced and Light', kind: 'improvement',
     items: [
       'On Balanced and Light, shadows redraw every other frame while you move, so walking is smoother. Full detail and still views are unchanged.',

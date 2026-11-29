@@ -1676,7 +1676,8 @@ def gothic_opening(m: Mesh, P, o):
     slab(m, "trim", P, outer, seat, 0.06)
     inner, ys = pointed(s, w, sill, head)
     fill = o.get("fill", "glass")
-    slab(m, {"glass": "glass", "door": "door", "louvre": "cornice"}[fill], P, inner, seat, 0.08)
+    # 'open': a belfry's open arch (T-3837), read as the dark void behind its shafts
+    slab(m, {"glass": "glass", "door": "door", "louvre": "cornice", "open": "glass"}[fill], P, inner, seat, 0.08)
     if o.get("door_to") is not None:
         dt = float(o["door_to"])
         slab(m, "door", P, [(s - w / 2, sill), (s + w / 2, sill), (s + w / 2, dt), (s - w / 2, dt)], 0.0, 0.1)
@@ -1791,7 +1792,8 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
     for b in feat.get("buttresses", []):
         for st in b["stages"]:
             u0, u1, v0, v1, y0, y1 = st
-            m.box("brick", au + u0, au + u1, av + v0, av + v1, y0, y1)
+            # a stone church's buttresses are its walling's (T-3837); brick by default (T-3103)
+            m.box(feat.get("buttress_mat", "brick"), au + u0, au + u1, av + v0, av + v1, y0, y1)
             along = "u" if (u1 - u0) < (v1 - v0) else "v"
             gable(m, "trim", au + u0, au + u1, av + v0, av + v1, y1, 50.0, along=along, o=0.05,
                   end_mat="trim", verge=0.02)
@@ -1817,18 +1819,21 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
     # the north bay's stack
     for c in feat.get("stacks", []):
         u0, u1, v0, v1, y0, y1 = c
-        m.box("brick", au + u0, au + u1, av + v0, av + v1, y0, y1)
+        m.box(feat.get("stack_mat", "brick"), au + u0, au + u1, av + v0, av + v1, y0, y1)
         m.box("cornice", au + u0 - 0.1, au + u1 + 0.1, av + v0 - 0.1, av + v1 + 0.1, y1, y1 + 0.18)
     # the spire's band of lucarnes and its finial
     sp = feat.get("spire")
     if sp:
         cu, cv = au + sp["at"][0], av + sp["at"][1]
-        y0, y1 = sp["band_m"]
-        rb = float(sp["band_r_m"])
-        prism(m, "cornice", [(cu + rb * math.cos(math.radians(22.5 + 45 * k)),
-                              cv + rb * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)], y0 - 0.3, y0)
-        lw, lr, lh = float(sp["lucarne_w_m"]), float(sp["lucarne_out_m"]), float(sp["lucarne_h_m"])
-        for k in range(4):
+        y0, y1 = sp.get("band_m", (0.0, 0.0))
+        # a spire with no band of lucarnes (T-3837) sets `lucarnes: false` and gives no band
+        lucarnes = bool(sp.get("lucarnes", True))
+        if lucarnes:
+            rb = float(sp["band_r_m"])
+            prism(m, "cornice", [(cu + rb * math.cos(math.radians(22.5 + 45 * k)),
+                                  cv + rb * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)], y0 - 0.3, y0)
+            lw, lr, lh = float(sp["lucarne_w_m"]), float(sp["lucarne_out_m"]), float(sp["lucarne_h_m"])
+        for k in range(4 if lucarnes else 0):
             if k % 2 == 0:
                 sg = 1 if k == 0 else -1
                 ua, ub = sorted((cu, cu + sg * lr))
@@ -1845,6 +1850,20 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
                       end_mat="roof", verge=0.03)
                 m.box("glass", cu - lw * 0.3, cu + lw * 0.3, vb_ if sg > 0 else va_ - 0.02,
                       (vb_ + 0.02) if sg > 0 else va_, y0 + 0.2, y0 + lh - 0.1)
+        # crockets on a square spire's four hips (T-3837): a stone knop every `step_m` up each
+        # hip between `from_m` and `to_m`, the hip's half-width taken off the spire's straight
+        # taper from `base_half_m` at `base_m` to `top_half_m` at `top_m`
+        cr = sp.get("crockets")
+        if cr:
+            b0, h0, b1, h1 = float(cr["base_m"]), float(cr["base_half_m"]), float(cr["top_m"]), float(cr["top_half_m"])
+            sz = float(cr.get("size_m", 0.35)) / 2
+            y = float(cr["from_m"])
+            while y <= float(cr["to_m"]) + 1e-6:
+                hw = h0 + (h1 - h0) * (y - b0) / (b1 - b0)
+                for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    ku, kv = cu + sx * (hw + sz * 0.6), cv + sy * (hw + sz * 0.6)
+                    m.box(cr.get("mat", "roof"), ku - sz, ku + sz, kv - sz, kv + sz, y - sz, y + sz)
+                y += float(cr["step_m"])
         # the finial: a knob on the spire's flat top, a rod through a fleur's arms to the vane
         f0, f1 = sp["finial_m"]
         kw, kh = sp.get("knob_m", [0.36, 0.35])
