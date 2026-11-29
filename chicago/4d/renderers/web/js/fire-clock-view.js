@@ -13,6 +13,7 @@ import { t } from './strings/index.js';
 import './strings/fire-clock.js';
 import { RATES, DEFAULT_RATE, MOMENTS, CLOCK_FROM, CLOCK_TO, clockParts, stepRate, clampMinute } from './fire-clock.js';
 import { minutesOf } from './fire-map.js';
+import { formatDistance, normalUnitSystem } from './units.js';
 
 export const REFRESH_MS = 250;
 export const STEP_MIN = 15;
@@ -24,12 +25,20 @@ export function clockText(m) {
   return t('fireclock.clock', { day: t(`fireclock.${p.day}`), date: p.date, h: p.h12, mm: p.mm, ampm: t(p.pm ? 'fireclock.pm' : 'fireclock.am') });
 }
 
-export function standingText(s) {
+/** A distance as the visitor's units setting has it (Settings: Imperial or Metric), rounded to read
+ *  as an estimate: to 10 ft, or 5 m. */
+export function nearText(metres, units = 'imperial') {
+  const metric = normalUnitSystem(units) === 'metric';
+  const m = metric ? Math.round(metres / 5) * 5 : (Math.round((metres * 3.280839895) / 10) * 10) / 3.280839895;
+  return formatDistance(m, units);
+}
+
+export function standingText(s, units = 'imperial') {
   switch (s?.kind) {
     case 'before': return t('fireclock.before', { n: s.minutes });
     case 'ahead': return s.minutes <= 1 ? t('fireclock.aheadOne') : t('fireclock.aheadMany', { n: s.minutes });
     case 'burning': return t('fireclock.burning');
-    case 'close': return t('fireclock.close', { n: s.metres });
+    case 'close': return t('fireclock.close', { d: nearText(s.metres, units) });
     case 'burnt': return t('fireclock.burnt');
     case 'out': return t('fireclock.out');
     default: return t('fireclock.safe');
@@ -42,7 +51,7 @@ export function standingText(s) {
  *   go: { barn: () => void, edge: () => object|null, moment: (id: string) => void },
  *   standingNow: () => object, onLeave?: () => void, win?: Window }} opts
  */
-export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind: 'safe' }), onLeave = () => {}, win = host?.ownerDocument?.defaultView } = {}) {
+export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind: 'safe' }), onLeave = () => {}, units = () => 'imperial', win = host?.ownerDocument?.defaultView } = {}) {
   const doc = host.ownerDocument;
   if (doc.head && !doc.getElementById('fire-clock-style')) {
     const css = doc.createElement('link'); css.id = 'fire-clock-style'; css.rel = 'stylesheet';
@@ -150,7 +159,7 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
     speedOut.textContent = t(`fireclock.rate${speed}`);
     slower.disabled = speed === RATES[0]; faster.disabled = speed === RATES[RATES.length - 1];
     if (Date.now() > shownEdgeUntil) {
-      const words = standingText(standingNow());
+      const words = standingText(standingNow(), units());
       if (line.textContent !== words) line.textContent = words;
     }
     root.dataset.running = running ? 'yes' : 'no';

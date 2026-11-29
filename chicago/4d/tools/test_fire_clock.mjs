@@ -83,6 +83,13 @@ ok(fc.standing({ phase: 'before', minutesToFront: 20 }, at21, { alightM: 6 }).ki
 ok(fc.standing({ phase: 'before', minutesToFront: 20 }, at21, { alightM: 60 }).kind === 'ahead', 'ahead of the front with a fire in sight: how long until it comes');
 ok(fc.standing({ phase: 'burnt' }, at21, { alightM: 40 }).kind === 'close', 'in the burnt district beside a building still burning: said so');
 ok(fc.standing({ phase: 'burnt' }, at21, { alightM: Infinity }).kind === 'burnt', 'the burnt district, nothing alight near');
+{
+  // The owner, 2026-11-28: distances as the units setting has them.
+  const view = await import(new URL('../renderers/web/js/fire-clock-view.js', import.meta.url).href);
+  const s = fc.standing({ phase: 'burning' }, at21, { alightM: 61 });
+  ok(view.standingText(s, 'imperial') === 'Buildings are burning about 200 ft from you.', `in feet by default: ${view.standingText(s, 'imperial')}`);
+  ok(view.standingText(s, 'metric') === 'Buildings are burning about 60 m from you.', `in metres when chosen: ${view.standingText(s, 'metric')}`);
+}
 
 // ── words ──────────────────────────────────────────────────────────────────────────────────
 const keys = ['title', 'leave', 'leaveShort', 'fold', 'unfold', 'play', 'pause', 'slower', 'faster', 'back', 'ahead', 'time', 'moment', 'momentPick', 'barn', 'edge', 'noEdge',

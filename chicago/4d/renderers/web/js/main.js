@@ -6589,6 +6589,8 @@ async function boot() {
         standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
           { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
         onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); void api.fire.set(null); },
+        // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
+        units: () => hud.settings.units,
       });
       void startFireScenes();
       return true;

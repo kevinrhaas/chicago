@@ -169,8 +169,8 @@ export function standing(state, minute, { alightM = null } = {}) {
   // how far off the nearest is, where the front has come.
   if (Number.isFinite(alightM) || alightM === Infinity) {
     if (alightM <= IN_FIRE_M) return { kind: 'burning' };
-    if (alightM <= CLOSE_M && phase !== 'before') return { kind: 'close', metres: Math.max(IN_FIRE_M, Math.round(alightM / 5) * 5) };
-    if (phase === 'burning') return Number.isFinite(alightM) ? { kind: 'close', metres: Math.round(alightM / 10) * 10 } : { kind: 'burnt' };
+    if (alightM <= CLOSE_M && phase !== 'before') return { kind: 'close', metres: Math.max(IN_FIRE_M, Math.round(alightM)) };
+    if (phase === 'burning') return Number.isFinite(alightM) ? { kind: 'close', metres: Math.round(alightM) } : { kind: 'burnt' };
   } else if (phase === 'burning') return { kind: 'burning' };
   if (phase === 'burning' || phase === 'burnt') return { kind: 'burnt' };
   const dm = state?.minutesToFront;

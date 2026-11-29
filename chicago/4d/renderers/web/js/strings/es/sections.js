@@ -1032,7 +1032,7 @@ export default {
   "aheadOne": "El fuego te alcanza en un minuto, más o menos.",
   "aheadMany": "El fuego te alcanza en unos {n} minutos.",
   "burning": "Estás en el fuego. Sal por donde no va.",
-  "close": "Hay edificios ardiendo a unos {n} metros de ti.",
+  "close": "Hay edificios ardiendo a unos {d} de ti.",
   "burnt": "Estás en el distrito quemado.",
   "out": "Llegó la lluvia y el fuego se apagó.",
   "m.oleary-barn": "El establo de los O'Leary, domingo 9:00 p. m.",
