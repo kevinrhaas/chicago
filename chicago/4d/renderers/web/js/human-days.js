@@ -1433,8 +1433,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (s.walk && clock > s.walk.until && s.members.some((m) => followed(m.actor))) s.walk.until = clock + OUTING.followed_s;
       if (s.date !== date() || s.members.some((m, i) => unavailable(m)
         || spanAt(dayOn(m.b, date(), keyOf(m)), hour()) !== s.originals[i])
-        || (!(s.voiced && clock < s.voiced.until) && (s.walk ? clock > s.walk.until
-          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60))))) {
+        || (!(s.voiced && clock < s.voiced.until) && (s.inPlace || (s.walk ? clock > s.walk.until
+          : clock - s.started > (s.outing ? 330 : 150) || (s.chatting !== null && clock - s.chatting >= (s.outing ? (s.visitorRequested ? 150 : 90) : 60)))))) {
         endSocial(s); continue;
       }
       if (s.members.some(m => m.attending)) { for (const m of s.members) talk(m.actor, false); continue; }
@@ -2413,6 +2413,8 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         if (s.chatting === null || s.moving || s.members.length !== 2) continue;
         if (!s.members.every((m) => m.mode === 'out' && !m.actor.indoors && !m.passing && !m.attending)) continue;
         if (dist(s.members[0].actor, s.members[1].actor) > 2.2) continue;
+        // (Still walking the last steps up to the other: not talking yet.)
+        if (s.members.some((m) => m.actor.path && !m.actor.path.arrived)) continue;
         out.push({ id: s.id, members: s.members.map((m) => m.actor), since: s.chatting });
       }
       return out;
@@ -2424,6 +2426,36 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       if (!s) return false;
       s.voiced = Number.isFinite(seconds) && seconds > 0 ? { until: clock + Math.min(seconds, 180) } : null;
       return true;
+    },
+    /**
+     * T-3812 (the owner, 2026-11-28: "make sure that the people who are chatting are standing
+     * together and chatting and not walking around aimlessly"): two people out of doors and
+     * at rest side by side (a household at its door, two at their work by the same steps) stop
+     * where they stand and talk, turned to each other, as a chat of the day's: their work or
+     * round waits until the conversation is over (`seconds`, at most 180), then their day goes
+     * on. Returns the chat's id (for voiceChat and chats) or null when either is not free.
+     */
+    pairUp(a, b, seconds) {
+      if (!a || !b || a === b || !(Number.isFinite(seconds) && seconds > 0)) return null;
+      const pair = [a, b].map((x) => people.find((p) => p.actor === x));
+      const today = date(), h = hour();
+      if (pair.some((p) => !p || p.absent || unavailable(p) || !free(p) || p.mode !== 'out' || p.actor.indoors
+        || p.child || p.entry?.supervised || (p.actor.path && !p.actor.path.arrived) || p.job?.moving || followed(p.actor))) return null;
+      if (dist(a, b) > 2.2) return null;
+      const originals = pair.map((m) => spanAt(dayOn(m.b, today, keyOf(m)), h));
+      if (originals.some((s) => !s || s.indoors || s.away || s.duty)) return null;
+      const session = { id: ++socialSerial, voiced: { until: clock + Math.min(seconds, 180) }, members: pair, supervised: false,
+        outing: null, walk: null, date: today, started: clock, chatting: clock, visitorRequested: false, inPlace: true, originals };
+      socials.add(session);
+      for (const [i, m] of pair.entries()) {
+        m.social = session; m.job = null; m.round = null; m.phase = null; m.cur = null;
+        m.token = (m.token ?? 0) + 1;
+        m.actor.stopPath?.(); m.actor.path = null; talk(m.actor, false);
+        const here = { ...originals[i], round: undefined, at: local({ e: m.actor.e, n: m.actor.n }), activity: 'talk' };
+        m.span = here; m.play = here; m.mode = 'out';
+        m.actor.setState?.('standing');
+      }
+      return session.id;
     },
     /** T-3525: whether a jaunt holds this figure as a host. */
     isHosted: (actor) => !!people.find((p) => p.actor === actor)?.hosted,

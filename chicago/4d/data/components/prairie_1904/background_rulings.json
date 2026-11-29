@@ -1,0 +1,49 @@
+{
+  "_doc": "AUTHORED (T-3840, piece 1 of T-1946): the 1904 ruling for every target of the background visibility census (background_census.json, T-2983) that Prairie Avenue's walks SEE and that no sheet census (edges_census_s*.json) rules on. Those censuses rule lot by lot on the frontages their tickets read; this file rules on the seen ground they left out, so every seen target has exactly one ruling. tools/check_background_rulings.py refuses a seen target with no ruling, a target ruled twice, a ruling for a target the census does not see, and a ruling whose structures are not in data/structures/.",
+  "ticket": "T-3840",
+  "target_date": "1904-07-01",
+  "rulings": [
+    {
+      "target": "indiana_2133",
+      "ruling": "built",
+      "structures": ["corner_block_2133_indiana", "house_212_e22nd"],
+      "sources": ["sanborn_1911_chicago_v3_sheet_35", "lakeside_city_directory_1902"],
+      "why": "The 22nd Street corner, which T-3009's sheet-35 census left unread. Sheet 35 draws a brick block of five storeys and 68 ft on the corner and along 202-210 East 22nd Street (four storeys, 58 and 61 ft, at its east end and behind the saloon) round an open light court, and a two-storey frame dwelling at 212. The 1902 Lakeside directory has Louis Rueckert's saloon at 2133 and households at 202-210 East 22nd, and the 1911 edition still has the saloon (T-3013), so the corner was built and in the same trade across 1904. No permit, date stone or view dates the five-storey block, so its form is the 1911 sheet's, carried back under liberty L-draft-district-background-1946 and drafted as two site rows of draft_prairie_1904.json."
+    },
+    {
+      "target": "calumet_1800",
+      "ruling": "built",
+      "structures": ["pullman_glasshouse_1800_calumet_pavilion", "pullman_glasshouse_1800_calumet_north", "pullman_glasshouse_1800_calumet_east", "pullman_glasshouse_1800_calumet_east_end", "pullman_lodge_1800_calumet"],
+      "sources": ["sanborn_1911_chicago_v3_sheet_28"],
+      "why": "Pullman's estate across 18th Street from the house: its glass ranges and lodge, which edges_census_s28.json leaves to T-1934 (the sheet-28 census's s28-pullman-service-garden). T-1934 built them; they stand on this parcel."
+    },
+    {
+      "target": "indiana_1623_1637_a",
+      "ruling": "open_ground",
+      "structures": [],
+      "sources": ["sanborn_1911_chicago_v3_sheet_20"],
+      "why": "An unnumbered strip between 1623 and the stable astride 1637: sheet 20 draws no building on it (read at the scan's full resolution over the 1904 lot lines, 2026-11-28). It stands as the open ground the 1904 scene already lays."
+    },
+    {
+      "target": "indiana_1623_1637_b",
+      "ruling": "open_ground",
+      "structures": [],
+      "sources": ["sanborn_1911_chicago_v3_sheet_20"],
+      "why": "The second unnumbered strip north of 1637: sheet 20 draws no building on it; the stable on the alley that edges_census_s20w.json's frontage-20w-1637 rules stands on the strip south of it (indiana_1623_1637_c)."
+    },
+    {
+      "target": "indiana_1713_1727_a",
+      "ruling": "open_ground",
+      "structures": [],
+      "sources": ["sanborn_1911_chicago_v3_sheet_20"],
+      "why": "The first of four unnumbered strips between 1713 and the 1727 factory lot: sheet 20 draws no building on any of them. Seen from one stand only (4 % of its samples)."
+    },
+    {
+      "target": "unparcelled:blk_prairie_ic_16_18",
+      "ruling": "railway",
+      "structures": ["ic_16th_street_station_1605_prairie"],
+      "sources": ["sanborn_1911_chicago_v3_sheet_20", "sanborn_1911_chicago_v3_sheet_28"],
+      "why": "The strip between Prairie's east lots and the Illinois Central, 16th to 18th Street: the railway's right of way, whose tracks data/railway/1904.json lays from sheets 20 and 28 (T-2478), with the 16th Street station at its north end. No house stands on it, and none is wanted."
+    }
+  ]
+}
