@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3374, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Smoother detail changes and jaunt starts on slower computers', kind: 'fix',
+    items: [
+      'The first switch to Light no longer stands still for seconds.',
+      'Changing detail in 1835 and 1812 no longer uses more memory each time.',
+      '"A Message for the Opera House" starts, and the Great Fire\'s first jaunt begins without a long pause.',
+    ] },
+  { v: 3373, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Pullman\'s court simplified to its photographs', kind: 'change',
+    items: [
+      '1904: Pullman\'s court is a flagged landing with one broad flight across it, not a sunken lawn.',
+      'The east walk opens onto the court by wide steps, and the bench is gone.',
+      'The east terrace awning has the photograph\'s narrow stripes.',
+    ] },
   { v: 3372, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'The Water Tower stands through the Great Fire', kind: 'fix',
     items: [
       'The ground round the Water Tower no longer burns, so the tower no longer looks alight.',

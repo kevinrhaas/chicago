@@ -48031,3 +48031,12 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Ticket:** T-3837.
 **Review:** `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg`.
 **Recorded:** 2026-11-28 (T-3837).
+
+### L-pullman-court-1934 (2026-11-29 supplement) — the court simplified to a landing and wide flights, and the awning's stripes to the print
+
+**Decision:** the owner, 2026-11-29 (thread "Simplify the Pullman courtyard to match photos"): the court east of the house was "overly complicated, with a bench and a walkway towards the east side", where the photographs show "a much simpler configuration with a series of landings and wide stair walkways"; and "small things like the density of the awning stripes". The sunken lawn court is now a flagged landing at +0.45 m from the 18th Street wall to the palm terrace's broad flight; the broad flight is one wide stair of six risers across the whole court (u -4.7 to 3.2), not 6 m about the drum; the east terrace walk is opened to the court along its whole length by a wide flight of six risers in place of the balustrade that walled it off; the west gate's stair stays a straight run of flight, half landing and flight (its lower run widened to the court's edge); the bench is withdrawn; the awning's stripes are 0.061 m, not 0.22 m.
+**What is read, not invented.** Taylor's 16555 read at five times its size through its solved camera: above the wall's low middle, a flat band under five risers of the broad flight (its back edge at y 659 px, the flight's top at 637-639 px), so a landing about 0.45 m over the walk at the flight's foot; the flight's treads running on right of the tree to x 496 px, so it spans the court; the west stair's two runs and the landing between (tops at y 660 and 622 px: +1.0 and +2.0); the east flight's seven or more treads rising from the walk; the awning's side curtain in about 36 light and dark pairs across 4.4 m (a 3.0 px period, 40 m off).
+**Reconstructed:** the landing's single level over the whole court and its south edge (the print sees it only over the wall's low middle); the east walk's wide flight (behind the print's gate pier and tree); the stair widths past what the print shows; the flags.
+**Re-opens on:** a plan of Beman's 1892 court, or any picture from inside it.
+**Ticket:** T-1934.
+**Recorded:** 2026-11-29.
