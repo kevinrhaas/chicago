@@ -115,6 +115,58 @@ export const WALKING = Object.freeze({
 /** FLEEING: the fire at the visitor's street, burning there up to this many minutes. */
 export const FLEE_MIN = 45;
 
+/**
+ * T-3816, the last part (the owner, 2026-11-28: "lots of things could do that and then you would
+ * have chaotic traffic the way I imagine it is"): the street's traffic, on the same loop. Each
+ * mover is a town team the stage takes (`team`, a row of data/transport/driven/loops.json, its
+ * teamster walking at its head) or a man on a saddle horse (`rider`), driven along the roadway's
+ * lane on its right, from the accounts (`after`, Andreas vol. 2):
+ *   express   an express wagon with a household's goods, at a trot ("Expressmen ... asking from
+ *             twenty to fifty dollars for conveying a small load a few blocks", A p. 729);
+ *   dray      a heavy load of a store's goods at a walk ("The draymen and expressmen ... hurried
+ *             their heavy teams", A p. 756; "A large truck, loaded with ready-made clothing", A p. 725);
+ *   burning   a load alight on its wagon ("Loads of goods passed us, repeatedly, that were
+ *             burning on the trucks", Frear, A p. 736), only within a quarter hour of the fire;
+ *   empty     an express wagon going back toward the fire for another load (A pp. 729, 757:
+ *             carters taking load after load at a price);
+ *   rider     a man riding his horse out of it (horses in the streets, "Droves of horses ...
+ *             moving under some sort of guidance to a place of safety", A p. 734);
+ *   runaway   the one runaway, once a loop where the fire has come to the street ("a horse came
+ *             tearing down the avenue ... This was the only runaway I saw", White, A p. 730).
+ * `tier: 'desktop'` is left out at the Light tier: a phone keeps an express wagon, a dray and a
+ * rider. Which team stands for which is a choice of the reconstruction (any of the 1871 rows
+ * would do), kept the same plan to plan so a team is not built again.
+ */
+export const MOVERS = Object.freeze({
+  express: { team: 'express_wagon_south_clark_1871', load: 'load_household', pace: 3.0, after: 'A p. 729' },
+  dray: { team: 'grocer_wagon_twelfth_1871', load: 'load_dry_goods', pace: 1.7, after: 'A pp. 725, 756' },
+  burning: { team: 'livery_wagon_south_wabash_1871', load: 'load_household', burning: true, pace: 2.6, tier: 'desktop', after: 'A p. 736' },
+  empty: { team: 'milk_wagon_west_madison_1871', pace: 2.6, toward: true, tier: 'desktop', after: 'A pp. 729, 757' },
+  rider: { rider: true, pace: 4.2, after: 'A p. 734' },
+  runaway: { team: 'livery_wagon_west_lake_1871', pace: 9.5, loose: true, once: true, tier: 'desktop', after: 'A p. 730' },
+});
+/** The movers by what the street is (and, ahead of the fire, by how near it is). */
+export const TRAFFIC = Object.freeze({
+  ahead: ['express', 'dray', 'empty', 'rider'],
+  hurry: ['express', 'burning', 'dray', 'rider', 'empty'],
+  fleeing: ['express', 'burning', 'rider', 'runaway'],
+  watching: ['express', 'empty', 'rider'],
+});
+/** The movers' stretch: from this far behind the visitor (toward the fire) to this far ahead (m). */
+export const TEAM_BACK_M = 70;
+export const TEAM_AHEAD_M = 80;
+/** A mover's way begins and ends at least this far along from the visitor (m). */
+export const TEAM_END_CLEAR_M = 40;
+/** Room kept between one mover and the next in a lane, front to back (m): a team and its wagon
+ *  are about 7 m long, so a faster one following never runs into the one ahead. */
+export const TEAM_GAP_M = 11;
+/** A mover is out of sight this long after it reaches the foot of its way (s). */
+export const ARRIVE_S = 0.5;
+/** The rider: the 1904 working driver's dress (the one figure the riding gate seats for 1871). */
+export const RIDER_DRESS = 'anonymous_working_driver_1904';
+/** The rider's horse's coat (horse-coats.json: a group palette, or one drawn from its name). */
+export const RIDER_COAT = 'fire_roam_rider';
+
 /** What the street is for scenes, `m` minutes until the fire reaches it (null: never). */
 export function streetKind(dm, minute) {
   if (!Number.isFinite(minute) || minute < FIRE_START_MIN) return 'none';
@@ -195,6 +247,82 @@ export function towardFire(e, n, minute, catchAt) {
     if (best) return best.deg;
   }
   return null;
+}
+
+const pathLen = (p) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
+
+/**
+ * The street's traffic for a plan: `c` the chain, `s` how far along it the visitor is, `dir` the
+ * way away from the fire, `kind` and `dm` what the street is, `seed(k)` the plan's draw.
+ * Returns { teams, riders } (a jaunt stage's `teams` and `cast` entries), each looping as the
+ * people do: shown at the head of its way, driven to its foot, hidden there and placed back.
+ * The two lanes are timed one mover after another, so none runs into the one ahead of it: each
+ * sets off once the last in its lane is TEAM_GAP_M on, and late enough that it is still that far
+ * behind when the one ahead reaches the foot. Empty where the street is too short for a team.
+ */
+export function planTraffic({ c, s, dir, kind, dm, seed }) {
+  const out = { teams: [], riders: [] };
+  const list = kind === 'ahead' && finite(dm) && dm <= HURRY_MIN ? TRAFFIC.hurry : TRAFFIC[kind];
+  if (!list || !c) return out;
+  const head = Math.max(1, Math.min(c.len - 1, s - dir * TEAM_BACK_M)), foot = Math.max(1, Math.min(c.len - 1, s + dir * TEAM_AHEAD_M));
+  if (Math.abs(s - head) < TEAM_END_CLEAR_M || Math.abs(foot - s) < TEAM_END_CLEAR_M) return out;
+  // The lane on the roadway's right, a quarter of its width out from the middle.
+  const lane = Math.max(1.3, Math.min(3, (c.width || 8) / 4));
+  const hurry = kind === 'fleeing';
+  const ways = { away: stretch(c, head, foot, lane).map(([e, n]) => [round2(e), round2(n)]),
+    toward: stretch(c, foot, head, lane).map(([e, n]) => [round2(e), round2(n)]) };
+  const L = { away: pathLen(ways.away), toward: pathLen(ways.toward) };
+  // Each lane's passes, in order: { t, pace } (their own way's length L).
+  const passes = { away: [], toward: [] };
+  const free = {};          // when each mover is back at its head, hidden
+  const lanes = { away: list.filter((k) => !MOVERS[k].toward), toward: list.filter((k) => MOVERS[k].toward) };
+  const beats = {};
+  for (const side of ['away', 'toward']) {
+    const movers = lanes[side];
+    if (!movers.length) continue;
+    const len = L[side];
+    let t = 2 + seed(`lane:${side}`) * 10, i = 0, guard = 0;
+    const onceAt = 50 + seed('runaway') * 160;
+    while (t < LOOP_S && guard++ < 200) {
+      const k = movers[i % movers.length]; i++;
+      const M = MOVERS[k];
+      if (M.once && (beats[k]?.length || t < onceAt)) continue;
+      const pace = round2(M.pace * (hurry && !M.once && M.pace < 4 ? 1.25 : 1));
+      let at = Math.max(t, free[k] ?? 0);
+      // Behind every pass still on its way in this lane.
+      for (const p of passes[side]) {
+        const off = p.t + len / p.pace + ARRIVE_S;          // when it is gone from the foot
+        if (off <= at) continue;
+        at = Math.max(at, p.t + TEAM_GAP_M / p.pace, off - (len - TEAM_GAP_M) / pace);
+      }
+      // Driven exactly by the beats (the stage stands the team where castAt has it), so it is
+      // gone from the foot as soon as it gets there.
+      const walkT = len / pace, end = at + walkT + ARRIVE_S;
+      if (end > LOOP_S - 6) break;
+      passes[side].push({ t: at, pace });
+      (beats[k] ??= []).push({ t: round2(at), pace }, { t: round2(end), hide: true });
+      free[k] = end + GAP_S;
+      t = at + 3 + seed(`gap:${side}:${i}`) * 9;
+    }
+  }
+  for (const k of list) {
+    const M = MOVERS[k], b = beats[k];
+    if (!b?.length) continue;
+    const way = ways[M.toward ? 'toward' : 'away'];
+    const start = way[0], heading = round2(deg(way[1][0] - start[0], way[1][1] - start[1]));
+    const seq = [];
+    if (b[0].t > 0.5) seq.push({ t: 0, hide: true });
+    for (const x of b) seq.push(x.hide ? x : { t: x.t, place: start, heading, show: true, walk: way.slice(1), pace: x.pace });
+    const tier = M.tier ? { tier: M.tier } : {};
+    if (M.rider) {
+      out.riders.push({ extra: `fire_roam_${k}`, dress: RIDER_DRESS, name: 'A man riding out of the fire (unnamed)', at: start, heading,
+        mount: { horse: RIDER_COAT }, ...tier, after: M.after, beats: seq });
+    } else {
+      out.teams.push({ team: M.team, mover: k, at: start, heading, ...(M.load ? { load: M.load } : {}), ...(M.burning ? { burning: true } : {}),
+        ...(M.loose ? { loose: b[0].t } : {}), ...tier, after: M.after, hidden: b[0].t > 0.5, beats: seq });
+    }
+  }
+  return out;
 }
 
 /**
@@ -282,8 +410,11 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
         at: [round2(pe), round2(pn)], heading: round2((look + (i - 1) * 9 + 360) % 360), after: 'A p. 746', beats: [], ...(i === 2 ? { tier: 'desktop' } : {}) });
     }
   }
+  // The street's traffic, in its roadway (T-3816, the last part).
+  const traffic = planTraffic({ c, s, dir, kind, dm, seed });
+  cast.push(...traffic.riders);
   return { id: `fire-roam:${key}:${seq}`, kind, anchor, dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id,
-    stage: { liberty: 'L-1871-fire-night-3814', cast, props } };
+    stage: { liberty: 'L-1871-fire-night-3814', cast, props, teams: traffic.teams } };
 }
 
 /**
