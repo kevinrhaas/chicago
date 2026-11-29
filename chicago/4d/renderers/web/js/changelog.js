@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3363, ts: '2026-11-29T09:43:07.941Z', date: 'Nov 29, 2026, 3:43 AM CT', title: 'Cleaner blinking eyelids and a photo likeness review page', kind: 'improvement',
+    items: [
+      'Fitted eyelids close and shade more naturally. Sarah Grey\'s lids use skin colour, and photographed moustaches are separated from scan shadows.',
+      'Review photographic coverage by person and year, then prepare six-view imports with validation before faces change.',
+    ] },
   { v: 3362, ts: '2026-11-29T08:49:33.383Z', date: 'Nov 29, 2026, 2:49 AM CT', title: 'The fire night\'s people pass you in free roam', kind: 'feature',
     items: [
       'With the fire clock open, families pass on your street dragging trunks, carrying bundles, feather beds and a sick neighbour.',
