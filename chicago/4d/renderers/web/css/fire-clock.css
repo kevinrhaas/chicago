@@ -30,6 +30,7 @@
 .fire-clock[data-folded="yes"] .fire-clock-quick { display: inline-block; min-width: 4em !important; }
 .fire-clock[data-folded="yes"] .fire-clock-head { align-items: center; }
 .fire-clock[data-folded="yes"] h2 { font-size: .8rem; }
+.fire-clock[data-folded="yes"] .fire-clock-time { font-size: 1rem; white-space: nowrap; }
 .fire-clock-line { margin: 0; font-size: .875rem; color: var(--ink-dim, #A7B4C8); min-height: 1.2em; }
 .fire-clock-controls { display: flex; align-items: center; gap: .3rem; }
 .fire-clock-step { font-size: 1rem !important; line-height: 1; }
