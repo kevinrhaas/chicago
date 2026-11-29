@@ -185,10 +185,11 @@ const COVERAGE = [
   // Read by tools/k01_contract.mjs in check.sh; neither published nor fetched.
   ['data/components/', NONE, 'component contract + measured baseline: k01_contract.mjs --check'],
   ['data/music/', NONE, 'generated-music cue files (T-3710), never served themselves; tools/fal_music.mjs reads them, and prepare_audio.py --score-only copies jaunts.json into the audio catalogue: test_fal_music.mjs, test_sound.mjs'],
-  // T-2288: the K02 stone library. No scene binds it yet (T-2289 lays it on the 1808
-  // exemplar, and moves this row to the parts that draw it then); publish.sh ships none
-  // of it. tools/k02_stone_study.mjs captures it at both viewports on its own page.
-  ['assets/textures/prairie_1904_stone/', NONE, 'K02 stone library, bound by no scene yet: k02_stone_study.mjs'],
+  // T-2288: the K02 stone library. The GLBs bake it in; at runtime publish.sh ships the
+  // foundation rubble (underpinning.js, T-3492) and the Lemont walling and dressed trim
+  // (landmark-dress.js, T-3879) as web maps under data/textures/, which no smoke part
+  // looks at on its own. tools/k02_stone_study.mjs captures it at both viewports on its own page.
+  ['assets/textures/prairie_1904_stone/', NONE, 'K02 stone library: k02_stone_study.mjs'],
   // T-2635: the building summary records' schema. No module fetches the compiled
   // data/inspect/ yet (T-2638's Inspect app will, and moves this row to the part that
   // draws it then); tools/compile_summaries.py --check and --self-test hold it in check.sh.
@@ -588,6 +589,9 @@ const COVERAGE = [
   // with the city, which qa_city_fire_1871.mjs drives.
   ['renderers/web/js/landmarks.js', [14], 'the context cities\' landmarks: spires, elevators, stacks (T-3859)'],
   ['data/landmarks/', [14], 'the landmarks tools/build_landmarks.py places, read by landmarks.js (T-3859)'],
+  // T-3879: a landmark dressed to its photograph (the 1871 Union Depot), built by landmarks.js
+  // through this module; the landmarks layer loads it at every door that draws landmarks.
+  ['renderers/web/js/landmark-dress.js', [14], 'a landmark built to its picture: coursed K02 stone, openings, parapets (T-3879)'],
   // T-2109/T-2213. Only a transmissive pane is replaced, and only Glessner's GLB carries one: /1904/.
   ['renderers/web/js/glass.js', [14], "Glessner's dark panes, their blinds and sheen (T-2213)"],
   ['data/street_grid/', [14], 'the 1904 carriageways, block faces, alleys and parcels'],

@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { patchSeason } from './season.js';
 import { WATER_Y } from './terrain.js';
+import { buildDress } from './landmark-dress.js';
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
 
@@ -331,8 +332,10 @@ export function landmarkCard(r, doc) {
  * @param {function} [o.fade]   (hex, jitter) => THREE.Color, the 1904 context's faded palette
  * @param {string} [o.detail]   full | balanced | light
  * @param {boolean} [o.fireTier] join the context city's far tier, so the fire clock burns it
+ * @param {object} [o.dressSheets] the K02 fabrics a dressed landmark names (landmark-dress.js
+ *   loadDressSheets); given, a landmark carrying `dress` is built from it in place of its parts
  */
-export function createLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false }) {
+export function createLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null }) {
   const group = new THREE.Group();
   group.name = `landmarks:${doc.scene}`;
   const placed = (footprints ?? []).filter((f) => f.pts?.length >= 3);
@@ -353,6 +356,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     kept.push(L);
   }
   const pos = []; const nor = []; const col = []; const idx = []; const ranges = [];
+  const dressMeshes = []; const dressCensus = [];
   for (const L of kept) {
     const t = (L.bearing * Math.PI) / 180;
     const u = [Math.sin(t), Math.cos(t)]; const v = [u[1], -u[0]];
@@ -364,7 +368,14 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     // the main mass: the tallest part of real plan area (a nave, the bins, a shop), which the
     // fire treats as the building's body; its spire or stack falls with it
     let body = null;
-    for (const p of L.parts) {
+    // T-3879: a landmark with a picture of it is dressed to the picture (landmark-dress.js),
+    // in place of its plain parts; the parts still say its height and burn for the fire clock
+    const dressed = L.dress && dressSheets ? buildDress(L, { base, sheets: dressSheets, detail, terrain, confidence }) : null;
+    if (dressed) {
+      for (const m of dressed.meshes) { m.userData.landmarkRecord = L; dressMeshes.push(m); }
+      dressCensus.push({ id: L.id, ...dressed.census });
+    }
+    for (const p of dressed ? [] : L.parts) {
       const [shape, dx, dz, y0, w, h, d, mat] = p;
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
       const c = colourOf(mat, jitter);
@@ -418,8 +429,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     group.add(groundMesh);
   }
   const groundTriangles = soup.pos.length / 9;
+  for (const m of dressMeshes) group.add(m);
   const out = {
-    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length },
+    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
     // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
     // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
@@ -441,7 +453,19 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     const record = groundCard(g, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.pickAt = pickGround;
+  // a dressed landmark is picked on its own meshes
+  const pickDress = (ndc, camera) => {
+    if (!dressMeshes.length || !camera || !group.visible || confidence?.hidden?.reconstructed) return null;
+    raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
+    raycaster.far = Math.max(900, camera.position.y * 5);
+    const hit = raycaster.intersectObjects(dressMeshes, false)[0];
+    if (!hit) return null;
+    const record = landmarkCard(hit.object.userData.landmarkRecord, doc);
+    return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
+  };
+  const disposeDress = () => { for (const m of dressMeshes) { m.geometry.dispose(); m.material.dispose(); } };
+  out.pickAt = (ndc, camera) => pickDress(ndc, camera) ?? pickGround(ndc, camera);
+  out.dispose = () => { disposeDress(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
   if (!idx.length) return out;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -464,13 +488,15 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
     raycaster.far = Math.max(900, camera.position.y * 5);
+    const near = pickDress(ndc, camera);
     const hit = raycaster.intersectObject(mesh, false)[0];
+    if (near && (!hit || near.distance <= hit.distance)) return near;
     if (!hit) return pickGround(ndc, camera);
     const r = ranges.find((g) => hit.faceIndex >= g.first && hit.faceIndex < g.first + g.count)?.row;
     if (!r) return null;
     const record = landmarkCard(r.landmark, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.dispose = () => { geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
+  out.dispose = () => { disposeDress(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
   return out;
 }

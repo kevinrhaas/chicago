@@ -48039,6 +48039,13 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Limits:** Which corner of Kinzie and Canal, which side of Kinzie Street, both houses' sizes, walls and roofs are this project's, graded `reconstructed` on their cards. No picture of either was found.
 **Ticket:** T-3892.
 **Recorded:** 2026-11-29.
+### L-union-depot-dress-3879 — The 1871 Union Depot built to C. R. Clark's photograph
+
+**Decision:** Build the depot to its one photograph instead of plain masses (the owner, 2026-11-29: "you need to do photo matches here, the windows are definitely off ... look at the 1904 architecture kit"). Its walls are the 1904 kit's Lemont limestone (K02) laid in courses as geometry, each block its own length, tone and rock-faced projection; its openings are true holes with reveals, stone sills, voussoir rings or lintels, frames, sash and glass set back (K06); the front carries a plinth, a string course, pilaster strips, a corbel table and a crenellated parapet; the long front's bays are read off the print (an end pavilion with a carriage arch and grouped lights between two turrets, six round-headed bays, and two wide bays of grouped lights by the tower); the tower has an arched door, paired and single round-headed windows, an oculus on each face and a machicolated battlement; barrels, cases, crates and an eight-arm telegraph pole stand in front as in the print. The tower moves to the south end, beside the passenger shed, and the passenger shed starts a few metres clear of the depot's south face.
+**Evidence:** C. R. Clark's pre-fire photograph "Union Depot" (the Newberry Library, NBY 1313): the long front running away to the left of the tower with a lower roof behind the tower's right-hand side, which with the long front on Canal Street puts the tower at the south end.
+**Limits:** Every length, height and opening size is read from the print by eye; its camera is not solved. The stone's colour is not in a sepia print: the K02 Lemont fabric under a buff tint is this project's, and so are its course heights (0.26-0.46 m, a little deeper than K02's Lemont range, as the print lays them), block lengths and joints. The east face, the north (Madison Street) face and the pavilion's sides are not in the print and repeat the bays it shows. Sash patterns, paint and door leaves are the kit's, not read. The goods, their number and places are this project's, after the kinds the print shows.
+**Ticket:** T-3879.
+**Recorded:** 2026-11-29.
 
 ### L-skyline-landmarks-3859 — Churches, elevators, works and their stacks in the 1871 and 1904 context cities
 
