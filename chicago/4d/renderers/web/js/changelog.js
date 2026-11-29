@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3348, ts: '2026-11-29T04:20:19.275Z', date: 'Nov 28, 2026, 10:20 PM CT', title: 'People stop to talk', kind: 'fix',
+    items: [
+      'Two people talking on Prairie Avenue now stand together, turned to each other, until their conversation is done, then go back to what they were doing.',
+    ] },
   { v: 3347, ts: '2026-11-29T04:08:16.262Z', date: 'Nov 28, 2026, 10:08 PM CT', title: 'Smoother frame rate on every device, and in the cloud', kind: 'fix',
     items: [
       'The town draws up to five times as many frames a second at High and phone detail in 1904.',
