@@ -606,6 +606,18 @@ class City:
         self.water_bounds=[(min(p[0] for p in w["polygon"])-10,max(p[0] for p in w["polygon"])+10,
                             min(p[1] for p in w["polygon"])-10,max(p[1] for p in w["polygon"])+10)
                            for w in self.water_polygons]
+        # T-3880: the lumber district's slips, cut into the South Branch's north bank
+        # (Colbert & Chamberlin 1871 p. 119; Mitchell 1870 names six). Each is a
+        # centreline and a width; its water joins the river's at its mouth.
+        self.slip_runs=[(tuple(a),tuple(b),s["width_m"]/2) for s in plan.get("slips",[])
+                        for a,b in zip(s["points"],s["points"][1:])]
+        # padded past the bank (10 m) and the field's cell (10 m) it is sampled through
+        self.slip_bounds=[(min(a[0],b[0])-h-25,max(a[0],b[0])+h+25,min(a[1],b[1])-h-25,max(a[1],b[1])+h+25)
+                          for a,b,h in self.slip_runs]
+        # The city is laid out without the slips, so every seeded draw, lot and
+        # street id stays where it was; the terrain is cut with them, and what a
+        # slip's water or bank then takes is dropped or clipped (slip_free()).
+        self.slips_on=False
         self.exclusions=plan.get("exclusions",[])
         self.zones=sorted(plan.get("districts",[]),key=lambda z:z.get("priority",0),reverse=True)
         self.rails=plan.get("railways",[])
@@ -647,6 +659,8 @@ class City:
             polygon=water["polygon"]
             edge=distance((e,n),polygon+[polygon[0]])
             d=min(d,-edge if inside((e,n),polygon) else edge)
+        for (a,b,half),bounds in zip(self.slip_runs if self.slips_on else (),self.slip_bounds):
+            if bounds[0]<=e<=bounds[1] and bounds[2]<=n<=bounds[3]:d=min(d,segdist((e,n),a,b)-half)
         if d>=10:return GRADE
         if d<=-9:return -3.0
         return -3.0+(d+9)/19*(GRADE+3.0)
@@ -658,13 +672,36 @@ class City:
     def field_height(self,e,n):
         x=(e-BOUNDS[0])/CELL;y=(n-BOUNDS[2])/CELL;i=math.floor(x);j=math.floor(y);fx=x-i;fy=y-j
         def h(di,dj):
-            key=(CELL,i+di,j+dj)
+            key=(CELL,i+di,j+dj,self.slips_on)
             value=self._field_cache.get(key)
             if value is None:
                 value=round(self.ground(BOUNDS[0]+(i+di)*CELL,BOUNDS[2]+(j+dj)*CELL)/.005)*.005
                 self._field_cache[key]=value
             return value
         return (h(0,0)*(1-fx)+h(1,0)*fx)*(1-fy)+(h(0,1)*(1-fx)+h(1,1)*fx)*fy
+
+    def slip_free(self,p):
+        """T-3880: p stands on the full grade with the slips cut (not in one, nor on its bank)."""
+        if not any(b[0]<=p[0]<=b[1] and b[2]<=p[1]<=b[3] for b in self.slip_bounds):return True
+        was=self.slips_on;self.slips_on=True
+        try:return self.field_height(*p)>=GRADE-.01
+        finally:self.slips_on=was
+
+    def slip_keep(self,a,b,outer):
+        """The parts [t0, t1] of a..b whose cross-section, `outer` each side, keeps clear of every
+        slip; [(0, 1)] where none is near."""
+        lo_e,hi_e=min(a[0],b[0])-outer-30,max(a[0],b[0])+outer+30
+        lo_n,hi_n=min(a[1],b[1])-outer-30,max(a[1],b[1])+outer+30
+        if not any(x[0]<=hi_e and x[1]>=lo_e and x[2]<=hi_n and x[3]>=lo_n for x in self.slip_bounds):return [(0.,1.)]
+        L=math.dist(a,b);count=max(1,math.ceil(L/2.5));nx,nn=-(b[1]-a[1])/(L or 1),(b[0]-a[0])/(L or 1)
+        ok=[all(self.slip_free((a[0]+(b[0]-a[0])*k/count+nx*off,a[1]+(b[1]-a[1])*k/count+nn*off)) for off in (-outer,0,outer)) for k in range(count+1)]
+        keep=[];start=None
+        for k,v in enumerate(ok+[False]):
+            if v and start is None:start=k
+            if not v and start is not None:
+                if k-1>start:keep.append((start/count,(k-1)/count))
+                start=None
+        return keep
 
     def park(self,p):
         return any(inside(p,k["polygon"]) for k in self.parks)
@@ -1802,6 +1839,7 @@ class City:
                 if segdist(p,rec[2],rec[3])<=rec[4]:return surface[rec[0]][rec[1]][0]
             return None
         crossing_w=2.4
+        seg_no=len(segments);self.slip_extra_segments=0     # T-3880: one number per drawn segment, however a slip cuts it
         for ri,(r,run) in enumerate(runs):
             width=r.get("width_m",14);walk=r.get("walk_m",2.3);half=width/2;along=0.
             bend=[(0.,0)]*len(run)
@@ -1815,19 +1853,30 @@ class City:
                 ta,oa=bend[si];tb,ob=bend[si+1]
                 mat,basis=surface[ri][si]
                 start=(round(a[0]-dx*half*ta,3),round(a[1]-dn*half*ta,3));end=(round(b[0]+dx*half*tb,3),round(b[1]+dn*half*tb,3))
-                roads.strip(mat,start,end,width,ROAD_Y,"streets",along-half*ta)
-                surface_id=f"{r['id']}__{len(segments)}"
-                self.walk_surfaces.append({"id":surface_id+"_road","kind":"road","a":start,"b":end,"width_m":width,"y":ROAD_Y})
-                for side in (-1,1):
+                surface_id=f"{r['id']}__{seg_no}"
+                # T-3880: a street stops at a slip's bank; its ids stay as they were.
+                keep=self.slip_keep(a,b,half+walk+.25)
+                if keep==[(0.,1.)]:
+                    roads.strip(mat,start,end,width,ROAD_Y,"streets",along-half*ta)
+                    self.walk_surfaces.append({"id":surface_id+"_road","kind":"road","a":start,"b":end,"width_m":width,"y":ROAD_Y})
+                else:
+                    for k,(k0,k1) in enumerate(keep):
+                        s0=start if k0==0 else (round(a[0]+(b[0]-a[0])*k0,3),round(a[1]+(b[1]-a[1])*k0,3))
+                        s1=end if k1==1 else (round(a[0]+(b[0]-a[0])*k1,3),round(a[1]+(b[1]-a[1])*k1,3))
+                        roads.strip(mat,s0,s1,width,ROAD_Y,"streets",along+L*k0-(half*ta if k0==0 else 0))
+                        self.walk_surfaces.append({"id":surface_id+(f"s{k}" if k else "")+"_road","kind":"road","a":s0,"b":s1,"width_m":width,"y":ROAD_Y})
+                for side in ((-1,1) if keep else ()):
                     off=side*(half+walk/2)
                     ea=(half+walk)*ta if oa==side else 0.;eb=(half+walk)*tb if ob==side else 0.
                     wa=(a[0]+nx*off-dx*ea,a[1]+nn*off-dn*ea);wb=(b[0]+nx*off+dx*eb,b[1]+nn*off+dn*eb)
                     pieces=cut_walk(ri,si,wa,wb,half+walk+30);WL=math.dist(wa,wb)
                     at=lambda t:tuple(round(wa[i]+(wb[i]-wa[i])*t,3) for i in (0,1))
                     for k,(p0,p1) in enumerate(pieces):
-                        aa,bb=at(p0),at(p1)
-                        roads.strip("plank",aa,bb,walk,PLANK_Y,"walks",along-ea+WL*p0)
-                        self.walk_surfaces.append({"id":surface_id+f"_walk_{side}"+(f"_{k}" if k else ""),"kind":"walk","a":aa,"b":bb,"width_m":walk,"y":PLANK_Y})
+                        sub=[(p0,p1)] if keep==[(0.,1.)] else [(max(p0,q0),min(p1,q1)) for q0,q1 in self.slip_keep(wa,wb,walk/2+.25) if min(p1,q1)-max(p0,q0)>.5/max(WL,1e-6)]
+                        for m,(s0,s1) in enumerate(sub):
+                            aa,bb=at(s0),at(s1)
+                            roads.strip("plank",aa,bb,walk,PLANK_Y,"walks",along-ea+WL*s0)
+                            self.walk_surfaces.append({"id":surface_id+f"_walk_{side}"+(f"_{k}" if k else "")+(f"_s{m}" if m else ""),"kind":"walk","a":aa,"b":bb,"width_m":walk,"y":PLANK_Y})
                     # Where a walk is cut by another street that is dirt, planks are
                     # laid across that street from kerb to kerb, on the walk's line.
                     # A gap at the run's own first or last end is where the street
@@ -1839,12 +1888,16 @@ class City:
                     for g,(g0,g1) in enumerate(gaps):
                         if (g0<1e-6 and si==0) or (g1>1-1e-6 and si==len(run)-2) or not pieces:continue
                         ga,gb=at(g0),at(g1)
+                        if keep!=[(0.,1.)] and not (self.slip_free(ga) and self.slip_free(gb)):continue
                         if math.dist(ga,gb)<.5 or self.district(*ga)=="outer_settlement" or surface_at(((ga[0]+gb[0])/2,(ga[1]+gb[1])/2))!="dirt":continue
                         cw=min(walk,crossing_w)
                         roads.strip("plank",ga,gb,cw,CROSSING_Y,"crossings",0.)
                         self.walk_surfaces.append({"id":surface_id+f"_x{side}"+(f"_{g}" if g else ""),"kind":"crossing","a":ga,"b":gb,"width_m":cw,"y":CROSSING_Y})
-                total+=L;along+=L
-                segments.append({"street_id":r["id"],"name":r.get("name"),"alignment":r.get("alignment","reconstructed_grid"),"name_basis":r.get("name_basis","reconstructed"),"run":ri,"a":[round(t,2) for t in a],"b":[round(t,2) for t in b],"width_m":width,"walk_m":walk,"surface":mat,"surface_basis":basis,**({"source_name":r["source_name"],"trace_id":r["source_id"]} if r.get("source_name") else {})})
+                total+=L*sum(k1-k0 for k0,k1 in keep);along+=L;seg_no+=1
+                self.slip_extra_segments+=len(keep)-1
+                for k0,k1 in keep:
+                    pa=a if k0==0 else (a[0]+(b[0]-a[0])*k0,a[1]+(b[1]-a[1])*k0);pb=b if k1==1 else (a[0]+(b[0]-a[0])*k1,a[1]+(b[1]-a[1])*k1)
+                    segments.append({"street_id":r["id"],"name":r.get("name"),"alignment":r.get("alignment","reconstructed_grid"),"name_basis":r.get("name_basis","reconstructed"),"run":ri,"a":[round(t,2) for t in pa],"b":[round(t,2) for t in pb],"width_m":width,"walk_m":walk,"surface":mat,"surface_basis":basis,**({"source_name":r["source_name"],"trace_id":r["source_id"]} if r.get("source_name") else {})})
         bridge_records=self.plan.get("bridges",[])
         # T-3751: the named street runs' ends, each with its outward direction.
         self.bridge_run_ends=[]
@@ -2171,7 +2224,7 @@ class City:
             a,b=(tuple(T),tuple(E)) if k==0 else (tuple(E),tuple(T))
             a=tuple(round(v,3) for v in a);b=tuple(round(v,3) for v in b)
             roads.strip("dirt",a,b,carriage,ROAD_Y,"streets",0.)
-            self.walk_surfaces.append({"id":f"{sid}__{len(segments)}_road","kind":"road","a":a,"b":b,"width_m":carriage,"y":ROAD_Y})
+            self.walk_surfaces.append({"id":f"{sid}__{len(segments)-self.slip_extra_segments}_road","kind":"road","a":a,"b":b,"width_m":carriage,"y":ROAD_Y})
             segments.append({"street_id":sid,"name":None,"alignment":"bridge_approach","name_basis":"reconstructed","run":run_base+len(self.approaches),"a":[round(t,2) for t in a],"b":[round(t,2) for t in b],"width_m":carriage,"walk_m":0,"surface":"dirt","surface_basis":"unpaved"})
             self.approaches.append((a,b,carriage));drawn+=1
         return drawn
@@ -2216,6 +2269,7 @@ class City:
 
 
 def terrain(city,digest):
+    city.slips_on=True       # T-3880: the slips are cut into the ground the city stands on
     e0,e1,n0,n1=BOUNDS;cols=round((e1-e0)/CELL)+1;rows=round((n1-n0)/CELL)+1
     field=[]
     for j in range(rows):
@@ -2313,6 +2367,15 @@ def generate():
     city.bridge_clearance_omissions=len(on_deck)
     buildings=[b for b in buildings if b not in on_deck]
     trees=city.trees()
+    # T-3880: a lot or a tree a slip's water or its bank takes is dropped.
+    def in_slip(b):
+        c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
+        pts=[(p[0]+(q[0]-p[0])*k/4,p[1]+(q[1]-p[1])*k/4) for p,q in zip(c[:4],c[1:4]+c[:1]) for k in range(4)]+[c[4]]
+        return not all(city.slip_free(p) for p in pts)
+    slipped=[b for b in buildings if in_slip(b)]
+    city.slip_omissions=len(slipped)
+    buildings=[b for b in buildings if b not in slipped]
+    trees=[t for t in trees if city.slip_free((t["e"],t["n"]))]
     # Reject trees whose trunk is in a building. Spatially indexed once, not an
     # all-pairs search across tens of thousands of parcels and plants.
     occupied=collections.defaultdict(list)
@@ -2328,7 +2391,7 @@ def generate():
         return True
     trees=[t for t in trees if unoccupied(t)]
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"bridge_clearance_omissions":city.bridge_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":{r["id"]:r["eased"] for r in city.arterial_runs if r.get("eased")},"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"

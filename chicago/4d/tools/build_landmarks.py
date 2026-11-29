@@ -736,6 +736,25 @@ def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
     return out
 
 
+def in_slip(pts, slips, bank_m=10.0):
+    """T-3880: the name of the lumber-district slip whose water or bank (the terrain's 10 m
+    transition) a footprint reaches, or None. The footprint's edges are walked every 2 m."""
+    ring = [q[:2] for q in pts]
+    samples = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        k = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2))
+        samples += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+    for sl in slips:
+        reach = sl["width_m"] / 2 + bank_m
+        for a, b in zip(sl["points"], sl["points"][1:]):
+            L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1
+            for e, n in samples + ([] if not ring else [(sum(q[0] for q in ring) / len(ring), sum(q[1] for q in ring) / len(ring))]):
+                t = max(0, min(1, ((e - a[0]) * (b[0] - a[0]) + (n - a[1]) * (b[1] - a[1])) / L2))
+                if math.hypot(e - a[0] - t * (b[0] - a[0]), n - a[1] - t * (b[1] - a[1])) < reach:
+                    return sl["name"]
+    return None
+
+
 def build_grounds(R, year, plan, rail04, box, src_ids, problems):
     rows, tracks = [], []
     explicit = []
@@ -810,6 +829,7 @@ def build(check=False):
     g04 = Grid1904(load(ROOT / "data/context/1904.json"))
     rail04 = load(ROOT / "data/railway/1904_context.json")
     src_ids = {p.stem for p in (ROOT / "data/sources").glob("*.json")}
+    slips = load(ROOT / "data/context/1871/plan.json").get("slips", [])
     problems = []
     outs = {}
     for year in ("1871", "1904"):
@@ -831,6 +851,9 @@ def build(check=False):
                 hit = None if "river" in L["at"] else plan.on_carriageway(p["pts"])
                 if hit:
                     problems.append(f"{L['id']} (1871): stands on a carriageway at {p['e']:.0f},{p['n']:.0f} ({hit})")
+                wet = in_slip(p["pts"], slips)
+                if wet and L["kind"] != "pier":
+                    problems.append(f"{L['id']} (1871): stands in {wet} or on its bank at {p['e']:.0f},{p['n']:.0f}")
             else:
                 # the 1904 context draws its own street lines (measured south of Twelfth Street,
                 # filled at an even pitch north of it): a landmark that falls on one of them

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1302,
+  "count": 1303,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84493,6 +84493,36 @@
       ],
       "work_refs": [
         "T-3871"
+      ]
+    },
+    {
+      "id": "L-lumber-slips-3880",
+      "title": "The lumber district's six slips are cut into the South Branch's north bank in 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Cut the six slips Mitchell's 1870 map draws and names west of Halsted Street, Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals, into the 1871 context's ground as water, from their heads to the South Branch. Their centrelines are read off the map's raster and held to it by the map fit's reprojection check (the plan data `slips`). The generic lots and lattice streets the slips' water or banks take are dropped, and the rest of the context city keeps every lot, street and id it had. The district's ten lumber yards stand along the slips' banks between the plan's cross streets, and a landmark standing in a slip fails the landmark check."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin (1871), p. 119: \"In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch\"; p. 163: several slips, the largest the South Chicago Dock Company's, opposite Bridgeport. Andreas, vol. 2, p. 582: the company \"purchased large tracts of land in the region now known as the lumber district, and, by making slips and docking the property, made a valuable and remunerative district\". Mitchell's 1870 map for the six slips' courses and names."
+        },
+        {
+          "label": "Limits",
+          "text": "Each slip is 20 m wide, the printed slip's width (about five pixels between its edges); no survey of the slips is used. The water stands at the shared zero datum and the bed at the context river's depth; the banks are the terrain's 10 m transition, with no timber dock faces drawn. Two dark strokes on the south bank opposite (near Quarry Street) may be slips too and are not cut. The yards' spots and sizes are this project's. The context's generic stand-ins still stand where a yard's piles run over them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3880"
       ]
     },
     {

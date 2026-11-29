@@ -8079,5 +8079,248 @@
       "reason": "The added canal meets the generalized Halsted corridor near pixel[1003,934], but the map reading does not establish a continuous bridge there. The road is clipped by water; no generic-grid crossing is invented."
     }
   ],
-  "bridge_inventory_note": "The rendered context contains21 bridge records attributed to the1871 municipal report plus1 separately map-attested Division canal crossing. This is a sourced model inventory, not a census of all city bridges. Reported lengths are retained only where present in the report."
+  "bridge_inventory_note": "The rendered context contains21 bridge records attributed to the1871 municipal report plus1 separately map-attested Division canal crossing. This is a sourced model inventory, not a census of all city bridges. Reported lengths are retained only where present in the report.",
+  "slips": [
+    {
+      "id": "stetsons_canal",
+      "name": "Stetson's Canal",
+      "points": [
+        [
+          -2036.963,
+          -4025.92
+        ],
+        [
+          -2034.32,
+          -4592.07
+        ]
+      ],
+      "source_pixels": [
+        [
+          701.7,
+          2338
+        ],
+        [
+          701.7,
+          2476
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "sampsons_canal",
+      "name": "Sampson's Canal",
+      "points": [
+        [
+          -1827.337,
+          -3909.743
+        ],
+        [
+          -1825.455,
+          -4313.022
+        ],
+        [
+          -1804.892,
+          -4355.271
+        ]
+      ],
+      "source_pixels": [
+        [
+          753.3,
+          2309.7
+        ],
+        [
+          753.3,
+          2408
+        ],
+        [
+          758.3,
+          2418.3
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "throops_canal",
+      "name": "Throop's Canal",
+      "points": [
+        [
+          -1644.256,
+          -3865.779
+        ],
+        [
+          -1642.834,
+          -4170.598
+        ],
+        [
+          -1622.149,
+          -4239.103
+        ],
+        [
+          -1608.172,
+          -4266.585
+        ]
+      ],
+      "source_pixels": [
+        [
+          798.3,
+          2299
+        ],
+        [
+          798.3,
+          2373.3
+        ],
+        [
+          803.3,
+          2390
+        ],
+        [
+          806.7,
+          2396.7
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "allens_canal",
+      "name": "Allen's Canal",
+      "points": [
+        [
+          -1404.432,
+          -3849.283
+        ],
+        [
+          -1402.517,
+          -4259.536
+        ]
+      ],
+      "source_pixels": [
+        [
+          857.2,
+          2295
+        ],
+        [
+          857.2,
+          2395
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "masons_canal",
+      "name": "Mason's Canal",
+      "points": [
+        [
+          -1202.786,
+          -3856.184
+        ],
+        [
+          -1200.961,
+          -4247.156
+        ]
+      ],
+      "source_pixels": [
+        [
+          906.7,
+          2296.7
+        ],
+        [
+          906.7,
+          2392
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "joys_canal",
+      "name": "Joy's Canal",
+      "points": [
+        [
+          -1011.434,
+          -3838.885
+        ],
+        [
+          -1009.682,
+          -4214.267
+        ]
+      ],
+      "source_pixels": [
+        [
+          953.7,
+          2292.5
+        ],
+        [
+          953.7,
+          2384
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    }
+  ],
+  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880)."
 }
