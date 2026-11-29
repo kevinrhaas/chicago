@@ -23,6 +23,24 @@ draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 b
 The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
 the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
 
+## T-3844 — The 1871 horse railways finished: bridles, single lines, the horse path, warped rails (28 November 2026)
+
+T-3806's leftovers, at the owner's word ("Go ahead and fix those then"). The car horses wear the
+driven teams' fitted harness (draft-hitch.js's collar, girth, noseband and poll strap) with cheek
+pieces, blinkers, a bit, traces to the dash and reins to the driver's left hand. At a stub the car no
+longer swings round: it is double-ended (Andreas v. 2 p. 119, the first cars "run back and forth"),
+so it stands while the team walks round it and the men change platforms. Every single-track
+line Edwards times (p. 53) runs its own cars at his headway as a shuttle;
+`tools/lay_horse_railways_1871.py` lays a passing turnout wherever the renderer's own timetable makes
+two cars meet, and turns each run back short of its junction. A horse path, a band a little wider
+than the gauge multiplied over the paving, makes the track read at a distance; on the light tier it
+and the rails' dark bands are one draw a cell, with no bright heads, so light draws fewer track
+triangles than before. Once a fire time is set (api.fire, a jaunt's fire stop), each rail piece
+stands warped (Andreas v. 2 p. 753, Colbert p. 389, Sheahan and Upton p. 100) from twenty minutes
+after fire-map.js has its street catching. Cottage Grove Avenue and Sedgwick Street north of
+Division stay out: the street plan does not carry them on their courses and houses stand there.
+Liberty `L-1871-horse-railways-3844`.
+
 
 ## T-3848 — Revised Dorothy and Alice likenesses (28 November 2026)
 
