@@ -1,4 +1,22 @@
 export const CHANGELOG = [ // newest first
+  { v: 3367, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: 'Second Presbyterian\'s tower and spire built from their photograph', kind: 'feature',
+    items: [
+      'The tower now has its open belfry, buttresses, lancets and corbelled parapet, under a crocketed slate spire.',
+      'The east front gains its great window, roundels, lancets and pointed doorway.',
+    ] },
+  { v: 3366, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: '2021 Prairie\'s front steps now match its photograph', kind: 'improvement',
+    items: [
+      'The High house\'s front steps at 2021 Prairie are shorter and steeper, as in the old photograph: about 3.6 m out, not 5 m.',
+      'Their stone side walls now slope straight down to a low block at the foot, as photographed, instead of curving.',
+      'Still different from the photograph: the open porch behind the arch, the south wing\'s cut corner, and the side yard sloping to the street.',
+    ] },
+  { v: 3365, ts: '2026-11-29T13:43:45.766Z', date: 'Nov 29, 2026, 7:43 AM CT', title: 'Trees grow into the seasons and clear the walks', kind: 'change',
+    items: [
+      '1871 street trees leave crossings, gates and house steps clear.',
+      'Nearby trees show deeper leaf sprays, joined bark and uneven roots.',
+      'Spring buds open gradually; autumn crowns turn and shed at different rates.',
+      'Leaves flutter with the wind; walking past detail boundaries stays steadier.',
+    ] },
   { v: 3364, ts: '2026-11-29T10:19:16.389Z', date: 'Nov 29, 2026, 4:19 AM CT', title: 'Smoother walking on Balanced and Light', kind: 'improvement',
     items: [
       'On Balanced and Light, shadows redraw every other frame while you move, so walking is smoother. Full detail and still views are unchanged.',
