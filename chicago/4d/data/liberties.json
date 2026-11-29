@@ -36291,12 +36291,6 @@
           "domain": "structure",
           "structure": "murdoch_house_2130_prairie",
           "phase": "as_mapped_1904",
-          "aspect": "form.entrance_kit"
-        },
-        {
-          "domain": "structure",
-          "structure": "murdoch_house_2130_prairie",
-          "phase": "as_mapped_1904",
           "aspect": "form.rainwater"
         },
         {
@@ -36373,7 +36367,7 @@
         },
         {
           "label": "Covers",
-          "text": "`murdoch_house_2130_prairie.as_mapped_1904.form.wall_thickness_front_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.wall_thickness_side_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.stair_tread_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.stair_landing_depth_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.service_wall_brick`, `murdoch_house_2130_prairie.as_mapped_1904.form.stoop_width_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.side_bays`, `murdoch_house_2130_prairie.as_mapped_1904.form.rear_bays`, `murdoch_house_2130_prairie.as_mapped_1904.form.sash_by_storey`, `murdoch_house_2130_prairie.as_mapped_1904.form.basement_lights`, `murdoch_house_2130_prairie.as_mapped_1904.form.entrance_kit`, `murdoch_house_2130_prairie.as_mapped_1904.form.rainwater`, `murdoch_house_2130_prairie.as_mapped_1904.form.yard`."
+          "text": "`murdoch_house_2130_prairie.as_mapped_1904.form.wall_thickness_front_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.wall_thickness_side_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.stair_tread_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.stair_landing_depth_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.service_wall_brick`, `murdoch_house_2130_prairie.as_mapped_1904.form.stoop_width_m`, `murdoch_house_2130_prairie.as_mapped_1904.form.side_bays`, `murdoch_house_2130_prairie.as_mapped_1904.form.rear_bays`, `murdoch_house_2130_prairie.as_mapped_1904.form.sash_by_storey`, `murdoch_house_2130_prairie.as_mapped_1904.form.basement_lights`, `murdoch_house_2130_prairie.as_mapped_1904.form.rainwater`, `murdoch_house_2130_prairie.as_mapped_1904.form.yard`."
         },
         {
           "label": "Review",

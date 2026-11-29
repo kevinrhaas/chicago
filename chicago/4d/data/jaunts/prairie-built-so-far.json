@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_version": 604630309,
+  "content_version": 360848906,
   "category": "Build log",
   "menu_group": "Build log",
   "grade_band": "6-8",
@@ -907,7 +907,7 @@
         "kind": "structure",
         "id": "house_1621_prairie"
       },
-      "text": "Hamline House, 1621 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: walk on to the 2026-2115 Prairie area, starting at 2026 Prairie.",
+      "text": "Hamline House, 1621 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: walk on to the 2026-2130 Prairie area, starting at 2026 Prairie.",
       "read_s": 16,
       "evidence": [
         "stood-42",
@@ -991,7 +991,7 @@
         "kind": "structure",
         "id": "rees_house_2110_prairie"
       },
-      "text": "Rees House, 2110 Prairie. DETAIL 4/5: a kit build matched to its picture; 2 solved pictures, 2 matching. Pictured: 11 of the pictures on the Images tab show it. Next: Kelley-Armour House, 2115 Prairie.",
+      "text": "Rees House, 2110 Prairie. DETAIL 4/5: a kit build matched to its picture; 2 solved pictures, 2 matching. Pictured: 11 of the pictures on the Images tab show it. Next: Murdoch House, 2130 Prairie.",
       "read_s": 14,
       "evidence": [
         "stood-46",
@@ -1010,19 +1010,18 @@
       "id": "stop-47",
       "destination": {
         "kind": "structure",
-        "id": "armour_house_2115_prairie"
+        "id": "murdoch_house_2130_prairie"
       },
-      "text": "Kelley-Armour House, 2115 Prairie. DETAIL 4/5: a kit build matched to its picture; 2 solved pictures, 2 matching. Pictured: 2 of the pictures on the Images tab show it. RAZED 1937. Next: Roloson House, 2109 Prairie.",
-      "read_s": 15,
+      "text": "Murdoch House, 2130 Prairie. DETAIL 4/5: a kit build matched to its picture; 2 solved pictures, 2 matching. Pictured: 2 of the pictures on the Images tab show it. Next: Kelley-Armour House, 2115 Prairie.",
+      "read_s": 14,
       "evidence": [
         "stood-47",
-        "razed-47",
         "tour"
       ],
       "links": [
         {
           "kind": "structure",
-          "id": "armour_house_2115_prairie",
+          "id": "murdoch_house_2130_prairie",
           "label": "About this building"
         }
       ],
@@ -1032,18 +1031,19 @@
       "id": "stop-48",
       "destination": {
         "kind": "structure",
-        "id": "roloson_house_2109_prairie"
+        "id": "armour_house_2115_prairie"
       },
-      "text": "Roloson House, 2109 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: walk on to the Prairie Avenue area, starting at 215 East Twentieth Street — red brick rowhouse with round-headed lights behind its front yard, K01 frontage assembly.",
-      "read_s": 23,
+      "text": "Kelley-Armour House, 2115 Prairie. DETAIL 4/5: a kit build matched to its picture; 2 solved pictures, 2 matching. Pictured: 2 of the pictures on the Images tab show it. RAZED 1937. Next: Roloson House, 2109 Prairie.",
+      "read_s": 15,
       "evidence": [
         "stood-48",
+        "razed-48",
         "tour"
       ],
       "links": [
         {
           "kind": "structure",
-          "id": "roloson_house_2109_prairie",
+          "id": "armour_house_2115_prairie",
           "label": "About this building"
         }
       ],
@@ -1053,10 +1053,10 @@
       "id": "stop-49",
       "destination": {
         "kind": "structure",
-        "id": "house_215_e20th"
+        "id": "roloson_house_2109_prairie"
       },
-      "text": "215 East Twentieth Street — red brick rowhouse with round-headed lights behind its front yard, K01 frontage assembly. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: 213 East Twentieth Street — four-storey red-fronted rowhouse behind a bracketed cornice, K01 frontage assembly.",
-      "read_s": 24,
+      "text": "Roloson House, 2109 Prairie. DETAIL 4/5: a kit build matched to its picture; 1 solved picture, 1 matching. Pictured: a picture on the Images tab shows it. Next: walk on to the Prairie Avenue area, starting at 213 East Twentieth Street — four-storey red-fronted rowhouse behind a bracketed cornice, K01 frontage assembly.",
+      "read_s": 22,
       "evidence": [
         "stood-49",
         "tour"
@@ -1064,7 +1064,7 @@
       "links": [
         {
           "kind": "structure",
-          "id": "house_215_e20th",
+          "id": "roloson_house_2109_prairie",
           "label": "About this building"
         }
       ],
@@ -1689,6 +1689,15 @@
     },
     {
       "id": "stood-47",
+      "text": "Murdoch House, 2130 Prairie stood on 1 July 1904, as its structure record carries it.",
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "confidence": "inferred",
+      "reasoning": "The house claims the 1904 target and no more: the 1911 sheet draws the building and the T-1842 census rules it present in 1904 (present_as_mapped); both photographs of 2140 next door show it, and both are later than its building (the register's Murdoch house of about 1890). No building date or loss date is read for it here (T-3729)."
+    },
+    {
+      "id": "stood-48",
       "text": "Kelley-Armour House, 2115 Prairie stood on 1 July 1904, as its structure record carries it.",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35",
@@ -1698,7 +1707,7 @@
       "reasoning": "The 1904 target to the 1911 sheet that draws the house: the T-1842 census rules it present in 1904 (present_as_mapped), and the Tribune's photograph shows it standing in 1928. Built 1871 (the marker); its loss is not read here."
     },
     {
-      "id": "razed-47",
+      "id": "razed-48",
       "text": "David Kelley-Philip D. Armour Residence, 2115 S. Prairie Avenue: razed 1937.",
       "confidence": "attested",
       "sources": [
@@ -1707,22 +1716,13 @@
       "locator": "The 2115 S. Prairie Avenue entry."
     },
     {
-      "id": "stood-48",
+      "id": "stood-49",
       "text": "Roloson House, 2109 Prairie stood on 1 July 1904, as its structure record carries it.",
       "sources": [
         "sanborn_1911_chicago_v3_sheet_35"
       ],
       "confidence": "inferred",
       "reasoning": "The 1911 sheet draws the house and the T-1842 census rules it present in 1904 (present_as_mapped); the Armour photograph is undated. Its building date is not read; the register reports its loss in 1933."
-    },
-    {
-      "id": "stood-49",
-      "text": "215 East Twentieth Street — red brick rowhouse with round-headed lights behind its front yard, K01 frontage assembly stood on 1 July 1904, as its structure record carries it.",
-      "sources": [
-        "sanborn_1911_chicago_v3_sheet_35"
-      ],
-      "confidence": "inferred",
-      "reasoning": "The house claims the 1904 target and no more: the 1911 sheet draws the building and the T-2982 census rules it present in 1904 (present_as_mapped); the 2009 photographs show it standing. No building or loss date is read for it here (T-3782)."
     },
     {
       "id": "stood-50",
