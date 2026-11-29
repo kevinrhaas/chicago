@@ -2034,6 +2034,12 @@ bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.bui
 bootController.on('ready', () => crashGuard.live());
 bootController.on('ready', () => blackbox.log('ready'));
 const bootCheckpoint = createCheckpoint();
+// T-3867: A SEASON CHOSEN IN TOWN re-grows its trees on the Scene detail switch's
+// 40 ms a frame, not the boot's 12 ms. The woods, the parkway trees and the front
+// yards are rebuilt off scene while the town keeps drawing; on an integrated GPU a
+// frame is ~70 ms, so 12 ms of growing per frame turned a Season from Settings, a
+// jaunt or a spot link into minutes of the old leaves. The boot keeps its own.
+const townCheckpoint = createCheckpoint({ budgetMs: 40 });
 
 boot().catch((err) => {
   const active = bootController.phases.find(phase => phase.essential && phase.startedAt !== null && phase.endedAt === null);
@@ -3112,7 +3118,7 @@ async function boot() {
   /** T-3399: a GLB's wall creepers (Glessner's Boston ivy and Virginia creeper,
    *  masonry_house_v4_vines.py) are batched under their own atlas; they take the
    *  creeper's season (season.js FOLIAGE.vine), never the ground's. */
-  const applySeason = async (season, date = null) => {
+  const applySeason = async (season, date = null, { checkpoint = townCheckpoint } = {}) => {
     const s = SEASONS.includes(season) ? season : 'summer';
     // The lawns, steps and roofs inside the building GLBs take the season too.
     // Their materials learn it the first time a season other than summer is
@@ -3175,13 +3181,13 @@ async function boot() {
     gardens.setSeason?.(s);
     // T-3488: the back yards' kitchen rows replanted for the day (their paving's snow is a uniform).
     backYards.setSeason?.(s);
-    await seasonPlants(s);
-    await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer', { date: day });
-    return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown), { date: day });
+    await seasonPlants(s, checkpoint);
+    await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer', { date: day, checkpoint });
+    return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown), { date: day, checkpoint });
   };
   if (seasonPref.season !== 'summer'
     || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date)
-    await applySeason(seasonPref.season);
+    await applySeason(seasonPref.season, null, { checkpoint: bootCheckpoint });
   api.season = {
     get current() { return seasonState.season; },
     /** The visitor's own Season, under any season a jaunt holds. */
@@ -3935,7 +3941,7 @@ async function boot() {
    * switch in any season but summer threw on `.then` HALFWAY through its commit, after the
    * houses and plants were swapped: "Could not load full detail" and a frozen town (the
    * owner's M5 Max, 2026-11-10, a jaunt holding winter). */
-  seasonPlants = async (s) => {
+  seasonPlants = async (s, checkpoint = townCheckpoint) => {
     const on = s !== 'summer';
     if (on) {
       flora.group.traverse((o) => {
@@ -3946,9 +3952,9 @@ async function boot() {
       });
     }
     return trees.setSeason?.(seasonCrown(s, seasonState.date || seasonDate(s, loaded.scene.target_date)),
-      { foliage: on ? (m, role, opts) => patchFoliage(m, role, opts) : null });
+      { foliage: on ? (m, role, opts) => patchFoliage(m, role, opts) : null, checkpoint });
   };
-  if (seasonState.season !== 'summer') await seasonPlants(seasonState.season);
+  if (seasonState.season !== 'summer') await seasonPlants(seasonState.season, bootCheckpoint);
   await flora.prepare?.(camera, bootCheckpoint, plantingProgress);
   bootController.end('flora');
   bootController.start('interaction');
@@ -5097,7 +5103,8 @@ async function boot() {
         applyTime(value);
       } else if (key === 'streetTrees') {
         seasonState.treesShown = value !== 'hidden';
-        void streetTrees.setMode(streetTreeMode(seasonState.season, seasonState.treesShown))
+        // T-3867: shown again, the parkway trees re-grow on the in-town budget too.
+        void streetTrees.setMode(streetTreeMode(seasonState.season, seasonState.treesShown), { checkpoint: townCheckpoint })
           .then(() => gateFrame.invalidate());
       } else if (key === 'lotLines') {
         streetGrid.setLotLines(value === 'shown');
