@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 import { buildFronts, shopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
 import { planSigns, paintSigns, tradeWords } from './city-signs-1871.js';
+import { buildViaducts } from './viaduct-1871.js';
 
 async function json(url) {
   const response = await fetch(url, { cache: 'no-cache' });
@@ -67,12 +68,14 @@ export function createContextFloorIndex(surfaces = [], cellM = 64) {
   const cells=new Map();
   for (const surface of surfaces) {
     const {a,b,width_m:width,y}=surface;
+    // T-3869: a ribbon may slope, from y at a to y1 at b (the State Street viaduct's ramps).
+    const y1=surface.y1 ?? y;
     if (!Array.isArray(a) || !Array.isArray(b) || a.length!==2 || b.length!==2
-      || ![...a,...b,width,y].every(Number.isFinite) || width<=0) throw Error('1871 context: invalid floor ribbon');
+      || ![...a,...b,width,y,y1].every(Number.isFinite) || width<=0) throw Error('1871 context: invalid floor ribbon');
     const de=b[0]-a[0], dn=b[1]-a[1], length=Math.hypot(de,dn);
     if (length<=0) throw Error('1871 context: floor ribbon has no length');
     const ue=de/length, un=dn/length, half=width/2;
-    const row={a,ue,un,length,half,y};
+    const row={a,ue,un,length,half,y,dy:(y1-y)/length};
     const e0=Math.min(a[0],b[0])-Math.abs(un)*half, e1=Math.max(a[0],b[0])+Math.abs(un)*half;
     const n0=Math.min(a[1],b[1])-Math.abs(ue)*half, n1=Math.max(a[1],b[1])+Math.abs(ue)*half;
     for (let i=Math.floor(e0/cellM);i<=Math.floor(e1/cellM);i++) {
@@ -90,7 +93,8 @@ export function createContextFloorIndex(surfaces = [], cellM = 64) {
         const de=e-r.a[0],dn=n-r.a[1];
         const along=de*r.ue+dn*r.un, across=-de*r.un+dn*r.ue;
         if (along < -1e-8 || along > r.length+1e-8 || Math.abs(across)>r.half+1e-8) continue;
-        if (y===null || r.y>y) y=r.y;
+        const h=r.y+r.dy*along;
+        if (y===null || h>y) y=h;
       }
       return y;
     },
@@ -194,6 +198,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   if (rings?.street_walls) {
     try { walls=await json(new URL(rings.street_walls,new URL(doc.detail_rings,dataBase))); }
     catch (error) { problems.push(`1871 street walls: ${error.message}`); }
+  }
+  // T-3869: the State Street viaduct and the track under it (viaduct-1871.js).
+  let viaducts=null;
+  if (rings?.viaducts) {
+    try { viaducts=await json(new URL(rings.viaducts,new URL(doc.detail_rings,dataBase))); }
+    catch (error) { problems.push(`1871 viaducts: ${error.message}`); }
   }
   const geometries = new Set(), materials = new Set(), textures = new Set();
   // Confidence must discard/dither the sun's depth pass as well as the colour
@@ -305,6 +315,27 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  // T-3869: the viaduct's deck is a floor (sloped ribbons), so the walker, the figures and the
+  // teams go up over it; its track clears the generic rows it runs through (below).
+  let viaductBuilt=null;
+  out.viaductHeight=()=>null;
+  if (viaducts) {
+    try {
+      viaductBuilt=buildViaducts(viaducts,{roadY:+(doc.surface_heights_m?.road ?? 3.23),map:walkMaterial?.map ?? null,lite:detail==='light'});
+      for (const material of viaductBuilt.materials) { confidence?.patch(material); materials.add(material); }
+      for (const mesh of viaductBuilt.meshes) {
+        if (mesh.castShadow) mesh.customDepthMaterial=depthFor(mesh.material);
+        geometries.add(mesh.geometry); infrastructureMeshes.push(mesh); group.add(mesh);
+        out.census.infrastructureTriangles+=mesh.userData.triangles;
+      }
+      if (viaductBuilt.floors.length) {
+        floors.clear(); floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...(surfacing.floors ?? []),...viaductBuilt.floors]);
+        out.census.floorCells=floors.cells;
+      }
+      out.viaductHeight=viaductBuilt.heightAt;
+      out.census.viaducts=viaductBuilt.census;
+    } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
+  }
   // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
   // drew every street of the city (some 315,000 triangles on the light tier at each stop),
   // whatever lay behind the camera. Each large one is cut into squares of two context tiles
@@ -334,7 +365,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   const tileM = doc.tile_m ?? 640;
   const tiles = new Map(), collisions = new Map();
   const collisionCellM = 64;
-  const placed = footprints.filter(f => f.pts?.length >= 3).map(f => ({ ...f,
+  const placed = [...footprints,...(viaductBuilt?.clears ?? [])].filter(f => f.pts?.length >= 3).map(f => ({ ...f,
     e0: Math.min(...f.pts.map(p => p[0])), e1: Math.max(...f.pts.map(p => p[0])),
     n0: Math.min(...f.pts.map(p => p[1])), n1: Math.max(...f.pts.map(p => p[1])),
   }));

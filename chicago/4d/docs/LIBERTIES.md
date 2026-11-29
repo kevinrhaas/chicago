@@ -47998,3 +47998,22 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Ticket:** T-3837.
 **Review:** `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg`.
 **Recorded:** 2026-11-28 (T-3837).
+
+### L-1871-state-viaduct-3869 — The State Street viaduct north of the bridge, and the track under it
+
+**Decision:** A timber viaduct on trestle bents carries State Street from the State Street bridge's north end over the Chicago and North Western's track on North Water Street's line and comes down to the street about 15 m short of Kinzie Street, beside Wright's stable (`data/context/1871/viaducts_1871.json`, drawn by `renderers/web/js/viaduct-1871.js`). Its deck is a floor, so the walker, the figures and the teams go up and over it; the North Side stop's stand is now on its ramp, about 2.6 m above the street.
+**What is attested:** that "North of the bridge was a long viaduct of wood, erected on trestle work", with the Northwestern's freight depot west of it near the river and Wright's stable to the east (Sheahan and Upton 1871, p. 105); that the fire destroyed "the viaducts over the railway tracks at Wells and State streets" (Andreas vol. 2, p. 62); that Wright's stable stood "at the northern end of the viaduct" (p. 719), "just northeast of the State-street viaduct" (p. 725).
+**What is inferred:** where the track crossed under it, on North Water Street's line about midway between the river and Kinzie Street, as Mitchell's 1870 map draws it.
+**What is reconstructed:** its profile (a crest 4.5 m over the street, climbing about 1 in 13 from the bridge and coming down about 1 in 11), its width (15 m, State Street's roadway), its bents (six squared posts on a sill under a cap every 4.6 m, braced where over 2.2 m tall), its railings and plank deck; one standard-gauge track on ties, drawn straight across the State Street frontage only; and the two generic fronts that stood across the track's line, which give way to it. No picture of the viaduct is known.
+**How to resolve:** a photograph or print of the North Division's river front before the fire (the Galena elevator, the Northwestern's freight house), or the city's viaduct contract in the Board of Public Works' reports, would give its length, height and bents.
+**Ticket:** T-3869.
+**Recorded:** 2026-11-29.
+
+### L-1871-fire-glow-3869 — The fire's light on the town by night, and the street fronts' burning
+
+**Decision:** While the fire burns, one directional light shines from the burning district on everything facing it, orange, its strength the sky glow's near the eye (strongest at night, close to the front), so a stop by night (St. Paul's at half past ten) reads by the fire's light; a named frame structure brought down smoulders with ember fires on its own plan. The detailed street fronts round the stops now burn with the generic buildings they stand on: charred, glowing at their openings while they burn, a masonry front's mansard and roof gone once its roof has burned through, a frame front brought down, its painted signs burned away.
+**What is attested:** that the fire lit its streets by night: at its start "the region was illuminated almost as brightly as if by daylight" (Andreas vol. 2, p. 711, the Little Giant's company at DeKoven and Jefferson); that St. Paul's had "gone down in ruins" by ten (p. 717).
+**What is reconstructed:** the glow's colour, direction and strength; where on a fallen structure its embers burn; each front's hour (the fire map's interpolation, as its stand-in's); the share of its roof and walls that fall (the fire model's, `data/fire/1871.json`).
+**How to resolve:** nothing to resolve in the sources; it is a rendering of the accounts' light.
+**Ticket:** T-3869.
+**Recorded:** 2026-11-29.

@@ -4568,7 +4568,9 @@ async function boot() {
     // places outside them on the context city's own walks, as the city stands today.
     if (daysScene === '1871' && inside) {
       const { placeTown1871, roadHeightOf } = await import('./town-1871.js');
-      api.roadHeight1871 = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       const placed = placeTown1871(inside, api.contextCity);
       doors = placed.doors;
       api.town1871 = placed.census;
