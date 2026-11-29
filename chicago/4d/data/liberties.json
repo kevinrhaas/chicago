@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1303,
+  "count": 1307,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -77191,11 +77191,11 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the district draft at 2021 Prairie Avenue — the Adams/High house, brick under a steep front gable with a round corner turret is refined in place, under its own id, to a k01 frontage record built by the k01 emit generator (the S08 package of the programme): a detached brick house of two storeys over a high basement under a steep slate front gable, a round turret corbelled out at the front's north corner over a round-headed door, a gabled wing standing out from the south flank, and the body and ranges the 1911 sheet draws behind. **What is read, not invented.** From the 1911 Sanborn sheet 35 trace (`s35fp-2021-b1`): the '2½B' body, 9.25 m across, and its front 18.3 m from its rear wall; the round of its north-west corner, about 2.8 m across and 1.3 m before the front; the projection on its south flank, 5.2 m along it and 4.15 m out, 7.8 m behind the front; the '2B' and '1B' ranges behind. From Chicagology's undated halftone captioned \"Shirley T. High Residence\" (Shirley T. High Residence, 2021 Prairie Avenue, rights check required: forms and places only), through its solved camera (the chicagology photo data): the principal floor (2.2 m), the storeys (3.8 + 3.8 m) and the eave (9.8 m); the front gable's apex (15.5 m) and its three attic lights; the turret's body from the second floor to the eave and its cone's height; the round-headed porch mouth's place and size; the front's lights, the south flank's narrow lights and the south wing's lights, its eave (11.0 m) and its south-facing gable (to 14.6 m); the places of two of its three stacks; one downpipe. **What is invented.** The brick's colour (pressed red: the print is monochrome); the walls' thickness; the north flank's and rear's common brick and every light there; the plain stone heads over the street lights; the stoop's width (its going, landing and straight-falling cheeks are read off the print); the turret's rounded apron; the slopes behind the gable (a hip at 49 degrees, its street end hidden by the gable); the body behind the front block (a slate hip, two storeys) and the ranges' storeys, flat roofs and lights; the picket fence's run past the print's right edge, to the south wing's rear corner, and its pale paint's colour; the yard. **What is built otherwise than the evidence, and why.** The front gable is K01's coped wall gable, with a pale coping where the photograph's slate runs past brick rakes, and the slopes behind it pitch at 49 degrees against the gable's 51 so its head stands the kit's 0.3 m over the ridge. The turret is K08's deepest round oriel, a half round 2.4 m across, where the trace's round is about 2.8 m, and it carries no finial (K08 sets none on a half cone closed against the roof). The porch is a round-headed door in a 0.45 m reveal: K01 opens a porch behind an arch only behind a stone front's voussoirs, so the photograph's porch, with its small north light and its door at its south end, is not built, nor the brick ring round the arch. The stoop runs straight out from the door, where the photograph's climbs along the front from the north. The principal floor's broad lights are built at the contract's widest, 1.15 m, against about 1.3 m; the narrow ground-floor light beside the porch is not built (a brick K01 front lays its principal storey's lights only in its bays). The south wing's cut south-west corner (about a metre on the sheet) is built square, and its lights take one row of sizes a storey, so its low broad light of small panes stands about half a metre lower than the photograph's. The third stack, on the ridge about 11 m back, is not built: K01 lays stacks in the front block only. The street front is open and the photograph's low pickets run along the south lot line (they were the kit's lowest boarded fence across the whole street line until K11 drew pickets), but on a level yard: the photograph's side yard falls toward the street, so they stand about half a metre higher. The photograph is undated and later than 1886 (its form may be High's of 1886-1887 rather than Adams's of the late 1870s); its forms are carried to 1904 because the 1911 sheet draws the same plan. Each of these is written into the match record (the chicagology photo match data)."
+          "text": "the district draft at 2021 Prairie Avenue — the Adams/High house, brick under a steep front gable with a round corner turret is refined in place, under its own id, to a k01 frontage record built by the k01 emit generator (the S08 package of the programme): a detached brick house of two storeys over a high basement under a steep slate front gable, a round turret corbelled out at the front's north corner over a round-headed door, a gabled wing standing out from the south flank, and the body and ranges the 1911 sheet draws behind. **What is read, not invented.** From the 1911 Sanborn sheet 35 trace (`s35fp-2021-b1`): the '2½B' body, 9.25 m across, and its front 18.3 m from its rear wall; the round of its north-west corner, about 2.8 m across and 1.3 m before the front; the projection on its south flank, 5.2 m along it and 4.15 m out, 7.8 m behind the front; the '2B' and '1B' ranges behind. From Chicagology's undated halftone captioned \"Shirley T. High Residence\" (Shirley T. High Residence, 2021 Prairie Avenue, rights check required: forms and places only), through its solved camera (the chicagology photo data): the principal floor (2.2 m), the storeys (3.8 + 3.8 m) and the eave (9.8 m); the front gable's apex (15.5 m) and its three attic lights; the turret's body from the second floor to the eave and its cone's height; the round-headed porch mouth's place and size; the front's lights, the south flank's narrow lights and the south wing's lights, its eave (11.0 m) and its south-facing gable (to 14.6 m); the places of two of its three stacks; one downpipe. **What is invented.** The brick's colour (pressed red: the print is monochrome); the walls' thickness; the north flank's and rear's common brick and every light there; the plain stone heads over the street lights; the stoop's width (its going, landing and straight-falling cheeks are read off the print); the turret's rounded apron; the slopes behind the gable (a hip at 49 degrees, its street end hidden by the gable); the body behind the front block (a slate hip, two storeys) and the ranges' storeys, flat roofs and lights; the picket fence's run past the print's right edge, to the south wing's rear corner, and its pale paint's colour; the yard. **What is built otherwise than the evidence, and why.** The front gable is K01's coped wall gable, with a pale coping where the photograph's slate runs past brick rakes, and the slopes behind it pitch at 49 degrees against the gable's 51 so its head stands the kit's 0.3 m over the ridge. The turret is K08's deepest round oriel, a half round 2.4 m across, where the trace's round is about 2.8 m, and it carries no finial (K08 sets none on a half cone closed against the roof). The porch behind the round-headed arch is built since later work (K01's loggia, until then laid only behind a stone front's voussoirs, now behind a brick front's round door too): an open room 1.05 m deep behind the 0.45 m front wall, v 0.33-3.75 along the front under a 3.0 m ceiling, its back wall carrying a glazed light at its north end (sill 1.1 m, head 1.9 m) and a single door with a transom behind the arch's south half. The photograph shows only what the arch lets it see — the light's south edge and head, the door's north frame — so the room's depth, its ends and ceiling, the light's hidden north half, the door's width and its transom are reconstructed to fit those readings; the light stands about 0.2 m south of the print's, because the room cannot run past the side wall. The brick ring round the arch is not built. The stoop runs straight out from the door, where the photograph's climbs along the front from the north. The principal floor's broad lights are built at the contract's widest, 1.15 m, against about 1.3 m; the narrow ground-floor light beside the porch is not built (a brick K01 front lays its principal storey's lights only in its bays). The south wing's cut south-west corner (about a metre on the sheet) is built square, and its lights take one row of sizes a storey, so its low broad light of small panes stands about half a metre lower than the photograph's. The third stack, on the ridge about 11 m back, is not built: K01 lays stacks in the front block only. The street front is open and the photograph's low pickets run along the south lot line (they were the kit's lowest boarded fence across the whole street line until K11 drew pickets), but on a level yard: the photograph's side yard falls toward the street, so they stand about half a metre higher. The photograph is undated and later than 1886 (its form may be High's of 1886-1887 rather than Adams's of the late 1870s); its forms are carried to 1904 because the 1911 sheet draws the same plan. Each of these is written into the match record (the chicagology photo match data)."
         },
         {
           "label": "How to resolve",
-          "text": "Later work signs off the image gate for 2021 with 2017's; a picture of the north flank or the rear, the 1940 Daily News article's own illustration, or a K01 brick porch behind an arch would replace the invented parts."
+          "text": "Later work signs off the image gate for 2021 with 2017's; a picture of the north flank or the rear, or the 1940 Daily News article's own illustration would replace the invented parts."
         },
         {
           "label": "Covers",
@@ -82849,15 +82849,15 @@
         },
         {
           "label": "The night's crowd in the streets",
-          "text": "beyond each stop's staged figures, the streets round the front carry the night's crowd, drawn far off by the crowd layer (the walkthrough's fire crowd code). Attested: that the streets ahead of the fire were crowded with people carrying what they could, bundles, bedding and trunks dragged on cords (\"The sidewalks were crowded with men, women and children, all carrying something\", A p. 734; A p. 746), that people ran near the fire (Frear, A p. 736), and that sightseers went the other way toward it (\"a continual stream of curious people... crowding eagerly forward\", Goodspeed 1871 pp. 292-293). Reconstructed: who is in which street and where (a seeded draw over the 1871 streets, wearing the dresses and looks of the scene's own carded townspeople); how many a metre of street and their shares fleeing, running and laden, by the minutes until the fire reaches that part of the street (`BANDS`: thickest in the half hour before it, none in its burnt district); their paces (a laden walk 1.0-1.45 m/s, a trunk 0.8-1.1, a hurry 1.5-2.1, a run 2.8-4.0, slowed by Weidmann's 1993 speed-density relation); that each stream keeps to the walk on its right, so the two take opposite walks (lanes in counterflow, Helbing and Molnár 1995), with runners and trunks at the roadway's edge and its middle left to the teams; that sightseers stop a quarter hour short of the heat; that Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked one way and begun again; the loads as plain shapes on them; the run as the gait layer's measured run baked on each dress's far body; and the burning district's glow on them, an even orange light on their own colours (strongest by night and near the fire), not lit from where each fire stands. **The scenes about the visitor in free roam (third part, 2026-11-29):** the owner, 2026-11-28: \"you can do things like this on a loop through the blocks, and duplicate those scenes as appropriate in the city... So you could stand and see them pass\". With the fire clock open, the street the visitor stands in has whole figures passing on it, from the same accounts: a trunk dragged on its cord with a boy beside the man (A p. 734), bundles on a shoulder and in a woman's arms (A pp. 729, 734), a feather bed on a man's back and a canary in its cage (A p. 746), the sick woman borne in her doubled mattress by two men (A p. 734), papers and a basket (A pp. 729, 732), people running from the fire where it has come to the street (Frear, A p. 736), sightseers going toward it (Goodspeed pp. 292-293), a mother and child resting at the walk's edge by their goods (A p. 746: \"Every block or two we would sit down on the edge of the sidewalk\"), and, far off, three people watching it (\"Very little was said by anyone\", A p. 746). Reconstructed: that these groups, and no others, are the ones on every street; their makeup, dresses and paces; which group comes to which street by the minutes until the fire reaches it (the walkthrough's fire scenes code `streetKind`: ahead within two hours, running within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a loop (a device of the reconstruction, not a claim that the same family went by twice)."
+          "text": "beyond each stop's staged figures, the streets round the front carry the night's crowd, drawn far off by the crowd layer (the walkthrough's fire crowd code). Attested: that the streets ahead of the fire were crowded with people carrying what they could, bundles, bedding and trunks dragged on cords (\"The sidewalks were crowded with men, women and children, all carrying something\", A p. 734; A p. 746), that people ran near the fire (Frear, A p. 736), and that sightseers went the other way toward it (\"a continual stream of curious people... crowding eagerly forward\", Goodspeed 1871 pp. 292-293). Reconstructed: who is in which street and where (a seeded draw over the 1871 streets, wearing the dresses and looks of the scene's own carded townspeople); how many a metre of street and their shares fleeing, running and laden, by the minutes until the fire reaches that part of the street (`BANDS`: thickest in the half hour before it, none in its burnt district); their paces (a laden walk 1.0-1.45 m/s, a trunk 0.8-1.1, a hurry 1.5-2.1, a run 2.8-4.0, slowed by Weidmann's 1993 speed-density relation); that each stream keeps to the walk on its right, so the two take opposite walks (lanes in counterflow, Helbing and Molnár 1995), with runners and trunks at the roadway's edge and its middle left to the teams; that sightseers stop a quarter hour short of the heat; that Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked one way and begun again; the loads as plain shapes on them; the run as the gait layer's measured run baked on each dress's far body; and the burning district's glow on them, an even orange light on their own colours (strongest by night and near the fire), not lit from where each fire stands. **The scenes about the visitor in free roam (third part, 2026-11-29):** the owner, 2026-11-28: \"you can do things like this on a loop through the blocks, and duplicate those scenes as appropriate in the city... So you could stand and see them pass\". With the fire clock open, the street the visitor stands in has whole figures passing on it, from the same accounts: a trunk dragged on its cord with a boy beside the man (A p. 734), bundles on a shoulder and in a woman's arms (A pp. 729, 734), a feather bed on a man's back and a canary in its cage (A p. 746), the sick woman borne in her doubled mattress by two men (A p. 734), papers and a basket (A pp. 729, 732), people running from the fire where it has come to the street (Frear, A p. 736), sightseers going toward it (Goodspeed pp. 292-293), a mother and child resting at the walk's edge by their goods (A p. 746: \"Every block or two we would sit down on the edge of the sidewalk\"), and, far off, three people watching it (\"Very little was said by anyone\", A p. 746). Reconstructed: that these groups, and no others, are the ones on every street; their makeup, dresses and paces; which group comes to which street by the minutes until the fire reaches it (the walkthrough's fire scenes code `streetKind`: ahead within two hours, running within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a loop (a device of the reconstruction, not a claim that the same family went by twice). **The street's traffic in free roam (last part, 2026-11-29):** the owner, 2026-11-28: \"lots of things could do that and then you would have chaotic traffic the way I imagine it is\". In the same plan, the street's roadway carries wagons and a rider, from the same accounts: express wagons with a household's goods (\"Expressmen... asking from twenty to fifty dollars for conveying a small load a few blocks\", A p. 729), a dray with a store's goods (\"The draymen and expressmen... hurried their heavy teams\", A p. 756; \"A large truck, loaded with ready-made clothing\", A p. 725), loads alight on their wagons (Frear, A p. 736), and the one runaway (White, A p. 730). Reconstructed: the empty wagon going back toward the fire for another load (the carters' load after load at a price, A pp. 729, 757, read as an inference); the man riding his horse out of it (the accounts have horses in the streets, \"Droves of horses... moving under some sort of guidance\", A p. 734, but no rider described there); his saddle (the 1835 English hunting saddle, still the common one) and his dress (the 1904 working driver's); which town team stands for which wagon, their loads, paces (a trot 3.0 m/s, a dray's walk 1.7, a rider's canter 4.2, the runaway's gallop 9.5) and lanes; which come to which street by its minutes (the walkthrough's fire scenes code `TRAFFIC`: the load alight only within a quarter hour of the fire, the runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out of sight, on a loop, as the people's is."
         },
         {
           "label": "Review",
-          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`)."
+          "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), the walkthrough's transport loop code (`stageHide`), the saddle horses data (stage scenes, tack `1871`)."
         },
         {
           "label": "Recorded",
-          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes in free roam)."
+          "text": "2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam)."
         }
       ],
       "work_refs": [
@@ -84466,6 +84466,36 @@
       ]
     },
     {
+      "id": "L-working-ground-3871",
+      "title": "The depots, docks, yards, beach and made land of the 1871 and 1904 context cities are working ground, not lawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay working ground under the context cities where the sources put railways, docks and yards: cinders with tracks at the Illinois Central and Michigan Central depot grounds at the river's mouth, the North-Western's Wells Street depot, the Michigan Southern's yard on Sherman Street and along every railway line on the 1871 plan; the Illinois Central breakwater and the filled strip of Lake Park; the Sands, a sand beach on the North Side from the Government pier to Lill's pier; the lumber district's yards west of Halsted on the South Branch; a band of dock, lumber, coal and cord-wood ground behind every quay of the river; and in 1904 the railway terminal lands south of Twelfth Street, the Illinois Central yards and the Grant Park fill. Add the 1871 train shed of the Great Central Depot, its three freight houses, the Wells Street depot and freight house, the Michigan Southern's stone depot and three freight houses, the north and south piers with the light-house, the 1870 breakwater, and ten lumber yards in the district. The ground mottles, takes the season's snow and opens a card naming its sources."
+        },
+        {
+          "label": "Evidence",
+          "text": "the research data lists each ground's sources: Andreas, vol. 2, p. 70 (the made land, Slip A and the order of the freight houses and the passenger depot on the 1858 map), p. 157 and p. 753 (the Wells Street depot), p. 730 (the Michigan Southern's freight houses from Taylor to Van Buren and the stone depot), p. 582 (the lumber district), pp. 748 and 755 (the Sands); Colbert and Chamberlin, p. 140 (Lake Park's basin, the fourteen acres filled, the breakwater carrying the trains), pp. 87 and 164 (the piers, the light-house and the 1870 breakwater), p. 119 and p. 163 (the slips), p. 175 (lumber, coal and cord wood along the river); the 1868 Ruger view for bare yard ground at the depots and the broad beach; the 1870 Mitchell plan for the railways, Lake Park and the depot grounds; the 1904 Talbot railroad map for the terminal lands, the yards and the fill."
+        },
+        {
+          "label": "Limits",
+          "text": "The outlines of the yards and fills, the width of the Sands (95 m), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The context's generic stand-ins still stand where a yard's ground runs under them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3871"
+      ]
+    },
+    {
       "id": "L-skyline-landmarks-3859",
       "title": "Churches, elevators, works and their stacks in the 1871 and 1904 context cities",
       "section": "per_subject",
@@ -84493,6 +84523,48 @@
       ],
       "work_refs": [
         "T-3859"
+      ]
+    },
+    {
+      "id": "L-1871-after-fire-3863",
+      "title": "The burnt district in the days after the Great Fire: ruins weathered, cellars and coal heaps still burning, rubble and safes, Kerfoot's shanty, the people in the burnt streets",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: \"We will want to add a post fire version of the roam also, allowing a wander though the burnt district.\" So 1871 free roam has a third roam, after the fire, on a day clock from Tuesday 10 October 1871, 06:00, to Friday 13 October, 18:00, opening on the Wednesday at ten. The fire map's buildings are drawn as they stood after it, with what the accounts of those days put among them (the 1871 after data, each item with its grade, locator and sources)."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the coal heaps along the South Branch still alight from the Tuesday's dawn, \"a mile of burning coal — a mountain-range of flame along the river\" (Colbert and Chamberlin 1871, pp. 282-283), \"nearly a week before the great coal heaps ceased to light up the evening sky\" (p. 324); the cellars still burning (\"long before the smoke had cleared away or the cellars stopped burning\", p. 324; \"an occasional puff of smoke\", p. 388); the streets \"strewn with fallen bricks and stones\" (p. 389), the South Division's ruins \"strewn with valuable safes — two or three score to every block\" (p. 394), and brick and stone heaped before the Tribune's standing walls (Andreas vol. 2 p. 492); the crowds \"bound for the burnt district on a tour of curiosity\", \"stopping occasionally to gaze at the ruins\" and greeting each other with \"How did you come out of it?\" (C&C pp. 389-391), and the boys digging relics out of the cellars (p. 397). W. D. Kerfoot's board shanty, 12 by 16 feet, put up on Washington Street between Dearborn and Clark \"a few feet from the pavement, in the middle of the street\" because the ruined walls were too hot, its signs and the long board of removal notices before it, standing until 19 October (Andreas vol. 3 pp. 61-62, with the engraving on p. 62). Andreas vol. 2 p. 577 puts the shanty on the Wednesday morning, not the Tuesday; the two volumes disagree by a day, and the scene follows vol. 3's fuller account."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "how the ruins weather to grey ash and smoked stone over the ten hours after the rain (ash min in the walkthrough's fire map code); which quarter of the stone and brick ruins keep a cellar fire, its thin smoke full for a day after the building burned and gone by the fourth; where along the river each of twelve coal heaps lies (16 m east of the bank, 120 m apart), their size, and their flames lower by the Friday; each rubble heap's size, place and tone (two tones, red brick and buff limestone, not the ruin's own colour), over the whole footprint where the walls fell and spilled toward the nearest street where they stand; about one iron safe to each South Division ruin; the shanty's exact place (No. 89 on the old numbering read between Dearborn and Clark, a metre off the north curb), its facing south, and where Kerfoot's own line (\"Everything gone but wife, children, and energy\") hung on it; and who walks where: sightseers, people on errands and people carrying out what they saved on every burnt street both ways, two men met and talking, three gazing into a ruin, two boys crouched in a cellar, six men at the shanty's door, the crowd thinning by the Friday, the Sunday townspeople held out while the roam runs. How the ordinary burnt-out stone and brick blocks stand: roofless shells with their openings empty to the sky, two in five whole to the eave and the rest broken off in steps between about half and nine-tenths of it (shell whole share in the walkthrough's city fire code, seeded by the building), read from the after-fire photographs of the Court House, the Tribune and the business streets, not from a record of each block. The burnt district's wooden telegraph poles are gone, and while the roam runs no wires are strung anywhere, those of the unburnt West and South Sides included (a simplification of the street furniture's one set of wires)."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the bridges stand whole though the main-river bridges burned (C&C p. 389, only Randolph Street passable); the named buildings drawn from their own models (the Court House among them) keep their roofs' outline and glazed windows, only toned and lowered; the shells cast a whole building's shadow; rubble, safes and the shanty are not solid to walk into; no fire engine plays on the coal heaps; the special police, militia and regulars are not staged, their arms not carried in free roam; the twisted iron, tin roofing and telegraph wire in the streets are not drawn."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a photograph of a particular block's ruins or a coal yard after the fire; a plat of the coal yards along the South Branch in 1871; a record of where on Washington Street the shanty stood or which way it faced."
+        },
+        {
+          "label": "Review",
+          "text": "node the after fire test; node the qa after fire t3863 tool (renders)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3863)."
+        }
+      ],
+      "work_refs": [
+        "T-3863"
       ]
     },
     {
@@ -84538,6 +84610,67 @@
       "work_refs": [
         "T-3838",
         "T-3837"
+      ]
+    },
+    {
+      "id": "L-city-audio-1871-3865",
+      "title": "1871 and the Great Fire heard: the fire by distance, the crowd, the Court House bell, the teams, the river, the ruins and each roam's music",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: *\"How are we on audio for the great fire and 1871 I would think we would have a lot of distance based ambiance, like the sound of fire lots of background street talk and horses noise, the sounds of the activity... we should have the same in 1871 pre and during the fire\"*. 1871 played only its jaunts' narration and music and a faint leaf rustle. It now hears, on the existing recorded-audio layers (the walkthrough's city audio code, the walkthrough's transport audio code, the walkthrough's recorded audio code), only things the scene draws: - **The fire** on the fire clock: a roar from the buildings alight round the listener (the walkthrough's city fire code `heard`), each adding heat × size over 1 + (d / 25 m)², the sum saturating to the roar's level, heard from the weighted middle of the nearest six and losing its top with their distance, so a burning district a kilometre off is a low rumble and a street alight beside you is the roar at full; and the crackle of the nearest building alight, within 45 m. - **The crowd**: talk from the people drawn within 40 m (the near figures out of doors and the crowd layer's), each counted 1 − d / 40, full at eight. On the fire night, shouting and screaming rise as the nearest building alight comes within 160 m, and away from the front the talk falls to a third: the accounts have both (Andreas vol. 2 p. 736, Frear: *\"A mob of men and women, all screaming and shouting, ran about wildly\"*; p. 746: *\"Very little was said by anyone; there was no loud talking or shouting, though the streets were crowded\"*; the research notes on fire night scenes). No people about, no talk. - **The Court House bell**, from the Court House (the 1871 fire data control court house), from 9:28, when the watchman Mathias Schaffer signalled Box 342 from the tower (Andreas pp. 711-712), until half past one, when he and Dennis Denene, who \"caused the Court-house bell to be rung constantly until they were driven from the tower\", left it (pp. 724-725); heard across the city, its top falling away with distance. - **The ruins** after the fire (the burnt-district roam): the crackle again, quieter and with its top taken off, from the nearest ruin within 60 m still glowing or smoking on the fire map (the walkthrough's city fire code `heard` `smoulder`) or coal heap alight, heard within 40 m; the people drawn there talk as a street does, not hushed as on the fire night. - **Open wind**: a strong wind over open farmland, only while the fire clock is set: the fire night's gale from the south-west (the 1871 fire data wind, Andreas p. 727: *\"the wind was blowing a gale from a southwesterly direction\"*), and four-fifths of it over the burnt district after, nothing left standing to rustle. The city before the fire keeps its leaf rustle. - **Each roam's music** (the owner, 2026-11-29: *\"We should have unique background music for each roam in 1871, you I think can pull from the existing music beds\"*), from the jaunts' score (the roams data): the city before the fire loops the 1871 city bed; the fire night the fire's rising cue until 11:30, when the fire was over the South Branch (Parmelee's stable, Andreas p. 719), the inferno until the rain began about eleven on Monday night (p. 757), then the ruins cue; the burnt district the ruins cue. A jaunt's own cue always wins. - **The thirteen 1871 driven teams'** harness, wheels and hoofs, at 1871's four season dates and through the fire night into 9 October, as every other year's teams (“Horses and carriages loud enough to hear as they pass, in every year”); **the river** by its 1871 channels (the 1871 epoch's river lines and widths), **the lake** by the shore, and a leaf rustle between 1835's and 1904's."
+        },
+        {
+          "label": "Invented",
+          "text": "every level, reach and falloff (listening choices, not measurements); which bed goes with which roam, and that the gale blows only while the fire clock is set; the bell's striking: Box 342 in groups of three, four and two strokes until ten, then rung steadily, a stroke every 2.3 s, and its height (30 m) over the Court House; when the steady ringing began. The recordings are proxies (the intake model): a house fire the creator layered from public-domain small fires, a campfire's crackle (the library's), a large crowd talking at an outdoor picnic (indistinct), a performed panic by students in Uruguay, one strike of a church bell for the 10,849-pound fire bell, a windy day in Lincolnshire farmland for the gale. None is a recording of Chicago or of 1871."
+        },
+        {
+          "label": "Left out",
+          "text": "the steam fire engines' pumps and whistles (no engine is drawn yet); the falling walls and the bell's fall at 2:05; work sounds (the scene's 8 October is a Sunday, and its weekday views have only steps swept and scrubbed); church bells on Sunday morning; the salvage crews' picks and shovels in the ruins (no figure works with one yet)."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "an account of how the Court House bell was struck through the night, or of its tone; a licensed recording nearer the sounds (a large timber fire, a period alarm bell); a steam fire engine drawn."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3830",
+        "T-3865"
+      ]
+    },
+    {
+      "id": "L-pullman-court",
+      "title": "1934 (2026-11-29 supplement) — the court simplified to a landing and wide flights, and the awning's stripes to the print",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": null,
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29 (thread \"Simplify the Pullman courtyard to match photos\"): the court east of the house was \"overly complicated, with a bench and a walkway towards the east side\", where the photographs show \"a much simpler configuration with a series of landings and wide stair walkways\"; and \"small things like the density of the awning stripes\". The sunken lawn court is now a flagged landing at +0.45 m from the 18th Street wall to the palm terrace's broad flight; the broad flight is one wide stair of six risers across the whole court (u -4.7 to 3.2), not 6 m about the drum; the east terrace walk is opened to the court along its whole length by a wide flight of six risers in place of the balustrade that walled it off; the west gate's stair stays a straight run of flight, half landing and flight (its lower run widened to the court's edge); the bench is withdrawn; the awning's stripes are 0.061 m, not 0.22 m. **What is read, not invented.** Taylor's 16555 read at five times its size through its solved camera: above the wall's low middle, a flat band under five risers of the broad flight (its back edge at y 659 px, the flight's top at 637-639 px), so a landing about 0.45 m over the walk at the flight's foot; the flight's treads running on right of the tree to x 496 px, so it spans the court; the west stair's two runs and the landing between (tops at y 660 and 622 px: +1.0 and +2.0); the east flight's seven or more treads rising from the walk; the awning's side curtain in about 36 light and dark pairs across 4.4 m (a 3.0 px period, 40 m off)."
+        },
+        {
+          "label": "Reconstructed",
+          "text": "the landing's single level over the whole court and its south edge (the print sees it only over the wall's low middle); the east walk's wide flight (behind the print's gate pier and tree); the stair widths past what the print shows; the flags."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a plan of Beman's 1892 court, or any picture from inside it."
+        }
+      ],
+      "work_refs": [
+        "T-1934"
       ]
     },
     {

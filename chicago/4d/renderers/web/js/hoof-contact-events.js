@@ -109,7 +109,10 @@ const VIEW_DATES = Object.freeze({
   1812: Object.freeze({ summer: '1812-08-14', spring: '1812-04-15', fall: '1812-10-15', winter: '1812-02-15' }),
   1835: Object.freeze({ summer: '1835-07-01', spring: '1835-04-15', fall: '1835-10-15', winter: '1835-02-15' }),
   1904: Object.freeze({ summer: '1904-07-01', spring: '1904-04-15', fall: '1904-10-15', winter: '1904-02-15' }),
+  // T-3865: 1871's own day is 8 October (fall); the fire night runs on past midnight into the 9th.
+  1871: Object.freeze({ summer: '1871-07-15', spring: '1871-04-15', fall: Object.freeze(['1871-10-08', '1871-10-09']), winter: '1871-02-15' }),
 });
+const viewDate = (dates, season, date) => [].concat(dates?.[season] ?? []).includes(date);
 const ACTORS = Object.freeze({
   1812: new Set(['fort_wagon_loop_1812', 'shore_road_wagon_haul_1812']),
   // T-3558: the town's teams (lay_driven_wagons_1835.mjs).
@@ -126,6 +129,11 @@ const ACTORS = Object.freeze({
     'jones_wagon_north_side_1835',
   ]),
   1904: new Set(['prairie_driven_brougham_loop_1904']),
+  // T-3865: the 1871 city's thirteen driven teams (data/transport/driven/loops.json).
+  1871: new Set(['express_wagon_state_madison_1871', 'milk_wagon_court_house_1871', 'express_wagon_clark_dearborn_1871',
+    'hotel_baggage_wagon_wells_1871', 'grocer_wagon_lake_street_1871', 'brewery_wagon_canal_1871', 'milk_wagon_west_madison_1871',
+    'livery_wagon_west_lake_1871', 'milk_wagon_dekoven_1871', 'hay_wagon_dekoven_1871', 'express_wagon_south_clark_1871',
+    'livery_wagon_south_wabash_1871', 'grocer_wagon_twelfth_1871']),
 });
 /** T-3587: a team is heard to 40-48 m and falls off as (1 - d/max)^1.5 rather than
  *  ^2, so it is clearly louder than a robin while it passes within a street's width
@@ -160,7 +168,7 @@ export function hoofCandidates(asset, env, year) {
   const season = env?.season ?? 'summer';
   const scene = String(year), dates = VIEW_DATES[scene], actors = ACTORS[scene];
   if (!dates || !actors || !asset || !point(eye) || !Array.isArray(env?.transport)
-    || dates[season] !== env.time?.date
+    || !viewDate(dates, season, env.time?.date)
     || !finite(p?.gain) || p.gain <= 0 || p.gain > .3
     || !finite(p.max_distance_m) || p.max_distance_m <= 0 || p.max_distance_m > 48) return [];
   const binding = p.bindings?.find(b => b.scene === scene && b.scene_date === env.time.date && b.season === season);
