@@ -21309,6 +21309,9 @@ for (const [label, viewport, touch] of [
           'livery_2129_indiana',
           // T-3130: the ice-cream works rising on 1605-1613 Indiana.
           'ice_cream_works_1605_indiana',
+          // T-3840: the 2133 Indiana corner at 22nd Street, the one seen lot no sheet census read.
+          'corner_block_2133_indiana',
+          'house_212_e22nd',
           // T-3151: Indiana Avenue's east frontage 18th-20th and the row at 213-217 E. 18th, off sheet 27
           // (T-3011's background row, which they replace, is gone).
           'house_1801_indiana',

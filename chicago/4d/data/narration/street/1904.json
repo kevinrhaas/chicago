@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scene": "1904",
-  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin) each person speaks in. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin) each person speaks in; `conversations` are two people talking, their turns naming lines. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
     "cook",
@@ -930,6 +930,1307 @@
       "season": "winter",
       "id": "cook-remark-dbe7bd",
       "text": "A good hot soup tonight. They'll all come in frozen."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-be70e4",
+      "text": "Welcome home, sir. Shall I take your coat?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-200657",
+      "text": "Thank you. Is the mistress at home?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-0fbb3c",
+      "text": "In the library, sir. Dinner is at seven."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-4813ee",
+      "text": "Then I've time for the paper. Bring it in, would you?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-9dd0f6",
+      "text": "Sit down, then. I'll put the kettle on."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-5fdbe9",
+      "text": "Bless you. Is the missus still in the parlor?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-af4fa0",
+      "text": "With callers. She'll want tea again at nine, see if she doesn't."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-fd11a4",
+      "text": "Then we'll have ours first."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-2381b1",
+      "text": "The new one? She's frightened half to death of the missus."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-43df07",
+      "text": "Frightened or not, those were the good blue plates."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-88c357",
+      "text": "I'll show her how to stack them. I broke a cup myself my first week."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-807b8a",
+      "text": "You did, and I never let you forget it."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-a60399",
+      "text": "I'll lay the table first and then run and see about it."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-cf303f",
+      "text": "And polish the fish knives. The missus will look."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-0bca63",
+      "text": "She always looks. She counts the forks, too."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-88ceb3",
+      "text": "So would you, with silver that dear."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-a42184",
+      "text": "Lay out the blue silk for tonight, and my mother's garnets."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-632e44",
+      "text": "Yes, ma'am. Is it the Kimballs' dinner?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-a2d32a",
+      "text": "It is. And see the children have their supper before we go."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-0c8fbc",
+      "text": "Nurse has them bathed already, ma'am."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-98c6aa",
+      "text": "Good. Then I may dress in peace."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-5dc0c7",
+      "text": "Nor should you. Six hundred people, and most of them women and children."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-5564e4",
+      "text": "They say the exit doors were locked, and the rest opened inward."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-8f5574",
+      "text": "I still dream about it. All those mothers at the matinee."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-ccb761",
+      "text": "We'll have music at home this winter. Let the theaters prove themselves."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-3bb5d5",
+      "text": "The Palmers went years ago. And now I hear the Fields may build up there."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-6b2bad",
+      "text": "Marshall Field? He'll never leave Prairie Avenue. Mark my words."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-07ba3f",
+      "text": "The trains are so dirty here, though. The curtains are never clean."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-7bf6ff",
+      "text": "Then we'll wash them more often. We are not moving."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-15c28e",
+      "text": "Close the windows, then. I'll not have it in the drawing room."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-511e43",
+      "text": "It's the smell of money, my dear. Half the city lives on it."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-7361ed",
+      "text": "Then half the city may smell it. I prefer roses."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-9da574",
+      "text": "And the coachmen know where every gentleman goes after dark."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-227f3b",
+      "text": "You'd never tell, though."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-33bfb6",
+      "text": "Not for a dollar. For two, perhaps."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-1c46ea",
+      "text": "Get away with you! Cook's watching from the window."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-7c0cdf",
+      "text": "You're covered in mud. What happened?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-a14543",
+      "text": "With the mistress in the carriage?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-bfc745",
+      "text": "With the mistress, the young ladies and three hatboxes. I walked her home."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-96745e",
+      "text": "No wonder she came in in such a temper."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-83efcb",
+      "text": "You said that an hour ago."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-8c4bf2",
+      "text": "An hour ago it was the coal. Now it's the young ladies' cocoa."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-a7403d",
+      "text": "Leave it to me, I'm going up anyway."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-494549",
+      "text": "You're an angel. I'll do your boots tomorrow."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-b69cdf",
+      "text": "The theater? After the Iroquois?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-7c7c09",
+      "text": "The master says the Grand is safe. New doors, he says."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-77a668",
+      "text": "I'd not go in for a week's wages."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-6f4ef5",
+      "text": "Nor I. I'll wait outside with the horses."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-368bbc",
+      "text": "Half! I send a third, and my mother writes I'm not to send so much."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-babe33",
+      "text": "Mine has my four brothers still at home. And the roof wants mending."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-94e9f9",
+      "text": "You'll be bringing one of them over next."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-54ff31",
+      "text": "Michael, in the spring, if I can save the passage."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-eb444d",
+      "text": "I'll carry it in myself, then. Give him the tongs."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-904cf8",
+      "text": "You're a good man. Wipe your boots first, though."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-137a52",
+      "text": "My boots are clean. I've only been in the stable."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-52efed",
+      "text": "That's exactly what I mean."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-6ba97f",
+      "text": "Will you have the chop again tonight, sir, or the fish?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-683636",
+      "text": "The chop. You know how I like it."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-cdcf80",
+      "text": "Twenty years, sir, I know how you like it."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-d5ba83",
+      "text": "Then why do you ask me every evening?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-0ea506",
+      "text": "Because one evening you'll say the fish, and I'll be ready."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-7b0fab",
+      "text": "For tomorrow it'll be soup, fish, the saddle of mutton and a pudding, ma'am, if that suits."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-6b6e2e",
+      "text": "Not the mutton. Mrs. Glessner served mutton last week."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-7f8cad",
+      "text": "A capon, then, with oyster stuffing?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-f04135",
+      "text": "Yes, the capon. And ice cream after. The children love it."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-1b231e",
+      "text": "I'll send for ice this afternoon."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-5ab326",
+      "text": "Is my husband in a better humor today?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-7bd3a6",
+      "text": "The master's in a temper, ma'am. Something about the price of steel."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-55a37b",
+      "text": "Then drive slowly, and don't mention the automobile again."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-0742d9",
+      "text": "I won't, ma'am. It frightened the horses something terrible yesterday."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-593043",
+      "text": "And frightened him more, I think."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-99a357",
+      "text": "My son says we shall all have one in ten years."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-bfe4f0",
+      "text": "Then I'll be out of work, sir. Nobody grooms a motor."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-1d98cf",
+      "text": "Don't fret. I'll keep the horses as long as I live."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-1ca123",
+      "text": "Nor have I. Mrs. Glessner will have read it twice."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-f9aa87",
+      "text": "She reads everything twice. And makes notes."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-a91d9a",
+      "text": "I'll say I found the ending too sad to finish."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-99e6d7",
+      "text": "That's what you said last time."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-8d1346",
+      "text": "From New York! Her mother must be beside herself."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-48d246",
+      "text": "She says they'll live on Fifth Avenue and summer at Newport."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-a5f998",
+      "text": "Then we shall never see her again. The East swallows them all."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-4722d6",
+      "text": "Mother, you said that about Cousin Ellen, and she writes every week."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-412155",
+      "text": "You said that last year, sir."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-c6d853",
+      "text": "Last year we had no pitching. This year we have Altrock."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-d8abbb",
+      "text": "Is that a man or a horse?"
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-8c8f87",
+      "text": "He's a pitcher! Never mind. I'll take you to a game."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-1b41e1",
+      "text": "There's a parcel come from McClurg's, miss. I put it in your room."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-e04009",
+      "text": "You angel! Is it the new Mrs. Wharton?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-966cc9",
+      "text": "I couldn't say, miss. It's heavy enough for two."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-341761",
+      "text": "May I ride my bicycle along the lake tomorrow, Father?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-9b958f",
+      "text": "Not alone. Take your brother, and keep off the boulevard."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-ed9100",
+      "text": "He'll want to race. He always wants to race."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-56b174",
+      "text": "Then let him win, and come home in one piece."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-26f934",
+      "text": "Then you'll dance with the girls nobody asks, and not only the pretty ones."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-2cf935",
+      "text": "Mother! I always do."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-e07bd8",
+      "text": "Then you'll have no trouble at all."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-9be47b",
+      "text": "Is there any of that cake left from dinner?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-3200bf",
+      "text": "There is, and it's for the master's luncheon tomorrow."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-2fcff9",
+      "text": "Just a slice. He'll never know."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-20b0bf",
+      "text": "He'll know. I'll know. Go on, then, a thin one."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-c743a1",
+      "text": "Then you must ask him for both of us. He listens to you."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-bb587b",
+      "text": "He listens to Mother. Ask her at breakfast."
+    }
+  ],
+  "conversations": [
+    {
+      "id": "home-downtown",
+      "a": "gent",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-remark-bcf4a7"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-be70e4"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-200657"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-0fbb3c"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-4813ee"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "last-dishes",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-remark-7d8c4d"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-9dd0f6"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-5fdbe9"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-af4fa0"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-fd11a4"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "broken-plates",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-remark-2139e0"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-2381b1"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-43df07"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-88c357"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-807b8a"
+        }
+      ]
+    },
+    {
+      "id": "dinner-twelve",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-remark-7ffc06"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-a60399"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-cf303f"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-0bca63"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-88ceb3"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "dinner-out",
+      "a": "lady",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-a42184"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-632e44"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-a2d32a"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-0c8fbc"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-98c6aa"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "theater-fire",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-remark-202830"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-5dc0c7"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-5564e4"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-8f5574"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-ccb761"
+        }
+      ]
+    },
+    {
+      "id": "north-side",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-remark-0be2f0"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-3bb5d5"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-6b2bad"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-07ba3f"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-7bf6ff"
+        }
+      ]
+    },
+    {
+      "id": "stockyards-wind",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-remark-52c9e6"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-15c28e"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-511e43"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-7361ed"
+        }
+      ]
+    },
+    {
+      "id": "stable-gossip",
+      "a": "maid",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-remark-c4e2a0"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-9da574"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-227f3b"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-33bfb6"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-1c46ea"
+        }
+      ]
+    },
+    {
+      "id": "threw-shoe",
+      "a": "maid",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-7c0cdf"
+        },
+        {
+          "who": "b",
+          "line": "manservant-remark-26258c"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-a14543"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-bfc745"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-96745e"
+        }
+      ]
+    },
+    {
+      "id": "last-tray",
+      "a": "maid",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-remark-ae4855"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-83efcb"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-8c4bf2"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-a7403d"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-494549"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "theater-drive",
+      "a": "manservant",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "manservant-remark-c9197f"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-b69cdf"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-7c7c09"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-77a668"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-6f4ef5"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "letter-home",
+      "a": "maid",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-remark-7a72ac"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-368bbc"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-babe33"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-94e9f9"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-54ff31"
+        }
+      ]
+    },
+    {
+      "id": "iceman-floor",
+      "a": "cook",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-remark-433c1b"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-eb444d"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-904cf8"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-137a52"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-52efed"
+        }
+      ]
+    },
+    {
+      "id": "chop-same",
+      "a": "cook",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-6ba97f"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-683636"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-cdcf80"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-d5ba83"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-0ea506"
+        }
+      ]
+    },
+    {
+      "id": "menu-twelve",
+      "a": "cook",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-7b0fab"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-6b6e2e"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-7f8cad"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-f04135"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-1b231e"
+        }
+      ]
+    },
+    {
+      "id": "master-temper",
+      "a": "lady",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-5ab326"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-7bd3a6"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-55a37b"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-0742d9"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-593043"
+        }
+      ]
+    },
+    {
+      "id": "automobile-again",
+      "a": "gent",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-remark-f5a385"
+        },
+        {
+          "who": "b",
+          "line": "manservant-remark-72f611"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-99a357"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-bfe4f0"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-1d98cf"
+        }
+      ]
+    },
+    {
+      "id": "reading-class",
+      "a": "lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-remark-9b72fe"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-1ca123"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-f9aa87"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-a91d9a"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-99e6d7"
+        }
+      ]
+    },
+    {
+      "id": "engaged-new-york",
+      "a": "young_lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-remark-005e3e"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-8d1346"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-48d246"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-a5f998"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-4722d6"
+        }
+      ]
+    },
+    {
+      "id": "pennant",
+      "a": "young_man",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-remark-f60ad4"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-412155"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-c6d853"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-d8abbb"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-8c8f87"
+        }
+      ]
+    },
+    {
+      "id": "new-novel",
+      "a": "young_lady",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-remark-92388c"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-1b41e1"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-e04009"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-966cc9"
+        }
+      ]
+    },
+    {
+      "id": "bicycle-lake",
+      "a": "young_lady",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-talk-341761"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-9b958f"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-ed9100"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-56b174"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "dance-club",
+      "a": "young_man",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-remark-f17081"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-26f934"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-2cf935"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-e07bd8"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "kitchen-raid",
+      "a": "young_man",
+      "b": "cook",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-talk-9be47b"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-3200bf"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-2fcff9"
+        },
+        {
+          "who": "b",
+          "line": "cook-talk-20b0bf"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "st-louis",
+      "a": "young_lady",
+      "b": "young_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-remark-420518"
+        },
+        {
+          "who": "b",
+          "line": "young_man-remark-372007"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-c743a1"
+        },
+        {
+          "who": "b",
+          "line": "young_man-talk-bb587b"
+        }
+      ]
     }
   ],
   "people": {

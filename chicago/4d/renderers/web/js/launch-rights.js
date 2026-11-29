@@ -12,6 +12,10 @@
  *                    so the owner can let in first the people whose computers need it most).
  *                    Letting someone in grants cloud and removes the row in one commit.
  *   launch/cloud     { ready, note, by, at }: whether the cloud machines take players yet.
+ *   invites/<id>     T-3850: an admin ticked "Email them" on a grant or a Let in: { email, by,
+ *                    site, at }, in the same commit as the grant. The mail function
+ *                    (chicago/4d/firebase/functions) sends the invitation with a sign-in link and
+ *                    marks the row { status: sent | failed, error, doneAt }; the sheet reads it back.
  *
  * The owner chose rights by email only (2026-11-27): there are no access keys or shared
  * passwords. The rules hold all of it: the owner (the address the published rules carry for
@@ -58,6 +62,22 @@ export function grantWrite(r, { email, rights, note = '', by = '' }) {
     update: { name: `${r}/access/${emailId(email)}`, fields: { email: S(emailId(email)), rights: L(cleanRights(rights)), note: S(clip(note, NOTE_MAX)), by: S(clip(by, 254)) } },
     updateTransforms: [serverTime('at')],
   };
+}
+/** T-3850: an admin's "Email them": the mail function sends it (one id, so the sheet can read it back). */
+export function inviteWrite(r, { id, email, by = '', site = 'live' }) {
+  return {
+    update: { name: `${r}/invites/${id}`, fields: { email: S(emailId(email)), by: S(clip(by, 254)), site: S(site === 'dev' ? 'dev' : 'live') } },
+    updateTransforms: [serverTime('at')],
+    currentDocument: { exists: false },
+  };
+}
+export const INVITE_ID_RE = /^[A-Za-z0-9]{20}$/;
+/** A Firestore-style document id, 20 letters and digits. */
+export function inviteId(random = Math.random) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let id = '';
+  for (let i = 0; i < 20; i++) id += chars[Math.floor(random() * chars.length)];
+  return id;
 }
 /** A player's own waitlist row. */
 export function waitlistWrite(r, { email, name = '', year = '', check = '' }) {
@@ -133,13 +153,16 @@ export async function listWaitlist({ projectId, account, fetchFn }) {
     .sort((a, b) => String(a.at).localeCompare(String(b.at))) };
 }
 /** Admin: let someone in from the waitlist (cloud play, and the row goes, in one commit). */
-export async function letIn({ projectId, account, fetchFn, email, note = '' }) {
+export async function letIn({ projectId, account, fetchFn, email, note = '', invite = null }) {
   if (!emailOk(email)) return { ok: false, why: 'not an email' };
   const c = client({ projectId, account, fetchFn });
   const had = await c.get(`access/${emailId(email)}`);
   const rights = cleanRights([...(had.ok ? plain(had.body?.fields).rights : []), 'cloud']);
-  return c.commit([grantWrite(c.root, { email, rights, note: note || (had.ok ? plain(had.body?.fields).note : '') || 'from the waitlist', by: emailId(account.email) }),
-    { delete: `${c.root}/waitlist/${emailId(email)}` }]);
+  const id = invite ? inviteId() : '';
+  const r = await c.commit([grantWrite(c.root, { email, rights, note: note || (had.ok ? plain(had.body?.fields).note : '') || 'from the waitlist', by: emailId(account.email) }),
+    { delete: `${c.root}/waitlist/${emailId(email)}` },
+    ...(id ? [inviteWrite(c.root, { id, email, by: emailId(account.email), site: invite.site })] : [])]);
+  return r.ok && id ? { ...r, invite: id } : r;
 }
 
 /** Whether the cloud machines take players yet (launch/cloud; off until the owner says). */
@@ -162,11 +185,35 @@ export async function listPeople({ projectId, account, fetchFn }) {
   return { ok: true, people: r.docs.map((d) => ({ email: d.id, rights: cleanRights(d.rights), note: d.note ?? '', by: d.by ?? '', at: d.at ?? '' }))
     .sort((a, b) => a.email.localeCompare(b.email)) };
 }
-export async function grant({ projectId, account, fetchFn, email, rights, note = '' }) {
+/**
+ * Admin: set someone's rights (none takes them away). `invite` ({ site }) also asks the mail
+ * function to email them, in the same commit, so an invitation never goes without the grant.
+ */
+export async function grant({ projectId, account, fetchFn, email, rights, note = '', invite = null }) {
   if (!emailOk(email)) return { ok: false, why: 'not an email' };
   const c = client({ projectId, account, fetchFn });
   const list = cleanRights(rights);
   if (!list.length) return c.commit([{ delete: `${c.root}/access/${emailId(email)}` }]);
-  return c.commit([grantWrite(c.root, { email, rights: list, note, by: emailId(account.email) })]);
+  const id = invite ? inviteId() : '';
+  const r = await c.commit([grantWrite(c.root, { email, rights: list, note, by: emailId(account.email) }),
+    ...(id ? [inviteWrite(c.root, { id, email, by: emailId(account.email), site: invite.site })] : [])]);
+  return r.ok && id ? { ...r, invite: id } : r;
+}
+
+/**
+ * T-3850: what the mail function did with an invitation, read back a few times while it works.
+ * → { ok: true, status: 'sent' | 'failed' | 'waiting', error } or { ok: false, why }
+ */
+export async function inviteStatus({ projectId, account, fetchFn, id, tries = 6, wait = (ms) => new Promise((res) => setTimeout(res, ms)) }) {
+  if (!INVITE_ID_RE.test(String(id || ''))) return { ok: false, why: 'no invitation' };
+  const c = client({ projectId, account, fetchFn });
+  for (let i = 0; i < tries; i++) {
+    if (i) await wait(1500);
+    const r = await c.get(`invites/${id}`);
+    if (!r.ok) return r;
+    const d = plain(r.body?.fields);
+    if (d.status === 'sent' || d.status === 'failed') return { ok: true, status: d.status, error: d.error ?? '' };
+  }
+  return { ok: true, status: 'waiting', error: '' };
 }
 export const revoke = (o) => grant({ ...o, rights: [] });

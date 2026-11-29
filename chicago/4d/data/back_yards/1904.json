@@ -54,13 +54,13 @@
  },
  "summary": {
   "lots": 141,
-  "surfaces": 298,
+  "surfaces": 300,
   "doors": 135,
   "posts": 108,
   "gardens": 25,
   "by_kind": {
    "alley_walk": 23,
-   "coach_walk": 33,
+   "coach_walk": 35,
    "drying_yard": 54,
    "front_walk": 16,
    "gangway": 36,
@@ -15559,6 +15559,62 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2021:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1446.42,
+       -3552.96
+      ],
+      [
+       1446.43,
+       -3554.16
+      ],
+      [
+       1450.1,
+       -3554.13
+      ],
+      [
+       1450.09,
+       -3552.93
+      ]
+     ],
+     "along_deg": 179.55,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2021:coach_walk:2",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1448.85,
+       -3547.69
+      ],
+      [
+       1448.9,
+       -3554.14
+      ],
+      [
+       1450.1,
+       -3554.13
+      ],
+      [
+       1450.05,
+       -3547.68
+      ]
+     ],
+     "along_deg": 179.55,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -16703,20 +16759,20 @@
      "material": "trodden",
      "polygon_local_m": [
       [
-       1357.04,
-       -3663.89
+       1356.78,
+       -3663.64
       ],
       [
-       1357.09,
-       -3669.89
+       1356.84,
+       -3669.64
       ],
       [
-       1353.09,
-       -3669.93
+       1352.84,
+       -3669.68
       ],
       [
-       1353.04,
-       -3663.93
+       1352.78,
+       -3663.68
       ]
      ],
      "along_deg": 179.46,
@@ -16751,8 +16807,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1355.04,
-     "n": -3664.21,
+     "e": 1354.79,
+     "n": -3663.96,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.46,
@@ -16761,8 +16817,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1355.09,
-     "n": -3669.61,
+     "e": 1354.84,
+     "n": -3669.36,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.46,

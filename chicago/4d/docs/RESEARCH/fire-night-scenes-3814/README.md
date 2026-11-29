@@ -189,6 +189,32 @@ What the fire night needs beyond it (T-3816):
    per the owner's 2026-11-10 ruling); measure at each stop on the UHD 630 class and a phone, and write
    the row to docs/measurements.
 
+**As built (T-3816, first part, 2026-11-28).** Items 1 and 2 as above: `renderers/web/js/fire-crowd.js`
+is the source (the 1871 context's streets joined into chains; the fire map read about each street every
+12 m; `BANDS` by the minutes to the front; Weidmann's relation for the pace; each stream on the walk on
+its right; a 150-320 m stretch each, walked one way and begun again, dissolved at its ends), and
+crowd.js bakes a run (the gait layer's measured run, on the spot) after the idle for the 1871 bodies.
+Item 3 is drawn cheaper than baked: each load kind (bundle, feather bed, trunk) is one instanced piece
+placed on its carriers from their place and heading, one draw a kind, out to 260 m. Item 4 waits for
+the traffic (the chaotic traffic below). `tools/test_fire_crowd.mjs` holds every stop to it.
+At night the crowd takes the burning district's glow on its own colours (city-fire.js `glow`,
+crowd.js `setGlow`), else dark clothes on dark streets do not read past the lamps. A crowd this size
+(600 or more in the tiers) writes its cards and loads every other frame, and the source keeps its
+last crowd while the minute and the eye stand still. Readings: docs/measurements/T-3816-fire-crowd.json.
+
+**As built (T-3816, second part, 2026-11-28): the fire in free roam.** The owner (2026-11-28) asked to
+free roam "starting at the O'Leary barn at the start of the fire", watch it spread in real time, speed
+it up, jump to an hour, and jump "just outside the burning area". Home in 1871 offers The Great Fire
+(and the Map app an entry): the visitor stands at the barn's view three minutes before it catches,
+with the clock running at real time. The bar (`renderers/web/js/fire-clock-view.js`, arithmetic in
+`fire-clock.js`) runs the fire's own clock from 20:45 Sunday to its end at 04:00 Tuesday: real time up
+to a quarter hour a second, hold, a quarter hour back or on, a slider over the night, the jaunt's
+twelve stops as moments (an hour and its place), Go to the barn, and Go to the fire's edge (the street
+nearest the visitor that the front reaches in 8 to 30 minutes, further ahead at speed, facing the way
+it comes). A line says where the visitor stands against it. The sky is relit as the clock runs (every
+ten fire minutes at most), and the night's crowd and the fire follow the clock. Leave puts the fire out.
+Nothing here is new evidence: the clock reads the fire data (T-3687) as the jaunt does.
+
 The near tier is what T-3814 does now: the staged figures each stop holds (whole people, picked and
 named), carrying their goods with a held arm and a prop, loading a wagon, bearing a sick neighbour in a
 mattress. A `tier: "desktop"` castmate is left out at Light, so a phone keeps the scene with fewer.

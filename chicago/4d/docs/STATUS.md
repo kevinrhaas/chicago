@@ -16,6 +16,88 @@ after fire-map.js has its street catching. Cottage Grove Avenue and Sedgwick Str
 Division stay out: the street plan does not carry them on their courses and houses stand there.
 Liberty `L-1871-horse-railways-3844`.
 
+
+## T-3848 — Revised Dorothy and Alice likenesses (28 November 2026)
+
+The owner supplied improved six-view models for the two Stirling daughters. Both now
+have their own fitted heads and period full-head photo skins, following the technique
+used for Sarah Grey. Their reference cards use period clothing and backgrounds.
+Alice keeps separate period wire spectacles. Their eyelids use the neighbouring skin’s colour gradient in every face view,
+with iris and sclera images kept on the separate moving eye surfaces; this removes
+the duplicate eye image the owner identified under the upper lids. Earlier atlas references remain archived;
+these new full-head mappings take priority for the exact 1904 characters. Generated
+profiles and rear views are reconstructed, as recorded in L-stirling-multiview-3848.
+The new images load with their nearby figures through the existing skin path. Each
+uses one 768×1024 skin and one 640×512 front sheet: at most 5.67 MiB in RGBA8 with
+mipmaps, or 11.34 MiB for both, additional to the unchanged crowd-atlas budget.
+There is no new rendering pass. Native and published release checks and actual app
+views are recorded in the PR. Low-power hardware crowd timing remains unmeasured.
+
+## T-3847 — Small chest detail beneath fitted bodices (28 November 2026)
+
+The owner identified pointed anatomical detail showing through Alice's fitted bodice.
+Fitted women's garments previously skipped the broad fairing pass to preserve their cut.
+`human-fair.js` now relaxes only the covered front of the upper torso, tapering away
+from cut edges, limiting the move to four millimetres at adult scale and retaining skin
+clearance. The final varied garment also filters normals inside that mask, so the
+person's body-fitting clearance cannot restore pointed shading. Skin and eyes are
+unmarked and remain exact no-ops. No
+vertices, triangles, materials, texture images or draw calls are added. The actual-app
+before/after and complete release results are recorded in the PR; this is a local cloth
+fit adjustment, not a body or face change. L-bodice-detail-3847 records the liberty.
+
+## T-3836, T-3839 — Fitted eyes and continuous photo skin (28 November 2026)
+
+The owner's eye-realism request builds on the merged photo/hair PR #2371. `human-skin.js`
+finds each fitted sclera's sphere centre and retargets the cloned eye bone, compensating
+its inverse binds so shared geometry and source maps are retained. A fixed transform
+offset survives the clips' authored position tracks. Whole globes may move up to 4 mm
+vertically to sit inside their fitted lids; head shape and eye proportions stay intact. `human-life.js`
+starts gaze between the eyes, corrects the exported iris direction and adds smooth
+close-range convergence. The older Grey iris maps share their photographed whites'
+bounded exposure/white-balance correction. Iris and pupil normals follow one spherical
+corneal curve, using symmetric bounds so the UV seam cannot shift their optical centres.
+Flat recorded iris colours receive subtle radial fibres and a filtered limbal rim;
+existing iris maps retain their own detail. The fibres fade at subpixel screen sizes.
+The existing blink and environment lighting remain.
+The shared photo importer now uses the body's calibrated skin at the photo boundary,
+instead of discarding that fallback. Multiscale filters extend only observed colour
+differences; unsupported photo pixels cannot smear hats or facial features into the
+profile. Colour references retain their measured hue. Monochrome archive portraits
+receive robust illumination removal and retain ten percent scan contrast on skin, keeping
+the existing reconstructed complexion. Monochrome nasal scan shadows are no longer
+preserved as landmark-centred dark dots: the fitted nose supplies its own shading.
+Unpictured skin is exactly the calibrated body's
+skin, with progressively broader detail fading inside the measured hull. Their unpictured lip pigment uses the body's
+palette within the photographed contour and bounded luminance variation. Twenty-five
+archive portraits have reviewed facial-hair regions; default photo faces use their
+photographed facial layer without duplicate generated moustache/beard cards. Explicit
+visitor facial-hair choices remain available. August Billings' cap-contaminated brow
+correspondences are corrected for texture only, with the hidden forehead filled from
+calibrated body skin; his original head-fit landmarks remain unchanged. John and August have reviewed source
+moustache silhouettes, using the existing hair palette with bounded photographic fibre
+contrast; native lip saturation is reduced as it already is on the body. The skin
+calibration is inverted for the hair so grey hair cannot turn brown
+or retain black paper shadows.
+Canonical rebuilds of all 320 adult, 64 child and 27 named-photo entries pass.
+The 52 derived face sheets change; all 411 original photos, head-fit landmarks/shape
+values, source hair atlases and generic selection tones remain unchanged. Atlas
+dimensions and GPU bytes are unchanged. The all-year rollout, personal bindings,
+visitor-choice and 34 importer regression checks pass. No historical skin hue is inferred
+from a monochrome scan. These choices are recorded under L-photo-skin-albedo-3839.
+Seating uses private translated eye position buffers; vertices, triangles, meshes, image
+textures, lights and draw passes do not increase, and skeleton sharing is retained. Regressions cover
+quantised transformed rigs, unchanged source binds/rest shape and binocular rays at
+0.6, 1.2 and 8 metres. The PR records native-app visual review and complete release qualification; this is
+not a claim of photographic perfection or physical-GPU performance.
+
+The owner's approved visual benchmark is Sarah Grey's retained full-head photographic
+mapping, built from four source head views. The newer atlas also applies photographs,
+but a small monochrome archive source cannot supply the same detail or unseen profile.
+The reusable six-view [photo-reference template](PHOTO-FACE-REFERENCES.md) specifies
+front, both three-quarter views, both profiles and rear, with a separate optional smile.
+Generated unseen angles remain reconstructed; automatic six-view ingestion and physical
+GPU crowd timing remain T-3553 work.
 ## T-3806 — The 1871 horse railways: tracks and running horse cars (27 November 2026)
 
 `tools/lay_horse_railways_1871.py` lays every line the 1871 directory (Edwards, p. 53) and

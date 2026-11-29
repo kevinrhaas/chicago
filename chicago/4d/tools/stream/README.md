@@ -7,7 +7,7 @@ streams it to their browser, so a weak computer or a phone plays at full detail.
 ```
 launch page ──POST /start (Firebase ID token, year)──▶ chicago-stream-starter (Cloud Run)
      ▲                                                   │ rights: Firestore rules, read AS the player
-     │ link https://<ip>.sslip.io/?k=<token>             │ caps: 1 machine, the month's hours, the budget
+     │ link https://<name>.play.chicago.polecat.live/?k=…│ caps: 1 machine, the month's hours, the budget
      └──────────── GET /status until ready ◀─────────────┤ starts a Spot g2-standard-4 from family chicago-stream
                                                          ▼
                          machine: Caddy (HTTPS + per-session cookie) → Selkies Chromium (GPU)
@@ -19,8 +19,22 @@ launch page ──POST /start (Firebase ID token, year)──▶ chicago-stream-
 | `setup.sh` | One-time (and repeatable) project setup: accounts, ledger bucket, firewall, the starter on Cloud Run, the budget's Pub/Sub stop. Prints the starter's address. |
 | `build-image.sh` | Builds the machine image (family `chicago-stream`) with `machine/provision.sh`. |
 | `machine/provision.sh` | Docker, the NVIDIA container toolkit, Caddy, the Selkies Chromium image, the session service. |
-| `machine/session.sh` | One session at boot: the gate, the town at the year, ready flag, idle end. |
+| `machine/session.sh` | One session at boot: the gate, the town at the year, each start-up stage and the ready flag, idle end. |
 | `starter/` | The Cloud Run service (`server.mjs`, logic in `lib.mjs`, tested by `tools/test_stream_starter.mjs`). |
+
+## The wait (T-3853)
+
+Pressing **Play from the cloud** opens a start-up screen (`renderers/web/portal/cloud-boot.js`): a
+phosphor terminal with a progress meter and a line per step, over a tunnel whose walls change
+pattern. Every line is reported, not guessed: the sign-in, the starter's answer, Google's status
+for the machine (PROVISIONING, STAGING, RUNNING), then the stage `machine/session.sh` writes to its
+guest attribute `chicago/stage` (boot, gate, gpu, streamer, cert, browser, stream; `STAGES` in
+`starter/lib.mjs`), which `GET /status` passes on. The machine says ready only once the streamer's
+own connection (`/websocket`) answers through the gate and the town's browser runs, since the
+container's web server answers first and a player sent in then saw a black "Connecting" screen; if
+the encoder has not answered 90 seconds after HTTPS, it says ready anyway, as before. A starter or
+image from before stages still works: the screen folds the machine's steps into one booting line.
+`node tools/test_cloud_boot.mjs [--shots DIR]` drives the screen in a browser against a fake starter.
 
 ## What a player gets (measured 2026-11-27, Spot L4, us-central1, from a home connection)
 
@@ -64,6 +78,15 @@ launch page ──POST /start (Firebase ID token, year)──▶ chicago-stream-
   ends itself after ten idle minutes first tells the starter (`POST /ended`, proven by its session
   token); one that Google takes at two hours, or that Spot reclaims, is closed by the starter's
   next sweep.
+* **Clean addresses (the owner, 2026-11-28):** a session lands at
+  `<year>-<four letters>.play.chicago.polecat.live`. `play.chicago.polecat.live` is a Cloud DNS
+  zone in chicago-stream (`play-chicago`), delegated from polecat.live's GoDaddy DNS by four NS
+  records named `play.chicago`. The starter writes one A record per machine (a minute's TTL) as
+  soon as it has an address, and deletes it when the session ends (its sweep deletes any left
+  over). The machine asks the zone's own name servers for its name, serves it once it is out, and
+  says which name answered (guest attribute `chicago/host`); with no record within a minute, or
+  no certificate for it within two, it serves `<ip with dashes>.sslip.io` as before. Let's
+  Encrypt issues 50 certificates a week for polecat.live, one per session.
 
 ## Running it
 

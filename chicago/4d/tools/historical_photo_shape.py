@@ -76,8 +76,12 @@ def fit(entry,portrait):
 def texture_photo(im, entry, points):
     """Remove skin-only studio illumination, retaining source detail and chroma."""
     import photo_face_library as P
+    historical=entry.get('historical',{})
+    calibration=historical.get('skin_calibration')
+    if historical.get('monochrome'):
+        return P.archive_skin_albedo(im,points,calibration['skin_contrast'] if calibration else .1,
+                                     historical.get('texture_controls',{}).get('facial_hair',historical.get('before_facial_hair',())))
     im=P.reference_albedo(im, points)
-    calibration=entry.get('historical',{}).get('skin_calibration')
     return P.restore_archive_skin(im,points,calibration['skin_contrast']) if calibration else im
 
 
@@ -85,6 +89,8 @@ def appearance(face, entry, portrait):
     """Exact person references; existing fits and new photo fits are explicit."""
     import photo_face_library as P
     h=entry['historical'];existing=bool(entry.get('shape_from'))
+    if h.get('texture_controls',{}).get('forehead_unpictured'):
+        face['hair_projection']['hairline_reliable']=False
     if existing:face['source_url']=json.loads((P.ROOT/'data/sources'/f"{entry['reference_source']}.json").read_text())['url']
     face.update(historical=h, texture_only=existing, population='person',
                 grade='reconstructed' if h.get('stand_in') else 'inferred')

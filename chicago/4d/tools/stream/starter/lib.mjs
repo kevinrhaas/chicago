@@ -45,6 +45,12 @@ export const gpusFrom = (setting) => {
 export const IMAGE_FAMILY = 'chicago-stream';
 export const MAX_RUN_SECONDS = 2 * 3600;
 export const YEARS = ['1835', '1904', '1812', '1871'];
+/** The steps machine/session.sh reports in its guest attribute chicago/stage, in order: booted,
+ * the private gate up, the graphics card found, the streamer started, HTTPS answering, the town's
+ * browser running, the stream's encoder answering. */
+export const STAGES = Object.freeze(['boot', 'gate', 'gpu', 'streamer', 'cert', 'browser', 'stream']);
+/** The stage a machine's guest attributes name, passed on only when it is one of STAGES. */
+export const stageOf = (said) => (STAGES.includes(said?.stage) ? said.stage : '');
 /** All in, an L4 hour with its streamed bytes costs about $0.71 on Spot and $1.00 on demand
  * (plan, 2026-11-23), rounded up here. The starter stops at 90 % of the $100 budget by its own
  * count, since the budget's alerts can lag by hours. */
@@ -58,6 +64,21 @@ export const emailId = (e) => String(e ?? '').trim().toLowerCase();
 export const playerLabel = (email) => crypto.createHash('sha256').update(emailId(email)).digest('hex').slice(0, 20);
 export const monthKey = (d = new Date()) => d.toISOString().slice(0, 7);
 export const sslipHost = (ip) => `${String(ip).replace(/\./g, '-')}.sslip.io`;
+/** Clean addresses (the owner, 2026-11-28): a session lands at <year>-<four letters>.<domain>,
+ * play.chicago.polecat.live, a Cloud DNS zone the starter writes one A record into per machine.
+ * The machine falls back to its sslip.io name when the record is not there in time. */
+export const playHost = (year, domain, rand = crypto.randomBytes(4)) => {
+  if (!domain) return '';
+  const letters = [...rand].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('').padEnd(4, 'x').slice(0, 4);
+  return `${YEARS.includes(String(year)) ? year : '1904'}-${letters}.${domain}`;
+};
+/** The host a ready machine said it serves on, if it is one of its own: its play name or its
+ * sslip.io name. Anything else is never handed to a player. */
+export function streamHost({ said = '', ip = '', play = '', domain = '' }) {
+  const h = String(said).toLowerCase();
+  if (h && play && h === play && domain && h.endsWith(`.${domain}`)) return h;
+  return ip ? sslipHost(ip) : '';
+}
 export const townURL = (year, site = 'https://chicago.polecat.live/4d/') => `${site}${YEARS.includes(String(year)) ? year : '1904'}/`;
 
 // ---- Firebase ID tokens ------------------------------------------------------------------
@@ -118,7 +139,8 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
     return { ok: r.ok, status: r.status, body };
   };
   const C = `https://compute.googleapis.com/compute/v1/projects/${project}`;
-  return {
+  const D = `https://dns.googleapis.com/dns/v1/projects/${project}`;
+  const this_ = {
     project, call,
     async machines() {
       const r = await call(`${C}/aggregated/instances?filter=${encodeURIComponent('labels.app=chicago-stream')}`);
@@ -127,14 +149,31 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
         name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
         ip: i.networkInterfaces?.[0]?.accessConfigs?.[0]?.natIP ?? '',
         token: i.metadata?.items?.find((m) => m.key === 'session-token')?.value ?? '',
+        play: i.metadata?.items?.find((m) => m.key === 'play-host')?.value ?? '',
       }));
     },
     insert: (zone, body) => call(`${C}/zones/${zone}/instances`, { method: 'POST', body: JSON.stringify(body) }),
     operation: (zone, name) => call(`${C}/zones/${zone}/operations/${name}`),
     remove: (zone, name) => call(`${C}/zones/${zone}/instances/${name}`, { method: 'DELETE' }),
-    ready: async (zone, name) => {
+    ready: async (zone, name) => (await this_.guest(zone, name)).ready === '1',
+    /** The machine's chicago/ guest attributes: ready, and the host it serves on. */
+    async guest(zone, name) {
       const r = await call(`${C}/zones/${zone}/instances/${name}/getGuestAttributes?queryPath=chicago%2F`);
-      return r.ok && (r.body?.queryValue?.items ?? []).some((i) => i.key === 'ready' && i.value === '1');
+      return r.ok ? Object.fromEntries((r.body?.queryValue?.items ?? []).map((i) => [i.key, i.value])) : {};
+    },
+    // The play.chicago.polecat.live zone: one A record per live machine, a minute's TTL.
+    async records(zone) {
+      const r = await call(`${D}/managedZones/${zone}/rrsets?type=A&maxResults=500`);
+      if (!r.ok) throw new Error(`records ${r.status}`);
+      return (r.body?.rrsets ?? []).map((x) => ({ host: x.name.replace(/\.$/, ''), ip: x.rrdatas?.[0] ?? '' }));
+    },
+    async addRecord(zone, host, ip) {
+      const r = await call(`${D}/managedZones/${zone}/rrsets`, { method: 'POST', body: JSON.stringify({ name: `${host}.`, type: 'A', ttl: 60, rrdatas: [ip] }) });
+      return r.ok || r.status === 409;
+    },
+    async removeRecord(zone, host) {
+      const r = await call(`${D}/managedZones/${zone}/rrsets/${encodeURIComponent(`${host}.`)}/A`, { method: 'DELETE' });
+      return r.ok || r.status === 404;
     },
     // JSON objects in the ledger bucket, written with a generation match so two writers never
     // lose each other's change.
@@ -153,7 +192,15 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
     ledger(bucket, month) { return this.object(bucket, `hours/${month}.json`, { month, sessions: {}, stopped: false }); },
     saveLedger(bucket, month, generation, data) { return this.saveObject(bucket, `hours/${month}.json`, generation, data); },
   };
+  return this_;
 }
+
+/** Records in the play zone that no live machine holds (its machine is gone, or the address
+ * moved): the starter deletes them. */
+export const staleRecords = (records, live) => {
+  const held = new Map(live.filter((m) => m.play && m.ip).map((m) => [m.play, m.ip]));
+  return records.filter((r) => held.get(r.host) !== r.ip);
+};
 
 /** Machine-hours and dollars this month. A session whose machine is gone ends at the latest when
  * Google's own two-hour limit would have ended it, so a quiet week never runs the count up. */
@@ -246,7 +293,7 @@ export async function signInPass(g, { sa, uid, now }) {
 }
 
 /** The instance the starter asks for. */
-export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '' }) {
+export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '', play = '' }) {
   return {
     name,
     machineType: `zones/${zone}/machineTypes/${gpu.machineType}`,
@@ -265,6 +312,8 @@ export function machineBody({ project, zone, name, year, token, player, spot = t
       ...(pass ? [{ key: 'sign-in-pass', value: pass }] : []),
       // T-3795: where the machine says when and how its session ended.
       ...(starter ? [{ key: 'starter-url', value: starter }] : []),
+      // The clean address the starter is naming this machine by, when it has a play zone.
+      ...(play ? [{ key: 'play-host', value: play }] : []),
     ] },
     serviceAccounts: machineSA ? [{ email: machineSA, scopes: ['https://www.googleapis.com/auth/cloud-platform'] }] : [],
   };
@@ -355,13 +404,13 @@ export function probeSummary(log) {
 }
 /** Start a machine: Spot in each L4 zone in turn, then in each T4 zone; on demand (the same order)
  * only for an admin when Spot is refused everywhere. → { ok, zone, name, spot, gpu } or { ok: false, why } */
-export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', wait = sleep }) {
+export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', play = '', wait = sleep }) {
   const token = crypto.randomBytes(24).toString('hex');
   const name = `stream-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
   let last = 'no zone';
   for (const spot of admin ? [true, false] : [true]) {
     for (const gpu of gpus) for (const zone of gpu.zones) {
-      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter }));
+      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter, play }));
       if (!r.ok) { last = r.body?.error?.message || `insert ${r.status}`; if (/GPUS_ALL_REGIONS/.test(last)) return { ok: false, why: 'quota', detail: last }; continue; }
       // The insert is accepted at once; capacity is known only when its operation ends.
       let op = r.body;

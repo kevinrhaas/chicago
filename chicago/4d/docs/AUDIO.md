@@ -232,6 +232,22 @@ Glessner household keeps its own voices). The voicer voices each line once, afte
 in voices.json `street:<voice>` (stock ElevenLabs voices by id), keyed by the words and the
 voice (`streetKey`). Liberty: L-street-talk-3812.
 
+**Conversations (2026-11-28).** The owner: *"I want to overhear their conversations ... it should
+use the same distance algorithm for close up far away"*. The unprompted remarks and greetings
+are gone. Two people chatting (`human-days.js` `chats()`: a two-person social standing together)
+within 22 m (`STREET.hear_m`) talk one of the scene's `conversations` (`### id a+b` blocks in the
+lines file, `A |` / `B |` turns) through: each turn plays from the speaker's head through an HRTF
+panner (rolloff off), gain `STREET.level` (0.6) × (1 − d / 22)^1.5, the transport and hoof
+falloff (`TEAM_FALLOFF`), measured from the camera as those sounds are. `voiceChat(id, s)` keeps
+the chat going until the conversation ends and leaves the speaking to the voice; captions only
+within 7 m. A turn in a recorded remark's words reuses that clip; two of one kind are two voices
+(`street:maid2`, `street:lady2`).
+Standing still to talk (owner, 2026-11-28: *"make sure that the people who are chatting are
+standing together and chatting and not walking around aimlessly"*): two found at rest within
+2.2 m that are not a day's chat are first stood where they are and turned to each other
+(`pairUp(a, b, s)`: their work or round waits, then resumes), or are not voiced; a day's chat
+still walking its last steps is not listed; and a talk stops the moment either sets off walking.
+
 ## Generated music trials (T-3710)
 
 The owner (2026-11-20) wanted to hear what generated period music might sound like, without
