@@ -1,0 +1,25 @@
+{
+  "id": "chicago_tribune_1928_07_15_famous_homes_2140",
+  "type": "photograph",
+  "citation": "'Famous Homes' [the Byron L. Smith residence, 2140 Prairie Avenue]. Halftone photograph with caption, Chicago Sunday Tribune, 15 July 1928; Tribune photo.",
+  "author": "Chicago Tribune (Tribune photo)",
+  "date": "1928-07-15",
+  "describes_date": "1928",
+  "repository": "Internet Archive, Chicago Tribune microfilm, item per_chicago-daily-tribune_1928-07-15_87_29, page index 88 (the same cut at index 91); the Prairie library's image nps-2140-tribune-1928-07-15-famous-homes-photo-spires (stream-newspapers-south), held in the image store.",
+  "url": "https://archive.org/details/per_chicago-daily-tribune_1928-07-15_87_29/page/n88/mode/1up",
+  "locator": "The photograph of the house's corner and the caption under it.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph published in a US newspaper in 1928, before 1929: public domain in the United States. Read for forms only; no asset is derived from it.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3801) from the image store's copy, 1057 x 1400 px, committed unaltered at data/sources/assets/tucker_2140_photos_t3801/ for the image gate; its camera is data/reference_views/tucker_smith_house_2140_prairie/tribune_1928_famous_homes.json.",
+  "note": "The caption: 'On the high iron fence of this old home at 2140 Prairie avenue now hangs the sign \"To lease.\" At one time it was the residence of Byron L. Smith, who was president of the Northern Trust company. ...' The halftone is dark: the corner of the house with tall pointed spires on the round tower, the polygonal tower and the square tower, a high iron fence with tall piers, and an arched canopy over the front walk.",
+  "what_it_supplies": [
+    "the house in 1928 with three tall spires, a high iron fence and an arched canopy over the walk"
+  ],
+  "what_it_does_not_supply": [
+    "the 1904 state: the spires are not dated by it",
+    "measurement or colour"
+  ]
+}

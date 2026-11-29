@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { normalMoment, parseMoment, momentLink, momentFits, photoSize, stampMoment, jumpHref, nearestOpen } from '../renderers/web/js/moment.js';
+import { normalMoment, parseMoment, momentLink, momentFits, photoSize, stampMoment, jumpHref, nearestOpen, landMoment } from '../renderers/web/js/moment.js';
 const raw = { year: '1904', e: -156.576, n: -3520, bearing: 270, pitch: -5, altitude: null,
   season: 'winter', hour: '16:35', date: '1904-12-15', person: 'glessner_frances', structure: 'glessner_house' };
 const expected = { ...raw, e: -156.58 };
@@ -102,4 +102,37 @@ assert(fitted.every(line => line === ''));
   const edge = nearestOpen(99, 0, { inBounds, blockedAt: (e) => e > 90 });
   assert(edge && inBounds(edge.e, edge.n) && edge.e <= 90);
 }
-console.log(`MOMENT PASS — private query omitted; Jump keeps only ground, facing, season and hour, nearest open ground in coverage; bounded scene state round-trips; bounds/collision enforced; ${caption.length}-character real source caption fitted in ${captionMeasurements} measurements with intact metadata; stamped PNG released after encoding`);
+{
+  // T-3854: a season= link stood at the start spot for minutes, because the stand waited on
+  // the season's regrown trees. Here the season never settles at all; the visitor still stands,
+  // the hour is solved after the season's date is in, and the season settles in its own time.
+  const calls = [];
+  let day = '1835-06-21', finish;
+  const season = (s, opts) => { calls.push(['season', s, opts.transient, opts.date]); day = '1835-01-15';
+    return new Promise((resolve) => { finish = resolve; }); };
+  const hour = async (h, opts) => { calls.push(['hour', h, day, opts.transient]); };
+  const m = { season: 'winter', hour: '16:40', date: null };
+  const landed = await Promise.race([
+    landMoment(m, { stand: () => calls.push(['stand']), season, hour }),
+    new Promise((resolve) => setTimeout(() => resolve('held'), 200)),
+  ]);
+  assert.notEqual(landed, 'held', 'a season that has not settled must not hold the stand (T-3854)');
+  assert.deepEqual(calls, [['stand'], ['season', 'winter', true, null], ['hour', '16:40', '1835-01-15', true]],
+    'stand first, then the season, then the hour on the season\'s own day');
+  let seasonedValue = null;
+  landed.seasoned.then((v) => { seasonedValue = v; });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(seasonedValue, null, 'seasoned waits for the season');
+  finish(); await landed.seasoned;
+  assert.equal(await landed.seasoned, true);
+  // A season that fails still leaves the visitor standing, and says so on `seasoned` only.
+  const failed = await landMoment({ season: 'fall', hour: null }, { stand: () => {}, season: async () => { throw new Error('no'); }, hour });
+  assert.equal(await failed.seasoned, false);
+  const thrown = await landMoment({ season: 'fall', hour: null }, { stand: () => {}, season: () => { throw new Error('sync'); }, hour });
+  assert.equal(await thrown.seasoned, false);
+  // No season and no hour: the stand alone.
+  let stood = 0;
+  assert.equal(await (await landMoment({ season: null, hour: null }, { stand: () => stood++, season, hour })).seasoned, true);
+  assert.equal(stood, 1);
+}
+console.log(`MOMENT PASS — private query omitted; Jump keeps only ground, facing, season and hour, nearest open ground in coverage; bounded scene state round-trips; bounds/collision enforced; a season= link stands before its season settles; ${caption.length}-character real source caption fitted in ${captionMeasurements} measurements with intact metadata; stamped PNG released after encoding`);
