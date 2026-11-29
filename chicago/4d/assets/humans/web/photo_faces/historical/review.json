@@ -28,8 +28,8 @@
     256,
     213
    ],
-   "bytes": 16730,
-   "sha256": "fbdf3f2af482892999ba551598234e430b8e985720e1b0b1db07a7002567a5f4",
+   "bytes": 16673,
+   "sha256": "df14bcd6b6636e10086494304a671db51412c25ad1aa333985aef2ab9368eb65",
    "gpu_bytes_rgba8_mipmaps": 290816
   }
  },
@@ -102,8 +102,8 @@
       1024,
       768
      ],
-     "bytes": 132108,
-     "sha256": "ffdfdbc2270c1e49a120e52595efb3db900541aff08167df078661367732d955",
+     "bytes": 128021,
+     "sha256": "8556f3a525ca638f8e2aff05ae2516c05eff6c1cba167dfebae4609eefd566f5",
      "gpu_bytes_rgba8_mipmaps": 4194304
     },
     "light": {
@@ -112,8 +112,8 @@
       512,
       384
      ],
-     "bytes": 39327,
-     "sha256": "384380a92c25e80db716e006607414f1f95e8511bfe68e5cb8ac70c14e225121",
+     "bytes": 38416,
+     "sha256": "40519e517fdfff71d986088f6c1f980698b3a25e20e77d39478bcb529d187fea",
      "gpu_bytes_rgba8_mipmaps": 1048576
     }
    },
@@ -9350,6 +9350,13 @@
     "Only one photographic view was supplied; hidden profile depth is reconstructed.",
     "Period hair/clothes, neutral expression and removed spectacles in the texture companion are edited, not historical evidence."
    ],
+   "skin_calibration": {
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
+   },
    "historical": {
     "person_id": "pa1904_stirling_william_r_c1900_dorothy_sterling",
     "scene": "1904",
@@ -9655,6 +9662,13 @@
     "Only one photographic view was supplied; hidden profile depth is reconstructed.",
     "Period hair/clothes, neutral expression and removed spectacles in the texture companion are edited, not historical evidence."
    ],
+   "skin_calibration": {
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
+   },
    "historical": {
     "person_id": "pa1904_stirling_william_r_c1900_alice_m_sterling",
     "scene": "1904",
@@ -9791,11 +9805,11 @@
  ],
  "capacity": 512,
  "inputs_sha256": {
-  "tools/photo_face_library.py": "06eb83fa6900d0992ae80e379ad1f6626ad726f8ba7bab416426dd839c27a47e",
+  "tools/photo_face_library.py": "8cad7b1b959d96a3f41d0a161f2d22d73ca08b4c5c6f72b701a6d61a96580c9d",
   "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
   "tools/face_library.py": "b7e409cd1b1a7007c82f5ac8488c1dd367809aa7a50c2fd8051b5782d3e42e82",
   "tools/bake_likeness_skin.py": "374a9b7c05d15c28a5c291304644ad90a9f970f9a71bc6fe2cf434a97356d7dd",
-  "renderers/web/js/human-skin.js": "dcbf14f7e71e3971a0b281b544a6c67d2679768bd68adea42494654bc0f66336",
+  "renderers/web/js/human-skin.js": "8f5210cce9c09da1aee67072e5bb3461440be9fabba59bdd90225590501fcb7a",
   "assets/humans/web/hm08_variation_kit.json": "4702c06f2c2853bd1e38ca9671689b6e2bec0550e3c9696d74261fd4dcb8291c",
   "assets/humans/web/hm08_variation_kit.bin": "244b25e9f31bf1b45b13339cf7e5721ea8512657e7dbcff1eb365e3a100f8282",
   "data/humans/variation/axes.json": "f6c98f53c074b1a85760a09e2dc4a87eb14286840a805aef15f00e98270bf4f3",

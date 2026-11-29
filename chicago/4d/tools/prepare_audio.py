@@ -185,6 +185,21 @@ def score_jaunts(encode=True):
     return out, {'source': 'data/music/jaunts.json', 'jaunts': plans}
 
 
+def roam_score(assets):
+    """T-3865: each roam's bed from the jaunts' score (data/music/roams.json), by year and roam
+    kind; recorded-audio.js plays it while no jaunt plays its own cue."""
+    data = json.loads((ROOT / 'data/music/roams.json').read_text())
+    ids = {a['id'] for a in assets if a['kind'] == 'music'}
+    out = {}
+    for year, roams in data['roams'].items():
+        for kind, row in roams.items():
+            phases = row.get('phases') or [{'cue': row['cue']}]
+            for ph in phases:
+                if 'score-' + ph['cue'] not in ids: raise SystemExit(f'roams.json: {year} {kind}: no score cue {ph["cue"]}')
+            out.setdefault(year, {})[kind] = [{**({'until': ph['until']} if 'until' in ph else {}), 'cue': 'score-' + ph['cue']} for ph in phases]
+    return {'source': 'data/music/roams.json', 'roams': out}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     assets = []
@@ -271,37 +286,67 @@ def main():
         folder = OUT / 'candidates'
         folder.mkdir(exist_ok=True)
         for candidate in json.loads(intake.read_text())['assets']:
-            file = ROOT / candidate['original']
-            proof = json.loads((ROOT / candidate['evidence']).read_text())
-            if fingerprint(file)['sha256'] != proof['file_sha256']:
-                raise ValueError(f'{file}: acquired source hash changed')
-            raw = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(candidate['excerpt_start_s']),
-                '-i', str(file), '-t', str(candidate['excerpt_duration_s']), '-ac', '1', '-ar', '48000', '-f', 'f32le', '-'])
-            pcm = np.frombuffer(raw, dtype='<f4').copy()
-            loop = candidate['category'] == 'insects' and len(pcm) >= 24 * 48000
-            if loop:
-                fade = np.linspace(0, 1, 96000, dtype=np.float32)
-                pcm = np.concatenate([pcm[96000:22*48000], pcm[22*48000:24*48000]*(1-fade)+pcm[:96000]*fade])
-            else:
-                edge = min(480, len(pcm)//2)
-                pcm[:edge] *= np.linspace(0, 1, edge)
-                pcm[-edge:] *= np.linspace(1, 0, edge)
-            peak = float(np.max(np.abs(pcm)))
-            gain = min(1, .85 / max(peak, .000001))
-            pcm *= gain
-            delivery = folder / (candidate['id'] + '.mp3')
-            subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'f32le', '-ar', '48000', '-ac', '1',
-                '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', str(delivery)], input=pcm.astype('<f4').tobytes(), check=True)
-            assets.append({**candidate, 'original_integrity': fingerprint(file),
-                'duration_s': len(pcm)/48000, 'url': str(delivery.relative_to(OUT)), 'delivery': fingerprint(delivery),
-                'loop': loop, 'gain_applied': gain,
-                'processing': 'Mono 48 kHz MP3 128 kbps; '+('2-second crossfade seam.' if loop else '10 ms edge fades; excerpt requires event editing.'),
-                'provenance': candidate['source_format']+'. '+candidate['placement_note']})
+            assets.append(encode_candidate(candidate, folder))
     # Ship a small engine-neutral classification sidecar derived from the existing
     # epoch vectors. Unknown wetlands are quiet, never silently classified as river.
+    zones = water_zones()
+    catalog = {'version': 1, 'music_eras_separate': True, 'music_shuffle_eras': ['1904'], 'water_zones': zones, 'assets': assets, 'jaunt_score': jaunt_score, 'roam_score': roam_score(assets)}
+    (OUT / 'catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
+    (ROOT / 'assets/audio/catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
+    print(f'Audio: {len(assets)} catalogued assets; alternatives are fetched only when needed.')
+
+
+def encode_candidate(candidate, folder):
+    """One intake row's mono 48 kHz MP3 and catalogue row. `loop_seam_s` (T-3865) makes the
+    excerpt a seamless loop by crossfading its last seconds into its first; `fade_out_s` ends a
+    single struck sound on its decay rather than a 10 ms edge."""
+    file = ROOT / candidate['original']
+    proof = json.loads((ROOT / candidate['evidence']).read_text())
+    if fingerprint(file)['sha256'] != proof['file_sha256']:
+        raise ValueError(f'{file}: acquired source hash changed')
+    # T-3865: `highpass_hz` takes off a recording's low rumble (traffic, wind on the microphone).
+    shape = ['-af', f"highpass=f={candidate['highpass_hz']}"] if candidate.get('highpass_hz') else []
+    raw = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(candidate['excerpt_start_s']),
+        '-i', str(file), '-t', str(candidate['excerpt_duration_s']), *shape, '-ac', '1', '-ar', '48000', '-f', 'f32le', '-'])
+    pcm = np.frombuffer(raw, dtype='<f4').copy()
+    sr = 48000
+    seam = candidate.get('loop_seam_s')
+    loop = candidate['category'] == 'insects' and len(pcm) >= 24 * sr
+    if loop:
+        fade = np.linspace(0, 1, 96000, dtype=np.float32)
+        pcm = np.concatenate([pcm[96000:22*48000], pcm[22*48000:24*48000]*(1-fade)+pcm[:96000]*fade])
+    elif seam:
+        k = int(seam * sr)
+        if len(pcm) < 3 * k:
+            raise ValueError(f"{candidate['id']}: excerpt too short for its loop seam")
+        fade = np.linspace(0, 1, k, dtype=np.float32)
+        pcm = np.concatenate([pcm[k:len(pcm)-k], pcm[len(pcm)-k:]*(1-fade)+pcm[:k]*fade])
+        loop = True
+    else:
+        edge = min(480, len(pcm)//2)
+        pcm[:edge] *= np.linspace(0, 1, edge)
+        tail = min(len(pcm)//2, int(candidate.get('fade_out_s', 0) * sr)) or edge
+        pcm[-tail:] *= np.linspace(1, 0, tail) ** (2 if tail > edge else 1)
+    peak = float(np.max(np.abs(pcm)))
+    gain = min(1, .85 / max(peak, .000001))
+    pcm *= gain
+    delivery = folder / (candidate['id'] + '.mp3')
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'f32le', '-ar', '48000', '-ac', '1',
+        '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', str(delivery)], input=pcm.astype('<f4').tobytes(), check=True)
+    seam_note = f'{seam}-second crossfade seam.' if seam else '2-second crossfade seam.'
+    return {**candidate, 'original_integrity': fingerprint(file),
+        'duration_s': len(pcm)/48000, 'url': str(delivery.relative_to(OUT)), 'delivery': fingerprint(delivery),
+        'loop': loop, 'gain_applied': gain,
+        'processing': 'Mono 48 kHz MP3 128 kbps; '+(f"{candidate['highpass_hz']} Hz high-pass; " if candidate.get('highpass_hz') else '')+(seam_note if loop else (f"10 ms fade in, {candidate['fade_out_s']} s fade out on the decay." if candidate.get('fade_out_s') else '10 ms edge fades; excerpt requires event editing.')),
+        'provenance': candidate['source_format']+'. '+candidate['placement_note']}
+
+
+def water_zones():
+    """A small engine-neutral classification sidecar derived from the existing epoch vectors.
+    Unknown wetlands are quiet, never silently classified as river. T-3865: 1871 too."""
     datum = json.loads((ROOT / 'data/datum.json').read_text())
     zones = {}
-    for year in ['1812', '1835', '1904']:
+    for year in ['1812', '1835', '1871', '1904']:
         scene = json.loads((ROOT / f'data/scenes/{year}.json').read_text())
         epoch = scene['terrain_epoch']; rows = []
         for name in ['river', 'branches', 'shoreline', 'hydrology']:
@@ -313,15 +358,43 @@ def main():
                     rows.append({'id': feature.get('id'), 'kind': 'river', 'polygon': [
                         [[round(e-datum['origin_utm_e'],2), round(n-datum['origin_utm_n'],2)] for e,n,*_ in ring]
                         for ring in g['coordinates']], 'source_path': str(path.relative_to(ROOT))})
+                elif name == 'river' and g['type'] == 'LineString' and props.get('width_m'):
+                    # T-3865: 1871's river is its centre lines with widths, already in local metres.
+                    local = props.get('coordinate_system') == 'local_enu_m'
+                    oe, on = (0, 0) if local else (datum['origin_utm_e'], datum['origin_utm_n'])
+                    rows.append({'id': feature.get('id'), 'kind': 'river_line', 'width_m': props['width_m'],
+                        'line': [[round(e-oe,2), round(n-on,2)] for e,n,*_ in g['coordinates']],
+                        'source_path': str(path.relative_to(ROOT))})
                 elif name == 'hydrology' and g['type'] == 'LineString':
                     rows.append({'id': feature.get('id'), 'kind': 'slough', 'width_m': props.get('drafted_width_m', 8),
                         'line': [[round(e-datum['origin_utm_e'],2),round(n-datum['origin_utm_n'],2)] for e,n,*_ in g['coordinates']],
                         'source_path': str(path.relative_to(ROOT))})
         zones[year] = {'epoch': epoch, 'features': rows}
-    catalog = {'version': 1, 'music_eras_separate': True, 'music_shuffle_eras': ['1904'], 'water_zones': zones, 'assets': assets, 'jaunt_score': jaunt_score}
-    (OUT / 'catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
-    (ROOT / 'assets/audio/catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
-    print(f'Audio: {len(assets)} catalogued assets; alternatives are fetched only when needed.')
+    return zones
+
+
+def candidates_only(ids):
+    """T-3865: encode only the named intake rows; every other candidate keeps its verified
+    delivery byte-for-byte and takes its intake row's placement and review fields (see
+    ragtime_only). Also refreshes the water zones."""
+    paths = [OUT / 'catalog.json', ROOT / 'assets/audio/catalog.json']
+    catalog = json.loads(paths[0].read_text())
+    intake = json.loads((ROOT / 'assets/audio/intake.json').read_text())['assets']
+    computed = ('original_integrity', 'duration_s', 'url', 'delivery', 'loop', 'gain_applied', 'processing')
+    old = {a['id']: a for a in catalog['assets'] if a['kind'] == 'candidate'}
+    rows = []
+    for candidate in intake:
+        if candidate['id'] in ids:
+            rows.append(encode_candidate(candidate, OUT / 'candidates'))
+        else:
+            prior = old[candidate['id']]
+            rows.append({**candidate, **{k: prior[k] for k in computed if k in prior},
+                'provenance': candidate['source_format']+'. '+candidate['placement_note']})
+    catalog['assets'] = [a for a in catalog['assets'] if a['kind'] != 'candidate'] + rows
+    catalog['water_zones'] = water_zones()
+    catalog['roam_score'] = roam_score(catalog['assets'])
+    for path in paths: path.write_text(json.dumps(catalog, indent=2) + '\n')
+    print(f'Audio: {len(ids)} candidates encoded; {len(rows) - len(ids)} kept byte-for-byte; water zones refreshed.')
 
 
 def ragtime_only():
@@ -354,9 +427,13 @@ def score_only():
     at = max(i for i, a in enumerate(rows) if a['kind'] == 'music') + 1
     catalog['assets'] = rows[:at] + assets + rows[at:]
     catalog['jaunt_score'] = jaunt_score
+    catalog['roam_score'] = roam_score(catalog['assets'])
     for path in paths: path.write_text(json.dumps(catalog, indent=2) + '\n')
     print(f'Audio: the jaunts\' score rebuilt ({len(assets)} cues under {len(jaunt_score["jaunts"])} jaunts); other deliveries untouched.')
 
 
 if __name__ == '__main__':
-    ragtime_only() if '--ragtime-only' in sys.argv else score_only() if '--score-only' in sys.argv else main()
+    if '--candidates' in sys.argv:
+        candidates_only(set(sys.argv[sys.argv.index('--candidates') + 1].split(',')))
+    else:
+        ragtime_only() if '--ragtime-only' in sys.argv else score_only() if '--score-only' in sys.argv else main()

@@ -862,6 +862,7 @@ export async function createStreetFurniture({
 
   /* ---- the deal: which lamps each level draws, from where the eye is ----- */
   let tier = RINGS[detail] ? detail : 'full';
+  let burnt = null;
   const last = new THREE.Vector3(Infinity, 0, 0);
   const m4 = new THREE.Matrix4(); const pos = new THREE.Vector3(); const one = new THREE.Vector3(1, 1, 1); const tint = new THREE.Color();
   const deal = (eye) => {
@@ -876,6 +877,8 @@ export async function createStreetFurniture({
       let k = 0;
       for (const p of within) {
         if (!part.on(p.it)) continue;
+        // T-3863: the wooden poles the fire went through are gone (setBurnt).
+        if (burnt && part.name.startsWith('pole-') && burnt(p.x, -p.z)) continue;
         const d = Math.hypot(p.x - eye.x, p.z - eye.z);
         const farM = part.far ? Math.min(ring.far, part.far[tier] ?? ring.far) : ring.far;
         const nearM = part.nearM ? part.nearM[tier] ?? ring.near : ring.near;
@@ -906,7 +909,8 @@ export async function createStreetFurniture({
     }
     if (wires) {
       // The wires are a thread a pixel wide: they cost a draw, so the phone tier leaves them off.
-      wires.visible = tier !== 'light';
+      // T-3863: after the Great Fire the burnt district's lines are down (setBurnt): none are strung.
+      wires.visible = tier !== 'light' && !burnt;
       if (wires.visible) { calls += 1; }
     }
     stats.near = nearN; stats.far = farN; stats.hydrantsDrawn = hydN; stats.polesDrawn = poleN; stats.hitchingPostsDrawn = hitchN;
@@ -923,6 +927,11 @@ export async function createStreetFurniture({
   out.setDetail = (d) => {
     if (!RINGS[d] || d === tier) return;
     tier = d;
+    if (Number.isFinite(last.x)) deal(last.clone());
+  };
+  /** T-3863: `fn(e, n)` true where the fire has burnt (its wooden poles and the wires are not drawn); null: all stand. */
+  out.setBurnt = (fn) => {
+    burnt = typeof fn === 'function' ? fn : null;
     if (Number.isFinite(last.x)) deal(last.clone());
   };
   /** Deal now, from this eye (a still frame for a reading or a shot). */

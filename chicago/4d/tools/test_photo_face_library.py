@@ -328,6 +328,55 @@ class ImportBoundaries(unittest.TestCase):
         for value in [True,.49,1.21,float('nan'),'small']:
             with self.assertRaises(ValueError):P.mouth_uv_registration(target,members,{'lip_height_scale':value})
 
+    def test_native_skin_continuation_retains_this_faces_hue_with_bounded_value(self):
+        rgb=np.array([[[.8,.32,.1],[.02,.01,.008],[.4,.25,.2]]]);before=rgb.copy()
+        for tone in [[.43,.25,.20],[.12,.065,.035]]:
+            out=P.coherent_body_albedo(rgb,tone)
+            ratio=out/np.asarray(tone)
+            np.testing.assert_allclose(ratio[:,:,0],ratio[:,:,1],atol=1e-12)
+            np.testing.assert_allclose(ratio[:,:,1],ratio[:,:,2],atol=1e-12)
+            self.assertGreaterEqual(float(ratio.min()),.85)
+            self.assertLessEqual(float(ratio.max()),1.15)
+            np.testing.assert_allclose(P.coherent_body_albedo(np.array(tone)[None,None,:],tone),np.array(tone)[None,None,:],atol=1e-12)
+        np.testing.assert_array_equal(rgb,before,'body-map calibration never overwrites its source')
+
+    def test_fictional_adult_mottling_softens_without_repainting_features_or_complexion(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_02_03')
+        points=np.asarray(entry['landmarks']);rng=np.random.default_rng(3881)
+        for tone in ([.5,.3,.2],[.13,.07,.04]):
+            rgb=np.broadcast_to(tone,(314,313,3)).copy()
+            rgb*=rng.uniform(.6,1.4,(314,313,1))
+            for i in [0,70,107,133,300,336,362,4,98,327]:
+                x,y=np.int64(points[i]);rgb[y-1:y+2,x-1:x+2]=np.asarray(tone)*.15
+            photo=Image.fromarray(P.L.srgb8(rgb));before=np.asarray(photo).copy()
+            result,strength=P.soften_fictional_adult_skin(photo,points)
+            after=P.L.linear(np.asarray(result));original=P.L.linear(before)
+            _,domain,_,_,_,_=P.skin_support(original,points)
+            core=P.distance_transform_edt(domain)>4
+            self.assertEqual(strength,.65)
+            self.assertTrue((after[core].std(0)<original[core].std(0)*.60).all(),
+                            'coarse skin noise should be moderated at the existing tile scale')
+            np.testing.assert_allclose(np.median(after[core],axis=0),np.median(original[core],axis=0),rtol=.06,atol=.003,
+                                       err_msg='smoothing must keep this face\'s complexion, including darker skin')
+            for i in [0,70,107,133,300,336,362,4,98,327]:
+                x,y=np.int64(points[i]);np.testing.assert_array_equal(np.asarray(result)[y-1:y+2,x-1:x+2],before[y-1:y+2,x-1:x+2])
+            np.testing.assert_array_equal(np.asarray(photo),before,'the original source stays immutable')
+
+    def test_fictional_adult_skin_calibration_preserves_reviewed_facial_hair(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_02_02')
+        points=np.asarray(entry['landmarks']);controls=entry['texture_controls']
+        yy,xx=np.indices((314,313));rgb=np.broadcast_to([.4,.24,.16],(314,313,3)).copy()
+        rgb*=(1+.25*np.sin(xx*.7)*np.cos(yy*.6))[...,None]
+        mask=Image.new('L',(313,314));P.ImageDraw.Draw(mask).polygon([tuple(p)for p in controls['facial_hair_polygon']],fill=255)
+        hair=np.asarray(mask)>0;rgb[hair]=[.24,.23,.22]
+        photo=Image.fromarray(P.L.srgb8(rgb));before=np.asarray(photo).copy()
+        result,_=P.soften_fictional_adult_skin(photo,points,controls)
+        np.testing.assert_array_equal(np.asarray(result)[hair],before[hair],
+                                      'skin calibration must not blur or recolour the groomed moustache')
+        self.assertIs(P.soften_fictional_adult_skin(photo,points,strength=0)[0],photo)
+        for value in [-.1,1.1,True,float('nan'),'smooth']:
+            with self.assertRaises(ValueError):P.soften_fictional_adult_skin(photo,points,strength=value)
+
     def test_fictional_child_pigment_softens_without_repainting_features(self):
         entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_01_10')
         points=np.asarray(entry['landmarks'])

@@ -2716,16 +2716,16 @@
    "street": "prairie",
    "number": "2021",
    "at": [
-    7.334,
-    4.247,
-    -2.35
+    6.284,
+    4.32,
+    -2.15
    ],
    "normal": [
     1.0,
     0.0,
     0.0
    ],
-   "height_m": 0.16,
+   "height_m": 0.125,
    "form": "transom",
    "hand": "gilt_block",
    "grade": "reconstructed",

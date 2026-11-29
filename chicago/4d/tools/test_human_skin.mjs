@@ -246,7 +246,7 @@ for (const marker of ['chiSkinH = ( - chiSkin.x * pore', 'roughnessFactor = clam
 // The wrapper must follow three's own definition, and the normal step the begin step.
 assert(s.fragmentShader.indexOf('#include <lights_physical_pars_fragment>') < s.fragmentShader.indexOf('void chiSkinDirect('));
 assert(s.vertexShader.includes('vChiSkinP = ( chiSkinRest * vec4( position, 1.0 ) ).xyz;'));
-assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
+assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
   'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinRest', 'chiSkinSheen']);
 // T-3553 (Kevin, 2026-11-12: "when the sun is behind people their lips have a pink line too much"):
 // lips found in the map's own colour (the complexion divided out) and turned partway to the skin's
@@ -265,7 +265,7 @@ assert.equal(restingLid(null), 0);
 assert.equal(restingLid(AGE.lid_from), 0, 'no resting lid before its age');
 assert(Math.abs(restingLid(AGE.lid_full) - AGE.lid_most) < 1e-9 && restingLid(99) === AGE.lid_most, 'full by its age, no further');
 assert.deepEqual(s.uniforms.chiSkin.value.toArray(), [SKIN.pores, SKIN.lines, SKIN.mottle, SKIN.scatter]);
-assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v3', 'the key names the chain');
+assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v4', 'the key names the chain');
 assert.equal(skin.map ?? null, null, 'no texture added');
 
 const hair = dressOne('hair__makehuman_short04');
@@ -1029,6 +1029,24 @@ const faceMask = (u, v) => {
         assert.deepEqual(compile(skin.material).uniforms.chiSkinEven.value.toArray(), [1, 1, 1], `${what}: ${JSON.stringify(bad)} brings nothing`);
       }
       delete root.userData.chiSkinEven;
+      // T-3881: native exposed skin uses the colour reference's own complexion.
+      // This is a uniform of the existing program, not another texture/draw.
+      const originalPositions=skin.geometry.attributes.position.array.slice(),originalMap=skin.material.map;
+      for(const tone of [[.43,.25,.20],[.12,.065,.035]]) {
+        root.userData.chiPhotoFace={id:'skin-calibration-reference',tone_rgb:tone};
+        dressSkin(root,{age:34,person:'colour-reference'});
+        const compiled=compile(skin.material);
+        assert.deepEqual(compiled.uniforms.chiFaceLibTone.value.toArray(),[...tone,1],`${what}: neck/body carries this reference's measured tone`);
+        assert(compiled.fragmentShader.indexOf('c = target * clamp( value, 0.85, 1.15 );')<compiled.fragmentShader.indexOf('c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );'),'native-body calibration must precede the photographic face');
+        assert.equal(skin.material.map,originalMap,'skin calibration adds no texture');
+        assert.deepEqual(skin.geometry.attributes.position.array,originalPositions,'skin calibration does not reshape the person');
+      }
+      root.userData.chiPhotoFace.historical={monochrome:true};
+      dressSkin(root,{age:34,person:'monochrome-reference'});
+      assert.equal(compile(skin.material).uniforms.chiFaceLibTone.value.w,0,'a monochrome scan cannot supply body hue');
+      delete root.userData.chiPhotoFace;
+      dressSkin(root,{age:70,person:'someone'});
+      assert.deepEqual(compile(skin.material).uniforms.chiFaceLibTone.value.toArray(),[0,0,0,0],'stock skin keeps its original palette');
     }
     // A sheet with its own teeth takes the drawn ones away.
     if (lod === 0) {

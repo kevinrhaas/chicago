@@ -1,3 +1,28 @@
+## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
+
+The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt
+district", and "the three roams are organized together alongside the other two options of [Jaunt] and go
+to". **Home**: in 1871 Free roam is a framed group of three under Jaunt and Go to: Before the fire (the
+Sunday city, `#home-roam` as ever), The Great Fire (from the O'Leary barn) and After the fire; other years
+keep their one Free roam button. **The roam** (`after-fire.js`, `after-fire-view.js`, `fire-ruins.js`,
+`data/fire/1871_after.json`): a day clock from Tuesday 10 October 06:00 to Friday 13 October 18:00, opening
+on the Wednesday at ten, run at a minute to an hour a second, an hour or a day at a step, with twelve
+places in the ruins (the Court House, Kerfoot's shanty, the Tribune, Crosby's, State Street, the Chamber of
+Commerce, the Sherman House, the coal heaps, the North Side, the Water Works, the Ogden house, the O'Leary
+barn). The fire map's buildings stand as they did after it: the ruins weather to ash grey and smoked stone
+(`ash` in `burnState`); the ordinary stone and brick blocks stand as roofless shells with their windows
+empty to the sky, two in five whole to the eave, the rest broken off in steps (city-fire.js shader); the
+detailed street fronts give way to them inside the burnt district (`hideDetail` in city-context.js); a
+quarter of the cellars still smoke; twelve coal heaps burn along the South Branch; rubble heaps and iron
+safes lie in and before the ruins; W. D. Kerfoot's board shanty stands in Washington Street with its
+signs. Sightseers, salvagers, people on errands, men meeting ("How did you come out of it?"), gazers and
+relic-hunting boys walk the burnt streets, the crowd thinning by the Friday. Sources: Colbert and
+Chamberlin 1871; Andreas vols. 2 and 3 (the shanty's engraving). Liberties under `L-1871-after-fire-3863`.
+The roam's sound is the 1871 sound thread's (T-3865), read from `api.postFire`.
+Left over: the bridges stand whole; the named buildings (the Court House among them) keep glazed windows;
+rubble, safes and the shanty are not solid; no engine at the coal heaps; no police or militia staged; no
+twisted iron or wire in the streets; the fire-night roam still draws the detailed fronts unburnt.
+
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 
 This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
@@ -28249,3 +28274,10 @@ The existing Charles1904 coat is the only proposed visible adoption. Four valida
 Photographed moustaches and beards now use smooth, balanced envelopes in the native mouth frame, with bounded edge variation, mouth/lip clearance and directional fine detail. McKinlock and Charles retain the owner-preferred viewer-right coarse guide. Explicitly reviewed colour-library facial hair keeps its actual pigments and grey/stubble detail; sources, head fits and labels remain intact. Procedural moustaches, beards and sideburns pair roots on the two real cheek surfaces, keep fine strand differences and retain the previous per-style card ceiling. Eyelid outer rims no longer rotate through the lower lid during closure; original rest geometry, morph slots and texture sizes remain exact. Reviewed photo hair has a bounded near-only strand layer following the same UV envelope, with a CPU bit mask, its own hair palette and all triangles charged to shared admission; Light keeps the photographic undercoat. Pale-strand sky fill matches the skin through the shared r185 environment bridge; no per-person environment texture is allocated.
 
 Focused source checks and front/profile/blink review precede the complete unchanged native gate and published desktop/mobile release qualification. Those release results and the final dev deployment are recorded in the PR and T-3864 evidence; this paragraph does not claim unrun hardware performance or perfect photographic identity. See L-facial-hair-balance-3864.
+
+
+### 2026-11-29 — T-3881 photographic skin and neck/body continuity
+
+Arthur George Parker's assigned fictional reference (`ref_european_02_03`) exposed coarse skin mottling beside a smoother, differently coloured neck. The shared adult-library bake now moderates skin-only contrast while preserving registered facial features and reviewed facial hair. Each colour reference's native neck, ears, hands and unpictured tile margins share its measured skin hue with bounded native value variation. Children retain their existing age-dependent pigment treatment; monochrome and full-head personal-reference paths retain their existing palette treatment. Source portraits, seeded selection-tone anchors, fitted heads and original page/geometry limits are retained.
+
+All 43 focused photo-boundary/preservation checks and the complete native skin-module tests pass. The reviewed Arthur front/oblique/neck prototype informs this correction; it is labelled diagnostic and is not release qualification. T-3881 joins T-3864 in the same dev PR. The earlier reviewed candidate and partial CI are retained as baseline; the complete unchanged native and published desktop/mobile release gates must qualify the final updated source. Actual final app and dev-deployment evidence is recorded with the PR.

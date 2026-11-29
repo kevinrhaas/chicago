@@ -116,6 +116,37 @@ def soften_fictional_child_skin(im, points, age):
     return Image.fromarray(L.srgb8(rgb*(1-weight)+field*weight)),strength
 
 
+def soften_fictional_adult_skin(im, points, controls=None, strength=.65):
+    """Moderate a fictional reference's skin contrast before mapping it.
+
+    A close-up photograph's pigment becomes coarse blotches on a 240px face
+    tile, beside a smoother neck and hands. Reconstruct only reliable skin
+    toward that same reference's feature-free field and robust skin median.
+    Eyes, brows, nose, lips and reviewed facial hair remain untouched. This
+    offline display calibration adds no texture or per-frame renderer work.
+    """
+    if isinstance(strength, bool) or not isinstance(strength, (int, float)) or not 0 <= strength <= 1:
+        raise ValueError('fictional adult skin softening must be between zero and one')
+    if strength == 0:
+        return im, 0.
+    rgb = L.linear(np.asarray(im, dtype=float))
+    _, domain, eye, _, _, _ = skin_support(rgb, points)
+    if domain.sum() < 8:
+        return im, 0.
+    polygon = (controls or {}).get('facial_hair_polygon')
+    if polygon:
+        mask = Image.new('L', im.size)
+        ImageDraw.Draw(mask).polygon([tuple(p) for p in polygon], fill=255)
+        domain &= ~binary_dilation(np.asarray(mask) > 0, iterations=max(1, round(eye*.025)))
+    if domain.sum() < 8:
+        return im, 0.
+    field = reference_skin_field(rgb, points)
+    anchor = np.median(rgb[domain], axis=0)
+    target = .5*field + .5*anchor
+    weight = np.clip(distance_transform_edt(domain)/max(2, eye*.04), 0, 1)[..., None]*strength
+    return Image.fromarray(L.srgb8(rgb*(1-weight)+target*weight)), float(strength)
+
+
 def digest(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
@@ -501,7 +532,14 @@ def mouth_uv_registration(target, members, controls):
     return result
 
 
-def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=None, source_photo=None, hair_out=None):
+def coherent_body_albedo(rgb, tone):
+    """The native colour-photo skin shader's bounded value in its own hue."""
+    weights=np.array([.2126,.7152,.0722]);tone=np.asarray(tone)
+    value=(np.asarray(rgb)@weights)/max(float(tone@weights),1e-4)
+    return tone*np.clip(value,.85,1.15)[...,None]
+
+
+def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=None, source_photo=None, hair_out=None, coherent_skin=False):
     """Landmark correspondence warps a front photo onto the existing hm08 UV island.
 
     The measured hull supplies the facial detail. Unseen forehead and margins
@@ -556,7 +594,10 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
     ring = (mask > .05) & (mask < .95)
     original = L.linear(fallback)
     base_tone = original[ring].mean(axis=0)
-    fallback = L.srgb8(body_lip_albedo(original) * (tone / np.maximum(base_tone, .001)))
+    fallback_rgb = body_lip_albedo(original) * (tone / np.maximum(base_tone, .001))
+    if coherent_skin:
+        fallback_rgb = coherent_body_albedo(fallback_rgb, tone)
+    fallback = L.srgb8(fallback_rgb)
     if (texture_controls or {}).get('monochrome_lips') and not texture_controls.get('facial_hair'):
         lip=Image.new('L',im.size)
         ImageDraw.Draw(lip).polygon([tuple(points[i]) for i in LIP_OUTLINE[:20]],fill=255)
@@ -892,10 +933,13 @@ def prepare_face(task):
     else:
         skin_photo=reference_albedo(im,texture_points)
     child_softening=None
+    adult_softening=None
     if e.get('population')=='child' and e.get('synthetic') is True:
         skin_photo,child_softening=soften_fictional_child_skin(skin_photo,points,e['age'])
+    elif not historical and (e.get('synthetic') or source_record(e['source']).get('synthetic')):
+        skin_photo,adult_softening=soften_fictional_adult_skin(skin_photo,texture_points,controls)
     facial_hair={}
-    tile, tone, base_tone = bake_face(skin_photo, texture_points, e['sex'],body=p['base_body'],texture_controls=controls,source_photo=im,hair_out=facial_hair)
+    tile, tone, base_tone = bake_face(skin_photo, texture_points, e['sex'],body=p['base_body'],texture_controls=controls,source_photo=im,hair_out=facial_hair,coherent_skin=not historical.get('monochrome'))
     hair_tile, hair_rgb, hair_shell, hair_projection = bake_hair(im,points,e['sex'],fit,body=p['base_body'])
     face = {'id': e['id'], 'sex': e['sex'], 'age': e['age'], 'label': e.get('label', e['id']),
             'source': e['source'], 'source_url': source_record(e['source'])['url'],
@@ -910,6 +954,10 @@ def prepare_face(task):
     if child_softening is not None:
         face['skin_calibration']={'fictional_child_pigment_softening':child_softening}
         face['limits'].append('Fictional child skin contrast is softened at the atlas texel scale; source files and facial features are preserved.')
+    if adult_softening is not None:
+        face['skin_calibration']={'fictional_adult_pigment_softening':adult_softening}
+    if not historical.get('monochrome'):
+        face.setdefault('skin_calibration',{}).update(native_body_hue='measured_reference_skin',native_body_value_range=[.85,1.15])
     if e.get('reference_pool'):
         face['reference_pool']=e['reference_pool']
     if e.get('population')=='child':

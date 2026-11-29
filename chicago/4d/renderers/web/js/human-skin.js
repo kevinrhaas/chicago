@@ -77,7 +77,7 @@ export function surfaceFor(material) {
   return null;
 }
 
-const KEY = { skin: 'chicago-skin-v3', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
+const KEY = { skin: 'chicago-skin-v4', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
 
 // three r185 uses scene.environmentIntensity instead of a material's intensity
 // when its environment comes from the scene. Preserve our skin/eye fill without
@@ -317,6 +317,7 @@ uniform vec4 chiLikeFrontTo;    // toward where the picture was taken from (bind
 uniform sampler2D chiFaceLib;   // the library's sheet of faces (FACE_LIBRARY), or nothing
 uniform vec4 chiFaceLibAt;      // this person's face on it: where its box's corner lies (xy), and the sheet's share for one unit of the body's map (zw)
 uniform vec4 chiFaceLibGain;    // RGB gain; w: 0 waiting, 1 stock face, 2 photograph
+uniform vec4 chiFaceLibTone;    // colour photo's own skin albedo; w: use for native exposed skin
 uniform vec4 chiFaceLibMask;    // centre.xy, half extent.zw, in the body's UVs
 uniform vec2 chiFaceLibEdge;    // rounded corner radius, feather
 uniform vec3 chiSkinEven;       // what the body's skin is multiplied by to be the skin the person wears on every body (skinEven)
@@ -375,6 +376,16 @@ const SKIN_COLOR = `
     float spot = smoothstep( 0.80, 0.93, chiSkinNoise( p * 420.0 + 7.7 ) ) * clamp( 1.5 - pix * 420.0, 0.0, 1.0 );
     // T-3553: a person drawn on bodies of more than one skin wears one of them on all (skinEven).
     vec3 c = diffuseColor.rgb * chiSkinEven;
+    // T-3881: the native neck/hands must not keep the stock map's orange hue
+    // beside a pinker or deeper colour reference. Keep bounded native value
+    // variation in the photograph's own measured complexion. Geometry and
+    // ordinary scene lighting still supply shadows; no texture is added.
+    if ( chiFaceLibTone.w > 0.5 ) {
+      vec3 target = chiFaceLibTone.rgb * diffuse;
+      vec3 luminance = vec3( 0.2126, 0.7152, 0.0722 );
+      float value = dot( c, luminance ) / max( dot( target, luminance ), 1e-4 );
+      c = target * clamp( value, 0.85, 1.15 );
+    }
     // T-3553: a face from the library in place of the body's own (FACE_LIBRARY), in the
     // person's complexion. First of all, so the lips, the age and the brows below work on it.
     float photoCoverage = 0.0;
@@ -730,6 +741,7 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLib: { value: null },
     chiFaceLibAt: { value: new THREE.Vector4() },
     chiFaceLibGain: { value: new THREE.Vector4(1, 1, 1, 0) },
+    chiFaceLibTone: { value: new THREE.Vector4() },
     chiFaceLibMask: { value: new THREE.Vector4(...FACE_LIBRARY.centre, ...FACE_LIBRARY.half) },
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
@@ -1369,6 +1381,12 @@ function lookOf(mesh, root, { age = null, person = null, year = null } = {}) {
   // ...or, for a person with none, the face the library gave them (FACE_LIBRARY); it keeps
   // only `lines` of the drawn age lines, an older atlas having painted its own.
   const lib = like ? null : libraryFaceLayout(root.userData?.chiFaceSkin);
+  const photo = root.userData?.chiPhotoFace;
+  const tone = photo && !photo.historical?.monochrome ? photo.tone_rgb : null;
+  if (lib && Array.isArray(tone) && tone.length === 3 && tone.every(v => Number.isFinite(v) && v > 0)) {
+    lib.bodyTone = tone.slice();
+    lib.key += `|tone:${tone.join(',')}`;
+  }
   const a = (Number.isFinite(age) ? Math.min(1, Math.max(0, (age - AGE.from) / (AGE.full - AGE.from))) : 0) * (lib?.lines ?? 1);
   const style = person || year ? hairFor(person, year) : null;
   const fine = !root.userData?.chiPhotoFace && style?.facial?.some(k => BROW.pieces.includes(k));
@@ -1637,6 +1655,7 @@ export function libraryFaceLayout(face) {
 function setLibraryFace(uniforms, lib) {
   const gain = uniforms.chiFaceLibGain.value;
   gain.set(...(lib?.gain ?? [1, 1, 1]), 0);
+  uniforms.chiFaceLibTone.value.set(...(lib?.bodyTone ?? [0, 0, 0]), lib?.bodyTone ? 1 : 0);
   uniforms.chiFaceLibAt.value.set(...(lib?.at ?? [0, 0, 0, 0]));
   uniforms.chiFaceLib.value = null;
   const mask = lib?.mask ?? FACE_LIBRARY;
