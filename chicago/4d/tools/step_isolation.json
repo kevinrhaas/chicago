@@ -2636,6 +2636,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_landmarks.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_lodging_model_1835.py": {
       "wrote": [],
       "wrote_ignored": []

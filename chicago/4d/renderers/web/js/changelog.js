@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3361, ts: '2026-11-29T07:33:06.320Z', date: 'Nov 29, 2026, 1:33 AM CT', title: 'Church spires, grain elevators and smokestacks over 1871 and 1904', kind: 'feature',
+    items: [
+      'Seen from above, both cities now show their churches\' towers and spires where the period directories place them.',
+      '1871 adds the river\'s grain elevators, lumber yards, gas works and mills, which burn on the fire clock.',
+      '1904 adds the stations\' clock towers, the Auditorium and the Edison power house\'s stacks. Tap one for its sources.',
+    ] },
   { v: 3360, ts: '2026-11-29T06:36:44.477Z', date: 'Nov 29, 2026, 12:36 AM CT', title: 'People at work now do their work', kind: 'feature',
     items: [
       'Ask someone to tend the garden and they kneel and weed it; woodcutters split wood at the block.',
