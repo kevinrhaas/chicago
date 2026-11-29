@@ -721,6 +721,15 @@ if [ -d data/context ]; then
   cp -a data/context "$SITE/data/context"
 fi
 
+# The context cities' landmarks (T-3859): churches, elevators, works and their stacks, placed
+# by tools/build_landmarks.py and drawn by renderers/web/js/landmarks.js through context.js.
+# Only the placed files are served; research.json, the authored list they come from, is not.
+if [ -d data/landmarks ]; then
+  rm -rf "$SITE/data/landmarks"
+  mkdir -p "$SITE/data/landmarks"
+  cp -a data/landmarks/1871.json data/landmarks/1904.json "$SITE/data/landmarks/"
+fi
+
 # The Great Fire's map and clock (T-3687): where and when the 1871 city burned, read by
 # renderers/web/js/city-fire.js the first time a jaunt stop (or api.fire.set) names an hour.
 if [ -d data/fire ]; then
