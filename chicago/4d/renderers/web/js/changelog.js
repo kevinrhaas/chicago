@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3355, ts: '2026-11-29T06:34:33.642Z', date: 'Nov 29, 2026, 12:34 AM CT', title: '1871 runs smoother as you turn', kind: 'fix',
+    items: [
+      'The 1871 city spends far less time each frame working out which ground is in view, so turning on the fire night is steadier.',
+    ] },
   { v: 3354, ts: '2026-11-29T06:27:10.119Z', date: 'Nov 29, 2026, 12:27 AM CT', title: 'No blob drawn over people standing close', kind: 'fix',
     items: [
       'Someone waiting to be drawn in full no longer shows as a rough shape inside the person beside them.',
