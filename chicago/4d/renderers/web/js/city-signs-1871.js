@@ -173,7 +173,6 @@ export function planSigns(doc, fronts, detail) {
   }
   const plans = new Map();
   const census = { fronts: fronts.length, firms: 0, upstairs: 0, trades: 0, unplaced: unplaced.length, signs: 0, wallAds: 0 };
-  const adFirms = new Set();
   const assign = (list, frs, key) => {
     const used = new Set();
     for (const fr of frs) {
@@ -210,10 +209,19 @@ export function planSigns(doc, fronts, detail) {
 
   // T-3870: the walls lettered are the stops' own, nearest first, so many to a tier: the
   // painters' walls stood among bare ones, and the atlas spends no more than it must on them.
-  const adFronts = new Set(), perCell = new Map();
-  for (const fr of fronts.filter(f => f.wallAd).sort((p, q) => (p.near ?? 99) - (q.near ?? 99))) {
-    if (adFronts.size >= tier.wallAds || (perCell.get(fr.cell) ?? 0) >= 2) continue; // spread over the stops
-    adFronts.add(fr); perCell.set(fr.cell, (perCell.get(fr.cell) ?? 0) + 1);
+  // The advertisement painted on a front's bare party wall (city-fronts.js partyWallAd) is for
+  // the firm on the front or, where the front has none, the listed street-floor firm nearest it
+  // on the same block face that no other wall carries. A wall no listed firm reaches stays bare:
+  // no name is made up. A name the OCR has cut short ("Machine Co.", "Stand") is not lettered.
+  const adFirm = new Map(), adFirms = new Set(), perCell = new Map();
+  const whole = f => f && !adFirms.has(f.id) && f.name.split(/\s+/).length >= 2 && !/^(machine|stand)\b/i.test(f.name);
+  for (const fr of fronts.filter(f => f.wallAd && f.face).sort((p, q) => (p.near ?? 99) - (q.near ?? 99))) {
+    if (adFirm.size >= tier.wallAds || (perCell.get(fr.cell) ?? 0) >= 2) continue; // spread over the stops
+    const firm = whole(fr.firm) ? fr.firm
+      : (firmsByFace.get(fr.face.id) ?? []).filter(f => f.floor === 'street' && whole(f))
+        .sort((p, q) => Math.abs(p.along - fr.t) - Math.abs(q.along - fr.t))[0];
+    if (!firm || Math.abs(firm.along - fr.t) >= 0.35) continue;
+    adFirm.set(fr, firm); adFirms.add(firm.id); perCell.set(fr.cell, (perCell.get(fr.cell) ?? 0) + 1);
   }
   for (const fr of fronts) {
     const h0 = hash(String(fr.r.id));
@@ -284,24 +292,14 @@ export function planSigns(doc, fronts, detail) {
       for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
       add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0] });
     }
-    // T-3870: the advertisement painted on the front's bare party wall (city-fronts.js
-    // partyWallAd), for the firm on the front or, where the front has none, the listed firm
-    // nearest it on the same block face that no other wall carries. A wall no listed firm
-    // reaches stays bare: no name is made up.
-    if (adFronts.has(fr)) {
-      // a name the OCR has cut short ("Machine Co.", "Stand") is not lettered large on a wall
-      const whole = f => f && !adFirms.has(f.id) && f.name.split(/\s+/).length >= 2 && !/^(machine|stand)\b/i.test(f.name);
-      const firm = whole(fr.firm) ? fr.firm
-        : (firmsByFace.get(fr.face?.id) ?? []).filter(f => f.floor === 'street' && whole(f))
-          .sort((p, q) => Math.abs(p.along - fr.t) - Math.abs(q.along - fr.t))[0];
-      if (firm && Math.abs(firm.along - fr.t) < 0.35) {
-        adFirms.add(firm.id);
-        const where = `${firm.numbers.join(' & ')} ${String(fr.face.street ?? '').toUpperCase()}`.trim();
-        signs.push({ kind: 'wall', wM: fr.wallAd.wM, hM: fr.wallAd.hM, firm: firm.id, board: WALLS[pick(WALLS.length, 'wall')], wall: true,
-          lines: [{ text: firm.name.toUpperCase(), face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 },
-            ...(firm.trade ? [{ text: tradeWords(firm.trade), face: 'trade', size: 0.62 }] : []), { text: where, face: 'roman', size: 0.42 }] });
-        census.wallAds++;
-      }
+    // T-3870: the front's party-wall advertisement, its firm chosen above.
+    const firm = adFirm.get(fr);
+    if (firm) {
+      const where = `${firm.numbers.join(' & ')} ${String(fr.face.street ?? '').toUpperCase()}`.trim();
+      signs.push({ kind: 'wall', wM: fr.wallAd.wM, hM: fr.wallAd.hM, firm: firm.id, board: WALLS[pick(WALLS.length, 'wall')], wall: true,
+        lines: [{ text: firm.name.toUpperCase(), face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 },
+          ...(firm.trade ? [{ text: tradeWords(firm.trade), face: 'trade', size: 0.62 }] : []), { text: where, face: 'roman', size: 0.42 }] });
+      census.wallAds++;
     }
     census.signs += signs.length;
     plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });

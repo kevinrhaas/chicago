@@ -1,3 +1,26 @@
+## T-3870 — 1871 streets and walls finished: painted wall signs, yards lot by lot, the Water Works ground, Lake Street west of Clark (29 November 2026)
+
+Leftovers of T-3843 and T-3845, on the owner's "Ok fix them then". **Wall signs**: the bare party walls
+`city-fronts.js` builds above lower neighbours (now `coverIndex`, `sideRuns`, `partyWallAd`, shared with the
+sign planner) carry painted advertisements near the stops, as Carbutt's "Lake street, East from Clark" shows:
+the firm's name, trade and number in black on whitewash or white on a dark ground, flaked and streaked, painted
+at runtime into the existing sign atlas. Every name is a firm Edwards' 1871 directory lists on that block face
+(the front's own, or the nearest listed firm no other wall carries); a wall no listed firm reaches stays bare.
+At most 18 walls on full, 14 on balanced and 8 on light, two to a 100 m cell, nearest the stops first
+(`L-1871-wall-ads-3870`). **Yards**: the yard ground is cut lot by lot at runtime (a 2 m lot map, 3 m on light,
+one RGBA texture of about 2.4 MB on full and 1.1 MB on light, no new geometry): each building's lot runs back
+from it to the street, the next building or the lot behind; each lot has its own ground and a fence line
+round it, and the earth is warmed (`L-1871-yard-lots-3870`). **Water Works**: C. R. Clark's photograph of
+about 1869 (Newberry, NBY 1382) shows the ground graded and bare, so the two grounds are drawn so, with flag
+walks from the gates to the doors and dressed stone at the kerb (`L-1871-water-works-ground-3870`). **Lake
+Street west of Clark**: the Council's 1870-71 proceedings still list its repaving as proposed in April 1871 and
+pass no order for it before the fire, so it stays worn, holed with muck and patched (`L-1871-lake-worn-3870`).
+**Walls**: `build_1871_street_walls.py` keeps every added front behind the walk line where the walks are
+skewed (17 stood up to 0.38 m on the walk; 79 added fronts, was 81) and its `--check` refuses one on a walk;
+it and `build_1871_directory_fronts.py` have measured rows in `tools/writer_inventory.json`. **Not lettered**:
+the Clinton and Mather drug store and rows: neither Edwards' 1871 directory nor his 1871 census directory
+lists a druggist or a numbered occupant there.
+
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 
 This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
