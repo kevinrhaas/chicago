@@ -307,6 +307,8 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
      * `rank` (T-3553): how near, in metres, the figure that wants it stands, or a function
      * read at each turn (Infinity once it no longer wants it); the nearest wait goes first.
      */
+    /** T-3553: whether `<assetId>.lod<lod>` is loaded and worked as cloth already (no wait). */
+    ready(assetId, lod) { return entries.get(`${assetId}.lod${lod}`)?.ready === true; },
     acquire(assetId, lod, rank = null) {
       const key = `${assetId}.lod${lod}`;
       let e = entries.get(key);
@@ -712,6 +714,39 @@ export class HumanActor {
     this.pending = job;
     job.finally(() => { if (this.pending === job) this.pending = null; }).catch(() => {});
     return job;
+  }
+
+  /**
+   * T-3553 (owner, 2026-11-28, cloud play at 1726 Prairie: James R. Walker "looked like a box
+   * of triangles here for about 20 secs before he came to look real"). A figure come near
+   * waits for its level's source to be worked as cloth; meanwhile the crowd drew its coarse
+   * shared body in his place. Where a coarser level the tier allows is ready already (the
+   * crowd's own lod3 usually is: it built that shared body from it), the figure is built at
+   * that level first, his own face, colours and clothes, in a fraction of a second, and the
+   * level he wants takes its place when it comes (the interim is parked, as any level is).
+   */
+  interimFor(lod) {
+    const store = this.assets, assetId = this.instance.appearance.asset_id;
+    if (!(lod >= 0) || typeof store.ready !== 'function' || store.ready(assetId, lod)) return;
+    const allowed = HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full;
+    const at = allowed.find((x) => x > lod && store.ready(assetId, x));
+    if (at == null) return;
+    this.interim = at;
+    this.counters.interims = (this.counters.interims ?? 0) + 1;
+    Promise.all([store.acquire(assetId, at), store.variation?.() ?? null]).then(async ([gltf, variation]) => {
+      const unwanted = () => this.disposed || !!this.body;
+      const next = unwanted() ? null : await queueBuild(this, () => (unwanted() ? null
+        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, at, variation) : this.build(gltf, at, variation)));
+      if (!next) { store.release(assetId, at); return; }
+      if (this.prepare) {
+        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = false; m.receiveShadow = this.distance < SHADOW_M; }
+        try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
+      }
+      if (this.disposed) { this.teardown(next); return; }
+      // The level wanted came first after all: kept for a swap back, as a level drawn before is.
+      if (this.body) { if (this.parked.has(at) || this.body.lod === at) this.teardown(next); else { next.parkedAt = this.clock; this.parked.set(at, next); this.prune(); } return; }
+      this.show(next);
+    }).catch(() => {});
   }
 
   /** Draw `next` in place of the body drawn now, which is parked, not let go. */
@@ -1220,6 +1255,7 @@ export class HumanActor {
     this.counters.updates++;
     this.root.visible = !!this.body;
     if (lod !== this.lod && lod !== this.wanted) this.setLod(lod).catch(() => {});
+    if (!this.body && this.interim == null) this.interimFor(lod);
     if (!walkedAway) this.walk(dt);
     // T-3472: the ground covered this frame, which is what the gait's phase advances by.
     const moved = Math.hypot(this.e - e0, this.n - n0);
