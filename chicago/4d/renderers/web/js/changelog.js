@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 3344, ts: '2026-11-29T01:59:53.526Z', date: 'Nov 28, 2026, 7:59 PM CT', title: 'Updated Stirling likenesses, natural eyes and smoother bodices', kind: 'fix',
+    items: [
+      'Photographic eyes stay off the eyelids; eyes focus together naturally.',
+      'Photo faces blend into skin, with cleaner archival facial hair.',
+      'Fitted bodices soften small chest details.',
+      'Dorothy and Alice use updated period models and full-head photo textures.',
+    ] },
   { v: 3343, ts: '2026-11-29T01:45:25.548Z', date: 'Nov 28, 2026, 7:45 PM CT', title: 'Enter 4D Chicago waits in the home page bar', kind: 'improvement',
     items: [
       'Once you scroll past the opening film, a quiet Enter 4D Chicago button fades into the top bar.',
