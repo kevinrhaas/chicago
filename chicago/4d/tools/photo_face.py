@@ -36,6 +36,7 @@ by eye; that, and the photo match after it, are a person's own work, not this co
 """
 import argparse
 import hashlib
+import io
 import json
 import pathlib
 import subprocess
@@ -58,6 +59,8 @@ SIGMA_PX = (3.5, 9.0)         # a point's uncertainty (the crop's pixels); the s
 SUBNASALE = 2                 # MediaPipe: the point under the nose
 PUPILS = (('pupil_r', 468), ('pupil_l', 473))   # MediaPipe: each iris's middle
 QUADRANTS = (('front', (0, 0)), ('left', (1, 0)), ('right', (0, 1)), ('back', (1, 1)))
+SIX_VIEWS = (('front', 'front.jpg'), ('left45', 'left-45.jpg'), ('left', 'left-90.jpg'),
+             ('right45', 'right-45.jpg'), ('right', 'right-90.jpg'), ('back', 'rear.jpg'))
 SIDE_TURN_DEG = 80            # how far a side view is turned, read by eye, where the fit has no side camera of its own
 GROW = {'max_cm': 8}          # how far hair may stand out (the Greys: 7 with a beard, 11 for a woman's knot)
 GROW_BEARD = {'beard': True, 'beard_cm': 3.0}
@@ -79,10 +82,18 @@ def run(step, *cmd):
 
 
 def person_row(person):
-    rows = json.loads(PERSONS.read_text())['persons']
-    if person not in rows:
-        sys.exit(f'{person}: not a drawn person (not in {rel(PERSONS)}); a face is only made for someone the town draws')
-    return rows[person]
+    found = {}
+    for path in [PERSONS, PERSONS.with_name('hm08_variation_persons_1835.json'), PERSONS.with_name('hm08_variation_persons_1871.json')]:
+        if not path.is_file():
+            continue
+        row = json.loads(path.read_text())['persons'].get(person)
+        if row:
+            found.setdefault(str(row['scene']), row)
+    if not found:
+        sys.exit(f'{person}: not in the compiled person registries; establish the exact person/year binding before importing')
+    if len(found) != 1:
+        sys.exit(f'{person}: this ID spans years {", ".join(sorted(found))}; a per-year binding needs review before one reference can be applied')
+    return next(iter(found.values()))
 
 
 def status(person):
@@ -113,7 +124,7 @@ def check_source(source):
         sys.exit(f'source {source}: no {rel(path)}. Write the source record first (docs/PHOTO-FACES.md, "The source record"); '
                  'this command never writes one')
     s = json.loads(path.read_text())
-    bad = [why for ok, why in ((s.get('rights_status') == 'cleared', 'rights_status is not "cleared"'),
+    bad = [why for ok, why in ((s.get('rights_status') in ('cleared', 'public_domain', 'no_known_restrictions'), 'rights are not cleared for reuse'),
                                (s.get('asset_use') == 'texture', 'asset_use is not "texture" (its pixels become the skin)'),
                                (str(s.get('url', '')).startswith('https://'), 'it has no https url')) if not ok]
     if bad:
@@ -121,14 +132,97 @@ def check_source(source):
     return s
 
 
-def read_sheet(path):
+def read_sheet(path, layout='four'):
     from PIL import Image
     im = Image.open(path)
     W, H = im.size
+    if layout == 'six':
+        if abs(W / 3 - H / 2) > 2 or W < 1200 or H < 800:
+            sys.exit(f'{path}: a six-view sheet is 3 columns by 2 rows of square views, without labels, at least 1200x800; this is {W}x{H}')
+        crops = {name: [round((i % 3) * W / 3), round((i // 3) * H / 2),
+                        round((i % 3 + 1) * W / 3), round((i // 3 + 1) * H / 2)]
+                 for i, (name, _) in enumerate(SIX_VIEWS)}
+        return im.convert('RGB'), crops
     if abs(W - H) > 2 or W < 800:
         sys.exit(f'{path}: a sheet is one square picture of four views (front, left, right, back), at least 800 px; this is {W}x{H}')
     half = W // 2
     return im.convert('RGB'), {name: [qx * half, qy * half, (qx + 1) * half, (qy + 1) * half] for name, (qx, qy) in QUADRANTS}
+
+
+def read_views(folder):
+    """Pack original views without cropping their contents; retain each input hash."""
+    from PIL import Image, ImageOps
+    images, inputs = [], []
+    for name, filename in SIX_VIEWS:
+        path = pathlib.Path(folder) / filename
+        if not path.is_file():
+            sys.exit(f'{path}: missing {name} view; supply all six files listed in docs/PHOTO-FACE-REFERENCES.md')
+        image = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+        if min(image.size) < 256:
+            sys.exit(f'{path}: view is too small ({image.width}x{image.height}); prefer original files around 2000 px tall')
+        images.append(image)
+        inputs.append({'view': name, 'file': filename, 'sha256': sha256(path), 'size_px': list(image.size)})
+    sheet = Image.new('RGB', (3072, 2048), 'white')
+    for i, image in enumerate(images):
+        tile = ImageOps.pad(image, (1024, 1024), Image.Resampling.LANCZOS, color='white')
+        sheet.paste(tile, ((i % 3) * 1024, (i // 3) * 1024))
+    crops = {name: [(i % 3) * 1024, (i // 3) * 1024, (i % 3 + 1) * 1024, (i // 3 + 1) * 1024]
+             for i, (name, _) in enumerate(SIX_VIEWS)}
+    return sheet, crops, inputs
+
+
+def preflight(person, args, row, sheet, crops, sheet_hash):
+    """Read every dependency before touching a reviewed portrait, fit or skin."""
+    if args.age is not None and not 18 <= args.age <= 110:
+        sys.exit('Named head fitting is calibrated for adults (18–110); use the child texture-only workflow for children')
+    band = row.get('age', {}).get('band') if isinstance(row.get('age'), dict) else None
+    scene_age = row.get('age', {}).get('years') if isinstance(row.get('age'), dict) else row.get('age')
+    if (band and band[-1] < 18) or (isinstance(scene_age, (int, float)) and scene_age < 18):
+        sys.exit('This person is a child in this scene; use the child texture-only workflow, not an adult fitted head')
+    portrait_path, skin_path = PORTRAITS / f'{person}.json', SKINS / f'{person}.json'
+    portrait = json.loads(portrait_path.read_text()) if portrait_path.exists() else None
+    skin = json.loads(skin_path.read_text()) if skin_path.exists() else None
+    if portrait and args.age is not None and portrait.get('age_at_picture_years') != args.age:
+        sys.exit(f'{person}: reviewed reference age is {portrait.get("age_at_picture_years")}, not {args.age}; no assets changed')
+    for record, kind in [(portrait, 'portrait'), (skin, 'skin')]:
+        if record and (record['person_id'] != person or str(record['scene']) != str(row['scene'])):
+            sys.exit(f'{person}: existing {kind} belongs to a different person/year; review the binding before importing')
+        if record and record['source'] != args.source:
+            sys.exit(f'{person}: existing {kind} cites {record["source"]}, not {args.source}; a changed reference needs a reviewed record update')
+    if skin:
+        if skin['sheet'].get('sha256') != sheet_hash:
+            sys.exit(f'{person}: input differs from the reviewed skin sheet; no assets changed. Review the replacement and update the record explicitly')
+        if {v['name']: v['crop_px'] for v in skin['views']} != crops:
+            sys.exit(f'{person}: input layout differs from the reviewed skin views; no assets changed')
+    elif args.smile:
+        sys.exit('A separate smile needs a reviewed smile_view in an existing skin record before importing')
+    if not portrait and args.age is None:
+        sys.exit('--age is required for a new portrait')
+    if args.reuse_marks:
+        if not skin or any(len(v.get('points_px', [])) != 478 for v in skin['views'] if v['name'] != 'back'):
+            sys.exit('--reuse-marks requires a matching reviewed skin record with all facial-view landmarks')
+        fit_path = FITS / f'{person}.json'
+        fit = json.loads(fit_path.read_text()) if fit_path.is_file() else None
+        if not fit or hashlib.sha256(json.dumps(fit['values'], sort_keys=True).encode()).hexdigest() != skin.get('fit_values_sha256'):
+            sys.exit('--reuse-marks requires the reviewed fit on which this skin was baked')
+    elif not args.model or not pathlib.Path(args.model).is_file():
+        if not args.dry_run:
+            sys.exit('--model must name an existing face_landmarker.task (or use --reuse-marks for an unchanged reviewed sheet)')
+    if args.smile:
+        if not pathlib.Path(args.smile).is_file() or not skin.get('smile_view'):
+            sys.exit('The separate smile file or reviewed smile_view is missing')
+        if sha256(args.smile) != skin['smile_view']['sha256']:
+            sys.exit('The smile file differs from its reviewed SHA-256; no assets changed')
+    elif skin and skin.get('smile_view'):
+        sys.exit('This reviewed skin has a separate smile; supply its original --smile file before rebaking')
+    return {'person': person, 'year': str(row['scene']), 'source': args.source,
+            'views': list(crops), 'sheet_size_px': list(sheet.size), 'sheet_sha256': sheet_hash,
+            'existing_portrait_retained': bool(portrait), 'existing_skin_retained': bool(skin),
+            'reviewed_fit_retained': bool(args.reuse_marks),
+            'stand_in': args.stand_in,
+            'landmarks': 'retained reviewed marks' if args.reuse_marks else 'detection required during import',
+            'limitations': ['Profile shape still requires reference fitting/review.',
+                            'Generated unseen angles are reconstruction, not additional historical evidence.']}
 
 
 def detect_front(model, img, crop):
@@ -152,7 +246,7 @@ def write_portrait(person, args, row, sex, sheet, crops):
     path = PORTRAITS / f'{person}.json'
     body = BASE_BODY[sex]
     table = json.loads(MP_TABLE.read_text())['bodies'][body]['points']
-    pts = detect_front(args.model, sheet, crops['front'])
+    pts = getattr(args, 'detected_views', {}).get('front') or detect_front(args.model, sheet, crops['front'])
     loose = args.mouth == 'open' or args.beard
     below = pts[SUBNASALE][1]
     # The pupils first (the fit's camera starts from them): MediaPipe's iris middles, the person's
@@ -193,11 +287,16 @@ def write_skin(person, args, row, sheet_path, crops):
         'format': 'chicago4d_human_likeness_skin_v1', 'ticket': 'T-3553', 'person_id': person, 'scene': str(row['scene']),
         '_doc': json.loads((SKINS / 'pa1904_grey_w_l.json').read_text())['_doc'],
         'source': args.source, 'grade': 'reconstructed', 'liberty': LIBERTY,
-        'basis': (f"The sheet's four pictures of the head (source {args.source}) are laid on the face fitted to them, as its skin, "
+        'basis': (f"The sheet's {len(crops)} pictures of the head (source {args.source}) are laid on the face fitted to them, as its skin, "
                   "hair and eyes (tools/photo_face.py). " + ("They are a stand-in's, not the person's: " if args.stand_in else "")
-                  + "a reconstructed likeness, and no evidence of how the person looked."),
-        'sheet': {'scan': f'the sheet named by source {args.source} ({pathlib.Path(sheet_path).name})', 'sha256': sha256(sheet_path), 'size_px': [crops['back'][2], crops['back'][3]]},
-        'views': [front] + [{'name': n, 'crop_px': crops[n], 'turn_deg': t} for n, t in (('left', -SIDE_TURN_DEG), ('right', SIDE_TURN_DEG))]
+                  + ("a reconstructed likeness, and no evidence of how the historical person looked." if args.stand_in else
+                     "a reconstruction of the photographed likeness; unpictured features remain reconstructed.")),
+        'sheet': {'scan': f'the sheet named by source {args.source} ({pathlib.Path(sheet_path).name})', 'sha256': sha256(sheet_path),
+                  'size_px': [max(c[2] for c in crops.values()), max(c[3] for c in crops.values())],
+                  **({'inputs': args.view_inputs} if getattr(args, 'view_inputs', None) else {})},
+        'lid_skin': True,
+        'views': [front] + [{'name': n, 'crop_px': crops[n], 'turn_deg': t} for n, t in
+                           ((('left45', -45), ('left', -90), ('right45', 45), ('right', 90)) if len(crops) == 6 else (('left', -SIDE_TURN_DEG), ('right', SIDE_TURN_DEG)))]
                  + [{'name': 'back', 'crop_px': crops['back']}],
         'not_shown': ['clothing (left out; the figure wears its own dress)', 'each iris mark for mark, and the catchlights'],
         'grow': {**GROW, **(GROW_BEARD if args.beard else {})},
@@ -213,7 +312,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     ap.add_argument('person')
     ap.add_argument('--status', action='store_true', help='say what the person has and what is to do; write nothing')
-    ap.add_argument('--sheet', help='the four-view sheet (a local copy)')
+    inputs = ap.add_mutually_exclusive_group()
+    inputs.add_argument('--sheet', help='the four- or six-view sheet (a local copy, without labels)')
+    inputs.add_argument('--views', help='folder of six separate original views; see docs/PHOTO-FACE-REFERENCES.md')
+    ap.add_argument('--layout', choices=('four', 'six'), default='four', help='sheet layout: four quadrants or six views in 3 columns × 2 rows')
+    ap.add_argument('--dry-run', action='store_true', help='validate inputs and report the exact person/year plan; change no files')
+    ap.add_argument('--reuse-marks', action='store_true', help='retain existing reviewed landmarks on the exact same sheet')
     ap.add_argument('--source', help="the pictures' source record id (data/sources/<id>.json)")
     ap.add_argument('--model', help="MediaPipe's face_landmarker.task (float16 v1)")
     ap.add_argument('--age', type=int, help='the age of the face in the pictures, years')
@@ -226,27 +330,69 @@ def main():
     person = args.person
     if args.status:
         return status(person)
-    missing = [f'--{k}' for k in ('sheet', 'source', 'model') if not getattr(args, k)]
+    missing = ([] if args.sheet or args.views else ['--sheet or --views']) + ([] if args.source else ['--source'])
     if missing:
         ap.error('to make a face: ' + ', '.join(missing) + ' (or --status)')
     row = person_row(person)
     check_source(args.source)
-    sheet, crops = read_sheet(args.sheet)
-    sex = args.sex or row.get('sex')
+    if args.views:
+        sheet, crops, args.view_inputs = read_views(args.views)
+        args.layout = 'six'
+        args.sheet = ROOT / 'work/photo-intake' / person / 'six-view.png'
+        stream = io.BytesIO()
+        sheet.save(stream, format='PNG')
+        sheet_bytes = stream.getvalue()
+        sheet_hash = hashlib.sha256(sheet_bytes).hexdigest()
+    else:
+        sheet, crops = read_sheet(args.sheet, args.layout)
+        sheet_hash = sha256(args.sheet)
+    reviewed_skin = SKINS / f'{person}.json'
+    if reviewed_skin.is_file():
+        reviewed = json.loads(reviewed_skin.read_text())
+        if reviewed['sheet'].get('sha256') == sheet_hash:
+            kept_crops = {v['name']: v['crop_px'] for v in reviewed['views']}
+            if set(kept_crops) == set(crops):
+                # Existing sheets may have reviewed insets around printed headings.
+                # Keep those exact rectangles, never include a heading in a new fit.
+                crops = kept_crops
+    existing_portrait = PORTRAITS / f'{person}.json'
+    reviewed_portrait = json.loads(existing_portrait.read_text()) if existing_portrait.is_file() else {}
+    prior_sex = reviewed_portrait.get('sex')
+    if not args.stand_in and reviewed_portrait.get('stand_in'):
+        args.stand_in = reviewed_portrait['stand_in']['label']
+    if args.sex and prior_sex and args.sex != prior_sex:
+        sys.exit(f'{person}: --sex disagrees with the existing reviewed portrait; no assets changed')
+    sex = args.sex or prior_sex or row.get('sex')
     if sex not in BASE_BODY:
         sys.exit(f'{person}: the record states no sex; give --sex')
+    plan = preflight(person, args, row, sheet, crops, sheet_hash)
+    if args.dry_run:
+        print(json.dumps(plan, indent=1))
+        print('INPUT VALIDATION PASS — no files changed; fitting, baking and visual review have not run')
+        return 0
+    if not args.reuse_marks:
+        # Detect every visible facial view before fitting can write a record.
+        args.detected_views = {name: detect_front(args.model, sheet, crop) for name, crop in crops.items() if name != 'back'}
+    if args.views:
+        args.sheet.parent.mkdir(parents=True, exist_ok=True)
+        args.sheet.write_bytes(sheet_bytes)
     if not (PORTRAITS / f'{person}.json').exists():
         if args.age is None:
             ap.error('--age: the age of the face in the pictures (a new portrait record needs it)')
         write_portrait(person, args, row, sex, sheet, crops)
     else:
         print(f'keeping {rel(PORTRAITS / (person + ".json"))} as it is')
-    run('fit the face', sys.executable, 'tools/fit_portrait_face.py', '--person', person)
+    if args.reuse_marks:
+        print(f'keeping the reviewed fit {rel(FITS / (person + ".json"))}; unchanged source and landmarks')
+    else:
+        run('fit the face', sys.executable, 'tools/fit_portrait_face.py', '--person', person)
     if not (SKINS / f'{person}.json').exists():
         write_skin(person, args, row, args.sheet, crops)
     else:
         print(f'keeping {rel(SKINS / (person + ".json"))} as it is (its sheet must be this one)')
-    bake = [sys.executable, 'tools/bake_likeness_skin.py', person, '--sheet', str(pathlib.Path(args.sheet).resolve()), '--detect', str(pathlib.Path(args.model).resolve())]
+    bake = [sys.executable, 'tools/bake_likeness_skin.py', person, '--sheet', str(pathlib.Path(args.sheet).resolve())]
+    if not args.reuse_marks:
+        bake += ['--detect', str(pathlib.Path(args.model).resolve())]
     if args.smile:
         bake += ['--smile', str(pathlib.Path(args.smile).resolve())]
     run('bake the skin', *bake)

@@ -914,20 +914,55 @@ export function lidEdges(face, f) {
  */
 export const BLINK = Object.freeze({ meet: .3, upper_cm: 1.1, lower_cm: .55, corner_cm: .45 });
 const blinked = new WeakSet();
-export function shapeBlink(mesh, root) {
+
+/** T-3860: a lid's turn varies across its surface. Rotating each normal by
+ * that vertex's turn omits the deformation's gradient and makes a dark band
+ * where the lid meets the brow. Turn the authored normal by the surface's
+ * actual change instead, retaining its original smoothness and seams.
+ * Initialization only; reuse the export's normal target and add no GPU buffer. */
+function blinkSurfaceNormals(g, pos, target, normal, delta) {
+  const n = pos.count, index = g.index?.array;
+  const before = new Float32Array(n * 3), after = new Float32Array(n * 3);
+  const p = new THREE.Vector3(), q = new THREE.Vector3(), r = new THREE.Vector3();
+  const u = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let at = 0; at < (index?.length ?? n); at += 3) {
+    const a = index?.[at] ?? at, b = index?.[at + 1] ?? at + 1, c = index?.[at + 2] ?? at + 2;
+    p.fromBufferAttribute(pos, a); q.fromBufferAttribute(pos, b); r.fromBufferAttribute(pos, c);
+    u.subVectors(q, p).cross(v.subVectors(r, p));
+    for (const i of [a, b, c]) { before[3*i] += u.x; before[3*i+1] += u.y; before[3*i+2] += u.z; }
+    p.add(v.fromBufferAttribute(target, a)); q.add(v.fromBufferAttribute(target, b)); r.add(v.fromBufferAttribute(target, c));
+    u.subVectors(q, p).cross(v.subVectors(r, p));
+    for (const i of [a, b, c]) { after[3*i] += u.x; after[3*i+1] += u.y; after[3*i+2] += u.z; }
+  }
+  const turn = new THREE.Quaternion();
+  const encode = delta.normalized ? x => Math.max(-1, Math.min(1, x)) : x => x;
+  for (let i = 0; i < n; i++) {
+    delta.setXYZ(i, 0, 0, 0);
+    p.fromArray(before, 3*i); q.fromArray(after, 3*i);
+    if (p.lengthSq() < 1e-24 || q.lengthSq() < 1e-24) continue; // a collapsed triangle has no surface normal
+    p.normalize(); q.normalize();
+    if (p.distanceToSquared(q) < 1e-12) { delta.setXYZ(i, 0, 0, 0); continue; }
+    r.fromBufferAttribute(normal, i);
+    u.copy(r).normalize().applyQuaternion(turn.setFromUnitVectors(p, q)).sub(r);
+    // Quantized exports store relative normals in signed normalized integers.
+    // A delta beyond that range wraps through zero in BufferAttribute.setXYZ.
+    // Keep their existing allocation, and saturate the exceptional deep folds.
+    delta.setXYZ(i, encode(u.x), encode(u.y), encode(u.z));
+  }
+}
+
+export function shapeBlink(mesh, root, { force = false } = {}) {
   const g = mesh.geometry, dict = mesh.morphTargetDictionary, targets = g?.morphAttributes?.position;
   if (!dict || !targets?.length || !g.morphTargetsRelative || !g.attributes.position) return false;
   const sides = [['eyeBlinkLeft', 1], ['eyeBlinkRight', -1]].filter(([k]) => targets[dict[k]]);
   // Once per target: every clone of an export shares its targets (a varied face too).
-  if (!sides.length || sides.every(([k]) => blinked.has(targets[dict[k]]))) return false;
+  if (!sides.length || (!force && sides.every(([k]) => blinked.has(targets[dict[k]])))) return false;
   const f = headFrame(mesh, root);
   if (!f) return false;
   const pos = g.attributes.position, n = pos.count, R = restMatrix(mesh, root);
   const back = new THREE.Matrix3().setFromMatrix4(R).invert();
-  // The targets' normal deltas turn with the lid too (the export's squashed every normal in
-  // its box, and shaded the band round the eyes dark).
+  // Replace the export's flattened normal targets alongside its position targets.
   const normals = g.morphAttributes.normal, nrm = g.attributes.normal;
-  const Rn = new THREE.Matrix3().getNormalMatrix(R), backN = Rn.clone().invert(), w3 = new THREE.Vector3(), turn = new THREE.Quaternion();
   const P = new Float32Array(n * 3), L = new Float32Array(n * 3), v = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
     v.fromBufferAttribute(pos, i).applyMatrix4(R); P.set([v.x, v.y, v.z], 3 * i);
@@ -943,7 +978,7 @@ export function shapeBlink(mesh, root) {
   let shaped = false;
   for (const [name, side] of sides) {
     const attr = targets[dict[name]], nAttr = normals?.[dict[name]] ?? null;
-    if (blinked.has(attr)) continue;
+    if (!force && blinked.has(attr)) continue;
     const mine = edges.filter(e => e.side === side);
     const line = up => mine.filter(e => e.upper === up).flatMap(e => [e.la, e.lb]).map(q => [Math.abs(q[0]), q[1], q[2]]).sort((a, b) => a[0] - b[0]);
     const U = line(true), D = line(false);
@@ -980,22 +1015,48 @@ export function shapeBlink(mesh, root) {
       }
       v.copy(f.y).multiplyScalar(d[1] / 100).addScaledVector(f.z, d[2] / 100).applyMatrix3(back);
       attr.setXYZ(i, v.x, v.y, v.z);
-      if (nAttr && nrm) {
-        // The normal turned with its point, about the face's x (forward toward up by th).
-        if (th) {
-          w3.fromBufferAttribute(nrm, i).applyMatrix3(Rn).normalize();
-          turn.setFromAxisAngle(f.x, -th);
-          v.copy(w3).applyQuaternion(turn).applyMatrix3(backN).sub(w3.applyMatrix3(backN));
-          nAttr.setXYZ(i, v.x, v.y, v.z);
-        } else nAttr.setXYZ(i, 0, 0, 0);
-      }
     }
+    if (nAttr && nrm) blinkSurfaceNormals(g, pos, attr, nrm, nAttr);
     attr.needsUpdate = true;
     if (nAttr) nAttr.needsUpdate = true;
     blinked.add(attr);
     shaped = true;
   }
   return shaped;
+}
+
+const fittedBlinks = new WeakSet();
+/** T-3860: fit the blink after the head and ocular pivots are fitted. A source
+ * blink added to a reshaped eye leaves that reshaping's gap even at full closure.
+ * Each cached varied geometry owns its two targets; all other slots are shared.
+ * Target counts/types stay exact, so the GPU morph-texture dimensions do too.
+ * Low LODs without blink targets allocate nothing. No rest vertex is changed. */
+export function fitBlinkTargets(root) {
+  let changed = 0;
+  root.traverse(mesh => {
+    const g = mesh.geometry, dict = mesh.morphTargetDictionary;
+    if (!mesh.isSkinnedMesh || !g?.userData?.chiVariedSkin || fittedBlinks.has(g) || !g.morphTargetsRelative) return;
+    const ids = ['eyeBlinkLeft', 'eyeBlinkRight'].map(name => dict?.[name]);
+    const before = g.morphAttributes;
+    if (!ids.every(i => Number.isInteger(i) && before.position?.[i])) return;
+    let cpuBytes = 0;
+    if (!g.userData.chiPrivateBlink) {
+      const own = { ...before };
+      for (const name of ['position', 'normal']) if (before[name]) {
+        own[name] = before[name].slice();
+        for (const i of ids) if (own[name][i]) {
+          own[name][i] = own[name][i].clone(); cpuBytes += own[name][i].array.byteLength;
+        }
+      }
+      g.morphAttributes = own;
+    }
+    if (!shapeBlink(mesh, root, { force: true })) { g.morphAttributes = before; return; }
+    fittedBlinks.add(g);
+    g.userData.chiPrivateBlink = true;
+    g.userData.chiBlinkFit = { cpuBytes, targets: before.position.length, vertices: g.attributes.position.count };
+    changed++;
+  });
+  return changed;
 }
 
 /** A bone's bind-pose position in metres, relative to `root`. */
@@ -1869,7 +1930,7 @@ export function dressSkin(root, person = {}) {
       dressed[m.name] = surface;
     }
   }
-  if (!person.deferEyes) fitEyePivots(root);
+  if (!person.deferEyes) { fitEyePivots(root); fitBlinkTargets(root); }
   // T-3553: every figure with a jaw, or a smile to move into, is given its mouth's play
   // (human-mouth.js); human-actions.js finds it here and tells it when the person greets and talks.
   {

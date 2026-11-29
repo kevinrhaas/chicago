@@ -41,6 +41,40 @@ after fire-map.js has its street catching. Cottage Grove Avenue and Sedgwick Str
 Division stay out: the street plan does not carry them on their courses and houses stand there.
 Liberty `L-1871-horse-railways-3844`.
 
+## T-3860, T-3861 — Lid shading and photographic coverage (28 November 2026)
+
+Blink targets are fitted after the head and ocular pivots, so reshaping an eye
+does not leave its old gap during a blink. Native fixtures with a 3 mm enlarged
+opening close to within 0.25 mm. Normals follow the deformed lid surface instead
+of rotating as though each lid were rigid; quantized values stay in range.
+Near-level adult fixtures reduce mean closed-lid normal error from about 12–20°
+to under 2°; coarse folds at extreme magnification remain. No geometry, texture
+allocation or draw pass is added by that correction; Light retains its existing
+mesh and buffers. Existing private blink targets are reused; otherwise the two
+position/normal targets are copied on the CPU (about 0.33 MiB at most in the checked
+Full fixtures). GPU morph-layer counts and dimensions stay unchanged. Light without
+blink slots allocates nothing. Sarah Grey's older skin is rebaked from the hash-verified original
+turnaround and smile with skin on the moving lids. Her head fit and reference
+identity remain intact. Reviewed moustache silhouettes separate photographed hair
+from adjacent scan shadows, including the Charles Nelson and McKinlock examples
+the owner identified in the cloud instance. Existing head fits and colours remain.
+
+`python3 tools/photo_people.py` produces a standalone coverage and intake page.
+The existing `photo_face.py` accepts six separate views or a six-view sheet and
+can validate without changing assets. An unchanged reviewed mapping can retain
+its marks and exact fitted-head file, avoiding a needless refit or stale card.
+The four-view workflow remains available. Source rights, changed reference hashes,
+person/year mismatches and adult fitting of child records are checked before import.
+
+Coverage is not a photographic-quality certificate. Current compiled 1904 records
+include 20 own historical portraits, four owner-selected references and five labelled
+stand-ins (one inactive); earlier years have no personal photographic mappings.
+Robinson and Shabbona have stored late-life portrait references on 1812 cards;
+Robinson's same-ID 1835 record is a further review candidate. No automatic age or
+cross-year identity assertion is made. Henry Walker's earlier-address card links to
+his already-mapped current card rather than becoming a false additional gap.
+Actual-app reviews and release qualification accompany the PR. Hardware crowd
+timing remains T-3857 work; exact unseen features and perfect realism are not claimed.
 
 ## T-3848 — Revised Dorothy and Alice likenesses (28 November 2026)
 

@@ -2098,7 +2098,7 @@
      0.1193332884303889
     ]
    },
-   "fit_signature": "f3b289c0455aca7dc4c72b7a5f9b4b6848b5eb54f85f70a2039c77e17caea743"
+   "fit_signature": "4755f8e9e692e8b8280bb761ebd8a3787bc1e551d40851ba048eb2b73c2db128"
   },
   {
    "id": "glessner_john_j",
@@ -4252,7 +4252,7 @@
      0.1278108228838507
     ]
    },
-   "fit_signature": "2a35a5e545c54864e20dd27944807227ee32f0b357b542794c3166f621aa9d6e"
+   "fit_signature": "dc6408a91dba3ebc56ded169c6e27b0237922d94f320802e3c78cc03f43d9b34"
   },
   {
    "id": "glessner_williamson_martha_l",
@@ -6336,7 +6336,7 @@
      0.1122823491530852
     ]
    },
-   "fit_signature": "1a93fd39c1c475676fecabb5b3a3b8ed88753ac838a93d4f9bdb929a4d7f5794"
+   "fit_signature": "0309e1e665359bbb48adb7711661e4886f9e8313ff2d9299ebd9000bd6725c44"
   },
   {
    "id": "pa1904_buckingham_e",
@@ -8424,7 +8424,7 @@
      0.12516054068738489
     ]
    },
-   "fit_signature": "78949722e93f47ab9d595677495993ab873a48670c8ffa414b28b6e7c6c4f6d3"
+   "fit_signature": "25950705316835055d240de3a43987d6f7c610e1672517ccc5e1f68defeed60a"
   },
   {
    "id": "pa1904_clark_john_m",
@@ -10432,7 +10432,81 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "facial_hair_polygon": [
+      [
+       72,
+       280
+      ],
+      [
+       88,
+       267
+      ],
+      [
+       111,
+       253
+      ],
+      [
+       131,
+       245
+      ],
+      [
+       145,
+       245
+      ],
+      [
+       154,
+       250
+      ],
+      [
+       165,
+       253
+      ],
+      [
+       179,
+       267
+      ],
+      [
+       198,
+       276
+      ],
+      [
+       224,
+       282
+      ],
+      [
+       216,
+       296
+      ],
+      [
+       197,
+       299
+      ],
+      [
+       180,
+       290
+      ],
+      [
+       159,
+       287
+      ],
+      [
+       140,
+       284
+      ],
+      [
+       122,
+       287
+      ],
+      [
+       100,
+       293
+      ],
+      [
+       81,
+       291
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -10512,7 +10586,7 @@
      0.1271001200031114
     ]
    },
-   "fit_signature": "07dadee7a57033078578bc8d18475b0132684ea19679a282af720854dc0c497e"
+   "fit_signature": "937f76e00607ad7d2039f16bef7b6ea1a0ef1ba29fa29e10882dc52a8c1abd6c"
   },
   {
    "id": "pa1904_field_marshall",
@@ -12520,7 +12594,97 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "facial_hair_polygon": [
+      [
+       166,
+       352
+      ],
+      [
+       189,
+       343
+      ],
+      [
+       220,
+       330
+      ],
+      [
+       250,
+       322
+      ],
+      [
+       281,
+       321
+      ],
+      [
+       307,
+       323
+      ],
+      [
+       328,
+       330
+      ],
+      [
+       346,
+       343
+      ],
+      [
+       372,
+       354
+      ],
+      [
+       406,
+       361
+      ],
+      [
+       420,
+       365
+      ],
+      [
+       410,
+       385
+      ],
+      [
+       392,
+       390
+      ],
+      [
+       364,
+       381
+      ],
+      [
+       341,
+       373
+      ],
+      [
+       319,
+       371
+      ],
+      [
+       301,
+       373
+      ],
+      [
+       275,
+       380
+      ],
+      [
+       245,
+       386
+      ],
+      [
+       214,
+       385
+      ],
+      [
+       189,
+       377
+      ],
+      [
+       174,
+       368
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -12600,7 +12764,7 @@
      0.12691310061400599
     ]
    },
-   "fit_signature": "25fa54b9953ea9c69357dd87c8263fc4631677f10c949150f6d3b66857127900"
+   "fit_signature": "0ead4ffbbf4aeae53a50d2a524b923a6d78f53872ad4ef214b86bdd06cb9e9b9"
   },
   {
    "id": "pa1904_field_mrs_marshall_jr",
@@ -14684,7 +14848,7 @@
      0.1058603182447278
     ]
    },
-   "fit_signature": "b541489fe696aff976252e90583a0a992de94b4e983a9026c4cefeb53f5d6457"
+   "fit_signature": "e5ccc7a0833adac926ec9eb51b2298fe28a88db366b7b9afd289cc7bc43755a8"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_august_billings",
@@ -16933,7 +17097,7 @@
      0.13386374060085013
     ]
    },
-   "fit_signature": "238c7d343711134acaef2f3dc264251acfc75e24379dd3c1a858473b025b3210"
+   "fit_signature": "790d23f613e3cff41e74f0d8c28eb8a8afb8c29baf309ed8e9c10d0ce9f167a8"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_charles_nelson",
@@ -18942,7 +19106,89 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Owner's cloud screenshot shows disconnected stains around the nose, mouth and chin (T-3860). Reviewed on the retained Kalén stand-in photograph: bound the curled moustache separately from scan shadows, restore surrounding skin from the calibrated body, and use the existing hair palette. The source is unchanged and monochrome; no skin or hair hue is attested, and this remains a labelled stand-in for Charles Nelson. The lower boundary follows the upper lip and the narrow curled ends; lip and chin pixels are excluded rather than broadened into a beard. Floating curled tips outside the facial surface are simplified at their contact edge, rather than stretched across unobserved cheek skin; the original photograph retains the full curl.",
+     "facial_hair_polygon": [
+      [
+       98,
+       195
+      ],
+      [
+       108,
+       185
+      ],
+      [
+       120,
+       174
+      ],
+      [
+       131,
+       167
+      ],
+      [
+       140,
+       168
+      ],
+      [
+       149,
+       173
+      ],
+      [
+       157,
+       165
+      ],
+      [
+       169,
+       168
+      ],
+      [
+       180,
+       172
+      ],
+      [
+       191,
+       181
+      ],
+      [
+       204,
+       195
+      ],
+      [
+       198,
+       198
+      ],
+      [
+       187,
+       194
+      ],
+      [
+       176,
+       188
+      ],
+      [
+       167,
+       186
+      ],
+      [
+       157,
+       185
+      ],
+      [
+       146,
+       184
+      ],
+      [
+       133,
+       185
+      ],
+      [
+       119,
+       190
+      ],
+      [
+       106,
+       197
+      ]
+     ]
     },
     "source_describes_date": "undated",
     "photo_age_basis": "The record gives no date and no age; he looks to be in his fifties, so 55 is a reading of the picture. The renderer's ageing pair takes the face to Charles Nelson's own 56 at the scene date.",
@@ -19023,7 +19269,7 @@
      0.12892012159210345
     ]
    },
-   "fit_signature": "07cf729e432169daaf61312773146ba2d32f0c68835f80bd6569f3930d453b22"
+   "fit_signature": "8b1ab06f245c73a115fefe018dfd09e176a6b8062cfab072afe0b083ce176835"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_christine_nelson",
@@ -21111,7 +21357,7 @@
      0.10572271017860828
     ]
    },
-   "fit_signature": "1cb21043e155d1cbd5d64f0ab5440d357b5696929f39e586a29f8f1f3fc60cbc"
+   "fit_signature": "f4be91e3976dec3aa23778deae4f3ef0ae6cf35b066143fbd38652225d2ac208"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_kate_ryan",
@@ -23199,7 +23445,7 @@
      0.11743971589865415
     ]
    },
-   "fit_signature": "357250f2c9b9a99460b366150cdc9c64853115e5c753d89c70ef6a913ab196d3"
+   "fit_signature": "aa7fe17b90264ee85e91e6bd0b11a1ef1969de24e5f6bd693f046b7f92dee0d9"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_mary_reynolds",
@@ -25287,7 +25533,7 @@
      0.10643955665057954
     ]
    },
-   "fit_signature": "baca86741e0c1277792d3f09c350e3c12790168d0aee0434a59dbeed869b430e"
+   "fit_signature": "3ed91cd16e9f13f7c658089981ff9b57a6dda6a9f271e4a934589742d5617270"
   },
   {
    "id": "pa1904_gorton_frank_s",
@@ -27295,7 +27541,93 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "facial_hair_polygon": [
+      [
+       120,
+       319
+      ],
+      [
+       135,
+       304
+      ],
+      [
+       147,
+       286
+      ],
+      [
+       159,
+       277
+      ],
+      [
+       178,
+       269
+      ],
+      [
+       197,
+       267
+      ],
+      [
+       207,
+       272
+      ],
+      [
+       217,
+       270
+      ],
+      [
+       228,
+       276
+      ],
+      [
+       238,
+       287
+      ],
+      [
+       254,
+       301
+      ],
+      [
+       274,
+       315
+      ],
+      [
+       274,
+       326
+      ],
+      [
+       258,
+       328
+      ],
+      [
+       242,
+       318
+      ],
+      [
+       224,
+       312
+      ],
+      [
+       208,
+       311
+      ],
+      [
+       191,
+       315
+      ],
+      [
+       170,
+       326
+      ],
+      [
+       148,
+       334
+      ],
+      [
+       127,
+       331
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -27375,7 +27707,7 @@
      0.12907246871438485
     ]
    },
-   "fit_signature": "e788922009a51fd7fec9fd1e11451853050d74d36db52565ce2302bffd659918"
+   "fit_signature": "9c114fe302d916e94dbe91f39f1fd7e8c5218c96f2d78107a006ccf712e2cd91"
   },
   {
    "id": "pa1904_keith_elbridge_g",
@@ -29383,7 +29715,743 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860 final cohort review: bound the photographed moustache separately from nasal and cheek scan shadows. Reconstruct adjacent skin with the existing calibrated body palette; retain the original source, head fit and existing chosen hair colour. The walrus moustache conceals the lips and the automatic detector located them inside the hair. Texture-only mouth anchors use a reconstructed position 40 source pixels lower, beneath the observed hair edge. Canonical detected landmarks and the fitted head remain unchanged. The texture adjustment moves all intervening lower-face marks with a monotone piecewise-linear vertical warp, fixed at the nose and chin and shifted 40 pixels at the hidden mouth. Moving only lip marks would cross unchanged chin marks and duplicate the mouth texture.",
+     "facial_hair_polygon": [
+      [
+       166,
+       293
+      ],
+      [
+       171,
+       273
+      ],
+      [
+       181,
+       259
+      ],
+      [
+       195,
+       246
+      ],
+      [
+       211,
+       238
+      ],
+      [
+       225,
+       233
+      ],
+      [
+       237,
+       234
+      ],
+      [
+       248,
+       240
+      ],
+      [
+       261,
+       247
+      ],
+      [
+       273,
+       264
+      ],
+      [
+       280,
+       285
+      ],
+      [
+       279,
+       296
+      ],
+      [
+       269,
+       299
+      ],
+      [
+       257,
+       298
+      ],
+      [
+       244,
+       300
+      ],
+      [
+       231,
+       301
+      ],
+      [
+       217,
+       303
+      ],
+      [
+       201,
+       307
+      ],
+      [
+       183,
+       306
+      ],
+      [
+       169,
+       307
+      ]
+     ],
+     "landmark_overrides": {
+      "0": [
+       235.0261,
+       272.8081
+      ],
+      "11": [
+       235.6785,
+       281.2162
+      ],
+      "12": [
+       235.7046,
+       289.7196
+      ],
+      "13": [
+       235.0541,
+       297.8384
+      ],
+      "14": [
+       235.9404,
+       299.5875
+      ],
+      "15": [
+       236.855,
+       301.3603
+      ],
+      "16": [
+       237.4778,
+       303.4909
+      ],
+      "17": [
+       237.1509,
+       305.6899
+      ],
+      "18": [
+       236.1019,
+       309.1785
+      ],
+      "32": [
+       199.4529,
+       317.8355
+      ],
+      "37": [
+       224.5687,
+       272.0918
+      ],
+      "38": [
+       226.4956,
+       291.3886
+      ],
+      "39": [
+       214.4323,
+       282.0539
+      ],
+      "40": [
+       208.0309,
+       291.8868
+      ],
+      "41": [
+       218.3275,
+       295.1205
+      ],
+      "42": [
+       212.553,
+       299.4095
+      ],
+      "43": [
+       190.0439,
+       304.9651
+      ],
+      "57": [
+       181.3187,
+       301.8645
+      ],
+      "58": [
+       95.8588,
+       304.7084
+      ],
+      "61": [
+       201.9171,
+       300.8801
+      ],
+      "62": [
+       204.7112,
+       300.605
+      ],
+      "72": [
+       225.6133,
+       281.9981
+      ],
+      "73": [
+       216.6326,
+       288.7033
+      ],
+      "74": [
+       210.4064,
+       295.465
+      ],
+      "76": [
+       203.3859,
+       300.7345
+      ],
+      "77": [
+       206.7014,
+       301.3693
+      ],
+      "78": [
+       205.9433,
+       300.5268
+      ],
+      "80": [
+       214.1084,
+       299.9542
+      ],
+      "81": [
+       219.8272,
+       299.4061
+      ],
+      "82": [
+       227.0844,
+       298.5099
+      ],
+      "83": [
+       223.5466,
+       309.4153
+      ],
+      "84": [
+       226.3247,
+       305.6548
+      ],
+      "85": [
+       226.9107,
+       303.4631
+      ],
+      "86": [
+       227.2696,
+       301.4073
+      ],
+      "87": [
+       227.4695,
+       299.625
+      ],
+      "88": [
+       213.9423,
+       300.0294
+      ],
+      "89": [
+       212.472,
+       301.0188
+      ],
+      "90": [
+       210.8293,
+       302.2275
+      ],
+      "91": [
+       209.2834,
+       303.5522
+      ],
+      "92": [
+       193.0328,
+       271.6085
+      ],
+      "95": [
+       209.7528,
+       300.1957
+      ],
+      "96": [
+       208.6394,
+       300.8393
+      ],
+      "97": [
+       221.4542,
+       229.2511
+      ],
+      "106": [
+       198.836,
+       306.9788
+      ],
+      "132": [
+       85.2525,
+       267.6637
+      ],
+      "135": [
+       138.1952,
+       313.4379
+      ],
+      "136": [
+       131.7805,
+       319.0398
+      ],
+      "138": [
+       118.9705,
+       308.5406
+      ],
+      "140": [
+       195.9969,
+       322.8828
+      ],
+      "146": [
+       204.8975,
+       302.1763
+      ],
+      "147": [
+       113.7716,
+       242.4409
+      ],
+      "149": [
+       175.1644,
+       325.1884
+      ],
+      "150": [
+       155.5546,
+       323.0843
+      ],
+      "164": [
+       233.1389,
+       243.3886
+      ],
+      "165": [
+       202.8378,
+       256.9545
+      ],
+      "167": [
+       221.8327,
+       245.5889
+      ],
+      "169": [
+       158.185,
+       317.5311
+      ],
+      "170": [
+       176.0141,
+       320.7551
+      ],
+      "171": [
+       217.1259,
+       323.5556
+      ],
+      "172": [
+       112.0828,
+       313.268
+      ],
+      "175": [
+       237.9739,
+       323.0573
+      ],
+      "177": [
+       95.5903,
+       258.8172
+      ],
+      "178": [
+       219.9637,
+       299.8337
+      ],
+      "179": [
+       218.8266,
+       301.183
+      ],
+      "180": [
+       217.598,
+       302.9222
+      ],
+      "181": [
+       216.5983,
+       305.0005
+      ],
+      "182": [
+       210.3425,
+       308.7355
+      ],
+      "183": [
+       208.2079,
+       300.0726
+      ],
+      "184": [
+       206.1973,
+       299.9015
+      ],
+      "185": [
+       203.9676,
+       299.6145
+      ],
+      "186": [
+       185.4468,
+       290.8127
+      ],
+      "187": [
+       134.1835,
+       249.2118
+      ],
+      "191": [
+       209.916,
+       300.295
+      ],
+      "192": [
+       129.8314,
+       301.2957
+      ],
+      "194": [
+       203.8799,
+       313.2556
+      ],
+      "199": [
+       237.9843,
+       318.5438
+      ],
+      "200": [
+       236.9918,
+       313.6646
+      ],
+      "201": [
+       221.4743,
+       314.0047
+      ],
+      "202": [
+       177.2413,
+       307.5694
+      ],
+      "204": [
+       189.3789,
+       311.1846
+      ],
+      "206": [
+       179.6543,
+       244.4723
+      ],
+      "207": [
+       152.8376,
+       261.6595
+      ],
+      "208": [
+       219.2492,
+       318.9047
+      ],
+      "210": [
+       165.3157,
+       311.8782
+      ],
+      "211": [
+       182.1858,
+       315.75
+      ],
+      "212": [
+       167.3955,
+       303.1068
+      ],
+      "213": [
+       116.089,
+       284.1001
+      ],
+      "214": [
+       148.9716,
+       305.1713
+      ],
+      "215": [
+       103.093,
+       300.9437
+      ],
+      "216": [
+       171.5645,
+       275.5153
+      ],
+      "262": [
+       262.7718,
+       314.0988
+      ],
+      "267": [
+       243.5369,
+       268.7273
+      ],
+      "268": [
+       242.6017,
+       288.5828
+      ],
+      "269": [
+       250.8217,
+       274.5473
+      ],
+      "270": [
+       255.3319,
+       281.9796
+      ],
+      "271": [
+       247.4717,
+       290.0074
+      ],
+      "272": [
+       251.003,
+       291.5072
+      ],
+      "273": [
+       265.6031,
+       301.6225
+      ],
+      "287": [
+       271.0476,
+       291.9112
+      ],
+      "288": [
+       283.8698,
+       276.4074
+      ],
+      "291": [
+       258.7025,
+       296.575
+      ],
+      "292": [
+       255.975,
+       295.9637
+      ],
+      "302": [
+       243.7573,
+       279.0838
+      ],
+      "303": [
+       249.4862,
+       282.5098
+      ],
+      "304": [
+       253.5277,
+       286.869
+      ],
+      "306": [
+       257.6259,
+       296.1399
+      ],
+      "307": [
+       256.2248,
+       299.7376
+      ],
+      "308": [
+       254.9446,
+       295.9358
+      ],
+      "310": [
+       248.5626,
+       295.5636
+      ],
+      "311": [
+       245.383,
+       295.3551
+      ],
+      "312": [
+       241.0769,
+       296.3064
+      ],
+      "313": [
+       245.3571,
+       308.2611
+      ],
+      "314": [
+       245.8236,
+       304.9714
+      ],
+      "315": [
+       245.5183,
+       302.872
+      ],
+      "316": [
+       244.0969,
+       300.8518
+      ],
+      "317": [
+       241.7554,
+       299.3331
+      ],
+      "318": [
+       249.1808,
+       296.8455
+      ],
+      "319": [
+       251.8716,
+       299.7269
+      ],
+      "320": [
+       254.3585,
+       300.8363
+      ],
+      "321": [
+       256.447,
+       301.9529
+      ],
+      "322": [
+       264.14,
+       256.5503
+      ],
+      "324": [
+       251.6507,
+       295.8551
+      ],
+      "325": [
+       253.773,
+       299.1284
+      ],
+      "335": [
+       260.691,
+       304.0587
+      ],
+      "364": [
+       287.7714,
+       305.6236
+      ],
+      "365": [
+       282.5066,
+       309.9219
+      ],
+      "367": [
+       291.6318,
+       299.9866
+      ],
+      "369": [
+       265.6557,
+       318.4412
+      ],
+      "375": [
+       258.1923,
+       300.2706
+      ],
+      "377": [
+       252.1924,
+       324.7143
+      ],
+      "378": [
+       270.4598,
+       318.948
+      ],
+      "379": [
+       276.9355,
+       315.3657
+      ],
+      "391": [
+       256.8058,
+       245.9022
+      ],
+      "393": [
+       243.655,
+       241.7297
+      ],
+      "394": [
+       280.5516,
+       310.6849
+      ],
+      "395": [
+       273.6767,
+       314.7515
+      ],
+      "396": [
+       253.8302,
+       321.3022
+      ],
+      "397": [
+       283.7373,
+       303.5989
+      ],
+      "400": [
+       262.8667,
+       322.0638
+      ],
+      "402": [
+       246.2842,
+       297.6089
+      ],
+      "403": [
+       248.8016,
+       300.331
+      ],
+      "404": [
+       251.2293,
+       301.9094
+      ],
+      "405": [
+       252.4856,
+       303.701
+      ],
+      "406": [
+       254.1694,
+       306.5587
+      ],
+      "407": [
+       253.8231,
+       294.2533
+      ],
+      "408": [
+       255.881,
+       292.0706
+      ],
+      "409": [
+       257.8333,
+       289.8757
+      ],
+      "410": [
+       269.2183,
+       272.8763
+      ],
+      "415": [
+       251.293,
+       295.7469
+      ],
+      "416": [
+       292.2864,
+       271.9066
+      ],
+      "418": [
+       258.3102,
+       310.174
+      ],
+      "421": [
+       248.274,
+       312.5355
+      ],
+      "422": [
+       272.9379,
+       303.0847
+      ],
+      "424": [
+       266.2537,
+       307.0848
+      ],
+      "427": [
+       285.6851,
+       234.1033
+      ],
+      "428": [
+       252.1251,
+       317.0112
+      ],
+      "430": [
+       278.9367,
+       306.1581
+      ],
+      "431": [
+       271.3619,
+       310.6472
+      ],
+      "432": [
+       278.5404,
+       293.0704
+      ],
+      "433": [
+       295.611,
+       242.804
+      ],
+      "434": [
+       287.0793,
+       297.4751
+      ],
+      "435": [
+       293.8311,
+       259.8355
+      ],
+      "436": [
+       276.0048,
+       253.7405
+      ]
+     }
     },
     "source_describes_date": "1910",
     "photo_age_basis": "Undated portrait; age is an approximate modelling estimate from the period of the plate. Scene age uses the separately sourced birth date. The printed presidency year for Keith is not a photographic date.",
@@ -29463,7 +30531,7 @@
      0.12802745096170395
     ]
    },
-   "fit_signature": "a29ecc66820588651c2406fe5df58f4a6c6a3d7a1fe55e6da9d2dc6b1025880c"
+   "fit_signature": "90d42618321277f8fe2d4427e942b143f51b72c8208cd6e7e9d2592407564117"
   },
   {
    "id": "pa1904_kimball_william_w",
@@ -31551,7 +32619,7 @@
      0.1260008270312
     ]
    },
-   "fit_signature": "4bb229d87b538f21cfe675cdebe1473e4bc8c6fae6809099ff5f83b80007d0cd"
+   "fit_signature": "75662f2f64010555650a97840396896ab4618acbe48ce1ed933f6c84df1376e2"
   },
   {
    "id": "pa1904_lowden_frank_orren",
@@ -33635,7 +34703,7 @@
      0.13149032801086877
     ]
    },
-   "fit_signature": "c350ad60f865d565641a6e7f5a134fc930784f46a83364405d837df36ea4a238"
+   "fit_signature": "b98b7ddb201176aaf4257ebd6ed71e44e6cccc05e55187e9cb0da53e1249d102"
   },
   {
    "id": "pa1904_mckinlock_george_a",
@@ -35643,7 +36711,81 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "facial_hair_polygon": [
+      [
+       174,
+       261
+      ],
+      [
+       184,
+       247
+      ],
+      [
+       196,
+       237
+      ],
+      [
+       209,
+       228
+      ],
+      [
+       223,
+       228
+      ],
+      [
+       232,
+       233
+      ],
+      [
+       241,
+       230
+      ],
+      [
+       250,
+       232
+      ],
+      [
+       261,
+       238
+      ],
+      [
+       271,
+       247
+      ],
+      [
+       276,
+       255
+      ],
+      [
+       268,
+       261
+      ],
+      [
+       250,
+       262
+      ],
+      [
+       238,
+       258
+      ],
+      [
+       221,
+       258
+      ],
+      [
+       208,
+       265
+      ],
+      [
+       191,
+       267
+      ],
+      [
+       176,
+       267
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -35723,7 +36865,7 @@
      0.13392895359788842
     ]
    },
-   "fit_signature": "9dd3f0faaa186c849ceed3ac7f731ab3683055707366d0a8d7d838db01619c5b"
+   "fit_signature": "8fa7d053b4546b4b1531be704095ba4345914363bb3f9987457ebacd0dd25333"
   },
   {
    "id": "pa1904_meeker_mrs_arthur",
@@ -37807,7 +38949,7 @@
      0.10746285199078154
     ]
    },
-   "fit_signature": "9524b64d69cfdc997bfcdbbaa2996eabc26b6bbfc64510d5d072611dbaaa83ce"
+   "fit_signature": "b60320350c5581332a0d9ba94999518ba04437ae6245bcfd17067e8eff9fbe72"
   },
   {
    "id": "pa1904_otis_f_r",
@@ -39895,7 +41037,7 @@
      0.12481010828945982
     ]
    },
-   "fit_signature": "ba6c26d98bbf1aa41289ffec28669ad214cfee134fa85760d9f79a524ed8767a"
+   "fit_signature": "f2970ba1434242054b9828f61449d74cfc19aff43e84d4fcaa241b302ce37bb6"
   },
   {
    "id": "pa1904_pike_eugene_s",
@@ -41903,7 +43045,77 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "facial_hair_polygon": [
+      [
+       165,
+       268
+      ],
+      [
+       177,
+       253
+      ],
+      [
+       188,
+       242
+      ],
+      [
+       206,
+       235
+      ],
+      [
+       222,
+       238
+      ],
+      [
+       233,
+       240
+      ],
+      [
+       248,
+       245
+      ],
+      [
+       259,
+       256
+      ],
+      [
+       272,
+       275
+      ],
+      [
+       266,
+       282
+      ],
+      [
+       254,
+       275
+      ],
+      [
+       242,
+       269
+      ],
+      [
+       226,
+       268
+      ],
+      [
+       211,
+       269
+      ],
+      [
+       197,
+       269
+      ],
+      [
+       181,
+       274
+      ],
+      [
+       170,
+       279
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -41983,7 +43195,7 @@
      0.12688339277161462
     ]
    },
-   "fit_signature": "bf4b72d99a0b5e24764fa6551576f675bf8df0fceaba0df7d40bde0dc62706a3"
+   "fit_signature": "83c7c6179002d897e631606de79a28d139877636f4ab16c8d95f27318ad0856b"
   },
   {
    "id": "pa1904_pullman_mrs_george_m",
@@ -44067,7 +45279,7 @@
      0.1217253342682572
     ]
    },
-   "fit_signature": "b5adce936c53d244ec4f36e57f2bef982c65a3f3f37e21f4a5eb43f59d1f9640"
+   "fit_signature": "9670d989b612da8f46178d107c15b149e98eec862bb1845f2a29cb16cf9e94e7"
   },
   {
    "id": "pa1904_shipman_daniel_b",
@@ -46151,7 +47363,7 @@
      0.12576129551216014
     ]
    },
-   "fit_signature": "17828587cdc534050827cef4bac557351d71334b38e3f03cb9e1dcb3700e3bd7"
+   "fit_signature": "4c9018543983274e8d50fc045ac97e8302c6fc909f89f1f6a22fcfba55e4ff0f"
   },
   {
    "id": "pa1904_shortall_john_g",
@@ -48157,10 +49369,103 @@
     "source_publication_date": "1902",
     "texture_controls": {
      "facial_hair": [
-      "moustache",
-      "whiskers"
+      "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860 final cohort review: bound the photographed moustache separately from nasal and cheek scan shadows. Reconstruct adjacent skin with the existing calibrated body palette; retain the original source, head fit and existing chosen hair colour. T-3860 profile review: trace the full photographed moustache tail. The former broad whisker-preservation region retained cheek illumination as a dark patch; retain the moustache only through its reviewed silhouette, including its long tail, and restore surrounding cheek skin.",
+     "facial_hair_polygon": [
+      [
+       126,
+       255
+      ],
+      [
+       143,
+       247
+      ],
+      [
+       160,
+       235
+      ],
+      [
+       178,
+       221
+      ],
+      [
+       197,
+       211
+      ],
+      [
+       217,
+       206
+      ],
+      [
+       233,
+       211
+      ],
+      [
+       248,
+       217
+      ],
+      [
+       261,
+       222
+      ],
+      [
+       275,
+       225
+      ],
+      [
+       286,
+       232
+      ],
+      [
+       277,
+       238
+      ],
+      [
+       263,
+       239
+      ],
+      [
+       250,
+       237
+      ],
+      [
+       237,
+       239
+      ],
+      [
+       223,
+       246
+      ],
+      [
+       205,
+       253
+      ],
+      [
+       188,
+       262
+      ],
+      [
+       169,
+       271
+      ],
+      [
+       152,
+       276
+      ],
+      [
+       137,
+       275
+      ],
+      [
+       126,
+       270
+      ],
+      [
+       122,
+       263
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -48240,7 +49545,7 @@
      0.12731455475536188
     ]
    },
-   "fit_signature": "331d0bb9f5a58f17529c22287787b20a5866e2b1a8433e331353aa7da0a6153c"
+   "fit_signature": "586ee839d55c85bda4beeca8f2bd70cc948b30d86d71fabd17106b50500d91bc"
   },
   {
    "id": "pa1904_walker_henry_h",
@@ -50248,7 +51553,85 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "facial_hair_polygon": [
+      [
+       134,
+       265
+      ],
+      [
+       142,
+       246
+      ],
+      [
+       156,
+       232
+      ],
+      [
+       171,
+       225
+      ],
+      [
+       184,
+       225
+      ],
+      [
+       196,
+       231
+      ],
+      [
+       207,
+       229
+      ],
+      [
+       220,
+       233
+      ],
+      [
+       232,
+       245
+      ],
+      [
+       249,
+       258
+      ],
+      [
+       266,
+       270
+      ],
+      [
+       264,
+       281
+      ],
+      [
+       247,
+       284
+      ],
+      [
+       228,
+       274
+      ],
+      [
+       210,
+       269
+      ],
+      [
+       190,
+       270
+      ],
+      [
+       174,
+       278
+      ],
+      [
+       155,
+       284
+      ],
+      [
+       138,
+       280
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -50328,7 +51711,7 @@
      0.12906561992669546
     ]
    },
-   "fit_signature": "5ab3d84359d34796207617417babbec94a011727d7a57914a2facceff8c06e8d"
+   "fit_signature": "ad4aa29ea5c51dd336e926a64768fe4b6c4e3de70d471f91572a69fe176c1e1c"
   },
   {
    "id": "pa1904_young_lawrence_a",
@@ -52412,7 +53795,7 @@
      0.13314451741213176
     ]
    },
-   "fit_signature": "a250f345103ef37831f3a458b6398b9999751019d92115748fc9fa6cddc7e5de"
+   "fit_signature": "921221964b92de15ec56281dfacaf7f3b1669181046353d362051401b361ccce"
   },
   {
    "id": "pa1904_stirling_william_r_c1900_dorothy_sterling",
@@ -54524,7 +55907,7 @@
      0.09645152732098072
     ]
    },
-   "fit_signature": "91e7ca2d02684b3c634e6be7ed7224207f746deb4ff6f8afe96b50f4741bf705"
+   "fit_signature": "e57c3db8d798b5ee1a35a7ee35f908fe874229670aaac94b5d82504c68692755"
   },
   {
    "id": "pa1904_stirling_william_r_c1900_alice_m_sterling",
@@ -56642,7 +58025,7 @@
      0.09704068407541194
     ]
    },
-   "fit_signature": "890028063ba8b13c96fa1bb3a55c7ae5027ecda6162e119e9623ffd56238372b"
+   "fit_signature": "409545c911c27c0d9342b20b6b75177e36fa53072986fc91517f2c0c0909bce3"
   }
  ]
 }
