@@ -117,6 +117,36 @@ docker run -d --name town "${GPU[@]}" "${LOCK[@]}" "${STREAM[@]}" "${TRY_ENV[@]}
   lscr.io/linuxserver/chromium:latest
 guest stage streamer
 
+# Holding a key never opens the Mac's accent picker (à á â…; the owner, 2026-11-29, holding A to
+# walk). The streamer takes the keyboard through a text field laid over the picture, and macOS
+# offers its press-and-hold accents in any field that can be typed in. On a computer (a fine
+# pointer) the field is made read-only: it keeps the focus and every key still reaches the
+# streamer, which reads the keys themselves, not the field's text. A touch screen keeps it, for
+# its on-screen keyboard. The container copies the page into place before its web server starts,
+# so this waits for the web server.
+WEB=/usr/share/selkies/web
+cat > /tmp/chicago-keys.js <<'JS'
+(() => {
+  const fine = matchMedia('(pointer: fine)');
+  const fix = () => {
+    const field = document.getElementById('overlayInput');
+    if (field && fine.matches && !field.readOnly) field.readOnly = true;
+  };
+  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('focusin', fix, true);
+  fix();
+})();
+JS
+for _ in $(seq 1 30); do
+  if curl -sf -o /dev/null http://127.0.0.1:3000/ && docker exec town test -f "$WEB/index.html"; then
+    docker cp /tmp/chicago-keys.js "town:$WEB/chicago-keys.js" \
+      && docker exec town sh -c "grep -q chicago-keys.js $WEB/index.html || sed -i 's#</head>#<script src=\"chicago-keys.js\"></script></head>#' $WEB/index.html" \
+      && echo "keys: accent picker off" || echo "keys: could not add chicago-keys.js"
+    break
+  fi
+  sleep 2
+done
+
 # Ready once the certificate is issued and the page answers through the gate, the town's browser
 # runs, and the streamer's own connection (/websocket, behind the container's web server) answers:
 # the web server answers at once, before the encoder behind it, and a player sent in then saw a
