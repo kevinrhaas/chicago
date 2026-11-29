@@ -141,24 +141,26 @@ def main():
         except Exception:
             pass
         c.call("Page.bringToFront")
-    c.call("Profiler.enable")
-    c.call("Profiler.setSamplingInterval", interval=500)
-    c.call("Profiler.start")
-    drag(c, 6)
-    prof = c.call("Profiler.stop")["profile"]
+    def profile(label, top=14):
+        c.call("Profiler.enable")
+        c.call("Profiler.setSamplingInterval", interval=500)
+        c.call("Profiler.start")
+        drag(c, 6)
+        prof = c.call("Profiler.stop")["profile"]
+        nodes = {n["id"]: n for n in prof["nodes"]}
+        counts = Counter(prof.get("samples", []))
+        total = sum(counts.values()) or 1
+        by = Counter()
+        for nid, k in counts.items():
+            f = nodes[nid]["callFrame"]
+            name = f["functionName"] or "(anonymous)"
+            url = f["url"].rsplit("/", 1)[-1]
+            by[f"{name} {url}:{f['lineNumber'] + 1}" if url else name] += k
+        print(f"main thread while turning, {label}, {total} samples:")
+        for k, v in by.most_common(top):
+            print(f"  {100 * v / total:5.1f} %  {k}")
+    profile("as the town chose")
     print("turning: ", json.dumps(evaluate(c, READ)))
-    nodes = {n["id"]: n for n in prof["nodes"]}
-    counts = Counter(prof.get("samples", []))
-    total = sum(counts.values()) or 1
-    by = Counter()
-    for nid, k in counts.items():
-        f = nodes[nid]["callFrame"]
-        name = f["functionName"] or "(anonymous)"
-        url = f["url"].rsplit("/", 1)[-1]
-        by[f"{name} {url}:{f['lineNumber'] + 1}" if url else name] += k
-    print(f"main thread while turning, {total} samples:")
-    for k, v in by.most_common(18):
-        print(f"  {100 * v / total:5.1f} %  {k}")
     # The town's own CPU-for-triangles trades, each off for one turning reading and back on.
     def turning(label):
         d = CDP(t["webSocketDebuggerUrl"])
@@ -172,6 +174,8 @@ def main():
         if evaluate(c, f"typeof window.__chicago4d?.{setter} === 'function'"):
             evaluate(c, f"window.__chicago4d.{setter}(false)")
             turning(f"turning, {setter} off")
+            if setter == "setGlessnerOcclusion":
+                profile("view occlusion off", 12)
             evaluate(c, f"window.__chicago4d.{setter}(true)")
 
 
