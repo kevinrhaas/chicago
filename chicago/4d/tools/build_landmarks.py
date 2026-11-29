@@ -824,8 +824,7 @@ def river_bank_polys(runs, kind, wet_m):
     """One four-sided piece between each two samples of a run: its water side `wet_m` under the
     water's face (so it never frays), its inland side the ground's feathered edge, and the two
     sides it shares with its neighbours listed as `seams`, which do not fray. A piece whose
-    inland side would cross back over itself (the inside of a tight bend) is left out; its
-    neighbours overlap there."""
+    sides would cross (the inside of a tight bend) runs out along its two normals' mean."""
     out = []
     for run in runs:
         pieces = []
@@ -835,7 +834,17 @@ def river_bank_polys(runs, kind, wet_m):
             b0 = (w0[0] + n0[0] * r0, w0[1] + n0[1] * r0)
             b1 = (w1[0] + n1[0] * r1, w1[1] + n1[1] * r1)
             if _cross(a0, b0, a1, b1) or _cross(a0, a1, b1, b0):
-                pieces.append(None); continue
+                # the inside of a tight bend: the piece's two sides would cross, so both run
+                # out along their mean normal instead, overlapping the pieces either side
+                mx, my = n0[0] + n1[0], n0[1] + n1[1]
+                L = math.hypot(mx, my) or 1
+                m = (mx / L, my / L)
+                a0 = (w0[0] - m[0] * wet_m, w0[1] - m[1] * wet_m)
+                a1 = (w1[0] - m[0] * wet_m, w1[1] - m[1] * wet_m)
+                b0 = (w0[0] + m[0] * r0, w0[1] + m[1] * r0)
+                b1 = (w1[0] + m[0] * r1, w1[1] + m[1] * r1)
+                if _cross(a0, b0, a1, b1) or _cross(a0, a1, b1, b0):
+                    pieces.append(None); continue
             pieces.append([a0, a1, b1, b0])
         for i, q in enumerate(pieces):
             if q is None:
