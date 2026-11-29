@@ -141,12 +141,16 @@ ok('one still frame between moving ones is not a rest', () => {
   assert.equal(g.scale, before);
 });
 
-ok('on light, a moving frame re-renders the shadow every second frame; elsewhere every frame', () => {
+ok('on light and balanced, a moving frame re-renders the shadow every second frame; on full every frame', () => {
   const light = createFrameGovernor({ tier: 'light' });
   const f = drive(light, { frames: 60, costMs: () => 9 });
   const fresh = f.slice(1).filter((x) => x.shadow).length;
   assert.ok(Math.abs(fresh - 59 / 2) <= 1, `fresh ${fresh} of 59`);
   assert.equal(light.state.shadowEvery, 2);
+  const balanced = createFrameGovernor({ tier: 'balanced' });
+  const b = drive(balanced, { frames: 60, costMs: () => 9 });
+  assert.ok(Math.abs(b.slice(1).filter((x) => x.shadow).length - 59 / 2) <= 1);
+  assert.equal(balanced.state.shadowEvery, 2);
   const full = createFrameGovernor({ tier: 'full' });
   assert.ok(drive(full, { frames: 60, costMs: () => 9 }).every((x) => x.shadow));
 });

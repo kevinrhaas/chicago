@@ -20,8 +20,9 @@
  *           and can hold 30, three windows in a row — and never by one whose
  *           typical frame already comes sooner than 1/30 s on a rate of its own
  *           between 60 and 30 (T-2829, below).
- *   shadow  whether the sun's shadow map is re-rendered this frame. On `light`
- *           while moving it is re-rendered every second drawn frame: the sun
+ *   shadow  whether the sun's shadow map is re-rendered this frame. On `balanced`
+ *           and `light` while moving (T-3857: +15 to +36% fps measured) it is
+ *           re-rendered every second drawn frame: the sun
  *           does not move during a walk, only the eye does. A weak computer
  *           (T-3728) does the same at every tier, and draws every moving frame
  *           at `weakScale` from the first.
@@ -162,7 +163,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
 
   const snapshot = () => ({
     mode: on ? 'adaptive' : 'fixed', scale, pace, fps: pace === 2 ? 30 : 60,
-    moving, shadowEvery: on && (weakOn || (moving && level === 'light')) ? 2 : 1, fast: on && weakOn,
+    moving, shadowEvery: on && (weakOn || (moving && level !== 'full')) ? 2 : 1, fast: on && weakOn,
     decisions, p80: lastP80, tier: level, scaleHeld: futile,
   });
   let told = '';
@@ -273,7 +274,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
       decide(p80, p50);
     }
     if (weakOn && scale > G.weakScale) scale = G.weakScale;
-    shadowFresh = (level !== 'light' && !weakOn) || drawn % 2 === 0;
+    shadowFresh = (level === 'full' && !weakOn) || drawn % 2 === 0;
     tell();
   }
 
