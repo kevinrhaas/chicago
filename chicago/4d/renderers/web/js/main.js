@@ -1915,13 +1915,18 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
+    roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
       snowCover: seasonUniforms.uChiSnow.value,
       flora: api.flora, faunaZones: api.fauna?.records, time: api.timeOfDay?.current,
       // T-3585: 1904's nature sounds perch in the parkway elms the scene draws.
       streetTrees: api.streetTrees?.records,
       transport: api.townTransport?.audioSources ?? [],
-      sunElevation: api.world?.sun?.elevationDeg }),
+      sunElevation: api.world?.sun?.elevationDeg,
+      // T-3865: 1871's fire, crowd and bell (city-audio.js), read only by that layer.
+      groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
+      get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
       return { scene: YEAR, date: time?.date, hour: Number.isFinite(h) ? h + (m || 0) / 60 : null,
@@ -1929,6 +1934,39 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     },
   })))
   .catch(() => { api.soundReady = null; return null; }));
+// T-3865: what of the 1871 city is heard where the visitor stands: the fire's buildings alight
+// (city-fire.js heard), and the people drawn about them, the near figures outdoors and the crowd
+// layer's, each counted 1 - d/40 (crowd.js heard), with the metres to the front. After the fire
+// (the burnt-district roam, api.postFire), the coal heaps alight and the figures staged among the
+// ruins too, and the crowd talks as sightseers do, not hushed as on the fire night.
+function cityHeard1871() {
+  const eye = api.camera?.position;
+  if (!eye) return null;
+  const e = eye.x, n = -eye.z, R = 40;
+  const fire = api.fire?.heard?.(e, n) ?? null;
+  let people = 0, runners = 0;
+  try {
+    for (const a of api.humans?.actors ?? []) {
+      if (!a?.root?.visible || a.indoors) continue;
+      const d = Math.hypot(a.e - e, a.n - n);
+      if (d < R) people += 1 - d / R;
+    }
+    const far = api.crowd?.heard?.(R);
+    if (far) { people += far.people; runners += far.runners; }
+  } catch { /* a layer being replaced is heard on the next read */ }
+  const after = api.postFire?.active ? api.postFire : null, heaps = [];
+  if (after) {
+    try {
+      for (const h of after.coalHeaps?.() ?? []) {
+        const d = Math.hypot(h.e - e, h.n - n);
+        if (d < 60) heaps.push({ x: h.e, y: (api.terrain?.surfaceHeight?.(h.e, h.n) ?? 0) + 0.5, z: -h.n, glow: 1, d });
+      }
+      for (const who of after.people?.() ?? []) { const d = Math.hypot(who.e - e, who.n - n); if (d < R) people += 1 - d / R; }
+    } catch { /* the roam being rebuilt is heard on the next read */ }
+  }
+  return { fire, heaps, ruins: !!after,
+    crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
+}
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); } });
 api.gesture = gesture;
@@ -3085,6 +3123,8 @@ async function boot() {
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
     // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
     alightNear: (e, n) => fireState.engine?.nearestAlight?.(e, n) ?? Infinity,
+    // T-3865: the buildings alight heard from a place (city-fire.js heard), or null before the fire.
+    heard: (e, n, o) => (fireState.engine?.active ? fireState.engine.heard(e, n, o) : null),
     snapshot: () => fireState.engine?.snapshot() ?? null,
     /** QA: run the drawn fire on (smoke and sparks fill in) without moving the fire time. */
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),

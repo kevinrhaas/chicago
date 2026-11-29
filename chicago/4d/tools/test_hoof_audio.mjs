@@ -120,11 +120,13 @@ test('six-voice 1812 budget keeps all four mechanicals and adds two rate-one fin
 test('T-3587: every year\'s actual team is heard hoof by hoof, at each scene\'s seasonal dates', () => {
   const catalog = JSON.parse(fs.readFileSync(new URL('renderers/web/audio/catalog.json', root)));
   const asset = catalog.assets.find(a => a.id === R.id);
-  assert.deepEqual(asset.approved_eras, ['1812', '1835', '1904']);
+  assert.deepEqual(asset.approved_eras, ['1812', '1835', '1871', '1904']);
   assert.ok(asset.scene_placement.gain <= .3 && asset.scene_placement.max_distance_m <= 48);
-  const teams = { 1835: 'western_hotel_driven_wagon_loop_1835', 1904: 'prairie_driven_brougham_loop_1904' };
-  for (const [year, id] of Object.entries(teams)) for (const [season, day] of
-    Object.entries({ summer: '07-01', spring: '04-15', fall: '10-15', winter: '02-15' })) {
+  const teams = { 1835: 'western_hotel_driven_wagon_loop_1835', 1871: 'milk_wagon_court_house_1871', 1904: 'prairie_driven_brougham_loop_1904' };
+  // T-3865: 1871's own day is 8 October and its summer view 15 July; the fire night runs into the 9th.
+  const days = (year) => year === '1871' ? [['summer', '07-15'], ['spring', '04-15'], ['fall', '10-08'], ['fall', '10-09'], ['winter', '02-15']]
+    : Object.entries({ summer: '07-01', spring: '04-15', fall: '10-15', winter: '02-15' });
+  for (const [year, id] of Object.entries(teams)) for (const [season, day] of days(year)) {
     const env = { camera: { position: { x: 0, y: 1, z: 5 } }, season, time: { date: `${year}-${day}` },
       transport: [{ ...actor(id), scene: year }] };
     const heard = hoofCandidates(asset, env, year);

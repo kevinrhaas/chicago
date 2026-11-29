@@ -764,6 +764,36 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       }
       return best;
     },
+    /**
+     * T-3865: what of the fire is heard from (e, n): the `n` nearest buildings alight within `reach`
+     * metres, nearest first, each { x, y, z, heat, area, d } (world metres, d to its nearest side,
+     * y half way up it), and `far`, the rest of the district alight within reach summed as the roar
+     * sums them (heat x size over 1 + (d / near)^2). Empty before the fire and where nothing burns.
+     * `smoulder`: the nearest few buildings no longer alight but still glowing or smoking within
+     * `smoulderReach`, each { x, y, z, glow, d } (glow from embers and smoke, 0..1), low on the ruin.
+     */
+    heard(e, n, { reach = 1500, count = 6, near = 25, size = 300, smoulderReach = 60, smoulderCount = 3 } = {}) {
+      const out = { minute, sources: [], far: 0, nearest: Infinity, smoulder: [] };
+      if (minute === null) return out;
+      const all = [], cold = [];
+      for (const rec of recs) {
+        if (rec.kind === 'tree' || !rec.st) continue;
+        const d = Math.max(0, Math.hypot(rec.e - e, rec.n - n) - Math.max(rec.w ?? 0, rec.d ?? 0) / 2);
+        if (rec.st.heat > 0.05) { if (d < reach) all.push({ rec, d }); continue; }
+        const glow = Math.min(1, Math.max(rec.st.embers ?? 0, (rec.st.smoke ?? 0) * 0.6));
+        if (d < smoulderReach && glow > 0.05) cold.push({ rec, d, glow });
+      }
+      cold.sort((a, b) => a.d - b.d);
+      for (const { rec, d, glow } of cold.slice(0, smoulderCount)) out.smoulder.push({ x: rec.x, y: rec.base + 1, z: rec.z, glow, d });
+      all.sort((a, b) => a.d - b.d);
+      for (let i = 0; i < all.length; i++) {
+        const { rec, d } = all[i];
+        if (i < count) out.sources.push({ x: rec.x, y: rec.base + (rec.top - rec.base) / 2, z: rec.z, heat: rec.st.heat, area: rec.area, d });
+        else out.far += rec.st.heat * Math.min(4, Math.max(0.25, rec.area / size)) / (1 + (d / near) ** 2);
+      }
+      out.nearest = all.length ? all[0].d : Infinity;
+      return out;
+    },
     /** Rebuild the drawn fire for the current detail tier. */
     retier() {
       if (!fx) return;

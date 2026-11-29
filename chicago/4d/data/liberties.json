@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1302,
+  "count": 1303,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84538,6 +84538,41 @@
       "work_refs": [
         "T-3838",
         "T-3837"
+      ]
+    },
+    {
+      "id": "L-city-audio-1871-3865",
+      "title": "1871 and the Great Fire heard: the fire by distance, the crowd, the Court House bell, the teams, the river, the ruins and each roam's music",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: *\"How are we on audio for the great fire and 1871 I would think we would have a lot of distance based ambiance, like the sound of fire lots of background street talk and horses noise, the sounds of the activity... we should have the same in 1871 pre and during the fire\"*. 1871 played only its jaunts' narration and music and a faint leaf rustle. It now hears, on the existing recorded-audio layers (the walkthrough's city audio code, the walkthrough's transport audio code, the walkthrough's recorded audio code), only things the scene draws: - **The fire** on the fire clock: a roar from the buildings alight round the listener (the walkthrough's city fire code `heard`), each adding heat × size over 1 + (d / 25 m)², the sum saturating to the roar's level, heard from the weighted middle of the nearest six and losing its top with their distance, so a burning district a kilometre off is a low rumble and a street alight beside you is the roar at full; and the crackle of the nearest building alight, within 45 m. - **The crowd**: talk from the people drawn within 40 m (the near figures out of doors and the crowd layer's), each counted 1 − d / 40, full at eight. On the fire night, shouting and screaming rise as the nearest building alight comes within 160 m, and away from the front the talk falls to a third: the accounts have both (Andreas vol. 2 p. 736, Frear: *\"A mob of men and women, all screaming and shouting, ran about wildly\"*; p. 746: *\"Very little was said by anyone; there was no loud talking or shouting, though the streets were crowded\"*; the research notes on fire night scenes). No people about, no talk. - **The Court House bell**, from the Court House (the 1871 fire data control court house), from 9:28, when the watchman Mathias Schaffer signalled Box 342 from the tower (Andreas pp. 711-712), until half past one, when he and Dennis Denene, who \"caused the Court-house bell to be rung constantly until they were driven from the tower\", left it (pp. 724-725); heard across the city, its top falling away with distance. - **The ruins** after the fire (the burnt-district roam): the crackle again, quieter and with its top taken off, from the nearest ruin within 60 m still glowing or smoking on the fire map (the walkthrough's city fire code `heard` `smoulder`) or coal heap alight, heard within 40 m; the people drawn there talk as a street does, not hushed as on the fire night. - **Open wind**: a strong wind over open farmland, only while the fire clock is set: the fire night's gale from the south-west (the 1871 fire data wind, Andreas p. 727: *\"the wind was blowing a gale from a southwesterly direction\"*), and four-fifths of it over the burnt district after, nothing left standing to rustle. The city before the fire keeps its leaf rustle. - **Each roam's music** (the owner, 2026-11-29: *\"We should have unique background music for each roam in 1871, you I think can pull from the existing music beds\"*), from the jaunts' score (the roams data): the city before the fire loops the 1871 city bed; the fire night the fire's rising cue until 11:30, when the fire was over the South Branch (Parmelee's stable, Andreas p. 719), the inferno until the rain began about eleven on Monday night (p. 757), then the ruins cue; the burnt district the ruins cue. A jaunt's own cue always wins. - **The thirteen 1871 driven teams'** harness, wheels and hoofs, at 1871's four season dates and through the fire night into 9 October, as every other year's teams (“Horses and carriages loud enough to hear as they pass, in every year”); **the river** by its 1871 channels (the 1871 epoch's river lines and widths), **the lake** by the shore, and a leaf rustle between 1835's and 1904's."
+        },
+        {
+          "label": "Invented",
+          "text": "every level, reach and falloff (listening choices, not measurements); which bed goes with which roam, and that the gale blows only while the fire clock is set; the bell's striking: Box 342 in groups of three, four and two strokes until ten, then rung steadily, a stroke every 2.3 s, and its height (30 m) over the Court House; when the steady ringing began. The recordings are proxies (the intake model): a house fire the creator layered from public-domain small fires, a campfire's crackle (the library's), a large crowd talking at an outdoor picnic (indistinct), a performed panic by students in Uruguay, one strike of a church bell for the 10,849-pound fire bell, a windy day in Lincolnshire farmland for the gale. None is a recording of Chicago or of 1871."
+        },
+        {
+          "label": "Left out",
+          "text": "the steam fire engines' pumps and whistles (no engine is drawn yet); the falling walls and the bell's fall at 2:05; work sounds (the scene's 8 October is a Sunday, and its weekday views have only steps swept and scrubbed); church bells on Sunday morning; the salvage crews' picks and shovels in the ruins (no figure works with one yet)."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "an account of how the Court House bell was struck through the night, or of its tone; a licensed recording nearer the sounds (a large timber fire, a period alarm bell); a steam fire engine drawn."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3830",
+        "T-3865"
       ]
     },
     {
