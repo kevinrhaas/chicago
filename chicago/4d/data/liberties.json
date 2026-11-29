@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1301,
+  "count": 1302,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84421,6 +84421,37 @@
       "work_refs": [
         "T-3844",
         "T-3806"
+      ]
+    },
+    {
+      "id": "L-1871-horse-railways-3868",
+      "title": "The horse cars' crews drawn and dressed, the pole ended at the neck yoke, one car at a time on a stub, and the Sedgwick and Cottage Grove lines on their own streets",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, of earlier work's leftovers: *\"Ok fix them then\"*. Five things are added to “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines” and “The horse railways finished: bridled teams, cars on the single lines, the horse path, the fire's warped rails”, which stand as written except where this entry replaces their \"What stays out\". **The crews.** Each car's driver stands at the front dash with the reins in his left hand, and its conductor on the back platform; at a line end both walk through the car to the other platform while the team is walked round it. The driver wears the dress of one of the 1871 town's working men (a shirt, vest, drab or butternut trousers and a soft felt hat or a cloth cap) and the conductor that of one of its tradesmen (a dark sack coat, a waistcoat and a round felt hat), each taken from the town's own carded dress (the hm08 variation persons 1871 model, the lay's `crew` record), one per car by its number. Reconstructed: no source read names, describes or uniforms a Chicago company's drivers or conductors in 1871; both men are anonymous. **The pole.** The pole runs from the front dash to the neck yoke between the pair's collars and ends there, not past the leaders' heads. The yoke's place on the collars is the fitted tack's (the collar's lowest band); its bar and the pole's length are reconstructed. **The stubs.** A double line's stub holds one car. A following car waits on its own track with its leaders' heads 1.5 m clear of the crossover (stub.hold (m), 27 m back from where a car stands at the stub) until the standing car has run over the crossover and cleared it (stub.clear (m)); the standing car stands only as long as the headway leaves, at least 24 s. On State Street at Lake (a car a minute) each car so waits about 34 s and stands about 30 s; the other double lines' headways leave their stand as earlier work had it. Reconstructed: no source read gives the companies' terminal working; node the horse railway 1871 test runs a whole period and finds no two cars overlapping and never two at a stub. **Sedgwick Street and Cottage Grove Avenue.** Mitchell's 1870 map (S. Augustus Mitchell, Jr. Chicago. 1870) prints both streets with the horse railway's double dotted line along them: Sedgwick Street from Division Street to North Avenue, and Cottage Grove Avenue from Twenty-second Street by Indiana Avenue south-south-east to Thirty-first Street, the foot of the sheet; Edwards' 1871 street list has \"SEDGWICK, fr. Erie n. to Crane & Wesson's park, and fr. Division n. to city limits\" and \"COTTAGE GROVE AV. fr. 22d se. to city limits\". The context plan now carries the two streets on those printed centrelines through the map's shipped registration (the plan data, sedgwick street north and cottage grove avenue, each with its raster pixels and reading note), Sedgwick only over the stretch the railway ran. They are laid over the city after its blocks are drawn (`overlay`), so the rest of the city is as it was: the 86 context buildings and four trees standing on their courses are left out, all within 40 m of the two streets. Their widths (20 m and 24 m), walks and surfaces are reconstructed, as every plan street's are; the centrelines are a printed map's generalized lines, not a survey. The Sedgwick cars (Edwards: \"for Sedgwick every twelve minutes\", leaving \"cor. N. av. and Sedgwick\") run on Sedgwick between Division and North Avenue, turning back short of Division, their run along Division being the Clybourn line's track; the Cottage Grove cars (every four minutes) run from State Street east on Twenty-second and down the avenue to Thirty-first, where the plan ends short of Edwards' Douglas place."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a record of the companies' crews or their dress; a photograph of a Chicago car's pole and yoke; a statement of how the companies worked their stubs; a survey or larger-scale map of Sedgwick Street or Cottage Grove Avenue in 1869-71."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check, node the horse railway 1871 test, python3 the city 1871 emit generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3868)."
+        }
+      ],
+      "work_refs": [
+        "T-3868",
+        "T-3844"
       ]
     },
     {

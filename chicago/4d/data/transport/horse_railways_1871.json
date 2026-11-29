@@ -106,6 +106,41 @@
   "horse_half_spacing_m": 0.36,
   "basis": "A closed four-wheel horse car of the 1860s of the Troy builders' pattern (Andreas: the first car came from Eaton, Gilbert & Co. of Troy): a body about sixteen feet long with open platforms and dashboards at both ends, a clerestory roof with a row of deck lights, seven windows a side, the company's name on the letter board, on two axles. Its dimensions, the pair of horses, the driver standing on the front platform and the conductor on the back one, and its pace of about five miles an hour are reconstructed (L-1871-horse-railways-3806)."
  },
+ "crew": {
+  "driver": {
+   "asset_id": "mahoney_patrick_1835",
+   "dress_of": [
+    "hh_1871_dekoven_059_1",
+    "hh_1871_canal_street_008_10",
+    "hh_1871_city_13_003_1",
+    "hh_1871_north_clark_023_1",
+    "hh_1871_state_madison_036_1",
+    "hh_1871_west_madison_038_1",
+    "hh_1871_city_11_003_10",
+    "hh_1871_south_clark_012_1",
+    "hh_1871_kilgubbin_009_10",
+    "hh_1871_water_works_013_1"
+   ]
+  },
+  "conductor": {
+   "asset_id": "glessner_john_j_1904",
+   "dress_of": [
+    "hh_1871_city_05_005_1",
+    "hh_1871_archer_road_017_1",
+    "hh_1871_south_wabash_035_1",
+    "hh_1871_union_park_009_1",
+    "hh_1871_union_park_006_1",
+    "hh_1871_state_madison_107_1",
+    "hh_1871_west_madison_050_1",
+    "hh_1871_north_clark_083_1",
+    "hh_1871_west_madison_094_1",
+    "hh_1871_north_clark_080_1"
+   ]
+  },
+  "grade": "reconstructed",
+  "liberty": "L-1871-horse-railways-3868",
+  "basis": "No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, standing at the front dash with the reins, wears the dress of one of the 1871 town's working men (a shirt, vest and soft felt hat), and its conductor, on the back platform, the dress of one of its tradesmen (a dark sack coat, waistcoat and round felt hat); both are anonymous (reconstructed)."
+ },
  "hours": {
   "service_hours": [
    5.5,
@@ -183,14 +218,15 @@
   {
    "id": "twenty_second_street",
    "operator": "ccr",
-   "name": "Twenty-second Street, State Street east toward Cottage Grove Avenue",
+   "name": "Twenty-second Street and Cottage Grove Avenue, State Street to Thirty-first Street",
    "track": "single",
    "route_grade": "attested",
    "track_grade": "reconstructed",
    "streets": [
-    "Twenty-second Street"
+    "Twenty-second Street",
+    "Cottage Grove Avenue"
    ],
-   "length_m": 802.7,
+   "length_m": 2128.5,
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -199,9 +235,13 @@
     {
      "id": "edwards_chicago_directory_1871",
      "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"
     }
    ],
-   "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. The context plan does not carry Cottage Grove Avenue, so the track stops at the plan's end of Twenty-second."
+   "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. Mitchell's 1870 map draws the railway east on Twenty-second and down Cottage Grove Avenue to Thirty-first Street, where the plan ends (T-3868)."
   },
   {
    "id": "archer_road",
@@ -505,6 +545,33 @@
     }
    ],
    "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The plan carries Larrabee only to Division Street, where the track stops."
+  },
+  {
+   "id": "sedgwick_street",
+   "operator": "ncr",
+   "name": "Sedgwick Street line, Division Street to North Avenue",
+   "track": "single",
+   "route_grade": "attested",
+   "track_grade": "reconstructed",
+   "streets": [
+    "Sedgwick Street"
+   ],
+   "length_m": 813.7,
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "City Railways, pp. 119-121"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"
+    }
+   ],
+   "note": "Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861; Edwards: cars 'for Sedgwick' leave 'cor. N. av. and Sedgwick'. Mitchell's 1870 map draws the railway up Sedgwick Street from Division Street to North Avenue (T-3868). The cars' run on Division Street from Clark is the Clybourn line's track."
   }
  ],
  "not_laid": [
@@ -515,34 +582,6 @@
     {
      "id": "andreas_1886_v3",
      "locator": "Local Transportation, p. 164"
-    }
-   ]
-  },
-  {
-   "line": "Sedgwick Street",
-   "why": "Edwards: cars 'for Sedgwick' every twelve minutes, leaving 'cor. N. av. and Sedgwick'; Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861. The line ran on Sedgwick Street north of Division, and the context plan carries Sedgwick only from Chicago Avenue to about Elm Street (T-3844 measured it: n 801 to 1705), south of the line. Between Division Street and North Avenue the plan's reconstructed grid has no street on Sedgwick's line (its nearest run 50 m either side and stop short of North Avenue) and context houses stand on it, so neither the track nor its cars are drawn there; the stretch of Division Street the cars used is laid, as the Division Street and Clybourn Avenue line.",
-   "sources": [
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "City Railway and Omnibus Routes, printed p. 53"
-    },
-    {
-     "id": "andreas_1885_v2",
-     "locator": "City Railways, pp. 119-121"
-    }
-   ]
-  },
-  {
-   "line": "Cottage Grove Avenue",
-   "why": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars 'to Cottage Grove av. and Douglas place every four minutes'. The context plan does not carry Cottage Grove Avenue at all: its only street south from the end of Twenty-second is a reconstructed grid street running due south, which leaves the avenue's south-south-easterly line at once, and context houses stand on that line (T-3844 measured it). So the avenue's track is not drawn; its cars run on Twenty-second Street's track, as far as the plan carries that street.",
-   "sources": [
-    {
-     "id": "andreas_1885_v2",
-     "locator": "City Railways, pp. 119-121"
-    },
-    {
-     "id": "edwards_chicago_directory_1871",
-     "locator": "City Railway and Omnibus Routes, printed p. 53"
     }
    ]
   },
@@ -844,6 +883,13 @@
     0.0,
     3637.88
    ],
+   "stub": {
+    "hold_m": 27.0,
+    "clear_m": 24.19,
+    "grade": "reconstructed",
+    "liberty": "L-1871-horse-railways-3868",
+    "basis": "The stub at each end of a double line holds one car. A following car waits on its own track with its horses' heads clear of the crossover until the car at the stub has left over it; the car at the stub stands only as long as the headway leaves (reconstructed: no source read gives the companies' terminal working)."
+   },
    "length_m": 7275.77,
    "sources": [
     {
@@ -1227,14 +1273,18 @@
    "single": true,
    "board": "COTTAGE GROVE AV.",
    "headway_s": 240,
-   "basis": "Edwards' 1871 timetable: cars from State and Randolph 'to Cottage Grove av. and Douglas place every four minutes'. The plan carries neither Cottage Grove Avenue nor Douglas place, so these cars are drawn on Twenty-second Street only, turning back at the plan's end of it (T-3844).",
+   "basis": "Edwards' 1871 timetable: cars from State and Randolph 'to Cottage Grove av. and Douglas place every four minutes'. The plan ends at Thirty-first Street, short of Douglas place, so these cars are drawn from State Street along Twenty-second and Cottage Grove Avenue to Thirty-first (T-3868).",
    "grade": "reconstructed",
    "liberty": "L-1871-horse-railways-3844",
-   "cars": 4,
+   "cars": 8,
    "turnouts_m": [
-    125.0,
-    406.9,
-    688.7
+    224.2,
+    506.1,
+    787.9,
+    1069.8,
+    1351.6,
+    1633.5,
+    1915.3
    ],
    "loop": [
     [
@@ -1250,24 +1300,24 @@
      -3768.7
     ],
     [
-     968.48,
-     -3768.43
+     1005.6,
+     -3768.1
     ],
     [
-     980.49,
-     -3769.64
+     1067.66,
+     -3767.83
     ],
     [
-     1005.61,
-     -3769.42
+     1079.66,
+     -3769.1
     ],
     [
-     1016.48,
-     -3769.37
+     1115.66,
+     -3768.95
     ],
     [
-     1028.48,
-     -3768.0
+     1127.66,
+     -3767.58
     ],
     [
      1145.9,
@@ -1278,336 +1328,488 @@
      -3766.3
     ],
     [
-     1250.32,
-     -3766.05
+     1253.73,
+     -3766.03
     ],
     [
-     1262.33,
-     -3767.29
+     1255.25,
+     -3766.11
     ],
     [
-     1273.41,
-     -3767.22
+     1256.75,
+     -3766.39
     ],
     [
-     1298.33,
-     -3767.12
+     1258.21,
+     -3766.86
     ],
     [
-     1310.32,
-     -3765.76
+     1259.59,
+     -3767.52
     ],
     [
-     1350.7,
-     -3765.6
+     1260.88,
+     -3768.34
     ],
     [
-     1407.0,
-     -3764.4
+     1262.06,
+     -3769.32
     ],
     [
-     1490.05,
-     -3765.22
+     1263.1,
+     -3770.44
     ],
     [
-     1494.03,
-     -3765.79
+     1263.99,
+     -3771.68
     ],
     [
-     1497.87,
-     -3766.89
+     1264.71,
+     -3773.03
     ],
     [
-     1501.58,
-     -3768.51
+     1290.64,
+     -3829.59
     ],
     [
-     1510.28,
-     -3773.11
+     1298.87,
+     -3847.59
     ],
     [
-     1513.36,
-     -3775.22
+     1302.66,
+     -3859.05
     ],
     [
-     1516.12,
-     -3777.68
+     1317.63,
+     -3891.79
     ],
     [
-     1516.81,
-     -3778.43
+     1323.82,
+     -3902.16
     ],
     [
-     1516.89,
-     -3778.5
+     1340.9,
+     -3939.52
     ],
     [
-     1516.97,
-     -3778.56
+     1360.22,
+     -3980.55
     ],
     [
-     1517.05,
-     -3778.61
+     1380.82,
+     -4023.09
     ],
     [
-     1517.14,
-     -3778.64
+     1403.97,
+     -4069.33
     ],
     [
-     1517.24,
-     -3778.67
+     1420.81,
+     -4101.65
     ],
     [
-     1517.34,
-     -3778.69
+     1422.62,
+     -4106.32
     ],
     [
-     1517.44,
-     -3778.69
+     1425.27,
+     -4112.87
     ],
     [
-     1517.54,
-     -3778.68
+     1442.35,
+     -4144.57
     ],
     [
-     1517.64,
-     -3778.66
+     1449.2,
+     -4154.51
     ],
     [
-     1517.73,
-     -3778.62
+     1453.19,
+     -4161.91
     ],
     [
-     1517.82,
-     -3778.58
+     1505.77,
+     -4256.75
     ],
     [
-     1517.9,
-     -3778.52
+     1557.03,
+     -4348.4
     ],
     [
-     1517.98,
-     -3778.46
+     1561.74,
+     -4359.51
     ],
     [
-     1525.47,
-     -3771.17
+     1571.71,
+     -4377.33
     ],
     [
-     1535.0,
-     -3763.75
+     1579.19,
+     -4390.99
     ],
     [
-     1539.41,
-     -3759.47
+     1586.12,
+     -4400.88
     ],
     [
-     1540.49,
-     -3758.54
+     1614.78,
+     -4453.17
     ],
     [
-     1541.62,
-     -3757.81
+     1637.77,
+     -4496.38
     ],
     [
-     1542.83,
-     -3757.23
+     1656.99,
+     -4533.69
     ],
     [
-     1544.11,
-     -3756.8
+     1688.55,
+     -4597.62
     ],
     [
-     1545.42,
-     -3756.54
+     1692.68,
+     -4608.97
     ],
     [
-     1546.77,
-     -3756.44
+     1700.63,
+     -4625.05
     ],
     [
-     1567.47,
-     -3756.12
+     1708.42,
+     -4641.33
     ],
     [
-     1579.45,
-     -3754.61
+     1714.79,
+     -4651.58
     ],
     [
-     1605.7,
-     -3754.2
+     1728.88,
+     -4681.02
     ],
     [
-     1650.1,
-     -3753.7
+     1746.59,
+     -4719.42
     ],
     [
-     1656.43,
-     -3754.32
+     1758.1,
+     -4745.17
     ],
     [
-     1650.1,
-     -3753.7
+     1769.44,
+     -4771.32
     ],
     [
-     1605.7,
-     -3754.2
+     1780.71,
+     -4798.13
     ],
     [
-     1579.45,
-     -3754.61
+     1797.64,
+     -4840.12
     ],
     [
-     1567.43,
-     -3753.48
+     1803.33,
+     -4854.93
     ],
     [
-     1546.56,
-     -3753.81
+     1806.41,
+     -4866.61
     ],
     [
-     1544.89,
-     -3753.95
+     1811.01,
+     -4878.57
     ],
     [
-     1543.25,
-     -3754.3
+     1818.98,
+     -4900.32
     ],
     [
-     1541.67,
-     -3754.86
+     1820.9,
+     -4904.18
     ],
     [
-     1540.17,
-     -3755.6
+     1824.26,
+     -4911.16
     ],
     [
-     1538.77,
-     -3756.54
+     1831.02,
+     -4930.36
     ],
     [
-     1537.56,
-     -3757.57
+     1849.29,
+     -4985.02
     ],
     [
-     1533.16,
-     -3761.86
+     1867.18,
+     -5041.57
     ],
     [
-     1525.47,
-     -3771.17
+     1891.64,
+     -5122.51
     ],
     [
-     1517.98,
-     -3778.46
+     1892.84,
+     -5128.96
     ],
     [
-     1517.9,
-     -3778.52
+     1893.82,
+     -5134.38
     ],
     [
-     1517.82,
-     -3778.58
+     1904.04,
+     -5168.9
     ],
     [
-     1517.73,
-     -3778.62
+     1908.72,
+     -5180.03
     ],
     [
-     1517.64,
-     -3778.66
+     1942.89,
+     -5295.41
     ],
     [
-     1517.54,
-     -3778.68
+     1959.27,
+     -5348.81
     ],
     [
-     1517.44,
-     -3778.69
+     1942.89,
+     -5295.41
     ],
     [
-     1517.34,
-     -3778.69
+     1908.72,
+     -5180.03
     ],
     [
-     1517.24,
-     -3778.67
+     1906.57,
+     -5168.15
     ],
     [
-     1517.14,
-     -3778.64
+     1896.35,
+     -5133.63
     ],
     [
-     1517.05,
-     -3778.61
+     1894.22,
+     -5128.54
     ],
     [
-     1516.97,
-     -3778.56
+     1891.64,
+     -5122.51
     ],
     [
-     1516.89,
-     -3778.5
+     1867.18,
+     -5041.57
     ],
     [
-     1516.81,
-     -3778.43
+     1849.29,
+     -4985.02
     ],
     [
-     1516.12,
-     -3777.68
+     1831.02,
+     -4930.36
     ],
     [
-     1513.36,
-     -3775.22
+     1824.26,
+     -4911.16
     ],
     [
-     1510.28,
-     -3773.11
+     1822.5,
+     -4903.6
     ],
     [
-     1501.58,
-     -3768.51
+     1821.46,
+     -4899.41
     ],
     [
-     1497.87,
-     -3766.89
+     1813.47,
+     -4877.63
     ],
     [
-     1494.03,
-     -3765.79
+     1808.87,
+     -4865.66
     ],
     [
-     1490.05,
-     -3765.22
+     1803.33,
+     -4854.93
     ],
     [
-     1407.0,
-     -3764.4
+     1797.64,
+     -4840.12
     ],
     [
-     1350.7,
-     -3765.6
+     1780.71,
+     -4798.13
     ],
     [
-     1310.32,
-     -3765.76
+     1769.44,
+     -4771.32
     ],
     [
-     1298.32,
-     -3764.48
+     1758.1,
+     -4745.17
     ],
     [
-     1273.39,
-     -3764.58
+     1746.59,
+     -4719.42
     ],
     [
-     1262.31,
-     -3764.65
+     1728.88,
+     -4681.02
     ],
     [
-     1250.32,
-     -3766.05
+     1714.79,
+     -4651.58
+    ],
+    [
+     1710.8,
+     -4640.19
+    ],
+    [
+     1702.99,
+     -4623.89
+    ],
+    [
+     1695.05,
+     -4607.8
+    ],
+    [
+     1688.55,
+     -4597.62
+    ],
+    [
+     1656.99,
+     -4533.69
+    ],
+    [
+     1637.77,
+     -4496.38
+    ],
+    [
+     1614.78,
+     -4453.17
+    ],
+    [
+     1586.12,
+     -4400.88
+    ],
+    [
+     1581.51,
+     -4389.72
+    ],
+    [
+     1574.01,
+     -4376.05
+    ],
+    [
+     1564.04,
+     -4358.22
+    ],
+    [
+     1557.03,
+     -4348.4
+    ],
+    [
+     1505.77,
+     -4256.75
+    ],
+    [
+     1453.19,
+     -4161.91
+    ],
+    [
+     1449.2,
+     -4154.51
+    ],
+    [
+     1444.67,
+     -4143.31
+    ],
+    [
+     1427.6,
+     -4111.62
+    ],
+    [
+     1423.6,
+     -4105.82
+    ],
+    [
+     1420.81,
+     -4101.65
+    ],
+    [
+     1403.97,
+     -4069.33
+    ],
+    [
+     1380.82,
+     -4023.09
+    ],
+    [
+     1360.22,
+     -3980.55
+    ],
+    [
+     1340.9,
+     -3939.52
+    ],
+    [
+     1323.82,
+     -3902.16
+    ],
+    [
+     1320.03,
+     -3890.7
+    ],
+    [
+     1305.06,
+     -3857.96
+    ],
+    [
+     1298.87,
+     -3847.59
+    ],
+    [
+     1290.64,
+     -3829.59
+    ],
+    [
+     1264.71,
+     -3773.03
+    ],
+    [
+     1263.99,
+     -3771.68
+    ],
+    [
+     1263.1,
+     -3770.44
+    ],
+    [
+     1262.06,
+     -3769.32
+    ],
+    [
+     1260.88,
+     -3768.34
+    ],
+    [
+     1259.59,
+     -3767.52
+    ],
+    [
+     1258.21,
+     -3766.86
+    ],
+    [
+     1256.75,
+     -3766.39
+    ],
+    [
+     1255.25,
+     -3766.11
+    ],
+    [
+     1253.73,
+     -3766.03
     ],
     [
      1211.1,
@@ -1618,24 +1820,24 @@
      -3767.5
     ],
     [
-     1028.48,
-     -3768.0
+     1127.66,
+     -3767.58
     ],
     [
-     1016.47,
-     -3766.73
+     1115.65,
+     -3766.31
     ],
     [
-     1005.59,
-     -3766.78
+     1079.65,
+     -3766.46
     ],
     [
-     980.47,
-     -3767.0
+     1067.66,
+     -3767.83
     ],
     [
-     968.48,
-     -3768.43
+     1005.6,
+     -3768.1
     ],
     [
      938.1,
@@ -1652,9 +1854,9 @@
    ],
    "cusp_m": [
     0.0,
-    777.17
+    2104.47
    ],
-   "length_m": 1556.35,
+   "length_m": 4209.06,
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
@@ -1663,6 +1865,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "City Railways, pp. 119-121"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"
     }
    ]
   },
@@ -2070,6 +2276,13 @@
     0.0,
     4859.81
    ],
+   "stub": {
+    "hold_m": 27.0,
+    "clear_m": 24.19,
+    "grade": "reconstructed",
+    "liberty": "L-1871-horse-railways-3868",
+    "basis": "The stub at each end of a double line holds one car. A following car waits on its own track with its horses' heads clear of the crossover until the car at the stub has left over it; the car at the stub stands only as long as the headway leaves (reconstructed: no source read gives the companies' terminal working)."
+   },
    "length_m": 9719.55,
    "sources": [
     {
@@ -2322,6 +2535,13 @@
     0.0,
     4861.92
    ],
+   "stub": {
+    "hold_m": 27.0,
+    "clear_m": 24.19,
+    "grade": "reconstructed",
+    "liberty": "L-1871-horse-railways-3868",
+    "basis": "The stub at each end of a double line holds one car. A following car waits on its own track with its horses' heads clear of the crossover until the car at the stub has left over it; the car at the stub stands only as long as the headway leaves (reconstructed: no source read gives the companies' terminal working)."
+   },
    "length_m": 9724.02,
    "sources": [
     {
@@ -3919,6 +4139,13 @@
     0.0,
     2028.38
    ],
+   "stub": {
+    "hold_m": 27.0,
+    "clear_m": 24.19,
+    "grade": "reconstructed",
+    "liberty": "L-1871-horse-railways-3868",
+    "basis": "The stub at each end of a double line holds one car. A following car waits on its own track with its horses' heads clear of the crossover until the car at the stub has left over it; the car at the stub stands only as long as the headway leaves (reconstructed: no source read gives the companies' terminal working)."
+   },
    "length_m": 4052.91,
    "sources": [
     {
@@ -4484,8 +4711,8 @@
      1896.8
     ],
     [
-     -17.8,
-     1895.8
+     -28.5,
+     1895.64
     ],
     [
      -90.34,
@@ -4648,7 +4875,7 @@
      3723.31
     ],
     [
-     -1972.94,
+     -1972.95,
      3748.5
     ],
     [
@@ -4860,8 +5087,8 @@
      1894.72
     ],
     [
-     -17.8,
-     1895.8
+     -28.5,
+     1895.64
     ],
     [
      88.6,
@@ -5157,6 +5384,86 @@
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
      "locator": "p. 99"
+    }
+   ]
+  },
+  {
+   "id": "sedgwick_street",
+   "operator": "ncr",
+   "section": "sedgwick_street",
+   "single": true,
+   "board": "SEDGWICK ST.",
+   "headway_s": 720,
+   "basis": "Edwards' 1871 timetable: cars 'for Sedgwick every twelve minutes', leaving 'cor. N. av. and Sedgwick'. Drawn on Sedgwick Street between Division Street and North Avenue, turning back short of Division (T-3868).",
+   "grade": "reconstructed",
+   "liberty": "L-1871-horse-railways-3844",
+   "cars": 2,
+   "turnouts_m": [
+    412.4
+   ],
+   "loop": [
+    [
+     -28.58,
+     1913.64
+    ],
+    [
+     -30.29,
+     2277.99
+    ],
+    [
+     -29.02,
+     2289.99
+    ],
+    [
+     -29.19,
+     2325.99
+    ],
+    [
+     -30.57,
+     2337.99
+    ],
+    [
+     -32.27,
+     2702.34
+    ],
+    [
+     -30.57,
+     2337.99
+    ],
+    [
+     -31.83,
+     2325.98
+    ],
+    [
+     -31.66,
+     2289.98
+    ],
+    [
+     -30.29,
+     2277.99
+    ],
+    [
+     -28.58,
+     1913.64
+    ]
+   ],
+   "cusp_m": [
+    0.0,
+    788.85
+   ],
+   "length_m": 1577.71,
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City Railway and Omnibus Routes, printed p. 53"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "City Railways, pp. 119-121"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"
     }
    ]
   }
@@ -5850,8 +6157,12 @@
      -3768.7
     ],
     [
-     968.48,
-     -3768.43
+     1005.6,
+     -3768.1
+    ],
+    [
+     1067.66,
+     -3767.83
     ]
    ]
   },
@@ -5859,24 +6170,20 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     968.48,
-     -3768.43
+     1067.66,
+     -3767.83
     ],
     [
-     980.49,
-     -3769.64
+     1079.66,
+     -3769.1
     ],
     [
-     1005.61,
-     -3769.42
+     1115.66,
+     -3768.95
     ],
     [
-     1016.48,
-     -3769.37
-    ],
-    [
-     1028.48,
-     -3768.0
+     1127.66,
+     -3767.58
     ]
    ],
    "turnout": true
@@ -5885,24 +6192,20 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     968.48,
-     -3768.43
+     1067.66,
+     -3767.83
     ],
     [
-     980.47,
-     -3767.0
+     1079.65,
+     -3766.46
     ],
     [
-     1005.59,
-     -3766.78
+     1115.65,
+     -3766.31
     ],
     [
-     1016.47,
-     -3766.73
-    ],
-    [
-     1028.48,
-     -3768.0
+     1127.66,
+     -3767.58
     ]
    ],
    "turnout": true
@@ -5911,8 +6214,8 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1028.48,
-     -3768.0
+     1127.66,
+     -3767.58
     ],
     [
      1145.9,
@@ -5923,8 +6226,52 @@
      -3766.3
     ],
     [
-     1250.32,
-     -3766.05
+     1253.73,
+     -3766.03
+    ],
+    [
+     1255.25,
+     -3766.11
+    ],
+    [
+     1256.75,
+     -3766.39
+    ],
+    [
+     1258.21,
+     -3766.86
+    ],
+    [
+     1259.59,
+     -3767.52
+    ],
+    [
+     1260.88,
+     -3768.34
+    ],
+    [
+     1262.06,
+     -3769.32
+    ],
+    [
+     1263.1,
+     -3770.44
+    ],
+    [
+     1263.99,
+     -3771.68
+    ],
+    [
+     1264.71,
+     -3773.03
+    ],
+    [
+     1290.64,
+     -3829.59
+    ],
+    [
+     1298.87,
+     -3847.59
     ]
    ]
   },
@@ -5932,24 +6279,20 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1250.32,
-     -3766.05
+     1298.87,
+     -3847.59
     ],
     [
-     1262.33,
-     -3767.29
+     1302.66,
+     -3859.05
     ],
     [
-     1273.41,
-     -3767.22
+     1317.63,
+     -3891.79
     ],
     [
-     1298.33,
-     -3767.12
-    ],
-    [
-     1310.32,
-     -3765.76
+     1323.82,
+     -3902.16
     ]
    ],
    "turnout": true
@@ -5958,24 +6301,20 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1250.32,
-     -3766.05
+     1298.87,
+     -3847.59
     ],
     [
-     1262.31,
-     -3764.65
+     1305.06,
+     -3857.96
     ],
     [
-     1273.39,
-     -3764.58
+     1320.03,
+     -3890.7
     ],
     [
-     1298.32,
-     -3764.48
-    ],
-    [
-     1310.32,
-     -3765.76
+     1323.82,
+     -3902.16
     ]
    ],
    "turnout": true
@@ -5984,104 +6323,28 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1310.32,
-     -3765.76
+     1323.82,
+     -3902.16
     ],
     [
-     1350.7,
-     -3765.6
+     1340.9,
+     -3939.52
     ],
     [
-     1407.0,
-     -3764.4
+     1360.22,
+     -3980.55
     ],
     [
-     1490.05,
-     -3765.22
+     1380.82,
+     -4023.09
     ],
     [
-     1494.03,
-     -3765.79
+     1403.97,
+     -4069.33
     ],
     [
-     1497.87,
-     -3766.89
-    ],
-    [
-     1501.58,
-     -3768.51
-    ],
-    [
-     1510.28,
-     -3773.11
-    ],
-    [
-     1513.36,
-     -3775.22
-    ],
-    [
-     1516.12,
-     -3777.68
-    ],
-    [
-     1516.81,
-     -3778.43
-    ],
-    [
-     1516.89,
-     -3778.5
-    ],
-    [
-     1516.97,
-     -3778.56
-    ],
-    [
-     1517.05,
-     -3778.61
-    ],
-    [
-     1517.14,
-     -3778.64
-    ],
-    [
-     1517.24,
-     -3778.67
-    ],
-    [
-     1517.34,
-     -3778.69
-    ],
-    [
-     1517.44,
-     -3778.69
-    ],
-    [
-     1517.54,
-     -3778.68
-    ],
-    [
-     1517.64,
-     -3778.66
-    ],
-    [
-     1517.73,
-     -3778.62
-    ],
-    [
-     1517.82,
-     -3778.58
-    ],
-    [
-     1517.9,
-     -3778.52
-    ],
-    [
-     1517.98,
-     -3778.46
-    ],
-    [
-     1525.47,
-     -3771.17
+     1420.81,
+     -4101.65
     ]
    ]
   },
@@ -6089,48 +6352,24 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1525.47,
-     -3771.17
+     1420.81,
+     -4101.65
     ],
     [
-     1535.0,
-     -3763.75
+     1422.62,
+     -4106.32
     ],
     [
-     1539.41,
-     -3759.47
+     1425.27,
+     -4112.87
     ],
     [
-     1540.49,
-     -3758.54
+     1442.35,
+     -4144.57
     ],
     [
-     1541.62,
-     -3757.81
-    ],
-    [
-     1542.83,
-     -3757.23
-    ],
-    [
-     1544.11,
-     -3756.8
-    ],
-    [
-     1545.42,
-     -3756.54
-    ],
-    [
-     1546.77,
-     -3756.44
-    ],
-    [
-     1567.47,
-     -3756.12
-    ],
-    [
-     1579.45,
-     -3754.61
+     1449.2,
+     -4154.51
     ]
    ],
    "turnout": true
@@ -6139,48 +6378,24 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1525.47,
-     -3771.17
+     1420.81,
+     -4101.65
     ],
     [
-     1533.16,
-     -3761.86
+     1423.6,
+     -4105.82
     ],
     [
-     1537.56,
-     -3757.57
+     1427.6,
+     -4111.62
     ],
     [
-     1538.77,
-     -3756.54
+     1444.67,
+     -4143.31
     ],
     [
-     1540.17,
-     -3755.6
-    ],
-    [
-     1541.67,
-     -3754.86
-    ],
-    [
-     1543.25,
-     -3754.3
-    ],
-    [
-     1544.89,
-     -3753.95
-    ],
-    [
-     1546.56,
-     -3753.81
-    ],
-    [
-     1567.43,
-     -3753.48
-    ],
-    [
-     1579.45,
-     -3754.61
+     1449.2,
+     -4154.51
     ]
    ],
    "turnout": true
@@ -6189,20 +6404,340 @@
    "section": "twenty_second_street",
    "pts": [
     [
-     1579.45,
-     -3754.61
+     1449.2,
+     -4154.51
     ],
     [
-     1605.7,
-     -3754.2
+     1453.19,
+     -4161.91
     ],
     [
-     1650.1,
-     -3753.7
+     1505.77,
+     -4256.75
     ],
     [
-     1663.4,
-     -3755.0
+     1557.03,
+     -4348.4
+    ]
+   ]
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1557.03,
+     -4348.4
+    ],
+    [
+     1561.74,
+     -4359.51
+    ],
+    [
+     1571.71,
+     -4377.33
+    ],
+    [
+     1579.19,
+     -4390.99
+    ],
+    [
+     1586.12,
+     -4400.88
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1557.03,
+     -4348.4
+    ],
+    [
+     1564.04,
+     -4358.22
+    ],
+    [
+     1574.01,
+     -4376.05
+    ],
+    [
+     1581.51,
+     -4389.72
+    ],
+    [
+     1586.12,
+     -4400.88
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1586.12,
+     -4400.88
+    ],
+    [
+     1614.78,
+     -4453.17
+    ],
+    [
+     1637.77,
+     -4496.38
+    ],
+    [
+     1656.99,
+     -4533.69
+    ],
+    [
+     1688.55,
+     -4597.62
+    ]
+   ]
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1688.55,
+     -4597.62
+    ],
+    [
+     1692.68,
+     -4608.97
+    ],
+    [
+     1700.63,
+     -4625.05
+    ],
+    [
+     1708.42,
+     -4641.33
+    ],
+    [
+     1714.79,
+     -4651.58
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1688.55,
+     -4597.62
+    ],
+    [
+     1695.05,
+     -4607.8
+    ],
+    [
+     1702.99,
+     -4623.89
+    ],
+    [
+     1710.8,
+     -4640.19
+    ],
+    [
+     1714.79,
+     -4651.58
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1714.79,
+     -4651.58
+    ],
+    [
+     1728.88,
+     -4681.02
+    ],
+    [
+     1746.59,
+     -4719.42
+    ],
+    [
+     1758.1,
+     -4745.17
+    ],
+    [
+     1769.44,
+     -4771.32
+    ],
+    [
+     1780.71,
+     -4798.13
+    ],
+    [
+     1797.64,
+     -4840.12
+    ],
+    [
+     1803.33,
+     -4854.93
+    ]
+   ]
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1803.33,
+     -4854.93
+    ],
+    [
+     1806.41,
+     -4866.61
+    ],
+    [
+     1811.01,
+     -4878.57
+    ],
+    [
+     1818.98,
+     -4900.32
+    ],
+    [
+     1820.9,
+     -4904.18
+    ],
+    [
+     1824.26,
+     -4911.16
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1803.33,
+     -4854.93
+    ],
+    [
+     1808.87,
+     -4865.66
+    ],
+    [
+     1813.47,
+     -4877.63
+    ],
+    [
+     1821.46,
+     -4899.41
+    ],
+    [
+     1822.5,
+     -4903.6
+    ],
+    [
+     1824.26,
+     -4911.16
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1824.26,
+     -4911.16
+    ],
+    [
+     1831.02,
+     -4930.36
+    ],
+    [
+     1849.29,
+     -4985.02
+    ],
+    [
+     1867.18,
+     -5041.57
+    ],
+    [
+     1891.64,
+     -5122.51
+    ]
+   ]
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1891.64,
+     -5122.51
+    ],
+    [
+     1892.84,
+     -5128.96
+    ],
+    [
+     1893.82,
+     -5134.38
+    ],
+    [
+     1904.04,
+     -5168.9
+    ],
+    [
+     1908.72,
+     -5180.03
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1891.64,
+     -5122.51
+    ],
+    [
+     1894.22,
+     -5128.54
+    ],
+    [
+     1896.35,
+     -5133.63
+    ],
+    [
+     1906.57,
+     -5168.15
+    ],
+    [
+     1908.72,
+     -5180.03
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "twenty_second_street",
+   "pts": [
+    [
+     1908.72,
+     -5180.03
+    ],
+    [
+     1942.89,
+     -5295.41
+    ],
+    [
+     1961.33,
+     -5355.5
     ]
    ]
   },
@@ -8703,8 +9238,8 @@
      1896.8
     ],
     [
-     -17.8,
-     1895.8
+     -28.5,
+     1895.64
     ],
     [
      -90.34,
@@ -9011,7 +9546,7 @@
      3723.31
     ],
     [
-     -1972.94,
+     -1972.95,
      3748.5
     ],
     [
@@ -9265,6 +9800,76 @@
     [
      -423.0,
      1890.3
+    ]
+   ]
+  },
+  {
+   "section": "sedgwick_street",
+   "pts": [
+    [
+     -28.5,
+     1895.64
+    ],
+    [
+     -30.29,
+     2277.99
+    ]
+   ]
+  },
+  {
+   "section": "sedgwick_street",
+   "pts": [
+    [
+     -30.29,
+     2277.99
+    ],
+    [
+     -29.02,
+     2289.99
+    ],
+    [
+     -29.19,
+     2325.99
+    ],
+    [
+     -30.57,
+     2337.99
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "sedgwick_street",
+   "pts": [
+    [
+     -30.29,
+     2277.99
+    ],
+    [
+     -31.66,
+     2289.98
+    ],
+    [
+     -31.83,
+     2325.98
+    ],
+    [
+     -30.57,
+     2337.99
+    ]
+   ],
+   "turnout": true
+  },
+  {
+   "section": "sedgwick_street",
+   "pts": [
+    [
+     -30.57,
+     2337.99
+    ],
+    [
+     -32.3,
+     2709.34
     ]
    ]
   }

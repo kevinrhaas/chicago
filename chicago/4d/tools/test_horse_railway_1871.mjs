@@ -107,6 +107,37 @@ for (const sv of doc.services) {
   for (let i = 1; i < outs.length; i++) assert.ok(outs[i] - outs[i - 1] > 40, `${sv.id}: cars bunched (${(outs[i] - outs[i - 1]).toFixed(1)} m)`);
   for (const p of places) assert.ok(p.speed <= car.speed_m_s + 1e-6 && p.s >= 0 && p.s <= path.length + 1e-6);
 }
+// T-3868: two cars never stand on one stub. Over a whole timetable period, sampled every half second,
+// no two cars of a double line overlap (each the car from its back dash to its leaders' noses, and at a
+// stand both ends, where the team is walked round); where a stand at the stub would outlast the headway
+// (State Street at Lake: a car a minute) the next car waits back at the stub's crossover.
+{
+  const { footprintOfPose } = await import(new URL('renderers/web/js/team-drive.js', here).href);
+  const { overlaps } = await import(new URL('renderers/web/js/transport-crossings.js', here).href);
+  const hw = car.width_m / 2 + .05, team = car.horse_ahead_m + 1.4, tail = car.body_m / 2 + car.platform_m, both = Math.max(team, tail);
+  for (const sv of doc.services.filter(s => !s.single)) {
+    assert.ok(sv.stub && sv.stub.hold_m > 0 && sv.stub.clear_m > 0, `${sv.id}: its stubs' room`);
+    const path = R.pathOf(sv.loop, true);
+    const tt = R.createTimetable({ ...sv, length_m: path.length }, car);
+    assert.ok(tt.stand >= R.STAND_MIN_S, `${sv.id}: a stand at the stub of ${tt.stand.toFixed(1)} s is time to walk the team round`);
+    if (tt.hold) assert.ok(tt.wait < sv.headway_s - 10, `${sv.id}: a car waits ${tt.wait.toFixed(1)} s, gone before the next comes up`);
+    let held = 0;
+    for (let t = 0; t < tt.period; t += 0.5) {
+      const prints = [];
+      for (let k = 0; k < tt.count; k++) {
+        const pl = tt.place(t + k * sv.headway_s), p = path.at(pl.s);
+        if (pl.hold) held++;
+        prints.push({ k, pl, print: footprintOfPose({ e: p.e, n: p.n, yaw: Math.atan2(p.de, -p.dn) }, pl.dwell ? [-hw, -both, hw, both] : [-hw, -tail, hw, team]) });
+        const standing = prints.filter(x => x.pl.dwell);
+        assert.ok(new Set(standing.map(x => x.pl.dwell.end)).size === standing.length, `${sv.id}: two cars stand at one stub at t=${t}`);
+      }
+      for (let i = 0; i < prints.length; i++) for (let j = i + 1; j < prints.length; j++) {
+        assert.ok(!overlaps(prints[i].print, prints[j].print), `${sv.id}: cars ${prints[i].k} and ${prints[j].k} overlap at t=${t} (s ${prints[i].pl.s.toFixed(1)}, ${prints[j].pl.s.toFixed(1)})`);
+      }
+    }
+    if (sv.id === 'state_street') assert.ok(tt.hold > 0 && held > 0, 'State Street: a following car waits at the stub crossover');
+  }
+}
 assert.equal(R.runDistance(0, 100, 2), 0);
 assert.ok(Math.abs(R.runDistance(R.runTime(100, 2), 100, 2) - 100) < 1e-6);
 
