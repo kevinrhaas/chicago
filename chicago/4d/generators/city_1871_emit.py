@@ -987,11 +987,14 @@ class City:
             on[a].append((e,n));on[b].append((e,n))
         # pieces: every run cut at the junctions that lie on it
         pieces=[]
+        base_on=collections.defaultdict(list)
+        for e,n,a,b in getattr(self,"base_junctions",self.junctions):
+            base_on[a].append((e,n));base_on[b].append((e,n))
         for ri,(r,run) in enumerate(runs):
             row=[]
             for si,(a,b) in enumerate(zip(run,run[1:])):
                 L=math.dist(a,b);cuts=[]
-                for q in on.get(r.get("name"),()):
+                for q in (on if r.get("overlay") else base_on).get(r.get("name"),()):
                     u=((q[0]-a[0])*(b[0]-a[0])+(q[1]-a[1])*(b[1]-a[1]))/L/L
                     if 2/L<u<1-2/L and segdist(q,a,b)<.75:cuts.append(u)
                 pts=[a]+[(round(a[0]+(b[0]-a[0])*u,3),round(a[1]+(b[1]-a[1])*u,3)) for u in sorted(set(round(u,4) for u in cuts))]+[b]
@@ -1029,7 +1032,9 @@ class City:
                 m=mid(x[2],x[3]);u=((m[0]-f[0])*(t[0]-f[0])+(m[1]-f[1])*(t[1]-f[1]))/L/L
                 if 0<=u<=1 and segdist(m,f,t)<25:mark(x,"woodblock","report_1871")
         budget=lambda kind,div:pav["totals"][kind+"_lineal_ft"].get(div,0)*.3048
-        named=[x for x in segs if x[4] and x[5].get("alignment")!="reconstructed_grid"]
+        # T-3868: an overlay street (read from the 1870 map for its horse railway) is dirt; it takes
+        # none of the report's pavement from the streets that had it before it was carried.
+        named=[x for x in segs if x[4] and x[5].get("alignment")!="reconstructed_grid" and not x[5].get("overlay")]
         # boulders: the river streets, the blocks running along the water (within
         # 100 m of the bank and within 25 degrees of its line), nearest first, to
         # each division's figure
@@ -1795,6 +1800,9 @@ class City:
             return [q for q,f in zip(run,keep) if f]
         runs=[(r,[tuple(round(v,3) for v in q) for q in simplify(run)]) for r,run in runs]
         self.junctions=self.street_junctions(runs)
+        # T-3868: the streets as they were before the overlay streets were carried, whose
+        # junctions alone cut the older streets' runs, so those keep their segments as they were.
+        self.base_junctions=self.street_junctions([x for x in runs if not x[0].get("overlay")]) if self.overlays else self.junctions
         runs,surface=self.surface_plan(runs)
         carriage=collections.defaultdict(list)
         for ri,(r,run) in enumerate(runs):

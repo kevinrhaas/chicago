@@ -18,7 +18,8 @@ const {cityContextCard}=await import('../renderers/web/js/city-context.js');
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const doc=read('data/context/1871.json');
 const streetDoc=read('data/street_trees/1871.json');
-assert.equal(doc.trees.length,3543,'the current context planting is preserved');
+// T-3868: the four context trees standing on Sedgwick Street's and Cottage Grove Avenue's courses are left out.
+assert.equal(doc.trees.length,3539,'the current context planting is preserved');
 assert.equal(streetDoc.trees.length,6693,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
