@@ -1,7 +1,7 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-3865: the 1871 city recordings are hosted (2026-11-29); nothing requested now",
-  "cues": "",
-  "max_usd": 0,
+  "request": "T-3889 (owner, 2026-11-29, chose to generate new cues): the arrival's five time-portal cues, one take each, $3.00 at fal's list price",
+  "cues": "portal-now,portal-1904,portal-1871,portal-1835,portal-1812",
+  "max_usd": 3.5,
   "host": []
 }
