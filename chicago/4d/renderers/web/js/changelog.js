@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3347, ts: '2026-11-29T04:08:16.262Z', date: 'Nov 28, 2026, 10:08 PM CT', title: 'Smoother frame rate on every device, and in the cloud', kind: 'fix',
+    items: [
+      'The town draws up to five times as many frames a second at High and phone detail in 1904.',
+      'Cloud play turns at about 60% more frames a second.',
+      'The cloud picture streams at a steady 60 a second and eases its quality on a slow line.',
+    ] },
   { v: 3346, ts: '2026-11-29T02:19:32.697Z', date: 'Nov 28, 2026, 8:19 PM CT', title: 'Email accounts are confirmed, and invitations sign you in', kind: 'improvement',
     items: [
       'A new email-and-password account gets a confirmation email; cloud play waits for the confirmed address.',
