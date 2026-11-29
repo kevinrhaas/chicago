@@ -107,6 +107,28 @@ def drag(c, secs):
     c.call("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
 
 
+def levels(c, t):
+    """Full, Balanced and Light at one stand: each read standing and turning, twice, after the
+    level has loaded and settled; then the level the town chose is put back."""
+    keys = ("raf_per_s", "gap_median_ms", "gap_p90_ms", "town_fps", "draw_calls", "triangles")
+    chose = evaluate(c, "window.__chicago4d.detail")
+    print("level the town chose:", chose, "| window:", json.dumps({k: v for k, v in evaluate(c, READ).items() if k in ("dpr", "css")}))
+    for level in ("full", "balanced", "light", "full"):
+        evaluate(c, f"window.__chicago4d.setDetail('{level}')")
+        time.sleep(20)
+        for i in (1, 2):
+            stand = {k: v for k, v in evaluate(c, READ).items() if k in keys}
+            d = CDP(t["webSocketDebuggerUrl"])
+            th = threading.Thread(target=drag, args=(d, 4))
+            th.start()
+            time.sleep(0.3)
+            turn = {k: v for k, v in evaluate(c, READ).items() if k in keys}
+            th.join()
+            print(f"{level} #{i} standing:", json.dumps(stand))
+            print(f"{level} #{i} turning: ", json.dumps(turn))
+    evaluate(c, f"window.__chicago4d.setDetail('{chose}')")
+
+
 def main():
     # Pages left by an earlier probe would hide the town behind them.
     for p in json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json")):
@@ -115,6 +137,10 @@ def main():
     t = target()
     print("page:", t.get("url", "")[:80].split("#")[0])
     c = CDP(t["webSocketDebuggerUrl"])
+    if "levels" in sys.argv[1:]:
+        c.call("Page.bringToFront")
+        levels(c, t)
+        return
     print("standing:", json.dumps(evaluate(c, READ)))
     # The same count on an empty page beside it: whether the browser itself paces every page slowly.
     try:

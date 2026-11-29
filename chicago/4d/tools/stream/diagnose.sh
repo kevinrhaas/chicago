@@ -8,9 +8,13 @@
 # machine/cdp_probe.py from that branch inside the town's network: the town's own frame rate and
 # where its main thread spends a turn of the camera.
 #
-#   bash tools/stream/diagnose.sh [branch]
+#   bash tools/stream/diagnose.sh [branch] [levels]
+#
+# `levels` compares the town's detail levels at one stand instead: Full, Balanced and Light, each
+# read standing and turning, then the level the town chose is put back.
 set -uo pipefail
-REF=${1:-dev}
+REF=${1:-dev}; MODE=${2:-}
+[[ -z "$MODE" || "$MODE" == levels ]] || { echo "unknown mode: $MODE"; exit 1; }
 PROJECT=${PROJECT:-chicago-stream}
 read -r NAME ZONE < <(gcloud compute instances list --project "$PROJECT" --filter='labels.app=chicago-stream' \
   --sort-by=~creationTimestamp --format='value(name,zone.basename())' | head -1)
@@ -31,4 +35,4 @@ REMOTE
 PROBE="https://raw.githubusercontent.com/kevinrhaas/chicago/$REF/chicago/4d/tools/stream/machine/cdp_probe.py"
 echo "== town (browser debugging port)"
 curl -sfL "$PROBE" | gcloud compute ssh "$NAME" --project "$PROJECT" --zone "$ZONE" --quiet \
-  --command 'sudo nsenter -t "$(sudo docker inspect -f "{{.State.Pid}}" town)" -n python3 -'
+  --command "sudo nsenter -t \"\$(sudo docker inspect -f '{{.State.Pid}}' town)\" -n python3 - $MODE"
