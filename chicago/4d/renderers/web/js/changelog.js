@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3362, ts: '2026-11-29T08:49:33.383Z', date: 'Nov 29, 2026, 2:49 AM CT', title: 'The fire night\'s people pass you in free roam', kind: 'feature',
+    items: [
+      'With the fire clock open, families pass on your street dragging trunks, carrying bundles, feather beds and a sick neighbour.',
+      'Near the flames they run; far off, people watch. They pass again and again, on every block.',
+      'The fire clock folds down to one line, and says how far off the burning buildings are.',
+    ] },
   { v: 3361, ts: '2026-11-29T07:33:06.320Z', date: 'Nov 29, 2026, 1:33 AM CT', title: 'Church spires, grain elevators and smokestacks over 1871 and 1904', kind: 'feature',
     items: [
       'Seen from above, both cities now show their churches\' towers and spires where the period directories place them.',
