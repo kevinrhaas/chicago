@@ -116,6 +116,7 @@ import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
+import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
@@ -4600,8 +4601,12 @@ async function boot() {
           placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, provenance: entry.provenance ?? null } };
     };
     const dayClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
+      // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
+      // not the one whose work work-activity.js draws with its own kit and hands.
+      tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
       openCard: (actor) => api.humans.select(actor.id),
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
@@ -4679,6 +4684,7 @@ async function boot() {
         import('./work-activity.js'), getOptional('humans/work_1812.json'),
       ]);
       if (workConfig) {
+        for (const t of workConfig.tasks ?? []) workActors.add(t.actor_id);
         api.workActivity = createWorkActivity({ humans: api.humans, days: api.days, config: workConfig,
           assetBase: bases.assetBase, sceneRoot: scene3d, confidence,
           onError: message => problems.push({ layer: 'humans', error: message }) });
