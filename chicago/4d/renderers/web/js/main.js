@@ -33,7 +33,7 @@ import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
-import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment } from './moment.js';
+import { normalMoment, parseMoment, momentLink, momentFits, nearestOpen, stampMoment, landMoment } from './moment.js';
 import { huntSet, huntSpotSafe } from './photo-hunt.js';
 import './strings/moment.js';
 // T-3672: a teacher's route, read from its link once and opened after the landing.
@@ -8189,13 +8189,19 @@ async function boot() {
       }
       if (api.welcome?.state === 'welcome') api.welcome.enter('spawn');
       travel.stop('shared-moment'); follow.stop('input');
-      if (sharedMoment.season) await api.season.set(sharedMoment.season,
-        { transient: true, date: sharedMoment.date ?? null });
-      if (sharedMoment.hour) await api.timeOfDay.set(sharedMoment.hour, { date: sharedMoment.date ?? undefined, transient: true });
-      hud.setFly(sharedMoment.altitude !== null, { announce: false });
-      walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,
-        yaw_deg: sharedMoment.bearing, pitch_deg: sharedMoment.pitch, altitude_m: sharedMoment.altitude });
-      target?.invalidate();
+      // T-3854: stand at the spot first; the season's regrown trees come in around the visitor.
+      // The stand used to wait on them, and a link with season= sat at the start spot for minutes.
+      const { seasoned } = await landMoment(sharedMoment, {
+        stand: () => {
+          hud.setFly(sharedMoment.altitude !== null, { announce: false });
+          walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,
+            yaw_deg: sharedMoment.bearing, pitch_deg: sharedMoment.pitch, altitude_m: sharedMoment.altitude });
+          target?.invalidate();
+        },
+        season: (s, opts) => api.season.set(s, opts),
+        hour: (h, opts) => api.timeOfDay.set(h, opts),
+      });
+      api.momentSeasoned = seasoned;
       let missingPerson = false;
       if (sharedMoment.person) {
         const directory = await peopleDirectory.load().catch(() => null);
