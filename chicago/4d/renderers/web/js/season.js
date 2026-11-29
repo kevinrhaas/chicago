@@ -16,6 +16,7 @@
  */
 
 import * as THREE from 'three';
+import { datedLeafColour } from './tree-phenology.js';
 
 export const SEASONS = ['summer', 'spring', 'fall', 'winter'];
 
@@ -58,6 +59,11 @@ export const SEASON_CROWN = Object.freeze({
   winter: { leafCover: 0 },
 });
 
+/** The same date lights the sun and grows the crown. */
+export function seasonCrown(season, date) {
+  return { ...(SEASON_CROWN[season] ?? {}), name: season, date };
+}
+
 /** What the street elms show in each season (street-trees.js modes). */
 export const SEASON_TREE_MODE = { summer: 'summer', spring: 'spring', fall: 'fall', winter: 'winter' };
 
@@ -80,6 +86,7 @@ export const seasonUniforms = {
   //   uChiStraw  the sward and the forbs dead to straw (fall partly, winter all)
   //   uChiBare   winter's leafless sprays: twig grey-brown
   uChiFresh: { value: 0 },
+  uChiSpringView: { value: 0 }, // July flowers stay withheld throughout spring.
   uChiTurn: { value: 0 },
   uChiStraw: { value: 0 },
   uChiBare: { value: 0 },
@@ -94,15 +101,17 @@ const LOOK = {
 };
 
 /** Set the shared uniforms for a season. Returns the season actually applied. */
-export function applySeasonLook(season) {
+export function applySeasonLook(season, date = null) {
   const s = SEASONS.includes(season) ? season : 'summer';
   const l = LOOK[s];
+  const leaf = datedLeafColour(s, date);
   seasonUniforms.uChiSnow.value = l.snow;
   seasonUniforms.uChiGreen.value.set(...l.green);
   seasonUniforms.uChiBrown.value = l.brown;
   seasonUniforms.uChiLitter.value = l.litter;
-  seasonUniforms.uChiFresh.value = l.fresh;
-  seasonUniforms.uChiTurn.value = l.turn;
+  seasonUniforms.uChiFresh.value = leaf?.fresh ?? l.fresh;
+  seasonUniforms.uChiSpringView.value = s === 'spring' ? 1 : 0;
+  seasonUniforms.uChiTurn.value = leaf?.turn ?? l.turn;
   seasonUniforms.uChiStraw.value = l.straw;
   seasonUniforms.uChiBare.value = l.bare;
   return s;
@@ -120,6 +129,7 @@ uniform vec3 uChiGreen;
 uniform float uChiBrown;
 uniform float uChiLitter;
 uniform float uChiFresh;
+uniform float uChiSpringView;
 uniform float uChiTurn;
 uniform float uChiStraw;
 uniform float uChiBare;
@@ -253,7 +263,7 @@ vec3 chiFoliage(vec3 c, vec2 xz, float role) {
   float petal = (1.0 - green) * smoothstep(0.3, 0.55, sat) * step(0.5, role) * step(role, 1.5);
   // Spring: first leaf is paler and yellower; a flower of July is still leaf.
   c = mix(c, c * vec3(1.06, 1.16, 0.70) + vec3(0.010, 0.016, 0.0), green * uChiFresh);
-  c = mix(c, vec3(luma) * vec3(0.78, 1.18, 0.62), petal * uChiFresh * 0.85);
+  c = mix(c, vec3(luma) * vec3(0.78, 1.18, 0.62), petal * uChiSpringView * 0.85);
   if (role < 0.5) {
     // Fall: which colour a crown turns is a matter of place (species and soil),
     // so the noise is coarse: a stand reads as one tree yellow, the next orange.

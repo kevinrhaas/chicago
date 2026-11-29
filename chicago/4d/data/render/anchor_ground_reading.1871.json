@@ -306,15 +306,15 @@
     },
     {
       "id": "fire_state_kinzie",
-      "local_e": 835,
-      "local_n": 210,
+      "local_e": 816,
+      "local_n": 226,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 90,
+      "margin_m": 120,
       "inside_a_roof": null
     },
     {

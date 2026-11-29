@@ -1454,6 +1454,26 @@ function trackPictureFiles(p) {
 }
 async function settlePictureWork(p, filesOnWire) {
   const from = Date.now();
+  await p.evaluate(() => new Promise((done) => {
+    const w = window;
+    if (!w.__chiRafHold) {
+      const raf = w.requestAnimationFrame.bind(w);
+      const caf = w.cancelAnimationFrame.bind(w);
+      const h = { raf, on: false, held: new Map(), next: 0 };
+      w.requestAnimationFrame = (cb) => {
+        if (!h.on) return raf(cb);
+        const id = -(++h.next);
+        h.held.set(id, cb);
+        return id;
+      };
+      w.cancelAnimationFrame = (id) => (id < 0 ? h.held.delete(id) : caf(id));
+      w.__chiRafHold = h;
+    }
+    w.__chiRafHold.on = true;
+    // Native rAF callbacks run in the order asked, so this one resolves after
+    // the frame the loop had already requested: nothing is drawing at the shot.
+    w.__chiRafHold.raf(() => done());
+  }));
   const peak = { decoding: 0, reading: 0, transcoding: 0, files: 0 };
   let quietSince = null;
   let last = null;
@@ -21309,6 +21329,9 @@ for (const [label, viewport, touch] of [
           'livery_2129_indiana',
           // T-3130: the ice-cream works rising on 1605-1613 Indiana.
           'ice_cream_works_1605_indiana',
+          // T-3840: the 2133 Indiana corner at 22nd Street, the one seen lot no sheet census read.
+          'corner_block_2133_indiana',
+          'house_212_e22nd',
           // T-3151: Indiana Avenue's east frontage 18th-20th and the row at 213-217 E. 18th, off sheet 27
           // (T-3011's background row, which they replace, is gone).
           'house_1801_indiana',

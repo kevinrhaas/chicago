@@ -1,0 +1,181 @@
+/**
+ * fire-clock.js — the Great Fire in free roam, on a clock the visitor runs (T-3816, second part).
+ *
+ * The owner, 2026-11-28: free roam "starting at the O'Leary barn at the start of the fire", to
+ * "watch [and] follow the burn/spread across the city in real time and or ... jump forward to a
+ * specific time", "jump to an area in the city just outside the burning area", and "speed up
+ * the city burn speed so it is not real time but you can walk through the city".
+ *
+ * This module is the clock's arithmetic, kept apart from the page (fire-clock-view.js is the bar,
+ * main.js wires it to the fire, the sky and the walker):
+ *   - the clock's span, the fire's own (data/fire/1871.json start/end) with a quarter hour before;
+ *   - the speeds offered, in fire seconds to the real second;
+ *   - the moments to jump to, the Great Fire jaunt's stops at their hours (its places are the
+ *     scene's `fire_*` anchors, built to their photographs);
+ *   - the clock's words (weekday, date, time of day) from the accounts' local clock;
+ *   - the fire's edge: a place on the 1871 streets the front reaches a few minutes from now,
+ *     nearest the visitor, facing the way it comes from.
+ */
+import { minutesOf, isoOf } from './fire-map.js';
+import { streetChains, alongChain } from './fire-crowd.js';
+
+export const FIRE_START = '1871-10-08T21:00';
+export const FIRE_END = '1871-10-10T04:00';
+/** The clock runs from a quarter hour before the barn catches to the end of the fire. */
+export const CLOCK_FROM = '1871-10-08T20:45';
+export const CLOCK_TO = FIRE_END;
+
+/** The speeds, fire seconds to the real second. Real time first: the owner's "in real time". */
+export const RATES = Object.freeze([1, 10, 60, 300, 900]);
+export const DEFAULT_RATE = 1;
+
+/**
+ * The moments: the Great Fire jaunt's twelve stops at their hours, each at its anchor (the view
+ * the jaunt stands at). tools/test_fire_clock.mjs holds them to data/jaunts/the-great-fire.json.
+ */
+export const MOMENTS = Object.freeze([
+  { id: 'oleary-barn', at: '1871-10-08T21:00', anchor: 'fire_oleary_barn' },
+  { id: 'st-pauls', at: '1871-10-08T22:30', anchor: 'fire_st_pauls' },
+  { id: 'parmelee', at: '1871-10-08T23:30', anchor: 'fire_parmelee_stables' },
+  { id: 'court-house', at: '1871-10-09T01:30', anchor: 'fire_court_house' },
+  { id: 'sherman-house', at: '1871-10-09T02:05', anchor: 'fire_sherman_house' },
+  { id: 'crosbys', at: '1871-10-09T02:20', anchor: 'fire_crosbys' },
+  { id: 'north-side', at: '1871-10-09T02:30', anchor: 'fire_state_kinzie' },
+  { id: 'water-works', at: '1871-10-09T03:20', anchor: 'fire_water_works' },
+  { id: 'tribune', at: '1871-10-09T07:30', anchor: 'fire_tribune' },
+  { id: 'state-street', at: '1871-10-09T08:00', anchor: 'fire_field_leiter' },
+  { id: 'ogden-house', at: '1871-10-09T12:00', anchor: 'fire_ogden_house' },
+  { id: 'old-cemetery', at: '1871-10-09T18:30', anchor: 'fire_old_cemetery' },
+]);
+export const BARN = MOMENTS[0];
+
+/** The clock's minutes (from 1871-10-08T00:00), held to its span. */
+export function clampMinute(m) {
+  const lo = minutesOf(CLOCK_FROM), hi = minutesOf(CLOCK_TO);
+  return Math.max(lo, Math.min(hi, Number.isFinite(m) ? m : lo));
+}
+
+const WEEKDAYS = ['sunday', 'monday', 'tuesday'];
+/**
+ * The clock's words, as keys and numbers for the string table: { day: 'sunday'|'monday'|'tuesday',
+ * date: 8..10, h12: 1..12, mm: '05', pm: bool }. The accounts' local clock, as the fire data's.
+ */
+export function clockParts(m) {
+  const iso = isoOf(Math.floor(clampMinute(m)));
+  const date = Number(iso.slice(8, 10)), hh = Number(iso.slice(11, 13)), mm = iso.slice(14, 16);
+  return { day: WEEKDAYS[date - 8] ?? 'sunday', date, h12: ((hh + 11) % 12) + 1, mm, pm: hh >= 12, iso };
+}
+
+/** The next speed up or down the ladder from `rate` (held at its ends). */
+export function stepRate(rate, by) {
+  let i = RATES.indexOf(rate);
+  if (i < 0) i = RATES.findIndex((r) => r >= rate);
+  if (i < 0) i = RATES.length - 1;
+  return RATES[Math.max(0, Math.min(RATES.length - 1, i + by))];
+}
+
+/** The fire's edge is a place the front reaches this many minutes from now. */
+export const EDGE_AHEAD_MIN = Object.freeze([8, 30]);
+/**
+ * The edge for a clock running at `rate`: far enough ahead that the front comes in about half a
+ * minute of the visitor's own time or more (8 to 30 fire minutes at real time; at a minute a
+ * second, half an hour on), never more than an hour and a half.
+ */
+export function edgeAhead(rate = 1) {
+  const lo = Math.max(EDGE_AHEAD_MIN[0], Math.min(90, (Number(rate) || 0) * 0.5));
+  return [lo, lo + (EDGE_AHEAD_MIN[1] - EDGE_AHEAD_MIN[0])];
+}
+/** Places on the streets, every so many metres, the edge is picked from. */
+export const EDGE_STEP_M = 15;
+/** The edge is on a street at least this wide (roadway), where there is one ahead of the fire. */
+export const EDGE_MIN_WIDTH_M = 12;
+
+/**
+ * The fire's edge finder over the 1871 streets (`rows`, the context's street rows) and the fire
+ * map (`catchAt(e, n)` minutes, or null where it never burned). `edge(v, minute)` is the place
+ * nearest `v` whose catch is EDGE_AHEAD_MIN from `minute`, turned to face the fire (the way the
+ * catch falls), or null when no street ahead of the front is in the city (before the barn
+ * catches, or once the fire is out).
+ */
+export function createEdgeFinder({ rows = [], catchAt = () => null } = {}) {
+  const pts = [];
+  for (const c of streetChains(rows)) {
+    // The edge is a street you can stand in and look along: none of the narrow places.
+    const wide = (c.width ?? 0) >= EDGE_MIN_WIDTH_M;
+    for (let s = 0; s <= c.len; s += EDGE_STEP_M) {
+      const [e, n, te, tn] = alongChain(c, s);
+      const m = catchAt(e, n);
+      // Saturday's burnt ground (negative minutes) is not this night's edge.
+      if (m !== null && Number.isFinite(m) && m >= 0) pts.push({ e, n, m, te, tn, wide });
+    }
+  }
+  const deg = (de, dn) => ((Math.atan2(de, dn) * 180) / Math.PI + 360) % 360;
+  const facing = (p) => {
+    // Along the street, the way the fire comes up it (its catch falls that way); else the way
+    // the catch falls fastest of eight bearings 25 m out.
+    const fwd = catchAt(p.e + 25 * p.te, p.n + 25 * p.tn), back = catchAt(p.e - 25 * p.te, p.n - 25 * p.tn);
+    const f = fwd !== null && Number.isFinite(fwd) ? fwd : Infinity, b = back !== null && Number.isFinite(back) ? back : Infinity;
+    if (Math.min(f, b) < p.m) return Math.round(f <= b ? deg(p.te, p.tn) : deg(-p.te, -p.tn));
+    let best = null;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4, m = catchAt(p.e + 25 * Math.sin(a), p.n + 25 * Math.cos(a));
+      if (m === null || !Number.isFinite(m)) continue;
+      if (!best || m < best.m) best = { m, deg: k * 45 };
+    }
+    return best && best.m < p.m ? best.deg : 0;
+  };
+  const pick = (v, minute, ahead, wideOnly) => {
+    let best = null, bestD = Infinity;
+    for (const p of pts) {
+      if (wideOnly && !p.wide) continue;
+      const dm = p.m - minute;
+      if (dm < ahead[0] || dm > ahead[1]) continue;
+      const d = Math.hypot(p.e - v.e, p.n - v.n);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best ? { p: best, d: bestD } : null;
+  };
+  return {
+    get size() { return pts.length; },
+    edge(v, minute, ahead = EDGE_AHEAD_MIN) {
+      if (!v || !Number.isFinite(minute)) return null;
+      const got = pick(v, minute, ahead, true) ?? pick(v, minute, ahead, false);
+      if (!got) return null;
+      const { p, d } = got;
+      return { e: p.e, n: p.n, yaw_deg: facing(p), minutes: Math.round(p.m - minute), d: Math.round(d) };
+    },
+  };
+}
+
+/**
+ * Where the visitor stands against the fire, for the bar's line, from the fire's own state there
+ * (city-fire.js stateAt: { phase: 'none'|'before'|'burning'|'burnt', minutesToFront }):
+ * 'before' the barn catches, 'safe' (the fire never comes, or more than an hour off), 'ahead'
+ * (it comes within the hour: `minutes`), 'burning' (it is here now), 'burnt' (it has passed),
+ * 'out' (the clock past the fire's end).
+ */
+/** "In the fire": a building alight within this (m) of the visitor. */
+export const IN_FIRE_M = 12;
+/** Where the front has come, buildings alight within this are named by their distance. */
+export const CLOSE_M = 150;
+export function standing(state, minute, { alightM = null } = {}) {
+  if (!Number.isFinite(minute)) return { kind: 'safe' };
+  if (minute < minutesOf(FIRE_START)) return { kind: 'before', minutes: Math.max(1, Math.round(minutesOf(FIRE_START) - minute)) };
+  if (minute >= minutesOf(FIRE_END)) return { kind: 'out' };
+  const phase = state?.phase ?? 'none';
+  // The owner, 2026-11-28 (in a yard by the barn at 9:27, told he was in the fire with only a glow
+  // in sight): the map's front passes over yards and streets, but what burns is the buildings.
+  // With their distance known, "in the fire" is a building alight beside the visitor; otherwise
+  // how far off the nearest is, where the front has come.
+  if (Number.isFinite(alightM) || alightM === Infinity) {
+    if (alightM <= IN_FIRE_M) return { kind: 'burning' };
+    if (alightM <= CLOSE_M && phase !== 'before') return { kind: 'close', metres: Math.max(IN_FIRE_M, Math.round(alightM)) };
+    // The front has come but nothing near is alight (a yard, a street; or between one building
+    // burning out and the next catching): said so, not "in the fire", not "burnt".
+    if (phase === 'burning') return { kind: 'front' };
+  } else if (phase === 'burning') return { kind: 'burning' };
+  if (phase === 'burning' || phase === 'burnt') return { kind: 'burnt' };
+  const dm = state?.minutesToFront;
+  if (phase === 'before' && Number.isFinite(dm) && dm <= 60) return { kind: 'ahead', minutes: Math.max(1, Math.round(dm)) };
+  return { kind: 'safe' };
+}

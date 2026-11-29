@@ -4675,6 +4675,7 @@ export async function createTrees({
       lowSpec: reducedTextures, alphaCutoff: TREE_ALPHA_CUTOFF, problems,
     });
     disposables.push(grownMats);
+    grownMats.setLeafFlutter(level !== 'light');
     forest = await grown.build({ ...grownMats, checkpoint });
     group.add(forest.group);
     stats.drawCalls += forest.stats.drawCalls;

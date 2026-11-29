@@ -1,3 +1,35 @@
+## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
+
+The shared pass corrects the varying blink surface's normal field within the
+existing buffers, updates Sarah Grey's legacy lid texture and bounds photographed
+moustaches separately from scan shadows, including Charles Nelson and McKinlock.
+Fitted identities and the Light floor are retained. The coverage/intake page reads
+exact IDs and years, distinguishes historical portraits from selected references
+and stand-ins, and exposes stored unmapped portrait candidates. The existing
+importer gains six-view input, a read-only validation plan and exact reuse of
+reviewed marks/fits. Actual front/profile app views inform the geometry/hair review;
+coverage alone never certifies photographic exactness. Real-GPU performance is the
+separate, already-claimed T-3857 scope.
+
+## T-3839 — Photo skin continuity and archive albedo (28 November 2026)
+
+Owner screenshots of John Glessner, Martha Williamson, August Billings and Marie Otis
+show profile smears, scan stains, mismatched skin and duplicate facial hair. Use the
+calibrated body fallback already computed by the importer; exclude unsupported image
+pixels from the blend; separate monochrome illumination/grain from existing skin
+colour; keep photographed facial hair a single layer. Review the actual front/profile
+and native tiers, preserving original references and head fits. Do not add texture pages,
+geometry or passes. T-3836's eye improvements ship with this work in one reviewed PR.
+
+## T-3836 — Eye realism (28 November 2026)
+
+Build on the merged photo/hair PR #2371. Correct
+ocular pivots, eye-level gaze and binocular focus while preserving head fits and source
+colour. Review William Grey from the front and compare photographed adults and children
+at the native quality tiers. Continue material/lid tuning only where those actual images
+show a remaining defect. Keep the existing eye geometry and texture/draw budgets; GPU
+crowd timing remains unmeasured. The ticket carries the acceptance and release checks.
+
 ## T-3814..T-3817 — The fire night's people: a crowd stream for 1871 (27 November 2026)
 
 The owner asked for crowds carrying and loading goods, runaway and burning teams and other scenes
@@ -6981,3 +7013,21 @@ planting remains intact. The refreshed footprint audit supersedes the old protot
 placement deletions. Fire state, cards, confidence and adaptive detail survive rebuilds.
 STATUS and versioned evidence retain the exact inputs and distinguish software checks
 from hardware FPS acceptance.
+
+
+### T-3847 — Fitted bodices carry cloth, not small anatomical points (28 November 2026)
+
+Owner review of Alice’s app render identified pointed chest detail beneath the bodice. A local, bounded relaxation of the covered upper torso preserves the fitted cut and its openings; the broad fairing exemption remains. Verify actual app views and skin clearance at every level, retaining topology and low-power budgets. Grouped with T-3836/T-3839 for one release qualification. The six-view face input template in docs/PHOTO-FACE-REFERENCES.md records Sarah Grey as the visual benchmark; generated unseen angles remain reconstructed. T-3553’s input command/page and physical-GPU crowd timing remain outstanding.
+
+### T-3848 — Revised six-view Stirling references (28 November 2026)
+
+Apply the owner's improved Dorothy and Alice models as fitted full-head skins and period reference cards, using Sarah Grey as the visual benchmark. Preserve the earlier atlas references as explicit archives, exact 1904 person bindings, recorded ages and household roles. Validate front, profiles, hair, eyes, skin/neck blending and the shared bodice fix in the actual app, including the Light tier and mobile. Generated unseen angles and period styling remain reconstructed. Grouped with T-3836, T-3839 and T-3847 for one release qualification.
+
+## T-3740 / T-3833–T-3835 — Better Trees follow-up (28 November 2026)
+
+Owner-approved group: clear 1871 street approaches, close wood and spray refinement, continuous
+seasonal crowns and fine wind with stable distance boundaries. The implementation is described in STATUS; complete source-bound Native,
+published desktop/phone and original performance gates before
+merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
+No production promotion is part of this pass.
+

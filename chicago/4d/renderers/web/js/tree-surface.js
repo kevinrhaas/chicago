@@ -252,13 +252,14 @@ export async function createTreeAtlasSliced(checkpoint = () => null, { bare = fa
 }
 
 /** Colour AND depth use exactly this deformation; cutout shadows cannot lag. */
-export function patchTreeWind(material, uWind, { surface = false } = {}) {
+export function patchTreeWind(material, uWind, { surface = false, leaves = false } = {}) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWind = uWind;
+    if (leaves) shader.uniforms.uChiLeafFlutter = typeof leaves === 'object' ? leaves : { value: 1 };
     // T-3586: the shared gust rhythm (wind-gust.js) scales the sway; 1 at a gust's top
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
-    shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${GUST_GLSL}`
+    shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>
 vec3 chiW = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -270,7 +271,8 @@ chiW = (modelMatrix * batchingMatrix * vec4(transformed, 1.0)).xyz;
 #endif
 float chiS = sin(uWind * 0.85 + chiW.x * 0.055 + chiW.z * 0.041) * 0.62
            + sin(uWind * 1.63 + chiW.x * 0.113 - chiW.z * 0.087) * 0.28;
-chiS *= chiTownGust(chiW);
+float chiGust = chiTownGust(chiW);
+chiS *= chiGust;
 // T-3383: a wall vine's leaves carry their flex NEGATIVE (buildWallVineTemplate).
 // Its +x is out of the wall it is held flat on, 2-16 cm off the stone, and a
 // two-way sway of up to 19 cm carried the mat into the masonry on every gust.
@@ -280,6 +282,17 @@ float chiWall = step(aFlex, -0.0001);
 float chiFlex = abs(aFlex);
 transformed.x += mix(chiS, abs(chiS) * 0.5, chiWall) * chiFlex * 0.42;
 transformed.z += chiS * chiFlex * mix(0.26, 0.13, chiWall);
+${leaves ? `
+// A small, faster leaf motion over the shared branch sway. Its rest offset is
+// zero at clock zero, and wall vines retain their outward-only deformation.
+if (uChiLeafFlutter > 0.5) {
+  float chiPhase = chiW.x * 1.7 + chiW.z * 1.3;
+  float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
+    * 0.014 * chiFlex * (1.0 - chiWall) * chiGust;
+  transformed.x += chiFlutter;
+  transformed.z -= chiFlutter * 0.7;
+}
+` : ''}
 `);
     if (surface) {
       shader.vertexShader = 'attribute float aLeaf;\nvarying float vTreeLeaf;\n'
@@ -303,6 +316,6 @@ roughnessFactor *= mix(1.0, 0.82, vTreeLeaf);
 `);
     }
   };
-  material.customProgramCacheKey = () => `tree-surface-t2015-${surface ? 'lit' : 'depth'}`;
+  material.customProgramCacheKey = () => `tree-surface-t3835-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
   if (surface) patchLeafLight(material, { mask: 'vTreeLeaf', lowSpec: true });
 }

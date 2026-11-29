@@ -341,6 +341,19 @@ def build():
             span = clip_band(tp, band0, band0 + 10.5)
             if span:
                 occ.append(span)
+        # T-3843: a street or alley that runs into the face (Couch, Benton and Calhoun places
+        # among them) keeps its mouth open: its roadway is no gap to close.
+        for sc in ctx["streets"]:
+            sa, sb = sc["a"], sc["b"]
+            sl = math.dist(sa, sb)
+            if sl < 1 or abs((sb[0] - sa[0]) * u[0] + (sb[1] - sa[1]) * u[1]) / sl > .5:
+                continue
+            hw = sc["width_m"] / 2 + .3
+            q = ((sa[1] - sb[1]) / sl * hw, (sb[0] - sa[0]) / sl * hw)
+            poly = [(sa[0] + q[0], sa[1] + q[1]), (sb[0] + q[0], sb[1] + q[1]), (sb[0] - q[0], sb[1] - q[1]), (sa[0] - q[0], sa[1] - q[1])]
+            span = clip_band([to_to(a, u, nrm, e, n) for e, n in poly], band0, band0 + 10.5)
+            if span:
+                occ.append(span)
         for _, P in lms:
             span = clip_band([to_to(a, u, nrm, e, n) for e, n in P], band0, band0 + 10.5)
             if span:
@@ -363,6 +376,20 @@ def build():
             out_rows[key] = [kit, round(eave * (0.97 + 0.06 * ((fnv(key + ':h') % 100) / 100)), 2), facade, tone, style_of(prof, key), pid]
         # Fill the gaps.
         front_o = sorted(offs)[len(offs) // 2] if offs else street_front.get(f["street"], f["half_m"])
+        # T-3843: never in front of the walk's building edge (the walks' own surfaces along the
+        # face): a face with no front of its own took its street's median, which put a few on it.
+        walk_edge = []
+        for ws in ctx["walk_surfaces"]:
+            if ws["kind"] != "walk":
+                continue
+            wl = math.dist(ws["a"], ws["b"])
+            if wl < 2 or abs((ws["b"][0] - ws["a"][0]) * u[0] + (ws["b"][1] - ws["a"][1]) * u[1]) / wl < .9:
+                continue
+            wt, wo = to_to(a, u, nrm, (ws["a"][0] + ws["b"][0]) / 2, (ws["a"][1] + ws["b"][1]) / 2)
+            if 0 < wo < f["half_m"] + 3 and -wl / 2 < wt < L + wl / 2:
+                walk_edge.append(wo + ws["width_m"] / 2)
+        edge = sorted(walk_edge)[len(walk_edge) // 2] if walk_edge else f["half_m"]
+        front_o = max(front_o, edge + .06)
         lo, hi = f["cross_half_m"][0] + .3, L - f["cross_half_m"][1] - .3
         occ.sort()
         free, cur = [], lo
@@ -522,6 +549,21 @@ def check(doc):
         b = {"e": x[1], "n": x[2], "width_m": x[3], "depth_m": x[4], "bearing_deg": x[6]}
         if dropped(b, lms):
             problems.append(f"fill {x[0]} stands in a landmark's footprint")
+    # T-3843: no added front stands across a street's or an alley's roadway.
+    roads = []
+    for sc in ctx["streets"]:
+        sa, sb = sc["a"], sc["b"]
+        sl = math.dist(sa, sb)
+        if sl >= 1:
+            roads.append((sa, ((sb[0] - sa[0]) / sl, (sb[1] - sa[1]) / sl), sl, sc["width_m"] / 2, sc.get("name") or sc.get("street_id")))
+    for x in doc["fill"]:
+        for e, n in corners({"e": x[1], "n": x[2], "width_m": x[3] - .6, "depth_m": x[4] - .6, "bearing_deg": x[6]}) + [(x[1], x[2])]:
+            hit = next((nm for sa, du, sl, hw, nm in roads if abs(e - sa[0]) < sl + 20 and abs(n - sa[1]) < sl + 20
+                        and -.5 < (e - sa[0]) * du[0] + (n - sa[1]) * du[1] < sl + .5
+                        and abs(-(e - sa[0]) * du[1] + (n - sa[1]) * du[0]) < hw - .2), None)
+            if hit:
+                problems.append(f"fill {x[0]} stands across the roadway of {hit}")
+                break
     srcs = set()
     for p in doc["profiles"].values():
         srcs.update(p["sources"])

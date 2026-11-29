@@ -24,6 +24,8 @@ import * as THREE from 'three';
  *  aspect, see resize()). Named because the framing rule reads it too. */
 const H_FOV_DEG = 76;
 const DEG = Math.PI / 180;
+/** T-3816: free roam through the Great Fire starts here, three minutes before the barn catches. */
+const FIRE_ROAM_FROM = '1871-10-08T20:57';
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -53,6 +55,8 @@ import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
 import { createTerrain, enuToWorld, fetchPrebuiltBase, fetchPrebuiltGround, groundTiling, hazeReachM } from './terrain.js';
 import { createBuildings } from './buildings.js';
+import { fastCull, installFastCull } from './batch-cull-index.js';
+import { setSpatialBatchPrepare } from './spatial-batch.js';
 import { readGlassRequest, glassForDetail } from './glass.js';
 import { createConfidenceView } from './confidence.js';
 import { createRoughSurfaceLighting } from './rough-surface-lighting.js';
@@ -114,6 +118,7 @@ import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
+import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
@@ -143,7 +148,7 @@ import { jobsState } from './jobs/pool.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
-import { SEASONS, SEASON_TREE_MODE, SEASON_CROWN, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage }
+import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
 import { createViewOcclusion } from './view-occlusion.js';
@@ -1750,6 +1755,8 @@ function readQualityPreference() {
 }
 
 const params = new URLSearchParams(location.search);
+// T-3857: the ground's spatial batches cull from cached bounds (batch-cull-index.js).
+setSpatialBatchPrepare(installFastCull);
 /**
  * The year a visitor asked for. `?year=` wins; otherwise the page's own path
  * names it — chicago.polecat.live/4d/1812/ and /4d/dev/1880/ are front doors that
@@ -2887,12 +2894,19 @@ async function boot() {
     // heap for Full's backing triangles. Balanced shares Light's asset and stands inside
     // its ceiling without it. Receipts: docs/RESEARCH/calumet-walk-budget-3012/.
     if (!inspectionLod || detailLevel==='balanced') return;
-    // NOT ON A WEAK DESKTOP (2026-11-24). The filter trades CPU for triangles, and
-    // an integrated-graphics desktop is CPU-bound: on an i5-10400 / UHD 630 it
-    // tested ~10,000 pieces a frame to leave out 44,000 of 2.7M triangles, and
-    // took Light from 22.1 fps to 8.4 (Light then ran at less than half of
-    // Balanced's 20.9). Phones keep it; `?viewocclude=1` forces it on to compare.
-    if (weakDesktop && params.get('viewocclude') !== '1') return;
+    // OFF UNLESS ASKED, ON EVERY DEVICE (2026-11-29). The filter trades CPU for
+    // triangles, and measured on real hardware the CPU costs more than the triangles
+    // save, everywhere it was read. 1904, walking eye height, filter on / off, fps:
+    //   Apple M5 Max, Full   east down 18th 7.3 / 33.7, between Prairie's east houses
+    //                        29 / 44.7, Calumet's east walk at 20th 15.7 / 31
+    //   Apple M5 Max, Light  8 / 39.7, 35.3 / 58.7, 18 / 39
+    //   cloud L4 machine     turning, 10.7 / 17
+    //   i5-10400 / UHD 630   Light 8.4 / 22.1 (2026-11-24)
+    // At Calumet, the stand it was built for, it leaves out 2.7M of Full's 5.6M
+    // triangles and still halves the frame rate: it tests ~50,000 pieces a frame in
+    // JavaScript. The 2026-10 budget readings it was kept on were triangle counts on
+    // software GL, not frame times. `?viewocclude=1` turns it on to compare.
+    if (params.get('viewocclude') !== '1') return;
     const batches=[...buildings.batches];
     for(const group of [railway.group,terrain.group,streets.group])
       group.traverse(o=>{if(o.isBatchedMesh)batches.push(o);});
@@ -3069,6 +3083,8 @@ async function boot() {
     async catchAt(e, n) { return (await fireEngine())?.catchTime(e, n) ?? null; },
     /** What the fire is doing at a place at the fire time: { phase: 'none'|'before'|'burning'|'burnt', heat, minutesToFront, … }. */
     stateAt: (e, n) => fireState.engine?.stateAt(e, n) ?? { phase: 'none' },
+    // T-3816: how far off the nearest building alight is (the fire clock's words go by it).
+    alightNear: (e, n) => fireState.engine?.nearestAlight?.(e, n) ?? Infinity,
     snapshot: () => fireState.engine?.snapshot() ?? null,
     /** QA: run the drawn fire on (smoke and sparks fill in) without moving the fire time. */
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),
@@ -3076,7 +3092,7 @@ async function boot() {
   };
   // T-3377: `own` is the visitor's Season; `held` is a jaunt's, set for the outing and
   // given back by api.season.restore() (a choice made by hand ends the hold).
-  const seasonState = { season: 'summer', treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
+  const seasonState = { season: 'summer', date: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
   let structuresSeasoned = false;
   let seasonPlants = async () => null;
   /**
@@ -3096,7 +3112,7 @@ async function boot() {
   /** T-3399: a GLB's wall creepers (Glessner's Boston ivy and Virginia creeper,
    *  masonry_house_v4_vines.py) are batched under their own atlas; they take the
    *  creeper's season (season.js FOLIAGE.vine), never the ground's. */
-  const applySeason = async (season) => {
+  const applySeason = async (season, date = null) => {
     const s = SEASONS.includes(season) ? season : 'summer';
     // The lawns, steps and roofs inside the building GLBs take the season too.
     // Their materials learn it the first time a season other than summer is
@@ -3130,7 +3146,8 @@ async function boot() {
       // The faded city's roofs and streets, and the railway's ballast, the same way.
       for (const g of [contextCity.group, railway.group]) g.traverse((o) => {
         if (!o.isMesh || /crowns/.test(o.name)) return;
-        const kind = /street/.test(o.name) ? 0.3 : 1;
+        // T-3856: the 1871 city names its own by layer (trodden walks, packed roadways).
+        const kind = (g === contextCity.group ? contextCity.snowKind?.(o) : null) ?? (/street/.test(o.name) ? 0.3 : 1);
         for (const m of [].concat(o.material)) if (m && !m.transparent) change(o, m, (x) => patchSeason(x, kind));
       });
       // T-2864: the earth roads of 1812 and 1835 (streets.js), as a travelled roadway.
@@ -3142,10 +3159,11 @@ async function boot() {
       if (api.programWarm) void api.programWarm.rekey(changes).catch(() => { for (const [m, c] of changes) c.change(m); });
       else for (const [m, c] of changes) c.change(m);
     }
-    seasonState.season = applySeasonLook(s);
     // T-3331: the season moves the date; a named hour (sunset, dusk) is solved again
     // on it, and a jaunt stop's own hour, while one holds, is left alone.
-    const day = seasonDate(s, loaded.scene.target_date) || loaded.scene.target_date;
+    const day = seasonDate(s, date || loaded.scene.target_date) || loaded.scene.target_date;
+    seasonState.season = applySeasonLook(s, day);
+    seasonState.date = day;
     if (timeState.transient) timeState.ownDate = day;
     else world.setSun({ date: day, time: world.resolveTime(timeState.own, day).hhmm });
     paintChipDay(timeState.transient?.date);
@@ -3158,8 +3176,8 @@ async function boot() {
     // T-3488: the back yards' kitchen rows replanted for the day (their paving's snow is a uniform).
     backYards.setSeason?.(s);
     await seasonPlants(s);
-    await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer');
-    return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown));
+    await frontYards.setSeason?.(SEASON_TREE_MODE[s] ?? 'summer', { date: day });
+    return streetTrees.setMode(streetTreeMode(s, seasonState.treesShown), { date: day });
   };
   if (seasonPref.season !== 'summer'
     || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date)
@@ -3172,16 +3190,17 @@ async function boot() {
      * Set the season. `transient` is a jaunt's (T-3377): not the visitor's choice, not
      * stored, and `restore()` gives the visitor's own back.
      */
-    set: (s, { transient = false } = {}) => {
+    set: (s, { transient = false, date = null } = {}) => {
       if (transient) seasonState.held = s;
       else { seasonState.own = s; seasonState.held = null; }
-      return applySeason(s);
+      return applySeason(s, date);
     },
     async restore() {
       if (!seasonState.held) return seasonState.season;
       seasonState.held = null;
-      if (seasonState.season !== (SEASONS.includes(seasonState.own) ? seasonState.own : 'summer'))
-        await applySeason(seasonState.own);
+      const own = SEASONS.includes(seasonState.own) ? seasonState.own : 'summer';
+      if (seasonState.season !== own || seasonState.date !== seasonDate(own, loaded.scene.target_date))
+        await applySeason(own);
       gateFrame.invalidate();
       return seasonState.season;
     },
@@ -3926,7 +3945,8 @@ async function boot() {
         }
       });
     }
-    return trees.setSeason?.(SEASON_CROWN[s] ?? {}, { foliage: on ? (m, role, opts) => patchFoliage(m, role, opts) : null });
+    return trees.setSeason?.(seasonCrown(s, seasonState.date || seasonDate(s, loaded.scene.target_date)),
+      { foliage: on ? (m, role, opts) => patchFoliage(m, role, opts) : null });
   };
   if (seasonState.season !== 'summer') await seasonPlants(seasonState.season);
   await flora.prepare?.(camera, bootCheckpoint, plantingProgress);
@@ -4590,8 +4610,12 @@ async function boot() {
           placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' }, provenance: entry.provenance ?? null } };
     };
     const dayClear = clearWayOf(footprints.concat(lodgeWalls), { barriers: houseBarriers });
+    const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn,
+      // T-3553: the kinds of work a span's words name, so people at work do it (human-tasks.js);
+      // not the one whose work work-activity.js draws with its own kit and hands.
+      tasks: { ...humanTasks, skip: (id) => workActors.has(id) },
       openCard: (actor) => api.humans.select(actor.id),
       openResident: (id) => openPersonCard(id),
       held: (actor) => !!api.houseErrands?.get(actor.id)?.running,
@@ -4669,6 +4693,7 @@ async function boot() {
         import('./work-activity.js'), getOptional('humans/work_1812.json'),
       ]);
       if (workConfig) {
+        for (const t of workConfig.tasks ?? []) workActors.add(t.actor_id);
         api.workActivity = createWorkActivity({ humans: api.humans, days: api.days, config: workConfig,
           assetBase: bases.assetBase, sceneRoot: scene3d, confidence,
           onError: message => problems.push({ layer: 'humans', error: message }) });
@@ -5146,6 +5171,8 @@ async function boot() {
         if (name) out.push({ key: a.id, actor: a, name, personId: a.personId, grade: gradeOf(a.person) });
       }
       for (const m of api.jauntStage?.named ?? []) if (m.name) out.push(m);
+      // T-3816: and the fire night's scenes about the visitor in free roam.
+      for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
       return out;
     },
   });
@@ -5970,7 +5997,7 @@ async function boot() {
     if (nameCard && (!hit || nameCard.depth < hit.distance)) {
       popup.close();
       if (nameCard.staged) {
-        api.jauntStage?.meet({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
+        meetStaged({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
         if (nameCard.personId) void openPersonCard(nameCard.personId);
         else hud.say(nameCard.name);
       } else api.humans.select({ actor: nameCard.actor });
@@ -5985,7 +6012,7 @@ async function boot() {
     const staged = pickStaged(ndc);
     if (staged && (!figure || staged.distance < figure.distance) && (!hit || staged.distance < hit.distance)) {
       popup.close();
-      api.jauntStage.meet(staged, { e: walker.state.e, n: walker.state.n });
+      meetStaged(staged, { e: walker.state.e, n: walker.state.n });
       if (staged.personId) void openPersonCard(staged.personId);
       // An unnamed figure given a name of ours (T-3553) says it with what they stand for.
       else hud.say(staged.about ? `${staged.name}: ${staged.about}` : staged.name);
@@ -6518,6 +6545,137 @@ async function boot() {
     } finally { blockGrow.opening = false; }
   }
   api.blockGrow = blockGrow;
+  // T-3816 (the owner, 2026-11-28: free roam "starting at the O'Leary barn at the start of the
+  // fire", watching it spread "in real time", speeding it up, jumping to an hour or to "an area
+  // in the city just outside the burning area"): the Great Fire on a clock the visitor runs, over
+  // the town in free roam. Its bar (fire-clock-view.js) and arithmetic (fire-clock.js) load on
+  // first use; Leave puts the fire out and gives back the scene's own hour.
+  const fireRoam = { bar: null, opening: false, edges: null, sky: { m: null, at: 0 }, scenes: null };
+  async function openFireRoam({ at = null, place = null, rate = 1 } = {}) {
+    if (String(YEAR) !== '1871' || fireRoam.opening) return false;
+    fireRoam.opening = true;
+    try {
+      const [{ mountFireClockBar }, clockMod, { isoOf: fireIso, minutesOf: fireMinutes }] = await Promise.all([
+        import('./fire-clock-view.js'), import('./fire-clock.js'), import('./fire-map.js')]);
+      // A jaunt runs its own fire hours: the clock is free roam's.
+      if (jauntRuntime?.state.jaunt) jauntRuntime.explore();
+      const anchorAt = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+      const stand = (where) => {
+        if (!where) return false;
+        hud.setFly(false, { announce: false });
+        walker.teleport({ local_e: where.local_e ?? where.e, local_n: where.local_n ?? where.n, yaw_deg: where.yaw_deg ?? 0, pitch_deg: 0 });
+        return true;
+      };
+      const minute = () => fireState.engine?.minute ?? null;
+      const setMinute = (m, { rate: r = fireState.engine?.rate ?? 0 } = {}) => {
+        fireRoam.sky.m = m; fireRoam.sky.at = performance.now();
+        return api.fire.set(fireIso(Math.floor(clockMod.clampMinute(m))), { rate: r, light: true });
+      };
+      stand(place ? anchorAt(place) : null);
+      const startMin = at ? fireMinutes(at) : (minute() ?? fireMinutes(clockMod.FIRE_START));
+      await setMinute(startMin, { rate });
+      fireRoam.bar?.close();
+      navigatorUi?.dock();
+      fireRoam.bar = mountFireClockBar(document.body, {
+        clock: {
+          minute, rate: () => fireState.engine?.rate ?? 0,
+          set: (m, o) => { void setMinute(m, o); },
+          setRate: (r) => { fireState.rate = r; fireState.engine?.setRate(r); },
+        },
+        go: {
+          barn: () => stand(anchorAt(clockMod.BARN.anchor)),
+          moment: (id) => {
+            const mo = clockMod.MOMENTS.find((x) => x.id === id);
+            if (!mo) return;
+            stand(anchorAt(mo.anchor));
+            void setMinute(fireMinutes(mo.at));
+          },
+          edge: () => {
+            const m = minute();
+            if (m === null || !fireState.engine || typeof contextCity?.streetRows !== 'function') return null;
+            const engine = fireState.engine;
+            fireRoam.edges ??= clockMod.createEdgeFinder({ rows: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n) });
+            const where = fireRoam.edges.edge({ e: walker.state.e, n: walker.state.n }, m, clockMod.edgeAhead(engine.rate));
+            if (where) stand(where);
+            return where;
+          },
+        },
+        standingNow: () => clockMod.standing(api.fire.stateAt(walker.state.e, walker.state.n), minute(),
+          { alightM: fireState.engine?.nearestAlight?.(walker.state.e, walker.state.n) ?? null }),
+        onLeave: () => { fireRoam.bar = null; fireRoam.scenes?.release(); void api.fire.set(null); },
+        // The owner, 2026-11-28: distances as Settings has them (Imperial or Metric).
+        units: () => hud.settings.units,
+      });
+      void startFireScenes();
+      return true;
+    } finally { fireRoam.opening = false; }
+  }
+  // The sky follows the running clock: relit every ten fire minutes at most every two seconds
+  // (a relight is a sky bake, too dear for every frame or every fire minute at speed).
+  api.fire.onFire((iso) => {
+    if (!fireRoam.bar || !iso || !(fireState.engine?.rate > 0)) return;
+    const m = fireState.engine.minute, now = performance.now();
+    if (fireRoam.sky.m !== null && Math.abs(m - fireRoam.sky.m) < 10) return;
+    if (now - fireRoam.sky.at < 2000) return;
+    fireRoam.sky.m = m; fireRoam.sky.at = now;
+    void api.timeOfDay.set(iso.slice(11, 16), { date: iso.slice(0, 10), transient: true });
+  });
+  // T-3816, third part (the owner, 2026-11-28: "you can do things like this on a loop through the
+  // blocks, and duplicate those scenes as appropriate in the city ... So you could stand and see
+  // them pass"): about the visitor in free roam, the fire night's people pass on the street they
+  // stand in, on a loop (fire-scenes.js plans them by the fire's minutes to that street), played
+  // as a jaunt stop's scene is (jaunt-stage.js), in a stage of their own. Planned again when the
+  // visitor walks off the block, the fire changes the street, or the loop runs out.
+  async function startFireScenes() {
+    if (fireRoam.scenes || !api.humans) return;
+    const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
+      import('./jaunt-stage.js'), import('./stage-props.js'), import('./fire-scenes.js')]);
+    if (fireRoam.scenes || !api.humans) return;
+    const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+      eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
+      goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null } });
+    const fs = { stage, plan: null, seq: 0, since: 0, finder: null,
+      release() { stage.release(); fs.plan = null; },
+      update(dt) {
+        const engine = fireState.engine;
+        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan) fs.release(); return; }
+        fs.since += dt;
+        if (fs.since >= 1) {
+          fs.since = 0;
+          fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
+          const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock })) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+            if (fs.plan.stage) stage.sync(fs.plan, { arrived: true }); else stage.release();
+          }
+        }
+        stage.update(dt);
+      },
+    };
+    fireRoam.scenes = fs;
+    api.fireScenes = {
+      pick: (ray) => stage.pick(ray), meet: (hit, v) => stage.meet(hit, v),
+      get named() { return stage.named; }, get plan() { return fs.plan; },
+      snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null } : null, ...stage.snapshot() }),
+      update: (dt) => fs.update(dt),
+    };
+  }
+  api.fireRoam = {
+    open: (o) => openFireRoam(o),
+    get bar() { return fireRoam.bar; },
+    get scenes() { return api.fireScenes?.snapshot() ?? null; },
+  };
+  // Home's fourth choice in 1871: free roam from the O'Leary barn, the fire about to catch.
+  {
+    const fireBtn = document.getElementById('welcome-fire');
+    if (fireBtn && String(YEAR) === '1871') {
+      fireBtn.hidden = false;
+      fireBtn.addEventListener('click', () => {
+        if (!api.welcome?.enter('spawn')) return;
+        void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 });
+      });
+    }
+  }
   let guideFaq = null; // T-2662
   const jauntCatalogs = {}; // T-2666: each destination's Jaunt catalog, for Guide › For teachers
   // T-2634: Free roam's one-time tip, once per device.
@@ -7352,11 +7510,14 @@ async function boot() {
   // T-3553: the staged castmate of a jaunt stop under `ndc` (the crosshair when null), or null.
   const stageRay = new THREE.Raycaster();
   function pickStaged(ndc = null) {
-    if (!api.jauntStage?.pick) return null;
+    if (!api.jauntStage?.pick && !api.fireScenes?.pick) return null;
     stageRay.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
     stageRay.far = 220;
-    return api.jauntStage.pick(stageRay);
+    // T-3816: the fire night's scenes in free roam are staged the same way.
+    const a = api.jauntStage?.pick?.(stageRay) ?? null, b = api.fireScenes?.pick?.(stageRay) ?? null;
+    return a && b ? (a.distance <= b.distance ? a : b) : a ?? b;
   }
+  const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor));
   // T-3404: the tag (and only the tag) also names a person under the crosshair — a driver
   // on their box, a figure on the walk — nearer than the building behind them.
   const peopleLook = createPeopleLook({
@@ -7813,6 +7974,13 @@ async function boot() {
           open: (id) => openBlockGrow(id),
           get active() { return !!blockGrow.bar; },
         },
+        // T-3816: the Great Fire in free roam (1871): from the barn, or where the visitor stands.
+        fireRoam: {
+          available: String(YEAR) === '1871',
+          start: () => openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 }),
+          here: () => openFireRoam({ rate: 1 }),
+          get active() { return !!fireRoam.bar; },
+        },
         // T-2825: the record as the card says it — its notes without a ticket, a record id or
         // a file path, once the scene's reader overlay is in (inspectSummaries waits for it).
         record: (id) => {
@@ -8021,7 +8189,8 @@ async function boot() {
       }
       if (api.welcome?.state === 'welcome') api.welcome.enter('spawn');
       travel.stop('shared-moment'); follow.stop('input');
-      if (sharedMoment.season) await api.season.set(sharedMoment.season, { transient: true });
+      if (sharedMoment.season) await api.season.set(sharedMoment.season,
+        { transient: true, date: sharedMoment.date ?? null });
       if (sharedMoment.hour) await api.timeOfDay.set(sharedMoment.hour, { date: sharedMoment.date ?? undefined, transient: true });
       hud.setFly(sharedMoment.altitude !== null, { announce: false });
       walker.teleport({ local_e: sharedMoment.e, local_n: sharedMoment.n,
@@ -8410,6 +8579,8 @@ async function boot() {
     api.streetTalk?.update(frameDt);
     // T-3553: a jaunt stop's staged history plays on the same clock as the people.
     api.jauntStage?.update(frameDt);
+    // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
+    api.fireScenes?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).
     api.fire?.update(frameDt, camera);
     // T-3524: the doors people hold open swing toward open, or shut behind them.
@@ -8801,6 +8972,14 @@ async function boot() {
     /** T-3152: the proven planar backings alone, for the same on/off proof. The filter
      *  caches its occluders by camera, so the next frame is re-projected either way. */
     setPlanarCovers(on) { const v=buildings.setPlanarCovers?.(on) ?? false; glessnerOcclusion?.setEnabled(glessnerOcclusion.enabled); return v; },
+    /** T-3857, HARNESS ONLY: the frame's passes the api does not otherwise hold, read live,
+     *  so tools/measure_frame_costs.mjs can time each one on the real animation loop and
+     *  leave it out for an on/off reading of what it costs in frames a second. */
+    framePasses: () => ({ nightLights, interactions, follow, travel, vessels, contextCity, streetTrees,
+      streetFurniture, frontYards, backYards, gardens, railway, flags, crossings, parkedTransport,
+      standingHorses, residency, interactKey, navigatorUi, governor, buildings, gateOpen, animationHold, fastCull }),
+    /** T-3857, HARNESS ONLY: the sharpness cap as Settings › Sharpness sets it; returns the ratio drawn. */
+    setSharpness(value) { applySharpness(value); return renderer.getPixelRatio(); },
     walkBudget: WALK,
   });
 

@@ -455,6 +455,8 @@ def persons():
                            'tint': t['tint'], 'gain': k.get('gain', 1),
                            'grade': k['grade'], 'sources': [k['source']], 'liberty': k.get('liberty'),
                            'record': str(skin.relative_to(ROOT))}
+            if k.get('spectacles'):
+                rec['skin']['spectacles'] = k['spectacles']
             g = t.get('grow') or {}
             if g.get('reach_m', 0) > 0:
                 # ...and how far its hair stands out from the fitted skin (the sheet's mask says where).
@@ -517,6 +519,13 @@ def persons():
                 words = finery_words.finery_from_worn(pid, dress)
                 if words:
                     rec['dress']['finery'] = words
+                    # T-3856: a season that recolours a worded cloth (a check shirt turned red
+                    # flannel) reads its own words, or the October cloth's ground would win.
+                    seasons = rec['dress'].get('seasons') or {}
+                    if any('finery' not in v for v in seasons.values()):
+                        rec['dress']['seasons'] = {name: v if 'finery' in v else {
+                            **v, 'finery': finery_words.finery_from_worn(pid, {**dress, **v}) or {}}
+                            for name, v in seasons.items()}
             rec['dress']['grade'] = 'reconstructed'
             # T-3522: a townsperson's handkerchief round the head is their dress's, not their hair's.
             if isinstance(dress.get('headcloth'), list):

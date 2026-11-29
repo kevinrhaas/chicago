@@ -151,6 +151,24 @@
       "asset": "gltf/chicago_water_tower_1871__tower_1869_1871.glb"
     },
     {
+      "id": "clinton_mather_drug_store_1871",
+      "name": "The drug store at the north-west corner of Clinton and Mather Streets",
+      "sidecar": "sidecars/1871/clinton_mather_drug_store_1871.json",
+      "asset": "gltf/clinton_mather_drug_store_1871__store_1871.glb"
+    },
+    {
+      "id": "clinton_mather_se_row_1871",
+      "name": "Frame stores and cottages at the south-east corner of Clinton and Mather Streets",
+      "sidecar": "sidecars/1871/clinton_mather_se_row_1871.json",
+      "asset": "gltf/clinton_mather_se_row_1871__row_1871.glb"
+    },
+    {
+      "id": "clinton_street_row_1871",
+      "name": "The row north of the drug store, Clinton Street west side, north of Mather",
+      "sidecar": "sidecars/1871/clinton_street_row_1871.json",
+      "asset": "gltf/clinton_street_row_1871__row_1871.glb"
+    },
+    {
       "id": "cook_county_court_house_1871",
       "name": "The Court House and City Hall (J. M. Van Osdel 1853; wings 1870), Court House square",
       "sidecar": "sidecars/1871/cook_county_court_house_1871.json",
@@ -348,6 +366,7 @@
     "coleman_ames_house_1811_prairie",
     "coleman_ames_house_1811_prairie_coach_house",
     "cook_county_courthouse_1835",
+    "corner_block_2133_indiana",
     "council_house",
     "coursoll_field_1812",
     "dearborn_street_drawbridge",
@@ -620,6 +639,7 @@
     "house_2125_prairie_coach_house",
     "house_2128_calumet",
     "house_2128_calumet_coach_house",
+    "house_212_e22nd",
     "house_213_e18th",
     "house_213_e20th",
     "house_2140_calumet",

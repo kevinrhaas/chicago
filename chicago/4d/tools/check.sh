@@ -305,6 +305,8 @@ step "The black box keeps the page's last steps in local storage, and the next p
   node tools/test_blackbox.mjs
 step "Crash reports and Report a bug write only what the bugs rule allows, only from the live hosts, a crash once, and cap their emails (T-3743)" \
   node tools/test_bug_report.mjs
+step "Email goes out from the project's own address: every email's words and links, the contact page and the app on one switch, invitations only with a grant and only by an admin (T-3850)" \
+  node tools/test_mail.mjs
 step "A pick draws only the building batches its ray meets, and a phone's look-around answers from the parts' boxes without drawing (T-2827)" \
   node tools/test_pick_boxes.mjs
 step "The drawn cells of one structure mesh join into one draw, drawing the same triangles with the same instance data (T-2927)" \
@@ -528,6 +530,10 @@ step "1871 context shadows use the same confidence controls as their surfaces (T
   node tools/test_city_context_depth.mjs
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
+step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
+  node tools/test_tree_phenology.mjs
+step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
+  node tools/test_tree_motion.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -797,6 +803,8 @@ step "People on foot rest their hands in, change stance, touch the hat brim to a
   node tools/test_human_actions.mjs
 step "The adults jaunts' fighting: a tomahawk, a knife, a pistol and a musket held in the hand, the blow, the thrust, the aim and one shot, and the hands to the body when struck, on the real figures; a figure handed no fight motions is unchanged (T-3553)" \
   node tools/test_human_fight.mjs
+step "People at work do it: every kind of work (weeding, hoeing, splitting, pounding corn, sewing, carrying...) has a finite looping pose and its tools, nearly every outdoor work span of every year names one, a lone stander at a lodge door is given the hour's work and a sentry or a council is not (T-3553)" \
+  node tools/test_human_tasks.mjs
 step "The 1812 garrison is at its duties: knots that talk, break up and come back together, sentries walking their posts, a rank before its sergeant, nobody standing loose on the parade, deterministic (T-3490)" \
   node tools/test_human_duties.mjs
 step "The 1812 garrison's instance records are what place.py writes (T-3462, T-3490)" \
@@ -809,6 +817,10 @@ step "The town at a distance: every person has one tier at every distance, middl
   node tools/test_crowd.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
   node tools/test_fire_crowd.mjs
+step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
+  node tools/test_fire_clock.mjs
+step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
+  node tools/test_fire_scenes.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
@@ -934,6 +946,8 @@ step "The 256-face photographic library keeps pinned sources, portable scalps an
   python3 tools/photo_face_library.py --check assets/humans/web/photo_faces/pilot/review.json
 step "Photo imports reject uncleared sources, changed photos, invalid crops and unsupported faces (T-3746)" \
   python3 tools/test_photo_face_library.py
+step "Six-view intake preserves reviewed sources and exact person/year coverage distinguishes portraits, stand-ins, aliases and missing mappings (T-3861)" \
+  python3 tools/test_photo_people.py
 step "Photo rollout preserves personal portraits, children and eye detail; nearby pages obey a fixed residency budget (T-3746, T-3761)" \
   node tools/test_photo_face_rollout.mjs
 step "Default photo faces cover every year and child proportions survive the shared photographic style (T-3767, T-3768)" \
@@ -1518,6 +1532,13 @@ step "the background behind Prairie Avenue: what its walks see re-derives (T-300
   python3 tools/census_prairie_1904_background.py --check
 selftest "…and its sight-line and storey-height rules hold (T-3008)" \
   python3 tools/census_prairie_1904_background.py --self-test
+# Every target that census SEES has one 1904 ruling: a sheet census's frontage or vacant
+# ground, or a row of background_rulings.json (the seen ground those left out: 2133 Indiana's
+# corner, Pullman's 1800 Calumet, the unnumbered strips, the Illinois Central's strip).
+step "every patch of background Prairie's walks see has one 1904 ruling (T-3840)" \
+  python3 tools/check_background_rulings.py --check
+selftest "…and a seen lot with no ruling, a double ruling or a ruling on a missing building is refused (T-3840)" \
+  python3 tools/check_background_rulings.py --self-test
 
 step "the 1904 outer lakefront joins every through track, keeps rails dry and reproduces its mapped apron (T-2495)" \
   python3 tools/extend_ic_lakefront_1904.py --check
@@ -4928,6 +4949,12 @@ step "liberties derived from docs/LIBERTIES.md" \
 selftest "…and its own assertions still fire when broken" \
   python3 tools/compile_liberties.py --self-test
 
+# T-3859: the context cities' landmarks (churches, elevators, works, stacks) are placed by
+# tools/build_landmarks.py from data/landmarks/research.json. A hand edit of a placed file, a
+# source id that is not on disk, a landmark on a carriageway or over another fails here.
+step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
+  python3 tools/build_landmarks.py --check
+
 # The renderer reads the sidecars and never the dataset, which only keeps the
 # walkthrough and the archive together if a record edited without a recompile is
 # a failure here rather than a discovery on the deployed site.
@@ -4964,6 +4991,8 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 
 # T-3805: the street dress round the jaunt stops is laid clear of doorways, board crossings,
 # carriage ways and the walk's through-path; the furniture check refuses each of those.
+# T-3740: and the street trees' boxes clear of the houses' doors, gates and steps, the board
+# crossings, the corners and the posts; the trees' check refuses each of those.
 selftest "1871 street furniture check refuses doorways, crossings and the through-path (T-3805)" \
   python3 tools/lay_1871_street_furniture.py --self-test
 

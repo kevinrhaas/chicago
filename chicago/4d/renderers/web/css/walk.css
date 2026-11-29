@@ -2420,6 +2420,10 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 .welcome-action:not(:disabled):hover, .welcome-quick-start:hover { border-color: var(--accent); }
 .welcome-action[aria-expanded="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .welcome-back { display: none; }
+/* T-3816: 1871's fourth choice, the Great Fire in free roam: a full row under the three, fire-edged. */
+.welcome-action.welcome-fire { grid-column: 1 / -1; min-height: 56px; padding: 10px 8px; border-color: #E8742A; }
+.welcome-action.welcome-fire strong { color: #F4A261; }
+.welcome-fire[hidden], .gate[data-region] .welcome-fire { display: none; }
 .welcome-link { padding: 9px 12px; background: none; }
 /* T-2664: the tour offer — one quiet line under the three choices, gone in a sub-view. */
 .welcome-tour-offer { align-self: center; margin-top: 8px; border-color: transparent; color: var(--accent);

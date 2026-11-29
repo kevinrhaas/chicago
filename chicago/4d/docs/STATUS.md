@@ -1,3 +1,180 @@
+## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
+
+This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
+crossings and furniture, including five affected stems near the Water Tower; none are dropped.
+Context planting is unchanged. The image audit distinguishes Kurz's intended 1866 setting, the
+post-fire 1871 photograph and the later ca1890 view; none supplies a basis to delete pre-fire trees.
+
+Full's close sprays vary in pitch; shared ring coordinates join the bark; close branch collars and
+uneven root buttresses soften the wood. Dated species/variant leaf-out and shedding keep the same
+supporting limbs and surviving buds. Yard bloom and evergreen rules remain; dated jaunts restore
+the visitor's view. Fine leaf motion shares colour/shadow deformation. Non-fading tiers gain a quiet
+distance boundary without extra batches. See the [review dossier](RESEARCH/tree-refinement-3833/README.md).
+
+Targeted placement refusal, phenology, forest lifetime and motion checks pass. Release qualification
+requires full Native before feature commits, current-Dev preflight, published desktop/phone smoke,
+all-season review and the unchanged performance policy; source-bound results are recorded with the PR.
+Diagnostic gallery timings are not hardware qualification.
+
+## T-3843 — 1871 street walls finished: corner side walls, the added fronts in the lay, phone-legible signs, McVicker's headroom (29 November 2026)
+
+Leftovers of T-3804. **Side walls**: `city-fronts.js` now builds the exposed sides of the shop fronts
+inside the detail rings. It probes the neighbouring rows (and structures) along each side: a side open
+to a street or alley (corner fronts, alley mouths) is drawn as a second front in the front's own wall,
+with windows on its storeys, string courses, the storefront entablature and the full cornice carried
+round, and a corner strip closing the joint; a side that rises above a lower neighbour shows a party wall
+of common brick from the neighbour's eaves up, with a short cornice return, a coping and a chimney stack
+on deep lots. Read from Carbutt's Lake Street east from Clark and Clark Street north from Washington
+(NYPL, public domain); recorded under `L-1871-side-walls-3843`. **The lay**: `lay_1871_street_furniture.py`
+reads `street_walls.json` (restyled rows and the added fronts), so goods, coal holes, cellar doors and
+posts lie along the added fronts and keep clear of their doors (+113 items). `build_1871_street_walls.py`
+no longer fills across alley mouths or onto the walk: Couch, Calhoun, Benton, Haddock and Court House
+places open again (81 added fronts, was 95). **Signs**: on the light tier the directory signs' atlas share
+goes to the fronts nearest the stop's line, and focus fronts carry one-line boards 0.8 m high; the near
+lettering's texture density roughly doubles (median ~14 → ~23 px per letter height within 30 m). Boards
+still stand 0.155 m proud of the wall. **Headroom**: the city-wide street, walk, kerb and bridge meshes are
+split into kilometre squares (`splitByCell` in `city-context.js`), so the frustum drops what is behind
+the view; nothing visible changes. Phone (light), triangles before → after at the stands of the side-by-sides:
+Clark north 1.277M → 1.066M, LaSalle 980k → 829k, Crosby's 890k → 633k, St. James 1.232M → 1.084M,
+McVicker's 1.329M → 1.169M (dev had grown 72k since T-3804's 1.257M; the ceiling is 1.305M), Lake and Clark 775k → 539k;
+draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 budget.
+The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
+the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
+
+## T-3844 — The 1871 horse railways finished: bridles, single lines, the horse path, warped rails (28 November 2026)
+
+T-3806's leftovers, at the owner's word ("Go ahead and fix those then"). The car horses wear the
+driven teams' fitted harness (draft-hitch.js's collar, girth, noseband and poll strap) with cheek
+pieces, blinkers, a bit, traces to the dash and reins to the driver's left hand. At a stub the car no
+longer swings round: it is double-ended (Andreas v. 2 p. 119, the first cars "run back and forth"),
+so it stands while the team walks round it and the men change platforms. Every single-track
+line Edwards times (p. 53) runs its own cars at his headway as a shuttle;
+`tools/lay_horse_railways_1871.py` lays a passing turnout wherever the renderer's own timetable makes
+two cars meet, and turns each run back short of its junction. A horse path, a band a little wider
+than the gauge multiplied over the paving, makes the track read at a distance; on the light tier it
+and the rails' dark bands are one draw a cell, with no bright heads, so light draws fewer track
+triangles than before. Once a fire time is set (api.fire, a jaunt's fire stop), each rail piece
+stands warped (Andreas v. 2 p. 753, Colbert p. 389, Sheahan and Upton p. 100) from twenty minutes
+after fire-map.js has its street catching. Cottage Grove Avenue and Sedgwick Street north of
+Division stay out: the street plan does not carry them on their courses and houses stand there.
+Liberty `L-1871-horse-railways-3844`.
+
+## T-3860, T-3861 — Lid shading and photographic coverage (28 November 2026)
+
+Blink targets are fitted after the head and ocular pivots, so reshaping an eye
+does not leave its old gap during a blink. Native fixtures with a 3 mm enlarged
+opening close to within 0.25 mm. Normals follow the deformed lid surface instead
+of rotating as though each lid were rigid; quantized values stay in range.
+Near-level adult fixtures reduce mean closed-lid normal error from about 12–20°
+to under 2°; coarse folds at extreme magnification remain. No geometry, texture
+allocation or draw pass is added by that correction; Light retains its existing
+mesh and buffers. Existing private blink targets are reused; otherwise the two
+position/normal targets are copied on the CPU (about 0.33 MiB at most in the checked
+Full fixtures). GPU morph-layer counts and dimensions stay unchanged. Light without
+blink slots allocates nothing. Sarah Grey's older skin is rebaked from the hash-verified original
+turnaround and smile with skin on the moving lids. Her head fit and reference
+identity remain intact. Reviewed moustache silhouettes separate photographed hair
+from adjacent scan shadows, including the Charles Nelson and McKinlock examples
+the owner identified in the cloud instance. Existing head fits and colours remain.
+
+`python3 tools/photo_people.py` produces a standalone coverage and intake page.
+The existing `photo_face.py` accepts six separate views or a six-view sheet and
+can validate without changing assets. An unchanged reviewed mapping can retain
+its marks and exact fitted-head file, avoiding a needless refit or stale card.
+The four-view workflow remains available. Source rights, changed reference hashes,
+person/year mismatches and adult fitting of child records are checked before import.
+
+Coverage is not a photographic-quality certificate. Current compiled 1904 records
+include 20 own historical portraits, four owner-selected references and five labelled
+stand-ins (one inactive); earlier years have no personal photographic mappings.
+Robinson and Shabbona have stored late-life portrait references on 1812 cards;
+Robinson's same-ID 1835 record is a further review candidate. No automatic age or
+cross-year identity assertion is made. Henry Walker's earlier-address card links to
+his already-mapped current card rather than becoming a false additional gap.
+Actual-app reviews and release qualification accompany the PR. Hardware crowd
+timing remains T-3857 work; exact unseen features and perfect realism are not claimed.
+
+## T-3848 — Revised Dorothy and Alice likenesses (28 November 2026)
+
+The owner supplied improved six-view models for the two Stirling daughters. Both now
+have their own fitted heads and period full-head photo skins, following the technique
+used for Sarah Grey. Their reference cards use period clothing and backgrounds.
+Alice keeps separate period wire spectacles. Their eyelids use the neighbouring skin’s colour gradient in every face view,
+with iris and sclera images kept on the separate moving eye surfaces; this removes
+the duplicate eye image the owner identified under the upper lids. Earlier atlas references remain archived;
+these new full-head mappings take priority for the exact 1904 characters. Generated
+profiles and rear views are reconstructed, as recorded in L-stirling-multiview-3848.
+The new images load with their nearby figures through the existing skin path. Each
+uses one 768×1024 skin and one 640×512 front sheet: at most 5.67 MiB in RGBA8 with
+mipmaps, or 11.34 MiB for both, additional to the unchanged crowd-atlas budget.
+There is no new rendering pass. Native and published release checks and actual app
+views are recorded in the PR. Low-power hardware crowd timing remains unmeasured.
+
+## T-3847 — Small chest detail beneath fitted bodices (28 November 2026)
+
+The owner identified pointed anatomical detail showing through Alice's fitted bodice.
+Fitted women's garments previously skipped the broad fairing pass to preserve their cut.
+`human-fair.js` now relaxes only the covered front of the upper torso, tapering away
+from cut edges, limiting the move to four millimetres at adult scale and retaining skin
+clearance. The final varied garment also filters normals inside that mask, so the
+person's body-fitting clearance cannot restore pointed shading. Skin and eyes are
+unmarked and remain exact no-ops. No
+vertices, triangles, materials, texture images or draw calls are added. The actual-app
+before/after and complete release results are recorded in the PR; this is a local cloth
+fit adjustment, not a body or face change. L-bodice-detail-3847 records the liberty.
+
+## T-3836, T-3839 — Fitted eyes and continuous photo skin (28 November 2026)
+
+The owner's eye-realism request builds on the merged photo/hair PR #2371. `human-skin.js`
+finds each fitted sclera's sphere centre and retargets the cloned eye bone, compensating
+its inverse binds so shared geometry and source maps are retained. A fixed transform
+offset survives the clips' authored position tracks. Whole globes may move up to 4 mm
+vertically to sit inside their fitted lids; head shape and eye proportions stay intact. `human-life.js`
+starts gaze between the eyes, corrects the exported iris direction and adds smooth
+close-range convergence. The older Grey iris maps share their photographed whites'
+bounded exposure/white-balance correction. Iris and pupil normals follow one spherical
+corneal curve, using symmetric bounds so the UV seam cannot shift their optical centres.
+Flat recorded iris colours receive subtle radial fibres and a filtered limbal rim;
+existing iris maps retain their own detail. The fibres fade at subpixel screen sizes.
+The existing blink and environment lighting remain.
+The shared photo importer now uses the body's calibrated skin at the photo boundary,
+instead of discarding that fallback. Multiscale filters extend only observed colour
+differences; unsupported photo pixels cannot smear hats or facial features into the
+profile. Colour references retain their measured hue. Monochrome archive portraits
+receive robust illumination removal and retain ten percent scan contrast on skin, keeping
+the existing reconstructed complexion. Monochrome nasal scan shadows are no longer
+preserved as landmark-centred dark dots: the fitted nose supplies its own shading.
+Unpictured skin is exactly the calibrated body's
+skin, with progressively broader detail fading inside the measured hull. Their unpictured lip pigment uses the body's
+palette within the photographed contour and bounded luminance variation. Twenty-five
+archive portraits have reviewed facial-hair regions; default photo faces use their
+photographed facial layer without duplicate generated moustache/beard cards. Explicit
+visitor facial-hair choices remain available. August Billings' cap-contaminated brow
+correspondences are corrected for texture only, with the hidden forehead filled from
+calibrated body skin; his original head-fit landmarks remain unchanged. John and August have reviewed source
+moustache silhouettes, using the existing hair palette with bounded photographic fibre
+contrast; native lip saturation is reduced as it already is on the body. The skin
+calibration is inverted for the hair so grey hair cannot turn brown
+or retain black paper shadows.
+Canonical rebuilds of all 320 adult, 64 child and 27 named-photo entries pass.
+The 52 derived face sheets change; all 411 original photos, head-fit landmarks/shape
+values, source hair atlases and generic selection tones remain unchanged. Atlas
+dimensions and GPU bytes are unchanged. The all-year rollout, personal bindings,
+visitor-choice and 34 importer regression checks pass. No historical skin hue is inferred
+from a monochrome scan. These choices are recorded under L-photo-skin-albedo-3839.
+Seating uses private translated eye position buffers; vertices, triangles, meshes, image
+textures, lights and draw passes do not increase, and skeleton sharing is retained. Regressions cover
+quantised transformed rigs, unchanged source binds/rest shape and binocular rays at
+0.6, 1.2 and 8 metres. The PR records native-app visual review and complete release qualification; this is
+not a claim of photographic perfection or physical-GPU performance.
+
+The owner's approved visual benchmark is Sarah Grey's retained full-head photographic
+mapping, built from four source head views. The newer atlas also applies photographs,
+but a small monochrome archive source cannot supply the same detail or unseen profile.
+The reusable six-view [photo-reference template](PHOTO-FACE-REFERENCES.md) specifies
+front, both three-quarter views, both profiles and rear, with a separate optional smile.
+Generated unseen angles remain reconstructed; automatic six-view ingestion and physical
+GPU crowd timing remain T-3553 work.
 ## T-3806 — The 1871 horse railways: tracks and running horse cars (27 November 2026)
 
 `tools/lay_horse_railways_1871.py` lays every line the 1871 directory (Edwards, p. 53) and
@@ -37,6 +214,24 @@ is by profile, read against the views by eye in the before/after side-by-sides.
 Phone (light) at the six stops, triangles before → after: Lake and Clark 713k → 749k, Clark north 1.237M → 1.263M,
 LaSalle 930k → 965k, Crosby's 820k → 882k, St. James 1.137M → 1.196M, McVicker's 1.198M → 1.257M, all within
 the 1.305M light ceiling; draw calls unchanged. McVicker's has the least headroom (48k).
+
+## T-3845 — 1871 street surfaces finished (28 November 2026)
+
+T-3807's leftovers, on the owner's "Go ahead and fix those then" (liberty `L-1871-street-dress-3845`).
+The worn Nicholson block is repainted so it reads as wood beside the boulder pavement in shade at
+mid-distance: warm brown pine end grain with its annual rings, flat tops in long straight rows
+across the street and a dark tar-and-gravel joint between every row (the Court House stereograph's
+foreground). Lake Street from Clark to Wabash, laid 1870-71 by the Samuels process with its cells
+rammed with Joliet gravel and no tar (Board of Public Works 1871, pp. 22-23; Andreas vol. 2 p. 58),
+is laid over with its own tile (`SAMUELS_BLOCKS`): a season old, square arrises, buff gravel joints,
+the grime at about half strength. The yard ground (`YARD_GROUND`) now also covers the South
+Division west to the river and south to Van Buren, the North Division's river blocks round the Clark
+and State Street bridges up to Kinzie, and the West Division round the O'Leary place and St. Paul's
+(Colbert and Chamberlin pp. 226-227); the Court House square, Washington Square, the old cemetery
+and the pumping works' ground keep their grass. The raised-walk steps view on Lake Street is
+re-shot from the walk's lot side. Not done: Andreas records Lake Street west of Clark as relaid in
+1871, still drawn worn after the Board's March report; the report's five other Samuels streets are
+far from every stop and keep the common block.
 
 ## T-3807 — 1871 street surfaces round the jaunt stops (28 November 2026)
 

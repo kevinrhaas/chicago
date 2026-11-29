@@ -771,6 +771,39 @@ function bodyMap(kit, mesh) {
 }
 
 /** A geometry like `src` with these positions (and its normals turned to match). */
+const bodiceNormalNeighbours = new WeakMap();
+/** T-3847: body-fitting clearance can restore a small anatomical point's sharp
+ * normal after the garment was faired. Filter that final normal field only where
+ * the fitted garment supplied a mask. Skin, eyes and every unmarked mesh are exact
+ * no-ops. The existing normal buffer and cached variant are reused. */
+export function softenBodiceNormals(src, normals) {
+  const mask = src.userData.chiBodiceDetail, n = normals.length / 3;
+  if (!(mask instanceof Float32Array) || mask.length !== n) return false;
+  let neighbours = bodiceNormalNeighbours.get(src);
+  if (!neighbours) {
+    const lists = Array.from({ length: n }, () => new Set()), index = src.index?.array;
+    for (let i = 0; i < (index?.length ?? n); i += 3) {
+      const a = index?.[i] ?? i, b = index?.[i + 1] ?? i + 1, c = index?.[i + 2] ?? i + 2;
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) { lists[p].add(q); lists[q].add(p); }
+    }
+    neighbours = lists.map(list => Uint32Array.from(list)); bodiceNormalNeighbours.set(src, neighbours);
+  }
+  const next = new Float32Array(normals.length);
+  for (let pass = 0; pass < 12; pass++) {
+    for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) {
+      const at = i * 3 + c, list = neighbours[i]; let sum = 0;
+      for (const j of list) sum += normals[j * 3 + c];
+      next[at] = normals[at] + (list.length ? 0.5 * mask[i] * (sum / list.length - normals[at]) : 0);
+    }
+    normals.set(next);
+  }
+  for (let i = 0; i < n; i++) if (mask[i]) {
+    const a = i * 3, length = Math.hypot(normals[a], normals[a + 1], normals[a + 2]) || 1;
+    normals[a] /= length; normals[a + 1] /= length; normals[a + 2] /= length;
+  }
+  return true;
+}
+
 function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = null) {
   const n = raw.length / 3, pos = src.attributes.position;
   const g = new THREE.BufferGeometry();
@@ -778,6 +811,7 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
   g.setIndex(src.index);
   for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
   g.morphAttributes = morphs ?? src.morphAttributes;
+  if (morphs) g.userData.chiPrivateBlink = true;
   g.morphTargetsRelative = src.morphTargetsRelative;
   for (const grp of src.groups) g.addGroup(grp.start, grp.count, grp.materialIndex);
   g.setAttribute('position', quantised(pos, out));
@@ -795,6 +829,7 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
       if (a.lengthSq() > 0.5 && b.lengthSq() > 0.5) v.applyQuaternion(turn.setFromUnitVectors(a, b));
       v.toArray(nv, i * 3);
     }
+    softenBodiceNormals(src, nv);
     g.setAttribute('normal', quantised(nrm, nv));
   }
   g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere;
@@ -1009,6 +1044,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       remember(src, key, g);
     }
     assign(mesh, g);
+    if (g) g.userData.chiVariedSkin = true;
     nameSmile(mesh, g);
     const idx = src.index?.array ?? null;
     const after = g ? bindOf(g.attributes.position, at.q) : at.bind;

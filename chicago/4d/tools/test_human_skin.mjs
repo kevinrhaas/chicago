@@ -18,6 +18,7 @@ const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', h
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
 const { MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
+const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges } = await import(new URL('renderers/web/js/human-skin.js', here));
 const { surfaceFor, dressSkin, restMatrix, SKIN, EYES, photoSclera, AGE, restingLid, likenessLayout, likenessSheetsReady, LIKENESS, MOUTH_SHADE, DRAWN_TEETH, FRONT_VIEW, HAIR_UNDER, frontPicture, FACE_LIBRARY, libraryFaceLayout, SHEET_FETCH } = await import(new URL('renderers/web/js/human-skin.js', here));
 
 const materialNames = async asset => {
@@ -57,6 +58,14 @@ for (const source of [[.04,.025,.02], [.25,.24,.23], [.95,.95,.95]]) {
   assert(brightness >= .19 && brightness <= .54 && albedo[0]/albedo[2] < 1.1, 'photographed whites remain muted and neutral across source exposure');
 }
 assert(EYES.photo_corner_shade < EYES.corner_shade, 'source eye shadows do not acquire another strong corner rim');
+for (const white of [[.04,.035,.03],[.1,.09,.08],[.8,.8,.8]]) {
+  const gain = photoIrisGain(white), correctedWhite = photoSclera(white), irisRatio = [.2,.3,.25];
+  gain.forEach((g,i) => {
+    assert(g>=.25&&g<=4, 'photographic iris correction is bounded');
+    if(g>.25&&g<4) assert(Math.abs(white[i]*irisRatio[i]*g/correctedWhite[i]-irisRatio[i])<1e-12,
+      'iris-to-white contrast survives the same exposure correction');
+  });
+}
 
 // The bind pose in metres: a quantised export folds its scale into the inverse bind matrices.
 {
@@ -78,12 +87,107 @@ assert(EYES.photo_corner_shade < EYES.corner_shade, 'source eye shadows do not a
   assert(Math.abs(foot.y) < 1e-6 && Math.abs(top.y - 1.7) < 1e-6, `rest pose in metres from the root: ${foot.y} → ${top.y}`);
 }
 
+// T-3836: translated, quantised globes keep every rest vertex and source inverse
+// bind, but no longer orbit their old pivots when the eyes turn.
+{
+  const root = new THREE.Group(), head = new THREE.Bone(), bones = [head];
+  root.position.set(40, 2, -7); root.rotation.y = .7; root.scale.setScalar(.82);
+  root.add(head); head.position.y = 1.5;
+  const centres = [], positions = [], joints = [], weights = [];
+  const scale = .85, offset = new THREE.Vector3(0, .9, 0);
+  for (const [name, side] of [['eye_l', 1], ['eye_r', -1]]) {
+    const bone = new THREE.Bone(); bone.name = name; bone.position.set(side*.03, .1, .1); head.add(bone); bones.push(bone);
+    const c = new THREE.Vector3(side*.031, 1.59, .097); centres.push(c);
+    for (let j = 1; j < 8; j++) for (let k = 0; k < 16; k++) {
+      const a = j*Math.PI/8, t = k*Math.PI/8;
+      const p = new THREE.Vector3(Math.sin(a)*Math.cos(t), Math.sin(a)*Math.sin(t), Math.cos(a)).multiplyScalar(.012).add(c).sub(offset).divideScalar(scale);
+      positions.push(...p.toArray()); joints.push(bones.length-1, 0, 0, 0); weights.push(1, 0, 0, 0);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
+  const m = new THREE.SkinnedMesh(g, Object.assign(new THREE.MeshStandardMaterial(), {name:'eyes__sclera'})); root.add(m); root.updateMatrixWorld(true);
+  const Q = new THREE.Matrix4().makeTranslation(...offset.toArray()).scale(new THREE.Vector3(scale, scale, scale));
+  const inverses = bones.map(b => b.matrixWorld.clone().invert().multiply(root.matrixWorld).multiply(Q).multiply(m.matrixWorld.clone().invert()));
+  m.bind(new THREE.Skeleton(bones, inverses), m.matrixWorld);
+  const sourcePositions = bones.map(b => b.position.toArray());
+  const sourceInverse = inverses.map(i => i.clone()), bytes = Buffer.from(g.attributes.position.array.buffer).toString('base64');
+  const point = i => { m.skeleton.update(); return root.worldToLocal(m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld)); };
+  const before = positions.filter((_,i) => i%3===0).map((_,i) => point(i));
+  assert.equal(fitEyePivots(root), 2, 'both fitted pivots move to their globes');
+  assert.equal(fitEyePivots(root), 0, 'redressing does not move a fitted pivot again');
+  for (let i = 0; i < before.length; i++) assert(point(i).distanceTo(before[i]) < 1e-7, 'the fit changes no rest vertex');
+  assert.equal(Buffer.from(g.attributes.position.array.buffer).toString('base64'), bytes, 'shared vertex bytes are untouched');
+  inverses.forEach((m,i) => assert(m.equals(sourceInverse[i]), 'source inverse bind matrices are untouched'));
+  assert.notEqual(m.skeleton.boneInverses, inverses, 'the clone owns its corrected inverse array');
+  const mixer = new THREE.AnimationMixer(root);
+  const clip = new THREE.AnimationClip('authored-eye-positions',1,bones.slice(1).map((b,i) =>
+    new THREE.VectorKeyframeTrack(`${b.name}.position`,[0,1],[...sourcePositions[i+1],...sourcePositions[i+1]])));
+  mixer.clipAction(clip).play(); mixer.update(.3);
+  root.updateMatrixWorld(true);
+  for (let i = 0; i < before.length; i++) assert(point(i).distanceTo(before[i]) < 1e-7, 'authored position tracks cannot undo the corrected pivot');
+  for (let i = 1; i < bones.length; i++) bones[i].quaternion.setFromEuler(new THREE.Euler(.2, i===1?.4:-.4, 0));
+  root.updateMatrixWorld(true);
+  for (let i = 0; i < before.length; i++) assert(Math.abs(point(i).distanceTo(centres[joints[4*i]-1])-.012) < 1e-7, 'a turned globe keeps its centre and radius');
+  console.log('T-3836: translated quantised eye pivots, immutable rest/source binds, stable rotated globes: PASS');
+}
+
 // Splices into three's own standard shader, after a prior hook, and is idempotent.
 const compile = material => {
   const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   material.onBeforeCompile(shader, null);
   return shader;
 };
+
+// A continuous optical surface across separately exported iris/pupil discs,
+// including their duplicated UV seam. No vertex, triangle or texture is added.
+{
+  const root = new THREE.Group(); root.position.set(12, 3, -7); root.rotation.y = .4;
+  const makeDisc = (name, radii) => {
+    const p = [], n = [];
+    for (const side of [-1, 1]) for (const r of radii) for (let j = 0; j <= 32; j++) {
+      const angle = j*Math.PI/16;
+      p.push(side*.03+r*Math.cos(angle), 1.6+r*Math.sin(angle), .09);
+      n.push(0, 0, 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+    const m = new THREE.Mesh(g, Object.assign(new THREE.MeshStandardMaterial(), {name}));
+    root.add(m); return m;
+  };
+  const iris = makeDisc('eyes__iris', [.002, .0055]), pupil = makeDisc('eyes__pupil', [.002]);
+  const before = iris.geometry.attributes.position.array.slice();
+  for (const m of [iris, pupil]) {
+    assert(domeCornea(m, root)); assert.equal(domeCornea(m, root), false, 'shared eye normals are fitted once');
+    const p = m.geometry.attributes.position, n = m.geometry.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i)-Math.sign(p.getX(i))*.03, y = p.getY(i)-1.6;
+      const expected = new THREE.Vector3(x, y, Math.sqrt(EYES.cornea_radius_m**2-x*x-y*y)).normalize();
+      assert(expected.distanceTo(new THREE.Vector3().fromBufferAttribute(n,i)) < 1e-5, 'true spherical normal in metric bind space');
+    }
+  }
+  for (let side = 0; side < 2; side++) for (let j = 0; j <= 32; j++) {
+    const a = new THREE.Vector3().fromBufferAttribute(iris.geometry.attributes.normal, side*66+j);
+    const b = new THREE.Vector3().fromBufferAttribute(pupil.geometry.attributes.normal, side*33+j);
+    assert(a.distanceTo(b) < 1e-5, 'iris/pupil boundary has no reflection discontinuity');
+  }
+  assert.deepEqual(iris.geometry.attributes.position.array, before, 'optics leave silhouette and shared position bytes alone');
+  assert(patchIrisDetail(iris.material));
+  assert.equal(patchIrisDetail(iris.material), false, 'iris shader chains once');
+  assert.equal(patchIrisDetail(pupil.material), false, 'pupils retain their source material');
+  const mapped = Object.assign(new THREE.MeshStandardMaterial({map:new THREE.Texture()}), {name:'eyes__iris'});
+  assert.equal(patchIrisDetail(mapped), false, 'photographed and stock iris fibres retain their original map without another rim');
+  const s = compile(iris.material), other = Object.assign(new THREE.MeshStandardMaterial({color:0x345878}), {name:'eyes__iris'});
+  patchIrisDetail(other);
+  assert.equal(iris.material.customProgramCacheKey(), other.customProgramCacheKey(), 'eye colours share one iris program');
+  assert.equal(iris.material.map, null, 'iris detail adds no sampler');
+  assert.equal(s.fragmentShader.split('diffuseColor.rgb *= fibres * limbus;').length, 2);
+  assert(s.fragmentShader.includes('fwidth( angle )') && s.fragmentShader.includes('fwidth( r )'), 'fibres fade and rim filters at screen resolution');
+  assert(s.vertexShader.includes('vChiIrisUv = uv;'), 'detail reads the existing paired-eye UVs');
+}
 
 // r185 overrides envMapIntensity for a scene-owned map. The shader bridge must
 // keep per-surface fill, preserve draw hooks, and leave the shared sky unowned.
@@ -559,7 +663,9 @@ const faceMask = (u, v) => {
     assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'shaded toward their corners as any');
     assert.equal(own.iris.envMapIntensity, EYES.like_sky, 'the cornea mirrors less sky over a picture');
     assert(EYES.like_sky > EYES.cornea_sky && EYES.like_sky <= EYES.photo_sky, 'photo irises retain a restrained sky reflection');
-    assert(Math.abs(own.iris.color.r - 1.1) < 1e-9 && own.pupil.color.r === own.iris.color.r, 'the picture is the colour');
+    const balance = photoIrisGain([.42,.36,.34].map(c => lin(c)*1.1)).map(v => v*1.1);
+    own.iris.color.toArray().forEach((v,i) => assert(Math.abs(v-balance[i])<1e-9, 'the photographic iris shares its white\'s exposure correction'));
+    assert.deepEqual(own.pupil.color.toArray(),own.iris.color.toArray(),'iris and pupil keep the same source contrast');
     assert.equal(own.iris.map ?? null, null, 'with no page there is no picture to read');
     assert.equal(sharedEyes.iris.envMapIntensity, EYES.cornea_sky);
   }
@@ -619,6 +725,103 @@ const faceMask = (u, v) => {
     out.writeUInt32LE(bin.length, 20 + json.length); out.writeUInt32LE(0x004e4942, 24 + json.length); bin.copy(out, 28 + json.length);
     return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
   };
+  // T-3860: read the actual closed surface with three's normal calculator.
+  // A varying lid turn must include the skin's deformation between vertices.
+  // The previous rigidly rotated normals missed that gradient by 12–20 degrees
+  // on average. Quantized deep-fold saturation is retained within the old bytes.
+  for (const asset of ['glessner_frances_m_1904', 'glessner_john_j_1904', 'bardwell_otis_1835']) for (const lod of [0, 1]) {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bare(await fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, here))), '');
+    const root = new THREE.Group(); root.add(gltf.scene); root.updateMatrixWorld(true);
+    let mesh; root.traverse(o => { if (o.isSkinnedMesh && o.material.name === 'skin') mesh ??= o; });
+    const g = mesh.geometry, p = g.attributes.position, n = p.count;
+    const source = Buffer.from(p.array.buffer, p.array.byteOffset, p.array.byteLength).toString('base64');
+    const targets = g.morphAttributes.normal.slice(), bytes = targets.map(t => t.array.byteLength);
+    const positions = Float32Array.from({length:n*3}, (_,i) => p.getComponent(Math.floor(i/3), i%3));
+    const surface = P => {
+      const geo = new THREE.BufferGeometry(); geo.setIndex(g.index);
+      geo.setAttribute('position', new THREE.BufferAttribute(P,3)); geo.computeVertexNormals();
+      return geo.attributes.normal;
+    };
+    const before = surface(positions), started = performance.now();
+    assert(shapeBlink(mesh, root), `${asset}/${lod}: native eyelid target found`);
+    for (const name of ['eyeBlinkLeft','eyeBlinkRight']) {
+      const id = mesh.morphTargetDictionary[name], move = g.morphAttributes.position[id], delta = g.morphAttributes.normal[id];
+      assert.equal(delta, targets[id], 'existing normal attribute reused'); assert.equal(delta.array.byteLength,bytes[id],'no additional GPU bytes');
+      const closed = Float32Array.from(positions, (v,i) => v + move.getComponent(Math.floor(i/3),i%3));
+      const after = surface(closed), error = [];
+      for (let i=0; i<n; i++) {
+        if (Math.hypot(move.getX(i),move.getY(i),move.getZ(i)) < 1e-5) continue;
+        const a = new THREE.Vector3().fromBufferAttribute(before,i).normalize(), b = new THREE.Vector3().fromBufferAttribute(after,i).normalize();
+        if(a.lengthSq()<.5 || b.lengthSq()<.5) continue;
+        const base = new THREE.Vector3().fromBufferAttribute(g.attributes.normal,i).normalize();
+        const want = base.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a,b));
+        const actual = base.clone().add(new THREE.Vector3().fromBufferAttribute(delta,i)).normalize();
+        error.push(want.angleTo(actual)*180/Math.PI);
+      }
+      error.sort((a,b)=>a-b);
+      const mean = error.reduce((a,b)=>a+b,0)/error.length, p95 = error[Math.floor(error.length*.95)];
+      assert(error.length>40 && mean<2 && p95<5,`${asset}/${lod}/${name}: closed-lid shading follows its surface, mean ${mean}, p95 ${p95}`);
+    }
+    assert.equal(Buffer.from(p.array.buffer,p.array.byteOffset,p.array.byteLength).toString('base64'),source,'rest positions unchanged');
+    assert.equal(shapeBlink(mesh,root),false,'one-time correction shared by later clones');
+    // A fitted head can enlarge the eye by 3 mm while retaining source morphs.
+    // Read the actual rim after a full blink, not the name of its target.
+    fitEyePivots(root); // same ordering as HumanActor.build: fitted globes, then fitted lids
+    const fitted = g.clone(), R = restMatrix(mesh,root), frame = headFrame(mesh,root);
+    const world = Float32Array.from({length:n*3},(_,i)=>0), point = new THREE.Vector3();
+    for(let i=0;i<n;i++) point.fromBufferAttribute(p,i).applyMatrix4(R).toArray(world,3*i);
+    const rims = lidEdges({P:world,index:g.index.array,count:n},frame);
+    const upper = new Set(rims.filter(e=>e.upper).flatMap(e=>[e.a,e.b]));
+    const lower = new Set(rims.filter(e=>!e.upper).flatMap(e=>[e.a,e.b]));
+    const place=i=>[0,1,2].map(c=>Math.round(positions[3*i+c]*1e6)).join(',');
+    const upperPlaces=new Set([...upper].map(place)),lowerPlaces=new Set([...lower].map(place));
+    const enlarged = positions.slice(), back = new THREE.Matrix3().setFromMatrix4(R).invert();
+    // A real head fit moves both copies of a UV seam together.
+    for(let i=0;i<n;i++) {
+      const up=upperPlaces.has(place(i)),down=lowerPlaces.has(place(i));
+      if(up===down) continue;
+      const lift = frame.y.clone().multiplyScalar(up ? .0015 : -.0015).applyMatrix3(back);
+      enlarged[3*i]+=lift.x;enlarged[3*i+1]+=lift.y;enlarged[3*i+2]+=lift.z;
+    }
+    fitted.setAttribute('position',new THREE.BufferAttribute(enlarged,3));
+    fitted.userData.chiVariedSkin=true;delete fitted.userData.chiPrivateBlink;
+    mesh.geometry=fitted;
+    const rimGap=()=>{
+      let gap=0;
+      for(const side of [-1,1]){
+        const delta=fitted.morphAttributes.position[mesh.morphTargetDictionary[side>0?'eyeBlinkLeft':'eyeBlinkRight']];
+        const line=up=>rims.filter(e=>e.side===side&&e.upper===up).flatMap(e=>[e.a,e.b]).map(i=>{
+          point.fromArray(enlarged,3*i).add(new THREE.Vector3().fromBufferAttribute(delta,i)).applyMatrix4(R).sub(frame.o);
+          return [Math.abs(point.dot(frame.x)),point.dot(frame.y)];
+        }).sort((a,b)=>a[0]-b[0]);
+        const U=line(true),D=line(false),lo=Math.max(U[0][0],D[0][0]),hi=Math.min(U.at(-1)[0],D.at(-1)[0]);
+        const at=(line,x)=>{for(let i=1;i<line.length;i++)if(x<=line[i][0]){const t=(x-line[i-1][0])/Math.max(1e-9,line[i][0]-line[i-1][0]);return line[i-1][1]+t*(line[i][1]-line[i-1][1]);}return line.at(-1)[1];};
+        for(const t of [.3,.5,.7])gap=Math.max(gap,Math.abs(at(U,lo+t*(hi-lo))-at(D,lo+t*(hi-lo))));
+      }
+      return gap;
+    };
+    const gapBefore=rimGap(),slots=fitted.morphAttributes.position.length;
+    assert(gapBefore>.002,`${asset}/${lod}: source blink retains the fitted eye's gap (${gapBefore})`);
+    assert.equal(fitBlinkTargets(root),1);
+    const gapAfter=rimGap();
+    assert(gapAfter<.0005,`${asset}/${lod}: fitted lids close within 0.5 mm (${gapAfter})`);
+    assert.deepEqual(fitted.attributes.position.array,enlarged,'retargeting changes no resting vertex');
+    assert.equal(fitted.morphAttributes.position.length,slots,'no new GPU morph-texture layer');
+    assert.equal(fitBlinkTargets(root),0,'cached fitted blink is not rebuilt');
+    mesh.geometry=g;
+    console.log(`T-3860: ${asset}/${lod} fitted-eye closure ${(gapBefore*1000).toFixed(2)} → ${(gapAfter*1000).toFixed(3)} mm: PASS`);
+    console.log('T-3860 fitted-blink allocation',JSON.stringify({asset,lod,...fitted.userData.chiBlinkFit}));
+    console.log(`T-3860: ${asset}/${lod} closed-lid surface normals and unchanged GPU allocation: PASS (${(performance.now()-started).toFixed(1)} ms including test readers)`);
+  }
+  {
+    const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bare(await fs.readFile(new URL('assets/humans/web/glessner_john_j_1904.lod2.glb',here))), '');
+    let skin;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&o.material.name==='skin')skin??=o;});
+    skin.geometry.userData.chiVariedSkin=true;
+    const before=skin.geometry.morphAttributes;
+    assert.equal(fitBlinkTargets(gltf.scene),0,'Light without native blink slots allocates nothing');
+    assert.equal(skin.geometry.morphAttributes,before,'Light keeps its original attributes');
+    assert.equal(skin.geometry.userData.chiBlinkFit,undefined);
+  }
   // The area of a triangle inside a rectangle of the map.
   const within = (tri, [x0, y0, x1, y1]) => {
     const cut = (poly, inside, meet) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if (inside(a)) out.push(a); if (inside(a) !== inside(b)) out.push(meet(a, b)); } return out; };
@@ -686,7 +889,13 @@ const faceMask = (u, v) => {
     root.updateMatrixWorld(true);
     const all = () => { const out = []; root.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
     const before = all(), skin = before.find(o => o.isSkinnedMesh && surfaceFor(o.material) === 'skin'), body = skin.geometry;
+    skin.skeleton.update();
+    const restSkin = Array.from({length:body.attributes.position.count},(_,i)=>skin.getVertexPosition(i,new THREE.Vector3()));
     const dressed = dressSkin(root, { age: 40, person: 'someone' });
+    skin.skeleton.update();
+    let headError=0;
+    for(let i=0;i<restSkin.length;i++) headError=Math.max(headError,skin.getVertexPosition(i,new THREE.Vector3()).distanceTo(restSkin[i]));
+    assert(headError<1e-7, `${what}: eye fitting leaves every body/head vertex in place (${headError} raw units)`);
     root.userData.chiPhotoFace = { id: 'age-detail-regression' };
     dressSkin(root, { age: 8, person: 'someone' });
     const childRelief = compile(skin.material).uniforms.chiSkin.value.toArray();
@@ -942,5 +1151,7 @@ assert(/import \{ dressSkin(, dressPhotoLooks)?(, restingLid)? \} from '\.\/huma
 assert(/const scene = cloneSkinned\(gltf\.scene\);[\s\S]{0,1700}dressSkin\(scene[,)]/.test(humans), 'build() dresses the clone');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
+assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),
+  'eye pivots and fitted blink targets wait for late tailoring and precede skeleton sharing');
 assert(/faces\.push\(hair\.face\)/.test(humans), 'brows and lashes move with the face');
 console.log('human-skin: skin, hair and eyes only, no texture but a person\'s own sheet or a face of the library\'s, spliced at every anchor, chained key, rest pose in metres, every body: PASS');

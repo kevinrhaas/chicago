@@ -1,0 +1,2550 @@
+{
+ "_doc": "AUTHORED. The tall landmarks of the 1871 and 1904 context cities, each with where a source puts it and what it says of it (T-3859). tools/build_landmarks.py places them on each scene's own streets and writes data/landmarks/<scene>.json. Grades: `grade` is the landmark's being there at all (documented: a source names the place in words; inferred: a source names the block or the stretch; reconstructed: the class is sourced, the spot is not); `position_grade` the spot; `form_grade` the shape and heights, reconstructed unless a source states them.",
+ "ticket": "T-3859",
+ "liberty": "L-skyline-landmarks-3859",
+ "owner_ask": "In many of the top down views of the context city of 1904 and 1871 I would think there would have been more church steeples and maybe more smokestacks ... do your history research and add correct churches and other tall items like smokestacks or other industrial sites working sites docks yards etc (the owner, 2026-11-29)",
+ "sizes": "A church's size class (small, medium, large) is bounded by the period's descriptions (seating, plain or imposing, stone or frame); its nave, tower and spire heights are the class's, never measured.",
+ "materials": {
+  "brick": {
+   "hex": "#9c5b47",
+   "burns_as": "masonry"
+  },
+  "brick_red": {
+   "hex": "#a35a43",
+   "burns_as": "masonry"
+  },
+  "brick_dark": {
+   "hex": "#5e3a31",
+   "burns_as": "masonry"
+  },
+  "stone_pale": {
+   "hex": "#c4b796",
+   "burns_as": "masonry"
+  },
+  "stone_grey": {
+   "hex": "#a39d8c",
+   "burns_as": "masonry"
+  },
+  "stone_dark": {
+   "hex": "#6e6658",
+   "burns_as": "masonry"
+  },
+  "frame_white": {
+   "hex": "#e1dccd",
+   "burns_as": "frame"
+  },
+  "timber_grey": {
+   "hex": "#86735d",
+   "burns_as": "frame"
+  },
+  "lumber": {
+   "hex": "#c7a874",
+   "burns_as": "frame"
+  },
+  "slate": {
+   "hex": "#4e5358",
+   "burns_as": "masonry"
+  },
+  "roof_dark": {
+   "hex": "#4a4540",
+   "burns_as": "frame"
+  },
+  "iron": {
+   "hex": "#5b6066",
+   "burns_as": "masonry"
+  },
+  "iron_dark": {
+   "hex": "#3c4045",
+   "burns_as": "masonry"
+  },
+  "glass_dark": {
+   "hex": "#26292c",
+   "burns_as": "masonry"
+  }
+ },
+ "landmarks": [
+  {
+   "id": "second_presbyterian_wabash_1871",
+   "name": "Second Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Washington",
+    "corner": "ne"
+   },
+   "where": "Wabash av. NE cor. Washington",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_dark",
+    "aisles": true
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Second Presbyterian Church, p. 417"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "form_note": "Built of a bituminous limestone that sweated pitch, so that the town called it the \"spotted church\" (Andreas). Its tower and spire are drawn in the common form of the day."
+  },
+  {
+   "id": "st_marys_madison_wabash_1871",
+   "name": "St. Mary's Church (Catholic)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Madison",
+    "corner": "sw"
+   },
+   "where": "Madison corner Wabash av.",
+   "form": {
+    "size": "medium",
+    "front": "n"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. Mary's, p. 398"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "note": "The directory names the corner of the two streets, not which of its four; the south-west is this project's choice."
+  },
+  {
+   "id": "first_baptist_wabash_1871",
+   "name": "First Baptist Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Hubbard Court",
+    "corner": "sw"
+   },
+   "where": "Wabash av. SW cor. Hubbard ct.",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the First Baptist Church, p. 434 (the subscription for its tower)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "church_of_the_messiah_1871",
+   "name": "Church of the Messiah (Unitarian)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Hubbard Court",
+    "corner": "ne"
+   },
+   "where": "Wabash av. corner Hubbard ct.",
+   "form": {
+    "size": "medium",
+    "front": "w",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "The directory names the corner, not which of its four; the north-east is this project's choice, the south-west being the First Baptist Church's."
+  },
+  {
+   "id": "plymouth_congregational_1871",
+   "name": "Plymouth Congregational Church",
+   "kind": "church",
+   "years": [
+    "1871",
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Eldridge Court",
+    "corner": "se"
+   },
+   "where": "Wabash av. corner Eldridge ct. (1871); Wabash av. cor. Eldredge pl. (1902, as St. Mary's)",
+   "form": {
+    "size": "medium",
+    "front": "w",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of Plymouth Church, p. 429"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information): 'St. Mary's Church, Wabash av. cor. Eldredge pl.'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "The same corner in both directories: St. Mary's congregation, burned out of Madison Street in 1871, worshipped here by 1902. Which corner is this project's choice.",
+   "names": {
+    "1871": "Plymouth Congregational Church",
+    "1904": "St. Mary's Church (Catholic)"
+   }
+  },
+  {
+   "id": "wabash_avenue_methodist_1871",
+   "name": "Wabash Avenue Methodist Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Harrison",
+    "corner": "nw"
+   },
+   "where": "the north-west corner of the Avenue and Harrison Street",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 740: 'the Wabash-avenue Methodist Church, standing on the northwest corner of the Avenue and Harrison Street', among the few buildings left north of Harrison Street"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Wabash Avenue Methodist Church, p. 426"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "It stood when the fire stopped at Harrison Street (Andreas)."
+  },
+  {
+   "id": "first_presbyterian_wabash_1871",
+   "name": "First Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "between": [
+     "Congress",
+     "Van Buren"
+    ],
+    "side": "w"
+   },
+   "where": "Wabash av. between Congress and Van Buren",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the First Presbyterian Church, p. 416"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "note": "The directory gives the block; which side of the avenue is this project's choice."
+  },
+  {
+   "id": "st_pauls_universalist_1871",
+   "name": "St. Paul's Universalist Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Van Buren",
+    "corner": "se"
+   },
+   "where": "Wabash av. corner Van Buren",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the Universalist churches, pp. 440-442"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "sinai_congregation_1871",
+   "name": "Sinai Congregation (Temple)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Third Avenue",
+    "ew": "Van Buren",
+    "corner": "se"
+   },
+   "where": "Van Buren corner Third av.",
+   "form": {
+    "size": "medium",
+    "front": "n",
+    "tower": "twin",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "olivet_presbyterian_1871",
+   "name": "Olivet Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Fourteenth",
+    "corner": "se"
+   },
+   "where": "Wabash av. SE cor. 14th",
+   "form": {
+    "size": "medium",
+    "front": "w"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "grace_episcopal_1871",
+   "name": "Grace Church (Episcopal)",
+   "kind": "church",
+   "years": [
+    "1871",
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "between": [
+     "Fourteenth",
+     "Fifteenth"
+    ],
+    "side": "e"
+   },
+   "where": "Wabash av. near 14th (1871); Wabash av. between 14th and 15th (1902)",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale",
+    "aisles": true
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of Grace Church, p. 410: Athens stone, Gothic of the thirteenth century, consecrated 1869"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "Of Athens (Joliet) stone, in the Gothic of the thirteenth century (Andreas)."
+  },
+  {
+   "id": "st_peters_clark_polk_1871",
+   "name": "St. Peter's Church (German Catholic)",
+   "kind": "church",
+   "years": [
+    "1871",
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Clark",
+    "ew": "Polk",
+    "corner": "sw"
+   },
+   "where": "Clark corner Polk (1871); the south-west corner of Clark and Polk (Andreas); Clark cor. Polk (1902)",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. Peter's, p. 400: a brick church at the south-west corner of Clark and Polk"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "st_johns_clark_18th_1871",
+   "name": "St. John's Church (Catholic)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Clark",
+    "ew": "Eighteenth",
+    "corner": "se"
+   },
+   "where": "Clark corner 18th",
+   "form": {
+    "size": "small",
+    "front": "w",
+    "mat": "frame_white",
+    "roof_mat": "roof_dark",
+    "tower": "belfry"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. John's, p. 405"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Its stone church of 1881 (Andreas vol. 3, p. 770) stands here in 1904; before it, a plain church, drawn small and of timber."
+  },
+  {
+   "id": "st_johns_clark_18th_1904",
+   "name": "St. John's Church (Catholic)",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Clark",
+    "ew": "Eighteenth",
+    "corner": "se"
+   },
+   "where": "18th cor. Clark (1902)",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "Religious History, St. John's Church, p. 770: freestone, Gothic of the thirteenth century, dedicated 1881"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "Of freestone, in the Gothic of the thirteenth century, dedicated in 1881 (Andreas)."
+  },
+  {
+   "id": "michigan_avenue_baptist_1871",
+   "name": "Michigan Avenue Baptist Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Michigan",
+    "ew": "Twenty-third",
+    "corner": "nw"
+   },
+   "where": "Michigan av. near 23d",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "christ_church_michigan_24th_1871",
+   "name": "Christ Church (Reformed Episcopal)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Michigan",
+    "ew": "Twenty-fourth",
+    "corner": "nw"
+   },
+   "where": "Michigan av. corner 24th",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of Christ Church, p. 412"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "calvary_presbyterian_1871",
+   "name": "Calvary Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Indiana",
+    "ew": "Twenty-second",
+    "corner": "nw"
+   },
+   "where": "Indiana av. NW cor. 22d",
+   "form": {
+    "size": "medium",
+    "front": "e"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Calvary Presbyterian Church, p. 421"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "st_james_catholic_prairie_1871",
+   "name": "St. James' Church (Catholic)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Prairie",
+    "between": [
+     "Twenty-sixth",
+     "Twenty-seventh"
+    ],
+    "side": "w"
+   },
+   "where": "Prairie av. between 26th and 27th",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "frame_white",
+    "roof_mat": "roof_dark"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. James', p. 400"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "st_patricks_adams_desplaines",
+   "name": "St. Patrick's Church (Catholic)",
+   "kind": "church",
+   "years": [
+    "1871",
+    "1904"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Desplaines",
+    "ew": "Adams",
+    "corner": "nw"
+   },
+   "where": "the north-west corner of Adams and Desplaines (Andreas); Desplaines corner Adams (1871); S. Desplaines cor. W. Adams (1902)",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "tower": "twin",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. Patrick's, p. 400"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "Two towers at its front; the fire passed it by, as it passed the West Side's other churches north of the start."
+  },
+  {
+   "id": "holy_family_twelfth_may",
+   "name": "Church of the Holy Family (Jesuit)",
+   "kind": "church",
+   "years": [
+    "1871",
+    "1904"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "May",
+    "ew": "Twelfth",
+    "corner": "ne"
+   },
+   "where": "Twelfth corner May (1871); 413 W. 12th (1902); the lot bounded by Eleventh, May and Twelfth (Andreas)",
+   "form": {
+    "size": "large",
+    "front": "s",
+    "mat": "brick",
+    "aisles": true,
+    "d": 56,
+    "w": 26,
+    "eave": 16,
+    "rise": 10,
+    "tower": "stump"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Holy Family, pp. 401-404: 'plain Gothic', its pointed spire, belfry, a chime of three bells and a clock of four dials, seating 2,000"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "Religious History, the Holy Family, p. 771: it 'still remains in its imposing beauty'"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "Plain Gothic, seating two thousand (Andreas). In 1871 its tower is drawn short of the pointed spire Andreas describes in 1885, the year it was finished being unread here.",
+   "form_by_year": {
+    "1904": {
+     "tower": "spire",
+     "tower_h": 44,
+     "spire_h": 34,
+     "tower_s": 9
+    }
+   }
+  },
+  {
+   "id": "union_park_congregational_1871",
+   "name": "Union Park Congregational Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Ashland",
+    "ew": "Washington",
+    "corner": "nw"
+   },
+   "where": "Washington corner Ashland av. (1871); the north-west corner of Ashland and Ogden avenues (Andreas)",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "mat": "stone_pale",
+    "tower": "stump"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Union Park Congregational Church, pp. 431-432: begun in 1870"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Begun in 1870 (Andreas); its tower is drawn unfinished."
+  },
+  {
+   "id": "third_presbyterian_1871",
+   "name": "Third Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Carpenter",
+    "ew": "Washington",
+    "corner": "ne"
+   },
+   "where": "W. Washington corner Carpenter",
+   "form": {
+    "size": "large",
+    "front": "s",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Third Presbyterian Church, p. 418"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "cathedral_ss_peter_paul_1871",
+   "name": "Cathedral of SS. Peter and Paul (Episcopal)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Peoria",
+    "ew": "Washington",
+    "corner": "se"
+   },
+   "where": "W. Washington corner Peoria",
+   "form": {
+    "size": "large",
+    "front": "n",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "second_baptist_1871",
+   "name": "Second Baptist Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Morgan",
+    "ew": "Monroe",
+    "corner": "ne"
+   },
+   "where": "W. Monroe corner Morgan",
+   "form": {
+    "size": "large",
+    "front": "s",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the Baptist churches, p. 434"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "jefferson_park_presbyterian_1871",
+   "name": "Jefferson Park Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Throop",
+    "ew": "Adams",
+    "corner": "ne"
+   },
+   "where": "NE. cor. Adams and Throop",
+   "form": {
+    "size": "medium",
+    "front": "s"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "seventh_presbyterian_1871",
+   "name": "Seventh Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Halsted",
+    "ew": "Harrison",
+    "corner": "nw"
+   },
+   "where": "Halsted corner Harrison",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "frame_white",
+    "roof_mat": "roof_dark"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Seventh Presbyterian Church, p. 422"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "holy_name_superior_state_1871",
+   "name": "Church of the Holy Name (Catholic)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "State",
+    "ew": "Superior",
+    "corner": "ne"
+   },
+   "where": "the north-east corner of Superior and State streets",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "brick",
+    "tower_h": 38,
+    "spire_h": 34
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 753: 'the spire of the Church of the Holy Name, on the northeast corner of Superior and State streets'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Holy Name, p. 404"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "form_note": "Its spire was a mark the fire's watchers named (Andreas)."
+  },
+  {
+   "id": "st_james_episcopal_cass_huron_1871",
+   "name": "St. James' Church (Episcopal)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Cass",
+    "ew": "Huron",
+    "corner": "se"
+   },
+   "where": "the south-east corner of Cass and Huron",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale",
+    "tower": "flat",
+    "tower_at": "left",
+    "tower_h": 30
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. James', p. 409: Athens stone, the tower at the north-west corner, which 'remained standing' after the fire"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information): 'St. James' Church, Cass so. cor. Huron'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "form_note": "Of Athens stone, its square tower at the corner of the two streets; the tower stood through the fire (Andreas)."
+  },
+  {
+   "id": "st_josephs_chicago_cass_1871",
+   "name": "St. Joseph's Church (German Catholic)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Cass",
+    "ew": "Chicago",
+    "corner": "ne"
+   },
+   "where": "the north-east corner of Chicago avenue and Cass",
+   "form": {
+    "size": "medium",
+    "front": "w",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of St. Joseph's, p. 406"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "fourth_presbyterian_1871",
+   "name": "Fourth Presbyterian Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Cass",
+    "ew": "Indiana",
+    "corner": "se"
+   },
+   "where": "Cass SE. cor. Indiana",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "new_england_congregational_1871",
+   "name": "New England Congregational Church",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Dearborn",
+    "ew": "White",
+    "corner": "ne"
+   },
+   "where": "Dearborn corner White",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the New England Church, p. 429"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "note": "Facing Washington Square across Dearborn Street, the corner this project's choice."
+  },
+  {
+   "id": "unity_church_1871",
+   "name": "Unity Church (Unitarian)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Dearborn",
+    "ew": "Whitney",
+    "corner": "se"
+   },
+   "where": "Dearborn corner Whitney",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "tower": "twin",
+    "mat": "stone_pale",
+    "tower_h": 30,
+    "spire_h": 20
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of Unity Church, p. 439 (built 1867-69), and its plate 'Unity Church and ruins', p. 440"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "form_note": "Built 1867-69; its massive walls and towers stood after the fire (Andreas)."
+  },
+  {
+   "id": "ascension_lasalle_elm_1871",
+   "name": "Church of the Ascension (Episcopal)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "LaSalle",
+    "ew": "Elm",
+    "corner": "ne"
+   },
+   "where": "LaSalle corner Elm",
+   "form": {
+    "size": "medium",
+    "front": "w"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Ascension, p. 411"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "immaculate_conception_1871",
+   "name": "Church of the Immaculate Conception (Catholic)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Franklin",
+    "ew": "Schiller",
+    "corner": "sw"
+   },
+   "where": "N. Franklin near Schiller",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "brick",
+    "spire_h": 22
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of churches (front matter; Internet Archive OCR text from line 3804)"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Religious History, the sketch of the Immaculate Conception, p. 406: the steeple raised in 1871, burned 'before the paint was dry'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "form_note": "Its steeple was new that year and burned before the paint was dry (Andreas)."
+  },
+  {
+   "id": "trinity_episcopal_michigan_26th",
+   "name": "Trinity Church (Episcopal)",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Michigan",
+    "ew": "Twenty-sixth",
+    "corner": "se"
+   },
+   "where": "the corner of Michigan avenue and 26th (Andreas); Michigan av. SE. cor. (1902)",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "stone_pale",
+    "aisles": true,
+    "tower": "flat",
+    "tower_h": 32
+   },
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "Religious History, Trinity Church, p. 782: clerestory Gothic of stone, opened 1874, seating 1,000"
+    },
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "immanuel_baptist_michigan_23rd",
+   "name": "Immanuel Baptist Church",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Michigan",
+    "ew": "Twenty-third",
+    "corner": "nw"
+   },
+   "where": "w. s. Michigan av. nr. 23d",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information): 'Immanuel Church, w. s. Michigan av. nr. 23d'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "quinn_chapel_wabash_24th",
+   "name": "Quinn Chapel (A. M. E.)",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Twenty-fourth",
+    "corner": "ne"
+   },
+   "where": "Wabash av. cor. 24th",
+   "form": {
+    "size": "medium",
+    "front": "w",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information): 'Quinn Chapel, Wabash av. cor. 24th'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "wabash_avenue_methodist_14th_1904",
+   "name": "Wabash Avenue Methodist Church",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Fourteenth",
+    "corner": "nw"
+   },
+   "where": "Wabash av. cor. 14th",
+   "form": {
+    "size": "medium",
+    "front": "e",
+    "mat": "stone_pale"
+   },
+   "sources": [
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information)"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "sinai_congregation_indiana_21st",
+   "name": "Sinai Congregation (Temple)",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Indiana",
+    "ew": "Twenty-first",
+    "corner": "sw"
+   },
+   "where": "Indiana av. SW. cor. 21st",
+   "form": {
+    "size": "large",
+    "front": "e",
+    "mat": "stone_pale",
+    "tower": "none",
+    "eave": 15,
+    "rise": 6
+   },
+   "sources": [
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information): 'Sinai Congregation (Reformed), Indiana av. sw. cor. Twenty-first'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "A temple without a tower, drawn as its hall alone."
+  },
+  {
+   "id": "st_james_catholic_wabash_29th",
+   "name": "St. James' Church (Catholic)",
+   "kind": "church",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wabash",
+    "ew": "Twenty-ninth",
+    "corner": "ne"
+   },
+   "where": "Wabash av. cor. 29th",
+   "form": {
+    "size": "large",
+    "front": "w",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "lakeside_city_directory_1902",
+     "locator": "the directory's list of churches (Miscellaneous Information): 'St. James' Church, Wabash av. cor. 29th'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "central_elevator_a_1871",
+   "name": "Illinois Central Elevator A",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "main_stem",
+    "near": [
+     1330,
+     125
+    ],
+    "inland": "s"
+   },
+   "where": "on the Illinois Central's ground at the river's mouth",
+   "form": {
+    "w": 30,
+    "d": 61,
+    "eave": 28
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 294 and p. 342: Central A among the elevators destroyed"
+    },
+    {
+     "id": "ruger_1868_chicago_panorama",
+     "locator": "the river mouth and the South Branch as the bird's-eye view draws them: tall gabled elevators with cupolas along the banks, chimneys among the roofs"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "central_elevator_b_1871",
+   "name": "Illinois Central Elevator B",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "main_stem",
+    "near": [
+     1500,
+     120
+    ],
+    "inland": "s"
+   },
+   "where": "beside A at the mouth, 100 by 300 feet",
+   "form": {
+    "w": 30,
+    "d": 91,
+    "eave": 28
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 740: 'the Illinois Central elevator, just north of the once magnificent depot', left standing"
+    },
+    {
+     "id": "ruger_1868_chicago_panorama",
+     "locator": "the river mouth and the South Branch as the bird's-eye view draws them: tall gabled elevators with cupolas along the banks, chimneys among the roofs"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "The one elevator spared in the burnt district (Andreas)."
+  },
+  {
+   "id": "galena_elevator_1871",
+   "name": "Galena Elevator",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "main_stem",
+    "near": [
+     700,
+     230
+    ],
+    "inland": "n"
+   },
+   "where": "North Water Street, on the Galena railroad's track",
+   "form": {
+    "w": 30,
+    "d": 60,
+    "eave": 27
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "pp. 294 and 342: the Galena Elevator destroyed"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "note": "Andreas puts it on North Water Street; the spot along the street is this project's choice."
+  },
+  {
+   "id": "munger_armour_elevator_1871",
+   "name": "Munger & Armour's Elevator",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "main_stem",
+    "near": [
+     480,
+     215
+    ],
+    "inland": "n"
+   },
+   "where": "North Water Street, on the Galena railroad's track",
+   "form": {
+    "w": 30,
+    "d": 60,
+    "eave": 27
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "pp. 294 and 342: Munger & Co.'s (Munger & Armour's) destroyed"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "wheeler_elevator_franklin_1871",
+   "name": "Hiram Wheeler's Elevator",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "main_stem",
+    "near": [
+     215,
+     30
+    ],
+    "inland": "s"
+   },
+   "where": "the foot of Franklin Street",
+   "form": {
+    "w": 30,
+    "d": 60,
+    "eave": 27
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 294: Hiram Wheeler's destroyed"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "national_elevator_1871",
+   "name": "National Elevator",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     -30,
+     -430
+    ],
+    "inland": "w"
+   },
+   "where": "the West Side, just north of the Fort Wayne depot",
+   "form": {
+    "w": 30,
+    "d": 60,
+    "eave": 27
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, the Journal's account quoted on the Oriental Mills: 'the National elevator, just north of the Fort Wayne depot (on the West Side)' one sheet of flame at half past two"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "rock_island_elevator_a_1871",
+   "name": "Rock Island Elevator A",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     60,
+     -1300
+    ],
+    "inland": "e"
+   },
+   "where": "on the South Branch",
+   "form": {
+    "w": 30,
+    "d": 60,
+    "eave": 27
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Andreas names the elevator, not its place; it is set on the South Branch as the elevators stood."
+  },
+  {
+   "id": "rock_island_elevator_b_1871",
+   "name": "Rock Island Elevator B",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     90,
+     -1500
+    ],
+    "inland": "e"
+   },
+   "where": "on the South Branch",
+   "form": {
+    "w": 30,
+    "d": 80,
+    "eave": 30
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The grain elevators, pp. 373-376: Central A and B on the Illinois Central's ground at the mouth, B 100 by 300 feet; the Galena elevator and Munger & Armour's on North Water Street; Hiram Wheeler at the foot of Franklin Street; the National of Vincent, Nelson & Co., burned 9 October 1871; Rock Island A and B"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Andreas names the elevator, not its place; it is set on the South Branch as the elevators stood."
+  },
+  {
+   "id": "armour_dole_elevator_1871",
+   "name": "Armour, Dole & Co.'s Elevator",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     230,
+     -1900
+    ],
+    "inland": "w"
+   },
+   "where": "on the South Branch",
+   "form": {
+    "w": 30,
+    "d": 75,
+    "eave": 30
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "pp. 373-376: Armour, Dole & Co., elevators A and B; and p. 172 of the commercial history on the firm's 'largest elevator in the city'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Andreas names the firm's elevators, not their place; set on the South Branch as the elevators stood."
+  },
+  {
+   "id": "illinois_river_elevator_1871",
+   "name": "Illinois River Elevator",
+   "kind": "elevator",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     -30,
+     -330
+    ],
+    "inland": "w"
+   },
+   "where": "the West Side, by the west end of Madison Street bridge",
+   "form": {
+    "w": 26,
+    "d": 50,
+    "eave": 25
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, the Journal's account: had the fire crossed, 'it would sweep the Illinois River elevator, the Eagle Iron Works, and perhaps the whole West Side'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "oriental_mills_1871",
+   "name": "Oriental Mills",
+   "kind": "works",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     -30,
+     -560
+    ],
+    "inland": "w",
+    "back_m": 2
+   },
+   "where": "at the west end of Madison Street bridge",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      22,
+      40,
+      17
+     ]
+    ],
+    "stacks": [
+     [
+      13,
+      14,
+      30,
+      2.0
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, the Journal's account: 'the Oriental Mills, a five-story brick building surmounted with a two-story wooden cupola', across the river from the burning distilleries; saved"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Five storeys of brick under a two-storey cupola (the Journal, quoted by Andreas)."
+  },
+  {
+   "id": "south_side_gas_works_1871",
+   "name": "South Side Gas Works",
+   "kind": "gasworks",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     60,
+     -810
+    ],
+    "inland": "e",
+    "back_m": 2
+   },
+   "where": "Adams Street at the river, by Market Street",
+   "form": {
+    "stack_h": 36
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 206: the fire 'lighting in a building of the South Division gas-works, on Adams Street'; p. 213: 'the great gasometer exploded'; p. 340: the South Side and North Side gas works destroyed"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 719: the gas works reached about twelve"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "lill_brewery_1871",
+   "name": "Lill's Brewery",
+   "kind": "works",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     1315.5,
+     1042.4
+    ],
+    "nudge": [
+     0,
+     -10
+    ]
+   },
+   "where": "Chicago Avenue at the lake",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      26,
+      60,
+      15
+     ],
+     [
+      20,
+      -14,
+      14,
+      26,
+      10
+     ]
+    ],
+    "stacks": [
+     [
+      -15,
+      22,
+      32,
+      2.0
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 719: Lill's shop and brewery at half past one"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true,
+   "note": "At the point the fire map already gives the brewery, moved off Chicago Avenue's roadway."
+  },
+  {
+   "id": "mccormick_reaper_works_1871",
+   "name": "McCormick's Reaper Works",
+   "kind": "works",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "main_stem",
+    "near": [
+     1150,
+     240
+    ],
+    "inland": "n",
+    "back_m": 2
+   },
+   "where": "the north bank of the main river, east of Rush Street",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      20,
+      90,
+      14
+     ],
+     [
+      0,
+      -38,
+      40,
+      14,
+      14
+     ]
+    ],
+    "stacks": [
+     [
+      13,
+      28,
+      38,
+      2.4
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 342: McCormick's Reaper Works among the buildings destroyed"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "burned_1871": true
+  },
+  {
+   "id": "north_chicago_rolling_mill_1871",
+   "name": "North Chicago Rolling Mill",
+   "kind": "works",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "north_branch_canal",
+    "near": [
+     -1030,
+     2080
+    ],
+    "back_m": 2,
+    "basis": "x"
+   },
+   "where": "on the North Branch",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      30,
+      110,
+      12
+     ],
+     [
+      24,
+      -30,
+      18,
+      40,
+      9
+     ]
+    ],
+    "stacks": [
+     [
+      -18,
+      30,
+      40,
+      2.4
+     ],
+     [
+      -18,
+      0,
+      40,
+      2.4
+     ],
+     [
+      -18,
+      -30,
+      36,
+      2.2
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Manufactures, p. 166: the Chicago Rolling-Mill on the North Branch, 1857"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Andreas puts the mill on the North Branch; its spot by the canal's island is this project's choice."
+  },
+  {
+   "id": "lumber_yard_1_1871",
+   "name": "Chapin & Foss's lumber yard",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     -95,
+     -1112
+    ],
+    "inland": "w",
+    "back_m": 2
+   },
+   "where": "Van Buren Street at the river",
+   "form": {
+    "w": 40,
+    "d": 96
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 717-718: Chapin & Foss's yard on Van Buren about a quarter past one"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "lumber_yard_2_1871",
+   "name": "A lumber yard",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     174,
+     -1682
+    ],
+    "inland": "w",
+    "back_m": 2
+   },
+   "where": "on the river's branches",
+   "form": {
+    "w": 40,
+    "d": 96
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Colbert and Chamberlin give the yards' place along the river and its branches; each yard's spot is this project's choice."
+  },
+  {
+   "id": "lumber_yard_3_1871",
+   "name": "A lumber yard",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     266,
+     -2009
+    ],
+    "inland": "w",
+    "back_m": 2
+   },
+   "where": "on the river's branches",
+   "form": {
+    "w": 40,
+    "d": 96
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Colbert and Chamberlin give the yards' place along the river and its branches; each yard's spot is this project's choice."
+  },
+  {
+   "id": "lumber_yard_4_1871",
+   "name": "A lumber yard",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     438,
+     -2550
+    ],
+    "inland": "w",
+    "back_m": 2
+   },
+   "where": "on the river's branches",
+   "form": {
+    "w": 40,
+    "d": 96
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Colbert and Chamberlin give the yards' place along the river and its branches; each yard's spot is this project's choice."
+  },
+  {
+   "id": "lumber_yard_5_1871",
+   "name": "A lumber yard",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "south_branch",
+    "near": [
+     471,
+     -2305
+    ],
+    "inland": "e",
+    "back_m": 2
+   },
+   "where": "on the river's branches",
+   "form": {
+    "w": 40,
+    "d": 96
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Colbert and Chamberlin give the yards' place along the river and its branches; each yard's spot is this project's choice."
+  },
+  {
+   "id": "lumber_yard_6_1871",
+   "name": "A lumber yard",
+   "kind": "yard",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "river": "north_branch",
+    "near": [
+     -560,
+     1300
+    ],
+    "inland": "n",
+    "back_m": 2
+   },
+   "where": "on the river's branches",
+   "form": {
+    "w": 40,
+    "d": 96
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 176: 'Along the river and its branches were ranged lumber-yards ... docks ... coal ... seventeen elevators were dotted along the banks ... to the northward, distilleries, slaughter-houses, and ship-yards; to the south, a host of packing-houses'"
+    }
+   ],
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "note": "Colbert and Chamberlin give the yards' place along the river and its branches; each yard's spot is this project's choice."
+  },
+  {
+   "id": "auditorium_1904",
+   "name": "The Auditorium",
+   "kind": "tower_building",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Michigan",
+    "ew": "Congress",
+    "corner": "nw"
+   },
+   "where": "Michigan avenue, Congress Street and Wabash avenue",
+   "form": {
+    "front": "e",
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 57,
+      "d": 110,
+      "h": 44,
+      "mat": "stone_grey"
+     }
+    ],
+    "tower": {
+     "at": [
+      -18,
+      -15
+     ],
+     "s": 20,
+     "h": 78,
+     "cap": 4,
+     "cap_mat": "stone_grey",
+     "mat": "stone_grey"
+    }
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "the Auditorium's paragraph: 'The tower of the Auditorium is 270 feet high'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Its tower 270 feet high (Rand, McNally, 1893); the block's own height is drawn at ten storeys."
+  },
+  {
+   "id": "grand_central_station_1904",
+   "name": "Grand Central Station",
+   "kind": "tower_building",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Fifth Avenue",
+    "ew": "Harrison",
+    "corner": "sw"
+   },
+   "where": "Harrison Street and Fifth avenue",
+   "form": {
+    "front": "n",
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 70,
+      "d": 34,
+      "h": 30,
+      "mat": "brick_red"
+     },
+     {
+      "at": [
+       0,
+       77
+      ],
+      "w": 60,
+      "d": 120,
+      "h": 14,
+      "roof": "gable",
+      "rise": 10,
+      "mat": "iron_dark"
+     }
+    ],
+    "tower": {
+     "at": [
+      -30,
+      -12
+     ],
+     "s": 12,
+     "h": 68,
+     "cap": 6
+    }
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "Arrival in Chicago, pp. 33-34: the station's clock tower 'at the northeast corner ... is 242 feet in height'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Its clock tower 242 feet high at the north-east corner (Rand, McNally, 1893); the train shed behind is drawn."
+  },
+  {
+   "id": "dearborn_station_1904",
+   "name": "Dearborn Station",
+   "kind": "tower_building",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Dearborn",
+    "ew": "Polk",
+    "corner": "sw",
+    "centred": true
+   },
+   "where": "Polk Street at the head of Dearborn Street",
+   "form": {
+    "front": "n",
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 65,
+      "d": 30,
+      "h": 24,
+      "mat": "brick_red",
+      "roof": "gable",
+      "rise": 5
+     },
+     {
+      "at": [
+       0,
+       45
+      ],
+      "w": 50,
+      "d": 60,
+      "h": 12,
+      "roof": "gable",
+      "rise": 8,
+      "mat": "iron_dark"
+     }
+    ],
+    "tower": {
+     "at": [
+      0,
+      -12
+     ],
+     "s": 11,
+     "h": 44,
+     "cap": 7
+    }
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "p. 110: 'The frontages are 212 feet on Polk Street ... It is 80 feet high ... height of tower 166 feet. The train-shed is 600 feet long'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "212 feet on Polk Street, 80 feet high, its Flemish tower 166 feet (Rand, McNally, 1893); only the head of its 600-foot train shed is drawn."
+  },
+  {
+   "id": "central_station_twelfth_1904",
+   "name": "Illinois Central Station",
+   "kind": "tower_building",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Michigan",
+    "ew": "Twelfth",
+    "corner": "se"
+   },
+   "where": "Twelfth Street at the lake shore (Park Row)",
+   "form": {
+    "front": "w",
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 54,
+      "d": 64,
+      "h": 40,
+      "mat": "brick_red"
+     }
+    ],
+    "tower": {
+     "at": [
+      -20,
+      -18
+     ],
+     "s": 14,
+     "h": 69,
+     "cap": 5
+    }
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "p. 89: 'The height of the main building is 9 stories, or 157 feet, the clock-tower being 13 stories, or 225 feet high ... a frontage of 212 feet on Lake Park Place, and a depth of 178 feet'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "Drawn at its block's height of 40 m to the cornice, short of the 157 feet the guide gives its main building to the roof's top.",
+   "form_note": "Nine storeys, the clock tower 225 feet (Rand, McNally, 1893)."
+  },
+  {
+   "id": "edison_adams_street_1904",
+   "name": "The Edison Company's power house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "division": "s",
+    "ew": "Adams",
+    "between_ns": [
+     "Clark",
+     "LaSalle"
+    ],
+    "side": "s"
+   },
+   "where": "139-141 Adams Street",
+   "form": {
+    "front": "n",
+    "shops": [
+     [
+      0,
+      0,
+      15,
+      61,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      0,
+      18,
+      58,
+      3.0
+     ],
+     [
+      0,
+      -4,
+      58,
+      3.0
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "p. 38: 'At 139-141 Adams Street ... Its chimneys have added a chief difficulty to the Chicago smoke problem. Dimensions: Width on Adams, 50 feet; depth, 200 feet; height, 40 feet'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "50 feet on Adams Street, 200 deep, 40 high, its chimneys a chief part of the city's smoke (Rand, McNally, 1893); their height is this project's."
+  }
+ ]
+}

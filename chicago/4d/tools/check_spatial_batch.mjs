@@ -605,7 +605,8 @@ console.log('PASS opaque evidence ranges: tint, dither, hidden bands, interpolat
 {
 const text=await readFile(path.join(web,'js/season.js'),'utf8');
 const {patchSeason,seasonPreservesSurface}=await import('data:text/javascript;base64,'+
-  Buffer.from(text.replace("from 'three'",`from '${threeURL}'`)).toString('base64'));
+  Buffer.from(text.replace("from 'three'",`from '${threeURL}'`)
+    .replace("from './tree-phenology.js'",`from '${pathToFileURL(path.join(web,'js/tree-phenology.js')).href}'`)).toString('base64'));
 const m=new THREE.MeshStandardMaterial(),hooks=()=>[m.onBeforeCompile,m.onBeforeRender,m.customProgramCacheKey];
 const before=hooks();assert.equal(seasonPreservesSurface(m,before),false);
 assert.ok(patchSeason(m));assert.ok(seasonPreservesSurface(m,before));

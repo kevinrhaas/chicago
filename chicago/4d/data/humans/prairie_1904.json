@@ -251,7 +251,7 @@
    "home": "glessner_house",
    "status": "existing",
    "age_1904": 29,
-   "portrait": "verified"
+   "portrait": "stand_in"
   },
   {
    "person": "pa1904_corwith_mrs_henry_c1900_hannah_bolin",
@@ -3061,14 +3061,14 @@
    "home": "glessner_house",
    "status": "existing",
    "age_1904": 56,
-   "portrait": "verified"
+   "portrait": "stand_in"
   },
   {
    "person": "pa1904_glessner_john_j_c1900_christine_nelson",
    "home": "glessner_house",
    "status": "existing",
    "age_1904": 31,
-   "portrait": "verified"
+   "portrait": "stand_in"
   },
   {
    "person": "pa1904_corwith_mrs_henry_c1900_elsie_nelson",
@@ -3721,7 +3721,7 @@
    "home": "glessner_house",
    "status": "existing",
    "age_1904": 33,
-   "portrait": "verified"
+   "portrait": "stand_in"
   },
   {
    "person": "pa1904_clark_john_m_c1900_berthe_riches",
@@ -3948,7 +3948,7 @@
    "home": "glessner_house",
    "status": "absent",
    "age_1904": 54,
-   "portrait": "verified",
+   "portrait": "stand_in",
    "asset_id": "ryan_kate_1904_cook",
    "body_presentation": "female",
    "casting_grade": "reconstructed",
@@ -4231,7 +4231,7 @@
    "home": "house_1616_prairie",
    "status": "ready",
    "age_1904": 19,
-   "portrait": "not_identified",
+   "portrait": "stand_in",
    "asset_id": "glessner_frances_m_1904",
    "body_presentation": "female",
    "casting_grade": "reconstructed",
@@ -4286,7 +4286,7 @@
    "home": "house_1616_prairie",
    "status": "ready",
    "age_1904": 20,
-   "portrait": "not_identified",
+   "portrait": "stand_in",
    "asset_id": "glessner_frances_m_1904",
    "body_presentation": "female",
    "casting_grade": "reconstructed",

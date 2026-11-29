@@ -1,9 +1,12 @@
 /**
  * T-3798: the /4d/ launch page. Four parts, each optional to the others:
  *
- *   years     the page opens on Chicago 4D with no year chosen; choosing a tile sets the hero
- *             (its still, date, marker and words) and the Play button; a second click, Enter or
- *             Play goes. The links are plain hrefs, so the page works without this script.
+ *   years     the page opens on Chicago 4D with no year chosen. The year tiles are the one
+ *             picker (T-3849): choosing a tile sets the hero (its still, date, marker and words)
+ *             and opens that year's way in on the tile itself, Play here or the cloud (Play from
+ *             the cloud, or the waitlist); a resting mouse opens it too. A second click on the
+ *             tile, or Enter, plays here. The links are plain hrefs, so the page works without
+ *             this script.
  *   check     the System check runs by itself on arrival: the town's own device profile
  *             (graphics, cores, memory, the short draw test), a download timing, then one
  *             verdict in plain words (launch-check.js). It never writes the town's cache.
@@ -41,8 +44,12 @@ const state = { year: '', reading: null, cloud: { offered: false, ready: false }
 //   - a mouse resting on a tile fades only the backdrop to that year; the words stay put;
 //   - choosing a year (click, tap, or keyboard focus) crossfades the hero's words, which sit in
 //     space reserved for the longest of them, so nothing below moves;
-//   - Play, a click on the chosen year, or a double click goes there; Escape goes back to none.
+//   - a click on the chosen year, a double click, or its Play here goes there; Escape goes back
+//     to none.
+// T-3849 (owner, 2026-11-28: the cloud button above the years was "awkward"): each tile carries
+// its own two ways in, shown on the chosen tile, under a resting mouse, and to the keyboard.
 const tiles = $$('.year-tile');
+const faceOf = (tile) => tile.querySelector('.tile-face');
 const stills = $$('.backdrop-still');
 const hero = $('.hero-words');
 const home = { coord: $('#hero-coord').textContent, state: $('#hero-state').textContent, title: [...$('#hero-year').childNodes].map((n) => n.cloneNode(true)),
@@ -58,12 +65,6 @@ function showStill(year) {
   off.srcset = `walk/portal/stills/${year}-800.webp 800w, ${src} 1600w`; off.sizes = '100vw'; off.src = src;
   const show = () => { if (backdrop !== year) return; off.classList.add('is-on'); on.classList.remove('is-on'); };
   if (off.complete && off.naturalWidth) show(); else off.addEventListener('load', show, { once: true });
-}
-function paintPlay(year) {
-  const play = $('#play'), label = $('#play-label');
-  play.dataset.ready = String(!!year);
-  if (year) { const b = document.createElement('b'); b.id = 'play-year'; b.textContent = year; label.replaceChildren('Play ', b); play.href = `${year}/`; }
-  else { label.replaceChildren('Choose a year'); play.href = '#years'; }
 }
 function writeHero(year) {
   const tile = tiles.find((t) => t.dataset.year === year);
@@ -96,7 +97,6 @@ function choose(year) {
   chosen = year;
   state.year = year;
   for (const t of tiles) { const on = t.dataset.year === year; t.classList.toggle('is-selected', on); if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }
-  paintPlay(year);
   crossfadeHero(year);
   if (year) showStill(year);
 }
@@ -125,27 +125,24 @@ function launch(href, year) {
 }
 // A tap focuses the tile too, so a focus only chooses when it came from the keyboard
 // (:focus-visible), or the first tap would launch.
+const plain = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button);
 for (const tile of tiles) {
-  tile.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const face = faceOf(tile), year = tile.dataset.year;
+  face.addEventListener('click', (e) => {
+    if (!plain(e)) return;
     e.preventDefault();
-    if (tile.dataset.year === chosen) launch(tile.getAttribute('href'), tile.dataset.year);
-    else choose(tile.dataset.year);
+    if (year === chosen) launch(face.getAttribute('href'), year);
+    else choose(year);
   });
-  tile.addEventListener('dblclick', (e) => { e.preventDefault(); launch(tile.getAttribute('href'), tile.dataset.year); });
-  tile.addEventListener('focus', () => { if (tile.matches(':focus-visible')) choose(tile.dataset.year); });
-  tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(tile.dataset.year); } });
+  face.addEventListener('dblclick', (e) => { e.preventDefault(); launch(face.getAttribute('href'), year); });
+  face.addEventListener('focus', () => { if (face.matches(':focus-visible')) choose(year); });
+  const here = tile.querySelector('.depart-here');
+  here.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); if (year !== chosen) choose(year); launch(here.getAttribute('href'), year); });
+  tile.querySelector('.depart-cloud').addEventListener('click', () => { if (year !== chosen) choose(year); void cloudClick(tile); });
+  tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); tile.classList.add('is-peek'); } });
+  tile.addEventListener('pointerleave', () => tile.classList.remove('is-peek'));
 }
 $('#year-rail').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; preview(''); } });
-$('#play').addEventListener('click', (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-  e.preventDefault();
-  if (chosen) { launch($('#play').getAttribute('href'), chosen); return; }
-  // No year yet: point at the years rather than pick one.
-  const rail = $('#year-rail');
-  rail.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
-  rail.classList.remove('is-calling'); void rail.offsetWidth; rail.classList.add('is-calling');
-});
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !chosen || document.querySelector('dialog[open]') || !$('#launching').hidden) return;
   document.activeElement?.blur?.();
@@ -287,7 +284,8 @@ function paintVerdict() {
   $('#verdict-advice').textContent = v.advice;
   check.dataset.verdict = v.kind;
   const chip = $('#hero-verdict'); chip.dataset.state = v.kind; $('#hero-verdict-text').textContent = v.title;
-  paintCloud(v.cloud || (!state.cloud.offered && (v.kind === 'lower' || v.kind === 'blocked')));
+  cloudRecommended = !!(v.cloud || (!state.cloud.offered && (v.kind === 'lower' || v.kind === 'blocked')));
+  paintCloud();
   // When the check lands on a lower level than the town would pick by itself, it says so;
   // the town already boots at the profile's level, so no setting needs to be written.
   $('#check-apply').hidden = true;
@@ -303,41 +301,50 @@ function failCheck(err) {
 void runCheck().catch(failCheck);
 
 // ---- Cloud play ----------------------------------------------------------------------------
-// Everyone sees the cloud button. With cloud play it starts a machine; without it, it puts the
-// player on the waitlist (owner, 2026-11-27), signing them in first if they are not.
-function paintCloud(recommended = false) {
-  const btn = $('#play-cloud');
-  btn.hidden = false;
-  btn.dataset.mode = state.cloud.offered ? 'play' : state.waiting ? 'waiting' : 'join';
-  btn.querySelector('span').textContent = state.cloud.offered ? 'Play from the cloud' : state.waiting ? 'On the cloud waitlist' : 'Join the cloud waitlist';
-  btn.classList.toggle('is-recommended', recommended);
-}
-const say = (title, advice) => { $('#verdict-title').textContent = title; $('#verdict-advice').textContent = advice; };
-let joinAfterSignIn = false;
-async function joinWaitlist() {
-  const access = await loadAccess();
-  const r = access?.joinWaitlist ? await access.joinWaitlist({ account: state.account, config, year: state.year, check: $('#hero-verdict-text').textContent }).catch(() => null) : null;
-  if (r?.ok) {
-    state.waiting = true; paintCloud();
-    say('You are on the cloud waitlist', 'Cloud play runs the town on our machines and streams it to you. When you are let in, this button starts one for you; until then, play here.');
-  } else say('Could not join the waitlist', r?.why === 'sign in' ? 'Sign in with Google or an email link first.' : 'Something went wrong. Try again in a moment.');
-}
-$('#play-cloud').addEventListener('click', async () => {
-  const mode = $('#play-cloud').dataset.mode;
-  if (mode === 'waiting') { say('You are on the cloud waitlist', 'When you are let in, this button starts a cloud machine for you. Until then, play here.'); return; }
-  if (mode === 'join') {
-    if (!state.account) { joinAfterSignIn = true; $('#account-note').textContent = 'Sign in to join the cloud play waitlist.'; $('#account-open').click(); return; }
-    await joinWaitlist(); return;
+// Every year tile carries the cloud way in. With cloud play it starts a machine at that year;
+// without it, it puts the player on the waitlist (owner, 2026-11-27), signing them in first if
+// they are not. What it has to say is said on the tile, under its words (T-3849).
+const CLOUD_WORDS = {
+  play: ['Play from the cloud', 'Smooth on any computer'],
+  join: ['Join the cloud waitlist', 'Smooth on any computer'],
+  waiting: ['On the cloud waitlist', 'Play here until you are let in'],
+};
+let cloudRecommended = false;
+function paintCloud() {
+  const mode = state.cloud.offered ? 'play' : state.waiting ? 'waiting' : 'join';
+  const [title, note] = CLOUD_WORDS[mode];
+  for (const btn of $$('.depart-cloud')) {
+    btn.dataset.mode = mode;
+    btn.querySelector('b').textContent = title;
+    btn.querySelector('small').textContent = note;
+    btn.classList.toggle('is-recommended', cloudRecommended);
   }
-  if (!chosen) { say('Choose a year first', 'Pick the year the cloud machine should open, then press the cloud button again.'); $('#play').click(); return; }
+}
+// One line on the tile's cloud row, until the next paint.
+const tileSay = (tile, words) => { tile.querySelector('.depart-cloud small').textContent = words; };
+let joinAfterSignIn = null;
+async function joinWaitlist(tile) {
+  const access = await loadAccess();
+  const r = access?.joinWaitlist ? await access.joinWaitlist({ account: state.account, config, year: tile?.dataset.year || state.year, check: $('#hero-verdict-text').textContent }).catch(() => null) : null;
+  if (r?.ok) { state.waiting = true; paintCloud(); }
+  else if (tile) tileSay(tile, r?.why === 'sign in' ? 'Sign in first, then try again' : 'Could not join · try again');
+}
+async function cloudClick(tile) {
+  const btn = tile.querySelector('.depart-cloud'), year = tile.dataset.year;
+  const mode = btn.dataset.mode;
+  if (mode === 'waiting') return;
+  if (mode === 'join') {
+    if (!state.account) { joinAfterSignIn = tile; $('#account-note').textContent = 'Sign in to join the cloud play waitlist.'; $('#account-open').click(); return; }
+    await joinWaitlist(tile); return;
+  }
   const access = await loadAccess();
   const veil = $('#launching'), line = $('#launching-line');
-  $('#launching-year').textContent = chosen;
-  // The veil only when there is a starter to wait on; otherwise the check's line says why not.
+  $('#launching-year').textContent = year;
+  // The veil only when there is a starter to wait on; otherwise the tile's line says why not.
   const live = !!config?.streamStarter;
   line.textContent = 'REQUESTING A CLOUD MACHINE';
   if (live) { veil.hidden = false; musicFade(0, 500); }
-  const r = access?.startCloud ? await access.startCloud({ year: chosen, account: state.account, config,
+  const r = access?.startCloud ? await access.startCloud({ year, account: state.account, config,
     progress: (s) => { line.textContent = `STARTING A CLOUD MACHINE · ${s} S · USUALLY ABOUT A MINUTE`; } }).catch(() => null) : null;
   if (r?.ok) {
     // Long enough to read what they were given before the stream takes the page.
@@ -347,8 +354,8 @@ $('#play-cloud').addEventListener('click', async () => {
   }
   veil.hidden = true;
   line.textContent = 'LOCK CONFIRMED · LOADING THE TOWN';
-  say(r?.title || 'Cloud play did not start', r?.message || 'Something went wrong. Try again in a moment.');
-});
+  tileSay(tile, r?.title || 'Cloud play did not start · try again');
+}
 paintCloud();
 
 // ---- Account -------------------------------------------------------------------------------
@@ -385,12 +392,12 @@ async function afterSignIn(account) {
   paintAccount();
   paintCloud();
   paintVerdict();
-  if (joinAfterSignIn && account && !state.cloud.offered && !state.waiting) { joinAfterSignIn = false; await joinWaitlist(); }
+  if (joinAfterSignIn && account && !state.cloud.offered && !state.waiting) { const tile = joinAfterSignIn; joinAfterSignIn = null; await joinWaitlist(tile); }
   if (state.rights.includes('admin')) access?.mountAdmin?.({ account, config, body: $('#admin-body') });
 }
 $('#admin-open').addEventListener('click', () => { $('#admin').showModal(); void accessMod?.refreshAdmin?.(); });
 // Closing the sheet without signing in drops a waitlist join that was waiting on the sign-in.
-accountDialog.addEventListener('close', () => { joinAfterSignIn = false; });
+accountDialog.addEventListener('close', () => { joinAfterSignIn = null; });
 $('#account-open').addEventListener('click', async () => {
   if (!joinAfterSignIn) $('#account-note').textContent = 'One sign-in opens every year.';
   accountDialog.showModal();

@@ -461,9 +461,11 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   };
   const applyHour = stop => {
     const ambience = state.jaunt?.ambience, wanted = stopSeason(state.jaunt, stop);
-    if (season && wanted && wanted !== seasonHeld) {
-      seasonHeld = wanted;
-      queueSeason(() => season.set(wanted, { transient: true }));
+    const leafDate = stop?.date || ambience?.date || null;
+    const seasonKey = `${wanted}@${leafDate || ''}`;
+    if (season && wanted && seasonKey !== seasonHeld) {
+      seasonHeld = seasonKey;
+      queueSeason(() => season.set(wanted, { transient: true, date: leafDate }));
     }
     if (!hour) return;
     const value = stop?.hour || ambience?.hour;

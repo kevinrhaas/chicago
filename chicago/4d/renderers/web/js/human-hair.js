@@ -771,6 +771,7 @@ const photoHairlines = new WeakMap();
  * Frontal landmarks estimate the hairline; unseen volume remains reconstructed.
  */
 export function fitPhotoHairline(root, face) {
+  if (face?.hair_projection?.hairline_reliable === false) return null;
   if (face?.sex !== 'female' || face.population === 'child'
       || face.historical && face.historical.shape_mode !== 'new_photo_fit') return null;
   let hair=null,skin=null;
@@ -1080,9 +1081,11 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
       o.material=material;o.userData.chiPhotoHairTint=true;
     });
   }
-  // The photograph already contains brows and lid margins. Growing a second
-  // dark set over them makes the eyes look outlined; keep other facial hair.
-  if (root.userData?.chiPhotoFace) style = { ...style, facial: (style.facial ?? []).filter(name => !/^(brow|lash)/.test(name)) };
+  // Default photographic faces already own their brows, lashes and facial hair.
+  // A second moustache/beard grows over a different photographed outline and
+  // spills onto the cheeks. A visitor retains their explicit facial-hair choice.
+  if (photo) style = { ...style, facial: photo.customize_colour
+    ? (style.facial ?? []).filter(name => !/^(brow|lash)/.test(name)) : [] };
   // T-3553: a figure that wears its own skin sheet (human-skin.js) has its brows, lashes,
   // moustache and beard in the pictures on it; cards grown over them would be a second set. Where the sheet
   // also says how far the hair stands out from the skin (`grow`), the skin itself is the hair,

@@ -45,6 +45,7 @@ import { buildTreeTemplate, archFor, mulberry32 } from './tree-model.js';
 import { loadCompressed, countSheet } from './ktx2.js';
 import { instanceDraws, patchInstancedDraws, extraSlots } from './batch-instance.js';
 import { releaseAfterUpload } from './upload-release.js';
+import { datedTreeCrown } from './tree-phenology.js';
 
 /** Level distances by Scene detail, metres from the eye. A near tree is a few
  *  thousand triangles, so the near ring is kept to the trees a visitor walks
@@ -196,14 +197,17 @@ export class TreeInstances {
       kind.variants = [];
       for (let v = 0; v < n; v++) {
         const pause = checkpoint(); if (pause) { const p0 = performance.now(); await pause; paused += performance.now() - p0; }
-        const seed = (hashString(kind.key) + v * 7919) >>> 0;
+        // Leaf palettes belong to the date, not the tree's architecture. Using
+        // kind.key here used to grow a different set of limbs in every season.
+        const shapeKey = spec.summerPalette ? archetypeKey({ ...spec, ...spec.summerPalette }) : kind.key;
+        const seed = (hashString(shapeKey) + v * 7919) >>> 0;
         const light = this.level === 'light';
         // T-3017: the phone's tier asks a grown habit that has one (the parkway
         // elm) for its coarse leaf: fewer, larger sprays.
         // T-3223: an evergreen (the front yards' arborvitae) keeps its summer crown in every Season.
         // T-3399: a plant that names its own crown for the Season (`seasonCrown`: a lilac
         // holds its leaf into late October, a hydrangea is cut back to stubs in April) has it.
-        const o = { conf: spec.conf ?? 0.5, ...(spec.evergreen ? {} : (spec.seasonCrown ?? season)), coarse: light };
+        const o = { conf: spec.conf ?? 0.5, ...datedTreeCrown(spec, seed, season), coarse: light };
         const first = buildTreeTemplate(spec, seed, light ? 'mid' : 'near', o);
         const close = this.level === 'full'
           ? buildTreeTemplate(spec, seed, 'near', { ...o, skeleton: first.skeleton, fullSprays: true }) : null;
@@ -397,7 +401,9 @@ export class TreeInstances {
     const cullPerM = this.cullPerM;
     const distantM = this.distantM;
     const fadeS = this.fadeS;
-    const hyst = fading ? HYSTERESIS_M : 0;
+    // A tier without dissolves still needs a quiet boundary when the visitor
+    // paces back and forth. This adds no ghost slots or shader work on Light.
+    const hyst = HYSTERESIS_M;
     const closeM = this.level === 'full' ? Math.min(CLOSE_M, dist.near) : -1;
     const levelAt = (d) => (d <= closeM ? 'close' : d <= dist.near ? 'near' : d <= dist.mid ? 'mid' : d <= distantM ? 'far' : 'distant');
     // T-2948: the stems dissolving from one level (or set) to another.
@@ -612,7 +618,9 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   });
   leafMat.name = 'timber-leaves';
   patchWind(woodMat, uWind);
-  patchWind(leafMat, uWind);
+  const leafFlutter = { value: lowSpec ? 0 : 1 };
+  leafMat.userData.treeLeafFlutter = leafFlutter;
+  patchWind(leafMat, uWind, { leaves: leafFlutter });
   patchLeafLight(leafMat, { lowSpec });
   if (fade) { patchFade(woodMat); patchFade(leafMat); }
   confidence?.patch(woodMat);
@@ -623,7 +631,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   const woodDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   const woodDistance = new THREE.MeshDistanceMaterial();
   for (const mm of [leafDepth, leafDistance, woodDepth, woodDistance]) {
-    patchWind(mm, uWind);
+    patchWind(mm, uWind, { leaves: mm === leafDepth || mm === leafDistance ? leafFlutter : false });
     if (fade) patchFade(mm);
     confidence?.patch(mm);
   }
@@ -631,6 +639,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   for (const mm of [woodMat, leafMat, leafDepth, leafDistance, woodDepth, woodDistance]) patchInstancedDraws(mm);
   return {
     woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance,
+    setLeafFlutter(enabled) { leafFlutter.value = enabled ? 1 : 0; },
     dispose() {
       for (const x of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, barkC, barkN, leafA]) x?.dispose();
       for (const t of [barkC, barkN, leafA]) t?.image?.close?.();

@@ -1,0 +1,1107 @@
+{
+ "id": "clinton_street_row_1871",
+ "name": "The row north of the drug store, Clinton Street west side, north of Mather",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "dwelling_and_store",
+  "confidence": "reconstructed",
+  "sources": [
+   "sheahan_upton_1871_great_conflagration",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "'A row of buildings north of it' (Marshal Williams, Sheahan and Upton 1871, p. 163). Their trades are not known; drawn as frame stores with dwellings over them and frame cottages."
+ },
+ "built": {
+  "value": 1865,
+  "confidence": "reconstructed",
+  "sources": [
+   "sheahan_upton_1871_great_conflagration"
+  ],
+  "note": "When they were built is not recorded."
+ },
+ "research_note": "THE ROW NORTH OF THE DRUG STORE, built by T-3846 for the 1871 scene: Marshal Williams's 'row of buildings north of' the drug store on the north-west corner of Clinton and Mather, which 'caught fire several times' and were held while the church across the street burned (Sheahan and Upton 1871, p. 163). How many there were, their trades and their forms are not recorded and no picture is known: six frame buildings, stores with their families over them and storey-and-a-half cottages, are drawn on the 41 m of Clinton Street north of the corner, as the West Side's streets of the period were built.",
+ "phases": [
+  {
+   "id": "row_1871",
+   "documented_range": {
+    "from": "1865-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration"
+    ],
+    "note": "Standing on the night of the fire, which destroyed the West Side between Jefferson Street and the river north to Van Buren Street (Andreas vol. 2, pp. 712-718)."
+   },
+   "position": {
+    "utm_e": 446805.868,
+    "utm_n": 4635873.302,
+    "rotation_deg": 359.11,
+    "symbolic_location": "Clinton Street, west side, north of the drug store at Mather Street.",
+    "confidence": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration"
+    ],
+    "note": "North of the drug store on Clinton Street's west side (Marshal Williams, Sheahan and Upton 1871, p. 163); their fronts on the 1871 plan's building line. The footprint's origin is local E -266.83 N -1522.5.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Laid out from the account against the 1871 plan's streets; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -15.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      41.2
+     ],
+     [
+      -15.0,
+      41.2
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration"
+    ],
+    "note": "Reconstructed: six frame buildings on about 135 feet of Clinton Street."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "tint": {
+       "clapboard": [
+        0.86,
+        0.8,
+        0.66
+       ]
+      },
+      "fire": {
+       "fate": "burned",
+       "left": "nothing",
+       "sources": [
+        "sheahan_upton_1871_great_conflagration",
+        "andreas_1885_v2"
+       ],
+       "note": "Marshal Williams (Sheahan and Upton 1871, p. 163): 'There was a drug store on the opposite side of the street — on the northwest corner, and a row of buildings north of it, and these caught fire several times. We held the fire at bay, and the next thing I knew the fire was in Bateham's planing mill.' They were held while the church burned and fell (it was down by ten); the fire then took Bateham's mills, and by the night's end the West Side between Jefferson Street and the river had burned north to Van Buren (Andreas vol. 2, pp. 712-718). They are pinned alight at 10:40, after the stop's half past ten, so at the stop they stand across Clinton Street from the church's ruin.",
+       "time": "1871-10-08T22:40"
+      },
+      "blocks": [
+       {
+        "name": "a frame store",
+        "box": [
+         -15.0,
+         0.0,
+         -0.3,
+         6.6
+        ],
+        "storeys": [
+         3.6,
+         3.0
+        ],
+        "wall": "clapboard_bare",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 1.7,
+         "eave": 0.3,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": "none",
+         "W": {
+          "bays": {
+           "at": [
+            1.9799999999999998,
+            4.619999999999999
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 0.95,
+            "h": 2.4,
+            "sill": 0.0
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 3,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "One of 'a row of buildings north of' the drug store (Marshal Williams, Sheahan and Upton 1871, p. 163). Which trades and families they held is not known; Edwards' 1871 directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on the block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood. The form is reconstructed as the West Side's frame stores and cottages."
+       },
+       {
+        "name": "a frame store: its board front",
+        "box": [
+         -0.3,
+         0.0,
+         0.0,
+         6.6
+        ],
+        "storeys": [
+         3.6,
+         3.0,
+         2.0
+        ],
+        "wall": "clapboard_bare",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.4,
+         "brackets": 0.6,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "shingle"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.45,
+            3.3,
+            5.15
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 1.9,
+            "h": 2.6,
+            "sill": 0.5,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "cornice"
+           },
+           null
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ],
+          "awnings": [
+           0
+          ]
+         },
+         "W": "none",
+         "N": "blank",
+         "S": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "The square board front carried up past the gable, as the West Side's frame stores had it (reconstructed)."
+       },
+       {
+        "name": "a frame store and dwelling",
+        "box": [
+         -14.0,
+         7.0,
+         0.0,
+         13.2
+        ],
+        "storeys": [
+         3.6,
+         3.0
+        ],
+        "wall": "clapboard",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.0,
+         "eave": 0.35,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.36,
+            3.1,
+            4.84
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 1.9,
+            "h": 2.6,
+            "sill": 0.5,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": "blank",
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 3,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "One of 'a row of buildings north of' the drug store (Marshal Williams, Sheahan and Upton 1871, p. 163). Which trades and families they held is not known; Edwards' 1871 directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on the block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood. The form is reconstructed as the West Side's frame stores and cottages."
+       },
+       {
+        "name": "a frame cottage",
+        "box": [
+         -13.7,
+         13.8,
+         -3.2,
+         20.0
+        ],
+        "storeys": [
+         0.55,
+         2.9,
+         1.0
+        ],
+        "wall": "clapboard",
+        "trim": "wood_white",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.1,
+         "eave": 0.35,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.49,
+            3.41,
+            4.96
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.75,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.6,
+            "h": 0.55,
+            "sill": 0.25,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_flat",
+            "w": 0.95,
+            "h": 2.25,
+            "sill": 0.0,
+            "hood": "cornice"
+           },
+           {
+            "bays": [
+             0,
+             2
+            ],
+            "storeys": [
+             2
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.1
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           null
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 2,
+           "margin": 2.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           null
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 2,
+           "margin": 2.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           null
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "One of 'a row of buildings north of' the drug store (Marshal Williams, Sheahan and Upton 1871, p. 163). Which trades and families they held is not known; Edwards' 1871 directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on the block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood. The form is reconstructed as the West Side's frame stores and cottages."
+       },
+       {
+        "name": "a frame store",
+        "box": [
+         -15.0,
+         20.6,
+         -0.3,
+         27.6
+        ],
+        "storeys": [
+         3.6,
+         3.0
+        ],
+        "wall": "boards",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 1.7,
+         "eave": 0.3,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": "none",
+         "W": {
+          "bays": {
+           "at": [
+            2.1,
+            4.8999999999999995
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 0.95,
+            "h": 2.4,
+            "sill": 0.0
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 3,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "One of 'a row of buildings north of' the drug store (Marshal Williams, Sheahan and Upton 1871, p. 163). Which trades and families they held is not known; Edwards' 1871 directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on the block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood. The form is reconstructed as the West Side's frame stores and cottages."
+       },
+       {
+        "name": "a frame store: its board front",
+        "box": [
+         -0.3,
+         20.6,
+         0.0,
+         27.6
+        ],
+        "storeys": [
+         3.6,
+         3.0,
+         2.0
+        ],
+        "wall": "boards",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.4,
+         "brackets": 0.6,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "shingle"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.54,
+            3.5,
+            5.46
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 1.9,
+            "h": 2.6,
+            "sill": 0.5,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "cornice"
+           },
+           null
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ],
+          "awnings": [
+           1
+          ]
+         },
+         "W": "none",
+         "N": "blank",
+         "S": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "The square board front carried up past the gable, as the West Side's frame stores had it (reconstructed)."
+       },
+       {
+        "name": "a frame cottage",
+        "box": [
+         -12.6,
+         28.2,
+         -2.6,
+         34.0
+        ],
+        "storeys": [
+         0.55,
+         2.9,
+         1.0
+        ],
+        "wall": "clapboard_bare",
+        "trim": "wood_white",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "wood_white"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.1,
+         "eave": 0.35,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.39,
+            3.19,
+            4.64
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.75,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 0.6,
+            "h": 0.55,
+            "sill": 0.25,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_flat",
+            "w": 0.95,
+            "h": 2.25,
+            "sill": 0.0,
+            "hood": "cornice"
+           },
+           {
+            "bays": [
+             0,
+             2
+            ],
+            "storeys": [
+             2
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.9
+           ]
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           null
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 2,
+           "margin": 2.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           null
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 2,
+           "margin": 2.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "none"
+           },
+           null
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "One of 'a row of buildings north of' the drug store (Marshal Williams, Sheahan and Upton 1871, p. 163). Which trades and families they held is not known; Edwards' 1871 directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on the block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood. The form is reconstructed as the West Side's frame stores and cottages."
+       },
+       {
+        "name": "a frame store and dwelling",
+        "box": [
+         -13.0,
+         34.6,
+         0.0,
+         41.2
+        ],
+        "storeys": [
+         3.6,
+         3.0
+        ],
+        "wall": "clapboard",
+        "trim": "wood_trim",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 2.8,
+         "eave": 0.35,
+         "covering": "shingle",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            1.45,
+            3.3,
+            5.15
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 1.9,
+            "h": 2.6,
+            "sill": 0.5,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.6,
+            "sill": 0.8,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": "blank",
+         "N": {
+          "bays": {
+           "n": 2,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 2,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.7,
+            "sill": 1.0,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 0.85,
+            "h": 1.5,
+            "sill": 0.8,
+            "hood": "none"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "One of 'a row of buildings north of' the drug store (Marshal Williams, Sheahan and Upton 1871, p. 163). Which trades and families they held is not known; Edwards' 1871 directory lists teamsters, labourers, a pedlar, a painter, a mason and a foundry on the block's numbers of South Clinton Street, but its numbering does not fix which side of the street each stood. The form is reconstructed as the West Side's frame stores and cottages."
+       }
+      ],
+      "steps": [
+       {
+        "block": 3,
+        "face": "E",
+        "s0": 0.84,
+        "s1": 2.14,
+        "n": 3,
+        "landing": 0.9,
+        "material": "wood_trim",
+        "rise": 0.18
+       },
+       {
+        "block": 6,
+        "face": "E",
+        "s0": 0.74,
+        "s1": 2.04,
+        "n": 3,
+        "landing": 0.9,
+        "material": "wood_trim",
+        "rise": 0.18
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -8.0,
+         4.0
+        ],
+        "z0": 7.2,
+        "h": 1.3,
+        "w": 0.5,
+        "d": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ]
+       },
+       {
+        "at": [
+         -8.0,
+         10.0
+        ],
+        "z0": 9.2,
+        "h": 1.2,
+        "w": 0.5,
+        "d": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ]
+       },
+       {
+        "at": [
+         -8.4,
+         16.9
+        ],
+        "z0": 7.2,
+        "h": 1.2,
+        "w": 0.5,
+        "d": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ]
+       },
+       {
+        "at": [
+         -8.0,
+         31.1
+        ],
+        "z0": 6.8,
+        "h": 1.2,
+        "w": 0.5,
+        "d": 0.5,
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ]
+       }
+      ],
+      "note": "THE ROW NORTH OF THE DRUG STORE on Clinton Street's west side, built by T-3846: the buildings Marshal Williams's men held while St. Paul's burned (Sheahan and Upton 1871, p. 163); reconstructed."
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "sheahan_upton_1871_great_conflagration"
+     ],
+     "note": "THE ROW NORTH OF THE DRUG STORE on Clinton Street's west side, built by T-3846: the buildings Marshal Williams's men held while St. Paul's burned (Sheahan and Upton 1871, p. 163); reconstructed."
+    },
+    "wall_material": {
+     "value": "Clapboard, painted and unpainted, and sawn boards on frames; shingle roofs",
+     "confidence": "reconstructed",
+     "sources": [
+      "sheahan_upton_1871_great_conflagration"
+     ],
+     "note": "Reconstructed as the West Side's frame buildings.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather."
+  }
+ ]
+}
