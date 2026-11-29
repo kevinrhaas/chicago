@@ -32,6 +32,13 @@
  *
  * `?signin=preview` shows the panel with the gate off (no Firebase at all), for a look at
  * it before the project exists; both choices simply go in.
+ *
+ * T-3850, the family albums' and Tracker's user setup: a new password account is sent
+ * Firebase's verification email (cloud play and the Admin sheet need a verified address), and
+ * an invitation's sign-in link (the mail function, chicago/4d/firebase/functions) is finished
+ * here on whatever page it opens, `?invited=<email>` naming the address so it works on any
+ * device; the link's own fields are then taken out of the address. An expired link simply
+ * shows the panel.
  */
 import { SIGN_IN } from './sign-in-config.js';
 import { deviceClass, recordEntry } from './visitor-store.js';
@@ -73,6 +80,48 @@ export function validEmail(value) {
 function read(storage, key) { try { return storage?.getItem(key) || ''; } catch { return ''; } }
 function write(storage, key, value) { try { storage?.setItem(key, value); } catch { /* private mode */ } }
 function forget(storage, key) { try { storage?.removeItem(key); } catch { /* private mode */ } }
+
+/** The address an invitation's sign-in link names (`?invited=`), or ''. */
+export function invitedEmail(search = '') {
+  let v = '';
+  try { v = new URLSearchParams(search).get('invited') || ''; } catch { /* no URL */ }
+  return validEmail(v) ? v.trim().toLowerCase() : '';
+}
+/** The fields Firebase's email-link sign-in adds to a page address, and the invitation's own. */
+export const LINK_FIELDS = Object.freeze(['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId', 'invited']);
+/** The address without them: what the page shows once the link has done its work. */
+export function withoutLinkFields(href) {
+  try {
+    const u = new URL(href);
+    for (const k of LINK_FIELDS) u.searchParams.delete(k);
+    return `${u.pathname}${u.search}${u.hash}`;
+  } catch { return ''; }
+}
+
+/**
+ * T-3850: finish an invitation's sign-in link, if this page was opened with one. → true when it
+ * signed someone in. Never throws: an expired or used link leaves the visitor to sign in.
+ */
+async function finishEmailLink({ auth, authMod }, { loc, win, storage }) {
+  const href = String(loc?.href || '');
+  let isLink = false;
+  try { isLink = !!href && !!authMod.isSignInWithEmailLink?.(auth, href); } catch { isLink = false; }
+  if (!isLink) return false;
+  const email = invitedEmail(loc.search) || (validEmail(read(storage, EMAIL_KEY)) ? read(storage, EMAIL_KEY).trim().toLowerCase() : '');
+  let done = false;
+  if (email && !(auth.currentUser && !auth.currentUser.isAnonymous && String(auth.currentUser.email || '').toLowerCase() === email)) {
+    try {
+      await timeout(authMod.signInWithEmailLink(auth, email, href), 10000, 'email link');
+      write(storage, EMAIL_KEY, email);
+      done = true;
+    } catch (err) {
+      console.warn('[4D Chicago] sign-in: the invitation link did not sign in (used or out of date); asking instead', err?.code || err);
+    }
+  }
+  const clean = withoutLinkFields(href);
+  if (clean) { try { win?.history?.replaceState?.(null, '', clean); } catch { /* the address keeps the link */ } }
+  return done;
+}
 
 function timeout(promise, ms, what) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} timed out`)), ms))]);
@@ -348,6 +397,7 @@ export async function signInGate({
   }
 
   const { auth, authMod } = fb;
+  await finishEmailLink(fb, { loc, win, storage });
   const device = deviceClass(win);
   const enter = (user, email) => {
     if (!record) return;
@@ -434,8 +484,14 @@ export async function signInGate({
       password: async (email, password, create) => {
         write(storage, EMAIL_KEY, email);
         try {
-          if (create) await authMod.createUserWithEmailAndPassword(auth, email, password);
-          else await authMod.signInWithEmailAndPassword(auth, email, password);
+          if (create) {
+            const made = await authMod.createUserWithEmailAndPassword(auth, email, password);
+            // T-3850: the confirmation email (Firebase's template, from the project's own
+            // sending address once the templates' custom domain is set). The year opens at
+            // once either way; cloud play and admin wait for the confirmed address.
+            void authMod.sendEmailVerification?.(made.user, { url: `${loc?.origin || ''}${loc?.pathname || '/'}` })
+              ?.catch(err => console.warn('[4D Chicago] sign-in: confirmation email not sent', err?.code || err));
+          } else await authMod.signInWithEmailAndPassword(auth, email, password);
           return true;
         } catch (err) {
           console.warn('[4D Chicago] sign-in: password', err?.code, err);
@@ -496,9 +552,15 @@ export function showAccount(doc, account, { reload = () => globalThis.location?.
 }
 
 /** For the console and the visitors page: who is signed in on this device, and a way out. */
-export async function signedInUser(config = SIGN_IN) {
+export async function signedInUser(config = SIGN_IN, {
+  loc = globalThis.location,
+  win = globalThis,
+  storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
+} = {}) {
   if (!configured(config.firebase)) return null;
   const fb = await loadFirebase(config.firebase);
   await fb.auth.authStateReady();
+  // The launch page reads who is in this way: an invitation's link opens there (T-3850).
+  await finishEmailLink(fb, { loc, win, storage });
   return { user: fb.auth.currentUser, auth: fb.auth, authMod: fb.authMod };
 }
