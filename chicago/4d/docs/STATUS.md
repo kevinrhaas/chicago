@@ -1,3 +1,25 @@
+## T-3869 — 1871 fire-night stops finished: fronts burn, St. Paul's by firelight, the North Side flight, the State Street viaduct (29 November 2026)
+
+- **Fronts burn.** The detailed street fronts round the stops (city-fronts.js, T-3686/T-3804/T-3843)
+  were merged meshes the fire never touched, so they stood clean over their burning stand-ins. Each
+  front now records its vertex ranges per cell buffer (`userData.ranges`), and city-fire.js binds
+  them like the far tier: charred (soot or char), glowing at its openings while it burns (the heat
+  rides in the vertex colour in steps of 4), brought down with a frame front, its signs burned
+  away, and once a masonry roof has burned through, a ragged shell: wall tops broken between 0.74
+  and 1.0 of the eave in 2.7 m stretches, the stand-in lowered to 0.74 under it.
+- **Fire light.** One directional light from the burning district (strength the sky glow's
+  `glowNear`, x night), and ember fires and a red char on a fallen named frame structure. The
+  church is down at the stop's hour by the account (Andreas p. 717), so it is its smouldering ruin
+  that is lit, not a standing church.
+- **North Side.** build.py `north_up_state` re-routes that stop's five fleers out of the houses on
+  Kinzie Street, round the corner and north up State Street. Chain re-run; check_fire_jaunt passes.
+- **Viaduct.** data/context/1871/viaducts_1871.json, viaduct-1871.js, mounted by city-context.js:
+  deck as sloped floor ribbons (createContextFloorIndex now takes `y1`), teams via
+  `roadHeight1871`, the track's corridor drops the two generic fronts across it. The North Side
+  stand is unchanged in plan and now stands on the ramp, about 2.6 m up.
+- Not done: the viaduct does not burn on the fire clock (Tree found the bridge "burning in spots");
+  Sheahan and Upton call Wright's stable brick, T-3846 built it frame.
+
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 
 This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
