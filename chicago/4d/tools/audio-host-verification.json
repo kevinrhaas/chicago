@@ -769,6 +769,12 @@
       "bytes": 256941,
       "content_type": "audio/mpeg",
       "cache_control": "public, max-age=31536000, immutable"
+    },
+    {
+      "key": "media/b7964461032bbb36125bdce25a8fc5544fee68627d23e678fa85f621222f4174.mp3",
+      "bytes": 225069,
+      "content_type": "audio/mpeg",
+      "cache_control": "public, max-age=31536000, immutable"
     }
   ],
   "errors": [],
