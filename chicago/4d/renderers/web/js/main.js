@@ -8896,6 +8896,14 @@ async function boot() {
     /** T-3152: the proven planar backings alone, for the same on/off proof. The filter
      *  caches its occluders by camera, so the next frame is re-projected either way. */
     setPlanarCovers(on) { const v=buildings.setPlanarCovers?.(on) ?? false; glessnerOcclusion?.setEnabled(glessnerOcclusion.enabled); return v; },
+    /** T-3857, HARNESS ONLY: the frame's passes the api does not otherwise hold, read live,
+     *  so tools/measure_frame_costs.mjs can time each one on the real animation loop and
+     *  leave it out for an on/off reading of what it costs in frames a second. */
+    framePasses: () => ({ nightLights, interactions, follow, travel, vessels, contextCity, streetTrees,
+      streetFurniture, frontYards, backYards, gardens, railway, flags, crossings, parkedTransport,
+      standingHorses, residency, interactKey, navigatorUi, governor, buildings }),
+    /** T-3857, HARNESS ONLY: the sharpness cap as Settings › Sharpness sets it; returns the ratio drawn. */
+    setSharpness(value) { applySharpness(value); return renderer.getPixelRatio(); },
     walkBudget: WALK,
   });
 
