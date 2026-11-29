@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3341, ts: '2026-11-29T01:26:50.118Z', date: 'Nov 28, 2026, 7:26 PM CT', title: 'Cloud play opens at a chicago.polecat.live address', kind: 'improvement',
+    items: [
+      'Each cloud session now lands at its own name, such as 1904-k7m2.play.chicago.polecat.live, instead of a string of numbers.',
+    ] },
+  { v: 3340, ts: '2026-11-29T01:26:50.118Z', date: 'Nov 28, 2026, 7:26 PM CT', title: 'No more triangle people right in front of you', kind: 'fix',
+    items: [
+      'Someone who walks up close is drawn at once in a lighter version of their own figure, face and clothes, never the rough far shape.',
+      'Their finest detail replaces it when ready.',
+    ] },
   { v: 3339, ts: '2026-11-29T00:27:27.438Z', date: 'Nov 28, 2026, 6:27 PM CT', title: 'Launch page: each year offers Play here or the cloud', kind: 'feature',
     items: [
       'Choosing a year opens its two ways in on the tile itself; on a phone, tap it.',

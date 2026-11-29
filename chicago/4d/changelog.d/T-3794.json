@@ -1,7 +1,0 @@
-{
-  "title": "Cloud play opens at a chicago.polecat.live address",
-  "kind": "improvement",
-  "items": [
-    "Each cloud session now lands at its own name, such as 1904-k7m2.play.chicago.polecat.live, instead of a string of numbers."
-  ]
-}

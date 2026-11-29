@@ -1,8 +1,0 @@
-{
-  "title": "No more triangle people right in front of you",
-  "kind": "fix",
-  "items": [
-    "Someone who walks up close is drawn at once in a lighter version of their own figure, face and clothes, never the rough far shape.",
-    "Their finest detail replaces it when ready."
-  ]
-}
