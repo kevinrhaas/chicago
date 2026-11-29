@@ -3458,7 +3458,7 @@ async function boot() {
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
-    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null, fire: () => api.fire ?? null,
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
