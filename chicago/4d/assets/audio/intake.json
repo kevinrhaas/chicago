@@ -2466,7 +2466,7 @@
         "mode": "fire-roar",
         "scene": "1871",
         "gain": 0.34,
-        "near_m": 25,
+        "falloff_m": 25,
         "size_m2": 300,
         "max_distance_m": 1500,
         "saturate": 1.5,

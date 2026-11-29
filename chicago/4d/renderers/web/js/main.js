@@ -1961,7 +1961,7 @@ function cityHeard1871() {
         const d = Math.hypot(h.e - e, h.n - n);
         if (d < 60) heaps.push({ x: h.e, y: (api.terrain?.surfaceHeight?.(h.e, h.n) ?? 0) + 0.5, z: -h.n, glow: 1, d });
       }
-      for (const p of after.people?.() ?? []) { const d = Math.hypot(p.e - e, p.n - n); if (d < R) people += 1 - d / R; }
+      for (const who of after.people?.() ?? []) { const d = Math.hypot(who.e - e, who.n - n); if (d < R) people += 1 - d / R; }
     } catch { /* the roam being rebuilt is heard on the next read */ }
   }
   return { fire, heaps, ruins: !!after,

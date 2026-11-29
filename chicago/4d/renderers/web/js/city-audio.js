@@ -59,11 +59,11 @@ export function cityPlacements(catalog, year) {
 
 /** The fire's roar: { gain, at, lowpassHz } from the buildings alight (`fire.sources`, each
  *  { x, y, z, heat, area, d }). Each adds heat x size, falling with the square of its distance past
- *  `near_m`; the sum saturates, so a burning district a kilometre off is a low rumble and the street
+ *  `falloff_m`; the sum saturates, so a burning district a kilometre off is a low rumble and the street
  *  alight beside the listener is the roar at its full level. */
 export function fireRoar(p, fire) {
   if (!p || !fire || !Array.isArray(fire.sources) || !fire.sources.length) return null;
-  const near = p.near_m ?? 25, size = p.size_m2 ?? 300, reach = p.max_distance_m ?? 1200;
+  const near = p.falloff_m ?? 25, size = p.size_m2 ?? 300, reach = p.max_distance_m ?? 1200;
   let loud = 0, wx = 0, wy = 0, wz = 0, w = 0, wd = 0;
   for (const s of fire.sources) {
     if (!point(s) || !finite(s.d) || s.d > reach || !(s.heat > 0)) continue;
