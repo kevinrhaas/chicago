@@ -73,8 +73,11 @@ def from_phase(phase: dict, record: dict | None = None) -> PrairieDraftParams:
     if construction not in CONSTRUCTIONS:
         raise ParamError(f"{sid}: construction {construction!r} is not one of {CONSTRUCTIONS}")
     stories = int(form["stories"]["value"])
-    if not 1 <= stories <= 4:
-        raise ParamError(f"{sid}: {stories} storeys is outside the draft's 1-4")
+    # 1-5 since T-1946: the background's 2133 Indiana corner block, which sheet 35 prints at
+    # five storeys and 68 ft, is the first building of the draft over four; every house stays
+    # inside the study's 1-4, and the bound only refuses a misread notation
+    if not 1 <= stories <= 5:
+        raise ParamError(f"{sid}: {stories} storeys is outside the draft's 1-5")
     parts = plan.get("parts") or []
     if not parts or parts[0].get("role") != "main":
         raise ParamError(f"{sid}: draft_plan.parts must open with the main body")
