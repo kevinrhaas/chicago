@@ -5197,40 +5197,70 @@
    ],
    "kind": "dock",
    "derive": {
-    "from": "quays",
-    "inland_m": 22,
-    "mix": [
-     [
-      "dock",
-      0.4
+    "from": "river_banks",
+    "rivers": [
+     "main_stem",
+     "north_branch",
+     "south_branch",
+     "north_branch_canal"
+    ],
+    "inland_m": 60,
+    "step_m": 12,
+    "wet_m": 4,
+    "heaps": {
+     "id": "river_dock_heaps_1871",
+     "name": "Heaps on the docks",
+     "mix": [
+      [
+       "coal",
+       0.4
+      ],
+      [
+       "cordwood",
+       0.35
+      ],
+      [
+       "lumber",
+       0.25
+      ]
      ],
-     [
-      "lumber",
-      0.3
+     "every_m": [
+      45,
+      110
      ],
-     [
-      "coal",
-      0.15
+     "size_m": [
+      18,
+      9
      ],
-     [
-      "cordwood",
-      0.15
-     ]
-    ]
+     "feather_m": 3.5,
+     "lift_m": 0.035,
+     "where": "on the docks along the river and its branches",
+     "surface": "coal, cord wood and lumber piled on the docks",
+     "says": "Coal, cord wood and lumber piled on the docks, as the source has them along the river and its branches. Each heap's spot, size and goods are drawn by lot.",
+     "placed_by": "every 45 to 110 m along each bank, 5 m or more back from the water's edge, off the streets",
+     "note": "Where the docks' goods lay, and which dock held which, is not recorded; these are drawn by lot."
+    }
    },
-   "where": "behind every quay of the river and its branches",
-   "surface": "docks' planking and earth, with lumber, coal and cord wood piled on them",
-   "says": "The working bank behind the quays: lumber yards, coal docks and cord wood along the river and its branches. Which dock holds which is drawn by lot, in the mix the source names.",
+   "where": "along both banks of the river and its branches, from the water's edge inland",
+   "surface": "docks' trodden earth and planking, down a dirty bank to the water",
+   "says": "The working bank of the river and its branches: docks of trodden earth and planking from the street-end docks to the water, the bank below them bare and dirty, with lumber, coal and cord wood piled along it.",
    "grade": "documented",
    "position_grade": "reconstructed",
    "surface_grade": "reconstructed",
-   "placed_by": "22 m inland of each of the 1870 plan's quays",
+   "placed_by": "from the water's edge on the scene's ground, every 12 m along each bank, 60 m inland (less where the next channel comes first); its inland edge frays into the ground behind",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
      "locator": "p. 175: 'Along the river and its branches were ranged lumber-yards, containing some three hundred million feet of lumber ... docks on which were piled one hundred and sixty tons of coal, and immense quantities of cord wood'"
+    },
+    {
+     "id": "chicago_public_works_1871",
+     "locator": "p. 114, the harbor superintendent's report (dated April 1, 1871): the river navigable for the largest class of vessels from Archer Avenue on the South Branch to Clybourn Avenue on the North Branch, and 'The docks at street ends are generally in good repair'"
     }
-   ]
+   ],
+   "feather_m": 16,
+   "wet_bank": true,
+   "note": "The bank's line is the scene's own ground, not a survey of the 1871 dock line; the ground stops where a yard the sources place (the lumber district, a depot's ground) takes over."
   },
   {
    "id": "railway_lines_1871",
