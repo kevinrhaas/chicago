@@ -42,10 +42,11 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const active = !!(enabled && scene && renderer?.extensions?.has?.('KHR_parallel_shader_compile'));
   /** Without parallel links there is nothing to build ahead: the changes are made at once. */
   const changeNow = async (changes) => { for (const [m, c] of changes) c.change(m); };
-  if (!active) return { active, counters, rekey: changeNow, dispose() {} };
+  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, dispose() {} };
 
   const properties = renderer.properties;
   const draw = renderer.renderBufferDirect;
+  const heldCopies = [];          // prewarmLights' material copies, holding their programs
   const waiting = new Map();      // material -> first time it was held back
   const drawAnyway = new WeakSet(); // materials whose compile failed or took too long
   const queued = new Set();       // objects to compile at the next flush
@@ -133,9 +134,24 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     shadowSeen.set(o, { material: m, side: m.side, map: m.map, alphaTest: m.alphaTest, check });
     return check;
   }
+  /**
+   * A check that has done its work lets go of what it was built from (Bill's PC, 2026-11-29).
+   * Its `stand` is the first caster's own object under a new material, so a check kept for
+   * the visit kept that caster, its parent layer and every geometry of it alive: after a detail
+   * change replaced the trees, the old wood stayed in memory, ~150 MB more per change in 1835
+   * and 1812. The clone only built the program, and goes once the caster's own depth material
+   * has drawn with it (three keeps a program while anything uses it), as `rekey`'s copies do.
+   */
+  function settle(c) {
+    c.ready = true;
+    c.stand = null;
+    const clone = c.clone;
+    c.clone = null;
+    if (clone) setTimeout(() => { try { clone.dispose(); } catch { /* nothing to free */ } }, 60_000);
+  }
   function flushShadows() {
     const list = shadowQueue.splice(0);
-    if (!list.length || !camera || !shadowTarget) { for (const c of list) c.ready = true; return; }
+    if (!list.length || !camera || !shadowTarget) { for (const c of list) settle(c); return; }
     counters.shadowBatches = (counters.shadowBatches ?? 0) + 1;
     const before = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
     try {
@@ -146,8 +162,8 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       lights.length = 0;
       scene.traverseVisible((o) => { if (o.isLight) lights.push(o); });
       renderer.compile(root, camera, lightsOnly);
-      for (const c of list) { c.program = properties.get(c.clone).currentProgram ?? null; c.since = performance.now(); if (!c.program) c.ready = true; }
-    } catch { for (const c of list) c.ready = true; }
+      for (const c of list) { c.program = properties.get(c.clone).currentProgram ?? null; c.since = performance.now(); if (!c.program) settle(c); }
+    } catch { for (const c of list) settle(c); }
     finally { renderer.setRenderTarget(before, face, mip); }
   }
   function holdShadow(material, object) {
@@ -155,7 +171,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     if (check.ready) return false;
     if (check.program) {
       if (check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
-        check.ready = true;
+        settle(check);
         counters.shadowWarmed = (counters.shadowWarmed ?? 0) + 1;
         return false;
       }
@@ -224,6 +240,71 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       // The copies hold the built programs until the materials themselves have drawn with them
       // (three keeps a program while anything uses it), then go.
       setTimeout(() => { for (const copy of copies) copy.dispose(); }, 60_000);
+    },
+    /**
+     * A WHOLE SCENE'S PROGRAMS, CHOSEN NOW (Bill's PC, 2026-11-29). A detail change keeps most
+     * materials but changes what they ask for: a terrain, yard or glass material marked
+     * needsUpdate, a light setup the tier changed. Such a material still holds a ready program,
+     * the old one, so the draw above lets it through and three links the new one inside the
+     * frame: the first switch to Light of a visit stood still 4.2 s on the UHD 630. Called in
+     * the same task as the change, before the next frame, `compile` points every material at
+     * the program it now needs (three keeps the old ones it built) and starts the links off
+     * the frame; the draws then hold back exactly the materials whose new program is not
+     * linked yet, as for a material seen for the first time. Resolves when all are ready.
+     */
+    async prewarm(root = scene) {
+      counters.prewarms = (counters.prewarms ?? 0) + 1;
+      if (!camera) return;
+      try { await renderer.compileAsync(root, camera, scene); } catch { /* the draws compile what is missing */ }
+    },
+    /**
+     * THE PROGRAMS OF A LIGHT SETUP STILL TO COME (Bill's PC, 2026-11-29). A light that comes
+     * into the scene changes every lit material's program at once: 1871's Great Fire lights two
+     * point lights, and the first jaunt that set the city burning stood still 17 s on the UHD
+     * 630 while the town's materials relinked inside one frame. Here they are linked ahead, off
+     * the frame and without touching what is drawn: every world mesh stands in with a copy of
+     * its material, compiled under today's visible lights plus `extra` (lights not yet in the
+     * scene, or hidden), so three's program cache holds the programs the real materials will
+     * ask for the moment those lights come. The copies are kept (they hold the programs) until
+     * the next call. Resolves once every program is linked.
+     */
+    async prewarmLights(extra) {
+      if (!camera || !extra?.length) return;
+      counters.lightPrewarms = (counters.lightPrewarms ?? 0) + 1;
+      for (const c of heldCopies.splice(0)) { try { c.dispose(); } catch { /* nothing to free */ } }
+      const lit = [];
+      scene.traverseVisible((o) => { if (o.isLight) lit.push(o); });
+      for (const l of extra) if (!lit.includes(l)) lit.push(l);
+      // The scene as it is (fog, environment, background decide a program too), lit differently.
+      const target = Object.create(scene, {
+        traverseVisible: { value(cb) { for (const l of lit) cb(l); } },
+        traverse: { value(cb) { for (const l of lit) cb(l); } },
+      });
+      const copyOf = new Map();
+      const copy = (m) => {
+        if (!m) return m;
+        let c = copyOf.get(m);
+        if (c) return c;
+        try {
+          c = m.clone();
+          c.onBeforeCompile = m.onBeforeCompile;
+          c.onBeforeRender = m.onBeforeRender;
+          if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey;
+        } catch { c = null; }
+        copyOf.set(m, c);
+        return c;
+      };
+      const stand = [];
+      scene.traverse((o) => {
+        if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+        const material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
+        if (Array.isArray(material) ? material.some((x) => !x) : !material) return;
+        stand.push(Object.create(o, { material: { value: material, writable: true } }));
+      });
+      for (const c of copyOf.values()) if (c) heldCopies.push(c);
+      if (!stand.length) return;
+      const root = { traverse(cb) { for (const o of stand) cb(o); }, traverseVisible(cb) { for (const o of stand) cb(o); } };
+      try { await renderer.compileAsync(root, camera, target); } catch { /* the draws compile what is missing */ }
     },
     dispose() { if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
   };

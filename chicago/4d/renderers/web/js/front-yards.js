@@ -574,7 +574,8 @@ export async function createFrontYards({
   let current = { mode: null, detail: null, date: null }, applied = { ...current };
   let buildRevision = 0, disposed = false;
   let pending = Promise.resolve();
-  const build = (wantMode, wantDetail, date = current.date) => {
+  // T-3867: `grow` is the yield one build takes; a Season chosen in town hands its own.
+  const build = (wantMode, wantDetail, date = current.date, grow = checkpoint) => {
     if (disposed) return pending;
     const mine = ++buildRevision;
     current = { mode: wantMode, detail: wantDetail, date };
@@ -601,8 +602,8 @@ export async function createFrontYards({
           const own = spec.own && p.w ? { crownW: [p.w, p.w], own: `${p.h}x${p.w}` } : {};
           grown.add({ ...spec, h: [p.h, p.h], ...own }, p.x, p.y, p.z, 1, { crownW: p.w ?? null });
         }
-        const pause = checkpoint(); if (pause) await pause;
-        const candidate = await grown.build({ ...mats, checkpoint,
+        const pause = grow(); if (pause) await pause;
+        const candidate = await grown.build({ ...mats, checkpoint: grow,
           season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
         if (disposed || mine !== buildRevision) { candidate.dispose(); return; }
         mats.setLeafFlutter?.(wantDetail !== 'light');
@@ -641,10 +642,10 @@ export async function createFrontYards({
     if (d === current.detail) return pending;
     await build(current.mode, d);
   };
-  out.setSeason = async (m, { date = current.date } = {}) => {
+  out.setSeason = async (m, { date = current.date, checkpoint: grow = checkpoint } = {}) => {
     const want = SEASON[m] ? m : 'summer';
     if (want === current.mode && date === current.date) return pending;
-    await build(want, current.detail, date);
+    await build(want, current.detail, date, grow);
   };
   /** Deal now, from this eye (a still frame for a reading or a shot). */
   out.settle = (camera) => {
