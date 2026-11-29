@@ -1,0 +1,7 @@
+{
+  "title": "Cloud play on a Mac: no accent picker while walking",
+  "kind": "fix",
+  "items": [
+    "Holding A or any letter to walk keeps walking; the à á â choices stay away."
+  ]
+}

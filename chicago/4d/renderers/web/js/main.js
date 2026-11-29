@@ -3139,7 +3139,8 @@ async function boot() {
       // The faded city's roofs and streets, and the railway's ballast, the same way.
       for (const g of [contextCity.group, railway.group]) g.traverse((o) => {
         if (!o.isMesh || /crowns/.test(o.name)) return;
-        const kind = /street/.test(o.name) ? 0.3 : 1;
+        // T-3856: the 1871 city names its own by layer (trodden walks, packed roadways).
+        const kind = (g === contextCity.group ? contextCity.snowKind?.(o) : null) ?? (/street/.test(o.name) ? 0.3 : 1);
         for (const m of [].concat(o.material)) if (m && !m.transparent) change(o, m, (x) => patchSeason(x, kind));
       });
       // T-2864: the earth roads of 1812 and 1835 (streets.js), as a travelled roadway.

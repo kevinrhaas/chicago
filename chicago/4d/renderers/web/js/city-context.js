@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { dressStreetSurfaces, STREET_DECAL_ORDER } from './street-surfaces-1871.js';
+import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 import { buildFronts, shopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
 import { planSigns, paintSigns, tradeWords } from './city-signs-1871.js';
 
@@ -694,6 +694,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.visibleTrees=activeTrees;
   };
   out.treeStems=()=>treeStems;
+  // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
+  out.snowKind=mesh=>snowKind(mesh);
   const raycaster=new THREE.Raycaster();
   out.pickAt=(ndc,camera)=>{
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
