@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1287,
+  "count": 1288,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -83965,6 +83965,40 @@
       ],
       "work_refs": [
         "T-3848"
+      ]
+    },
+    {
+      "id": "L-1871-seasons-3856",
+      "title": "1871's streets in the snow and its people dressed for winter and summer",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "under the Season setting (“The 1904 Season setting: spring, fall and winter drawn on a scene dated 1 July”, “Folded plant lighting and the four seasonal viewing choices”), the 1871 city's ground keeps winter snow by layer: its roadways and bridge decks packed, rutted snow and slush, its plank walks and crossings a trodden crust with the boards showing through, and the stone flags before the finer fronts shovelled nearly clean (snow kind in the walkthrough's street surfaces 1871 code). Every 1871 townsperson's October dress (“What the 1871 city's people wear on a Sunday in October”) stands for spring and fall; winter and summer are laid over it as `seasons` in the dress 1871 town data. In winter a lady wears her day dress in a deep velvet and a small felt or velvet toque with a feather or a bow; other women and girls wear the same cuts in dark wool; a working man's shirt is flannel and about half the soft felts become cloth caps; boys wear caps; men's light trousers turn dark wool. In summer a lady wears muslin, lawn or barège in light colours with a small straw hat trimmed with flowers; working women and children wear light prints; about half the working men and some men in sack coats wear straw hats. Each person's own draws choose these, so nobody's October clothes change. No body gains a garment it does not have: no overcoat, cloak, shawl, muff or furs are drawn. The 13 wagon drivers keep their October dress in every season for now: their rows sit in the shared persons table, which the photo-face library pins by hash, and they take a season when that library is next rebuilt."
+        },
+        {
+          "label": "Evidence",
+          "text": "the cuts, cloths and hats remain “What the 1871 city's people wear on a Sunday in October”'s sources (Afternoon dress, silk, ca. 1872, French, Walking dress, 1870-75, American. The Metropolitan Museum of Art, Brooklyn…, Top hat, silk, ca. 1875, British. The Metropolitan Museum of Art, Brooklyn…, 'The Great fire at Chicago. Scene in Wells Street - the terrified populace in…). No record of any 1871 winter or summer day, of its snow, or of what any reconstructed person wore on it stands behind these; they are viewing approximations."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a dated Chicago photograph or engraving of a winter or summer street of 1868-71; bodies built with an overcoat, cloak or shawl, which would let winter dress add them."
+        },
+        {
+          "label": "Review",
+          "text": "the town people 1871 tool (seasons for), the walkthrough's street surfaces 1871 code (snow kind)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3856)."
+        }
+      ],
+      "work_refs": [
+        "T-3856"
       ]
     },
     {
