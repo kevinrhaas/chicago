@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3352, ts: '2026-11-29T05:38:53.896Z', date: 'Nov 28, 2026, 11:38 PM CT', title: '1871 in every season, snow on its streets', kind: 'improvement',
+    items: [
+      'In winter, 1871\'s roadways keep packed, rutted snow and the plank walks a trodden crust.',
+      'The townspeople dress for the season: wool, velvet and caps in winter, muslin and straw hats in summer.',
+      'The Great Fire walks still keep their October day.',
+    ] },
   { v: 3351, ts: '2026-11-29T04:41:57.540Z', date: 'Nov 28, 2026, 10:41 PM CT', title: 'A five-storey corner block now stands at Indiana and 22nd', kind: 'feature',
     items: [
       'Looking west down 22nd Street from Prairie Avenue in 1904, the empty corner lot now holds a brick block of stores and flats.',
