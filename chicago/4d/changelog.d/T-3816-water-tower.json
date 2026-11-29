@@ -1,0 +1,8 @@
+{
+  "title": "The Water Tower stands through the Great Fire",
+  "kind": "fix",
+  "items": [
+    "The ground round the Water Tower no longer burns, so the tower no longer looks alight.",
+    "Only the pumping works' roof across the street burns, as it did."
+  ]
+}
