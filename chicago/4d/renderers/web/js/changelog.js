@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 3365, ts: '2026-11-29T13:43:45.766Z', date: 'Nov 29, 2026, 7:43 AM CT', title: 'Trees grow into the seasons and clear the walks', kind: 'change',
+    items: [
+      '1871 street trees leave crossings, gates and house steps clear.',
+      'Nearby trees show deeper leaf sprays, joined bark and uneven roots.',
+      'Spring buds open gradually; autumn crowns turn and shed at different rates.',
+      'Leaves flutter with the wind; walking past detail boundaries stays steadier.',
+    ] },
   { v: 3364, ts: '2026-11-29T10:19:16.389Z', date: 'Nov 29, 2026, 4:19 AM CT', title: 'Smoother walking on Balanced and Light', kind: 'improvement',
     items: [
       'On Balanced and Light, shadows redraw every other frame while you move, so walking is smoother. Full detail and still views are unchanged.',
