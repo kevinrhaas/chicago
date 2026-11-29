@@ -55,7 +55,8 @@ import { readVersionRequest } from './structure-versions.js';
 import { createWorld } from './world.js';
 import { createTerrain, enuToWorld, fetchPrebuiltBase, fetchPrebuiltGround, groundTiling, hazeReachM } from './terrain.js';
 import { createBuildings } from './buildings.js';
-import { fastCull } from './batch-cull-index.js';
+import { fastCull, installFastCull } from './batch-cull-index.js';
+import { setSpatialBatchPrepare } from './spatial-batch.js';
 import { readGlassRequest, glassForDetail } from './glass.js';
 import { createConfidenceView } from './confidence.js';
 import { createRoughSurfaceLighting } from './rough-surface-lighting.js';
@@ -1753,6 +1754,8 @@ function readQualityPreference() {
 }
 
 const params = new URLSearchParams(location.search);
+// T-3857: the ground's spatial batches cull from cached bounds (batch-cull-index.js).
+setSpatialBatchPrepare(installFastCull);
 /**
  * The year a visitor asked for. `?year=` wins; otherwise the page's own path
  * names it — chicago.polecat.live/4d/1812/ and /4d/dev/1880/ are front doors that

@@ -13,7 +13,14 @@ import * as THREE from 'three';
 import { partitionTriangles } from './jobs/spatial-kernel.js';
 import { jobsOnWorkers, runJob } from './jobs/pool.js';
 import { coalesceRuns } from './batch-coalesce.js';
-import { installFastCull } from './batch-cull-index.js';
+
+/**
+ * T-3857: what a new batch is given before its draw-list wrappers, set by the page
+ * (main.js: batch-cull-index.js `installFastCull`). Left unset, a batch keeps three's
+ * own cull, so the tools that load this file alone need nothing more.
+ */
+let prepareBatch = null;
+export function setSpatialBatchPrepare(fn) { prepareBatch = typeof fn === 'function' ? fn : null; }
 
 const CELL_M = 40;
 
@@ -113,7 +120,7 @@ export function batchPieces(pieces, material) {
   // ground is 61,379 pieces, and three's own cull of them was the city's busiest work:
   // about 27-39 % of the main thread on the Mac, turning at the Court House on the fire night.
   batch.userData.cullCellM = 4 * CELL_M;
-  installFastCull(batch);
+  prepareBatch?.(batch);
   // T-2927: the drawn pieces that touch are drawn as one (batch-coalesce.js). The
   // grid is for the frustum to reject; from the air it rejects little, and every
   // piece kept was a draw of its own.
