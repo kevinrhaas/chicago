@@ -48032,6 +48032,13 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Limits:** The photograph names no street, so the long front on Canal Street and the tower at the Madison corner are this project's; its length and heights are read from the print by eye, its camera not solved. Andreas's p. 148 says the repaired temporary depot served until 1881 while p. 100 has a great depot building in 1862; which building the photograph shows is not settled. The passenger shed, its size and place, the freight house's width and height, the yard's tracks and the line's place in the lots are this project's, graded `reconstructed` on each card. The 1870 plan's Monroe Street is kept through to the river.
 **Ticket:** T-3879.
 **Recorded:** 2026-11-29.
+### L-kinzie-depot-3892 — The 1871 Kinzie Street depot at Canal and the Pittsburgh, Cincinnati & St. Louis freight depot on Kinzie Street
+
+**Decision:** Draw the Pittsburgh, Cincinnati & St. Louis passenger depot (the "Panhandle", operating the Columbus, Chicago & Indiana Central) as a small frame depot at the south-west corner of Kinzie and Canal Streets, set along the North-Western's line as the 1870 plan draws it, and its freight depot as a long brick house on the north side of Kinzie Street between Union and Halsted.
+**Evidence:** Edwards's 1871 directory, p. 720: "Pittsburgh, Cincinnati & St. Louis Railway, ticket and freight office 95 Randolph, passenger depot Kinzie, cor. Canal, freight depot Kinzie, bet. Union and Halsted". Andreas, vol. 2, p. 157 (the company operated the Columbus, Chicago & Indiana Central in 1871) and p. 753 (the North-Western's train stopped at Canal and Kinzie the morning after the fire).
+**Limits:** Which corner of Kinzie and Canal, which side of Kinzie Street, both houses' sizes, walls and roofs are this project's, graded `reconstructed` on their cards. No picture of either was found.
+**Ticket:** T-3892.
+**Recorded:** 2026-11-29.
 
 ### L-skyline-landmarks-3859 — Churches, elevators, works and their stacks in the 1871 and 1904 context cities
 

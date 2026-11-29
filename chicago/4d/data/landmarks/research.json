@@ -3097,6 +3097,81 @@
    "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
   },
   {
+   "id": "panhandle_kinzie_depot_1871",
+   "name": "The Kinzie Street depot",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -189.5,
+     226.5
+    ],
+    "bearing": 152.6,
+    "basis": "at the south-west corner of Kinzie and Canal Streets, beside the North-Western's line as the 1870 plan draws it"
+   },
+   "where": "Kinzie Street at Canal, the West Side",
+   "form": {
+    "w": 12,
+    "d": 40,
+    "eave": 6,
+    "rise": 3.5,
+    "mat": "timber_grey",
+    "lantern": true
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "p. 720, the general directory: 'Pittsburgh, Cincinnati & St. Louis Railway, ticket and freight office 95 Randolph, passenger depot Kinzie, cor. Canal, freight depot Kinzie, bet. Union and Halsted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 157: in 1871 the Pittsburgh, Cincinnati & St. Louis operated the Columbus, Chicago & Indiana Central; The Burning of Chicago, p. 753: the North-Western's train 'stopped at the junction of Canal and Kinzie streets ... instead of crossing the North Branch as usual'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "note": "Which corner of Kinzie and Canal, and the depot's size and frame walls, are this project's."
+  },
+  {
+   "id": "panhandle_freight_kinzie_1871",
+   "name": "The Pittsburgh, Cincinnati & St. Louis freight depot",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "ew": "Kinzie",
+    "between_ns": [
+     "Union",
+     "Halsted"
+    ],
+    "side": "n",
+    "division": "w",
+    "bearing": 90.0
+   },
+   "where": "Kinzie Street between Union and Halsted, the West Side",
+   "form": {
+    "w": 18,
+    "d": 110,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "p. 720, the general directory: the Pittsburgh, Cincinnati & St. Louis Railway's 'freight depot Kinzie, bet. Union and Halsted'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "note": "The north side of Kinzie Street and the house's size are this project's."
+  },
+  {
    "id": "north_pier_1871",
    "name": "The north pier and its light-house",
    "kind": "pier",

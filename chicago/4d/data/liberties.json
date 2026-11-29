@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1308,
+  "count": 1309,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84561,6 +84561,36 @@
       ],
       "work_refs": [
         "T-3879"
+      ]
+    },
+    {
+      "id": "L-kinzie-depot-3892",
+      "title": "The 1871 Kinzie Street depot at Canal and the Pittsburgh, Cincinnati & St. Louis freight depot on Kinzie Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Pittsburgh, Cincinnati & St. Louis passenger depot (the \"Panhandle\", operating the Columbus, Chicago & Indiana Central) as a small frame depot at the south-west corner of Kinzie and Canal Streets, set along the North-Western's line as the 1870 plan draws it, and its freight depot as a long brick house on the north side of Kinzie Street between Union and Halsted."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards's 1871 directory, p. 720: \"Pittsburgh, Cincinnati & St. Louis Railway, piece of work and freight office 95 Randolph, passenger depot Kinzie, cor. Canal, freight depot Kinzie, bet. Union and Halsted\". Andreas, vol. 2, p. 157 (the company operated the Columbus, Chicago & Indiana Central in 1871) and p. 753 (the North-Western's train stopped at Canal and Kinzie the morning after the fire)."
+        },
+        {
+          "label": "Limits",
+          "text": "Which corner of Kinzie and Canal, which side of Kinzie Street, both houses' sizes, walls and roofs are this project's, graded `reconstructed` on their cards. No picture of either was found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3892"
       ]
     },
     {
