@@ -1061,6 +1061,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.lookKey = o.dress_of ?? null;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
+        p.kind = o.kind ?? null;
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
         if (p.route !== o.path) setRoute(p, o.path);
       }
@@ -1242,6 +1243,18 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     sample(n = 5) {
       return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null }));
+    },
+    /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
+     *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
+    heard(radius = 40) {
+      let people = 0, runners = 0;
+      for (const p of order) {
+        if (!(p.d < radius)) break;
+        if (!(p.v > 0)) continue;
+        const w = 1 - p.d / radius;
+        people += w; if (p.kind === 'run') runners += w;
+      }
+      return { people, runners };
     },
     /** What the crowd holds now, for the smoke and the measurements. */
     census() {
