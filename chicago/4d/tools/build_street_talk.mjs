@@ -24,6 +24,11 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SCENES = ['1904'];
 export const KINDS = ['greet', 'remark'];
+/** T-3812 round 2 (the owner, 2026-11-28: "they should be conversations not just a one off line"):
+ *  two people of the street talking together. When both are of one kind, the second speaks in
+ *  that kind's other voice (`<kind>2`), so a chat between two maids is two voices. */
+export const TALK = 'talk';
+export const ALT = (voice) => `${voice}2`;
 export const TIMES = ['morning', 'afternoon', 'evening'];
 export const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 export const MAX_CHARS = 140;
@@ -62,12 +67,50 @@ export function voiceOf(teller) {
 }
 
 export function parseLines(text, file = 'lines') {
-  const lines = [], problems = [], seen = new Set();
+  const lines = [], problems = [], seen = new Set(), conversations = [];
+  let talk = null;    // the conversation whose turns follow (### header), or null
+  const byWords = new Map();    // 'voice|words' → line, so a turn in a recorded line's words is that recording
+  const finishTalk = () => {
+    if (!talk) return;
+    if (talk.turns.length < 4) problems.push(`${talk.where}: ${talk.id} has ${talk.turns.length} turns, fewer than 4`);
+    if (talk.turns.some((t, k) => k && t.who === talk.turns[k - 1].who)) problems.push(`${talk.where}: ${talk.id}'s turns do not alternate`);
+    delete talk.where; conversations.push(talk); talk = null;
+  };
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
-    if (!line || line.startsWith('#')) return;
-    const m = /^(\w+)\s+(\w+)(?:@(\w+))?((?:\s+[\w:]+)*)\s*\|\s*(.+)$/.exec(line);
     const where = `${file}:${i + 1}`;
+    if (/^##(?!#)/.test(line)) { finishTalk(); return; }
+    if (line.startsWith('###')) {
+      finishTalk();
+      const m = /^###\s+([\w-]+)\s+(\w+)\+(\w+)(?:@(\w+))?((?:\s+\w+)*)\s*$/.exec(line);
+      if (!m) { problems.push(`${where}: not "### <id> <voice>+<voice>[@time] [season]"`); return; }
+      const [, id, a, b, time, tags] = m;
+      talk = { id, a, b, turns: [], where };
+      if (time) { talk.time = time; if (!TIMES.includes(time)) problems.push(`${where}: no time ${time}`); }
+      for (const tag of tags.trim().split(/\s+/).filter(Boolean)) {
+        if (SEASONS.includes(tag)) talk.season = tag; else problems.push(`${where}: unknown tag ${tag}`);
+      }
+      for (const v of [a, b]) if (!VOICE_IDS.includes(v)) problems.push(`${where}: no voice ${v}`);
+      if (conversations.some((c) => c.id === id)) problems.push(`${where}: a second conversation ${id}`);
+      return;
+    }
+    if (talk && /^[AB]\s*\|/.test(line)) {
+      const who = line[0] === 'A' ? 'a' : 'b';
+      const text = line.slice(line.indexOf('|') + 1).trim();
+      const voice = who === 'a' ? talk.a : (talk.a === talk.b ? ALT(talk.b) : talk.b);
+      if (text.length > MAX_CHARS) problems.push(`${where}: ${text.length} characters, over ${MAX_CHARS}`);
+      if (/\b(19(0[5-9]|[1-9]\d)|20\d\d)\b/.test(text)) problems.push(`${where}: a year after 1904`);
+      let row = byWords.get(`${voice}|${text}`);
+      if (!row) {
+        row = { voice, kind: TALK, id: `${voice}-${TALK}-${createHash('sha1').update(text).digest('hex').slice(0, 6)}`, text };
+        lines.push(row); byWords.set(`${voice}|${text}`, row); seen.add(`${voice}|${text}`);
+      }
+      talk.turns.push({ who, line: row.id });
+      return;
+    }
+    if (!line || line.startsWith('#')) return;
+    if (talk) { problems.push(`${where}: a conversation's turns are "A | words" or "B | words"`); return; }
+    const m = /^(\w+)\s+(\w+)(?:@(\w+))?((?:\s+[\w:]+)*)\s*\|\s*(.+)$/.exec(line);
     if (!m) { problems.push(`${where}: not "<voice> <kind>[@time] [season] [o:origin] | words"`); return; }
     const [, voice, kind, time, tags, words] = m;
     const row = { voice, kind };
@@ -88,14 +131,15 @@ export function parseLines(text, file = 'lines') {
     seen.add(`${voice}|${text}`);
     row.id = `${voice}-${kind}-${createHash('sha1').update(text).digest('hex').slice(0, 6)}`;
     row.text = text;
-    lines.push(row);
+    lines.push(row); byWords.set(`${voice}|${text}`, row);
   });
-  return { lines, problems };
+  finishTalk();
+  return { lines, problems, conversations };
 }
 
 export function build(scene, root = ROOT) {
   const src = path.join(root, 'docs/RESEARCH/street-talk-3812', `${scene}.txt`);
-  const { lines, problems } = parseLines(fs.readFileSync(src, 'utf8'), path.relative(root, src));
+  const { lines, problems, conversations } = parseLines(fs.readFileSync(src, 'utf8'), path.relative(root, src));
   const own = new Set(Object.keys(read(path.join(root, 'data/narration/voices.json')).voices ?? {}));
   const tellers = read(path.join(root, 'data/tales', `${scene}.json`)).tellers ?? {};
   const people = {};
@@ -106,11 +150,16 @@ export function build(scene, root = ROOT) {
   }
   for (const v of VOICE_IDS) for (const kind of KINDS)
     if (!lines.some((l) => l.voice === v && l.kind === kind)) problems.push(`${scene}: no ${kind} line for ${v}`);
+  // Every voice a line is said in has its recording voice (an other voice, `maid2`, too).
+  const ids = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
+  for (const v of new Set(lines.map((l) => l.voice)))
+    if (!ids[`street:${v}`]) problems.push(`${scene}: no voice id for street:${v} in data/narration/voices.json`);
   return { problems, doc: { version: 1, scene,
     about: `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
-      '(and origin) each person speaks in. Reconstructed speech, not quotation (L-street-talk-3812).',
-    liberty: 'L-street-talk-3812', voices: VOICE_IDS, lines, people } };
+      '(and origin) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
+      'Reconstructed speech, not quotation (L-street-talk-3812).',
+    liberty: 'L-street-talk-3812', voices: VOICE_IDS, lines, conversations, people } };
 }
 
 export const outPath = (scene, root = ROOT) => path.join(root, 'data/narration/street', `${scene}.json`);

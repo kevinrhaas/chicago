@@ -111,6 +111,7 @@ import { createVessels } from './vessels.js';
 import { insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions } from './humans.js';
 import { createCrowd } from './crowd.js';
+import { createFireCrowd } from './fire-crowd.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './human-days.js';
 import { createJauntHosts } from './jaunt-hosts.js';
@@ -4623,17 +4624,37 @@ async function boot() {
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
     api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel,
-      heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'),
+      heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       assetIds: [...new Set([...(inside?.people ?? []).map((x) => x.asset_id),
         ...(api.humans.records ?? []).map((r) => r.appearance?.asset_id)].filter(Boolean))] });
     scene3d.add(api.crowd.group);
-    // T-3812 (the owner, 2026-11-27: "street talk"): people near the visitor say short things
-    // aloud now and then, and answer a greeting, in the stock voice for their kind (street-talk.js).
+    // T-3816 (the owner, 2026-11-27: crowds "running around ... carrying things", drawn without
+    // blowing the budgets): at a fire time, the night's crowd in the streets round the front,
+    // fleeing laden, running near it and sightseers going the other way (fire-crowd.js), drawn
+    // by the same layer within its tier's caps. The city before the fire has none.
+    if (daysScene === '1871' && typeof contextCity?.streetRows === 'function') {
+      let fireCrowd = null;
+      api.crowd.addSource({
+        outdoors: (v, within, limit) => {
+          const engine = fireState.engine;
+          if (!engine || engine.minute === null || engine.minute === undefined) return [];
+          fireCrowd ??= createFireCrowd({ streets: contextCity.streetRows(), catchAt: (e, n) => engine.catchMinute(e, n),
+            minute: () => fireState.engine?.minute ?? null, people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel });
+          return fireCrowd.outdoors(v, within, limit);
+        },
+      });
+      api.fireCrowd = { get stats() { return fireCrowd?.stats ?? null; } };
+    }
+    // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
+    // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
+    // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
+    // for their kind (street-talk.js).
     if (daysScene === '1904') {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
-          humans: api.humans, hour: sunHour, season: () => api.humans?.season ?? null,
+          humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
+          ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open.
           busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open,
@@ -8363,6 +8384,8 @@ async function boot() {
     // A 0.05 s visual-effects step made human clips/routes crawl on slow devices.
     api.humans?.update(frameDt, camera, walker.state, visualDt);
     // T-3555: after the figures, so a figure that left its range this frame is a card at once.
+    // T-3816: the burning district's light on the crowd (none when the fire is out).
+    api.crowd?.setGlow?.(fireState.engine?.glow ?? 0);
     api.crowd?.update(frameDt, camera, walker.state);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with

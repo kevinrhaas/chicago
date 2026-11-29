@@ -1,4 +1,30 @@
 export const CHANGELOG = [ // newest first
+  { v: 3339, ts: '2026-11-29T00:27:27.438Z', date: 'Nov 28, 2026, 6:27 PM CT', title: 'Launch page: each year offers Play here or the cloud', kind: 'feature',
+    items: [
+      'Choosing a year opens its two ways in on the tile itself; on a phone, tap it.',
+      'Play here runs on your own computer; how smooth depends on the machine.',
+      'The cloud offers Play from the cloud, or Join the cloud waitlist.',
+    ] },
+  { v: 3338, ts: '2026-11-28T22:40:37.429Z', date: 'Nov 28, 2026, 4:40 PM CT', title: 'Crowds fill the streets on the fire night', kind: 'feature',
+    items: [
+      'At every Great Fire stop, the streets ahead of the fire fill with people fleeing with bundles, bedding and trunks.',
+      'Near the fire they run, and sightseers push the other way along the opposite sidewalk.',
+    ] },
+  { v: 3337, ts: '2026-11-28T21:01:34.437Z', date: 'Nov 28, 2026, 3:01 PM CT', title: '2140 Prairie\'s round tower now stands on its corner', kind: 'fix',
+    items: [
+      'The Tucker/Smith house\'s round tower moved about two metres to the Prairie and 22nd Street corner, where both old photographs show it.',
+      'Its drum now meets the columned porch directly, as the photographs show it.',
+    ] },
+  { v: 3336, ts: '2026-11-28T20:47:15.719Z', date: 'Nov 28, 2026, 2:47 PM CT', title: 'The Rothschild barn behind 2112 Prairie', kind: 'feature',
+    items: [
+      'Behind 2112 Prairie stands a two-storey brick barn on the alley, wall to wall with its neighbours, as the 1911 fire-insurance map draws it.',
+      'Brick fire walls close both ends of its slate gable; stable windows sit where the map marks them, a carriage door and hoist between.',
+    ] },
+  { v: 3335, ts: '2026-11-28T20:38:19.110Z', date: 'Nov 28, 2026, 2:38 PM CT', title: 'Overhear the people of 1904 talking', kind: 'improvement',
+    items: [
+      'Two people chatting on Prairie Avenue now talk it through, turn by turn. Faint from across the street, clear beside them.',
+      'Nobody calls out to you unasked; greet someone and they answer.',
+    ] },
   { v: 3334, ts: '2026-11-28T17:55:30.559Z', date: 'Nov 28, 2026, 11:55 AM CT', title: 'People right beside you are drawn whole sooner', kind: 'fix',
     items: [
       'Walking up to a household on its front steps, the people nearest you are now dressed first, instead of after the far crowd.',
