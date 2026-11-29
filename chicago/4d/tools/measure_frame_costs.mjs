@@ -226,25 +226,13 @@ async function setSwitch({ name, on }) {
       for (const o of fc[key]) o[key] = true; fc[key] = []; return true;
     }
     case 'shadowsEveryThird': fc.shadowEvery = on ? 1 : 3; return true;
-    // The sun's pass of the static batches in the cull's own order, not sorted by depth.
-    case 'shadowSort': a.framePasses().fastCull.shadowSort = on; return true;
-    // The view filter and the batches' depth sort together (the filter sorts batches itself).
-    case 'occlusionAndSort': {
-      if (!('occluders' in a.glessnerOcclusionStats())) return false;
-      a.setGlessnerOcclusion(on);
-      fc.sortObjects ??= [];
-      if (!on) a.scene3d.traverse((o) => { if (o.isBatchedMesh && o.sortObjects) { o.sortObjects = false; fc.sortObjects.push(o); } });
-      else { for (const o of fc.sortObjects) o.sortObjects = true; fc.sortObjects = []; }
-      return true;
-    }
-    case 'castersTowardView': return a.setCastersTowardView(on).on === on;
-    case 'farMerge': a.setFarMerge(on); return true;
-    case 'sharpnessDown': fc.ratio0 ??= a.renderer.getPixelRatio(); a.setSharpness(on ? fc.ratio0 : Math.max(1, fc.ratio0 - 0.5)); return true;
+    // T-3857: the ground's pieces culled from cached bounds (off = three's own per-piece cull).
+    case 'groundCull': a.framePasses().fastCull.spatial = on; return true;
     default: return false;
   }
 }
 const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'shadowSort', 'occlusionAndSort'];
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };
