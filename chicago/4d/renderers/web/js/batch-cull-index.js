@@ -51,7 +51,7 @@ export const FAST_CULL_ON = (() => {
   try { return new URLSearchParams(globalThis.location?.search ?? '').get('fastcull') !== '0'; } catch { return true; }
 })();
 /** The live switch, for an A/B of one frame in one page (the probe flips `on`). */
-export const fastCull = { on: FAST_CULL_ON, shadowSort: true };
+export const fastCull = { on: FAST_CULL_ON, spatial: true };
 
 const native = THREE.BatchedMesh.prototype.onBeforeRender;
 const _m = new THREE.Matrix4();
@@ -74,6 +74,9 @@ export function cullIndexOf(batch) {
   const compact = batch.userData.compactBounds ?? null;
   let c = batch.userData.cullIndex;
   if (c && c.n === n && c.mv === mv && c.gn === gn && c.bounds === bounds && c.compact === compact) return c;
+  // T-3857: a batch of bigger pieces (spatial-batch.js's 40 m ground cells) pools in bigger
+  // cells, so its pieces are ruled a cell at a time instead of each tested loose.
+  const cellM = batch.userData.cullCellM ?? LOOSE_RADIUS_M;
   const cx = new Float64Array(n), cy = new Float64Array(n), cz = new Float64Array(n), r = new Float64Array(n);
   // each instance's index range, as three reads it off its geometry's row at the draw
   const drawStart = new Int32Array(n), drawCount = new Int32Array(n);
@@ -86,10 +89,10 @@ export function cullIndexOf(batch) {
     batch.getMatrixAt(i, _m);
     batch.getBoundingSphereAt(info[i].geometryIndex, _s).applyMatrix4(_m);
     cx[i] = _s.center.x; cy[i] = _s.center.y; cz[i] = _s.center.z; r[i] = _s.radius;
-    if (!(_s.radius <= LOOSE_RADIUS_M) || ![_s.center.x, _s.center.y, _s.center.z].every(Number.isFinite)) {
+    if (!(_s.radius <= cellM) || ![_s.center.x, _s.center.y, _s.center.z].every(Number.isFinite)) {
       loose.push(i); continue;
     }
-    const key = `${Math.floor(_s.center.x / CELL_M)},${Math.floor(_s.center.z / CELL_M)}`;
+    const key = `${Math.floor(_s.center.x / cellM)},${Math.floor(_s.center.z / cellM)}`;
     const list = cellOf.get(key);
     if (list) list.push(i); else cellOf.set(key, [i]);
   }
@@ -246,18 +249,13 @@ export function sortByDepth(w, k, descending) {
   return order.subarray(0, k);
 }
 
-function identityOrder(w, k) {
-  const order = w.order;
-  for (let j = 0; j < k; j += 1) order[j] = j;
-  return order.subarray(0, k);
-}
-
 /**
  * three's BatchedMesh.onBeforeRender for a static, sorted, frustum-culled batch, read
  * off the cache. The same multi-draw, entry for entry, as the prototype's.
  */
 export function fastPrepare(renderer, scene, camera, geometry, material, group) {
-  if (!fastCull.on || this.customSort !== null || !this.sortObjects || !this.perObjectFrustumCulled
+  if (!fastCull.on || (!fastCull.spatial && this.userData.spatialBatch) || this.customSort !== null
+      || !this.sortObjects || !this.perObjectFrustumCulled
       || camera.isArrayCamera || material.wireframe) {
     return native.call(this, renderer, scene, camera, geometry, material, group);
   }
@@ -308,9 +306,7 @@ export function fastPrepare(renderer, scene, camera, geometry, material, group) 
   // matrices' version, so the cache is new): nothing else can be missed.
 
   // three's stable sort of a list pushed in instance order: depth, then instance
-  // T-3857: the sun's pass (three hands it no scene) draws depth only, where the order of
-  // opaque pieces changes no pixel; `fastCull.shadowSort` false keeps the cull's own order.
-  const sorted = scene === null && !fastCull.shadowSort ? identityOrder(w, k) : sortByDepth(w, k, material.transparent);
+  const sorted = sortByDepth(w, k, material.transparent);
 
   let changed = list.texture.version === 0 || k !== list.count;
   for (let j = 0; j < k; j += 1) {
