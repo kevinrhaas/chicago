@@ -1,8 +1,0 @@
-{
-  "title": "Cloud play shows its machine starting up",
-  "kind": "feature",
-  "items": [
-    "While a cloud machine starts, a green terminal ticks off each real step with a progress meter, over a shifting tunnel.",
-    "The stream opens only once its video is ready, so the black Connecting screen is brief."
-  ]
-}

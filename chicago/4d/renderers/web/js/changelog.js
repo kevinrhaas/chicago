@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3345, ts: '2026-11-29T02:10:16.809Z', date: 'Nov 28, 2026, 8:10 PM CT', title: 'Cloud play shows its machine starting up', kind: 'feature',
+    items: [
+      'While a cloud machine starts, a green terminal ticks off each real step with a progress meter, over a shifting tunnel.',
+      'The stream opens only once its video is ready, so the black Connecting screen is brief.',
+    ] },
   { v: 3344, ts: '2026-11-29T01:59:53.526Z', date: 'Nov 28, 2026, 7:59 PM CT', title: 'Updated Stirling likenesses, natural eyes and smoother bodices', kind: 'fix',
     items: [
       'Photographic eyes stay off the eyelids; eyes focus together naturally.',
