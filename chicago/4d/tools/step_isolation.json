@@ -6914,6 +6914,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_mail.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_masonry_surfaces.mjs": {
       "wrote": [],
       "wrote_ignored": []

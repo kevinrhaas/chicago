@@ -305,6 +305,8 @@ step "The black box keeps the page's last steps in local storage, and the next p
   node tools/test_blackbox.mjs
 step "Crash reports and Report a bug write only what the bugs rule allows, only from the live hosts, a crash once, and cap their emails (T-3743)" \
   node tools/test_bug_report.mjs
+step "Email goes out from the project's own address: every email's words and links, the contact page and the app on one switch, invitations only with a grant and only by an admin (T-3850)" \
+  node tools/test_mail.mjs
 step "A pick draws only the building batches its ray meets, and a phone's look-around answers from the parts' boxes without drawing (T-2827)" \
   node tools/test_pick_boxes.mjs
 step "The drawn cells of one structure mesh join into one draw, drawing the same triangles with the same instance data (T-2927)" \
