@@ -1,0 +1,899 @@
+/**
+ * lots-1871.js — the 1871 city's house lots: fences, front and back yards, outbuildings,
+ * kitchen gardens, alleys and the rigs standing in the yards (T-3895).
+ *
+ * WHY. The owner, 2026-11-29: "things like alleys and front yards and fences and gardens and
+ * furniture all over the city is missing ... make people's places look more accurate and
+ * diverse ... using parameterized options like fences and gardens and carriages parked".
+ *
+ * WHAT IT DRAWS, from `data/lots/1871.json` (tools/lay_1871_lots.py, whose docstring is the
+ * contract and the evidence): about 24,000 lots, each a list of fence runs, items and ground
+ * pieces in the lot's own frame (x to the house's right as the street sees it, y out of its
+ * front, decimetres).
+ *
+ *   fences   one quad a run, its pattern a texture painted here (pickets, rails, boards,
+ *            iron, laths) repeated along it at the run's own length, cut out by alpha: a whole
+ *            fence is two triangles. An iron railing stands on a stone coping; a hedge is a
+ *            clipped box.
+ *   items    privies, sheds, woodpiles, coops, cow sheds, pig pens, pumps, barrels, clothes
+ *            lines, wagons, drays, buggies, carriages, handcarts, bushes, benches: each kind a
+ *            small procedural model built here, drawn instanced near the eye; past NEAR it is
+ *            its bounding box in its colour, one draw for every kind.
+ *   grounds  the alley's dirt lane, the walk to the door (planks or stone flags), the kitchen
+ *            garden's dug rows, worn earth by the back door, the hens' run, flower beds: flat
+ *            instanced quads on the ground, each texture repeated at its own size.
+ *   plants   the garden's rows, the beds' flowers and the bushes, as cut-out quads whose
+ *            pictures change with the Season (none in winter, the bushes bare).
+ *
+ * COST. Nothing is drawn past FAR; the instances are dealt again from a 100 m cell index only
+ * when the eye has moved REDEAL_M, so a frame costs the draws (about twenty-five) and nothing
+ * else. Light (a phone) pulls every ring in. No GLB, no texture file: every picture is painted
+ * on a canvas at load (about 3 MB of GPU memory with mips).
+ *
+ * FIRE AND SEASON. `setFire(engine)` takes city-fire.js's engine: a lot the fire has reached
+ * chars, and once it has passed everything of wood is gone; an iron railing stands, black,
+ * on its coping. `setSeason(s)` replants the gardens, beds and bushes; snow lies on the tops
+ * through season.js (patchSeason).
+ *
+ * Every piece is reconstructed: docs/LIBERTIES.md L-1871-lots-3895.
+ */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { patchSeason } from './season.js';
+
+const CELL_M = 100;
+const REDEAL_M = 12;
+export const REACH = {
+  full: { near: 75, far: 380, plants: 130 },
+  balanced: { near: 55, far: 290, plants: 95 },
+  light: { near: 40, far: 190, plants: 60 },
+};
+const BURN_GONE_MIN = 25;     // minutes after the fire reaches a lot that its wood is gone
+
+// The data file's codes.
+const F = { picket_white: 1, picket_raw: 2, post_rail: 3, board_low: 4, board_tall: 5, board_tall_white: 6, iron: 7, hedge: 8, lath: 9 };
+const K = { privy: 1, woodshed: 2, coalshed: 3, woodpile: 4, coop: 5, cowshed: 6, pigpen: 7, pump: 8, rain_barrel: 9,
+  clothes_line: 10, wagon: 11, dray: 12, buggy: 13, carriage: 14, handcart: 15, shrub: 16, ash_box: 17, hitching_post: 18,
+  barrels: 19, bench: 20 };
+const G = { alley: 1, walk_plank: 2, walk_flag: 3, garden: 4, worn: 5, run: 6, flower_bed: 7 };
+
+// Fence runs: the pattern they wear, height, the pattern's tile length, colour (over grey).
+const FENCE = {
+  [F.picket_white]: { pat: 'picket', h: 1.1, tile: 2.4, rgb: [.95, .94, .9] },
+  [F.picket_raw]: { pat: 'picket', h: 1.1, tile: 2.4, rgb: [.74, .64, .5] },
+  [F.post_rail]: { pat: 'rail', h: 1.25, tile: 3.0, rgb: [.66, .56, .44] },
+  [F.board_low]: { pat: 'boards', h: 1.0, tile: 2.4, rgb: [.68, .58, .46] },
+  [F.board_tall]: { pat: 'boards', h: 1.85, tile: 2.4, rgb: [.64, .55, .44] },
+  [F.board_tall_white]: { pat: 'boards', h: 1.85, tile: 2.4, rgb: [.9, .89, .84] },
+  [F.iron]: { pat: 'iron', h: 1.0, tile: 2.4, rgb: [.16, .16, .17], base: .4 },
+  [F.lath]: { pat: 'lath', h: 1.0, tile: 1.2, rgb: [.62, .54, .42] },
+  [F.hedge]: { pat: 'hedge', h: 1.0, tile: 1, rgb: [.92, .95, .85] },
+};
+const WOODEN_FENCE = (t) => t !== F.iron;
+
+// Ground pieces: lift above the ground (stacking), the texture's tile (w, l) in metres.
+const GROUND = {
+  [G.alley]: { tex: 'alley', lift: .028, tile: [2.4, 4] },
+  [G.worn]: { tex: 'worn', lift: .034, tile: [3, 3] },
+  [G.run]: { tex: 'run', lift: .036, tile: [2, 2] },
+  [G.garden]: { tex: 'garden', lift: .04, tile: [2.1, 2.1] },
+  [G.flower_bed]: { tex: 'bed', lift: .044, tile: [1.2, 1.2] },
+  [G.walk_plank]: { tex: 'plank', lift: .05, tile: [1, 1.2] },
+  [G.walk_flag]: { tex: 'flag', lift: .052, tile: [1.2, 1.2] },
+};
+
+// The far form of each item: its box (w, h, d) and colour.
+const FAR_BOX = {
+  [K.privy]: [1.25, 2.1, 1.35, [.56, .48, .38]], [K.woodshed]: [3.0, 2.1, 2.0, [.5, .42, .33]],
+  [K.coalshed]: [2.2, 1.9, 1.8, [.42, .36, .3]], [K.woodpile]: [2.4, 1.1, .9, [.55, .42, .28]],
+  [K.coop]: [1.8, 1.4, 1.4, [.6, .52, .4]], [K.cowshed]: [3.6, 2.7, 3.0, [.48, .4, .32]],
+  [K.pigpen]: [3.0, 1.0, 2.4, [.52, .44, .34]], [K.pump]: [.5, 1.3, .5, [.5, .45, .38]],
+  [K.rain_barrel]: [.6, .9, .6, [.45, .36, .26]], [K.wagon]: [1.7, 1.4, 4.2, [.42, .46, .5]],
+  [K.dray]: [1.6, 1.1, 5.0, [.45, .38, .3]], [K.buggy]: [1.6, 1.6, 4.0, [.2, .2, .2]],
+  [K.carriage]: [1.8, 2.1, 4.8, [.16, .15, .14]], [K.handcart]: [1.1, .9, 1.9, [.5, .42, .32]],
+  [K.shrub]: [1.3, 1.6, 1.3, [.3, .4, .24]], [K.ash_box]: [.9, .7, .6, [.4, .36, .32]],
+  [K.hitching_post]: [.2, 1.1, .2, [.2, .2, .2]], [K.barrels]: [1.6, 1.0, 1.2, [.48, .38, .27]],
+  [K.bench]: [1.5, .9, .5, [.5, .42, .32]], [K.clothes_line]: [.12, 2.2, .12, [.55, .48, .4]],
+};
+const WOODEN_ITEM = (k) => k !== K.hitching_post;   // all wood but the iron hitching post
+
+// ------------------------------------------------------------------------------------------
+// Pictures, painted at load.
+
+function canvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return [c, c.getContext('2d')];
+}
+let seed = 1;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+function tex(c, { repeat = true, srgb = true } = {}) {
+  const t = new THREE.CanvasTexture(c);
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
+const grey = (v, a = 1) => `rgba(${v | 0},${v | 0},${v | 0},${a})`;
+
+/** A fence pattern over one tile: x across the tile, y down from the top (alpha cut). */
+function fencePicture(pat) {
+  const W = 512, H = 128;
+  const [c, g] = canvas(W, H);
+  g.clearRect(0, 0, W, H);
+  seed = 7 + pat.length;
+  const grain = (x, y, w, h, base) => {
+    g.fillStyle = grey(base); g.fillRect(x, y, w, h);
+    for (let i = 0; i < w * h / 60; i++) { g.fillStyle = grey(base - 25 + rnd() * 30, .35); g.fillRect(x + rnd() * w, y + rnd() * h, 1, 3 + rnd() * 8); }
+  };
+  if (pat === 'picket') {
+    const pitch = W / 14, pw = pitch * .44;
+    grain(0, H * .22, W, H * .07, 205); grain(0, H * .74, W, H * .07, 205);         // rails
+    for (let i = 0; i < 14; i++) {
+      const x = i * pitch + (pitch - pw) / 2;
+      grain(x, H * .1, pw, H * .9, 225 + rnd() * 20);
+      g.clearRect(x, 0, pw, H * .1);
+      g.fillStyle = grey(225); g.beginPath(); g.moveTo(x, H * .12); g.lineTo(x + pw / 2, H * .02); g.lineTo(x + pw, H * .12); g.fill();
+    }
+    grain(0, 0, W * .025, H, 180); grain(W * .975, 0, W * .025, H, 180);             // a post at each end
+  } else if (pat === 'boards') {
+    const n = 16, bw = W / n;
+    for (let i = 0; i < n; i++) {
+      const top = H * (.01 + rnd() * .03);
+      grain(i * bw + 1.5, top, bw - 3, H - top, 170 + rnd() * 60);
+    }
+    grain(0, H * .12, W, H * .05, 150); grain(0, H * .8, W, H * .05, 150);
+    grain(0, 0, W * .02, H, 140);
+  } else if (pat === 'rail') {
+    grain(0, 0, W * .04, H, 170); grain(W * .96, 0, W * .04, H, 170);
+    for (const y of [.12, .45, .78]) grain(0, H * y, W, H * .07, 190 + rnd() * 30);
+  } else if (pat === 'iron') {
+    const pitch = W / 20;
+    g.fillStyle = grey(200);
+    for (let i = 0; i < 20; i++) {
+      const x = i * pitch + pitch / 2;
+      g.fillRect(x - 2.5, H * .12, 5, H * .88);
+      g.beginPath(); g.moveTo(x - 6, H * .14); g.lineTo(x, H * .0); g.lineTo(x + 6, H * .14); g.fill();
+    }
+    g.fillRect(0, H * .2, W, 6); g.fillRect(0, H * .86, W, 6);
+    g.fillRect(0, H * .05, 12, H * .95); g.fillRect(W - 12, H * .05, 12, H * .95);
+  } else if (pat === 'lath') {
+    const pitch = W / 24;
+    for (let i = 0; i < 24; i++) grain(i * pitch + pitch * .3, H * .04, pitch * .32, H * .96, 190 + rnd() * 40);
+    grain(0, H * .15, W, H * .05, 170); grain(0, H * .85, W, H * .05, 170);
+    grain(0, 0, W * .03, H, 160);
+  }
+  return tex(c);
+}
+
+/** A ground picture, coloured, opaque. */
+function groundPicture(kind) {
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  seed = 31 + kind.length * 7;
+  const speckle = (n, cols, size = 2) => {
+    for (let i = 0; i < n; i++) { g.fillStyle = cols[(rnd() * cols.length) | 0]; const s = size * (.5 + rnd()); g.fillRect(rnd() * S, rnd() * S, s, s); }
+  };
+  if (kind === 'alley') {
+    g.fillStyle = '#86694a'; g.fillRect(0, 0, S, S);
+    speckle(2600, ['#7a5e40', '#93765a', '#73583e', '#9c7f5e', '#664b33']);
+    for (const x of [.3, .7]) {        // the wheel ruts, along the lane
+      g.fillStyle = 'rgba(70,55,40,.55)'; g.fillRect(S * x - 9, 0, 18, S);
+      g.fillStyle = 'rgba(55,42,30,.4)'; g.fillRect(S * x - 4, 0, 8, S);
+    }
+    speckle(300, ['rgba(110,120,70,.6)', 'rgba(95,110,60,.5)'], 3);       // grass at the edges
+  } else if (kind === 'worn') {
+    g.fillStyle = '#86715a'; g.fillRect(0, 0, S, S);
+    speckle(2400, ['#7a664f', '#917b62', '#715f4b', '#8c7a5c']);
+    speckle(500, ['rgba(105,118,68,.55)', 'rgba(120,128,80,.45)'], 4);
+  } else if (kind === 'run') {
+    g.fillStyle = '#7d6a52'; g.fillRect(0, 0, S, S);
+    speckle(2000, ['#6c5a45', '#8a765c', '#d8d0c0', '#5e4d3b'], 2);
+  } else if (kind === 'garden') {
+    g.fillStyle = '#4f3c2a'; g.fillRect(0, 0, S, S);
+    const rows = 3;
+    for (let r = 0; r < rows; r++) {          // ridged rows across the bed
+      const y = (r + .5) * S / rows;
+      g.fillStyle = 'rgba(105,82,58,.75)'; g.fillRect(0, y - 14, S, 28);
+      g.fillStyle = 'rgba(70,52,36,.6)'; g.fillRect(0, y + 14, S, 6);
+    }
+    speckle(2200, ['#5a4532', '#3f2f21', '#6a5139', '#4a3826']);
+  } else if (kind === 'bed') {
+    g.fillStyle = '#4a3828'; g.fillRect(0, 0, S, S);
+    speckle(1800, ['#5a4532', '#3a2a1c', '#634c37']);
+  } else if (kind === 'plank') {
+    const n = 8;
+    for (let i = 0; i < n; i++) {         // planks laid across the walk
+      const y = i * S / n;
+      const v = 150 + rnd() * 40;
+      g.fillStyle = `rgb(${v * .95 | 0},${v * .82 | 0},${v * .64 | 0})`; g.fillRect(0, y + 1, S, S / n - 3);
+      g.fillStyle = 'rgba(40,30,20,.8)'; g.fillRect(0, y + S / n - 2, S, 2);
+      for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(80,60,40,.25)'; g.fillRect(rnd() * S, y + rnd() * S / n, 6 + rnd() * 20, 1); }
+    }
+  } else if (kind === 'flag') {
+    g.fillStyle = '#6d6a62'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const v = 160 + rnd() * 30;
+      g.fillStyle = `rgb(${v | 0},${v * .97 | 0},${v * .9 | 0})`; g.fillRect(i * S / 2 + 3, j * S / 2 + 3, S / 2 - 6, S / 2 - 6);
+    }
+    speckle(900, ['rgba(120,115,105,.5)', 'rgba(190,185,175,.4)']);
+  }
+  return tex(c);
+}
+
+/** A row of plants for a season, cut out: x along the row, y up. */
+function plantPicture(kind, season) {
+  const W = 512, H = 256;
+  const [c, g] = canvas(W, H);
+  g.clearRect(0, 0, W, H);
+  seed = 101 + kind.length * 13 + season.length * 3;
+  const leaf = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, r, r * .6, rnd() * Math.PI, 0, Math.PI * 2); g.fill(); };
+  const stalk = (x, y0, y1, col, w = 3) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (rnd() - .5) * 14, (y0 + y1) / 2, x + (rnd() - .5) * 10, y1); g.stroke(); };
+  const greens = ['#3f6a2a', '#4d7a32', '#5c8a3a', '#355d24', '#6a9442'];
+  if (kind === 'crops') {
+    if (season === 'winter') return null;
+    if (season === 'spring') {
+      for (let x = 6; x < W; x += 14 + rnd() * 10) for (let k = 0; k < 4; k++) leaf(x + rnd() * 6, H - 10 - rnd() * 22, 5 + rnd() * 4, greens[(rnd() * 5) | 0]);
+    } else if (season === 'summer') {
+      for (let x = 0; x < W; x += 18 + rnd() * 12) {
+        const tall = rnd() < .2;
+        if (tall) {     // corn and pole beans
+          stalk(x, H, H * .05, '#5d7d35', 4);
+          for (let k = 0; k < 7; k++) leaf(x + (rnd() - .5) * 30, H * (.15 + rnd() * .75), 11 + rnd() * 6, greens[(rnd() * 5) | 0]);
+        } else {        // cabbages, beets, potatoes
+          for (let k = 0; k < 9; k++) leaf(x + (rnd() - .5) * 26, H - 18 - rnd() * 55, 10 + rnd() * 8, greens[(rnd() * 5) | 0]);
+        }
+      }
+    } else {            // fall: the stalks dried, cabbages, pumpkins on the ground
+      for (let x = 0; x < W; x += 20 + rnd() * 14) {
+        const r = rnd();
+        if (r < .14) {
+          stalk(x, H, H * .08, '#a8925a', 4);
+          for (let k = 0; k < 6; k++) leaf(x + (rnd() - .5) * 26, H * (.2 + rnd() * .7), 10 + rnd() * 5, ['#b49a5e', '#9c8450', '#c2aa6c'][(rnd() * 3) | 0]);
+        } else if (r < .7) {
+          for (let k = 0; k < 8; k++) leaf(x + (rnd() - .5) * 24, H - 16 - rnd() * 34, 10 + rnd() * 6, ['#6f8a5a', '#7d9868', '#5f7a4a'][(rnd() * 3) | 0]);
+        } else {
+          for (let k = 0; k < 4; k++) leaf(x + (rnd() - .5) * 30, H - 20 - rnd() * 30, 8 + rnd() * 5, '#6b6a3a');
+          g.fillStyle = '#c8701e'; g.beginPath(); g.ellipse(x, H - 14, 15, 12, 0, 0, Math.PI * 2); g.fill();
+        }
+      }
+    }
+  } else if (kind === 'flowers') {
+    if (season === 'winter') return null;
+    const blooms = season === 'spring' ? ['#e04a5a', '#f2d24a', '#f4f0e8', '#c45ac8']
+      : season === 'summer' ? ['#e23a3a', '#f08a2a', '#f4f0e8', '#e86aa8', '#b04ac0', '#f2d24a']
+        : ['#c8782a', '#a8487a', '#e0b23a', '#8a4ab0'];
+    for (let x = 0; x < W; x += 9 + rnd() * 7) {
+      const top = H * (season === 'spring' ? .55 : .25) + rnd() * H * .25;
+      stalk(x, H, top, '#4d7a32', 2);
+      for (let k = 0; k < 3; k++) leaf(x + (rnd() - .5) * 12, top + (H - top) * rnd(), 6, greens[(rnd() * 5) | 0]);
+      if (season !== 'fall' || rnd() < .7) { g.fillStyle = blooms[(rnd() * blooms.length) | 0]; g.beginPath(); g.arc(x, top, 6 + rnd() * 4, 0, Math.PI * 2); g.fill(); }
+    }
+  } else if (kind === 'shrub') {
+    const cx = W / 2, cols = season === 'fall' ? ['#9a7a34', '#b08a3a', '#7e6a30', '#6a7a3a'] : season === 'spring' ? ['#5c8a3a', '#6a9a44', '#4d7a32'] : greens;
+    for (let k = 0; k < 9; k++) stalk(cx + (rnd() - .5) * 80, H, H * (.1 + rnd() * .3), '#4a3a2a', 3);
+    if (season !== 'winter') {
+      for (let k = 0; k < 260; k++) {
+        const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
+        leaf(cx + Math.cos(a) * r * W * .38, H * .52 + Math.sin(a) * r * H * .44, 9 + rnd() * 6, cols[(rnd() * cols.length) | 0]);
+      }
+      if (season === 'spring') for (let k = 0; k < 26; k++) { g.fillStyle = ['#b48ad0', '#f4f0f0'][(rnd() * 2) | 0]; g.beginPath(); g.ellipse(cx + (rnd() - .5) * W * .6, H * (.15 + rnd() * .5), 8, 14, 0, 0, Math.PI * 2); g.fill(); }
+    } else {
+      for (let k = 0; k < 40; k++) stalk(cx + (rnd() - .5) * 200, H * (.3 + rnd() * .5), H * (.05 + rnd() * .3), '#5a4a3a', 1.5);
+    }
+  }
+  return tex(c);
+}
+
+function woodPicture() {
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  seed = 5;
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const v = 205 + rnd() * 45;
+    g.fillStyle = grey(v); g.fillRect(i * S / n, 0, S / n, S);
+    g.fillStyle = grey(90, .5); g.fillRect(i * S / n, 0, 2, S);
+    for (let k = 0; k < 60; k++) { g.fillStyle = grey(v - 40 + rnd() * 30, .3); g.fillRect(i * S / n + rnd() * S / n, rnd() * S, 1, 6 + rnd() * 20); }
+  }
+  return tex(c);
+}
+
+function leafPicture() {
+  // A clipped privet face: dark hollows, clustered leaves catching the light toward the top.
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  seed = 9;
+  g.fillStyle = '#2c3a22'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 2600; i++) {
+    const y = rnd() * S, lift = 1 - y / S;           // canvas top = the hedge's top
+    const v = 90 + rnd() * 90 + lift * 50;
+    g.fillStyle = `rgba(${v * .62 | 0},${v * .8 | 0},${v * .42 | 0},${.55 + rnd() * .4})`;
+    g.beginPath(); g.ellipse(rnd() * S, y, 2 + rnd() * 3.5, 1.4 + rnd() * 2, rnd() * Math.PI, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(20,28,16,.5)'; g.beginPath(); g.arc(rnd() * S, S * (.3 + rnd() * .7), 3 + rnd() * 6, 0, Math.PI * 2); g.fill(); }
+  return tex(c);
+}
+
+// ------------------------------------------------------------------------------------------
+// The items' models: boxes and cylinders, painted by vertex, front toward -z, origin on the
+// ground at the footprint's centre.
+
+const COL = {
+  board: [.6, .5, .38], boardDark: [.42, .35, .27], roof: [.36, .32, .28], white: [.9, .89, .85],
+  door: [.38, .3, .22], iron: [.14, .14, .15], wheel: [.48, .22, .14], wheelY: [.7, .55, .2],
+  black: [.1, .1, .1], body: [.3, .36, .42], log: [.55, .42, .28], logEnd: [.62, .42, .2], bark: [.13, .085, .05], shaft: [.2, .14, .09], hay: [.72, .64, .4],
+  green: [.25, .34, .2], stone: [.62, .6, .56], seat: [.2, .14, .1],
+};
+
+class Parts {
+  constructor() { this.list = []; }
+  box(x, y, z, sx, sy, sz, col, { rx = 0, ry = 0, rz = 0 } = {}) {
+    const g = new THREE.BoxGeometry(sx, sy, sz);
+    // Wood UVs in metres, so the boards keep their width on every face.
+    const uv = g.attributes.uv, dims = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+    for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) {
+      const i = f * 4 + k;
+      uv.setXY(i, uv.getX(i) * dims[f][0], uv.getY(i) * dims[f][1]);
+    }
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)));
+    g.translate(x, y, z);
+    this.paint(g, col);
+    this.list.push(g);
+    return this;
+  }
+  cyl(x, y, z, r, h, col, { rx = 0, rz = 0, seg = 10, r2 = r, ends = null } = {}) {
+    const g = new THREE.CylinderGeometry(r2, r, h, seg, 1, false);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz)));
+    g.translate(x, y, z);
+    this.paint(g, col);
+    if (ends) {     // the cut ends (the caps' vertices, whose normals ran along the axis)
+      const c = g.attributes.color, n0 = g.attributes.normal;
+      const ax = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(rx, 0, rz));
+      for (let i = 0; i < c.count; i++) {
+        if (Math.abs(n0.getX(i) * ax.x + n0.getY(i) * ax.y + n0.getZ(i) * ax.z) > .9) c.setXYZ(i, ends[0], ends[1], ends[2]);
+      }
+    }
+    this.list.push(g);
+    return this;
+  }
+  /** A spoked wheel standing in the x = const plane. */
+  wheel(x, z, r, col) {
+    const ring = new THREE.TorusGeometry(r - .03, .035, 4, 14);
+    ring.rotateY(Math.PI / 2); ring.translate(x, r, z);
+    this.paint(ring, col); this.list.push(ring);
+    this.cyl(x, r, z, .07, .14, col, { rz: Math.PI / 2, seg: 6 });
+    for (let k = 0; k < 6; k++) this.box(x, r, z, .03, (r - .05) * 2, .03, col, { rx: k * Math.PI / 6 });
+    return this;
+  }
+  paint(g, col) {
+    const n = g.attributes.position.count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) a.set(col, i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    if (g.index) { const ng = g.toNonIndexed(); g.copy(ng); }
+  }
+  geometry() {
+    const g = mergeGeometries(this.list.map((x) => (x.index ? x.toNonIndexed() : x)), false);
+    for (const x of this.list) x.dispose();
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+function shed(p, w, d, hf, hb, col, { open = false, door = true } = {}) {
+  // A shed roof falling from the front (-z, hf high) to the back (hb); the side walls rise
+  // under it in four steps, the roof covering their tops.
+  const t = .06, steps = 4;
+  for (let k = 0; k < steps; k++) {
+    const z0 = -d / 2 + d * k / steps, z1 = z0 + d / steps;
+    const h = hf - (hf - hb) * (k + 1) / steps + .02;
+    for (const x of [-w / 2 + t / 2, w / 2 - t / 2]) p.box(x, h / 2, (z0 + z1) / 2, t, h, d / steps, col);
+  }
+  p.box(0, hb / 2, d / 2 - t / 2, w, hb, t, col);
+  if (!open) p.box(0, hf / 2, -d / 2 + t / 2, w, hf, t, col);
+  else p.box(0, hf - .15, -d / 2 + t / 2, w, .3, t, col);
+  const rise = hf - hb, slope = Math.atan2(rise, d);
+  p.box(0, (hf + hb) / 2 + .03, 0, w + .2, .05, Math.hypot(d, rise) + .25, COL.roof, { rx: slope });
+  if (door && !open) p.box(0, Math.min(1.85, hf - .2) / 2 + .02, -d / 2 - .01, Math.min(.75, w * .6), Math.min(1.85, hf - .2), .03, COL.door);
+}
+
+function gabled(p, w, d, h, rise, col) {
+  const t = .06;
+  p.box(0, h / 2, 0, w, h, d, col);
+  const slope = Math.atan2(rise, w / 2), half = Math.hypot(w / 2, rise) + .12;
+  p.box(-w / 4, h + rise / 2, 0, half, .05, d + .25, COL.roof, { rz: slope });
+  p.box(w / 4, h + rise / 2, 0, half, .05, d + .25, COL.roof, { rz: -slope });
+  // gable ends as thin boxes stepping up
+  for (const z of [-d / 2 + t / 2, d / 2 - t / 2]) for (let k = 0; k < 3; k++) {
+    const y = h + rise * (k + .5) / 3, ww = w * (1 - (k + .5) / 3);
+    p.box(0, y, z, ww, rise / 3, t, col);
+  }
+}
+
+function itemModels() {
+  const m = {};
+  let p;
+  // Privy: a narrow shed with a door, a vent cut over it.
+  p = new Parts(); shed(p, 1.2, 1.3, 2.2, 1.85, COL.board); p.box(0, 2.0, -.67, .3, .08, .02, COL.black); m[K.privy] = p.geometry();
+  // Woodshed: open toward the yard, cordwood stacked inside.
+  p = new Parts(); shed(p, 3.0, 2.0, 2.2, 1.7, COL.boardDark, { open: true });
+  p.box(0, .45, .2, 2.7, .9, 1.2, COL.bark); p.box(0, .45, -.41, 2.7, .9, .02, COL.logEnd); m[K.woodshed] = p.geometry();
+  // Coal shed: closed, a plank door.
+  p = new Parts(); shed(p, 2.2, 1.8, 1.95, 1.6, COL.boardDark); m[K.coalshed] = p.geometry();
+  // Woodpile: two ricks of stove wood, the ends showing (length 2.4, scaled per lot).
+  p = new Parts();
+  seed = 41;
+  for (let row = 0; row < 4; row++) for (let k = 0; k < 6 - (row === 3 ? 2 : 0); k++) {
+    const r = .055 + rnd() * .035, v = .85 + rnd() * .3;
+    p.cyl((rnd() - .5) * .12, .08 + row * .15, -.33 + k * .13 + (row % 2) * .065, r, 2.4 - rnd() * .15,
+      COL.bark.map((c) => c * v), { rz: Math.PI / 2, seg: 6, ends: COL.logEnd.map((c) => c * v) });
+  }
+  p.box(-1.15, .5, 0, .08, 1.0, .08, COL.boardDark).box(1.15, .5, 0, .08, 1.0, .08, COL.boardDark);
+  m[K.woodpile] = p.geometry();
+  // Hen house: small gabled house, a ramp.
+  p = new Parts(); gabled(p, 1.6, 1.3, .95, .45, COL.board); p.box(0, .2, -.9, .3, .03, .7, COL.boardDark, { rx: .45 }); m[K.coop] = p.geometry();
+  // Cow shed: gabled, a Dutch door, hay in the loft opening.
+  p = new Parts(); gabled(p, 3.4, 2.8, 2.1, 1.1, COL.boardDark); p.box(0, .95, -1.41, .95, 1.9, .03, COL.door);
+  p.box(0, 2.5, -1.41, .7, .5, .03, COL.hay); m[K.cowshed] = p.geometry();
+  // Pig pen: a low board pen and a lean-to.
+  { const q = new Parts(); q.box(0, .45, -1.15, 3.0, .9, .05, COL.boardDark).box(-1.48, .45, 0, .05, .9, 2.3, COL.boardDark).box(1.48, .45, 0, .05, .9, 2.3, COL.boardDark);
+    q.box(1.0, .6, .4, 1.0, 1.2, 1.4, COL.boardDark); q.box(1.0, 1.25, .4, 1.15, .05, 1.55, COL.roof, { rx: -.2 }); q.box(-.6, .15, -.6, .9, .25, .3, COL.boardDark);
+    m[K.pigpen] = q.geometry(); }
+  // Pump: a wooden pump stock on a plank platform, iron spout and handle.
+  p = new Parts(); p.box(0, .04, 0, .9, .08, .9, COL.boardDark).box(0, .7, 0, .2, 1.3, .2, COL.board)
+    .box(0, .95, -.18, .06, .06, .25, COL.iron).box(.12, 1.32, 0, .04, .04, .55, COL.iron, { rx: .5 }).box(0, .1, -.38, .35, .12, .25, COL.boardDark);
+  m[K.pump] = p.geometry();
+  // Rain barrel.
+  p = new Parts(); p.cyl(0, .45, 0, .28, .9, COL.log, { r2: .3, seg: 12 }).cyl(0, .2, 0, .295, .04, COL.iron, { seg: 12 }).cyl(0, .72, 0, .3, .04, COL.iron, { seg: 12 });
+  m[K.rain_barrel] = p.geometry();
+  // Clothes post: a post with its cross arm (two to a line; the line is drawn apart).
+  p = new Parts(); p.box(0, 1.1, 0, .1, 2.2, .1, COL.board).box(0, 2.1, 0, .06, .06, .7, COL.board); m.post = p.geometry();
+  // Rigs. Spring wagon: a box on four wheels, a seat, shafts down.
+  p = new Parts();
+  p.box(0, 1.0, 0, 1.15, .32, 2.8, COL.body).box(0, .82, 0, 1.0, .06, 2.9, COL.boardDark).box(0, 1.35, -.6, 1.1, .1, .4, COL.seat);
+  for (const x of [-.62, .62]) { p.wheel(x, -.95, .42, COL.wheel).wheel(x, .95, .52, COL.wheel); p.box(x * .7, .35, -2.3, .05, .05, 2.4, COL.shaft, { rx: .28 }); }
+  m[K.wagon] = p.geometry();
+  // Dray: a long low platform on small wheels, a stake at each corner, the pole down.
+  p = new Parts();
+  p.box(0, .78, .3, 1.3, .1, 4.0, COL.boardDark);
+  for (const x of [-.6, .6]) for (const z of [-1.6, 2.2]) p.box(x, 1.05, z, .07, .5, .07, COL.boardDark);
+  for (const x of [-.62, .62]) { p.wheel(x, -1.2, .36, COL.wheel).wheel(x, 1.6, .46, COL.wheel); }
+  p.box(0, .35, -2.5, .08, .08, 2.2, COL.shaft, { rx: .28 });
+  m[K.dray] = p.geometry();
+  // Buggy: a light body, a black folding top, tall thin wheels, shafts down.
+  p = new Parts();
+  p.box(0, 1.0, .2, .95, .3, 1.5, COL.black).box(0, 1.35, .45, .95, .12, .55, COL.seat).box(0, 1.65, .7, 1.0, .6, .05, COL.black)
+    .box(0, 1.95, .45, 1.0, .05, .6, COL.black);
+  for (const x of [-.6, .6]) { p.wheel(x, -.55, .5, COL.wheelY).wheel(x, .85, .55, COL.wheelY); p.box(x * .75, .35, -1.9, .04, .04, 2.6, COL.shaft, { rx: .27 }); }
+  m[K.buggy] = p.geometry();
+  // Carriage: a closed body, the driver's box before it, lamps.
+  p = new Parts();
+  p.box(0, 1.35, .45, 1.25, 1.2, 1.7, COL.black).box(0, 1.55, -.55, 1.15, .7, .5, COL.black).box(0, 2.0, .45, 1.3, .05, 1.8, COL.black)
+    .box(0, 1.5, -.4, .02, .5, .4, COL.seat).box(-.66, 1.6, -.2, .06, .14, .06, COL.wheelY).box(.66, 1.6, -.2, .06, .14, .06, COL.wheelY);
+  for (const x of [-.7, .7]) { p.wheel(x, -1.0, .45, COL.black).wheel(x, 1.1, .58, COL.black); p.box(x * .6, .35, -2.3, .05, .05, 2.4, COL.shaft, { rx: .28 }); }
+  m[K.carriage] = p.geometry();
+  // Handcart: a box on two wheels, its handles down.
+  p = new Parts(); p.box(0, .6, .2, .9, .35, 1.1, COL.board);
+  for (const x of [-.55, .55]) { p.wheel(x, .2, .45, COL.wheel); p.box(x * .6, .3, -.7, .05, .05, 1.0, COL.board, { rx: .45 }); }
+  m[K.handcart] = p.geometry();
+  // Ash box, hitching post, barrels at a back door, bench.
+  p = new Parts(); p.box(0, .3, 0, .9, .6, .6, COL.boardDark).box(0, .66, .02, .95, .05, .66, COL.boardDark, { rx: -.12 }); m[K.ash_box] = p.geometry();
+  p = new Parts(); p.cyl(0, .55, 0, .07, 1.1, COL.iron, { seg: 8 }).cyl(0, 1.12, 0, .1, .1, COL.iron, { seg: 8 }); m[K.hitching_post] = p.geometry();
+  p = new Parts();
+  for (const [x, z] of [[-.45, .2], [.2, .3], [-.05, -.35]]) p.cyl(x, .42, z, .26, .84, COL.log, { r2: .28, seg: 10 }).cyl(x, .2, z, .285, .03, COL.iron, { seg: 10 }).cyl(x, .65, z, .285, .03, COL.iron, { seg: 10 });
+  p.box(.55, .25, -.25, .55, .5, .5, COL.board); m[K.barrels] = p.geometry();
+  p = new Parts(); p.box(0, .45, 0, 1.4, .05, .35, COL.white).box(0, .75, .17, 1.4, .3, .04, COL.white)
+    .box(-.6, .22, 0, .05, .45, .3, COL.white).box(.6, .22, 0, .05, .45, .3, COL.white); m[K.bench] = p.geometry();
+  return m;
+}
+
+/** Three cut-out planes crossing at the centre: a bush. */
+function crossGeometry(w, h, n = 3) {
+  const list = [];
+  for (let k = 0; k < n; k++) {
+    const g = new THREE.PlaneGeometry(w, h);
+    g.translate(0, h / 2, 0);
+    g.rotateY(k * Math.PI / n);
+    list.push(g);
+  }
+  const g = mergeGeometries(list, false);
+  list.forEach((x) => x.dispose());
+  return g;
+}
+
+// ------------------------------------------------------------------------------------------
+// The instanced material: a map repeated per instance (aRep), or not.
+
+function repeatedMaterial(params, name) {
+  const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0, ...params });
+  m.name = name;
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'attribute vec2 aRep;\n' + shader.vertexShader.replace('#include <uv_vertex>',
+      '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = ( mapTransform * vec3( MAP_UV * aRep, 1 ) ).xy;\n#endif');
+  };
+  m.customProgramCacheKey = () => `chicago4d-lots-rep-${name}`;
+  return m;
+}
+
+function instanced(geometry, material, capacity, { rep = false } = {}) {
+  const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, capacity));
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity) * 3).fill(1), 3);
+  mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  if (rep) {
+    const a = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity) * 2).fill(1), 2);
+    a.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('aRep', a);
+    mesh.userData.rep = a;
+  }
+  mesh.count = 0;
+  mesh.frustumCulled = false;
+  mesh.userData.capacity = Math.max(1, capacity);
+  return mesh;
+}
+
+/** A writer of instances into one mesh: matrix (Y rotation, scale), colour, repeat. */
+class Writer {
+  constructor(mesh) { this.mesh = mesh; this.n = 0; }
+  reset() { this.n = 0; }
+  push(x, y, z, rot, sx, sy, sz, r, g, b, ru = 1, rv = 1) {
+    const mesh = this.mesh;
+    if (this.n >= mesh.userData.capacity) return false;
+    const i = this.n++, m = mesh.instanceMatrix.array, o = i * 16, c = Math.cos(rot), s = Math.sin(rot);
+    m[o] = c * sx; m[o + 1] = 0; m[o + 2] = -s * sx; m[o + 3] = 0;
+    m[o + 4] = 0; m[o + 5] = sy; m[o + 6] = 0; m[o + 7] = 0;
+    m[o + 8] = s * sz; m[o + 9] = 0; m[o + 10] = c * sz; m[o + 11] = 0;
+    m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
+    const col = mesh.instanceColor.array; col[i * 3] = r; col[i * 3 + 1] = g; col[i * 3 + 2] = b;
+    if (mesh.userData.rep) { const a = mesh.userData.rep.array; a[i * 2] = ru; a[i * 2 + 1] = rv; }
+    return true;
+  }
+  commit() {
+    const mesh = this.mesh;
+    mesh.count = this.n;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.needsUpdate = true;
+    if (mesh.userData.rep) mesh.userData.rep.needsUpdate = true;
+  }
+}
+
+// ------------------------------------------------------------------------------------------
+
+export async function createLots1871({ dataBase = null, doc = null, terrain = null, problems = [], detail = 'full',
+  floorAt = null, rings = null, season: season0 = 'fall' } = {}) {
+  const group = new THREE.Group();
+  group.name = 'lots-1871';
+  const stats = { lots: 0, fences: 0, items: 0, grounds: 0, drawn: 0, drawCalls: 0, triangles: 0, deals: 0, burnt: 0 };
+  const inert = { group, stats, setDetail() {}, setSeason() {}, setFire() {}, update() {}, records: [] };
+  if (!doc) {
+    if (!dataBase) return inert;
+    try {
+      const r = await fetch(new URL('lots/1871.json', dataBase));
+      if (!r.ok) throw Error(`HTTP ${r.status}`);
+      doc = await r.json();
+    } catch (err) {
+      problems.push(`lots 1871: ${err.message} — no lots are drawn`);
+      return inert;
+    }
+  }
+  const ground = (e, n) => {
+    const f = floorAt?.(e, n);
+    if (Number.isFinite(f)) return f;
+    const t = terrain?.surfaceHeight?.(e, n);
+    return Number.isFinite(t) ? t : 3.2;
+  };
+  const ringRadius = rings?.radius_m ?? { full: 200, balanced: 150, light: 100 };
+
+  // ---- expand the lots into world records, indexed by cell -------------------------------
+  // fences: [type, ax, an, bx, bn, y, lot]   items: [kind, e, n, y, rot, var, lot, cls]
+  // grounds: [kind, e, n, y, rot, w, l, lot]
+  const FEN = 7, ITM = 8, GRD = 8;
+  const fences = [], items = [], grounds = [];
+  const cells = new Map();
+  const cellOf = (e, n) => {
+    const key = `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
+    let c = cells.get(key);
+    if (!c) cells.set(key, c = { e: (Math.floor(e / CELL_M) + .5) * CELL_M, n: (Math.floor(n / CELL_M) + .5) * CELL_M, f: [], i: [], g: [] });
+    return c;
+  };
+  const lotE = [], lotN = [], lotRing = [];
+  for (const row of doc.lots ?? []) {
+    const [, e, n, bearing, cls, , , ringM, fl, il, gl] = row;
+    const li = lotE.length;
+    lotE.push(e); lotN.push(n); lotRing.push(ringM);
+    const b = bearing * Math.PI / 180, fe = Math.sin(b), fn = Math.cos(b), se = fn, sn = -fe;
+    const W = (x, y) => [e + se * x + fe * y, n + sn * x + fn * y];
+    // The lot's frame turned into three's: local +x → the lot's right.
+    const theta = Math.atan2(sn, se);
+    const y0 = ground(e, n);
+    for (let k = 0; k + 4 < fl.length; k += 5) {
+      const [a, c] = [W(fl[k + 1] / 10, fl[k + 2] / 10), W(fl[k + 3] / 10, fl[k + 4] / 10)];
+      const idx = fences.length / FEN;
+      fences.push(fl[k], a[0], a[1], c[0], c[1], ground((a[0] + c[0]) / 2, (a[1] + c[1]) / 2), li);
+      cellOf((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).f.push(idx);
+    }
+    for (let k = 0; k + 4 < il.length; k += 5) {
+      const p = W(il[k + 1] / 10, il[k + 2] / 10);
+      const idx = items.length / ITM;
+      items.push(il[k], p[0], p[1], ground(p[0], p[1]), theta - il[k + 3] * 15 * Math.PI / 180, il[k + 4], li, cls);
+      cellOf(p[0], p[1]).i.push(idx);
+    }
+    for (let k = 0; k + 4 < gl.length; k += 5) {
+      const p = W(gl[k + 1] / 10, gl[k + 2] / 10);
+      const idx = grounds.length / GRD;
+      grounds.push(gl[k], p[0], p[1], y0, theta, gl[k + 3] / 10, gl[k + 4] / 10, li);
+      cellOf(p[0], p[1]).g.push(idx);
+    }
+  }
+  const FA = Float64Array.from(fences), IA = Float64Array.from(items), GA = Float64Array.from(grounds);
+  stats.lots = lotE.length; stats.fences = FA.length / FEN; stats.items = IA.length / ITM; stats.grounds = GA.length / GRD;
+  const cellList = [...cells.values()];
+
+  // ---- materials and meshes ----------------------------------------------------------------
+  const mats = [];
+  const keep = (m, snow = 1) => { patchSeason(m, snow); mats.push(m); return m; };
+  const meshes = [];
+  const add = (mesh) => { group.add(mesh); meshes.push(mesh); return mesh; };
+  const quad = new THREE.PlaneGeometry(1, 1).translate(.5, .5, 0);
+  const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const box = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
+
+  const fenceMesh = {};
+  for (const pat of ['picket', 'boards', 'rail', 'iron', 'lath']) {
+    const m = keep(repeatedMaterial({ map: fencePicture(pat), alphaTest: .5, side: THREE.DoubleSide }, `fence-${pat}`), .6);
+    fenceMesh[pat] = add(instanced(quad.clone(), m, 4096, { rep: true }));
+    fenceMesh[pat].name = `lots-fence-${pat}`;
+  }
+  const woodMap = woodPicture();
+  const solidMat = keep(repeatedMaterial({ map: woodMap }, 'solid'));
+  const solid = add(instanced(box.clone(), solidMat, 4096, { rep: true }));
+  solid.name = 'lots-far';
+  const hedgeMat = keep(repeatedMaterial({ map: leafPicture() }, 'hedge'), .8);
+  const hedge = add(instanced(box.clone(), hedgeMat, 1024, { rep: true }));
+  hedge.name = 'lots-hedge';
+  const groundMesh = {};
+  for (const [code, gdef] of Object.entries(GROUND)) {
+    const m = keep(repeatedMaterial({ map: groundPicture(gdef.tex), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 - +code }, `ground-${gdef.tex}`), 1);
+    groundMesh[code] = add(instanced(flat.clone(), m, 2048, { rep: true }));
+    groundMesh[code].name = `lots-ground-${gdef.tex}`;
+    groundMesh[code].receiveShadow = true;
+  }
+  const models = itemModels();
+  const itemMat = keep(repeatedMaterial({ map: woodMap, vertexColors: true }, 'items'));
+  const itemMesh = {};
+  for (const [code, geo] of Object.entries(models)) {
+    if (!geo) continue;
+    itemMesh[code] = add(instanced(geo, itemMat, 512, { rep: true }));
+    itemMesh[code].name = `lots-item-${code}`;
+    itemMesh[code].castShadow = true;
+    itemMesh[code].receiveShadow = true;
+  }
+  // Plants: garden rows, flower rows, bushes; their pictures follow the Season.
+  const plantMat = {};
+  const plantMesh = {};
+  for (const kind of ['crops', 'flowers', 'shrub']) {
+    plantMat[kind] = keep(repeatedMaterial({ map: plantPicture(kind, 'fall'), alphaTest: .45, side: THREE.DoubleSide }, `plant-${kind}`), .5);
+    const geo = kind === 'shrub' ? crossGeometry(1.5, 1.7) : quad.clone();
+    plantMesh[kind] = add(instanced(geo, plantMat[kind], 2048, { rep: true }));
+    plantMesh[kind].name = `lots-plant-${kind}`;
+  }
+  const plantPictures = { fall: { crops: plantMat.crops.map, flowers: plantMat.flowers.map, shrub: plantMat.shrub.map } };
+  let season = 'fall';
+
+  const writers = new Map();
+  const W = (mesh) => { let w = writers.get(mesh); if (!w) writers.set(mesh, w = new Writer(mesh)); return w; };
+  const grow = (mesh, need) => {
+    if (need <= mesh.userData.capacity) return mesh;
+    const cap = Math.ceil(need * 1.3);
+    mesh.dispose?.();          // drops the old instance buffers; three uploads the new ones
+    mesh.userData.capacity = cap;
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16).setUsage(THREE.DynamicDrawUsage);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3).setUsage(THREE.DynamicDrawUsage);
+    if (mesh.userData.rep) {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2).fill(1), 2).setUsage(THREE.DynamicDrawUsage);
+      mesh.geometry.setAttribute('aRep', a);
+      mesh.userData.rep = a;
+    }
+    return mesh;
+  };
+
+  // ---- the fire -----------------------------------------------------------------------------
+  let fire = null, fireStep = null;
+  const lotCatch = new Float64Array(lotE.length).fill(NaN);
+  /** 0 untouched, 1 burning (charred), 2 gone. */
+  const lotFire = (li) => {
+    if (!fire) return 0;
+    const m = fire.minute;
+    if (!Number.isFinite(m)) return 0;
+    let c = lotCatch[li];
+    if (Number.isNaN(c)) { const v = fire.catchMinute?.(lotE[li], lotN[li]); lotCatch[li] = c = (v === null || !Number.isFinite(v)) ? Infinity : v; }
+    if (m < c) return 0;
+    return m - c >= BURN_GONE_MIN ? 2 : 1;
+  };
+  const CHAR = .22;
+
+  // ---- dealing ---------------------------------------------------------------------------------
+  let level = REACH[detail] ? detail : 'full';
+  let last = null, dirty = true;
+  const camE = { e: 0, n: 0 };
+  function deal(e, n) {
+    stats.deals++;
+    const reach = REACH[level];
+    const far2 = reach.far * reach.far, near2 = reach.near * reach.near, plant2 = reach.plants * reach.plants;
+    const near = cellList.filter((c) => Math.hypot(c.e - e, c.n - n) < reach.far + CELL_M * .72);
+    // Count first, so every mesh can be grown before it is written.
+    for (const w of writers.values()) w.reset();
+    const need = new Map();
+    const want = (mesh, k = 1) => need.set(mesh, (need.get(mesh) ?? 0) + k);
+    for (const c of near) {
+      for (const i of c.f) { const t = FA[i * FEN] & 15; const d = FENCE[t]; want(d.pat === 'hedge' ? hedge : fenceMesh[d.pat]); if (t === F.iron) want(solid); }
+      for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
+      for (const i of c.g) { const k = GA[i * GRD]; want(groundMesh[k]); if (k === G.garden) want(plantMesh.crops, 1 + GA[i * GRD + 6] / .7); if (k === G.flower_bed) want(plantMesh.flowers, 3); }
+    }
+    for (const [mesh, k] of need) grow(mesh, k);
+    let burnt = 0;
+    // Fences.
+    for (const c of near) for (const i of c.f) {
+      const o = i * FEN, raw = FA[o], t = raw & 15, ax = FA[o + 1], an = FA[o + 2], bx = FA[o + 3], bn = FA[o + 4], y = FA[o + 5], li = FA[o + 6];
+      const me = (ax + bx) / 2 - e, mn = (an + bn) / 2 - n;
+      if (me * me + mn * mn > far2) continue;
+      const d = FENCE[t];
+      // Where city-fronts.js builds its own picket fence before a house, inside the detail
+      // rings, this layer's front fence gives way to it.
+      if ((raw & 16) && lotRing[li] < ringRadius[level]) continue;
+      const fs = lotFire(li);
+      if (fs === 2 && WOODEN_FENCE(t)) { burnt++; continue; }
+      const k = fs ? CHAR : 1;
+      const L = Math.hypot(bx - ax, bn - an), rot = Math.atan2(bn - an, bx - ax);
+      if (d.pat === 'hedge') {
+        if (season === 'winter') { W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, .9, .7, .62, .52, .46, L / 2.5, .4); continue; }
+        const hh = .85 + .5 * (((Math.sin(ax * 3.1 + an * 1.7) * 43758.5453) % 1 + 1) % 1);
+        W(hedge).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, hh, .75, d.rgb[0] * k, d.rgb[1] * k, d.rgb[2] * k, L / 2.5, hh / 2.5);
+        continue;
+      }
+      const base = d.base ?? 0;
+      if (base) W(solid).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, base, .3, .66 * (fs ? .5 : 1), .63 * (fs ? .5 : 1), .58 * (fs ? .5 : 1), L / 1.2, .4);
+      W(fenceMesh[d.pat]).push(ax, y + base, -an, rot, L, d.h, 1, d.rgb[0] * k, d.rgb[1] * k, d.rgb[2] * k, L / d.tile, 1);
+    }
+    // Items.
+    for (const c of near) for (const i of c.i) {
+      const o = i * ITM, kind = IA[o], x = IA[o + 1], z = IA[o + 2], y = IA[o + 3], rot = IA[o + 4], v = IA[o + 5], li = IA[o + 6];
+      const de = x - e, dn = z - n, d2 = de * de + dn * dn;
+      if (d2 > far2) continue;
+      const fs = lotFire(li);
+      if (fs === 2 && WOODEN_ITEM(kind)) { burnt++; continue; }
+      const k = fs ? CHAR : 1;
+      const tint = .86 + .14 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
+      if (kind === K.shrub) {
+        if (d2 > plant2) { const fb = FAR_BOX[kind]; W(solid).push(x, y, -z, rot, fb[0] * .8, fb[1] * .8, fb[2] * .8, fb[3][0] * k, fb[3][1] * k, fb[3][2] * k); continue; }
+        const s = .8 + .4 * tint;
+        W(plantMesh.shrub).push(x, y, -z, rot, s, s, s, k * tint, k * tint, k * tint);
+        continue;
+      }
+      if (kind === K.clothes_line) {
+        const len = v / 10, cx = Math.cos(rot), sx = Math.sin(rot);
+        for (const sgn of [-1, 1]) {
+          const px = x + cx * sgn * len / 2, pz = -z - sx * sgn * len / 2;
+          if (d2 < near2) W(itemMesh.post).push(px, y, pz, rot, 1, 1, 1, k * tint, k * tint, k * tint);
+          else W(solid).push(px, y, pz, rot, .1, 2.2, .1, .5 * k, .44 * k, .36 * k);
+        }
+        if (d2 < near2) W(solid).push(x, y + 2.05, -z, rot, len, .015, .015, .85 * k, .83 * k, .78 * k, 1, 1);
+        continue;
+      }
+      const sxl = kind === K.woodpile ? v / 24 : 1;
+      if (d2 < near2 && itemMesh[kind]) {
+        W(itemMesh[kind]).push(x, y, -z, rot, sxl, 1, 1, k * tint, k * tint, k * tint);
+      } else {
+        const fb = FAR_BOX[kind];
+        if (!fb) continue;
+        W(solid).push(x, y, -z, rot, fb[0] * sxl, fb[1], fb[2], fb[3][0] * k * tint, fb[3][1] * k * tint, fb[3][2] * k * tint, fb[0] * sxl, fb[1]);
+      }
+    }
+    // Grounds and what grows in them.
+    for (const c of near) for (const i of c.g) {
+      const o = i * GRD, kind = GA[o], x = GA[o + 1], z = GA[o + 2], y = GA[o + 3], rot = GA[o + 4], w = GA[o + 5], l = GA[o + 6], li = GA[o + 7];
+      const de = x - e, dn = z - n, d2 = de * de + dn * dn;
+      if (d2 > far2) continue;
+      const fs = lotFire(li);
+      if (fs === 2 && kind === G.walk_plank) { burnt++; continue; }
+      const k = fs === 2 ? .35 : fs ? .6 : 1;
+      const gd = GROUND[kind];
+      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, w / gd.tile[0], l / gd.tile[1]);
+      if (fs || season === 'winter' || d2 > plant2) continue;
+      // The rows: across the lot (along its x), every 0.7 m, a hand in from each end.
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      if (kind === G.garden) {
+        const rows = Math.max(1, Math.floor((l - .4) / .7));
+        const h = season === 'spring' ? .35 : season === 'summer' ? 1.15 : .95;
+        for (let r = 0; r < rows; r++) {
+          const along = -l / 2 + .55 + r * .7;          // toward the lot's front
+          // local (−w/2+.2, along) in three: x = cos*lx + sin*lz', z = -sin*lx + cos*lz' with lz' = -along.
+          const lx = -w / 2 + .2, lz = -along;
+          const px = x + cs * lx + sn * lz, pz = -z - sn * lx + cs * lz;
+          const t = .85 + .15 * Math.sin(r * 2.1 + x);
+          W(plantMesh.crops).push(px, y + .02, pz, rot, w - .4, h * (.75 + .35 * Math.abs(Math.sin(r * 1.7 + z))), 1, t, t, t, (w - .4) / 1.6, 1);
+        }
+      } else if (kind === G.flower_bed) {
+        for (let r = 0; r < 3; r++) {
+          const along = -l / 2 + l * (r + .5) / 3, lx = -w / 2 + .15, lz = -along;
+          const px = x + cs * lx + sn * lz, pz = -z - sn * lx + cs * lz;
+          W(plantMesh.flowers).push(px, y + .03, pz, rot, w - .3, .45, 1, 1, 1, 1, (w - .3) / .9, 1);
+        }
+      }
+    }
+    for (const w of writers.values()) w.commit();
+    for (const mesh of meshes) if (!writers.has(mesh)) { mesh.count = 0; }
+    stats.burnt = burnt;
+    let drawn = 0, calls = 0, tris = 0;
+    for (const mesh of meshes) {
+      if (!mesh.count) continue;
+      calls++; drawn += mesh.count;
+      const g = mesh.geometry, per = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      tris += per * mesh.count;
+    }
+    stats.drawn = drawn; stats.drawCalls = calls; stats.triangles = Math.round(tris);
+  }
+
+  function setPlants(s) {
+    for (const kind of ['crops', 'flowers', 'shrub']) {
+      plantPictures[s] ??= {};
+      if (!(kind in plantPictures[s])) plantPictures[s][kind] = plantPicture(kind, s);
+      const map = plantPictures[s][kind];
+      plantMesh[kind].visible = !!map;
+      if (map && plantMat[kind].map !== map) { plantMat[kind].map = map; plantMat[kind].needsUpdate = false; }
+    }
+  }
+
+  if (['spring', 'summer', 'winter'].includes(season0)) { season = season0; setPlants(season); }
+
+  const layer = {
+    group, stats,
+    records: [],
+    get level() { return level; },
+    setDetail(next) {
+      if (!REACH[next] || next === level) return;
+      level = next;
+      for (const k of Object.keys(itemMesh)) itemMesh[k].castShadow = level === 'full';
+      dirty = true;
+    },
+    setSeason(s) {
+      const next = ['spring', 'summer', 'fall', 'winter'].includes(s) ? s : 'fall';
+      if (next === season) return;
+      season = next;
+      setPlants(season);
+      dirty = true;
+    },
+    /** city-fire.js's engine (catchMinute, minute), or null for the city before the fire. */
+    setFire(engine) {
+      fire = engine ?? null;
+      fireStep = null;
+      dirty = true;
+    },
+    update(dt, camera) {
+      if (!camera) return;
+      const e = camera.position.x, n = -camera.position.z;
+      if (fire) {
+        const step = Number.isFinite(fire.minute) ? Math.floor(fire.minute / 3) : null;
+        if (step !== fireStep) { fireStep = step; dirty = true; }
+      }
+      if (!dirty && last && Math.hypot(e - last[0], n - last[1]) < REDEAL_M) return;
+      dirty = false;
+      last = [e, n];
+      camE.e = e; camE.n = n;
+      deal(e, n);
+    },
+    /** The lot nearest a point: its data row, for QA and a card. */
+    lotNear(e, n, within = 30) {
+      let best = null, bd = within;
+      for (let i = 0; i < lotE.length; i++) {
+        const d = Math.hypot(lotE[i] - e, lotN[i] - n);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best === null ? null : { row: doc.lots[best], distance_m: bd };
+    },
+    card: doc.card ?? null,
+  };
+  return layer;
+}
