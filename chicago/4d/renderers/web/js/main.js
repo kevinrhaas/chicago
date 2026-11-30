@@ -8830,6 +8830,8 @@ async function boot() {
     // whether it actually moved, so the two surfaces that copy the haze are
     // only rewritten on the frames the view crossed one of the ring's bearings.
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
+    // The clouds' sky picture, re-projected to this eye (sky-clouds.js).
+    world.updateClouds(camera, frameDt);
     // After the camera has finished moving and before anything is submitted:
     // what the furniture's reach hides is a function of where the eye ended up
     // this frame (T-0150).
