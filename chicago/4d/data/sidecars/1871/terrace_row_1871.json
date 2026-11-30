@@ -1,0 +1,717 @@
+{
+  "id": "terrace_row_1871",
+  "phase": "terrace_1856_1871",
+  "name": "Terrace Row, Michigan Avenue",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_davis_landmark_plates"
+    ]
+  },
+  "documented_range": {
+    "from": "1856-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "loc_whitefield_1863_michigan_terrace"
+    ],
+    "note": "Standing by Whitefield's view of 1863; burned on the morning of 9 October 1871 (Andreas vol. 2, pp. 739-740)."
+  },
+  "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype.",
+  "placement": {
+    "local_e": 1095.774,
+    "local_n": -1207.402,
+    "rotation_deg": 359.35,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the west building line of Michigan Avenue, its north end on Van Buren Street's south building line; the 12 m left before Congress Street is the vacant ground Andreas names, which 'protected' the houses on the south side of Congress. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 1095.77 N -1207.40.",
+    "symbolic_location": "West side of Michigan Avenue between Van Buren and Congress Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        18.69,
+        0
+      ],
+      [
+        18.69,
+        110.0
+      ],
+      [
+        0,
+        110.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_davis_landmark_plates"
+    ],
+    "note": "The front's length (110 m, eleven houses of about 33 feet) and the depth (19 m) read through the engraving's camera against its storeys; no dimension is given in the texts read."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "'Terrace Row was the last to yield' (Andreas vol. 2, pp. 739-740); the michigan_terrace_row control on the fire map.",
+          "time": "1871-10-09T08:25"
+        },
+        "blocks": [
+          {
+            "name": "the terrace",
+            "box": [
+              0,
+              0,
+              18.69,
+              110.0
+            ],
+            "storeys": [
+              1.4,
+              4.3,
+              3.9,
+              3.7,
+              4.3
+            ],
+            "wall": "limestone_pale",
+            "belts": [
+              1,
+              2
+            ],
+            "water_table": 0.4,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.7,
+                    5.031,
+                    8.362,
+                    11.694,
+                    15.025,
+                    18.356,
+                    21.687,
+                    25.019,
+                    28.35,
+                    31.681,
+                    35.013,
+                    38.344,
+                    41.675,
+                    45.006,
+                    48.337,
+                    51.669,
+                    55.0,
+                    58.331,
+                    61.663,
+                    64.994,
+                    68.325,
+                    71.656,
+                    74.987,
+                    78.319,
+                    81.65,
+                    84.981,
+                    88.312,
+                    91.644,
+                    94.975,
+                    98.306,
+                    101.638,
+                    104.969,
+                    108.3
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 0.7,
+                    "sill": 0.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 3.0,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.1,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0,
+                      3,
+                      6,
+                      9,
+                      12,
+                      15,
+                      18,
+                      21,
+                      24,
+                      27,
+                      30
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.4,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    7.7,
+                    11.6
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 0.7,
+                    "sill": 0.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 3.0,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.1,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "W": {
+                "bays": {
+                  "n": 22,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 0.7,
+                    "sill": 0.4,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 3.0,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.1,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "note": "Four storeys over a low basement, eleven houses of three bays each with the door in each house's south bay, a bracketed cornice, as Andreas's engraving draws them. The heights read through its camera."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 0.75,
+            "s1": 2.65,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 10.744,
+            "s1": 12.644,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 20.737,
+            "s1": 22.637,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 30.731,
+            "s1": 32.631,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 40.725,
+            "s1": 42.625,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 50.719,
+            "s1": 52.619,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 60.713,
+            "s1": 62.613,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 70.706,
+            "s1": 72.606,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 80.7,
+            "s1": 82.6,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 90.694,
+            "s1": 92.594,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 100.688,
+            "s1": 102.588,
+            "n": 6,
+            "rise": 0.22,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "A stoop up to each house's door; the engraving's trees and fence hide them."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              5.0,
+              1.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              10.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              20.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              30.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              40.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              50.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              60.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              70.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              80.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              90.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              100.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              5.0,
+              109.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              13.5,
+              1.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          },
+          {
+            "at": [
+              13.5,
+              109.0
+            ],
+            "z0": 17.68,
+            "h": 2.6,
+            "w": 1.6,
+            "d": 0.7
+          }
+        ],
+        "note": "The terrace read off Andreas's engraving (vol. 2, p. 738), its south end at left and the Michigan Avenue front running north at right; eleven houses (Whitefield, 1863)."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_davis_landmark_plates",
+        "loc_whitefield_1863_michigan_terrace"
+      ],
+      "note": "The terrace read off Andreas's engraving (vol. 2, p. 738), its south end at left and the Michigan Avenue front running north at right; eleven houses (Whitefield, 1863)."
+    },
+    "wall_material": {
+      "value": "Stone",
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2_davis_landmark_plates"
+      ],
+      "note": "The engraving and Whitefield's lithograph draw pale stone fronts; no text read names the stone. The K02 kit's pale limestone.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "residence",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "loc_whitefield_1863_michigan_terrace"
+      ],
+      "note": "A terrace of eleven houses (Whitefield's 1863 view names the eleven owners, among them J. Y. Scammon, Tuthill King, S. C. Griggs and William Bross)."
+    },
+    "built": {
+      "value": 1856,
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Of the mid-1850s; standing in Whitefield's view of 1863."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_davis_landmark_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Post-office' (the Post Office and Custom House), p. 385; 'Bookseller's Row and ruins', p. 484; 'Ruins, Bigelow House', p. 507; 'Drake Block and ruins', p. 574; 'First National Bank and ruins', p. 626; 'Terrace Row, Michigan Avenue', p. 738.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "each building's fronts, storeys, bays, arches, pavilions, cornices, crests and entrances",
+        "the fronts' proportions, as drawn",
+        "that walls of each stood after the fire"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the walls the draughtsman did not draw",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "loc_whitefield_1863_michigan_terrace",
+      "citation": "Edwin Whitefield, 'Michigan Terrace, Chicago', lithograph, Chicago, 1863. Library of Congress, Prints and Photographs Division, LC-DIG-pga-08317 (item 2003677755).",
+      "url": "https://www.loc.gov/item/2003677755/",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "that the terrace was eleven houses, their owners in 1863",
+        "its pale front and cornice over Lake Park"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "its state in 1871",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "TERRACE ROW, built by T-3886 from Davis's bird's-eye view (key no. 24) and Andreas's engraving (vol. 2, p. 738): the terrace of eleven houses on the west side of Michigan Avenue between Van Buren and Congress Streets, facing the lake over Lake Park. On the morning of 9 October 'Terrace Row was the last to yield' (Andreas vol. 2, pp. 739-740), and the fire went no further south on the avenue than Congress Street.",
+  "research_doc": "",
+  "review_required": false
+}
