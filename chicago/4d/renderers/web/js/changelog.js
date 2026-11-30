@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3403, ts: '2026-11-30T13:29:40.709Z', date: 'Nov 30, 2026, 7:29 AM CT', title: 'The arrival is a time portal you travel through', kind: 'feature',
+    items: [
+      'Play here spins the tile into a swirling portal, coloured by the eras you pass and your machine.',
+      'One time stream: each landmark year sits behind a live Now row; the machine\'s readings crawl on a green screen.',
+      'With sound on, the trip has its own dramatic music, a theme per era crossfading as you pass.',
+    ] },
   { v: 3402, ts: '2026-11-30T12:52:28.569Z', date: 'Nov 30, 2026, 6:52 AM CT', title: '1871 houses no longer stand on the docks', kind: 'fix',
     items: [
       'The 1871 house lots now keep clear of the newly drawn docks and coal, cordwood and lumber yards.',
