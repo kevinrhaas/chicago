@@ -1,0 +1,443 @@
+{
+ "_doc": "T-3888. The painted boards of the 1871 Chicago Base Ball Club's grounds in Lake Park: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.jpg (and its layout .json), which the landmark generator maps onto the fence, the stands and the scoreboard by each board's id.",
+ "structure_id": "white_stockings_ball_grounds_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  2048,
+  1024
+ ],
+ "grade": "reconstructed",
+ "liberty": "L-1871-birdseye-edges-3888",
+ "note": "No picture of the 1871 grounds' boards is known. The advertisers are real Chicago firms at the addresses Edwards' 1871 directory gives them (each board's `source.directory_firm` is its row in data/context/1871/directory_fronts.json); that they bought boards on this fence, the boards' wording, colours and faces, the club's own signs, and the scoreboard (team names and innings only, no score) are this project's, in the painted manner of the 1870s grounds pictured later. The flag is the 37-star flag of 1867-1877.",
+ "boards": {
+  "folsom": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#f1ead6",
+   "letter": "#1d1a17",
+   "shade": "#8c2a1c",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "folsom_brothers_co_144_lake"
+   },
+   "lines": [
+    {
+     "text": "FOLSOM BROTHERS & CO.",
+     "face": "egyptian",
+     "size": 0.42
+    },
+    {
+     "text": "GUNS AND FISHING TACKLE",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "144 LAKE STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "foster": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#1f2a3a",
+   "letter": "#efe6cf",
+   "shade": "#c9a35a",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "james_h_foster_co_151_lake"
+   },
+   "lines": [
+    {
+     "text": "JAS. H. FOSTER & CO.",
+     "face": "roman",
+     "size": 0.42
+    },
+    {
+     "text": "GUNS AND SPORTING GOODS",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "151 LAKE STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "foote": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#7b2018",
+   "letter": "#f2e8cf",
+   "shade": "#1a1210",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "j_howard_foote_49_dearborn"
+   },
+   "lines": [
+    {
+     "text": "J. HOWARD FOOTE",
+     "face": "fat",
+     "size": 0.42
+    },
+    {
+     "text": "MUSICAL INSTRUMENTS",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "49 DEARBORN STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "klokke": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#efe7d2",
+   "letter": "#20324a",
+   "shade": "#9b8f78",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "e_f_c_klokke_133_clark"
+   },
+   "lines": [
+    {
+     "text": "E. F. C. KLOKKE",
+     "face": "tuscan",
+     "size": 0.42
+    },
+    {
+     "text": "HATTER AND FURRIER",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "133 CLARK STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "florsheim": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#16140f",
+   "letter": "#e9dfc4",
+   "shade": "#7a6a48",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "a_florsheim_co_115_clark"
+   },
+   "lines": [
+    {
+     "text": "A. FLORSHEIM & CO.",
+     "face": "condensed",
+     "size": 0.42
+    },
+    {
+     "text": "BOOTS AND SHOES",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "115 CLARK STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "partridge": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#c79c45",
+   "letter": "#1f1610",
+   "shade": "#6b3d1a",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "john_c_partridge_co_48_dearborn"
+   },
+   "lines": [
+    {
+     "text": "JOHN C. PARTRIDGE & CO.",
+     "face": "egyptian",
+     "size": 0.42
+    },
+    {
+     "text": "CIGARS AND TOBACCO",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "48 & 50 DEARBORN ST.",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "adams": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#efe8d6",
+   "letter": "#7a1c14",
+   "shade": "#2a1a14",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "s_f_adams_co_151_clark"
+   },
+   "lines": [
+    {
+     "text": "S. F. ADAMS & CO.",
+     "face": "fat",
+     "size": 0.42
+    },
+    {
+     "text": "CLOTHING",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "151 & 153 CLARK STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "bassett": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#263b2c",
+   "letter": "#eee4c8",
+   "shade": "#c9a35a",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "bassett_hammond_124_lake"
+   },
+   "lines": [
+    {
+     "text": "BASSETT & HAMMOND",
+     "face": "roman",
+     "size": 0.42
+    },
+    {
+     "text": "HATS, CAPS AND FURS",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "124 LAKE STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "green": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#ede5cf",
+   "letter": "#1b1b1b",
+   "shade": "#8a2a1a",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "george_b_green_81_clark"
+   },
+   "lines": [
+    {
+     "text": "GEO. B. GREEN",
+     "face": "condensed",
+     "size": 0.42
+    },
+    {
+     "text": "FRUIT AND TEA STORE",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "81 CLARK STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "godfrey": {
+   "w_m": 12.0,
+   "h_m": 2.5,
+   "ground": "#5d1a14",
+   "letter": "#f0e6cc",
+   "shade": "#d8b36a",
+   "seams_m": 0.3,
+   "source": {
+    "directory_firm": "charles_e_godfrey_co_90_dearborn"
+   },
+   "lines": [
+    {
+     "text": "CHAS. E. GODFREY & CO.",
+     "face": "tuscan",
+     "size": 0.42
+    },
+    {
+     "text": "CLOTHING",
+     "face": "roman",
+     "size": 0.24
+    },
+    {
+     "text": "90 & 92 DEARBORN STREET",
+     "face": "condensed",
+     "size": 0.16
+    }
+   ]
+  },
+  "club_w": {
+   "w_m": 42.0,
+   "h_m": 2.8,
+   "ground": "#efe8d6",
+   "letter": "#1a1714",
+   "shade": "#7b2018",
+   "seams_m": 0.3,
+   "lines": [
+    {
+     "text": "CHICAGO BASE BALL CLUB",
+     "face": "egyptian",
+     "size": 0.62
+    },
+    {
+     "text": "GROUNDS",
+     "face": "roman",
+     "size": 0.22
+    }
+   ]
+  },
+  "club_n": {
+   "w_m": 48.0,
+   "h_m": 2.8,
+   "ground": "#efe8d6",
+   "letter": "#1a1714",
+   "shade": "#7b2018",
+   "seams_m": 0.3,
+   "lines": [
+    {
+     "text": "CHICAGO BASE BALL CLUB",
+     "face": "egyptian",
+     "size": 0.62
+    },
+    {
+     "text": "GROUNDS",
+     "face": "roman",
+     "size": 0.22
+    }
+   ]
+  },
+  "fascia_club": {
+   "w_m": 30.0,
+   "h_m": 0.7,
+   "ground": "#efe8d6",
+   "letter": "#1a1714",
+   "shade": "#7b2018",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "CHICAGO BASE BALL CLUB",
+     "face": "roman",
+     "size": 0.8
+    }
+   ]
+  },
+  "fascia_ladies": {
+   "w_m": 18.0,
+   "h_m": 0.7,
+   "ground": "#efe8d6",
+   "letter": "#1a1714",
+   "shade": "#7b2018",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "LADIES' STAND",
+     "face": "roman",
+     "size": 0.8
+    }
+   ]
+  },
+  "entrance": {
+   "w_m": 5.2,
+   "h_m": 0.8,
+   "ground": "#1d1a17",
+   "letter": "#efe6cf",
+   "shade": "#7b2018",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "ENTRANCE",
+     "face": "egyptian",
+     "size": 0.75
+    }
+   ]
+  },
+  "ladies_entrance": {
+   "w_m": 4.2,
+   "h_m": 0.8,
+   "ground": "#1d1a17",
+   "letter": "#efe6cf",
+   "shade": "#7b2018",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "LADIES' ENTRANCE",
+     "face": "roman",
+     "size": 0.62
+    }
+   ]
+  },
+  "tickets": {
+   "w_m": 2.6,
+   "h_m": 0.5,
+   "ground": "#efe8d6",
+   "letter": "#1a1714",
+   "shade": "#7b2018",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "TICKETS",
+     "face": "egyptian",
+     "size": 0.75
+    }
+   ]
+  },
+  "scoreboard": {
+   "w_m": 10.0,
+   "h_m": 3.0,
+   "kind": "scoreboard",
+   "ground": "#1b1d1a",
+   "letter": "#efe9da",
+   "shade": "#1b1d1a",
+   "seams_m": 0,
+   "rows": [
+    "CHICAGO",
+    "VISITORS"
+   ],
+   "innings": 9
+  },
+  "us_flag": {
+   "w_m": 2.4,
+   "h_m": 1.4,
+   "kind": "us_flag",
+   "stars": 37
+  },
+  "pennant": {
+   "w_m": 3.0,
+   "h_m": 0.9,
+   "kind": "pennant",
+   "ground": "#f0ece2",
+   "letter": "#1a1714",
+   "lines": [
+    {
+     "text": "CHICAGO",
+     "face": "egyptian",
+     "size": 0.6
+    }
+   ]
+  }
+ }
+}

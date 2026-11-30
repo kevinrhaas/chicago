@@ -434,8 +434,29 @@ def shed_parts(f):
         parts.append(["box", 0, 0, eave + rise * 0.55, w * 0.18, rise * 0.55, d * 0.9, roof])
     hd = f.get("head")
     if hd:
-        parts.append(["box", 0, -d / 2 - hd["d"] / 2 + 0.5, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
-        parts.append(["gable", 0, -d / 2 - hd["d"] / 2 + 0.5, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+        # the head house across the shed's front (-z), or across its far end if it says "far"
+        sg = 1 if hd.get("end") == "far" else -1
+        zc = sg * (d / 2 + hd["d"] / 2 - 0.5)
+        parts.append(["box", 0, zc, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
+        parts.append(["gable", 0, zc, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+    ar = f.get("arches")
+    if ar:
+        # T-3888: a masonry front across the shed's near end (-z), its gable included, pierced by
+        # `n` round-headed arches the tracks run in through: each a dark opening with its head
+        # stepped in three courses, which is what a round arch reads as from the yard
+        n, aw, ah = ar["n"], ar["w"], ar["h"]
+        amat, t = ar.get("mat", "stone_pale"), 1.2
+        zf = -d / 2 - t / 2
+        parts.append(["box", 0, zf, 0, w + 1.0, eave + 1.0, t, amat])
+        parts.append(["gable", 0, zf, eave + 1.0, w + 1.0, rise, t, amat])
+        pitch = w / n
+        for k in range(n):
+            x = -w / 2 + pitch * (k + 0.5)
+            parts.append(["box", x, zf - t / 2 - 0.04, 0, aw, ah, 0.12, "glass_dark"])
+            y = ah
+            for fw, fh in ((0.86, 0.17), (0.62, 0.12), (0.34, 0.08)):
+                parts.append(["box", x, zf - t / 2 - 0.04, y, round(aw * fw, 2), round(aw * fh, 2), 0.12, "glass_dark"])
+                y += aw * fh
     return finish(parts)
 
 
@@ -451,6 +472,37 @@ def pier_parts(f):
         parts.append(["box", 0, z, deck, s, h, s, "frame_white"])
         parts.append(["box", 0, z, deck + h, s * 0.7, 2.4, s * 0.7, "glass_dark"])
         parts.append(["pyramid", 0, z, deck + h + 2.4, s * 0.9, 2.2, s * 0.9, "iron_dark"])
+    return finish(parts)
+
+
+def massing_parts(f):
+    """T-3888: a building drawn as the parts its sources and pictures give, in its own frame:
+    `parts` as authored ([shape, dx, dz, y0, w, h, d, material]), a parapet's battlements along
+    a block's top (`crenels`: [dx, dz, w, d, top, mat]), and a ball ground's board `fence`
+    ({w, d, h, t, gate}) round its field, open at its gate."""
+    parts = [list(p) for p in f.get("parts", [])]
+    for (dx, dz, w, d, top, mat) in f.get("crenels", []):
+        for sx, sz, L, along_x in ((0, -d / 2, w, True), (0, d / 2, w, True), (-w / 2, 0, d, False), (w / 2, 0, d, False)):
+            n = max(2, int(L // 2.4))
+            for k in range(n):
+                if k % 2:
+                    continue
+                o = -L / 2 + (k + 0.5) * L / n
+                cx, cz = (dx + o, dz + sz) if along_x else (dx + sx, dz + o)
+                parts.append(["box", cx, cz, top, 0.9 if along_x else 0.5, 0.9, 0.5 if along_x else 0.9, mat])
+    fc = f.get("fence")
+    if fc:
+        w, d, h, t = fc["w"], fc["d"], fc.get("h", 3.6), fc.get("t", 0.3)
+        gate = fc.get("gate", 0)
+        mat = fc.get("mat", "timber_grey")
+        parts.append(["box", 0, d / 2, 0, w, h, t, mat])
+        for sx in (-1, 1):
+            parts.append(["box", sx * w / 2, 0, 0, t, h, d, mat])
+        if gate:
+            for sx in (-1, 1):
+                parts.append(["box", sx * (w + gate) / 4, -d / 2, 0, (w - gate) / 2, h, t, mat])
+        else:
+            parts.append(["box", 0, -d / 2, 0, w, h, t, mat])
     return finish(parts)
 
 
@@ -626,6 +678,8 @@ def parts_for(L):
         return yard_parts(f, L["id"])
     if k == "tower_building":
         return tower_building_parts(f)
+    if k == "massing":
+        return massing_parts(f)
     if k == "pens":
         return pens_parts(f, L["id"])
     if k == "building":
@@ -1384,7 +1438,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
 
 KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
               "yard": "A lumber yard", "tower_building": "A tower", "shed": "A railway's depot or freight house",
-              "pier": "A harbour pier", "pens": "A stock-yard's pens", "building": "A building"}
+              "pier": "A harbour pier", "pens": "A stock-yard's pens", "building": "A building", "massing": "A building"}
 GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
                "reconstructed": "of a sort the sources name here, its spot this project's choice"}
 
@@ -1447,7 +1501,7 @@ def build(check=False):
                 if overlaps(other["pts"], p["pts"]):
                     problems.append(f"{L['id']} ({year}) overlaps {other['id']}")
             name = L.get("names", {}).get(year, L["name"])
-            says = (f"{KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
+            says = (f"{L.get('kind_words') or KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
                     + (L.get("form_note", "") + " " if L.get("form_note") else "")
                     + (L["dress"].get("says", "") if L.get("dress")
                        else "Drawn as a few plain masses at the period's common heights, not a model of it."))
@@ -1459,7 +1513,7 @@ def build(check=False):
                 row["burned_1871"] = True
             if L.get("beyond_context"):
                 row["beyond_context"] = True
-            if L.get("liberty"):          # a record under its own ticket's liberty (T-3874)
+            if L.get("liberty"):          # a record under its own ticket's liberty (T-3874, T-3888)
                 row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
             if L.get("dress"):
                 problems.extend(check_dress(L["id"], L["dress"]))

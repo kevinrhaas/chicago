@@ -3441,7 +3441,9 @@
         ]
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Re-read the water between Lake Park and the Illinois Central embankment. East water bank is near pixel 1519, track centre near 1523 and outer lake edge near 1534; these distinct printed lines were previously conflated. Southern lagoon tapers closed near Park Place (pixel y1853), before Twelfth Street. Widths remain small-scale map interpretation, not an engineering survey."
+      "raster_reading_note": "Re-read the water between Lake Park and the Illinois Central embankment. East water bank is near pixel 1519, track centre near 1523 and outer lake edge near 1534; these distinct printed lines were previously conflated. Southern lagoon tapers closed near Park Place (pixel y1853), before Twelfth Street. Widths remain small-scale map interpretation, not an engineering survey.",
+      "filled_north_of_n_m": -440.0,
+      "fill_note": "T-3888: the polygon is Mitchell's 1870 reading, its north end at Randolph Street; by the spring of 1871 the water north of local N -440 m (south of Washington Street) was filled, and the generator cuts the lagoon there, moving each vertex north of the line along its edge to the line. The base-ball club's grounds, granted in Lake Park in March 1871 'between Randolph and Madison streets' (Chicago Tribune, 28 January 1871) and drawn by Davis across Michigan Avenue from Dearborn Park, stood on the filled ground (Colbert and Chamberlin p. 140: some fourteen acres filled). Reconstructed: where the fill ended."
     }
   ],
   "streets": [
@@ -8322,5 +8324,168 @@
       "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
     }
   ],
-  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880)."
+  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880).",
+  "hand_trees": {
+    "_doc": "T-3888: trees planted by hand where a landmark's own pictures show them, added to the city's scattered trees (generators/city_1871_emit.py trees()). Positions and sizes reconstructed from the pictures named; kind deciduous.",
+    "groups": [
+      {
+        "id": "university_grounds_1871",
+        "sources": [
+          "uchicago_apf2_05358_old_university",
+          "uchicago_apf2_05353_chicago_university_engraving"
+        ],
+        "confidence": "reconstructed",
+        "note": "The University's grounds: a row of young trees inside the front fence, as the photograph shows them thin and young, clumps at the corners of the lawn and a few on the back lawn (L-1871-birdseye-edges-3888).",
+        "trees": [
+          {
+            "id": "tree1871_university_00",
+            "e": 2302.04,
+            "n": -6125.01,
+            "height_m": 7.5,
+            "crown_m": 2.89
+          },
+          {
+            "id": "tree1871_university_01",
+            "e": 2301.05,
+            "n": -6115.76,
+            "height_m": 9.16,
+            "crown_m": 2.4
+          },
+          {
+            "id": "tree1871_university_02",
+            "e": 2301.13,
+            "n": -6093.03,
+            "height_m": 8.85,
+            "crown_m": 2.55
+          },
+          {
+            "id": "tree1871_university_03",
+            "e": 2300.76,
+            "n": -6082.25,
+            "height_m": 7.8,
+            "crown_m": 2.94
+          },
+          {
+            "id": "tree1871_university_04",
+            "e": 2300.32,
+            "n": -6069.07,
+            "height_m": 9.66,
+            "crown_m": 2.87
+          },
+          {
+            "id": "tree1871_university_05",
+            "e": 2300.48,
+            "n": -6039.28,
+            "height_m": 8.14,
+            "crown_m": 2.93
+          },
+          {
+            "id": "tree1871_university_06",
+            "e": 2300.68,
+            "n": -6029.47,
+            "height_m": 8.2,
+            "crown_m": 2.87
+          },
+          {
+            "id": "tree1871_university_07",
+            "e": 2285.9,
+            "n": -6122.06,
+            "height_m": 12.13,
+            "crown_m": 3.52
+          },
+          {
+            "id": "tree1871_university_08",
+            "e": 2295.23,
+            "n": -6117.83,
+            "height_m": 11.56,
+            "crown_m": 3.08
+          },
+          {
+            "id": "tree1871_university_09",
+            "e": 2290.2,
+            "n": -6034.1,
+            "height_m": 8.74,
+            "crown_m": 3.54
+          },
+          {
+            "id": "tree1871_university_10",
+            "e": 2250.46,
+            "n": -6127.11,
+            "height_m": 11.26,
+            "crown_m": 3.66
+          },
+          {
+            "id": "tree1871_university_11",
+            "e": 2249.58,
+            "n": -6024.32,
+            "height_m": 9.84,
+            "crown_m": 4.1
+          },
+          {
+            "id": "tree1871_university_12",
+            "e": 2241.67,
+            "n": -6023.75,
+            "height_m": 8.57,
+            "crown_m": 4.39
+          },
+          {
+            "id": "tree1871_university_13",
+            "e": 2212.22,
+            "n": -6111.49,
+            "height_m": 8.74,
+            "crown_m": 4.13
+          },
+          {
+            "id": "tree1871_university_14",
+            "e": 2206.53,
+            "n": -6074.94,
+            "height_m": 10.19,
+            "crown_m": 3.86
+          },
+          {
+            "id": "tree1871_university_15",
+            "e": 2212.81,
+            "n": -6039.58,
+            "height_m": 12.57,
+            "crown_m": 4.55
+          },
+          {
+            "id": "tree1871_university_16",
+            "e": 2189.94,
+            "n": -6104.61,
+            "height_m": 8.08,
+            "crown_m": 3.2
+          },
+          {
+            "id": "tree1871_university_17",
+            "e": 2180.68,
+            "n": -6053.78,
+            "height_m": 12.47,
+            "crown_m": 3.41
+          },
+          {
+            "id": "tree1871_university_18",
+            "e": 2160.91,
+            "n": -6082.82,
+            "height_m": 8.87,
+            "crown_m": 3.67
+          },
+          {
+            "id": "tree1871_university_19",
+            "e": 2148.64,
+            "n": -6033.83,
+            "height_m": 8.0,
+            "crown_m": 4.1
+          },
+          {
+            "id": "tree1871_university_20",
+            "e": 2143.98,
+            "n": -6111.78,
+            "height_m": 10.27,
+            "crown_m": 2.86
+          }
+        ]
+      }
+    ]
+  }
 }

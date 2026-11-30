@@ -119,6 +119,10 @@ function faces(shape, w, h, d, segs) {
  * season's snow as a yard does (patchSeason, kind GROUND_SNOW_KIND).
  */
 const GROUND_LIFT_M = 0.015;
+// T-3888: a kind with a `layer` lies that many steps over the plain ground, so a path, a coal
+// heap's spread or a ball field's diamond reads over the yard or the turf it is laid on without
+// cutting a hole in it; the top layer stays under the tracks.
+const GROUND_LAYER_M = 0.003;
 const TRACK_LIFT_M = 0.024;
 const LANE_LIFT_M = 0.019;        // a lane over its yard, its ruts just over it, the tracks over both
 const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
@@ -245,7 +249,9 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       const rgb = colourOfHex(kind.hex, kind.fade === false);
       // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
       // yards' worn halo fades; the pens' floors on it do not)
-      lift = baseLift + (Number.isFinite(poly.lift) ? poly.lift : 0);
+      // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
+      // over the cinders), each layer GROUND_LAYER_M higher
+      lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
       feather = Number.isFinite(poly.feather) ? poly.feather : g.feather_m > 0 ? g.feather_m : 0;
       const pts = poly.pts.slice();
       if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();

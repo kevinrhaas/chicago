@@ -7229,6 +7229,15 @@
       "sole_support": false,
       "confidence": "inferred"
     },
+    "white_stockings_ball_grounds_1871/grounds_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "bales_wrigleyivy_ballparks",
+        "projectballpark_lake_park_1871"
+      ],
+      "sole_support": false,
+      "confidence": "reconstructed"
+    },
     "wolf_point_tavern/log_frame_1828/form.construction": {
       "kind": "structure",
       "blocked_sources": [

@@ -3721,3 +3721,7 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_portrait.j
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.jpg
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 ```
+
+## 1871 landmark painted sheets (T-3888)
+
+`textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.jpg` and its layout record `textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.json`: original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/white_stockings_ball_grounds_1871.json` (the ball grounds' fascia, entrance board, scoreboard and advertisers' boards). Lettering in a system font and flat paint; no third-party image pixels are embedded or sampled. The firms named on the boards are read from the 1871 city directory; that they advertised at the ball grounds is reconstructed (L-1871-birdseye-edges-3888).

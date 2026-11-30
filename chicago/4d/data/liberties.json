@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1333,
+  "count": 1335,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -116,6 +116,10 @@
     {
       "id": "chicago_democrat_office",
       "name": "The Chicago Democrat Office"
+    },
+    {
+      "id": "chicago_historical_society_1871",
+      "name": "The Chicago Historical Society"
     },
     {
       "id": "chicago_lighthouse_1832",
@@ -3598,6 +3602,10 @@
       "name": "2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses"
     },
     {
+      "id": "rush_medical_college_1871",
+      "name": "Rush Medical College"
+    },
+    {
       "id": "sauganash_hotel",
       "name": "Sauganash Hotel"
     },
@@ -3758,6 +3766,14 @@
       "name": "2140 S. Prairie Avenue — the alley building of the house at 2140"
     },
     {
+      "id": "university_grounds_1871",
+      "name": "The University of Chicago's grounds"
+    },
+    {
+      "id": "university_of_chicago_1871",
+      "name": "The University of Chicago"
+    },
+    {
       "id": "wabansia_doctors_barn",
       "name": "The doctor's barn in Wabansia"
     },
@@ -3816,6 +3832,10 @@
     {
       "id": "wheeler_kohn_house_2018_calumet_coach_house",
       "name": "2018 S. Calumet Avenue — the alley building of the house at 2018"
+    },
+    {
+      "id": "white_stockings_ball_grounds_1871",
+      "name": "The White Stockings' ball grounds"
     },
     {
       "id": "wolf_point_tavern",
@@ -18545,18 +18565,20 @@
       "id": "L219",
       "title": "Seventy roofs are told who entered their ground by a survey grid nobody traced",
       "section": "per_subject",
-      "subjects": [],
+      "subjects": [
+        "rush_medical_college_1871"
+      ],
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 138
+        "count": 141
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 138 structures (136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 141 structures (139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18584,6 +18606,7 @@
         }
       ],
       "work_refs": [
+        "T-3888",
         "T-3886",
         "T-3688",
         "T-2485",
@@ -84831,6 +84854,36 @@
       ]
     },
     {
+      "id": "L-lumber-slips-3880",
+      "title": "The lumber district's six slips are cut into the South Branch's north bank in 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Cut the six slips Mitchell's 1870 map draws and names west of Halsted Street, Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals, into the 1871 context's ground as water, from their heads to the South Branch. Their centrelines are read off the map's raster and held to it by the map fit's reprojection check (the plan data `slips`). The generic lots and lattice streets the slips' water or banks take are dropped, and the rest of the context city keeps every lot, street and id it had. The district's ten lumber yards stand along the slips' banks between the plan's cross streets, and a landmark standing in a slip fails the landmark check."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin (1871), p. 119: \"In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch\"; p. 163: several slips, the largest the South Chicago Dock Company's, opposite Bridgeport. Andreas, vol. 2, p. 582: the company \"purchased large tracts of land in the region now known as the lumber district, and, by making slips and docking the property, made a valuable and remunerative district\". Mitchell's 1870 map for the six slips' courses and names."
+        },
+        {
+          "label": "Limits",
+          "text": "Each slip is 20 m wide, the printed slip's width (about five pixels between its edges); no survey of the slips is used. The water stands at the shared zero datum and the bed at the context river's depth; the banks are the terrain's 10 m transition, with no timber dock faces drawn. Two dark strokes on the south bank opposite (near Quarry Street) may be slips too and are not cut. The yards' spots and sizes are this project's. The context's generic stand-ins still stand where a yard's piles run over them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3880"
+      ]
+    },
+    {
       "id": "L-skyline-landmarks-3859",
       "title": "Churches, elevators, works and their stacks in the 1871 and 1904 context cities",
       "section": "per_subject",
@@ -85217,6 +85270,103 @@
       ],
       "work_refs": [
         "T-3866"
+      ]
+    },
+    {
+      "id": "L-1871-birdseye-edges-3888",
+      "title": "The ball grounds, the University, Rush and the Historical Society built from their pictures and words; the tomb and the canal works as plain masses; the depot yard behind the ball grounds",
+      "section": "per_subject",
+      "subjects": [
+        "chicago_historical_society_1871",
+        "merchants_insurance_building_1871",
+        "rush_medical_college_1871",
+        "university_grounds_1871",
+        "university_of_chicago_1871",
+        "white_stockings_ball_grounds_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-29",
+      "revised": "2026-11-30",
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, approved filling the gaps found against Theodore Davis's bird's-eye view (Harper's Weekly 1871, LOC 74693213), seven landmarks: the White Stockings' ball ground (Davis no. 3), the old University of Chicago with the Dearborn Observatory, the Douglas tomb, the Chicago Historical Society, Rush Medical College, the canal's entrance at Bridgeport (no. 41) and Sheridan's headquarters in the Merchants' Building (no. 27). The same day he ruled that the first, plain-mass versions were not enough: \"make all of those photographic matches like the walls of the ballpark don't look like a fence and the university building surface does not look real and there should be more campus there? And paths and such and same with the ballpark and stands... scoreboard and ads and seats\". So four are now landmark 1871 structures built from their pictures and words (The White Stockings' ball grounds, The University of Chicago with The University of Chicago's grounds, Rush Medical College, The Chicago Historical Society); the tomb and the canal works stay `massing` landmarks in the research data, for want of a picture of them as they stood in 1871. Sheridan's headquarters is earlier work's The Merchants' Insurance Company's Building, LaSalle and Washington Streets, built from the engraving in its own advertisement; this piece of work's plain mass of it (merchants building sheridan hq 1871) is withdrawn in its favour. That evening he asked that the depot yard behind the ball grounds stop reading as a bare grey sheet the row's backs butt against, with paths, piles and working areas, an answer to how the row's rears met the railway, and a way in for the trains at the train shed; and late that night that the tracks must not just end at the ballpark; so the yard is built out too (ic yard fence 1871, michigan row back yards 1871, ic yard coal stage 1871, ic yard water tank 1871, ic depot platforms 1871, ic yard tool house 1871, ic yard switch shanty 1871, ic yard tie stacks 1871, the ground ic depot yard ways 1871), and the Great Central Depot gets its three arches."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the ball ground in the lake shore park \"between Randolph and Madison streets\", \"355 feet in width\" (Chicago Tribune, 28 January 1871); the grandstand in the north-west corner, the first-base side along Michigan Avenue and the Illinois Central beyond left field (Bales); room for about 7,000, the men and the women seated apart (Project Ballpark); granted on 6 March 1871, the last game on 7 October (Andreas vol. 2 p. 616); the 1871 rules' ninety-foot base paths. The University's parts and their order as its photographs show them (University of Chicago Photographic Archive apf2-05358, Carbutt's stereographs 142 and 143, the engraving apf2-05353): the five-storey battlemented south wing (Jones Hall) with corner turrets, the lower link, the main building with its slate roof and dormers, the entrance tower octagonal at the top between four pinnacles, the north part ending in a spired turret, its \"lime stone of a light shade\"; the observatory on the west side, an octagon 35 feet across and 100 feet to the top of its dome (Andreas p. 516); a block of ground given by Douglas, laid to lawn with young trees and walks curving to the door. Rush's 1867 building, 60 feet on Dearborn by 72 on Indiana Street, brick, four storeys over a raised basement with tall round-headed windows, a bracketed cornice and square corner pinnacles (Andreas pp. 521-522 and his engraving). The Historical Society's one storey of brick on a deep basement, 42 by 90 feet, at the north-west corner of Dearborn Avenue and Ontario Street (pp. 513-514), its rock-faced basement walls and tall gable end as the engraving of its ruins shows them. The tomb's plot north of Douglas Avenue by the lake, Douglas laid in its sarcophagus in June 1868, the monument unveiled in 1878 (pp. 105-106); the canal's hydraulic works and the locks taken out in July 1871 (pp. 122-123); the Military Division's headquarters in the Merchants' Building at the north-west corner of LaSalle and Washington (p. 383)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "in the depot yard, all of it but the depot grounds' lines and the train shed's width, height and three masonry arches (Wikipedia, \"Great Central Station\"): the arches on the south end where the trains came in, the six shed tracks paired through them, the curves and switches by which every yard track leaves south and gathers onto the double main line on the breakwater, clear of the ball grounds' fence, the platforms, the railway's board fence and its gates at Randolph Street, the foot of Lake Street and Water Street, the Michigan Avenue row's back yards and the lane behind them, the trodden paths and weeds, the coal stage, water tank, tool house, switch shanty and stacks of ties, each of a sort every railway terminal of the time kept, their places this project's. At the ball grounds, everything inside the fence: the fence's height (12 ft) and carpentry, the two roofed wings of the grandstand, the open seats, the ladies' seats, the club house where Davis draws a building, the piece of work office, the scoreboard, the flags, and the advertisers' boards, which name real firms at their 1871 directory addresses (that they advertised here is this project's); the ground's length north and south (140 m) and its squaring to Michigan Avenue, with the Lake Park lagoon begun south of Washington Street because the ground was filled. At the University: every size read through the photograph's camera and the storey heights scaled to its windows; the grounds' fence (white pickets on the avenue, rails round the rest), its stone gate piers, the gates' places, the walks' lines and the trees' places. At Rush and the Historical Society: every height, scaled to the engravings; which corner of the crossing Rush stands on (north-east); which way the Society's ninety feet run (along Ontario Street). The tomb's three round steps and chamber, the column and statue left off; the hydraulic works' bank, size and stack. The University and the tomb lie south of the 1870 plan's last street, so their places are carried at the survey's pitch."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the depot's passenger building on Water Street (the freight houses stand where it would go in this plan); Rush's old 1844 building beside the new one; the tomb's plot and fence; the Douglas estate; the canal's basin and boats; the ball grounds' crowd on a game day."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a picture of the ball grounds' stand; a plat of the University's block; a picture of the tomb before 1878."
+        },
+        {
+          "label": "Covers",
+          "text": "`white_stockings_ball_grounds_1871.grounds_1871.footprint`, `white_stockings_ball_grounds_1871.grounds_1871.form.composition`, `white_stockings_ball_grounds_1871.grounds_1871.form.wall_material`, `university_grounds_1871.grounds_1866_1871.position`, `university_grounds_1871.grounds_1866_1871.footprint`, `university_grounds_1871.grounds_1866_1871.form.composition`, `university_grounds_1871.grounds_1866_1871.form.wall_material`."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3886",
+        "T-3888"
       ]
     },
     {

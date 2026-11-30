@@ -395,6 +395,23 @@ UNBUILT_GROUND = [{"id": "lake_park_1871", "name": "Lake Park, Michigan Avenue t
     "sources": ["mitchell_1870_chicago_map"], "grade": "attested", "liberty": "L-1871-lake-park-3751",
     "note": "Mitchell's 1870 map prints LAKE PARK on the strip east of Michigan Avenue from Randolph Street to Park Place (by Twelfth Street), with the Illinois Central breakwater and trestle beyond it. No generic building is placed there; the depot ground north of Randolph and the built avenues south of Twelfth keep theirs."}]
 
+
+def filled_water(w):
+    """T-3888: a water polygon whose ground north of `filled_north_of_n_m` was filled before the scene's
+    date is cut at that line, each vertex north of it moved along its edge to the line (toward an
+    inside neighbour), so the plan keeps the map's own reading and its source pixels."""
+    cut=w.get("filled_north_of_n_m")
+    if cut is None:return w
+    poly=w["polygon"];closed=poly[0]==poly[-1];ring=poly[:-1] if closed else poly
+    out=[]
+    for i,p in enumerate(ring):
+        if p[1]<=cut:out.append(list(p));continue
+        prev,nxt=ring[i-1],ring[(i+1)%len(ring)]
+        q=prev if prev[1]<=cut else nxt
+        t=(p[1]-cut)/(p[1]-q[1]);out.append([round(p[0]+(q[0]-p[0])*t,2),cut])
+    if closed:out.append(out[0])
+    return dict(w,polygon=out)
+
 class SpatialLines:
     """Small uniform index: per-lot exclusions never scan the whole city's roads."""
     def __init__(self, lines, cell=200):
@@ -609,7 +626,7 @@ class City:
         self.rivers=plan.get("rivers",[])
         self.river_points={r["id"]:[tuple(p) for p in r["points"]] for r in self.rivers}
         self.parks=plan.get("parks",[])
-        self.water_polygons=plan.get("water_polygons",[])
+        self.water_polygons=[filled_water(w) for w in plan.get("water_polygons",[])]
         self.water_bounds=[(min(p[0] for p in w["polygon"])-10,max(p[0] for p in w["polygon"])+10,
                             min(p[1] for p in w["polygon"])-10,max(p[1] for p in w["polygon"])+10)
                            for w in self.water_polygons]
@@ -2355,6 +2372,10 @@ class City:
             if drawn is not None:drawn[i][2]=(h,c)
             out.append({"id":f"tree1871_{i}","e":round(e,2),"n":round(n,2),"height_m":round(h,2),"crown_m":round(c,2),"kind":"deciduous","base_m":GRADE})
         if record is not None:record["trees"]=drawn
+        # T-3888: trees planted by hand where a landmark's own pictures show them
+        for group in self.plan.get("hand_trees",{}).get("groups",[]):
+            for t in group["trees"]:
+                out.append({"id":t["id"],"e":t["e"],"n":t["n"],"height_m":t["height_m"],"crown_m":t["crown_m"],"kind":"deciduous","base_m":round(self.ground(t["e"],t["n"]),3)})
         return out
 
 

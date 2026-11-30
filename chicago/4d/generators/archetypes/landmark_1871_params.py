@@ -64,7 +64,7 @@ class LandmarkParams:
         for i, b in enumerate(blocks):
             where = f"blocks[{i}] ({b.get('name', '?')})"
             x0, y0, x1, y1 = b["box"]
-            if not (x1 - x0 > 0.2 and y1 - y0 > 0.2):
+            if not (x1 - x0 > 0.199 and y1 - y0 > 0.199):
                 raise ParamError(f"{where}: box must be at least 0.2 m each way (a pavilion breaks forward that little)")
             if not (x1 - x0 < 120 and y1 - y0 < 120):
                 raise ParamError(f"{where}: box over 120 m — no 1871 building was that long")
