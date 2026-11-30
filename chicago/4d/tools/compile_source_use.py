@@ -49,6 +49,11 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # 332 000, the compressed first-open limit unchanged.
 # T-3863: the Andreas engraving of Kerfoot's shanty in the burnt district, with dev's sources,
 # read 328 316; 336 000, the compressed first-open limit unchanged.
+# T-3870 (2026-11-29): the 1871 streets' three sources (the Council's 1870-71 proceedings on
+# Lake Street's repaving, C. R. Clark's photograph of the Water Works ground, Edwards' 1871
+# census directory searched for the Clinton and Mather druggist) read 328 202, 329 951 with
+# dev's T-3879 and T-3863 sources; 336 000, the
+# compressed first-open limit unchanged, nothing cut.
 # T-3906 with the batch of 2026-11-30: the four gas-lamp street-name sources, with the Union Depot,
 # Stock Yards and clouds records of the same batch, read 336 354; 344 000, the compressed
 # first-open limit unchanged.

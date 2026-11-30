@@ -2582,6 +2582,20 @@
       "measured": "2026-11-30",
       "finding": "Reproduces: a bare write rewrote data/tunnels/1871.json with identical bytes (sha256 f553577a both runs) and changed no other file (git status hash unchanged); a deliberately perturbed output (street_y raised 0.5 m) failed --check, and the bare write repaired it byte-exact (--check then passed).",
       "placed": "Reads data/tunnels/research.json and the ids of data/sources; writes data/tunnels/1871.json, which nothing else derives from. Its slot is before publish; settle that order before it joins the manifest (T-3887)."
+      },
+    "build_1871_street_walls.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: a bare run on the committed dev tree (465e548de) rewrote data/context/1871/street_walls.json byte for byte and changed no other committed byte; a second bare run after T-3870's change rewrote its own output byte for byte. --check writes nothing; a committed file with an added front standing on a walk (the pre-T-3870 file, 17 such fronts) failed --check, and the bare write repaired it to a file that passes (T-3870).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output, itself not in the manifest: its buildings, streets and walk surfaces), data/context/1871/directory_fronts.json (tools/build_1871_directory_fronts.py's faces), the 1871 landmark sidecars under data/sidecars/1871 (compile_scene.py) and data/sources/. Its slot is after city_1871_emit.py, build_1871_directory_fronts.py and compile_scene.py, and before tools/lay_1871_street_furniture.py, which reads its fronts; placing it waits on the 1871 city writer's own placement."
+    },
+    "build_1871_directory_fronts.py": {
+      "placement": "pending",
+      "write_mode": "--ocr <djvu.txt>",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic rewrote data/context/1871/directory_fronts.json byte for byte (cmp identical) and changed no other committed byte; run bare it refuses with a usage error and writes nothing; --check writes nothing (T-3870).",
+      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, fetched over the network from the Internet Archive, as build_modern_streets.py needs its centerline file; a rederive must run offline. Nothing in the manifest writes what it reads; tools/build_1871_street_walls.py reads its output."
     }
   }
 }

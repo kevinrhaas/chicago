@@ -48258,3 +48258,43 @@ a conical hood.
 **Ticket:** T-3906.
 **Review:** `tools/lay_street_signs.py`, `data/street_furniture/1871.signs.json`, `data/street_furniture/1904.signs.json`, `renderers/web/js/street-furniture.js` (drawSignAtlas, signBandGeometry).
 **Recorded:** 2026-11-30 (T-3906).
+
+### L-1871-yard-lots-3870 — The yard ground round the 1871 stops cut lot by lot, each lot its own ground, with a fence line round it, and the earth warmed
+
+**Decision:** the owner, 2026-11-29, on T-3845's yard ground ("the bare yards are boxes, not lot by lot, and read cool grey-green in shade"): "Ok fix them then" (T-3870). The yard ground inside `YARD_GROUND`'s boxes is now cut at runtime into the lots of the buildings standing on it.
+**What it stands on:** the buildings themselves (the context city's placements, the street walls' fronts and the landmark structures) and the 1871 plan's streets and walks, which bound the blocks; the cupola view of about 1858 (a visual reference only) for the backs of lots as bare yards and sheds, and the LOC stereographs of the business streets for board fences between lots.
+**What is reconstructed:** every lot line. Each building's lot runs straight back from it, its own width, to the street, the next building, or the near half of the open ground behind it, where it meets the lot running back from the other side of the block; ground no lot reaches (the gaps and corners) goes to its nearest lot within 12 m. No survey or insurance atlas has been read for any block. Each lot's ground (trodden earth, cinders and ash, sand and gravel, a weedy patch) and tone is a hash of its building's id, not a record. A fence is drawn as a dark line on the ground along a lot's edges, not as boards standing up. The earth's colour is warmed to a brown loam and its weeds dried yellow (October), against T-3845's greyer tile; the photographs are monochrome.
+**How to resolve:** a fire-insurance atlas of 1868-71 for any block round the stops settles its lot lines and what stood on them; a dated photograph over the backs of lots settles their grounds and fences.
+**Ticket:** T-3870.
+**Review:** `renderers/web/js/street-surfaces-1871.js` (`yardLotMap`, `addYardPatches`, `YARD_LOT_CELL_M`, `YARD_LOT_REACH_M`).
+**Recorded:** 2026-11-29 (T-3870).
+
+### L-1871-water-works-ground-3870 — The Water Works' ground drawn graded and bare, with flag walks from the gates to the doors and dressed stone lying at the kerb
+
+**Decision:** the owner, 2026-11-29: "Ok fix them then" — of T-3845's leftover, that the Water Works' ground (Chicago Avenue at Pine Street) was still lawn because no 1869-71 picture of it had been read.
+**What it stands on:** C. R. Clark's photograph of the works and the tower from Chicago Avenue (`newberry_clark_c1869_water_works`; the Newberry catalogues it 1860/1869, and the tower stands finished in it): the ground before them flat, graded and bare to the stone kerb, dressed stone blocks lying at the kerb toward the corners, steps up to the doors, a hydrant and a few young trees. Greene's stereographs after the fire (`loc_stereo_1s12374_water_works`, `loc_stereo_1s12375_water_tower`) show a bare yard inside the railing too. Kurz's lithograph of 1866-67 shows the grounds as planned (lawn and shrub beds), and the photograph of about 1890 a later lawn.
+**What is reconstructed:** the ground's colour (a pale sand and clay, made ground by the lake); the walks' lines (from each gate in T-3689's kerbs to the tower's south door and the works' west front: the photograph sees the ground edge-on and shows no walk inside the kerb clearly); that they are flagged; the number, size and places of the eight stone blocks.
+**How to resolve:** a photograph of the grounds from above or along a walk, or the Board of Public Works' report on the grounds' laying out, settles the walks; a picture dated 1870-71 settles whether grass had been sown by October.
+**Ticket:** T-3870.
+**Review:** `renderers/web/js/street-surfaces-1871.js` (`WORKS_GROUND`), `data/structures/water_tower_grounds_1871.json`, `data/structures/pumping_works_grounds_1871.json`.
+**Recorded:** 2026-11-29 (T-3870).
+
+### L-1871-lake-worn-3870 — Lake Street west of Clark drawn still worn out on 8 October 1871, holed, with a few patches of new block
+
+**Decision:** the owner, 2026-11-29: "Ok fix them then" — of T-3845's leftover, that Andreas (vol. 2 p. 58) records Lake Street from Clark Street to the river relaid "the same, 1871" while the scene draws it worn: find a dated source and draw it accordingly.
+**What it stands on:** the Board of Public Works' report to 31 March 1871 (`chicago_public_works_1871` p. 22): Lake Street from the river to Clark Street, laid about nine years, "is now completely worn out in many places, and should be renewed at once". The Council's proceedings of 1870-71 (`chicago_common_council_proceedings_1870_71`): the Board's estimates of April 1871 still list "Repaving Lake street, whole length not repaved" among improvements "Proposed by the Board to be Improved, but not yet Submitted to Council", and no ordinance, assessment roll or confirmation for that stretch appears in the volume through 27 November 1871, while Clark Street's oak-block repaving was confirmed only on 4 September 1871. Andreas's "1871" is read as the year the work was ordered, or done after the fire.
+**What is reconstructed:** that the stretch was not relaid by October is inferred from an absence, not attested. Round the stops the roadway carries holes of muck in its lanes (about one each 6 m of street) and, here and there, a patch of new block (about one each 40 m), the Board's ordinary repairs: where they lie, their size and shape, and that any patch was new block rather than old.
+**How to resolve:** a contract or a newspaper notice of the repaving in 1871, or a dated photograph of Lake Street west of Clark in 1870-71.
+**Ticket:** T-3870.
+**Review:** `renderers/web/js/street-surfaces-1871.js` (`WORN_OUT_BLOCKS`).
+**Recorded:** 2026-11-29 (T-3870).
+
+### L-1871-wall-ads-3870 — Painted advertisements on the bare party walls round the 1871 stops, lettered for firms of the same block face
+
+**Decision:** the owner, 2026-11-29: "Ok fix them then" — of T-3843's leftover, the painted advertisements Carbutt's "Lake street, East from Clark" shows on exposed party walls downtown.
+**What it stands on:** Carbutt's stereograph (`nypl_carbutt_lake_street_east_from_clark_stereo`), whose party walls above lower neighbours carry painted signs: "... & Co. / CAPS & FURS / 118" in black on a whitewashed ground, and "... FUR CO. ... & FURS" and "... WATCHES & JEWELRY" in white on a dark one; the firms of Edwards' 1871 directory on each block face (`edwards_chicago_directory_1871`, `data/context/1871/directory_fronts.json`). Every name lettered is a firm the directory lists on the face the wall stands on: the firm of the front itself, or, where that front has none, the listed street-floor firm nearest along the same face that no other wall carries. A wall no listed firm reaches stays bare; no name is made up.
+**What is reconstructed:** which walls carry an advertisement (the bare party-wall runs of at least 5.5 m by 3 m within 45 m of a stop's line, nearest first, at most 18 on the full tier, 14 on balanced and 8 on the phone's light tier); that a firm advertised on its own or a neighbour's wall; the lettering (the firm's name, its trade and its numbers and street, in the period faces the shop boards use), the grounds and letter colours (whitewash, black, oxblood), the flaking, rain streaks and courses painted over them. The signs are painted at runtime into the shop-sign atlas; no texture is shipped.
+**How to resolve:** a photograph of a given wall in 1870-71 settles its advertisement, its firm and its colours.
+**Ticket:** T-3870.
+**Review:** `renderers/web/js/city-fronts.js` (`coverIndex`, `sideRuns`, `partyWallAd`), `renderers/web/js/city-signs-1871.js` (`WALLS`, `weatherWall`).
+**Recorded:** 2026-11-29 (T-3870).
