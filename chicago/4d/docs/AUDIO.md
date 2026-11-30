@@ -267,14 +267,15 @@ second; every voice is owned by something the scene draws:
 | Open wind | `wind-open-1871` (tbsound101, Lincolnshire farmland) | the fire night's gale and the burnt district; not before the fire |
 | Teams | `horse-harness`, `wood-wagon`, `horse-walking` | the thirteen 1871 driven teams, at 1871's season dates and the fire night |
 | River | the river loop | the 1871 river lines (`river_line` water zones) |
+| Falls (T-3891) | `wall-fall-1871`, `frame-fall-1871`, `chimney-fall-1871`, `roof-whoosh-1871` (one-shots, not loops) | `city-fire.js` `heard().falls`: each roof, wall section and chimney drawn falling (`fire-collapse.js`), within each recording's reach (300 to 700 m), at most four at once (a near fall takes a faint one's voice), pitch varied by piece |
 
 Five loops at most and 16 MiB decoded (`CITY_AUDIO_LIMITS`). Each roam's bed comes from the
 jaunts' score by `data/music/roams.json` → `catalog.roam_score` (`recorded-audio.js`
 `roamCueFor`): the city bed before the fire, the fire's rising, inferno and ruins cues by the fire
 clock, the ruins cue in the burnt district; a jaunt's own cue always wins. Levels and the bell's
 pattern are listening choices (liberty L-city-audio-1871-3865). Tests:
-`node --test tools/test_city_audio_1871.mjs`. Not yet heard: steam fire engines (T-3830), falling
-walls, salvage crews' tools.
+`node --test tools/test_city_audio_1871.mjs`. Falls: `node tools/test_fire_collapse.mjs`.
+Not yet heard: steam fire engines (T-3830), salvage crews' tools.
 
 ## Generated music trials (T-3710)
 
