@@ -8223,6 +8223,17 @@ async function boot() {
         jauntList: () => openJauntList(),
         gotoList: () => api.welcome.refresh?.(),
         freeRoam: () => { navigatorUi?.dock(); roamTip.show({ touch: backends.name === 'touch' }); },
+        // T-3863 (the owner, 2026-11-29: "once you have started a roam i did not see a way to
+        // change to the other roam modes"): in 1871 Free roam is three roams, any of them reached
+        // from inside another; `current` marks the one the visitor is in.
+        roams: () => (String(YEAR) !== '1871' ? null : [
+          { id: 'before', current: !fireRoam.bar && !afterRoam.bar,
+            go: () => { fireRoam.bar?.close(); afterRoam.bar?.close(); navigatorUi?.dock(); } },
+          { id: 'fire', current: !!fireRoam.bar,
+            go: () => { navigatorUi?.dock(); void openFireRoam({ at: FIRE_ROAM_FROM, place: 'fire_oleary_barn', rate: 1 }); } },
+          { id: 'after', current: !!afterRoam.bar,
+            go: () => { navigatorUi?.dock(); void openAfterFire({ place: 'court-house' }); } },
+        ]),
         map: () => navigation.setFullVisible(true),
         // T-2654: the Map app's Go (the getting-there style decides how), the active
         // Jaunt's stops for its dotted route, and a ride's remaining waypoints.
