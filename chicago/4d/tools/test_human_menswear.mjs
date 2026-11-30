@@ -121,6 +121,23 @@ const silkMesh = root.children.find((o) => o.name === 'g_lapel_silk_lod0');
 ok(silkMesh.material.name === M.FACING && silkMesh.material !== tie.material && silkMesh.geometry.attributes.position === tie.geometry.attributes.position, 'its own material, the tie\'s points');
 ok(tie.geometry.index.count / 3 === tieGeo.index.count / 3 && silkMesh.geometry.index.count / 3 === tris - tieGeo.index.count / 3, 'the tie keeps its own triangles, the silk the rest');
 ok([...tie.geometry.index.array].every((i) => i < n0), 'the tie draws only its own points');
+// A knot added to the tie as a piece of its own before the lapels were laid (PR 2516) stays the tie's.
+{
+  const t0 = new THREE.PlaneGeometry(0.05, 0.4, 2, 8), knot = new THREE.BoxGeometry(0.02, 0.026, 0.013).translate(0, 0.21, 0.01);
+  const lap = new THREE.PlaneGeometry(0.06, 0.2, 2, 6).translate(0.1, 0, 0);
+  const g = new THREE.BufferGeometry(), parts = [t0, knot, lap], offs = [];
+  let at = 0; for (const q of parts) { offs.push(at); at += q.attributes.position.count; }
+  for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, new THREE.Float32BufferAttribute(parts.flatMap((q) => [...q.attributes[k].array]), parts[0].attributes[k].itemSize));
+  g.setIndex(parts.flatMap((q, j) => [...q.index.array].map((i) => i + offs[j])));
+  g.userData.chicagoLaidFrom = offs[2];
+  const r3 = new THREE.Group(), t3 = skinned(t0.clone(), 'k_four_in_hand_tie_lod0'); r3.add(t3);
+  M.markTies(r3);
+  t3.geometry = skinned(g, 'y').geometry; t3.geometry.userData.chicagoLaidFrom = offs[2];
+  ok(JSON.stringify(M.splitLapelSilk(r3)) === JSON.stringify(['k_lapel_silk_lod0']), 'a knotted tie\'s lapels split off');
+  const s3 = r3.children.find((o) => o.name === 'k_lapel_silk_lod0');
+  ok([...t3.geometry.index.array].every((i) => i < offs[2]) && [...s3.geometry.index.array].every((i) => i >= offs[2]), 'the knot stays with the tie, only the laid silk goes');
+  ok(t3.geometry.index.count === t0.index.count + knot.index.count, 'the tie keeps its own and its knot\'s triangles');
+}
 const skirtsGeo = new THREE.CylinderGeometry(0.2, 0.26, 0.6, 24, 7, true);
 const skirts = skinned(skirtsGeo, 'g_frock_coat_skirts_lod0'); skirts.material.name = 'garment_outer__frock_coat_black';
 const r2 = new THREE.Group(); r2.add(skirts);

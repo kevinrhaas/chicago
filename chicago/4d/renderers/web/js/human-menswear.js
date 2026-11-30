@@ -398,7 +398,8 @@ export function suitWords(dress, { key = '', asset = null, year = null, season =
  * human-frockcoat.js and human-trim.js face a frock coat's lapels and cover its buttons in the silk
  * of the body's own four-in-hand, drawn in the tie's mesh (no mesh, material or draw call of their
  * own), so a tie of any colour but black would have faced every lapel in it. Before they do,
- * markTies notes how many points each tie has of its own; after the levels are worked as cloth,
+ * markTies notes how many points each tie has of its own (and any added before the lapels, a
+ * knot, are its own too); after the levels are worked as cloth,
  * splitLapelSilk gives what was added to it its own mesh: the same points (the attributes are
  * shared, one upload), the triangles not joined to the tie's own, in a clone of the silk named
  * FACING. One more draw a gentleman, every level. Returns the split meshes' names.
@@ -414,7 +415,10 @@ export function splitLapelSilk(root) {
   const ties = [], made = [];
   root?.traverse?.((o) => { if (o.isSkinnedMesh && TIE_PIECE.test(o.name ?? '') && Number.isFinite(o.userData.chicagoTieOwn) && o.geometry?.index && !Array.isArray(o.material)) ties.push(o); });
   for (const tie of ties) {
-    const geo = tie.geometry, idx = geo.index.array, n0 = tie.userData.chicagoTieOwn, n = geo.attributes.position.count;
+    // The tie's own: its points at load, and whatever was added to it before the first point laid
+    // over the coat (human-trim.js chicagoLaidFrom), as a knot built in the tie's own mesh is.
+    const geo = tie.geometry, idx = geo.index.array, n = geo.attributes.position.count;
+    const laid = geo.userData?.chicagoLaidFrom, n0 = Math.max(tie.userData.chicagoTieOwn, Number.isFinite(laid) ? Math.min(laid, n) : 0);
     if (!(n > n0) || !plainAttribute(geo.index)) continue;
     // Joined by triangles to a point of the tie's own: the tie (with the points its refining made).
     const parent = new Int32Array(n).map((_, i) => i);
