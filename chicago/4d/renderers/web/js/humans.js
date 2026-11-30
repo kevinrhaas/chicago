@@ -78,6 +78,7 @@ import { clothHuman } from './fabric.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
+import { markTies, splitLapelSilk, cutSackSkirts, wearCut } from './human-menswear.js';
 // T-3627: the adults jaunts' fight motions (human-fight.js) load with the outing, not with the
 // town; main.js hands them in with useFightMotions, and every hand reads them as it moves.
 let fightModule = null;
@@ -325,7 +326,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     fitSleeves(gltf.scene);
     tailor1835(gltf.scene);
     fitRegulars(gltf.scene, { sceneId });
-    fitFrockCoat(gltf.scene);
+    markTies(gltf.scene); fitFrockCoat(gltf.scene);
     fitGown(gltf.scene);
     fitWaist(gltf.scene);
     engraveSilver(gltf.scene);
@@ -338,6 +339,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       await sliced(bindLayersSteps(gltf.scene));
       await sliced(cullHiddenSteps(gltf.scene));
     }
+    splitLapelSilk(gltf.scene); cutSackSkirts(gltf.scene);   // T-3553: a tie of its own colour, a sack coat's length (human-menswear.js)
     return gltf;
   }
 
@@ -1277,7 +1279,7 @@ export class HumanActor {
     // unnamed staged figure may wear a carded person's dress (`dress_of`).
     const recorded = wornDress(variation?.persons?.[this.instance.appearance?.dress_of ?? this.personId]?.dress ?? null, this);
     const dress = dressInSeason(recorded, dressSeason);
-    if (dress) looked.push(...dressCloth(scene, dress));
+    if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;

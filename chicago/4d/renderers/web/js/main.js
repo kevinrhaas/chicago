@@ -123,6 +123,7 @@ import { createHumanDays, createDayRouter, clearWayOf, JAUNT_LOCALS } from './hu
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
+import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey } from './interact.js';
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound } from './met-found.js';
@@ -7846,7 +7847,11 @@ async function boot() {
       .then(r=>r.ok?r.json():null).catch(()=>null);
     return Promise.all([humanPersons,humanPhotoReferences]).then(([d,photos])=>{
       const r=d?.persons?.[id],photo=photos?.faces?.find(f=>f.id===id&&f.historical?.scene===String(YEAR));
-      let looks = r?.looks ? { ...r.looks, worn: (r?.dress?.seasons?.[api.season?.current ?? 'summer']?.worn ?? r?.dress?.worn) ?? '' } : null;
+      // T-3553: a man's card names the suit he is drawn in (human-menswear.js suitWords).
+      const season = api.season?.current ?? 'summer';
+      const body = r?.scene === '1904' ? (r.dress?.asset ?? bodyOf(null, r.dress)) : null;
+      const worn = body ? suitWords(r.dress, { key: id, asset: body, year: YEAR, season }) : (r?.dress?.seasons?.[season]?.worn ?? r?.dress?.worn);
+      let looks = r?.looks ? { ...r.looks, worn: worn ?? '' } : null;
       if(looks&&photo?.historical?.shape_mode==='new_photo_fit'){
         const h=photo.historical;
         looks={...looks,grade:'reconstructed',basis:h.limits.join(' '),

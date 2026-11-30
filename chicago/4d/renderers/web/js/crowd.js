@@ -331,7 +331,7 @@ function measuringStage(renderer) {
 }
 
 /** fabric.js's mean cover of each pattern (its far fade), so a crowd figure is the cloth's mean. */
-const PATTERN_MEAN = Object.freeze({ stripe: 0.5, check: 0.5, dot: 0.13, sprig: 0.16, damask: 0.3, plaid: 0.45, pinstripe: 0.12 });
+const PATTERN_MEAN = Object.freeze({ stripe: 0.5, check: 0.5, dot: 0.13, sprig: 0.16, damask: 0.3, plaid: 0.45, pinstripe: 0.12, herringbone: 0.5, windowpane: 0.28 });
 const rgbOk = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
 
 /**

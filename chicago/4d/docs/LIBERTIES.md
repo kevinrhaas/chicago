@@ -45143,6 +45143,19 @@ which the cresting and the dormer are re-read on it.
 **Ticket:** T-3553.
 **Recorded:** 2026-11-14.
 
+### L-menswear-3553 — The men's suits, shirts, ties and hats of every year, dealt by each man's id (T-3553, 2026-11-29)
+
+**Decision:** The owner asked, 2026-11-29, for more varied men's clothing ("vary the tie patterns, the shirt color or pattern if you can and the same with the jackets ... maybe even some cut differences"). At load, every man is dealt by his own id (renderers/web/js/human-menswear.js). A 1904 gentleman whose record names only a coat colour gets a frock coat or a sack coat; a suiting from twelve colour families in a plain, pinstripe, chalk-stripe, herringbone, check or windowpane cloth; silk lapel facings; often a waistcoat of his own; striped, grey or matching trousers; a white, cream, pale or striped shirt; a tie of ten colours in five figures; and, where the record names no hat, a derby, silk hat or summer boater. The townsmen of 1871 and 1835 keep their recorded colours and words, with a small shade, a woven figure and their own tie or stock colour. Working men get a striped, checked or chambray shirt only where the record's words give the shirt no colour or pattern. Servants stay in black. A portrait-chosen or visitor-chosen dress is drawn as recorded. Every choice for any named man is reconstructed; no garment of any resident is claimed.
+
+**Shape:** The sack coat is the frock coat's body with its skirts cut at the hip, 0.44 m below the waist seam (a per-asset copy of the skirt piece, shown only when worn). The silk facing of a frock coat's lapels is the part of the tie mesh that carries the lapel silk, split off at load into its own piece so it can take the coat's colour on a sack coat. Neither is a new canonical piece.
+
+**Basis:** Eleven dated Costume Institute garments of 1870–1901 (the Met, open access; `data/sources/met_ci_*`, listed in `docs/RESEARCH/menswear-3553/README.md`) with `loc_underwood_1903_state_street_noonday_stereograph`, `loc_clinedinst_1904_taft_root_frock_coats`, `met_ci_1875_top_hat`, `met_ci_1890_straw_boater` and `loc_leslies_1871_wells_street_briggs_house`. None shows Chicago or anyone drawn here; they are cross-checks for the kinds of cut, cloth, tie and hat, never traced or sampled. How often each was worn is not read from them.
+
+**How to resolve:** A photograph or record of a named man's dress replaces his dealt one. Bow ties, ascots, wing or turned-down collars and a true sack-coat front need new pieces.
+
+**Ticket:** T-3553.
+**Recorded:** 2026-11-29.
+
 ### L-glessner-coach-house-3557 — The Glessner coach-house doors swing inward on their jambs, a dark carriage room behind them, and a carriage's way in off 18th Street
 
 **Decision:** T-3557 (the owner, 2026-11-12, of his photographs of the coach-house doors: "the main coach house door can open and a horse and carriage can enter according to normal standards of how that would work"). The two leaves T-3564 built (L-glessner-coach-doors-3564) swing open and shut, the man door in the left leaf opens for people, and a carriage drives in over the carriage drive (L-glessner-coach-drive-3564) to a stand inside (renderers/web/js/coach-house.js).
