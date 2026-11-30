@@ -15,14 +15,33 @@
 #      chicago/stage (lib.mjs STAGES), so the launch page shows the player what the machine is
 #      doing while they wait;
 #   4. deletes its own machine after ten minutes with nobody connected. Google deletes it after
-#      two hours in any case (maxRunDuration, set by the starter).
+#      two hours in any case (maxRunDuration, set by the starter); on AWS the machine powers itself
+#      off at two hours, which ends it, and the starter ends any that run five minutes past.
 set -uo pipefail
+# Two clouds (the owner, 2026-11-29): on Google the session is in the machine's metadata and its
+# steps go in guest attributes; on AWS (starter/aws.mjs) the session is JSON in the user-data and
+# its steps go in the machine's own tags, chicago:<step>, which its role may write.
 MD=http://metadata.google.internal/computeMetadata/v1
-md() { curl -sf -H 'Metadata-Flavor: Google' "$MD/$1"; }
-guest() { curl -sf -X PUT --data "$2" -H 'Metadata-Flavor: Google' "$MD/instance/guest-attributes/chicago/$1" || true; }
+IMDS=http://169.254.169.254/latest
+CLOUD=google
+grep -qi amazon /sys/class/dmi/id/sys_vendor 2>/dev/null && CLOUD=aws
+if [ "$CLOUD" = aws ]; then
+  IMT=$(curl -sf -m 5 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 21600' "$IMDS/api/token") || { echo "no metadata on this machine"; exit 0; }
+  imds() { curl -sf -H "X-aws-ec2-metadata-token: $IMT" "$IMDS/$1"; }
+  SESSION=$(imds user-data) || { echo "no session on this machine"; exit 0; }
+  ID=$(imds meta-data/instance-id); REGION=$(imds meta-data/placement/region)
+  attr() { jq -er --arg k "$1" '.[$k] // empty' <<<"$SESSION"; }
+  guest() { aws ec2 create-tags --region "$REGION" --resources "$ID" --tags "Key=chicago:$1,Value=$2" >/dev/null 2>&1 || true; }
+  # AWS has no run limit of its own: two hours, then power off, which ends the machine.
+  shutdown -P +120 "two hours: the cloud play session ends" >/dev/null 2>&1 || true
+else
+  md() { curl -sf -H 'Metadata-Flavor: Google' "$MD/$1"; }
+  attr() { md "instance/attributes/$1"; }
+  guest() { curl -sf -X PUT --data "$2" -H 'Metadata-Flavor: Google' "$MD/instance/guest-attributes/chicago/$1" || true; }
+fi
 
-URL=$(md instance/attributes/chicago-url) || { echo "no session on this machine"; exit 0; }
-TOKEN=$(md instance/attributes/session-token)
+URL=$(attr chicago-url) || { echo "no session on this machine"; exit 0; }
+TOKEN=$(attr session-token)
 [[ "$TOKEN" =~ ^[0-9a-f]{32,}$ ]] || { echo "bad session token"; exit 1; }
 [[ "$URL" =~ ^https://[a-z0-9./-]+/$ ]] || { echo "bad town address"; exit 1; }
 # The stream cannot pass the pointer lock through to the player's browser, so the town looks by
@@ -31,14 +50,14 @@ URL="$URL?look=drag"
 guest stage boot
 # One sign-in: the starter's one-hour pass for the player's own account, which the town reads
 # from the address and forgets (js/sign-in.js). Without one the player signs in in the stream.
-PASS=$(md instance/attributes/sign-in-pass || true)
+PASS=$(attr sign-in-pass || true)
 [[ "$PASS" =~ ^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$ ]] && URL="$URL#cloud-signin=$PASS"
-IP=$(md instance/network-interfaces/0/access-configs/0/external-ip)
+if [ "$CLOUD" = aws ]; then IP=$(imds meta-data/public-ipv4); else IP=$(md instance/network-interfaces/0/access-configs/0/external-ip); fi
 SSLIP="${IP//./-}.sslip.io"
 # Clean address (the owner, 2026-11-28): used when the starter's record for it points here, asked
 # of the zone's own name servers so no resolver can hold an early "no such name". It is
 # usually out before the machine has booted; a minute without it means the sslip.io name.
-PLAY=$(md instance/attributes/play-host || true)
+PLAY=$(attr play-host || true)
 [[ "$PLAY" =~ ^[0-9]{4}-[a-z0-9]{4}\.[a-z0-9.-]+\.[a-z]+$ ]] || PLAY=""
 named() {
   local ns
@@ -54,9 +73,13 @@ if [ -n "$PLAY" ] && command -v dig >/dev/null; then
   done
 fi
 echo "serving on $SITES"
-NAME=$(md instance/name)
-ZONE=$(md instance/zone | awk -F/ '{print $NF}')
-PROJECT=$(md project/project-id)
+if [ "$CLOUD" = aws ]; then
+  NAME=$(attr name)
+else
+  NAME=$(md instance/name)
+  ZONE=$(md instance/zone | awk -F/ '{print $NF}')
+  PROJECT=$(md project/project-id)
+fi
 guest ready 0
 guest host ""
 
@@ -189,7 +212,7 @@ done
 # Idle watch: nobody connected for ten minutes ends the session. It counts the time someone was
 # connected, and before the machine goes it tells the starter when and why (T-3795: the owner's
 # list of sessions on the visitors page), proving itself with its own session token.
-STARTER=$(md instance/attributes/starter-url || true)
+STARTER=$(attr starter-url || true)
 [[ "$STARTER" =~ ^https://[a-z0-9.-]+\.run\.app$ ]] || STARTER=""
 idle=0
 connected=0
@@ -207,6 +230,8 @@ while sleep 30; do
         --data "{\"name\":\"$NAME\",\"token\":\"$TOKEN\",\"reason\":\"idle\",\"connected\":$connected}" \
         "$STARTER/ended" >/dev/null || true
     fi
+    # On AWS powering off ends the machine (it was started to terminate on shutdown).
+    [ "$CLOUD" = aws ] && poweroff
     tok=$(md instance/service-accounts/default/token | jq -r .access_token)
     curl -sf -X DELETE -H "Authorization: Bearer $tok" \
       "https://compute.googleapis.com/compute/v1/projects/$PROJECT/zones/$ZONE/instances/$NAME" >/dev/null || poweroff
