@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1305,
+  "count": 1306,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84679,6 +84679,56 @@
       ],
       "work_refs": [
         "T-1934"
+      ]
+    },
+    {
+      "id": "L-1871-outer-street-trees-3885",
+      "title": "The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29 (thread \"List missing 1871 landmarks and features\"), approved filling the gaps found against Theodore R. Davis's bird's-eye view of the city before the fire (Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire, Harper's Weekly 1871 pp. 984-985) and Ruger's 1868 view (A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…). Two of them are filled here."
+        },
+        {
+          "label": "Trees",
+          "text": "the views draw the North and West Sides as streets lined with dense trees, and the model planted its street trees only on the core polygon's house streets (6,693, beside 3,543 sparse context trees, for 1,126 km of street). the lay 1871 street furniture tool now plants the house streets beyond the core's planting (outside the core polygon, and the core's own faces its rule passed over: beyond its reach, or with no house within 30 m of the face's middle, where the nearest house within 80 m names the district) by the core's own rule (one file a side about 30 ft apart, a box 0.55 m in from the kerb, clear of the corners, of every house's door, gate and steps, and of the board crossings; the tree check refuses a trunk on any of them, as the 1904 street-trees-off-paving ruling asks), with the river districts' faces of small frame buildings and frame sheds a little more thinly (about a third of the places empty, and the trees there running more to the cottonwood; the owner, the same day, on the blocks across the South Branch from the lumber district: \"again strange to me there are no trees or foliage here\"), and a tree in the yard behind about half the free-standing houses there (the owner, on an aerial past the forks: \"this area out here seems oddly regular and devoid of foliage\"; the views draw the yards in trees too), on the side away from the street, clear of every house and street; and, the owner the same day, \"make sure there is some correct tree variation as you plant so it does not look oddly uniform\", mixed in kind, size and spacing: 86,413 trees in all, 10,423 of them in yards (41,884 elms, 25,426 soft maples, 19,103 cottonwoods), packed in the 1871 street trees data outer trees."
+        },
+        {
+          "label": "Signs",
+          "text": "the 732 firms Edwards' 1871 directory lists on the downtown block faces were lettered only inside the nine stops' detail rings. Every shop front of the business district outside the rings now carries one flat name board over its storefront: the firm whose listed number falls on it (matched with the rings' fronts in one pass, so a firm is lettered once), else a trade the street's classified listings carry."
+        },
+        {
+          "label": "What is read",
+          "text": "that the North Side and the West Side's house streets were planted and the business district was not (both views); every firm's name, trade and number (as “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every outer tree's place, size and kind: about half drawn as the American elm the core's street trees are, three in ten as the soft (silver) maple and two in ten as the cottonwood, two quick-growing native kinds chosen as likely street trees of the time (a reconstruction; no source here names or counts the city's street trees by kind), a quarter of the faces planted in one kind and the rest mixed tree by tree; the spacing along a face spread by up to half a gap and each trunk moved up to 3 m along the walk, so no two faces repeat; sizes spread over a third of a mature tree's height; and the share of places left empty, by how long a district had been built up: about three in ten on the North, West and South Sides' house streets, nearly half in the mixed neighbourhoods and six in ten in the outer settlement, with a quarter of the trees young (four in ten in the outer settlement). Streets with no houses on them are left unplanted. Which houses have a yard tree, where in the yard it stands, and that the river districts' small frame buildings and sheds had any at all. Every far board's form (one line on a framed board, its colours and face), size and height on a generated front; which front a firm stands on is inferred, as in “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”."
+        },
+        {
+          "label": "How it is drawn",
+          "text": "far off, each kind's outer trees are its own far and distant crowns, instanced (the walkthrough's street canopy code, one set per kind), and past a kilometre or so a crown's mass of eight faces in its own colour, out to a reach set by the Sharpness; the nearest few are handed to the grown wood, so a tree a visitor walks under is a grown tree of its own kind, on a card that names the kind it is drawn as. The far boards are one atlas page at a coarser lettering than the stops' signs, drawn within a few hundred metres of the eye. Both burn on the fire clock (the trees bare, the boards gone) and the trees keep every Season."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a survey or photograph of a particular street's planting; a lot-by-lot source for the business blocks' numbers (as “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”)."
+        },
+        {
+          "label": "Review",
+          "text": "the lay 1871 street furniture tool, the 1871 street trees data, the walkthrough's street canopy code, the walkthrough's street trees code, the walkthrough's tree instances code, the walkthrough's city signs 1871 code, the walkthrough's city fronts code, the walkthrough's city context code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3885)."
+        }
+      ],
+      "work_refs": [
+        "T-3885"
       ]
     },
     {
