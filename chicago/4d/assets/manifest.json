@@ -1,5 +1,15 @@
 {
   "assets": {
+    "academy_of_design_1871__academy_1870_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1527076,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "bfe3e8c7d1eb2fc5995ffcb8995634d79872a015b8f23338f278f9493048836a",
+      "kind": "generated",
+      "phase_id": "academy_1870_1871",
+      "structure_id": "academy_of_design_1871"
+    },
     "agency_striker_log_house__log_1830.glb": {
       "archetype": "log_dwelling",
       "baked_ao": false,
@@ -652,6 +662,16 @@
       "kind": "generated",
       "phase_id": "stable_1834",
       "structure_id": "exchange_coffee_house_stable"
+    },
+    "farwell_hall_1871__hall_1869_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1117112,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a81819d4e01c5087d31b1bcaace7f21462bd44360156a40c3a82e126c00687ff",
+      "kind": "generated",
+      "phase_id": "hall_1869_1871",
+      "structure_id": "farwell_hall_1871"
     },
     "field_leiter_1871__store_1868_1871.glb": {
       "archetype": "landmark_1871",
@@ -1325,6 +1345,16 @@
       "kind": "generated",
       "phase_id": "shop_1833",
       "structure_id": "goss_cobb_saddlery"
+    },
+    "grand_pacific_hotel_1871__hotel_shell_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 6881528,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "b28bff4f77ca006e8229bcbbfc1cfabd138786076377ea5e852bbc440b7c772d",
+      "kind": "generated",
+      "phase_id": "hotel_shell_1871",
+      "structure_id": "grand_pacific_hotel_1871"
     },
     "green_tree_tavern__frame_1833.glb": {
       "archetype": "frame_tavern",
@@ -3260,6 +3290,16 @@
       "phase_id": "draft_1904",
       "structure_id": "ice_cream_works_1605_indiana"
     },
+    "illinois_central_land_department_1871__office_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 666248,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "0a1aacd72b36aa2cc89ff9c31f0a5011bcd4fae2ee710336957e16a7a054c44a",
+      "kind": "generated",
+      "phase_id": "office_1871",
+      "structure_id": "illinois_central_land_department_1871"
+    },
     "inf_artisan_dwelling_west_a__inferred_1835.glb": {
       "archetype": "frame_dwelling",
       "baked_ao": false,
@@ -4087,6 +4127,16 @@
       "kind": "generated",
       "phase_id": "log_1823",
       "structure_id": "mckee_log_house"
+    },
+    "mcvickers_theatre_1871__theatre_1857_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 918168,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "6c7e1f42673cabbaa826eb399bee0d33a27317324459e14bb97fe200af609270",
+      "kind": "generated",
+      "phase_id": "theatre_1857_1871",
+      "structure_id": "mcvickers_theatre_1871"
     },
     "merchants_insurance_building_1871__office_1870_1871.glb": {
       "archetype": "landmark_1871",

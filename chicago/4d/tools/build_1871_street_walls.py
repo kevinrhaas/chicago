@@ -19,7 +19,7 @@ faces round the jaunt stops (the faces `directory_fronts.json` already calibrate
   * `fill`, new attached fronts where a face has none (the side walls and gaps), each sized
     to the gap and set on the face's own front line, never into a row or a landmark;
   * `buildings`, the named buildings these faces held in 1871 that the stops look at
-    (the St. James Hotel, McVicker's Theatre, the long marble block facing the Court House
+    (the St. James Hotel, the long marble block facing the Court House
     square on Clark Street, Crosby's neighbour to the west), each on the rows that stand
     where the sources put it and built to its picture.
 
@@ -132,18 +132,6 @@ BUILDINGS = [
         "identity": "Unnamed: the front standing against Crosby's west wall in Carbutt's card. Its owner and firms are not identified.",
         "place": "The first generated row west of the opera house on Washington Street, as the card shows it.",
         "form": "The card shows five storeys of red brick, plain segmental-headed sash windows on stone sills, round-headed windows in the top storey, a heavy cornice on large scroll brackets, and a ground storey of windows and an arched door over an areaway rather than a shop front.",
-    },
-    {
-        "id": "mcvickers_theatre_1871", "name": "McVicker's Theatre",
-        "rows": ["context1871_core_0116_006_s_r03", "context1871_core_0116_006_s_r04"],
-        "storeys": 4, "eave_m": 17.0, "facade": "brick", "tone": 3,
-        "style": {"heads": "hood", "ground": "porch", "cornice": "bracketed", "tower": True, "awning": False},
-        "lettering": "McVICKER'S THEATRE",
-        "grade": "inferred",
-        "sources": ["edwards_chicago_directory_1871", "andreas_1885_v2", "andreas_1885_v2_mcvickers_theatre_plate"],
-        "identity": "Edwards' 1871 directory lists McVicker's Theatre on 'Madison, bet. Dearborn and State'; Andreas (vol. 2, pp. 597-599) gives its building in 1857 and its remodelling in 1871, when 'nothing but the walls of the old theater remained', reopened on 29 August, six weeks before the fire.",
-        "place": "On Madison Street's south side east of the Tribune building, over the two generated rows there; its exact lots are not recorded, so the place along the block is reconstructed.",
-        "form": "Andreas's engraving (p. 598) of the 1857 theatre: a four-storey brick front with corniced hoods over its windows, a bracketed cornice with the name lettered under it, a belvedere over the middle with its own cornice and flagstaff, and an iron colonnade carrying a balcony across the ground storey. The 1871 remodelling kept the walls, so the front is taken as the engraving shows it; that it kept its porch and belvedere is reconstructed.",
     },
     {
         "id": "clark_street_marble_block_1871", "name": "Marble front facing the Court House square",

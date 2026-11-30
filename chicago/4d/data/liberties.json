@@ -3,8 +3,12 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1338,
+  "count": 1341,
   "names": [
+    {
+      "id": "academy_of_design_1871",
+      "name": "The Chicago Academy of Design, Adams Street"
+    },
     {
       "id": "agency_striker_log_house",
       "name": "The agency striker's log house"
@@ -284,6 +288,10 @@
     {
       "id": "exchange_coffee_house_stable",
       "name": "The Exchange Coffee House's Stable"
+    },
+    {
+      "id": "farwell_hall_1871",
+      "name": "Farwell Hall, Madison Street"
     },
     {
       "id": "field_leiter_1871",
@@ -568,6 +576,10 @@
     {
       "id": "goss_cobb_saddlery",
       "name": "S. B. Cobb's Saddle, Harness and Trunk Manufactory"
+    },
+    {
+      "id": "grand_pacific_hotel_1871",
+      "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets"
     },
     {
       "id": "green_tree_tavern",
@@ -1346,6 +1358,10 @@
       "name": "1605–1613 Indiana Avenue — the Thompson-Reid and Collins Bros. ice-cream works, building"
     },
     {
+      "id": "illinois_central_land_department_1871",
+      "name": "The Illinois Central Land Department, Michigan Avenue"
+    },
+    {
       "id": "inf_*",
       "name": "every inf building"
     },
@@ -1704,6 +1720,10 @@
     {
       "id": "mckee_log_house",
       "name": "David McKee's log house"
+    },
+    {
+      "id": "mcvickers_theatre_1871",
+      "name": "McVicker's Theatre, Madison Street"
     },
     {
       "id": "merchants_insurance_building_1871",
@@ -3620,6 +3640,10 @@
     {
       "id": "sears_meeker_house_1815_prairie_coach_house",
       "name": "1815 S. Prairie Avenue — the alley building of the house at 1815"
+    },
+    {
+      "id": "second_presbyterian_church_1871",
+      "name": "Second Presbyterian Church, Wabash Avenue and Washington Street"
     },
     {
       "id": "second_presbyterian_church_1936_michigan",
@@ -86145,6 +86169,238 @@
       ],
       "work_refs": [
         "T-3869"
+      ]
+    },
+    {
+      "id": "L-1871-greene-clark-refinements-3918",
+      "title": "Field & Leiter, the Palmer House and the Second Presbyterian Church re-read from their photographs: what the pictures do not say",
+      "section": "per_subject",
+      "subjects": [
+        "second_presbyterian_church_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_church_1871",
+          "phase": "church_1851_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_church_1871",
+          "phase": "church_1851_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, choosing from the 1871 pictures he shared: rebuild the Palmer House and Field, Leiter & Co. to their photographs and build the Second Presbyterian Church from its photograph and its 1866 lithograph. This entry adds to “The other downtown fire landmarks (the Tremont House, Crosby's Opera House, Field, Leiter & Co., the Palmer House, the Tribune building): what their pictures and texts do not say”, which stands for both stores except where this replaces it."
+        },
+        {
+          "label": "What is attested",
+          "text": "Field & Leiter's ground storey and four storeys over it, its twelve State Street bays, round-arched windows between smooth marble pilasters, the cornice with its open balustrade, the round-dormered mansard and the pavilions (the Clark album's photograph, C. R. (Charles R.) Clark, 'Chicago pre-fire: Field Leiter & Co.', mounted…, camera solved; the 1870 trade card for the pavilions' mansards). The Palmer House's window heads storey by storey, its rusticated piers, dormers and Quincy Street arcade (P. B. Greene's No. 142, P. B. Greene, 'Palmer House, cor. State and Quincy Sts.', stereograph No. 142…). The Second Presbyterian Church's front, tower, clock, belfry, spire, turret, buttresses and fence (the Clark album's photograph, C. R. (Charles R.) Clark, 'Chicago pre-fire: Second Presbyterian Church'…, camera solved), its seven-bay side (the Jevne and Almini plate, Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…), its bituminous limestone and its burning (Andreas vol. 2, p. 417; the Clark album's photograph of the ruins)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the Palmer House's heights, read through the camera of Andreas's engraving (p. 509), which was drawn from Greene's spot; Field & Leiter's storey heights through its photograph's camera, against the plan's frontage."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the church's size: no text read gives it, so its front (25 m) is taken off the photograph against its main door, assumed 4.7 m high, and its length (45 m) off the lithograph's proportion; every height the church's camera returns rests on that front. Its clerestory lights, its north side (built as the south one) and its east end, which no picture shows. The stone's shade, one even tone darker than the town's Lemont limestone, where the stone was spotted dark with petroleum; the great window's tracery, drawn as one plain pointed light. Field & Leiter's sixth storey in Andreas's engraving is not built: the photograph shows none. The Palmer House's Quincy Street front past the corner section, its far end and the rear."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the church's dimensions in a congregation history or a builder's notice; a second photograph of its Washington Street side; a Library of Congress or Newberry copy of Greene's No. 142 to solve the Palmer House's camera on the photograph itself."
+        },
+        {
+          "label": "Covers",
+          "text": "`second_presbyterian_church_1871.church_1851_1871.footprint`, `second_presbyterian_church_1871.church_1851_1871.form.wall_material`"
+        },
+        {
+          "label": "Review",
+          "text": "node the photo match tool the newberry clark prefire data (and the Field & Leiter and Palmer House views), python3 the landmarks generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3918)."
+        }
+      ],
+      "work_refs": [
+        "T-3918"
+      ]
+    },
+    {
+      "id": "L-1871-signs-balconies-3919",
+      "title": "The Tremont House's and Crosby's Opera House's name boards, balconies and flags",
+      "section": "per_subject",
+      "subjects": [
+        "crosbys_opera_house_1871",
+        "tremont_house_1",
+        "tremont_house_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, choosing from the 1871 pictures he shared: add the Tremont's and Crosby's signs, balconies and roof furniture."
+        },
+        {
+          "label": "What is attested",
+          "text": "the firms: Edward Emerson (hats and caps, 85 Lake) and J. Beers (clothing, 89 Lake) on the Tremont's Lake Street front; J. Bauer & Co. (music, 69 Washington), Root & Cady (67 Washington), W. W. Kimball (pianos) and the Art Gallery at Crosby's (Edwards' 1871 directory). The boards' words and places: Jevne and Almini's 1866 lithographs (Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…, Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…), Carbutt's stereograph of Crosby's (Bauer, Root & Cady, the name panel) and the Clark album's photograph (the Art Gallery board). The Tremont's iron balconies along Lake Street, and a flag on each staff, from the lithographs."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the 1866 boards of firms still at those numbers in 1871 still hung there; the balconies' heights at the second and third floors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the boards' letter faces, colours and exact lengths; the Kimball board's word PIANOS (the directory's trade); the MICHIGAN CENTRAL R.R. board, which is the 1866 picture's and is not checked for 1871; the balconies' depth (0.9 m) and the Art Gallery board's bracket. The flags are the 37-star flag of 1867-1877, flying, where both stereographs caught the staffs bare."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a legible photograph of either front from 1870-71."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the paint landmark sheets tool The Tremont House, Lake and Dearborn Streets Crosby's Opera House, Washington Street, then node the photo match tool on the carbutt 55 data and Crosby's Opera House, Washington Street/the carbutt 139 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3919)."
+        }
+      ],
+      "work_refs": [
+        "T-3919"
+      ]
+    },
+    {
+      "id": "L-1871-missing-five-3920",
+      "title": "The Grand Pacific, McVicker's, Farwell Hall, the Academy of Design and the Illinois Central Land Department",
+      "section": "per_subject",
+      "subjects": [
+        "academy_of_design_1871",
+        "farwell_hall_1871",
+        "grand_pacific_hotel_1871",
+        "illinois_central_land_department_1871",
+        "mcvickers_theatre_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "academy_of_design_1871",
+          "phase": "academy_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "farwell_hall_1871",
+          "phase": "hall_1869_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "farwell_hall_1871",
+          "phase": "hall_1869_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "farwell_hall_1871",
+          "phase": "hall_1869_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "grand_pacific_hotel_1871",
+          "phase": "hotel_shell_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "mcvickers_theatre_1871",
+          "phase": "theatre_1857_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "mcvickers_theatre_1871",
+          "phase": "theatre_1857_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, choosing from the 1871 pictures he shared: build the five downtown buildings the 1871 scene lacked."
+        },
+        {
+          "label": "What is attested",
+          "text": "each building's name, place and use (Edwards' 1871 directory; Andreas vol. 2, pp. 413, 510, 558, 597-599). McVicker's front, belvedere, colonnade, lettering and auditorium side from Andreas's engraving (p. 598), and the Academy's front, its 80 by 75 feet and its Cleveland stone from Andreas (p. 558), each built to its engraving through a solved camera. The Grand Pacific's six storeys, Italian style, four grand entrances, the whole block and its roofed, unopened state in October 1871 (Andreas p. 510); its open ground storey, paired windows and raised pavilions from the Clark album's three photographs of its ruins. The Land Department's brick and iron floors from the Clark album's photograph of its ruins."
+        },
+        {
+          "label": "What is inferred",
+          "text": "McVicker's and Farwell Hall's places along Madison Street and the Academy's along Adams, from the directory's numbers spaced between the cross streets (McVicker's on the lots east of the Tribune, where the street fronts that stood for it were); that McVicker's 1871 remodelling kept the front as engraved in 1857."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Farwell Hall entire (its front, size, hall and name board; no picture is known); the Land Department entire but its brick (size, front, storeys, name board, place along the block); the Grand Pacific's storey heights, window heads, pavilion mansards, porches and chimneys; McVicker's 55 m depth and its eagle and window crowns drawn plain; the Academy's statues as blocks and its crest unlettered; every building's colour where the pictures give none."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of Farwell Hall, of the Land Department standing, or of the Grand Pacific finished; a survey of the lots."
+        },
+        {
+          "label": "Covers",
+          "text": "`mcvickers_theatre_1871.theatre_1857_1871.footprint`, `mcvickers_theatre_1871.theatre_1857_1871.form.wall_material`, `grand_pacific_hotel_1871.hotel_shell_1871.form.wall_material`, `farwell_hall_1871.hall_1869_1871.footprint`, `farwell_hall_1871.hall_1869_1871.form.composition`, `farwell_hall_1871.hall_1869_1871.form.wall_material`, `academy_of_design_1871.academy_1870_1871.form.wall_material`, `illinois_central_land_department_1871.built`, `illinois_central_land_department_1871.office_1871.documented_range`, `illinois_central_land_department_1871.office_1871.footprint`, `illinois_central_land_department_1871.office_1871.form.composition`, `illinois_central_land_department_1871.office_1871.form.wall_material`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets,McVicker's Theatre, Madison Street,Farwell Hall, Madison Street,The Chicago Academy of Design, Adams Street,The Illinois Central Land Department, Michigan Avenue, then node the photo match tool on the andreas p598 data and The Chicago Academy of Design, Adams Street/the andreas p558 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3920)."
+        }
+      ],
+      "work_refs": [
+        "T-3920"
       ]
     },
     {

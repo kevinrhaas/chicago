@@ -1,0 +1,258 @@
+{
+ "id": "illinois_central_land_department_1871",
+ "name": "The Illinois Central Land Department, Michigan Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "office_building",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The railroad's land office: 'Illinois Central Land Department Building, East side Michigan av. bet. Lake and South Water' (Edwards 1871, the list of buildings); 'Land Department, Illinois Central R. R. 58 Michigan av.' (the same directory)."
+ },
+ "built": {
+  "value": 1871,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Standing when the 1871 directory was compiled; its building date is not found."
+ },
+ "research_note": "THE ILLINOIS CENTRAL LAND DEPARTMENT, built by T-3920 for the 1871 scene: the railroad's land office building on the east side of Michigan Avenue between Lake and South Water Streets (Edwards 1871), where the company sold the lands of its federal grant. The C. R. Clark album photographed its ruins (the Newberry); no picture of it standing is known, so its form is reconstructed.",
+ "phases": [
+  {
+   "id": "office_1871",
+   "documented_range": {
+    "from": "1871-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "newberry_clark_fire_ic_land_office_ruins"
+    ],
+    "note": "In the 1871 directory; burned in the fire, as the Clark album's photograph of its ruins shows. The range opens at the directory's year, not at its building."
+   },
+   "position": {
+    "utm_e": 448198.7,
+    "utm_n": 4637329.8,
+    "rotation_deg": 359.4,
+    "symbolic_location": "East side of Michigan Avenue between Lake and South Water Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its front on the east building line of Michigan Avenue, on the block the directory names; its place along the block is reconstructed (midway). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 1126.0 N -66.0.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      20.0,
+      0
+     ],
+     [
+      20.0,
+      18.0
+     ],
+     [
+      0,
+      18.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "No text read gives its size; reconstructed as a three-storey office of 20 by 18 m."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "fire": {
+       "fate": "collapses",
+       "sources": [
+        "newberry_clark_fire_ic_land_office_ruins"
+       ],
+       "note": "Burned and fell in: the Clark album's photograph shows a heap of brick with one end wall standing and the iron of its floors hanging, a board in the rubble giving the office's new address."
+      },
+      "blocks": [
+       {
+        "name": "the Land Department building",
+        "box": [
+         0,
+         0,
+         20.0,
+         18.0
+        ],
+        "storeys": [
+         4.6,
+         4.0,
+         3.8
+        ],
+        "wall": "brick_cream",
+        "belts": [
+         1
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.8,
+         "brackets": 0.7
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.4,
+            "h": 2.9,
+            "sill": 0.8,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 4,
+           "margin": 2.4
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 4,
+           "margin": 2.4
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "E": "blank"
+        },
+        "confidence": "reconstructed",
+        "note": "A three-storey office of brick with stone trim, its door in the middle of the Michigan Avenue front; the brick and the iron floors are the ruins' photograph's, the rest reconstructed."
+       }
+      ],
+      "lettered": [
+       {
+        "board": "ic_land",
+        "line": [
+         [
+          0.0,
+          13.4
+         ],
+         [
+          0.0,
+          6.6
+         ]
+        ],
+        "z": [
+         4.05,
+         4.5
+        ],
+        "d": 0.06,
+        "back": "wood_trim",
+        "confidence": "reconstructed",
+        "note": "The department's name over its door; the board's wording follows the directory's heading and its place and lettering are reconstructed."
+       }
+      ],
+      "sheet": "illinois_central_land_department_1871",
+      "note": "The Illinois Central Railroad's Land Department building, 'east side Michigan av. bet. Lake and South Water' (Edwards 1871). Only its ruins are pictured (the Clark album), a collapsed brick building with iron floor beams; the building's size and front are reconstructed."
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "newberry_clark_fire_ic_land_office_ruins",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Reconstructed; its brick and iron floors from the ruins' photograph."
+    },
+    "wall_material": {
+     "value": "Brick",
+     "confidence": "inferred",
+     "sources": [
+      "newberry_clark_fire_ic_land_office_ruins"
+     ],
+     "note": "Brick walls and iron floor beams in the photograph of the ruins.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3920 (2026-11-30): the Illinois Central Land Department stands in the 1871 scene on the landmark_1871 archetype, its form reconstructed."
+  }
+ ]
+}

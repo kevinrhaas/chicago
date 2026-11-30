@@ -1464,6 +1464,26 @@
   "palmer_house_1871": {
    "fate": "walls_stand"
   },
+  "mcvickers_theatre_1871": {
+   "fate": "walls_stand",
+   "note": "Burned six weeks after its reopening (Andreas vol. 2, p. 599); that its walls stood is reconstructed."
+  },
+  "grand_pacific_hotel_1871": {
+   "fate": "walls_stand",
+   "note": "Burned before it opened, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510); its walls stand in the Clark album's photographs."
+  },
+  "farwell_hall_1871": {
+   "fate": "collapses",
+   "note": "'Swept away by the fire of 1871' (Andreas vol. 2, p. 413)."
+  },
+  "academy_of_design_1871": {
+   "fate": "walls_stand",
+   "note": "Fell after daylight at nearly the same time as the Palmer House (Andreas vol. 2, p. 739); that its front stood is reconstructed."
+  },
+  "illinois_central_land_department_1871": {
+   "fate": "collapses",
+   "note": "Fell in: the Clark album's photograph shows a heap of brick with one end wall standing."
+  },
   "second_presbyterian_church_1871": {
    "fate": "walls_stand",
    "note": "Burned out; its walls and tower stood, as the Clark album's photograph of the ruins shows."
