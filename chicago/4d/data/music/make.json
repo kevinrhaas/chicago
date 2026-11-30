@@ -1,17 +1,18 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-3889 (owner, 2026-11-29: \"go ahead and implement them\"): keep all five time-portal takes of run 46316220622 as score originals",
+  "request": "T-3889: host the five time-portal cues' deliveries (2026-11-29); clear host after the run",
   "cues": "",
   "max_usd": 0,
-  "host": [],
-  "keep": {
-    "run": 46316220622,
-    "files": {
-      "portal-now--elevenlabs.mp3": "62-portal-now.mp3",
-      "portal-1904--elevenlabs.mp3": "63-portal-1904.mp3",
-      "portal-1871--elevenlabs.mp3": "64-portal-1871.mp3",
-      "portal-1835--elevenlabs.mp3": "65-portal-1835.mp3",
-      "portal-1812--elevenlabs.mp3": "66-portal-1812.mp3"
-    }
-  }
+  "host": [
+    "score/score-portal-now.ogg",
+    "score/score-portal-now.m4a",
+    "score/score-portal-1904.ogg",
+    "score/score-portal-1904.m4a",
+    "score/score-portal-1871.ogg",
+    "score/score-portal-1871.m4a",
+    "score/score-portal-1835.ogg",
+    "score/score-portal-1835.m4a",
+    "score/score-portal-1812.ogg",
+    "score/score-portal-1812.m4a"
+  ]
 }

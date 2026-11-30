@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const web = path.join(here, '../renderers/web');
 const load = rel => import(pathToFileURL(path.join(web, rel)).href);
 const { eraFor, ERA_BANDS, createTimePortal } = await load('js/time-portal.js');
-const { trackFor, transitLevel, createTransitMusic, MIN_HOLD_MS } = await load('js/transit-music.js');
+const { trackFor, transitLevel, createTransitMusic, MIN_HOLD_MS, FADE_MS } = await load('js/transit-music.js');
 const { createTimeStream } = await load('js/time-stream.js');
 
 // Era bands: newest first, every year in exactly one, the four towns each in their own.
@@ -58,23 +58,24 @@ assert.match(css, /:not\(\[data-landing\]\)/, "the device's entry never override
   assert.equal(bare.state.era, '1904');
 }
 
-// The score: the destination's own opening in the present, then each era's theme.
-assert.equal(trackFor('now', 1871), 'score-jaunt-opening-1871');
-assert.equal(trackFor('1904', 1835), 'ragtime-trolley-hop');
-assert.equal(trackFor('1871', 1871), 'score-bed-1871-city');
-assert.equal(trackFor('1835', 1812), '1-border-ballad');
-assert.equal(trackFor('1812', 1812), '7-reel-of-the-frontier-3');
+// The score: the trip's own cues (T-3889), one per era, the same on every destination's trip.
+for (const b of ERA_BANDS) assert.equal(trackFor(b.era, 1835), `score-portal-${b.era}`);
+assert.equal(trackFor('1904', 1812), trackFor('1904', 1871), 'a shared stretch sounds alike');
+assert.equal(trackFor('1950s'), null);
 {
   const catalog = JSON.parse(readFileSync(path.join(web, 'audio/catalog.json'), 'utf8'));
-  for (const target of [1812, 1835, 1871, 1904]) {
-    for (const era of ['now', ...ERA_BANDS.map(b => b.era).filter(e => e !== 'now' && Number(e) >= target)]) {
-      const id = trackFor(era, target);
-      const a = catalog.assets.find(x => x.id === id);
-      assert.ok(a && a.kind === 'music' && a.runtime_enabled !== false, `${id} is a playable cue in the catalogue`);
-      assert.match(String(a.rights || a.provenance || ''), /\S/, `${id} carries its rights`);
-    }
+  for (const b of ERA_BANDS) {
+    const id = trackFor(b.era);
+    const a = catalog.assets.find(x => x.id === id);
+    assert.ok(a && a.kind === 'music' && a.runtime_enabled !== false && a.playlist === false, `${id} is a playable score cue, off the era playlists`);
+    assert.equal(a.loop, true, `${id} loops seamlessly for a long load`);
+    assert.ok(a.duration_s > 40 && a.opus && a.aac, `${id} has its deliveries`);
+    assert.match(a.rights, /\S/, `${id} carries its rights`);
+    assert.match(a.provenance, /T-3889/);
+    assert.doesNotMatch(a.provenance, /cut from the owner's fixed recording, never/, `${id} claims no cut of the fixed recording`);
   }
 }
+assert.ok(FADE_MS >= 2000 && FADE_MS < MIN_HOLD_MS, 'eras hand over in a long crossfade, finished before the next may start');
 
 // Opt-in: silent by default; Sound with Music on plays; the launch page's music carries over.
 assert.equal(transitLevel({}), 0);
@@ -89,7 +90,7 @@ assert.equal(transitLevel({ launchMusic: 'off' }), 0);
   let clock = 0, fetched = 0, level = 0;
   const made = [];
   const pending = [];
-  const catalog = { assets: ['score-jaunt-opening-1871', 'ragtime-trolley-hop', 'score-bed-1871-city'].map(id => ({ id, kind: 'music', opus: `score/${id}.ogg`, aac: `score/${id}.m4a` })) };
+  const catalog = { assets: ['score-portal-now', 'score-portal-1904', 'score-portal-1871'].map(id => ({ id, kind: 'music', opus: `score/${id}.ogg`, aac: `score/${id}.m4a` })) };
   const music = createTransitMusic({ targetYear: 1871, catalogUrl: 'https://x.test/walk/audio/catalog.json', level: () => level,
     fetcher: async () => { fetched++; return { ok: true, json: async () => catalog }; },
     makeAudio: () => { const a = { canPlayType: () => 'probably', play: async () => {}, pause() {}, removeAttribute() {}, volume: 1 }; made.push(a); return a; },
@@ -100,20 +101,20 @@ assert.equal(transitLevel({ launchMusic: 'off' }), 0);
   level = 0.5;
   music.sync();
   await new Promise(r => setTimeout(r, 0));
-  assert.equal(music.state.playing, 'score-jaunt-opening-1871');
-  assert.match(made.at(-1).src, /score\/score-jaunt-opening-1871\.ogg$/);
+  assert.equal(music.state.playing, 'score-portal-now');
+  assert.match(made.at(-1).src, /score\/score-portal-now\.ogg$/);
   clock += 300; music.era('1904');
   clock += 300; music.era('1871');
-  assert.equal(music.state.playing, 'score-jaunt-opening-1871', 'held inside MIN_HOLD_MS');
+  assert.equal(music.state.playing, 'score-portal-now', 'held inside MIN_HOLD_MS');
   assert.equal(pending.length, 1, 'one switch queued, not two');
   clock += MIN_HOLD_MS; pending.shift()();
   await new Promise(r => setTimeout(r, 0));
-  assert.equal(music.state.playing, 'score-bed-1871-city', 'the queued switch plays the latest era');
-  assert.ok(!music.state.voices.some(v => v.id === 'ragtime-trolley-hop'), 'the era passed in a blink never played');
+  assert.equal(music.state.playing, 'score-portal-1871', 'the queued switch plays the latest era');
+  assert.ok(!music.state.voices.some(v => v.id === 'score-portal-1904'), 'the era passed in a blink never played');
   music.land();
   assert.ok(music.state.voices.every(v => v.target === 0), 'landing lets every voice go');
   clock += MIN_HOLD_MS * 2; music.era('1812');
-  assert.equal(music.state.playing, 'score-bed-1871-city', 'nothing starts after landing');
+  assert.equal(music.state.playing, 'score-portal-1871', 'nothing starts after landing');
 }
 
 // One stream: a caption whose time is up moves onto the tape; the tape keeps the newest few.
@@ -154,4 +155,4 @@ assert.equal(transitLevel({ launchMusic: 'off' }), 0);
   assert.match(main, /onYear: year => \{ api\.portal\?\.year\(year\);/, 'the ticker drives the portal');
 }
 
-console.log('TIME PORTAL PASS — one clock: era colours and themes off the ticker, NOW row, one stream, opt-in music held and let go');
+console.log('TIME PORTAL PASS — one clock: era colours and the portal’s own cues off the ticker, NOW row, one stream, opt-in music held and let go');

@@ -294,6 +294,14 @@ nothing it makes is played by the app.
   run's `music-takes` artifact with fal's receipt; hosted deliveries go to the media host as
   `media/<sha256>.<ext>` and are verified there. Clear `cues` after a run: every change to the
   file runs it again, including the merge into dev.
+- **Keeping takes (T-3889).** A session cannot download a run's artifact, so the workflow takes
+  the owner's chosen takes in itself: `make.json` `keep` (`{"run": <id>, "files": {"<take>":
+  "<original name>"}}`) reads that run's `music-takes` back and commits the files, and fal's
+  receipt as `receipts/run-<id>.json`, under `assets/audio/originals/score-v1/` on the pushed
+  branch (never main), without making anything again. Clear `keep` after.
+- **The time portal (T-3889).** The arrival's trip has five cues of its own (`portal-*`, one per
+  stretch of years, `js/transit-music.js`), encoded with the jaunts' cues as seamless loops at
+  -20 LUFS, since no voice sits over them.
 - **Plan first.** `node tools/fal_music.mjs --plan` lists every clip and its list price
   (read from each model's `https://fal.ai/models/<id>/llms.txt` on 2026-11-20; three cues on
   four models is $2.75). `--make --out DIR` refuses a run over `--max-usd` (default $5).

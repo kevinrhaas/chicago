@@ -6244,6 +6244,156 @@
       }
     },
     {
+      "id": "score-portal-now",
+      "kind": "music",
+      "era": "now",
+      "title": "Time Portal: the Present",
+      "playlist": false,
+      "score_role": "bed",
+      "loop": true,
+      "duration_s": 55.0,
+      "original": "assets/audio/originals/score-v1/62-portal-now.mp3",
+      "original_integrity": {
+        "bytes": 960514,
+        "sha256": "c163c51eb75e79d602c2b9f00da3142e65bdfb5304eed72b2e672fdbda1cfb5b"
+      },
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-29; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -9.70 dB from -10.3 to -20 LUFS integrated; leading silence and closing fade cut (58.0 s body); tail crossfaded 3 s equal-power into the head for a seamless loop; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-portal-now.ogg",
+      "aac": "score/score-portal-now.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 431445,
+          "sha256": "e453c9123ef46a8a8524681909565fad43242c46bfe3644453dd554e1639b8ba"
+        },
+        "aac": {
+          "bytes": 783466,
+          "sha256": "57e09666ce02a2efdb6e0ce9f3516ec38468630407c14cae4702a8a02e7acbca"
+        }
+      }
+    },
+    {
+      "id": "score-portal-1904",
+      "kind": "music",
+      "era": "1904",
+      "title": "Time Portal: the Avenue Years",
+      "playlist": false,
+      "score_role": "bed",
+      "loop": true,
+      "duration_s": 53.0,
+      "original": "assets/audio/originals/score-v1/63-portal-1904.mp3",
+      "original_integrity": {
+        "bytes": 960514,
+        "sha256": "6aff6d8159bdc01fcb0695a8374696b21179b1fc7b1bdffe580478bb31304d05"
+      },
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-29; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -8.70 dB from -11.3 to -20 LUFS integrated; leading silence and closing fade cut (56.0 s body); tail crossfaded 3 s equal-power into the head for a seamless loop; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-portal-1904.ogg",
+      "aac": "score/score-portal-1904.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 441581,
+          "sha256": "31847a5f906e5acb8e3cb2fd6ea6e2665c78f50da9cd66a46870fbda2541a780"
+        },
+        "aac": {
+          "bytes": 754431,
+          "sha256": "209651b6cb2a9537bd2bf3203ebf8326d18c7b8df893b6cecb055dc64ce90b54"
+        }
+      }
+    },
+    {
+      "id": "score-portal-1871",
+      "kind": "music",
+      "era": "1871",
+      "title": "Time Portal: the Wooden City",
+      "playlist": false,
+      "score_role": "bed",
+      "loop": true,
+      "duration_s": 53.0,
+      "original": "assets/audio/originals/score-v1/64-portal-1871.mp3",
+      "original_integrity": {
+        "bytes": 960514,
+        "sha256": "ce9fc0cac872e37715ef102ec32bb83f810d18054f95e2386d2cf9e5b37a4ca4"
+      },
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-29; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -9.30 dB from -10.7 to -20 LUFS integrated; leading silence and closing fade cut (56.0 s body); tail crossfaded 3 s equal-power into the head for a seamless loop; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-portal-1871.ogg",
+      "aac": "score/score-portal-1871.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 429545,
+          "sha256": "0b4132554e8a48d7a0bdc9d79646c1c0514218dbc96698a6799a7686ba624856"
+        },
+        "aac": {
+          "bytes": 755739,
+          "sha256": "bacc5df3c92c0821200c33309f379d1291fbd5f5bc8e1fd6a687f1989473b777"
+        }
+      }
+    },
+    {
+      "id": "score-portal-1835",
+      "kind": "music",
+      "era": "1835",
+      "title": "Time Portal: the River Town",
+      "playlist": false,
+      "score_role": "bed",
+      "loop": true,
+      "duration_s": 52.0,
+      "original": "assets/audio/originals/score-v1/65-portal-1835.mp3",
+      "original_integrity": {
+        "bytes": 960514,
+        "sha256": "3bc9f14e8042f4a7afa5e5c7fe94699aca4776046b8b08074d2fa1699329d542"
+      },
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-29; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -8.70 dB from -11.3 to -20 LUFS integrated; leading silence and closing fade cut (55.0 s body); tail crossfaded 3 s equal-power into the head for a seamless loop; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-portal-1835.ogg",
+      "aac": "score/score-portal-1835.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 445009,
+          "sha256": "fe7ac007c39a32519878d755cdde37426c20aae266f4c475abc124e363f4fdb7"
+        },
+        "aac": {
+          "bytes": 741999,
+          "sha256": "e9f8b760ec067ef6a2b47dd7faaec2683c382928c4c932c3f763c93a9847fd03"
+        }
+      }
+    },
+    {
+      "id": "score-portal-1812",
+      "kind": "music",
+      "era": "1812",
+      "title": "Time Portal: the Fort",
+      "playlist": false,
+      "score_role": "bed",
+      "loop": true,
+      "duration_s": 54.0,
+      "original": "assets/audio/originals/score-v1/66-portal-1812.mp3",
+      "original_integrity": {
+        "bytes": 960514,
+        "sha256": "ec5169f913943abc98fed7e9be9e77a5a83d4ffe9d89387f7a65644308a77ea9"
+      },
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-29; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -7.60 dB from -12.4 to -20 LUFS integrated; leading silence and closing fade cut (57.0 s body); tail crossfaded 3 s equal-power into the head for a seamless loop; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-portal-1812.ogg",
+      "aac": "score/score-portal-1812.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 472242,
+          "sha256": "4333dd6ed4ddf84ef08a00e6b8dbdd5762e3bad5ce29302978e8bbb3bde0bb8b"
+        },
+        "aac": {
+          "bytes": 770072,
+          "sha256": "4340248e533e404a6cf3489533e6de84cc2a6c608d8ccfec8dafdcbf0bbfc565"
+        }
+      }
+    },
+    {
       "id": "wind",
       "kind": "environment",
       "title": "Wind through leaves",

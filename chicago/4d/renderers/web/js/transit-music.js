@@ -2,32 +2,34 @@
  * T-3889 — the music of the trip (owner, 2026-11-29: "time travel music … fade in and out music
  * themes from time period but keep it all consistent … time it with the music").
  *
- * No new audio: the trip is played from the project's own score (audio/catalog.json, the same
- * owner-selected cues the town and the jaunts use, every one cut from the one main theme, so the
- * whole trip stays in one voice — and T-3532 stands: nothing here is synthesised). It opens on the
- * destination's own jaunt opening while the ticker is in the present, and as the ticker enters each
- * era (js/time-portal.js ERA_BANDS) that era's theme fades in over the last: ragtime through the
- * Prairie Avenue years, the wooden city before the fire, the river town, the fort. A caption
- * passing swells it, as the portal swells; landing lets it go over a few seconds, and the town's
- * own music takes over when the visitor starts to roam (T-3544).
+ * The trip has its own five cues in the project's score (audio/catalog.json `score-portal-*`,
+ * T-3889: the owner asked for "dramatic and exciting music for the time travel sequences based on
+ * year", chose to have them made and kept all five). Each is the main theme's Portage hook driven
+ * hard in one era's band, so the whole trip stays in one voice while the period changes under it;
+ * recorded, as T-3532 requires: nothing here is synthesised. It opens on the present's cue, and as
+ * the ticker enters each era (js/time-portal.js ERA_BANDS) that era's cue crossfades in over the
+ * last. Every cue loops seamlessly (tools/prepare_audio.py crossfades its tail into its head), so
+ * a load that outlasts a cue's minute just keeps going (owner, 2026-11-29: "fade them into each
+ * other so they will sound seamless if it goes longer than 60sec"). A caption passing swells it,
+ * as the portal swells; landing lets it go over a few seconds, and the town's own music takes over
+ * when the visitor starts to roam (T-3544).
  *
  * Opt-in, as all of the town's sound is: it plays only when Sound is on with Music above zero, or
  * when the visitor had the launch page's music playing as they left it (that page's own switch).
  * Nothing is fetched otherwise. A browser that will not play before a tap starts it on the first.
  */
 
-/** Each era's theme. `now` is the destination's own opening, so every trip begins in its key. */
-export function trackFor(era, targetYear) {
-  if (era === 'now') return `score-jaunt-opening-${targetYear}`;
-  // The liveliest cue each era has (owner, 2026-11-29: "dramatic and exciting … based on year"):
-  // a driving ragtime, the frontier fiddle ballad and reel. 1871 has only its underscore so far.
-  return ({ 1904: 'ragtime-trolley-hop', 1871: 'score-bed-1871-city', 1835: '1-border-ballad', 1812: '7-reel-of-the-frontier-3' })[era] ?? null;
+/** Each era's cue. Every destination's trip passes through the same cues, so a trip to 1835 and
+ * a trip to 1904 sound alike for the stretch they share. */
+export function trackFor(era) {
+  return ['now', '1904', '1871', '1835', '1812'].includes(era) ? `score-portal-${era}` : null;
 }
 
 /** An era must hold this long before the next one takes over: a fast trip that crosses three eras in
  * a second plays the latest of them, not a stutter of all three. */
-export const MIN_HOLD_MS = 2200;
-export const FADE_MS = 1400;
+export const MIN_HOLD_MS = 3000;
+/** One era's cue handing over to the next: long enough to read as a hand-off, not a cut. */
+export const FADE_MS = 2800;
 export const LAND_FADE_MS = 3200;
 /** A caption's swell: up by this factor and back over SWELL_MS. */
 export const SWELL = 1.45;

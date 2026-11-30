@@ -173,7 +173,7 @@ def score_jaunts(encode=True):
         out.append({'id': key, 'kind': 'music', 'era': cue['era'], 'title': cue['title'], 'playlist': False,
             'score_role': cue['role'], 'loop': cue['loop'],
             'duration_s': round(len(pcm) / sr, 3), 'original': cue['file'], 'original_integrity': fingerprint(file),
-            'provenance': 'Generated for the app through fal (ElevenLabs Music; Stable Audio 2.5 inpainting for joins), from the cue plans in data/music/score.json, and selected by the owner, ' + cue.get('selected', '2026-11-20 (T-3710)') + '. The main theme\'s phrases are cut from the owner\'s fixed recording, never regenerated. Instrumental; a modern score in period colours, not a period composition or performance.',
+            'provenance': cue.get('provenance') or 'Generated for the app through fal (ElevenLabs Music; Stable Audio 2.5 inpainting for joins), from the cue plans in data/music/score.json, and selected by the owner, ' + cue.get('selected', '2026-11-20 (T-3710)') + '. The main theme\'s phrases are cut from the owner\'s fixed recording, never regenerated. Instrumental; a modern score in period colours, not a period composition or performance.',
             'rights': 'Generated on the owner\'s fal account for use in the app, ' + cue.get('selected', '2026-11-20 (T-3710)')[:10] + '; owner authorized use and distribution in the app. No open asset licence asserted.',
             'processing': f'MP3 decoded to 48 kHz stereo; static gain {gain_db:+.2f} dB from {source_lufs:.1f} to {cue["lufs"]} LUFS integrated; {shape}; Opus {RAGTIME_OPUS} VBR, AAC-LC {RAGTIME_AAC} fallback. No compression, limiting or EQ.',
             'opus': str(opus.relative_to(OUT)), 'aac': str(aac.relative_to(OUT)),
