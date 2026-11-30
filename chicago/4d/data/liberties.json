@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1326,
+  "count": 1338,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -116,6 +116,10 @@
     {
       "id": "chicago_democrat_office",
       "name": "The Chicago Democrat Office"
+    },
+    {
+      "id": "chicago_historical_society_1871",
+      "name": "The Chicago Historical Society"
     },
     {
       "id": "chicago_lighthouse_1832",
@@ -1219,7 +1223,7 @@
     },
     {
       "id": "house_2101_prairie_coach_house",
-      "name": "2101 S. Prairie Avenue — the alley building of the house at 2101"
+      "name": "2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end"
     },
     {
       "id": "house_2106_calumet",
@@ -1267,7 +1271,7 @@
     },
     {
       "id": "house_2120_prairie_coach_house",
-      "name": "2120 S. Prairie Avenue — the alley building of the house at 2120"
+      "name": "2120 Prairie Avenue: the brick alley building with a stone front toward the house"
     },
     {
       "id": "house_2123_prairie",
@@ -3598,6 +3602,10 @@
       "name": "2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses"
     },
     {
+      "id": "rush_medical_college_1871",
+      "name": "Rush Medical College"
+    },
+    {
       "id": "sauganash_hotel",
       "name": "Sauganash Hotel"
     },
@@ -3758,6 +3766,14 @@
       "name": "2140 S. Prairie Avenue — the alley building of the house at 2140"
     },
     {
+      "id": "university_grounds_1871",
+      "name": "The University of Chicago's grounds"
+    },
+    {
+      "id": "university_of_chicago_1871",
+      "name": "The University of Chicago"
+    },
+    {
       "id": "wabansia_doctors_barn",
       "name": "The doctor's barn in Wabansia"
     },
@@ -3816,6 +3832,10 @@
     {
       "id": "wheeler_kohn_house_2018_calumet_coach_house",
       "name": "2018 S. Calumet Avenue — the alley building of the house at 2018"
+    },
+    {
+      "id": "white_stockings_ball_grounds_1871",
+      "name": "The White Stockings' ball grounds"
     },
     {
       "id": "wolf_point_tavern",
@@ -18545,18 +18565,20 @@
       "id": "L219",
       "title": "Seventy roofs are told who entered their ground by a survey grid nobody traced",
       "section": "per_subject",
-      "subjects": [],
+      "subjects": [
+        "rush_medical_college_1871"
+      ],
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 138
+        "count": 141
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 138 structures (136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 141 structures (139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18584,6 +18606,7 @@
         }
       ],
       "work_refs": [
+        "T-3888",
         "T-3886",
         "T-3688",
         "T-2485",
@@ -36143,18 +36166,6 @@
         },
         {
           "domain": "structure",
-          "structure": "house_2120_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "house_2120_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "murdoch_house_2130_prairie_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -36219,7 +36230,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `house_2120_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2120_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
+          "text": "`buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -36264,6 +36275,10 @@
         {
           "label": "Retired in part",
           "text": "2112's alley building, the Rothschild barn, by earlier work, which refined it in place on the K12 coach-house kit under `“The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks”`, under the same id 2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses, as one rectangle between two party walls on the outline and window marks the sheet draws; its draft attributes are gone."
+        },
+        {
+          "label": "Retired in part",
+          "text": "2120's alley building, by earlier work, which refined it in place on the K12 coach-house kit under `“The alley building behind 2120 Prairie, built from the K12 kit between two party walls with the stone front the 1911 sheet draws toward the house”`, under the same id 2120 Prairie Avenue: the brick alley building with a stone front toward the house, as one brick rectangle with a stone front toward the house between two party walls, on the outline and window marks the sheet draws; its draft attributes are gone."
         },
         {
           "label": "Retired in part",
@@ -37653,18 +37668,6 @@
         },
         {
           "domain": "structure",
-          "structure": "house_2101_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "house_2101_prairie_coach_house",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "reid_house_2013_prairie_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -37693,7 +37696,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`armour_house_2115_prairie_coach_house.draft_1904.form.draft_elevation`, `armour_house_2115_prairie_coach_house.draft_1904.form.draft`, `house_2101_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2101_prairie_coach_house.draft_1904.form.draft`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`."
+          "text": "`armour_house_2115_prairie_coach_house.draft_1904.form.draft_elevation`, `armour_house_2115_prairie_coach_house.draft_1904.form.draft`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`."
         },
         {
           "label": "Decision",
@@ -37769,7 +37772,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "2127-2129, the double building of flats, by earlier work (the S19 package), which refined it in place on the K01 frontage kit under `“2127-2129 Prairie, the double building of flats, refined from the district draft onto K01: its plan, party wall, two stoops and three-storey rear porch off the 1911 sheet, everything above the plan a bounded design”`, under the same id; its draft attributes are gone, its closed two-storey frame range at the rear rebuilt as the sheet's open three-storey porch (2141 stays open ground, as this draft left it). **2027's alley barn retired from this liberty by earlier work (2026-11-25):** 2027 Prairie Avenue: the brick barn on the alley now stands as the K12 coach house under `“The brick barn on the alley behind 2027 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same id, on the outline, storeys, brick and window mark the sheet draws; its draft attributes are gone. **2001's and 2009's alley buildings retired from this liberty by earlier work (2026-11-26):** 2001 Prairie Avenue: the brick stable on the alley at 20th Street and 2009 Prairie Avenue (Meyer): the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2001 Prairie on 20th Street, built from the K12 kit at its alley end's width on the outline the 1911 sheet draws”` and `“The brick stable behind the Meyer house at 2009 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys and brick the sheet draws (2001's at its alley end's width, 2009's with its window mark); their draft attributes are gone. **2011's and 2017's alley buildings retired from this liberty by earlier work (2026-11-26):** 2011 Prairie Avenue: the brick stable on the alley and 2017 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2011 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2017 Prairie, built from the K12 kit in mirror image on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, brick and window marks the sheet draws (2011's between two party walls, 2017's with its party wall on the north lot line); their draft attributes are gone. **2031's and 2033's alley buildings retired from this liberty by earlier work (2026-11-27):** 2031 Prairie Avenue: the brick stable on the alley and 2033 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2033 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws, each between two party walls; their draft attributes are gone. **2109's and 2123's alley buildings retired from this liberty by earlier work (2026-11-27):** 2109 Prairie Avenue: the brick stable on the alley and 2123 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2109 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2123 Prairie, built from the K12 kit with its party wall to the north and an open south gable, on the outline the 1911 sheet draws and its two window marks”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws (2109's between two party walls, 2123's with its party wall on the north lot line and its open gable to the south); their draft attributes are gone. **2125's alley building retired from this liberty by earlier work (2026-11-27):** 2125 Prairie Avenue: the frame stable on the alley now stands as a K12 coach house under `“The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, frame and stable's X the sheet draws, in the kit's frame with an open gable at each end; its draft attributes are gone. **2021's alley building retired from this liberty by earlier work (2026-11-28):** 2021 Prairie Avenue: the brick garage on the alley with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2021 Prairie, built from the K12 kit free at both gables, its one-storey south end as the kit's range and the gable over it tin-clad, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; its draft attributes are gone."
+          "text": "2127-2129, the double building of flats, by earlier work (the S19 package), which refined it in place on the K01 frontage kit under `“2127-2129 Prairie, the double building of flats, refined from the district draft onto K01: its plan, party wall, two stoops and three-storey rear porch off the 1911 sheet, everything above the plan a bounded design”`, under the same id; its draft attributes are gone, its closed two-storey frame range at the rear rebuilt as the sheet's open three-storey porch (2141 stays open ground, as this draft left it). **2027's alley barn retired from this liberty by earlier work (2026-11-25):** 2027 Prairie Avenue: the brick barn on the alley now stands as the K12 coach house under `“The brick barn on the alley behind 2027 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same id, on the outline, storeys, brick and window mark the sheet draws; its draft attributes are gone. **2001's and 2009's alley buildings retired from this liberty by earlier work (2026-11-26):** 2001 Prairie Avenue: the brick stable on the alley at 20th Street and 2009 Prairie Avenue (Meyer): the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2001 Prairie on 20th Street, built from the K12 kit at its alley end's width on the outline the 1911 sheet draws”` and `“The brick stable behind the Meyer house at 2009 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys and brick the sheet draws (2001's at its alley end's width, 2009's with its window mark); their draft attributes are gone. **2011's and 2017's alley buildings retired from this liberty by earlier work (2026-11-26):** 2011 Prairie Avenue: the brick stable on the alley and 2017 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2011 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2017 Prairie, built from the K12 kit in mirror image on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, brick and window marks the sheet draws (2011's between two party walls, 2017's with its party wall on the north lot line); their draft attributes are gone. **2031's and 2033's alley buildings retired from this liberty by earlier work (2026-11-27):** 2031 Prairie Avenue: the brick stable on the alley and 2033 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2033 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws, each between two party walls; their draft attributes are gone. **2109's and 2123's alley buildings retired from this liberty by earlier work (2026-11-27):** 2109 Prairie Avenue: the brick stable on the alley and 2123 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2109 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2123 Prairie, built from the K12 kit with its party wall to the north and an open south gable, on the outline the 1911 sheet draws and its two window marks”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws (2109's between two party walls, 2123's with its party wall on the north lot line and its open gable to the south); their draft attributes are gone. **2125's alley building retired from this liberty by earlier work (2026-11-27):** 2125 Prairie Avenue: the frame stable on the alley now stands as a K12 coach house under `“The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, frame and stable's X the sheet draws, in the kit's frame with an open gable at each end; its draft attributes are gone. **2021's alley building retired from this liberty by earlier work (2026-11-28):** 2021 Prairie Avenue: the brick garage on the alley with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2021 Prairie, built from the K12 kit free at both gables, its one-storey south end as the kit's range and the gable over it tin-clad, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; its draft attributes are gone. **2101's alley building retired from this liberty by earlier work (2026-11-29):** 2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2101 Prairie, on the 21st Street corner, built from the K12 kit free at its north gable with its one-storey south end as the kit's range, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick and window mark the sheet draws, free at its north gable on the 21st Street lot line, with its one-storey south end as the kit's range against 2109's stable; its draft attributes are gone."
         },
         {
           "label": "Recorded",
@@ -53664,7 +53667,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "217 East Twentieth Street, the corner rowhouse, by later work, which refined it in place on the K01 frontage kit under `“217 East Twentieth Street, the corner rowhouse, refined from the district draft onto K01: its plan off the 1911 sheet, its red brick, round-headed lights and copper corner oriel off three 2009 photographs of the surviving house, the rest the kits'”`, under the same id; its draft attributes are gone. 213 and 215 by later work, which refined them in place on the K01 frontage kit under `“213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'”`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by later work (the X02 package), which refined it in place on the K01 frontage kit under `“2008 Calumet, the Hanford house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, south flank and roof off the 1883 Inland Architect plate, the rest the kits'”`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are 's). Second Presbyterian's tower and east front, in part, by later work: its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `“Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain”`; the south flank, the hall and the north aisle range keep the draft's sash until later work."
+          "text": "217 East Twentieth Street, the corner rowhouse, by later work, which refined it in place on the K01 frontage kit under `“217 East Twentieth Street, the corner rowhouse, refined from the district draft onto K01: its plan off the 1911 sheet, its red brick, round-headed lights and copper corner oriel off three 2009 photographs of the surviving house, the rest the kits'”`, under the same id; its draft attributes are gone. 213 and 215 by later work, which refined them in place on the K01 frontage kit under `“213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'”`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by later work (the X02 package), which refined it in place on the K01 frontage kit under `“2008 Calumet, the Hanford house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, south flank and roof off the 1883 Inland Architect plate, the rest the kits'”`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are 's). Second Presbyterian's tower and east front, in part, by later work: its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `“Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain”`; its south flank and the hall's south gable, in part, by later work, dressed from HABS IL-328 sheet 4 and the 1901 Tribune cut under `“Second Presbyterian's south flank and hall gable: one drawn bay repeated, and the cut's north half left for the next piece”`; the north aisle range and the hall's other faces keep the draft's sash."
         },
         {
           "label": "Decision",
@@ -82167,6 +82170,59 @@
       ]
     },
     {
+      "id": "L-k12-2120-stone-front-1937",
+      "title": "The alley building behind 2120 Prairie, built from the K12 kit between two party walls with the stone front the 1911 sheet draws toward the house",
+      "section": "per_subject",
+      "subjects": [
+        "house_2120_prairie",
+        "house_2120_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "house_2120_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_2120_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_2120_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the district draft's alley building behind 2120 Prairie Avenue is refined in place, under its own id 2120 Prairie Avenue: the brick alley building with a stone front toward the house, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”), facing the alley on its west (alley side: west), under the kit's gable, with a party wall at both ends (east end: party), as 2112's (“The Rothschild barn behind 2112 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its two window marks”) is, and its yard wall laid in stone (yard face: stone, a kit option this piece of work adds). **What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, by darkness centroids through the sheet's fitted similarity (the method that gives 2112's committed columns 474.00 and 520.37 again): one plain two-storey rectangle on the alley line, 9.53 m deep (columns 474.23 and 525.49) and 15.21 m between its own wall lines (rows 1288.17 and 1370.00), each on a lot line; pink, the key's brick, with the key's blue strip along its whole yard face, the key's 'Brick building with stone front'; '2' storeys; lettered VACANT 1ST / DRESS MAKING 2ND; no roof line, wing or porch; the key's fire-wall sign at the alley end of its north and its south wall; two of the key's window marks on the alley wall, centred 2.74 m and 12.72 m south of the north wall line. Its north wall stands 0.40 m from 2112's barn and its south wall 0.56 m from 2126's stable. The draft's trace had followed the lettering, and its census row read the stone as an alley face; both are gone. Not read: the wall-thickness figures inside the end walls, a mark half-way along the stone strip and a small circle at its south end. **The date.** The 1911 sheet and the census's carry-back (present as mapped); the range claims 1904 and no more. **What is invented.** The roof: the kit's 40-degree gable, its ridge along the alley between the two party walls (the sheet draws none); the party walls' parapets and their 0.5 m returns past both eaves. The use for 1904 (a barn or carriage shed; both lettered uses are 1911's). The split of the two storeys into the kit's 3.6 m carriage room and 2.7 m loft. The stone: the sheet gives that the face toward the house is stone, not its kind, tone or coursing, and the strip's width is the key's convention, so the wall keeps the kit's 13-inch thickness on the outline and is laid in the kit's plain dressed stone. Every opening but the two marks' places: on the alley, a carriage bay 3.0 m clear between the marks under the loft hatch and hoist, a man door, a loft sash over each mark and over the door; on the stone yard face, a door toward the house and three stable sash, a loft sash over each. The kit's 1.8 m basement, its brick colour and 13-inch walls, its slate. **What is not.** The outline, its place, the two storeys, the brick, the stone front's face, the two party walls and the two window marks' places are the sheet's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a view down the alley or from the house's rear, a permit, or a full-resolution copy of sheet 35 (which would read the wall figures and the two unread marks) would place the openings, the roof and the stone."
+        },
+        {
+          "label": "Covers",
+          "text": "`house_2120_prairie_coach_house.as_standing_1904.form.coach_house`, `house_2120_prairie_coach_house.as_standing_1904.form.stories`, `house_2120_prairie_coach_house.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-1937)."
+        }
+      ],
+      "work_refs": [
+        "T-1937",
+        "T-1842"
+      ]
+    },
+    {
       "id": "L-k12-2031-stable-1938",
       "title": "The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark",
       "section": "per_subject",
@@ -82451,6 +82507,64 @@
         {
           "label": "Recorded",
           "text": "2026-11-28 (T-1938)."
+        }
+      ],
+      "work_refs": [
+        "T-1938"
+      ]
+    },
+    {
+      "id": "L-k12-2101-garage-1938",
+      "title": "The brick garage behind 2101 Prairie, on the 21st Street corner, built from the K12 kit free at its north gable with its one-storey south end as the kit's range, on the outline the 1911 sheet draws",
+      "section": "per_subject",
+      "subjects": [
+        "house_2101_prairie",
+        "house_2101_prairie_coach_house"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "house_2101_prairie_coach_house",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_2101_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_2101_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_2101_prairie_coach_house",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the district draft's alley building behind 2101 Prairie Avenue is refined in place, under its own id 2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”), facing the alley on its east (alley side: east) and built in mirror image (`mirror`), so that its east gable is the south end, exactly as 2021's garage is (“The brick garage behind 2021 Prairie, built from the K12 kit free at both gables, its one-storey south end as the kit's range and the gable over it tin-clad, on the outline the 1911 sheet draws”): free at the north gable (west end: gable), the one-storey south end the kit's range as deep as the body. The kit is unchanged. **What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, measured between line centres by median darkness profiles and carried by the sheet's fitted similarity: the alley line at column 1171.66, on which the alley wall is drawn (2109's record read 1171.94 south of it); the west wall at column 1126.98 (1127.56 along the south end, within a pixel: one line), so 8.30 m deep; the north wall at row 994.89, on the 21st Street lot line, which runs on west across the yard on the same row; the line between the two-storey body and its one-storey south end at row 1084.71; the south end's wall at row 1118.70, on the 2101/2109 lot line (row 1119.04), with 2109's stable standing against it (its record read its north wall 1118.64) and the key's fire-wall ticks on the alley line at that junction, which are 2109's party wall's. So the body is 16.69 m along the alley and the south end 6.32 m more, 23.01 m in all. '2' over the body and '1' over the south end; pink (brick) throughout, the line between the parts drawn dark as the outer walls are, with a break in it and a small mark lettered across it near the yard wall that this copy does not resolve; GARAGE lettered in the body; a window mark (a cross) on the body's alley wall 10.15 m from the north wall; a solid dot in each part's south-east corner. The house's two-storey rear part stands 12.65 m west of the yard wall (column 1058.92, rows 1032-1078), a small frame porch drawn on its rear wall at rows 1060-1072. The draft had fitted two rectangles, 6.5 x 15.5 m and 6.5 x 7.0 m, both two storeys. Inferred for 1904 as every reading of these sheets is. **The date.** Nothing read dates the building before the 1911 sheet; that it stood by 1904 is the census's carry-back (s35-2101-rear, present as mapped), which the district draft already made. GARAGE is the 1911 sheet's word and is not read as the 1904 use (the kit's restriction no 1911 use labels); the building is built as the house's stable and coach house, and that use is reconstructed. **What is invented.** The north end is the kit's open gable, the building's face to 21st Street, since nothing marks it a fire wall and nothing stands beyond it; the sheet draws no mark on it and it carries no opening. The south end is the kit's one-storey range at its 3.2 m under a flat felted roof, as deep as the body, its end wall standing against 2109's party wall; the gable over its roof is brick. The sheet draws no roof form for either part. The openings are the kit's laid out for this plan: on the body's alley wall, from the north end, a carriage bay 3.0 m clear under the loft hatch and hoist, a man door, a stable sash, the window mark as a stable sash (centred at 10.15 m) and a second carriage bay, each but the first with a loft sash over it; on the south end's alley wall a door and a stable sash, and on its yard wall a door and a stable sash; on the body's yard wall a stable sash, a door where the walk from the house meets it and three stable sash, each with a loft sash. The workyard is the kit's: a 2.4 m brick apron along the yard wall and a walk to the house's rear wall at the frame porch, read as the kitchen door. The roof is the kit's gable with the ridge along the alley at its 40 degrees, a verge at each gable; no dormer and no ventilator. The kit's storey heights (3.6 m and 2.7 m to the eave) and its 1.8 m basement, reached by nothing. Flat colours. **Left out.** The two solid dots, read as the key's vertical steam boilers as the sheet's other dots are read in this project: the kit has no stack and the sheet draws none. The break in the line between body and south end and the mark lettered across it, too coarse on this copy to read (an opening between the parts would be inside the building and unseen). **What is not.** The outline, its place on the lot, the storeys of each part, the brick and the window mark's place are the map's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of 21st Street east of Prairie or of the alley behind the 2100 block, a finer copy of sheet 35, or a building permit for the building, entered as a source, gives its openings, roofs, use and date their true form."
+        },
+        {
+          "label": "Covers",
+          "text": "`house_2101_prairie_coach_house.as_standing_1904.form.coach_house`, `house_2101_prairie_coach_house.as_standing_1904.form.stories`, `house_2101_prairie_coach_house.as_standing_1904.form.construction`, `house_2101_prairie_coach_house.function`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-1938)."
         }
       ],
       "work_refs": [
@@ -84740,6 +84854,36 @@
       ]
     },
     {
+      "id": "L-lumber-slips-3880",
+      "title": "The lumber district's six slips are cut into the South Branch's north bank in 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Cut the six slips Mitchell's 1870 map draws and names west of Halsted Street, Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals, into the 1871 context's ground as water, from their heads to the South Branch. Their centrelines are read off the map's raster and held to it by the map fit's reprojection check (the plan data `slips`). The generic lots and lattice streets the slips' water or banks take are dropped, and the rest of the context city keeps every lot, street and id it had. The district's ten lumber yards stand along the slips' banks between the plan's cross streets, and a landmark standing in a slip fails the landmark check."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin (1871), p. 119: \"In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch\"; p. 163: several slips, the largest the South Chicago Dock Company's, opposite Bridgeport. Andreas, vol. 2, p. 582: the company \"purchased large tracts of land in the region now known as the lumber district, and, by making slips and docking the property, made a valuable and remunerative district\". Mitchell's 1870 map for the six slips' courses and names."
+        },
+        {
+          "label": "Limits",
+          "text": "Each slip is 20 m wide, the printed slip's width (about five pixels between its edges); no survey of the slips is used. The water stands at the shared zero datum and the bed at the context river's depth; the banks are the terrain's 10 m transition, with no timber dock faces drawn. Two dark strokes on the south bank opposite (near Quarry Street) may be slips too and are not cut. The yards' spots and sizes are this project's. The context's generic stand-ins still stand where a yard's piles run over them."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3880"
+      ]
+    },
+    {
       "id": "L-skyline-landmarks-3859",
       "title": "Churches, elevators, works and their stacks in the 1871 and 1904 context cities",
       "section": "per_subject",
@@ -84961,6 +85105,268 @@
       ],
       "work_refs": [
         "T-1934"
+      ]
+    },
+    {
+      "id": "L-2ndpres-flank-hall-3838",
+      "title": "Second Presbyterian's south flank and hall gable: one drawn bay repeated, and the cut's north half left for the next piece",
+      "section": "per_subject",
+      "subjects": [
+        "second_presbyterian_church_1936_michigan"
+      ],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Second Presbyterian's south flank and the parish hall's south gable (1936 S. Michigan Avenue) are dressed in place on the Gothic church kit from HABS IL-328 sheet 4 (the south elevation, read at its 20-foot bar, 41.2 px/m on the library copy; its printed levels, grade to 80'-1\" and 87'-8 1/4\", agree with the bar to 0.2 m) and sheet 2 (the plan, at its feet bar), and checked through the solved cameras on the 1901 Tribune cut (the tribune 1901 data) and Sloan's photograph: the aisle wall to 11.8 m under the roof's lower slope, with the main roof's pitch raised to 53.8 degrees so its ridge stays at 26.7 m; five stepped buttresses at the plan's centres; in each of six bays a two-light pointed window over three small lancets; the clerestory as one long gabled dormer 1.3 m in, three square-headed lights a bay; the hall's gable centred on the plan's south doorway (1.4 m west of the draft's), its rose, its five lancets, its doorway between paired lancets, its pinnacled corner buttresses, its clipped slate peak and its tall stack; and the lower chancel and stair range between the hall and the nave under a hipped roof."
+        },
+        {
+          "label": "What is attested",
+          "text": "the hall's gable and every opening on it, the pinnacles' and the stack's heights, and the west bay of the flank (its window, small lancets, clerestory lights, wall top and roof), all on sheet 4; the buttresses' places on sheet 2; the flank's buttressed bays and clerestory band, and the hall's pinnacle and stack, in both pictures."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the five bays east of the west one repeat it (sheet 4 draws only the west bay, and the pictures see the flank too obliquely to count its windows); the clerestory is one continuous dormer, where the pictures may show a run of gablets; the chancel and stair range's eave (12.6 m) and its roof, whose south end sheet 4 draws as an octagonal turret roof, drawn as a hip; the stack's depth behind the gable, which an elevation cannot give."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the clipped peak's slate is a triangle laid on the gable's face, not a hipped plane leaning back; the infill between the east front's coping and the lowered roof line is a flat stone slab; the buttress stage heights (5, 9 and 11.3 m) are set to step under the aisle eave, not read."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the 1901 Tribune cut draws the east front's north half as a narrower gable with a tall pinnacle turret at its north foot and a lower bay beyond it, where the model carries one gable across the whole front; that reopens earlier work's front and is the next piece's, with the belfry's open arches and the image-gate sign-off. A picture of the flank square-on, or HABS IL-328's other south-elevation sheet, would settle the bays east of the west one."
+        },
+        {
+          "label": "Review",
+          "text": "an image in the research notes on photo match, an image in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3838)."
+        }
+      ],
+      "work_refs": [
+        "T-3837",
+        "T-3838"
+      ]
+    },
+    {
+      "id": "L-living-plant-wind-3866",
+      "title": "Kitchen crops and grown trees share a rooted world gust",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "existing garden crops, fields and backyard rows bend with the traveling gust used by the trees and heard in the wind. Whole-plant flex and leaf-tip freedom are bounded reconstructed coefficients, packed into one byte per vertex; roots, soil, supports, poles and rigid ground produce do not move as foliage. Color, sun shadows and point shadows use the same deformation. Light keeps coarse bend and withholds fine flutter. Grown plants convert the shared world displacement into each planting's local frame so different yaw/scale no longer turns the wind; attached wall vines retain their outward-only local clearance. Distance hysteresis limits repeated switches around a garden level boundary. These are visual approximations, not a simulation of measured plant mechanics or historical weather."
+        },
+        {
+          "label": "Evidence",
+          "text": "the existing plant shapes, positions, seasonal crop recipes and gust basis remain L-other work-dooryard-gardens, L-other work-gardens-1812, L-other work-forks-cornfield-1812, “The 1904 house lots' front yards: lawns as the photographs show them, and a few period plants by rule where no picture shows the lot” and “One gust rhythm for the swaying plants and the wind you hear”. This changes no species occurrence, historical planting position, root support or climate record. Existing template and graphics ceilings remain the acceptance bar."
+        },
+        {
+          "label": "How to resolve",
+          "text": "observed species/age motion, branch stiffness and wind measurements can replace the current bounded oscillators and tip weights."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (L-living-plant-wind-3866)."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
+      ]
+    },
+    {
+      "id": "L-wild-vine-seasons-3866",
+      "title": "Wild climbers lose summer leaves and decorations",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "wild grape and creeper use the same dated crown coverage and leaf-size choice as the grown woody plants, while their supporting strands and surviving leaf anchors remain fixed. Summer-derived native shrub flowers and vine fruit are explicitly summer decorations, rather than persisting through every alternate season. Existing ornamental yard recipes that intentionally keep fall heads or hips retain those choices. These broad viewing-season windows and deterministic coverage ranks are reconstructed appearance, not observed flowering or harvest dates in a historical year."
+        },
+        {
+          "label": "Evidence",
+          "text": "existing species identities, July community recipes and declared seasonal viewing basis under “Every tree is grown from its species' habit, with painted bark and leaves”, “The 1904 Season setting: spring, fall and winter drawn on a scene dated 1 July”, “Folded plant lighting and the four seasonal viewing choices” and “A continuous seasonal viewing model”. No historical species, flowering record, date or planting position is added."
+        },
+        {
+          "label": "How to resolve",
+          "text": "dated observations by species and locality could replace broad decoration windows and leaf-growth curves."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (L-wild-vine-seasons-3866)."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
+      ]
+    },
+    {
+      "id": "L-wabansia-garden-3866",
+      "title": "Period crops inside the doctor's accepted Wabansia garden",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "the existing 13 by 17 metre doctor's garden enclosure in Wabansia receives four reconstructed 0.9 by 7 metre beds in its north-east corner, leaving its west gate and east-running path clear. Seven potato placements, five cabbages, six carrot drills, two currant and two gooseberry bushes total 22 crop placements. Bed layout, crop choices, counts, spacing, size, orientation, and continuation as a kitchen garden on 1 July 1835 are reconstructed; the old 89 garden objects, fence, house, barn, ground base and path are preserved. Only the new bed surfaces overlay their existing ground."
+        },
+        {
+          "label": "Evidence",
+          "text": "the wabansia doctors garden data already accepts the garden attached to the doctor's house from The Chicago Democrat. Vol. I, No. 1 (November 26, 1833) through Vol. II, No. 18…, claim the Chicago Democrat of 1834-07-16 (16 July 1834, p. 3 col. 2). That advertisement attests a garden, not any crop or bed. The later printing M'Mahon, Bernard. The American Gardener's Calendar bounds ordinary period kitchen-garden practice already used for the town; it is a proxy, not a contemporary account of this household. The enclosure's continuation to the scene date retains its existing inferred documented range."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an account, inventory or plan of this household's garden could replace the reconstructed species, layout and planting counts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (L-wabansia-garden-3866)."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
+      ]
+    },
+    {
+      "id": "L-clipped-foliage-3866",
+      "title": "Leafy interiors for clipped ornamental forms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Liberty",
+          "text": "clipped ornamental arborvitae cones, columns, globes and standards use reconstructed interior foliage sprays in place of a closed, flat-colored opaque crown body. The sprays use the existing scale-leaf mask and remain inside the existing clipped envelope, with bounded near/mid/far counts. This changes the rendering of the existing reconstructed nursery forms, including the two globe shrubs at 1824 Prairie in 1904; it does not identify a new historical species, plant, planting position, pruning date or practice at that household. Existing supporting branches and outer sprays remain. Their seasonal foliage and visibility follow the existing plant's rules."
+        },
+        {
+          "label": "Evidence",
+          "text": "the accepted ornamental identities and placements remain under “The 1904 house lots' front yards: lawns as the photographs show them, and a few period plants by rule where no picture shows the lot” and the clipped terrace forms under “Pullman's court between the palm house and 18th Street: terraces, flights, landing, sunken court and awning read off 16555 and the 1894 plate, and the palm house's dome crowned”. The owner's 29 November 2026 walking screenshot at 1824 Prairie exposed the opaque green interior body as a rendering defect; it is not a period image or evidence for the historical planting."
+        },
+        {
+          "label": "How to resolve",
+          "text": "species-specific close foliage references and period images of the individual plantings could refine the reconstructed interior, density and clipped silhouettes without promoting this appearance choice to an observed historical plant."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (L-clipped-foliage-3866)."
+        }
+      ],
+      "work_refs": [
+        "T-3866"
+      ]
+    },
+    {
+      "id": "L-1871-birdseye-edges-3888",
+      "title": "The ball grounds, the University, Rush and the Historical Society built from their pictures and words; the tomb and the canal works as plain masses; the depot yard behind the ball grounds",
+      "section": "per_subject",
+      "subjects": [
+        "chicago_historical_society_1871",
+        "merchants_insurance_building_1871",
+        "rush_medical_college_1871",
+        "university_grounds_1871",
+        "university_of_chicago_1871",
+        "white_stockings_ball_grounds_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "university_grounds_1871",
+          "phase": "grounds_1866_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "white_stockings_ball_grounds_1871",
+          "phase": "grounds_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-29",
+      "revised": "2026-11-30",
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, approved filling the gaps found against Theodore Davis's bird's-eye view (Harper's Weekly 1871, LOC 74693213), seven landmarks: the White Stockings' ball ground (Davis no. 3), the old University of Chicago with the Dearborn Observatory, the Douglas tomb, the Chicago Historical Society, Rush Medical College, the canal's entrance at Bridgeport (no. 41) and Sheridan's headquarters in the Merchants' Building (no. 27). The same day he ruled that the first, plain-mass versions were not enough: \"make all of those photographic matches like the walls of the ballpark don't look like a fence and the university building surface does not look real and there should be more campus there? And paths and such and same with the ballpark and stands... scoreboard and ads and seats\". So four are now landmark 1871 structures built from their pictures and words (The White Stockings' ball grounds, The University of Chicago with The University of Chicago's grounds, Rush Medical College, The Chicago Historical Society); the tomb and the canal works stay `massing` landmarks in the research data, for want of a picture of them as they stood in 1871. Sheridan's headquarters is earlier work's The Merchants' Insurance Company's Building, LaSalle and Washington Streets, built from the engraving in its own advertisement; this piece of work's plain mass of it (merchants building sheridan hq 1871) is withdrawn in its favour. That evening he asked that the depot yard behind the ball grounds stop reading as a bare grey sheet the row's backs butt against, with paths, piles and working areas, an answer to how the row's rears met the railway, and a way in for the trains at the train shed; and late that night that the tracks must not just end at the ballpark; so the yard is built out too (ic yard fence 1871, michigan row back yards 1871, ic yard coal stage 1871, ic yard water tank 1871, ic depot platforms 1871, ic yard tool house 1871, ic yard switch shanty 1871, ic yard tie stacks 1871, the ground ic depot yard ways 1871), and the Great Central Depot gets its three arches."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the ball ground in the lake shore park \"between Randolph and Madison streets\", \"355 feet in width\" (Chicago Tribune, 28 January 1871); the grandstand in the north-west corner, the first-base side along Michigan Avenue and the Illinois Central beyond left field (Bales); room for about 7,000, the men and the women seated apart (Project Ballpark); granted on 6 March 1871, the last game on 7 October (Andreas vol. 2 p. 616); the 1871 rules' ninety-foot base paths. The University's parts and their order as its photographs show them (University of Chicago Photographic Archive apf2-05358, Carbutt's stereographs 142 and 143, the engraving apf2-05353): the five-storey battlemented south wing (Jones Hall) with corner turrets, the lower link, the main building with its slate roof and dormers, the entrance tower octagonal at the top between four pinnacles, the north part ending in a spired turret, its \"lime stone of a light shade\"; the observatory on the west side, an octagon 35 feet across and 100 feet to the top of its dome (Andreas p. 516); a block of ground given by Douglas, laid to lawn with young trees and walks curving to the door. Rush's 1867 building, 60 feet on Dearborn by 72 on Indiana Street, brick, four storeys over a raised basement with tall round-headed windows, a bracketed cornice and square corner pinnacles (Andreas pp. 521-522 and his engraving). The Historical Society's one storey of brick on a deep basement, 42 by 90 feet, at the north-west corner of Dearborn Avenue and Ontario Street (pp. 513-514), its rock-faced basement walls and tall gable end as the engraving of its ruins shows them. The tomb's plot north of Douglas Avenue by the lake, Douglas laid in its sarcophagus in June 1868, the monument unveiled in 1878 (pp. 105-106); the canal's hydraulic works and the locks taken out in July 1871 (pp. 122-123); the Military Division's headquarters in the Merchants' Building at the north-west corner of LaSalle and Washington (p. 383)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "in the depot yard, all of it but the depot grounds' lines and the train shed's width, height and three masonry arches (Wikipedia, \"Great Central Station\"): the arches on the south end where the trains came in, the six shed tracks paired through them, the curves and switches by which every yard track leaves south and gathers onto the double main line on the breakwater, clear of the ball grounds' fence, the platforms, the railway's board fence and its gates at Randolph Street, the foot of Lake Street and Water Street, the Michigan Avenue row's back yards and the lane behind them, the trodden paths and weeds, the coal stage, water tank, tool house, switch shanty and stacks of ties, each of a sort every railway terminal of the time kept, their places this project's. At the ball grounds, everything inside the fence: the fence's height (12 ft) and carpentry, the two roofed wings of the grandstand, the open seats, the ladies' seats, the club house where Davis draws a building, the piece of work office, the scoreboard, the flags, and the advertisers' boards, which name real firms at their 1871 directory addresses (that they advertised here is this project's); the ground's length north and south (140 m) and its squaring to Michigan Avenue, with the Lake Park lagoon begun south of Washington Street because the ground was filled. At the University: every size read through the photograph's camera and the storey heights scaled to its windows; the grounds' fence (white pickets on the avenue, rails round the rest), its stone gate piers, the gates' places, the walks' lines and the trees' places. At Rush and the Historical Society: every height, scaled to the engravings; which corner of the crossing Rush stands on (north-east); which way the Society's ninety feet run (along Ontario Street). The tomb's three round steps and chamber, the column and statue left off; the hydraulic works' bank, size and stack. The University and the tomb lie south of the 1870 plan's last street, so their places are carried at the survey's pitch."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the depot's passenger building on Water Street (the freight houses stand where it would go in this plan); Rush's old 1844 building beside the new one; the tomb's plot and fence; the Douglas estate; the canal's basin and boats; the ball grounds' crowd on a game day."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a picture of the ball grounds' stand; a plat of the University's block; a picture of the tomb before 1878."
+        },
+        {
+          "label": "Covers",
+          "text": "`white_stockings_ball_grounds_1871.grounds_1871.footprint`, `white_stockings_ball_grounds_1871.grounds_1871.form.composition`, `white_stockings_ball_grounds_1871.grounds_1871.form.wall_material`, `university_grounds_1871.grounds_1866_1871.position`, `university_grounds_1871.grounds_1866_1871.footprint`, `university_grounds_1871.grounds_1866_1871.form.composition`, `university_grounds_1871.grounds_1866_1871.form.wall_material`."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3886",
+        "T-3888"
       ]
     },
     {
@@ -85635,6 +86041,110 @@
       "work_refs": [
         "T-3843",
         "T-3870"
+      ]
+    },
+    {
+      "id": "L-1871-horse-railways-3868",
+      "title": "The horse cars' crews drawn and dressed, the pole ended at the neck yoke, one car at a time on a stub, and the Sedgwick and Cottage Grove lines on their own streets",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, of earlier work's leftovers: *\"Ok fix them then\"*. Five things are added to “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines” and “The horse railways finished: bridled teams, cars on the single lines, the horse path, the fire's warped rails”, which stand as written except where this entry replaces their \"What stays out\". **The crews.** Each car's driver stands at the front dash with the reins in his left hand, and its conductor on the back platform; at a line end both walk through the car to the other platform while the team is walked round it. The driver wears the dress of one of the 1871 town's working men (a shirt, vest, drab or butternut trousers and a soft felt hat or a cloth cap) and the conductor that of one of its tradesmen (a dark sack coat, a waistcoat and a round felt hat), each taken from the town's own carded dress (the hm08 variation persons 1871 model, the lay's `crew` record), one per car by its number. Reconstructed: no source read names, describes or uniforms a Chicago company's drivers or conductors in 1871; both men are anonymous. **The pole.** The pole runs from the front dash to the neck yoke between the pair's collars and ends there, not past the leaders' heads. The yoke's place on the collars is the fitted tack's (the collar's lowest band); its bar and the pole's length are reconstructed. **The stubs.** A double line's stub holds one car. A following car waits on its own track with its leaders' heads 1.5 m clear of the crossover (stub.hold (m), 27 m back from where a car stands at the stub) until the standing car has run over the crossover and cleared it (stub.clear (m)); the standing car stands only as long as the headway leaves, at least 24 s. On State Street at Lake (a car a minute) each car so waits about 34 s and stands about 30 s; the other double lines' headways leave their stand as earlier work had it. Reconstructed: no source read gives the companies' terminal working; node the horse railway 1871 test runs a whole period and finds no two cars overlapping and never two at a stub. **Sedgwick Street and Cottage Grove Avenue.** Mitchell's 1870 map (S. Augustus Mitchell, Jr. Chicago. 1870) prints both streets with the horse railway's double dotted line along them: Sedgwick Street from Division Street to North Avenue, and Cottage Grove Avenue from Twenty-second Street by Indiana Avenue south-south-east to Thirty-first Street, the foot of the sheet; Edwards' 1871 street list has \"SEDGWICK, fr. Erie n. to Crane & Wesson's park, and fr. Division n. to city limits\" and \"COTTAGE GROVE AV. fr. 22d se. to city limits\". Sedgwick Street north of Division is the North Division's platted street (“The 1871 streets: today's platted lines, the 1871 names, splined arterials and a lattice in whole blocks”), and the line is laid on it. Cottage Grove Avenue is carried on the plan on its printed centreline through the map's shipped registration (the plan data, cottage grove avenue, with its raster pixels and reading note). It is laid over the city after its blocks are drawn (`overlay`), so the rest of the city is as it was: the 64 context buildings and two context trees standing on its course are left out, and the older streets keep their segments. It is dirt, as no 1871 paving report stretch names it, and no other street's paving moves. Its width (24 m), walks and surface are reconstructed, as every plan street's are; the centreline is a printed map's generalized line, not a survey. The Sedgwick cars (Edwards: \"for Sedgwick every twelve minutes\", leaving \"cor. N. av. and Sedgwick\") run on Sedgwick between Division and North Avenue, turning back short of Division, their run along Division being the Clybourn line's track; the Cottage Grove cars (every four minutes) run from State Street east on Twenty-second and down the avenue to Thirty-first, where the plan ends short of Edwards' Douglas place."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a record of the companies' crews or their dress; a photograph of a Chicago car's pole and yoke; a statement of how the companies worked their stubs; a survey or larger-scale map of Cottage Grove Avenue in 1869-71; a source on how the Sedgwick and Clybourn cars shared Division Street."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check, node the horse railway 1871 test, python3 the city 1871 emit generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3868)."
+        }
+      ],
+      "work_refs": [
+        "T-3868",
+        "T-3896",
+        "T-3844"
+      ]
+    },
+    {
+      "id": "L-1871-state-viaduct-3869",
+      "title": "The State Street viaduct north of the bridge, and the track under it",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A timber viaduct on trestle bents carries State Street from the State Street bridge's north end over the Chicago and North Western's track on North Water Street's line and comes down to the street about 15 m short of Kinzie Street, beside Wright's stable (the viaducts 1871 data, drawn by the walkthrough's viaduct 1871 code). Its deck is a floor, so the walker, the figures and the teams go up and over it; the North Side stop's stand is now on its ramp, about 2.6 m above the street."
+        },
+        {
+          "label": "What is attested",
+          "text": "that \"North of the bridge was a long viaduct of wood, erected on trestle work\", with the Northwestern's freight depot west of it near the river and Wright's stable to the east (Sheahan and Upton 1871, p. 105); that the fire destroyed \"the viaducts over the railway tracks at Wells and State streets\" (Andreas vol. 2, p. 62); that Wright's stable stood \"at the northern end of the viaduct\" (p. 719), \"just northeast of the State-street viaduct\" (p. 725)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "where the track crossed under it, on North Water Street's line about midway between the river and Kinzie Street, as Mitchell's 1870 map draws it."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "its profile (a crest 4.5 m over the street, climbing about 1 in 13 from the bridge and coming down about 1 in 11), its width (15 m, State Street's roadway), its bents (six squared posts on a sill under a cap every 4.6 m, braced where over 2.2 m tall), its railings and plank deck; one standard-gauge track on ties, drawn straight across the State Street frontage only; and the two generic fronts that stood across the track's line, which give way to it. No picture of the viaduct is known."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or print of the North Division's river front before the fire (the Galena elevator, the Northwestern's freight house), or the city's viaduct contract in the Board of Public Works' reports, would give its length, height and bents."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3869"
+      ]
+    },
+    {
+      "id": "L-1871-fire-glow-3869",
+      "title": "The fire's light on the town by night, and the street fronts' burning",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "While the fire burns, one directional light shines from the burning district on everything facing it, orange, its strength the sky glow's near the eye (strongest at night, close to the front), so a stop by night (St. Paul's at half past ten) reads by the fire's light; a named frame structure brought down smoulders with ember fires on its own plan. The detailed street fronts round the stops now burn with the generic buildings they stand on: charred, glowing at their openings while they burn, a masonry front's mansard and roof gone once its roof has burned through, a frame front brought down, its painted signs burned away."
+        },
+        {
+          "label": "What is attested",
+          "text": "that the fire lit its streets by night: at its start \"the region was illuminated almost as brightly as if by daylight\" (Andreas vol. 2, p. 711, the Little Giant's company at DeKoven and Jefferson); that St. Paul's had \"gone down in ruins\" by ten (p. 717)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the glow's colour, direction and strength; where on a fallen structure its embers burn; each front's hour (the fire map's interpolation, as its stand-in's); the share of its roof and walls that fall (the fire model's, the 1871 fire data)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "nothing to resolve in the sources; it is a rendering of the accounts' light."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3869"
       ]
     },
     {

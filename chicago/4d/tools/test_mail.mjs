@@ -67,6 +67,7 @@ assert.equal(oneLine('a\nb\t  c'), 'a b c');
   const m = bugEmail({ report: { kind: 'crash', site: 'dev', year: '1904', email: '', device: 'phone · iPhone · Safari 18' }, link: `${pageUrl('dev', 'visitors')}?bug=ID1` });
   assert.equal(m.subject, '4D Chicago [dev] — Crash — 1904 — not signed in');
   assert.ok(m.html.includes('?bug=ID1') && m.text.includes('Device: phone · iPhone · Safari 18'));
+  { const lost = bugEmail({ report: { kind: 'machine', site: 'live', year: '1904', email: 'b@example.com', comment: 'went early' }, link: 'https://x.test/' }); assert.match(lost.subject, /Cloud machine lost — 1904 — b@example\.com/, 'a lost cloud machine is named in the subject'); }
   const b = bugEmail({ report: { kind: 'bug', site: 'live', year: '1835', email: 'v@example.com', comment: 'the door sticks' }, link: 'https://x.test/' });
   assert.equal(b.subject, '4D Chicago — Bug report — 1835 — v@example.com');
   assert.equal(b.replyTo, 'v@example.com');
@@ -136,7 +137,8 @@ const R = 'projects/p/databases/(default)/documents';
   const id = inviteId();
   assert.ok(INVITE_ID_RE.test(id));
   const w = inviteWrite(R, { id, email: 'Ann@School.org', by: 'o@x.org', site: 'dev' });
-  const rule = doc.slice(doc.indexOf('match /invites/{id}'), doc.indexOf('match /launch/{doc}'));
+  // The invites block alone (console phase 2 puts its own blocks between it and launch/{doc}).
+  const rule = doc.slice(doc.indexOf('match /invites/{id}'), doc.indexOf('\n    }\n', doc.indexOf('match /invites/{id}')));
   const listed = /hasOnly\(\[([^\]]*)\]\)/.exec(rule)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1)).sort();
   assert.deepEqual([...Object.keys(w.update.fields), ...w.updateTransforms.map((t) => t.fieldPath)].sort(), listed, 'an invitation sends exactly its rule\'s fields');
   assert.equal(w.update.fields.email.stringValue, 'ann@school.org', 'by the address in lower case, as access/<email> is named');

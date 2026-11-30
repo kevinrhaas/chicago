@@ -4,7 +4,7 @@
 // Firestore rules allow.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configured, gateMode, validEmail, signInGate, cloudPass, offered, manualLabel, methodOf, AUTH_ERRORS, showAccount } from '../renderers/web/js/sign-in.js';
+import { authDomainFor, configured, gateMode, validEmail, signInGate, cloudPass, offered, manualLabel, methodOf, AUTH_ERRORS, showAccount } from '../renderers/web/js/sign-in.js';
 import { entryWrites, fromFields, deviceClass, autoId, MESSAGE_FIELDS } from '../renderers/web/js/visitor-store.js';
 import { SIGN_IN } from '../renderers/web/js/sign-in-config.js';
 import { ACCOUNT_DOCS, ACCOUNT_ROWS, ACCOUNT_TREES, ACCOUNT_CLASSES, ACCOUNT_BY_EMAIL, cloudFeaturesOn, deleteMyData, rowsQuery, showSavedData } from '../renderers/web/js/student-data.js';
@@ -24,6 +24,11 @@ assert.equal(gateMode({ config: on, hostname: 'localhost' }), 'off', 'a local se
 assert.equal(gateMode({ config: on, hostname: 'chicago.polecat.live', webdriver: true }), 'robot', 'automation passes');
 assert.equal(gateMode({ config: { ...on, enabled: false }, hostname: 'localhost', search: '?signin=preview' }), 'preview');
 assert.equal(gateMode({ config: on, hostname: 'chicago.polecat.live', search: '?signin=preview' }), 'on', 'preview never weakens a live gate');
+
+// T-3913: the live site signs in through its own address; elsewhere firebaseapp.com.
+assert.equal(authDomainFor('chicago.polecat.live', { sameSiteAuth: ['chicago.polecat.live'], firebase: FULL }), 'chicago.polecat.live');
+assert.equal(authDomainFor('dev.chicago.polecat.live', { sameSiteAuth: ['chicago.polecat.live'], firebase: FULL }), 'p.firebaseapp.com');
+assert.equal(authDomainFor('chicago.polecat.live', { firebase: FULL }), 'p.firebaseapp.com', 'no list keeps firebaseapp.com');
 
 // One sign-in for cloud play: the machine's pass is read only in its own exact form.
 assert.equal(cloudPass('#cloud-signin=aa.bb-_.cc'), 'aa.bb-_.cc');
@@ -107,7 +112,10 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // T-3778 classes, their members and hand-ins, and join codes (tools/test_classes.mjs holds them).
 // T-3797 access/<email> (its fields and the two rights), waitlist/<email> and launch/cloud (tools/test_launch_rights.mjs).
 // T-3850 invites/<id>, an admin's invitation email (tools/test_mail.mjs holds its write).
-assert.equal(lists.length, 17, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), handins, codes, access (and its rights), waitlist, invites and launch hasOnly lists');
+// Console phase 4: imports/<id>, an admin's import audit (tools/test_console_archive.mjs holds its write).
+// Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
+// Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
+assert.equal(lists.length, 24, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), handins, codes, access (and its rights), waitlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
 assert.deepEqual(lists.find((l) => l.includes('deleted')), ['at', 'deleted', 'v'], 'users/<uid>/<part>/<id> holds v, deleted and when');
@@ -243,7 +251,7 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   const rules = rulesFromDoc(doc);
   // T-3797: access/<email> and waitlist/<email> (deleted by address), and launch/cloud (the owner's switch, no one's data).
   // T-3850: invites/<id>, an admin's invitation emails, which the mail function removes with the person's access row.
-  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'messages', 'launch', 'invites'].sort(),
+  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit'].sort(),
     'the published rules match every account collection (classes with their members and hand-ins), messages, launch access and its invitations, and nothing else');
   assert.equal(ownerEmailOf(rules), null, 'the doc holds the placeholder, never an address');
   assert.equal(ownerEmailOf(rules.replaceAll("'OWNER_EMAIL'", "'owner@example.com'")), 'owner@example.com');
