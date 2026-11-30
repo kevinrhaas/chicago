@@ -135,7 +135,7 @@ export class TreeInstances {
   /** One stem. Its height in the spec's band, its turn and its variant are drawn
    *  from a stream seeded by where it stands, so the planter's own stream is not
    *  consumed and a re-grown species moves no other stem. */
-  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null } = {}) {
+  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null, pool = false } = {}) {
     const rnd = mulberry32(hashString(`${Math.round(x * 100)},${Math.round(z * 100)}`));
     const key = archetypeKey(spec);
     let kind = this.kinds.get(key);
@@ -151,7 +151,8 @@ export class TreeInstances {
     const pick = rnd();
     // T-3223: a planter that measured a stem's spread (the front yards keep doors clear
     // by it) names its crown width, and the stem is drawn to it.
-    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, pick, variant, lodK, crownW });
+    // T-3885: a POOL stem is a slot, parked until `place` stands one of a canopy's trees in it.
+    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, pick, variant, lodK, crownW, pool });
     return h;
   }
 
@@ -173,7 +174,7 @@ export class TreeInstances {
   }
 
   async _build({ woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, checkpoint = () => null,
-    season = {} }) {
+    season = {}, keep = null }) {
     const group = new THREE.Group();
     group.name = grownGroupName(this.name);
     const stats = { stems: this.stems.length, archetypes: this.kinds.size, variants: 0,
@@ -366,6 +367,9 @@ export class TreeInstances {
       s.fade = null;
       // A re-build (trees.js setSeason, T-2864) starts every stem drawn, so none is culled yet.
       s.culled = false;
+      // T-3885: a pool slot starts parked, drawn in neither set.
+      s.parked = !!s.pool;
+      if (s.parked) { show(s.inst.far, 'far', false); s.level = null; }
     }
     // Every instance's fade starts whole (three fills a new colour texture with 1).
     if (fading) {
@@ -380,12 +384,22 @@ export class TreeInstances {
       }
     }
     // The templates are copied into the batches; their own buffers are scratch,
-    // and are let go here, not kept beside the copies.
+    // and are let go here, not kept beside the copies. T-3885: the levels a caller asks to `keep`
+    // (the street canopy's far and distant crowns, street-canopy.js) are handed back instead, so a
+    // tree the canopy draws is the very crown this wood draws at that level.
+    const kept = new Map();
     for (const kind of this.kinds.values()) {
+      const held = [];
       for (const v of kind.variants) {
-        for (const l of Object.values(v.levels)) { l.wood.dispose(); l.leaves.dispose(); }
+        const own = {};
+        for (const [l, g] of Object.entries(v.levels)) {
+          if (keep?.includes(l)) own[l] = g;
+          else { g.wood.dispose(); g.leaves.dispose(); }
+        }
+        if (keep) held.push({ H: v.H, R: v.R, levels: own });
         v.levels = null;
       }
+      if (keep) kept.set(kind.key, held);
     }
     // Full's woodland templates need no CPU triangle copy after upload: picks
     // and collisions use the kept stems, and every LOD bound is cached first.
@@ -467,6 +481,7 @@ export class TreeInstances {
       at = { x: eye.x, z: eye.z };
       let t = 0; let nn = 0; let nm = 0; let nf = 0; let nd = 0; let ns = 0; let nc = 0;
       for (const s of this.stems) {
+        if (s.parked) continue;
         const dx = s.x - eye.x; const dz = s.z - eye.z;
         // `lodK` (T-2833): a stem the caller marks as background takes its levels and
         // its shadow as if it stood that many times further off.
@@ -508,10 +523,13 @@ export class TreeInstances {
      * their leaves hidden and, in a fading wood (one whose batches already carry a colour), their
      * wood darkened by `tint`. A tree the 1871 fire has been through. Returns how many changed.
      */
+    let bareTest = null;
     const setBare = (test, tint = BARE_TINT) => {
       bareTint = tint;
+      bareTest = test ?? null;
       let changed = 0, bare = 0;
       for (const s of this.stems) {
+        if (s.parked) continue;
         const b = !!(test && test(s.x, -s.z));
         if (b) bare++;
         if (b === !!s.bare) continue;
@@ -526,11 +544,62 @@ export class TreeInstances {
       stats.bare = bare;
       return changed;
     };
+    /**
+     * T-3885 — THE POOL. A few stems held as slots (`add(..., { pool: true })`), parked until
+     * `place(i, ...)` stands a tree there (a street canopy's tree the eye has come near,
+     * street-canopy.js) and `park(i)` puts it away. A placed stem is sized, turned and shaped by
+     * the same rule `add` uses, at once at the level its distance asks, and keeps the fire's bare.
+     */
+    const pool = this.stems.filter((s) => s.pool);
+    const place = (i, x, y, z, scale = 1, { yaw = null, variant = null } = {}) => {
+      const s = pool[i];
+      if (!s) return false;
+      if (s.fade) settle(s);
+      const shape0 = stemOf(s.kind.spec, x, z, scale);
+      const nv = s.kind.variants.length;
+      const v = s.kind.variants[variant != null ? variant % nv : Math.min(nv - 1, Math.floor(shape0.pick * nv))];
+      Object.assign(s, { x, y, z, h: shape0.h, yaw: yaw ?? shape0.turn, pick: shape0.pick, v, parked: false, culled: false });
+      const k = s.h / v.H;
+      q.setFromAxisAngle(up, s.yaw);
+      pos.set(x, y - (s.kind.spec.sinkM ?? 0.2) * k, z);
+      const w = k * (0.92 + s.pick * 0.16);
+      scl.set(w, k, w);
+      m.compose(pos, q, scl);
+      for (const set of ['shade', 'far']) {
+        for (const p of [s.inst[set], s.ghost?.[set]]) {
+          if (!p) continue;
+          batches[set].wood.setMatrixAt(p.wood, m);
+          batches[set].leaves.setMatrixAt(p.leaves, m);
+          show(p, set, false);
+        }
+      }
+      s.bare = !!(bareTest && bareTest(x, -z));
+      if (fading) for (const set of ['shade', 'far']) fadeTo(s.inst[set], set, 1);
+      s.level = null; s.shade = false;
+      const eye = at ?? { x, z };
+      const d = Math.hypot(x - eye.x, z - eye.z) * s.lodK;
+      const shade = d <= shadeM;
+      move(s, shade, nearestLevel(sets[shade ? 'shade' : 'far'], levelAt(d)), false);
+      show(s.inst[shade ? 'shade' : 'far'], shade ? 'shade' : 'far', true);
+      return true;
+    };
+    const park = (i) => {
+      const s = pool[i];
+      if (!s || s.parked) return false;
+      if (s.fade) settle(s);
+      for (const set of ['shade', 'far']) show(s.inst[set], set, false);
+      s.parked = true; s.level = null; s.shade = false; s.bare = false;
+      return true;
+    };
     const dispose = () => {
       live.clear();
       for (const set of Object.values(batches)) for (const b of Object.values(set)) { group.remove(b); b.dispose(); }
+      for (const held of kept.values()) for (const v of held) for (const g of Object.values(v.levels)) { g.wood.dispose(); g.leaves.dispose(); }
+      kept.clear();
     };
-    return { group, stats, update, settle: settleAll, dispose, batches, setBare };
+    return { group, stats, update, settle: settleAll, dispose, batches, setBare, place, park, pool: pool.length,
+      /** T-3885: the kept levels of a spec's variants ([{ H, R, levels }]), or null. */
+      templatesFor: (spec) => kept.get(archetypeKey(spec)) ?? null };
   }
 }
 
@@ -544,6 +613,18 @@ function nearestLevel(held, level) {
   let best = held[0];
   for (const l of held) if (Math.abs(ORDER[l] - ORDER[level]) < Math.abs(ORDER[best] - ORDER[level])) best = l;
   return best;
+}
+
+/**
+ * T-3885: the size, turn and pick `TreeInstances.add` gives a stem of `spec` at (x, z), drawn
+ * from the stream its place seeds, so a canopy (street-canopy.js) stands the same tree there.
+ */
+export function stemOf(spec, x, z, scale = 1) {
+  const rnd = mulberry32(hashString(`${Math.round(x * 100)},${Math.round(z * 100)}`));
+  const h = (spec.h[0] + (spec.h[1] - spec.h[0]) * rnd()) * scale;
+  const turn = rnd() * Math.PI * 2;
+  const pick = rnd();
+  return { h, turn, pick };
 }
 
 function hashString(s) {
