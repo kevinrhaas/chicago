@@ -27,6 +27,13 @@ with some usage numbers.
   years entered, a count) and one `visits/<id>` row (who, year, device, time). The
   owner reads them at **`/4d/walk/visitors.html`** (sign in with his Google account),
   which also counts entries by year, device and day, and downloads a CSV.
+- **The console (2026-11-30).** `visitors.html` is the management console, phase 1: one
+  admin app on the vendored Polecat Shell (`js/console.js`, data in `js/visitors.js`) with
+  Overview, Health, People (visitors merged with `access` rights and the `waitlist`), Inbox
+  (messages and bugs), Cloud play (the starter's `/sessions`, `/stop`, `/resume`, and
+  `launch/cloud`), Export (CSV/JSON made in the browser) and Settings. It uses only the
+  rules below: an admin who is not the owner sees rights, the waitlist and cloud play, and
+  is told the visitor list, messages and bugs are the owner's. Every change asks first.
 - **Usage.** With `measurementId` set, Firebase Analytics (Google Analytics 4) logs a
   `login` event and an `enter_year` event (year, method, device) beside its own page
   views, sessions, engagement time, countries and devices. No email goes to Analytics.
