@@ -1,3 +1,19 @@
+## T-3924..T-3927 — 1871 neighbours read from the landmarks' own pictures (30 November 2026)
+
+The owner, 2026-11-30, asked for the buildings around the rebuilt landmarks to be inferred and photo-matched
+from the same pictures. Four parcels were worked in parallel and sixteen fronts built on the landmark_1871
+generator, each matched (`matches`, 18 views) through the landmark's solved camera moved to its own frame:
+T-3924 three State and Washington Street blocks beside Field, Leiter & Co. and the Palmer House (Andreas
+pp. 563, 509; the Clark Field & Leiter photograph); T-3925 five Madison and Dearborn fronts from Andreas's
+McVicker's and Tribune engravings, among them Frank Munroe's Green Room (76 Madison, Edwards 1871); T-3926
+the block west of Crosby's (formerly a generic street-wall front; a new camera solved on the Clark Crosby's
+photograph, the print committed), the block north of Second Presbyterian and the Washington Street block with
+its DENTAL and FLORIST boards; T-3927 Reed's Temple of Music, 51-55 Dearborn and the Randolph corner from
+Carbutt's Tremont stereograph and two Adams Street fronts from the Academy of Design plate. One liberty,
+L-1871-neighbours-3924, covers every inferred and reconstructed part (lengths beyond the picture, depths,
+colours, dates, fates). Not built, for want of a picture: the St. James Hotel, the "...TEMPLE..." corner at
+Dearborn and Randolph, Lake Street east of the Tremont, and the nine-metre lot west of Crosby's neighbour.
+
 ## T-3918, T-3919, T-3920 — 1871 downtown from the owner's shared pictures (30 November 2026)
 
 The owner, 2026-11-30, shared a list of ten buildings lost in the fire with a picture of each and chose to
