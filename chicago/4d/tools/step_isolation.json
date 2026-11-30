@@ -4427,6 +4427,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_fleet_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_horse_railways_1871.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6047,6 +6051,10 @@
       "wrote_ignored": []
     },
     "tools/test_flag_form_contract.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fleet_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

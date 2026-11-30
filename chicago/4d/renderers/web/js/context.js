@@ -469,7 +469,7 @@ export async function createContext({
   // before the stand-ins, which give way to each one drawn as to a placed structure.
   const marks = await loadLandmarks({ dataBase, sceneId, terrain, footprints, confidence, detail, problems,
     fireTier: doc.kind === 'city_context_1871' });
-  if (marks) footprints = footprints.concat(marks.footprints);
+  if (marks) footprints = footprints.concat(marks.footprints, marks.clears ?? []);
   if (doc.kind === 'city_context_1871') {
     const { createCityContext } = await import('./city-context.js');
     return withLandmarks(await createCityContext({ doc, dataBase, terrain, footprints, confidence, detail, problems }), marks);
