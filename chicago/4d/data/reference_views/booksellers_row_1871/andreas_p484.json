@@ -1,0 +1,23 @@
+{
+ "structure_id": "booksellers_row_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_davis_landmark_plates",
+ "photo": "../../sources/assets/landmarks_1871_t3886/andreas_v2_p484_booksellers_row.jpg",
+ "image_px": [
+  970,
+  880
+ ],
+ "principal_px": [
+  485.0,
+  724.44
+ ],
+ "focal_px": 1441.93,
+ "eye": [
+  -43.78,
+  -37.11,
+  1.78
+ ],
+ "yaw_deg": 38.34,
+ "sky": "sun",
+ "solve": "Fitted by T-3886 to the engraving 'Bookseller's Row' in Andreas, History of Chicago, vol. 2, p. 484, cropped from the Internet Archive's page image and committed at 970 x 880 px. The draughtsman stood in State Street south-west of the row, looking north-east along it: the front runs off to the left, the bare south wall to the right. Five points (the front's two ends at foot and cornice and a point on the south wall's top edge) were solved with the front's length against a 24 m cornice read from the five storeys; the fit is exact (the problem is just determined). UNCERTAINTY: high; the length is reconstructed from a drawn perspective."
+}

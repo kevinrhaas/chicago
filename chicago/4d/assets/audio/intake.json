@@ -123,11 +123,13 @@
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "approved_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "seasons_proposed": [
@@ -137,7 +139,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Recorded harness hardware; coordinate with the visible horse/wagon assembly and movement.",
+      "placement_note": "Recorded harness hardware; coordinate with the visible horse/wagon assembly and movement. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "moving-transport",
@@ -288,6 +290,106 @@
               "prairie_driven_brougham_north_loop_1904",
               "prairie_driven_brougham_south_loop_1904",
               "prairie_driven_brougham_glessner_1904"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-08",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-09",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-07-15",
+            "season": "summer",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-04-15",
+            "season": "spring",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-02-15",
+            "season": "winter",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
             ]
           }
         ],
@@ -559,11 +661,13 @@
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "approved_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "seasons_proposed": [
@@ -573,7 +677,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Creator describes a large wooden wagon rolling down a mountain. Match speed, load, road surface and visible assembly before use.",
+      "placement_note": "Creator describes a large wooden wagon rolling down a mountain. Match speed, load, road surface and visible assembly before use. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "moving-transport",
@@ -729,6 +833,106 @@
               "prairie_driven_brougham_glessner_1904"
             ],
             "gain": 0.18
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-08",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-09",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-07-15",
+            "season": "summer",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-04-15",
+            "season": "spring",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-02-15",
+            "season": "winter",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
           }
         ],
         "note": "Reconstructed acoustic proxy attached only to the visible moving team; quiet during holds, stops, hidden layers and off-hours. Short unpitched excerpts follow actual vehicle position and speed. Modern recording, not evidence of this historical vehicle; listening quality remains to be reviewed. The source describes a large wooden wagon rolling downhill; use is a mechanical-texture proxy, not a claim about Chicago road surface. The 1904 brougham (T-3587) takes it at a lower binding gain, a light carriage rolling on the street paving: a wheel-rumble proxy, not a recording of rubber or iron tyres on asphalt or brick. The 1812 spring/fall/winter dates follow the existing seasonal viewing choices, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. T-3587 (owner, 2026-11-13: \"i could barely hear them\"): the 1835 and 1904 teams sound at each scene's spring/fall/winter viewing dates too, only while those actual teams are visible and moving; this is not historical presence attestation on those dates. Level and reach are listening choices (L-team-sounds-3587)."
@@ -1714,11 +1918,13 @@
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "approved_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
       "seasons_proposed": [
@@ -1728,7 +1934,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297–3.425s and6.710–6.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch.",
+      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297–3.425s and6.710–6.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "hoof-contact",
@@ -1881,6 +2087,106 @@
               "prairie_driven_brougham_north_loop_1904",
               "prairie_driven_brougham_south_loop_1904",
               "prairie_driven_brougham_glessner_1904"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-08",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-10-09",
+            "season": "fall",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-07-15",
+            "season": "summer",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-04-15",
+            "season": "spring",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
+            ]
+          },
+          {
+            "scene": "1871",
+            "scene_date": "1871-02-15",
+            "season": "winter",
+            "actor_ids": [
+              "express_wagon_state_madison_1871",
+              "milk_wagon_court_house_1871",
+              "express_wagon_clark_dearborn_1871",
+              "hotel_baggage_wagon_wells_1871",
+              "grocer_wagon_lake_street_1871",
+              "brewery_wagon_canal_1871",
+              "milk_wagon_west_madison_1871",
+              "livery_wagon_west_lake_1871",
+              "milk_wagon_dekoven_1871",
+              "hay_wagon_dekoven_1871",
+              "express_wagon_south_clark_1871",
+              "livery_wagon_south_wabash_1871",
+              "grocer_wagon_twelfth_1871"
             ]
           }
         ],
@@ -2051,14 +2357,17 @@
       "excerpt_start_s": 0,
       "excerpt_duration_s": 24,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
-      "status": "audition-and-placement-pending",
-      "runtime_enabled": false,
+      "status": "reconstructed-fire-proxy",
+      "runtime_enabled": true,
       "candidate_eras": [
         "1812",
         "1835",
+        "1871",
         "1904"
       ],
-      "approved_eras": [],
+      "approved_eras": [
+        "1871"
+      ],
       "seasons_proposed": [
         "spring",
         "summer",
@@ -2066,8 +2375,25 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Real campfire in Ozark National Forest, Arkansas. Requires visible/located burning source and scheduled fire activity.",
-      "fauna_references": []
+      "placement_note": "Real campfire in Ozark National Forest, Arkansas. T-3865: the crackle of the nearest 1871 building alight on the Great Fire clock (city-fire.js), within 45 m; a campfire's wood is a declared proxy for a burning frame building, not a recording of one. Also, quieter and dulled, the smouldering ruins and coal heaps after the fire passed.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-crackle",
+        "scene": "1871",
+        "gain": 0.26,
+        "max_distance_m": 45,
+        "loop_cut": {
+          "from_s": 2,
+          "seconds": 12
+        },
+        "note": "Only a building the fire map has alight at the fire clock's minute sounds; a loop of 12 s is cut from the delivery at decode with a 1.5 s crossfade, and the rest of the decode released.",
+        "smoulder": {
+          "gain": 0.16,
+          "max_distance_m": 40,
+          "lowpass_hz": 2500,
+          "note": "Ruins still smoking (city-fire st.smoke or embers on a building no longer alight) and the coal heaps the burnt-district roam draws alight (api.postFire.coalHeaps): the same crackle, quieter and with its top taken off, within 40 m."
+        }
+      }
     },
     {
       "id": "wood-dock",
@@ -2101,6 +2427,257 @@
       "species_candidates": [],
       "placement_note": "Modern yacht-club dock with water lapping. Not a wagon sample; inspect for boat hardware and site noise.",
       "fauna_references": []
+    },
+    {
+      "id": "fire-roar-1871",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Roaring house fire (layered)",
+      "creator": "7778",
+      "source_url": "https://freesound.org/people/7778/sounds/196619/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/196619_3184722-hq.mp3",
+      "evidence": "assets/audio/evidence/fire-roar-1871.json",
+      "source_duration_s": 31.294694,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 14,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-fire-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "The creator layered several public-domain recordings of small fires into one house fire (the wall falling in, at 15 s, is left out of the loop). A composite, not a recording of a building burning. T-3865: the Great Fire's roar from the 1871 buildings alight round the listener.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-roar",
+        "scene": "1871",
+        "gain": 0.34,
+        "falloff_m": 25,
+        "size_m2": 300,
+        "max_distance_m": 1500,
+        "saturate": 1.5,
+        "lowpass_hz": [
+          9000,
+          450
+        ],
+        "lowpass_far_m": 600,
+        "note": "Each building alight adds heat x size (area / 300 m2, 0.25-4) over 1 + (d / 25 m)^2; the sum saturates (1 - e^(-sum/1.5)) to the placement gain; the sound sits at the weighted middle of the nearest buildings alight and loses its top with their weighted distance (9 kHz near to 450 Hz past 600 m). Silent before the fire and where nothing burns."
+      }
+    },
+    {
+      "id": "crowd-walla-1871",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Large walla at an outdoor picnic",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675047/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/675047_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/crowd-walla-1871.json",
+      "source_duration_s": 45.79,
+      "excerpt_start_s": 4,
+      "excerpt_duration_s": 16,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A large crowd talking at an outdoor picnic, recorded in the open air (Craig Smith's library), the low rumble below 150 Hz taken off; stereo folded to mono. T-3865: street talk for the people drawn about the listener. Replaced an evening walla outside a festival that sounded indoors (the owner, 2026-11-29: \"sounds a bit echoey like it is indoors\").",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "crowd-talk",
+        "scene": "1871",
+        "gain": 0.09,
+        "radius_m": 40,
+        "people_full": 8,
+        "fire_night_share": 0.35,
+        "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40, full at 8; on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent."
+      },
+      "highpass_hz": 150
+    },
+    {
+      "id": "crowd-panic-1871",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Crowd yelling and screaming in panic",
+      "creator": "IENBA",
+      "source_url": "https://freesound.org/people/IENBA/sounds/491405/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/491405_9616576-hq.mp3",
+      "evidence": "assets/audio/evidence/crowd-panic-1871.json",
+      "source_duration_s": 39.0,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 14,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A performed panic by a mixed crowd of students in Uruguay (a sound-design workshop), stereo folded to mono. Performed, not a recording of a disaster. T-3865: the fire night's shouting and screaming near the front.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-crowd",
+        "scene": "1871",
+        "gain": 0.14,
+        "front_m": 160,
+        "people_full": 10,
+        "note": "Only on the fire night and only with people drawn about the listener: rising as the nearest building alight comes within 160 m (runners count three times), from \"A mob of men and women, all screaming and shouting, ran about wildly\" (Andreas vol. 2 p. 736, Frear on Michigan Avenue)."
+      }
+    },
+    {
+      "id": "bell-strike-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Church bell, one deep strike",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438222/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/438222_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/bell-strike-1871.json",
+      "source_duration_s": 56.952,
+      "excerpt_start_s": 10.4,
+      "excerpt_duration_s": 2.25,
+      "fade_out_s": 0.8,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-bell-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "struck-bell",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 140,
+        "max_distance_m": 2400,
+        "lowpass_hz": [
+          9000,
+          1400
+        ],
+        "lowpass_far_m": 1500,
+        "at": {
+          "e": 516.7,
+          "n": -328.2,
+          "up_m": 30,
+          "structure": "cook_county_court_house_1871"
+        },
+        "windows": [
+          {
+            "from": "1871-10-08T21:28",
+            "to": "1871-10-08T22:00",
+            "pattern": "box",
+            "box": "342",
+            "stroke_s": 1.3,
+            "group_gap_s": 2.6,
+            "round_gap_s": 12
+          },
+          {
+            "from": "1871-10-08T22:00",
+            "to": "1871-10-09T01:30",
+            "pattern": "rung",
+            "stroke_s": 2.3
+          }
+        ],
+        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+      }
+    },
+    {
+      "id": "wind-open-1871",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Strong wind gusts over open farmland",
+      "creator": "tbsound101",
+      "source_url": "https://freesound.org/people/tbsound101/sounds/487541/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/487541_10432520-hq.mp3",
+      "evidence": "assets/audio/evidence/wind-open-1871.json",
+      "source_duration_s": 140.59,
+      "excerpt_start_s": 40,
+      "excerpt_duration_s": 18,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-wind-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A windy day in exposed Lincolnshire farmland, the microphones half sheltered in a bus shelter, the creator having edited out intrusions; stereo folded to mono. T-3865: the gale of the fire night and the wind over the open ruins after it, where no leaves are left to rustle.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "open-wind",
+        "scene": "1871",
+        "gain": 0.2,
+        "ruins_share": 0.8,
+        "note": "Only while the fire clock is set: the fire night's gale from the south-west (data/fire/1871.json wind) and the burnt district after it (the post-fire roam, api.postFire). The city before the fire keeps its leaf rustle. Not positional."
+      }
     }
   ]
 }

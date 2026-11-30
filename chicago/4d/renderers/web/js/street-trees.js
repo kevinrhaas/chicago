@@ -358,7 +358,8 @@ export async function createStreetTrees({
   let livePlaced = [];
   const contextPlaced = [], contextCards = new Map();
   let current = { mode: null, detail: null, date: null }, applied = { ...current };
-  const build = (wantMode, wantDetail, date = current.date) => {
+  // T-3867: `grow` is the yield one build takes; a Season chosen in town hands its own.
+  const build = (wantMode, wantDetail, date = current.date, grow = checkpoint) => {
     if (disposed) return pending;
     const mine = ++buildRevision;
     current = { mode: wantMode, detail: wantDetail, date };
@@ -389,8 +390,8 @@ export async function createStreetTrees({
               { lodK: CONTEXT_LOD_K, crownW: t.crownW ?? null });
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
-          const pause = checkpoint(); if (pause) await pause;
-          candidate = await grown.build({ ...mats, checkpoint,
+          const pause = grow(); if (pause) await pause;
+          candidate = await grown.build({ ...mats, checkpoint: grow,
             season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
         }
         if (disposed || mine !== buildRevision) { candidate?.dispose(); return; }
@@ -443,10 +444,10 @@ export async function createStreetTrees({
   };
   /** Finish every dissolve at once (a still frame for a reading or a shot). */
   out.settle = () => { forest?.settle(); };
-  out.setMode = async (m, { date = current.date } = {}) => {
+  out.setMode = async (m, { date = current.date, checkpoint: grow = checkpoint } = {}) => {
     if (!STREET_TREE_MODES.includes(m)) return;
     if (m === current.mode && date === current.date) return pending;
-    await build(m, current.detail, date);
+    await build(m, current.detail, date, grow);
   };
   out.setDetail = async (d) => {
     if (d === current.detail) return pending;

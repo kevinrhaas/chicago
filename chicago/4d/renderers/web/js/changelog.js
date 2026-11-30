@@ -1,4 +1,41 @@
 export const CHANGELOG = [ // newest first
+  { v: 3381, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Cloud play asks first', kind: 'feature',
+    items: [
+      'Play from the cloud first says it costs the Polecat team money, and shows how this computer did.',
+      'A computer that runs the town well is told so and asked once more.',
+      'Play here now says how the town runs on this computer. In English and Spanish.',
+    ] },
+  { v: 3380, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Overheard street talk in 1904 is quieter', kind: 'polish',
+    items: [
+      'Conversations are about a quarter quieter and plain only as you pass them on the walk.',
+      'From the roadway they are a faint murmur, and across the street you no longer hear them.',
+    ] },
+  { v: 3379, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Rail yards, docks and beach are working ground', kind: 'improvement',
+    items: [
+      'Depot grounds, lumber yards, docks and railway lines lie on cinders, planks and coal with tracks, not lawn.',
+      '1871 gains the Great Central Depot\'s train shed, freight houses, the piers and light-house, and the Sands beach.',
+      '1904 gains its railway terminal lands, Illinois Central yards and the Grant Park fill.',
+    ] },
+  { v: 3378, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Trees take a new Season much sooner', kind: 'fix',
+    items: [
+      'A Season chosen from Settings, a jaunt or a spot link reaches the woods, street trees and front yards in under half the wait.',
+    ] },
+  { v: 3377, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Hear 1871 and the Great Fire around you', kind: 'feature',
+    items: [
+      'The fire roars and crackles louder as you near it, and the Court House bell rings the alarm.',
+      'Streets fill with talk, wagons and hoofs; crowds shout near the flames; wind blows over the ruins.',
+      'Each 1871 roam has its own music: the city, the fire night and the burnt district.',
+    ] },
+  { v: 3376, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Walk the burnt district in the days after the fire', kind: 'feature',
+    items: [
+      'A third 1871 free roam, Tuesday to Friday: roofless shells with empty windows, rubble and safes, coal heaps still burning along the river, Kerfoot\'s shanty.',
+      'Sightseers, salvagers and neighbours meeting walk the burnt streets.',
+      'On 1871 Home the three roams sit together beside Jaunt and Go to.',
+    ] },
+  { v: 3375, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: '2021 Prairie\'s arch now opens on a porch', kind: 'improvement',
+    items: [
+      'The round arch opens on a shallow porch, a window at its north end and the door beside it, as the old photograph shows.',
+    ] },
   { v: 3374, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Smoother detail changes and jaunt starts on slower computers', kind: 'fix',
     items: [
       'The first switch to Light no longer stands still for seconds.',

@@ -5,6 +5,30 @@ Existing kitchen gardens, fields and backyard crops join the same traveling gust
 The reported green globe at 1824 Prairie exposed a clipped shrub's opaque, flat-colored crown body in the wood mesh. Clipped ornamentals now use masked leaf sprays for that interior, retaining their supporting branches and clipped envelope. Their foliage shares the existing color/shadow, seasonal and fire/reset paths; close review of both actual shrubs across seasons and graphics tiers is required before merge.
 
 K13 conservatory foliage retains its indoor exposure through batching and stays free of outdoor winter snow; matching outdoor materials retain their season treatment. The [coverage dossier](RESEARCH/flora-living-3866/README.md) inventories all four supported years, including deadwood, horizon timber, tubs, turf and fire scorch, and records the missing Water Tower shrub beds, orchard growth, lawn/understory, architectural ivy, weather and close-detail gaps. Existing 1871 fire/rewind behavior, dated tree phenology, evergreen crowns, and seasonal ornamental recipes remain part of qualification. Complete original Native, published desktop/phone smoke, unchanged performance policies and source-bound walking-height review are required; the PR and evidence repository record their results. No claim of perfect detail or a completed period-photo placement audit is made.
+## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
+
+The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt
+district", and "the three roams are organized together alongside the other two options of [Jaunt] and go
+to". **Home**: in 1871 Free roam is a framed group of three under Jaunt and Go to: Before the fire (the
+Sunday city, `#home-roam` as ever), The Great Fire (from the O'Leary barn) and After the fire; other years
+keep their one Free roam button. **The roam** (`after-fire.js`, `after-fire-view.js`, `fire-ruins.js`,
+`data/fire/1871_after.json`): a day clock from Tuesday 10 October 06:00 to Friday 13 October 18:00, opening
+on the Wednesday at ten, run at a minute to an hour a second, an hour or a day at a step, with twelve
+places in the ruins (the Court House, Kerfoot's shanty, the Tribune, Crosby's, State Street, the Chamber of
+Commerce, the Sherman House, the coal heaps, the North Side, the Water Works, the Ogden house, the O'Leary
+barn). The fire map's buildings stand as they did after it: the ruins weather to ash grey and smoked stone
+(`ash` in `burnState`); the ordinary stone and brick blocks stand as roofless shells with their windows
+empty to the sky, two in five whole to the eave, the rest broken off in steps (city-fire.js shader); the
+detailed street fronts give way to them inside the burnt district (`hideDetail` in city-context.js); a
+quarter of the cellars still smoke; twelve coal heaps burn along the South Branch; rubble heaps and iron
+safes lie in and before the ruins; W. D. Kerfoot's board shanty stands in Washington Street with its
+signs. Sightseers, salvagers, people on errands, men meeting ("How did you come out of it?"), gazers and
+relic-hunting boys walk the burnt streets, the crowd thinning by the Friday. Sources: Colbert and
+Chamberlin 1871; Andreas vols. 2 and 3 (the shanty's engraving). Liberties under `L-1871-after-fire-3863`.
+The roam's sound is the 1871 sound thread's (T-3865), read from `api.postFire`.
+Left over: the bridges stand whole; the named buildings (the Court House among them) keep glazed windows;
+rubble, safes and the shanty are not solid; no engine at the coal heaps; no police or militia staged; no
+twisted iron or wire in the streets; the fire-night roam still draws the detailed fronts unburnt.
 
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 

@@ -24,6 +24,15 @@
  * across the street and plain words beside it. While their chat is voiced the day keeps them at it
  * until the conversation ends (`voiceChat`), and the speaker's jaw follows the voice.
  *
+ * Round 4 (the owner, 2026-11-29): "the overheard conversation as you walk down the street are a
+ * little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on
+ * the sidewalk past them but harder nearly cant hear them from the street". A voice is now a
+ * quarter quieter at the speaker's side (level 0.6 → 0.45), holds that level out to near_m (the
+ * width of a walk, so passing them on it you hear them plainly), then falls away more steeply than
+ * the wheels and hooves do: level × (1 − (d − near_m) / (hear_m − near_m))^2.5, silent from 11 m.
+ * On Prairie Avenue a pair on the walk is 5-8 m from the roadway's middle, where they are now
+ * 10-25 dB down from beside them (before, 3-5 dB), and gone across it. Captions follow, within 5 m.
+ *
  * The owner, 2026-11-28 again: "make sure that the people who are chatting are standing together
  * and chatting and not walking around aimlessly". Two found at rest side by side who are not a
  * chat of the day's are stood still where they are and turned to each other first (human-days.js
@@ -40,7 +49,6 @@
  * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
  */
 import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
-import { TEAM_FALLOFF } from './hoof-contact-events.js';
 
 export const STREET_SPEAKER = (voice) => `street:${voice}`;
 /** The narration index key of a street line: its words' SHA-256 and its voice, so two voices
@@ -48,13 +56,14 @@ export const STREET_SPEAKER = (voice) => `street:${voice}`;
 export const streetKey = (textSha, voice) => textSha && `${textSha}@street:${voice}`;
 
 export const STREET = Object.freeze({
-  hear_m: 22,           // a chat further off than this is not heard at all
-  level: 0.6,           // an overheard voice at the speaker's side, under the Narration level
-  falloff: TEAM_FALLOFF, // the street's other sounds' falloff with distance (wheels, hooves)
+  hear_m: 11,           // a chat further off than this is not heard at all (the roadway's far side)
+  near_m: 1.5,          // within this, passing them on the walk, a voice is at its full level
+  level: 0.45,          // an overheard voice at the speaker's side, under the Narration level
+  falloff: 2.5,         // steeper than the wheels' and hooves' (TEAM_FALLOFF): a murmur from the roadway
   head_m: 1.55,         // where a voice comes from, above the speaker's feet
   look_s: 2,            // between looks for a chat to overhear
   turn_gap_s: [0.35, 0.9], // between one turn and the next
-  caption_m: 7,         // near enough that the words are captioned
+  caption_m: 5,         // near enough that the words are captioned
   pair_m: 2.2,          // two standing this near, out of doors, are taken to be talking together
   apart_m: 3.6,         // and once they stand further apart than this, they have stopped
   again_s: 300,         // before the same two are overheard again
@@ -82,10 +91,11 @@ export function personVoice(doc, personId) {
   return { voice, origin };
 }
 
-/** How loud a voice is at `d` metres: the street's sound falloff, silent from hear_m. */
+/** How loud a voice is at `d` metres: full beside them (near_m), then falling away, silent from hear_m. */
 export function gainAt(d, level = STREET.level) {
   if (!Number.isFinite(d)) return 0;
-  return d >= STREET.hear_m ? 0 : level * (1 - Math.max(0, d) / STREET.hear_m) ** STREET.falloff;
+  const { near_m, hear_m, falloff } = STREET;
+  return d >= hear_m ? 0 : level * (1 - Math.max(0, d - near_m) / (hear_m - near_m)) ** falloff;
 }
 
 /** The conversation two voices may have now (in either order), and who of the two is A.

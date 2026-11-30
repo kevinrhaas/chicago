@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/7778/sounds/196619/",
+  "creator": "7778",
+  "description": "It's just as it says ;) actually I had a hard time finding one like this, so I took a bunch of royalty free public domain small fires and added them all together in Sony Vegas Pro! Pretty Awesome! You can even hear the ceiling falling in around you! I am using this for my audio drama Coral Island Adventures!",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "57109e6af5048275336c51ba90bb5cc8ba677031fc2851c699a12a5cd7a15dea",
+  "download_url": "https://cdn.freesound.org/previews/196/196619_3184722-hq.mp3",
+  "file_sha256": "5d17fcea2b250e4b9250d67ea894fdb6cd549dda70e438331d3e26f57110da5f",
+  "file_bytes": 749595,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}
