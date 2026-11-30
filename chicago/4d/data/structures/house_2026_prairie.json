@@ -1,6 +1,6 @@
 {
   "id": "house_2026_prairie",
-  "name": "2026 Prairie Avenue — the Louis Wahl house: Second Empire, stone front under a mansard, its tower over the north end, K01 frontage assembly",
+  "name": "2026 Prairie Avenue \u2014 the Louis Wahl house: Second Empire, stone front under a mansard, its tower over the north end, K01 frontage assembly",
   "aka": [
     "2026 S. Prairie Avenue",
     "964 Prairie Avenue (before 1909)",
@@ -16,7 +16,7 @@
     "note": "The 1911 sheet marks the building 'D' (dwelling): '3B dwelling (D), stone front and brick rear divided on the diagonal'. Carried to 1904 on the T-1842 census ruling (present_as_mapped)."
   },
   "review_required": false,
-  "research_note": "T-3608 (piece 2 of T-1910) refines the district draft (T-2351) in place under the same id: the main body is rebuilt from the K01 frontage assembly and its kits — K02 smooth Bedford limestone on the front and back along both flanks, K03 common brick behind, K06 round-headed sash, K07 door and stoop under a K08-bracketed balcony, K08 bays (the tower at the front's north end under its own crested mansard, a canted bay at its south end, the canted flank bay under its own mansard), K09 hoods, K10 bracketed cornice and a K05 slated mansard, the one-storey brick rear range on K01's rear wings. What is read: The Land Owner's engraving of May 1874 ('LOUIS WAHL', the only picture of the house), solved into a camera against the 1911 Sanborn sheet 35's plan (data/reference_views/house_2026_prairie/landowner_1874.json) — the style, the storeys and their heights, the tower, the door, stoop and balcony, the flank's lights, stack and bay, the round heads, the cornice and the mansard; and the sheet read at full size through the T-1250 fit (0.186 m a pixel) with the T-1842 census (s35-2026-front: '3B dwelling (D), stone front and brick rear divided on the diagonal'; s35-2026-wing) — the plan and the stone and brick. What the engraving draws that stood in 1874 and not on the 1911 sheet (the low rear wing and its veranda, the summer house on the south lawn) is argued in the match record. Everything neither shows is reconstructed (liberty L-k01-2026-wahl-3608).",
+  "research_note": "T-3608 (piece 2 of T-1910) refines the district draft (T-2351) in place under the same id: the main body is rebuilt from the K01 frontage assembly and its kits \u2014 K02 smooth Bedford limestone on the front and back along both flanks, K03 common brick behind, K06 round-headed sash, K07 door and stoop under a K08-bracketed balcony, K08 bays (the tower at the front's north end under its own crested mansard, a canted bay at its south end, the canted flank bay under its own mansard), K09 hoods, K10 bracketed cornice and a K05 slated mansard, the one-storey brick rear range on K01's rear wings. What is read: The Land Owner's engraving of May 1874 ('LOUIS WAHL', the only picture of the house), solved into a camera against the 1911 Sanborn sheet 35's plan (data/reference_views/house_2026_prairie/landowner_1874.json) \u2014 the style, the storeys and their heights, the tower, the door, stoop and balcony, the flank's lights, stack and bay, the round heads, the cornice and the mansard; and the sheet read at full size through the T-1250 fit (0.186 m a pixel) with the T-1842 census (s35-2026-front: '3B dwelling (D), stone front and brick rear divided on the diagonal'; s35-2026-wing) \u2014 the plan and the stone and brick. What the engraving draws that stood in 1874 and not on the 1911 sheet (the low rear wing and its veranda, the summer house on the south lawn) is argued in the match record. Everything neither shows is reconstructed (liberty L-k01-2026-wahl-3608).",
   "phases": [
     {
       "id": "as_mapped_1904",
@@ -480,7 +480,7 @@
             "front_walk": {
               "surface": "stone_flags",
               "flag_m": 0.6,
-              "top_m": 0.06,
+              "top_m": 0.05,
               "wear_tone": 0.9
             },
             "service_walk": {
@@ -488,6 +488,12 @@
               "to_u_m": 0.0,
               "wear_tone": 0.78,
               "band": "gate"
+            },
+            "grade_m": {
+              "front": 0.05,
+              "street": 0.068,
+              "per_m_s": 0.0025,
+              "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood -9 mm over it and the lawn came up through the walk, so the yard is lifted onto it; its flags stand 0.05 m proud, not the kit's 0.06, so a walk lifted this far still tops out under the yard tools' 0.12 m line for paving (plant_prairie_1904_front_yards.py FLAT_M)"
             }
           },
           "confidence": "reconstructed",
