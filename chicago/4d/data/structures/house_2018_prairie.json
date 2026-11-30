@@ -1,6 +1,6 @@
 {
   "id": "house_2018_prairie",
-  "name": "2018 Prairie Avenue — three-storey brick house with a stone front and a two-storey stone bow, K01 frontage assembly",
+  "name": "2018 Prairie Avenue \u2014 three-storey brick house with a stone front and a two-storey stone bow, K01 frontage assembly",
   "aka": [
     "2018 S. Prairie Avenue"
   ],
@@ -14,7 +14,7 @@
     "note": "The 1911 sheet marks the building 'D' (dwelling): '3 brick dwelling (D), long and narrow, with a stone bay on its Prairie front'. Carried to 1904 on the T-1842 census ruling (present_as_mapped)."
   },
   "review_required": false,
-  "research_note": "T-3607 (piece 1 of T-1910) refines the district draft (T-2351) in place under the same id: the main body is rebuilt from the K01 frontage assembly and its kits — K03 common brick on the flanks and rear behind a dressed brown-sandstone front, K06 sash, K07 door and stoop under a stone porch on columns, K08 bays (the stone bow on the front, the full-height step on the north flank, a canted bay on each flank and a one-storey frame bay on the north), K09 window heads, K10 bracketed cornice, K01's flat roof and three plain stacks — with the sheet's one-storey frame rear porch on K01's rear wings in timber. What is read: the 1911 Sanborn sheet 35 raster read at full size through the T-1250 fit (0.186 m a pixel; the fit's own residual 0.05 m RMS, plus about a pixel of reading), through the T-1842 census (s35-2018-front: '3 brick dwelling (D), long and narrow, with a stone bay on its Prairie front'; s35-2018-wing) — three storeys, brick with a stone front, the main body's lines (24.07 m from the rear wall to the front wall, 8.08 m across behind the front block and 8.83 m across it), the bow's place, size and '2' storeys, the porch's place, size and '1' storey, both canted flank bays, the frame bay and the frame rear porch. The draft's rectangle fit (21.25 x 5.5 m) stopped short because the trace takes the stone front for a separate part and the printed figures beside both side walls for bites out of the house. Everything above the plan — heights, openings, ornament, roof, colours — is reconstructed (liberty L-k01-2018-stone-front-3607); no picture of this house is held.",
+  "research_note": "T-3607 (piece 1 of T-1910) refines the district draft (T-2351) in place under the same id: the main body is rebuilt from the K01 frontage assembly and its kits \u2014 K03 common brick on the flanks and rear behind a dressed brown-sandstone front, K06 sash, K07 door and stoop under a stone porch on columns, K08 bays (the stone bow on the front, the full-height step on the north flank, a canted bay on each flank and a one-storey frame bay on the north), K09 window heads, K10 bracketed cornice, K01's flat roof and three plain stacks \u2014 with the sheet's one-storey frame rear porch on K01's rear wings in timber. What is read: the 1911 Sanborn sheet 35 raster read at full size through the T-1250 fit (0.186 m a pixel; the fit's own residual 0.05 m RMS, plus about a pixel of reading), through the T-1842 census (s35-2018-front: '3 brick dwelling (D), long and narrow, with a stone bay on its Prairie front'; s35-2018-wing) \u2014 three storeys, brick with a stone front, the main body's lines (24.07 m from the rear wall to the front wall, 8.08 m across behind the front block and 8.83 m across it), the bow's place, size and '2' storeys, the porch's place, size and '1' storey, both canted flank bays, the frame bay and the frame rear porch. The draft's rectangle fit (21.25 x 5.5 m) stopped short because the trace takes the stone front for a separate part and the printed figures beside both side walls for bites out of the house. Everything above the plan \u2014 heights, openings, ornament, roof, colours \u2014 is reconstructed (liberty L-k01-2018-stone-front-3607); no picture of this house is held.",
   "phases": [
     {
       "id": "as_mapped_1904",
@@ -83,7 +83,7 @@
           "sources": [
             "sanborn_1911_chicago_v3_sheet_35"
           ],
-          "note": "The sheet colours the house brick with a stone front (blue across the whole front, 1.1 m deep) — the register's frontage row frontage-35-061 'Stone-front masonry'. Built as K01's brick_with_stone_front: the K03 common brick on the flanks and rear, the street front in dressed stone (stone_front)."
+          "note": "The sheet colours the house brick with a stone front (blue across the whole front, 1.1 m deep) \u2014 the register's frontage row frontage-35-061 'Stone-front masonry'. Built as K01's brick_with_stone_front: the K03 common brick on the flanks and rear, the street front in dressed stone (stone_front)."
         },
         "principal_floor_m": {
           "value": 1.4,
@@ -724,9 +724,15 @@
             "front_walk": {
               "surface": "stone_flags",
               "flag_m": 0.75,
-              "top_m": 0.06,
+              "top_m": 0.05,
               "wear_tone": 0.9,
               "width_m": 1.2
+            },
+            "grade_m": {
+              "front": 0.054,
+              "street": 0.067,
+              "per_m_s": 0.0008,
+              "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood -8 mm over it and the lawn came up through the walk, so the yard is lifted onto it; its flags stand 0.05 m proud, not the kit's 0.06, so a walk lifted this far still tops out under the yard tools' 0.12 m line for paving (plant_prairie_1904_front_yards.py FLAT_M)"
             }
           },
           "confidence": "reconstructed",

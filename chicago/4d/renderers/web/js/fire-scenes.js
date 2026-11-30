@@ -33,13 +33,14 @@
  *
  * `planScenes` is pure (no three.js, no DOM): it gives a jaunt stage (jaunt-stage.js) to play,
  * `{ id, stage: { cast, props } }`, each castmate an unnamed figure whose beats loop: shown at
- * the head of the stretch, walked to its foot, hidden there, and placed back, for LOOP_S seconds.
+ * the head of the stretch inside a building's front (INSIDE_M, T-3553), walked out across the walk
+ * and along it to its foot, in at a front there and hidden, and placed back, for LOOP_S seconds.
  * The page (main.js) builds it in a stage of its own, plays it, and plans again when the
  * visitor has walked off the block, when the fire changes what the street is, or when the loop
  * runs out. Reconstructed throughout (liberty L-1871-fire-night-3814): who, and exactly where, is
  * a seeded draw; the kinds of people, what they carried and which way they went are the accounts'.
  */
-import { streetChains, alongChain, stretch, hash01 } from './fire-crowd.js';
+import { streetChains, alongChain, stretch, withEnds, hash01 } from './fire-crowd.js';
 import { minutesOf } from './fire-map.js';
 
 /** How long one plan loops (s), after which it is planned again where the visitor is. */
@@ -62,6 +63,12 @@ export const AHEAD_MIN = 120;
 export const HURRY_MIN = 15;
 /** With this much in hand or more, some sit and rest. */
 export const REST_MIN = 30;
+/**
+ * T-3553 (the owner, 2026-11-29, at the fire's edge: "watch people materialize and fade in and out
+ * in front of me"): how far inside the building line a group is shown and hidden (m): they come
+ * out of a front, cross the walk to their line and go in at another, never shown in the open.
+ */
+export const INSIDE_M = 2;
 /** Seconds between a group's hiding at the stretch's foot and showing again at its head. */
 export const GAP_S = 4;
 
@@ -166,6 +173,51 @@ export const ARRIVE_S = 0.5;
 export const RIDER_DRESS = 'anonymous_working_driver_1904';
 /** The rider's horse's coat (horse-coats.json: a group palette, or one drawn from its name). */
 export const RIDER_COAT = 'fire_roam_rider';
+
+/**
+ * The jaunt's own scenes in free roam (the owner, 2026-11-29: "is there anything from the jaunts
+ * ... that should also be in the great fire roaming? please add anything"). Each Great Fire stop
+ * stages its place at its hour (the barn's neighbours, the Court House's prisoners and runaway,
+ * the Sherman House's guests, Field, Leiter's loaders, the goods at the Ogden house and the old
+ * cemetery, ...). In free roam, a visitor within STOP_NEAR_M of a stop's stand, from
+ * STOP_BEFORE_MIN before its hour (never before the barn catches) to STOP_AFTER_MIN after it, finds that scene played there (the
+ * student telling, the-great-fire.json, never the 18+ one), held at its end, and played again when
+ * they come back to it. Where the stop's scene takes its own teams (the Court House's runaway and
+ * load alight, the Sherman House's wagon, Field, Leiter's express wagon) it is the street's only
+ * traffic; elsewhere the street's traffic goes on about it, and the plan's own groups give way.
+ */
+export const STOP_NEAR_M = 90;
+/** Once a stop's scene is playing, it holds until the visitor is this far off (m). */
+export const STOP_KEEP_M = 130;
+export const STOP_BEFORE_MIN = 10;
+export const STOP_AFTER_MIN = 45;
+
+/** The jaunt's stops as free roam plays them: { id, anchor, m, stage, caption, teams }. */
+export function stopScenes(jaunt, anchorAt) {
+  const out = [];
+  for (const st of jaunt?.stops ?? []) {
+    const m = minutesOf(`${st.date}T${st.hour}`), a = st.destination?.kind === 'anchor' ? anchorAt(st.destination.id) : null;
+    if (!Number.isFinite(m) || !a || !Array.isArray(st.stage?.cast) || !st.stage.cast.length) continue;
+    out.push({ id: st.id, anchor: { e: a.local_e ?? a.e, n: a.local_n ?? a.n }, m, stage: st.stage, caption: st.stage.caption ?? null,
+      teams: Array.isArray(st.stage.teams) && st.stage.teams.length > 0 });
+  }
+  return out;
+}
+
+/** The stop whose scene plays for `visitor` at `minute`: the nearest in its hour within reach
+ *  (STOP_KEEP_M for the one already playing, `current`), or null. */
+export function stopAt(stops, { visitor, minute, current = null } = {}) {
+  // Nobody comes out to watch before the barn has caught (free roam opens three minutes before).
+  if (!visitor || !Number.isFinite(minute) || minute < FIRE_START_MIN) return null;
+  let best = null;
+  for (const st of stops ?? []) {
+    if (minute < st.m - STOP_BEFORE_MIN || minute > st.m + STOP_AFTER_MIN) continue;
+    const d = Math.hypot(visitor.e - st.anchor.e, visitor.n - st.anchor.n);
+    if (d > (st.id === current ? STOP_KEEP_M : STOP_NEAR_M)) continue;
+    if (!best || d < best.d) best = { st, d };
+  }
+  return best?.st ?? null;
+}
 
 /** What the street is for scenes, `m` minutes until the fire reaches it (null: never). */
 export function streetKind(dm, minute) {
@@ -331,10 +383,12 @@ export function planTraffic({ c, s, dir, kind, dm, seed }) {
  * Returns { id, kind, anchor: { e, n }, dm, street, stage } or { kind: 'none', anchor } where
  * nothing is staged.
  */
-export function planScenes({ visitor, minute, catchAt = () => null, finder, seq = 0 } = {}) {
+export function planScenes({ visitor, minute, catchAt = () => null, finder, seq = 0, only = null } = {}) {
   const anchor = visitor && Number.isFinite(visitor.e) && Number.isFinite(visitor.n) ? { e: visitor.e, n: visitor.n } : null;
-  const none = (why) => ({ id: null, kind: 'none', why, anchor, stage: null });
+  const none = (why) => ({ id: null, kind: 'none', why, anchor, stage: null, ...(only ? { only } : {}) });
   if (!anchor || !finder) return none('nowhere');
+  // A jaunt stop's scene with its own teams plays here: it is the street (stopAt).
+  if (only === 'none') return none('a jaunt scene');
   const near = finder.nearest(anchor.e, anchor.n);
   if (!near) return none('no street');
   const { c, s } = near;
@@ -355,20 +409,23 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
   const walkOff = c.width / 2 + Math.max(0.9, (c.walk || 2.4) / 2);
   const hurry = kind === 'fleeing' || (kind === 'ahead' && dm <= HURRY_MIN);
   const cast = [], props = [];
-  const groups = WALKING[kind];
+  // Beside a jaunt stop's scene, its people are the street's: only the traffic goes on.
+  const groups = only === 'traffic' ? [] : WALKING[kind];
   groups.forEach((g, gi) => {
     const spec = GROUPS[g];
     const toward = !!spec.toward;
     const a0 = toward ? foot : head, a1 = toward ? head : foot;
     const pace = round2(spec.pace * (hurry && !toward && spec.pace < 2 ? 1.45 : 1));
-    const walkT = span / pace;
+    // Out of a front and in at another: the crossings of the walk to and from their line too.
+    const walkT = (span + 2 * (INSIDE_M + Math.max(0.5, c.walk || 2.4))) / pace;
     const period = walkT * 1.12 + GAP_S + 2 + seed(`p${gi}`) * 6;
     const offset = (gi / groups.length) * period + seed(`o${gi}`) * 4;
     spec.members.forEach((mb, mi) => {
       const dress = DRESS[mb.who][Math.floor(seed(`d${gi}:${mi}`) * DRESS[mb.who].length)];
       // Each member's own line, beside the group's: the walk on the right of the way they go.
       const off = walkOff + mb.side;
-      const path = stretch(c, a0 + Math.sign(a1 - a0) * mb.along, a1 + Math.sign(a1 - a0) * mb.along, off).map(([e, n]) => [round2(e), round2(n)]);
+      const b0 = a0 + Math.sign(a1 - a0) * mb.along, b1 = a1 + Math.sign(a1 - a0) * mb.along;
+      const path = withEnds(c, b0, b1, stretch(c, b0, b1, off), INSIDE_M, c.walk || 2.4).map(([e, n]) => [round2(e), round2(n)]);
       const start = path[0], heading = round2(deg(path[1][0] - start[0], path[1][1] - start[1]));
       const id = `fire_roam_${g}_${mi}`;
       const beats = [];
@@ -385,7 +442,7 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
         ...(spec.tier ? { tier: spec.tier } : {}), after: spec.after, beats });
     });
   });
-  if (kind === 'ahead' && dm >= REST_MIN) {
+  if (kind === 'ahead' && dm >= REST_MIN && only !== 'traffic') {
     // A mother and child at the walk's edge by their goods, resting, facing the street.
     const [e, n, de, dn] = alongChain(c, Math.max(1, Math.min(c.len - 1, s + dir * 12)));
     const side = dir, edge = c.width / 2 + 0.35;            // their back to the houses, on the walk
@@ -397,7 +454,7 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
     props.push({ kind: 'trunk', at: [round2(pe - de * dir * 1.0), round2(pn - dn * dir * 1.0)], heading: round2(deg(de * dir, dn * dir)) });
     props.push({ kind: 'bundle', at: [round2(pe - de * dir * 0.2 + dn * side * 0.6), round2(pn - dn * dir * 0.2 - de * side * 0.6)], heading: face });
   }
-  if (kind === 'watching') {
+  if (kind === 'watching' && only !== 'traffic') {
     // Three at the walk's edge, looking toward the fire.
     const [e, n, de, dn] = alongChain(c, Math.max(1, Math.min(c.len - 1, s + dir * 9)));
     const look = Number.isFinite(toward) ? toward : deg(-de * dir, -dn * dir);
@@ -413,7 +470,9 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
   // The street's traffic, in its roadway (T-3816, the last part).
   const traffic = planTraffic({ c, s, dir, kind, dm, seed });
   cast.push(...traffic.riders);
-  return { id: `fire-roam:${key}:${seq}`, kind, anchor, dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id,
+  // Nothing to put in beside a jaunt scene: held as the street's kind, so it is not planned again each frame.
+  if (!cast.length && !traffic.teams.length) return { ...none('a jaunt scene'), dm, held: kind };
+  return { id: `fire-roam:${key}:${seq}`, kind, anchor, ...(only ? { only } : {}), dm: finite(dm) ? Math.round(dm) : null, street: c.name ?? c.id,
     stage: { liberty: 'L-1871-fire-night-3814', cast, props, teams: traffic.teams } };
 }
 
@@ -426,11 +485,13 @@ export function planHolds(plan, { visitor, minute, clock = 0, catchAt = () => nu
   if (!plan?.anchor || !visitor) return false;
   if (Math.hypot(visitor.e - plan.anchor.e, visitor.n - plan.anchor.n) > REPLAN_M) return false;
   if (plan.kind !== 'none' && clock >= LOOP_S - 5) return false;
+  // A jaunt stop's own scene is the street: held while the visitor stays (main.js replans when it ends).
+  if (plan.only === 'none') return true;
   const near = finder?.nearest?.(plan.anchor.e, plan.anchor.n);
   let dm = null;
   if (near) { const [e, n] = alongChain(near.c, near.s); const m = catchAt(e, n); dm = finite(m) ? m - minute : null; }
   const kind = near ? streetKind(dm, minute) : 'none';
-  if (kind !== plan.kind) return false;
+  if (kind !== (plan.held ?? plan.kind)) return false;
   // Into the last quarter hour: the plan again, to hurry.
   if (kind === 'ahead' && plan.dm > HURRY_MIN && finite(dm) && dm <= HURRY_MIN) return false;
   return true;

@@ -33,6 +33,11 @@ export const POSES = 4;
  * from it on the arm's outer side, is tucked in by up to `tuck`. */
 export const PIT = Object.freeze({ from: 0.02, full: 0.06, reach: 0.12, outer: 0.07, tuck: 0.05 });
 const ADULT_SHOULDERS_M = 0.4;
+/** The tuck let go (T-3553, the owner 2026-11-29: "armpits are still a problem", a man's coat and
+ * a woman's dress pinched in front of the arm with the hands behind the back): a morph target
+ * `name` on every tucked piece at the levels up to `lods`, at 0 as the figure stands, driven to 1
+ * by human-actions.js while the hands go behind. */
+export const PIT_OPEN = Object.freeze({ name: 'pit_open', lods: 1 });
 const LOOK = /^(garment_(upper|lower|outer)|accessory|footwear)__/;
 const ARM = /^(upperarm|lowerarm|hand)_([lr])$/, TORSO = /^(spine|clavicle|neck|pelvis)/;
 const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
@@ -141,11 +146,22 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     const Binv = mesh.bindMatrix.clone().invert(), nBack = new THREE.Matrix3().getNormalMatrix(Binv);
     const clampN = pos.normalized ? (x) => Math.max(-1, Math.min(1, x)) : (x) => x;
     const N = kit.graphNormals(W.P, W.tris, G);
+    // At the near levels the tuck can be let go again (a morph target that carries each point
+    // back where it was drawn, PIT_OPEN): human-actions.js lets it go while the hands are held
+    // behind the back, where the arm goes back and the tucked cloth caved in in front of it.
+    const lod = +((/_lod(\d+)$/.exec(mesh.name) ?? [0, 0])[1]), open = lod <= PIT_OPEN.lods ? new Float32Array(pos.count * 3) : null;
     for (const g of moved) for (const [, i] of W.members[g]) {
+      if (open) { open[i * 3] = pos.getX(i); open[i * 3 + 1] = pos.getY(i); open[i * 3 + 2] = pos.getZ(i); }
       v.set(W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]).applyMatrix4(Binv); pos.setXYZ(i, clampN(v.x), clampN(v.y), clampN(v.z));
+      if (open) { open[i * 3] -= pos.getX(i); open[i * 3 + 1] -= pos.getY(i); open[i * 3 + 2] -= pos.getZ(i); }
       if (nrm) { v.set(N[g * 3], N[g * 3 + 1], N[g * 3 + 2]).applyMatrix3(nBack).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); }
     }
     pos.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
+    if (open && !Object.keys(mesh.geometry.morphAttributes ?? {}).length) {
+      mesh.geometry.morphAttributes.position = [new THREE.BufferAttribute(open, 3)];
+      mesh.geometry.morphTargetsRelative = true;
+      mesh.morphTargetInfluences = [0]; mesh.morphTargetDictionary = { [PIT_OPEN.name]: 0 };
+    }
     mesh.geometry.computeBoundingSphere(); mesh.geometry.computeBoundingBox();
     report.tucked.push({ mesh: mesh.name, points: moved.length, max: +max.toFixed(4) });
     yield;
