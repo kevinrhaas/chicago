@@ -299,9 +299,17 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // A worker's work laid onto this parse, or, where it cannot be, the work done here.
   async function clothed(job) {
     if (job.bytes && cloth && !globalThis.CHICAGO_NO_DRAPE) {
-      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId })) return job.gltf; } catch { /* worked here */ }
+      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
     }
-    return dress(job.gltf);
+    return tailorMenswear(await dress(job.gltf));
+  }
+  // T-3553: after the cloth work, wherever it ran, a tie of its own colour and a sack coat's
+  // length (human-menswear.js). They add meshes, which a worker's delta cannot carry, so they run
+  // here on the page's own parse; markTies, which must come before the lapels, is a cloth pass.
+  function tailorMenswear(gltf) {
+    const root = gltf.scene;
+    splitLapelSilk(root); cutSackSkirts(root);
+    return gltf;
   }
   async function parse(href, e) {
     const bytes = await bodyBytes(href), base = String(new URL('.', href));
@@ -339,7 +347,6 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       await sliced(bindLayersSteps(gltf.scene));
       await sliced(cullHiddenSteps(gltf.scene));
     }
-    splitLapelSilk(gltf.scene); cutSackSkirts(gltf.scene);   // T-3553: a tie of its own colour, a sack coat's length (human-menswear.js)
     return gltf;
   }
 
