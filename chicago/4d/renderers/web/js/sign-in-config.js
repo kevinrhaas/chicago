@@ -48,4 +48,12 @@ export const SIGN_IN = {
     // Optional: Google Analytics for the usage numbers. Empty skips Analytics.
     measurementId: 'G-L7XSC6H69J',
   },
+  // T-3913: sign-in served from the site's own address. On these hosts Google's
+  // account chooser says "continue to chicago.polecat.live" instead of the
+  // firebaseapp.com project address, and Google and Microsoft come back to the same
+  // site, which Safari and iPhones need. deploy.yml copies Firebase's helper pages to
+  // site/__/auth/ at every deploy (the family album's step, kevinrhaas/custom);
+  // js/sign-in.js uses them only once they answer, else keeps `authDomain` above.
+  // dev.chicago.polecat.live is deployed elsewhere, so it keeps firebaseapp.com.
+  sameSiteAuth: ['chicago.polecat.live'],
 };
