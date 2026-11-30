@@ -21,6 +21,7 @@
  * (chicago.lang), and Scene detail and town sound inside chicago4d.settings.
  */
 import { verdictFor, checkRows, DETAIL_WORD } from './launch-check.js';
+import { askCloud, hereNote, langHere } from './cloud-ask.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -35,7 +36,7 @@ export const MUSIC_ASSET = 'score-bed-1904-places';
 const SETTINGS_KEY = 'chicago4d.settings';
 const LANG_KEY = 'chicago.lang';
 
-const state = { year: '', reading: null, cloud: { offered: false, ready: false }, waiting: false, account: null, rights: [] };
+const state = { year: '', reading: null, device: null, verdict: null, failed: false, cloud: { offered: false, ready: false }, waiting: false, account: null, rights: [] };
 
 // ---- Years ---------------------------------------------------------------------------------
 // The page opens on Chicago 4D itself, with no year chosen (owner, 2026-11-27: the page should
@@ -221,7 +222,7 @@ $('#set-music').addEventListener('change', (e) => void setMusic(e.target.checked
 $('#set-music-volume').addEventListener('input', (e) => { const v = Number(e.target.value) / 100; store.set(MUSIC_VOLUME_KEY, String(v)); if (audio && !audio.paused) { clearInterval(fadeTimer); audio.volume = v; } });
 $('#set-town-sound').addEventListener('change', (e) => writeTown(e.target.checked ? { soundMaster: 0.8, soundChosen: true } : { soundMaster: 0, soundChosen: true }));
 $('#set-detail').addEventListener('change', (e) => { const v = e.target.value; const town = readTown(); if (v) town.detail = v; else delete town.detail; store.set(SETTINGS_KEY, JSON.stringify(town)); paintVerdict(); });
-$('#set-lang').addEventListener('change', (e) => store.set(LANG_KEY, e.target.value));
+$('#set-lang').addEventListener('change', (e) => { store.set(LANG_KEY, e.target.value); paintHere(); });
 for (const d of $$('dialog')) {
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   for (const c of d.querySelectorAll('[data-close]')) c.addEventListener('click', () => d.close());
@@ -249,7 +250,18 @@ async function measureDownload() {
     return bytes > 50000 && s > 0 ? (bytes * 8) / s / 1e6 : NaN;
   } catch { return NaN; }
 }
+// T-3884: the check's result is also the note under every Play here, and cloud play's sheet
+// waits on it; `settled` resolves when a run ends either way.
+let settle = () => {};
+let settled = Promise.resolve();
+function paintHere() {
+  const words = hereNote(state.verdict, state.reading || {}, langHere(), { failed: state.failed });
+  for (const small of $$('.depart-here small')) small.textContent = words;
+}
 async function runCheck() {
+  settled = new Promise((r) => { settle = r; });
+  state.reading = null; state.verdict = null; state.device = null; state.failed = false;
+  paintHere();
   check.dataset.state = 'running';
   $('#check-phase').textContent = 'SCANNING';
   $('#verdict-title').textContent = 'Checking this computer…';
@@ -272,9 +284,11 @@ async function runCheck() {
   for (const [name, words, warn] of steps) { row(name, words, !!warn); await new Promise((r) => setTimeout(r, pace)); }
   paintMeter(score, grade.id);
   state.reading = { score, grade: grade.id, detail: profile.choice?.detail || 'full', webgl2: !!profile.signals?.webgl2, software: /software rasteriser/.test(profile.why || ''), touch, mbps };
+  state.device = { score, grade: grade.label, gpu: rows.gpu };
   check.dataset.state = 'done';
   $('#check-phase').textContent = 'COMPLETE';
   paintVerdict();
+  settle();
 }
 function paintVerdict() {
   if (!state.reading) return;
@@ -283,6 +297,8 @@ function paintVerdict() {
   $('#verdict-title').textContent = v.title;
   $('#verdict-advice').textContent = v.advice;
   check.dataset.verdict = v.kind;
+  state.verdict = v;
+  paintHere();
   const chip = $('#hero-verdict'); chip.dataset.state = v.kind; $('#hero-verdict-text').textContent = v.title;
   cloudRecommended = !!(v.cloud || (!state.cloud.offered && (v.kind === 'lower' || v.kind === 'blocked')));
   paintCloud();
@@ -297,6 +313,9 @@ function failCheck(err) {
   $('#check-phase').textContent = 'NO READING';
   $('#verdict-title').textContent = 'This computer could not be read';
   $('#verdict-advice').textContent = 'You can still play. The town picks its own detail level when it opens.';
+  state.failed = true;
+  paintHere();
+  settle();
 }
 void runCheck().catch(failCheck);
 
@@ -336,6 +355,14 @@ async function cloudClick(tile) {
   if (mode === 'join') {
     if (!state.account) { joinAfterSignIn = tile; $('#account-note').textContent = 'Sign in to join the cloud play waitlist.'; $('#account-open').click(); return; }
     await joinWaitlist(tile); return;
+  }
+  // T-3884 (the owner, 2026-11-29): a cloud machine costs the Polecat team money, so the player
+  // is asked first, shown this computer's reading, and asked once more when it plays well here.
+  if (config?.streamStarter) {
+    const answer = await askCloud({ dialog: $('#cloud-ask'), year, settled,
+      device: () => (state.device && state.verdict ? { ...state.device, verdict: state.verdict, reading: state.reading } : state.failed ? { failed: true } : null) });
+    if (answer === 'here') { const here = tile.querySelector('.depart-here'); launch(here.getAttribute('href'), year); return; }
+    if (answer !== 'cloud') return;
   }
   const access = await loadAccess();
   const veil = $('#launching'), line = $('#launching-line');
