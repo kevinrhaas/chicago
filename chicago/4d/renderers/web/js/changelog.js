@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3401, ts: '2026-11-30T10:59:14.706Z', date: 'Nov 30, 2026, 4:59 AM CT', title: '1871 houses get fences, yards, gardens and alleys', kind: 'feature',
+    items: [
+      'Every 1871 house lot now has its fences, front walk, back yard, privy, sheds, wood pile, garden and the alley behind.',
+      'Each lot is furnished for its neighbourhood and household: hedges and iron railings on fine streets, cow sheds and pig pens in the West Division.',
+      'Gardens change with the season, and the fire burns the yards it reaches.',
+    ] },
   { v: 3400, ts: '2026-11-30T09:57:04.211Z', date: 'Nov 30, 2026, 3:57 AM CT', title: 'Switch roams in 1871, and the ruins blackened with soot', kind: 'improvement',
     items: [
       'The Navigator\'s Free roam tab lists Before the fire, The Great Fire and After the fire, the one you are in marked Now.',
