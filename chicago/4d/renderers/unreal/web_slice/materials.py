@@ -197,8 +197,8 @@ def _lerp(m, a, ao, b, bo, alpha, x, y):
 
 
 def make_ground_master():
-    """The web's baked ground colour, carried by real surfaces: the project's own grass
-    and earth PBR sets laid in world space and tinted so their mean is the bake's colour.
+    """The web's baked ground colour, carried by real surfaces: photo-scanned CC0 grass
+    and earth sets (assets/textures/cc0_ambientcg) laid in world space and tinted so their mean is the bake's colour.
     Where the bake is green the grass set shows, where it is bare the earth set; the
     bake keeps the colour at a few metres and the sets give grain, relief and roughness."""
     path = f'{MASTER_DIR}/M_WebSlice_Ground'
@@ -254,7 +254,7 @@ def make_ground_master():
 
 
 def make_grass_master():
-    """Lawns and parkways: the committed grass set in world space, at its own colour."""
+    """Lawns and parkways: the mown-lawn set in world space, at its own colour."""
     path = f'{MASTER_DIR}/M_WebSlice_Grass'
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -304,13 +304,16 @@ for path in [p for root in roots for p in unreal.EditorAssetLibrary.list_assets(
         o.modify()
         MEL.set_material_instance_parent(o, ground_master)
         set_pbr(o, 'Grass', 'grass'); set_pbr(o, 'Earth', 'earth')
+        # Before 1850 the town stood on trodden sand with grass in patches: only a
+        # clearly green bake turns to grass. Later, lawns and parkways are the norm.
+        MEL.set_material_instance_scalar_parameter_value(o, 'GreenGain', 8.0 if int(year) < 1850 else 25.0)
         MEL.update_material_instance(o)
         unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
         done['Ground'] = done.get('Ground', 0) + 1
     elif isinstance(o, unreal.MaterialInstanceConstant) and grass_master and is_lawn(o.get_name()):
         o.modify()
         MEL.set_material_instance_parent(o, grass_master)
-        set_pbr(o, 'Grass', 'grass')
+        set_pbr(o, 'Grass', 'lawn' if 'lawn' in PBR else 'grass')
         MEL.update_material_instance(o)
         unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
         done['Lawn'] = done.get('Lawn', 0) + 1

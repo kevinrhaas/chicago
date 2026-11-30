@@ -49,32 +49,33 @@ r.Streaming.FullyLoadUsedTextures=1
 """
 
 
-# The committed PBR sets (assets/textures, project-original, LICENSE.txt in each library)
-# that Unreal lays on the ground: grass where the web's ground is green, the year's
-# earth where it is bare. materials.py reads this file.
+# The ground surfaces Unreal lays on (assets/textures/cc0_ambientcg, CC0 photo-scanned,
+# owner-approved 2026-11-30; README there): grass where the web's ground is green, the
+# year's bare earth where it is not, and a mown lawn for lawns and parkways.
 GROUND_PBR = {
-    'grass': ('prairie_1904_pbr/parkway/grass_plat', 'grass_plat'),
-    'earth_early': ('chicago_1835_pbr/ground/lake_michigan_dune_sand', 'lake_michigan_dune_sand'),
-    'earth_late': ('prairie_1904_pbr/yard/beaten_earth', 'beaten_earth'),
+    'grass': 'Grass004',
+    'lawn': 'Grass005',
+    'earth_early': 'Ground080',   # sandy town ground before 1850
+    'earth_late': 'Ground102',    # packed dirt from 1850
 }
 
 
 def write_ground_pbr(slice_dir, year):
     from PIL import Image
-    tex = HERE.parents[2] / 'assets' / 'textures'
+    tex = HERE.parents[2] / 'assets' / 'textures' / 'cc0_ambientcg'
     out = {}
-    for role, key in (('grass', 'grass'), ('earth', 'earth_early' if int(year) < 1850 else 'earth_late')):
-        folder, name = GROUND_PBR[key]
-        d = tex / folder
+    for role, key in (('grass', 'grass'), ('lawn', 'lawn'),
+                      ('earth', 'earth_early' if int(year) < 1850 else 'earth_late')):
+        name = GROUND_PBR[key]
+        d = tex / name
         meta = json.loads((d / 'material.json').read_text())
-        img = Image.open(d / f'{name}_basecolor.png').convert('RGB').resize((64, 64))
+        img = Image.open(d / f'{name}_basecolor.jpg').convert('RGB').resize((64, 64))
         lin = [((c / 255) / 12.92 if c / 255 <= 0.04045 else (((c / 255) + 0.055) / 1.055) ** 2.4) for px in img.getdata() for c in px]
         mean = [sum(lin[i::3]) / (len(lin) / 3) for i in range(3)]
-        out[role] = {'id': name, 'span_m': meta.get('span_m', 3.0), 'mean_linear': mean,
-                     'basecolor': str(d / f'{name}_basecolor.png'), 'normal': str(d / f'{name}_normal_dx.png'),
-                     'orm': str(d / f'{name}_orm.png')}
+        out[role] = {'id': name, 'span_m': meta['span_m'], 'mean_linear': mean,
+                     'basecolor': str(d / f'{name}_basecolor.jpg'), 'normal': str(d / f'{name}_normal_dx.jpg'),
+                     'orm': str(d / f'{name}_orm.jpg')}
     (slice_dir / 'ground_pbr.json').write_text(json.dumps(out, indent=2))
-
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
