@@ -1,0 +1,17 @@
+{
+  "ticket": "T-3865",
+  "note": "The owner, 2026-11-29: \"We should have unique background music for each roam in 1871, you I think can pull from the existing music beds\". Each roam of a year loops a bed from the jaunts' score (data/music/jaunts.json) while no jaunt plays its own; a jaunt's cue always wins. `phases` are read in order against the fire clock: the first whose `until` is later than the fire's time plays (none: the last). Which bed goes with which roam is a listening choice (liberty L-city-audio-1871-3865).",
+  "roams": {
+    "1871": {
+      "city": { "cue": "bed-1871-city", "note": "The city before the fire: the free roam with no fire clock set." },
+      "fire": {
+        "phases": [
+          { "until": "1871-10-08T23:30", "cue": "fire-1-rising", "note": "The West Side burning, until the fire was over the South Branch: Parmelee's stable at Jackson and Franklin went at half past eleven (Andreas vol. 2 p. 719; data/fire/1871.json)." },
+          { "until": "1871-10-09T23:00", "cue": "fire-2-inferno", "note": "The business district and the North Side, until the rain that began about eleven o'clock Monday night (Andreas p. 757)." },
+          { "cue": "fire-3-ruins", "note": "After the rain, the fire dying over the ruins." }
+        ]
+      },
+      "ruins": { "cue": "fire-3-ruins", "note": "The burnt district after the fire (the post-fire roam)." }
+    }
+  }
+}
