@@ -4343,7 +4343,7 @@
       ],
       "envelope_basis": "Farm-box cart bed, wheels and tongue, the two-horse team at 3.5 m, and the teamster walking 1.3 m off the near side, plus 15 cm.",
       "id": "brewery_wagon_canal_1871",
-      "name": "A brewery wagon round Jefferson, Randolph, Canal and Washington, Hugh Nolan at the horses' heads",
+      "name": "A brewery wagon round Jefferson, Randolph, Canal and Madison, Hugh Nolan at the horses' heads",
       "ride_name": "Nolan's wagon",
       "scene": "1871",
       "driver_mode": "on_foot",
@@ -4361,17 +4361,17 @@
             -254.3
           ],
           [
-            -152.53,
-            -390.9
+            -148.83,
+            -534.91
           ],
           [
-            -395.91,
-            -390
+            -393.81,
+            -538.19
           ]
         ]
       },
       "stops": [],
-      "initial_distance_m": 619.5,
+      "initial_distance_m": 869.25,
       "hours": [
         5.25,
         19.25
@@ -4391,7 +4391,7 @@
         },
         "provenance": {
           "grade": "reconstructed",
-          "basis": "Hugh Nolan drives a brewery wagon round Jefferson, Randolph, Canal and Washington on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
+          "basis": "Hugh Nolan drives a brewery wagon round Jefferson, Randolph, Canal and Madison on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
           "liberty": "L-1871-town-traffic"
         },
         "review_required": false
@@ -4410,7 +4410,7 @@
         "mitchell_1870_chicago_map",
         "chicago_public_works_1871"
       ],
-      "note": "Hugh Nolan drives a brewery wagon round Jefferson, Randolph, Canal and Washington on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
+      "note": "Hugh Nolan drives a brewery wagon round Jefferson, Randolph, Canal and Madison on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
       "liberty": "L-1871-town-traffic"
     },
     {

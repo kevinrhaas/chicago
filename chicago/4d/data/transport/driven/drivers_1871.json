@@ -194,12 +194,12 @@
    "home_hub": "canal_street",
    "trade": "brewery driver",
    "words": "a brewery wagon",
-   "name": "A brewery wagon round Jefferson, Randolph, Canal and Washington",
+   "name": "A brewery wagon round Jefferson, Randolph, Canal and Madison",
    "streets": [
     "Jefferson Street",
     "Canal Street",
     "Randolph Street",
-    "Washington Street"
+    "Madison Street"
    ],
    "corners": [
     [
@@ -211,12 +211,12 @@
      -251.8
     ],
     [
-     -151.5,
-     -391.9
+     -147.8,
+     -535.9
     ],
     [
-     -396.9,
-     -391.0
+     -394.8,
+     -539.2
     ]
    ],
    "lanes_m": [
@@ -224,7 +224,8 @@
     1.0,
     1.0,
     1.0
-   ]
+   ],
+   "note": "T-3887: round Madison Street, not Washington: from Canal Street to Clinton Street the middle of Washington Street is the tunnel's open west approach (data/tunnels/1871.json)."
   },
   {
    "row": "milk_wagon_west_madison_1871",

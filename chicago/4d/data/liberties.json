@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1305,
+  "count": 1306,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84675,6 +84675,52 @@
       ],
       "work_refs": [
         "T-1934"
+      ]
+    },
+    {
+      "id": "L-1871-tunnels-crib-3887",
+      "title": "The 1871 river tunnels, the Lake Tunnel and the water crib: walls, lamps, the shore shaft's spot, the crib house, and a dry Lake Tunnel ridden by mule",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, against Davis's 1871 bird's-eye view: the LaSalle and Washington street tunnels \"with open ramps cut into the streets\", the crowds that fled the fire through the LaSalle Street tunnel, and the crib \"two miles out in the lake with the Lake Tunnel\"; then *\"we should be able to walk or ride the crib through the tunnel\"*. the tunnels 1871 generator lays all three from the research data on the 1870 plan (the 1871 tunnels data); the walkthrough's tunnels 1871 code draws them and the walkthrough's tunnels 1871 walk code walks them: down the open approaches, through the covered ways under the river, down the shore shaft by its cage, along the Lake Tunnel on foot or in an earth car behind a mule, and up the crib's shaft onto its deck."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "Washington Street's tunnel on the middle of the street from Franklin's centre to Clinton's, 1,605 ft, 1 in 16, the roadway 32.4 ft under the river, two roadways 11 ft by 15 ft with a 4 ft pier, arched over from Market Street to Canal (Andreas vol. 2 pp. 63-64; Colbert and Chamberlin pp. 152-153); LaSalle Street's 1,890 ft at 1 in 20 with \"a headway two feet higher\" (Andreas pp. 64-65); \"iron railings set on heavy stone copings\" (C&C p. 152); the Washington approach's rock-faced walls, end piers with lamps, two arches and the chamber over the east portal (Andreas's engraving, p. 64); LaSalle's two round arches (C&C plate p. 430); the Lake Tunnel's two miles in a straight line some two points north of east, 5 ft by 5 ft 2 in inside, brick in two rings, 66 ft under the water at the crib and falling 2 ft a mile to the shore (C&C pp. 155-158); the tunnel railway and its mules (Sheahan and Upton p. 33; Andreas pp. 67-68); the white marble \"Closed December 6, 1866\" a mile and a half out on the south side (Andreas p. 68); the crib's pentagon in a circle of 98 1/2 ft, 40 1/2 ft high and 12 ft out of the water (C&C p. 156), iron on each angle 2 ft each way and 12 ft down, and the house over it with its cupola, light and fog bell (Wing 1867 pp. 27-35); the gas going out in both tunnels on the fire night and the crowds through them, the LaSalle tunnel northward about 2 a.m. \"laden with furniture, household goods\" (C&C pp. 350-351; S&U pp. 222, 244-245)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "LaSalle Street's ends (its south end at Randolph Street's centre, as Washington's begins in a street's centre, its line 0.7 m east of the plan's centre line to split the plan's 1.6 m jog), and its floor two feet below Washington's (the crown kept under the river bed with the headway two feet higher); where a face wall stands without a record of it, where the grade first gives the arch its headway (both of LaSalle's: the north cut so crosses Kinzie Street, drawn with its railing unbroken)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the walls' thickness and the coping's, railing's and end piers' sizes, read off the two engravings against the people in them; the gas lamps every 50 ft on each roadway's outer wall and their light; the arches' brick lining; the pump chamber drawn at Washington's east portal only; the shore shaft's spot, inside the water works' ground on its lake side; which way the crib's angles point; the crib house's size, gable roof, windows and door; the cages, the shore headframe and its sheave; one earth car and one mule; the ride at 16 m/s, quicker than the opening day's canter. The Lake Tunnel is walked and ridden DRY: from 25 March 1867 it carried the city's water and was full of it, emptied only for repair by shutting the crib's gate; the visitor walks it as the guests did on 6 December 1866. The fire night's tunnel crowd: up to 90 people through LaSalle Street northward from 11:45 p.m. to 3:30 a.m., fullest at 2 a.m., up to 60 through Washington Street both ways from 12:30 to 4 a.m., each keeping to the right; the lamps go out ten minutes after the fire map reaches the South Side gas works (1:50 a.m. where it has no hour). The Sunday brewery wagon's round now runs by Madison Street, not Washington, whose middle west of Canal Street is the open approach."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "Washington's south foot passage and its winding stairs on Market and Canal streets (C&C p. 153), walled off behind the face walls; the Man at the Crib (C&C p. 351) as a figure; the railing twisted and the stone chipped by the fire (C&C p. 363; Andreas p. 65); teams driving through the tunnels; the crib's light seen from the shore at night beyond its own glass."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a plan or section of either tunnel's approaches (the walls, the railing, where LaSalle's north face wall stood and how Kinzie Street crossed); a picture of the shore shaft's house at the water works; a drawing of the crib house as it stood in 1871."
+        },
+        {
+          "label": "Review",
+          "text": "node the tunnels 1871 test; node the tunnel shots 1871 tool (renders)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3887)."
+        }
+      ],
+      "work_refs": [
+        "T-3887"
       ]
     },
     {

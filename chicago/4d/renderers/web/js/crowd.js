@@ -1169,6 +1169,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const a = path[i - 1], b = path[i], seg = cum[i] - cum[i - 1];
     const k = seg > 0 ? (s - cum[i - 1]) / seg : 0;
     p.e = a[0] + (b[0] - a[0]) * k; p.n = a[1] + (b[1] - a[1]) * k;
+    // T-3887: a path under the street (the river tunnels) carries its own floor as a third
+    // coordinate, which the ground under the same e, n (the street over it) is not.
+    p.yPath = a.length > 2 && b.length > 2 ? a[2] + (b[2] - a[2]) * k : null;
     if (i !== p.leg) { p.leg = i; p.heading = ((Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI + 360) % 360; }
     p.walk = 1;
     p.loopFade = Math.max(0, Math.min(1, x / LOOP_FADE_S, (go - x) / LOOP_FADE_S));
@@ -1396,7 +1399,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // Height on the ground: read again only once they have moved a little (a card's
         // further: GROUND_CARD_M is under a pixel of it at the middle tier's far edge).
-        if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
+        if (p.route && p.yPath != null) p.y = p.yPath;
+        else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
           const h = heightAt(p.e, p.n);
           groundMs += performance.now() - g0;

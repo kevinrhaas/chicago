@@ -2554,6 +2554,13 @@
       "measured": "2026-11-29",
       "finding": "Reproduces: a bare write rewrote data/landmarks/1871.json and data/landmarks/1904.json with identical bytes (sha256 unchanged); a deliberately perturbed output (one landmark's top raised) failed --check with DRIFT, and the bare write repaired it byte-exact (--check then passed).",
       "placed": "Reads data/landmarks/research.json, data/context/1871.json (the 1870 plan's streets, junctions and quays), data/context/1904.json (the 1904 context's street lines and extent) and the ids of data/sources; writes data/landmarks/1871.json and 1904.json, which nothing else derives from. Its slot is after both context cities' writers and before publish; settle that order before it joins the manifest (T-3859)."
+    },
+    "build_tunnels_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-30",
+      "finding": "Reproduces: a bare write rewrote data/tunnels/1871.json with identical bytes (sha256 f553577a both runs) and changed no other file (git status hash unchanged); a deliberately perturbed output (street_y raised 0.5 m) failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/tunnels/research.json and the ids of data/sources; writes data/tunnels/1871.json, which nothing else derives from. Its slot is before publish; settle that order before it joins the manifest (T-3887)."
     }
   }
 }
