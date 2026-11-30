@@ -125,7 +125,7 @@ class LayerActor {
     this.hairBudget = hairBudget;
     hairBudget?.register(this);
   }
-  update() { updates.set(this.id, (updates.get(this.id) ?? 0) + 1); this.root.visible = true; }
+  update() { updates.set(this.id, (updates.get(this.id) ?? 0) + 1); this.root.visible = !!this.inRange; }
   dispose() { this.hairBudget?.unregister(this); this.root.removeFromParent(); }
 }
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget',
@@ -147,6 +147,16 @@ assert.equal(layer.crowdKept, null);
 
 assert.equal(layer.holdCrowd(['p_peck']), 1);
 assert.deepEqual(layer.crowdKept, ['p_peck']);
+// T-3553 (the owner, 2026-11-29: people "disappearing and reappearing"): a hold that falls on a
+// figure in sight never takes it out of sight. It walks on (`stay`) until it is out of its
+// drawing range (or indoors), and only then is it held.
+assert.equal(soldier.root.visible, true, 'a figure in sight when the hold falls is not taken out of sight');
+assert.equal(layer.isHeld(soldier), false, 'it walks on');
+layer.update(0.05, camera, { e: 0, n: 4.5 });
+assert.equal(soldier.root.visible, true, 'and goes on being drawn while in sight');
+soldier.inRange = false; layer.update(0.05, camera, { e: 0, n: 4.5 });   // gone out of its range
+layer.update(0.05, camera, { e: 0, n: 4.5 });
+soldier.inRange = true;
 assert.equal(soldier.root.visible, false, 'a held figure is not drawn');
 assert.equal(peck.root.visible, true, 'a called-for figure still stands');
 assert.equal(driver.root.visible, true, 'a seated driver belongs to his vehicle and is not held');
@@ -160,13 +170,15 @@ assert.equal(soldier.root.visible, false);
 assert.equal(layer.pickAt(null, camera)?.personId, 'p_peck', 'a held figure is not picked; the one behind it is');
 
 layer.holdCrowd([]);   // a stop that calls for nobody
+assert.equal(peck.root.visible, true, 'the one in sight walks on');
+peck.inRange = false; layer.update(0.05, camera, { e: 0, n: 4.5 }); layer.update(0.05, camera, { e: 0, n: 4.5 }); peck.inRange = true;
 assert.equal(peck.root.visible, false);
 assert.equal(layer.pickAt(null, camera), null, 'nobody kept, nobody picked');
 
-// T-3553: a stop's neighbourhood: those within its reach stand, those beyond are held, and one
-// who walks in or out is drawn or held from the next frame.
+// T-3553: a stop's neighbourhood: those within its reach stand, those beyond are held, one who
+// walks in is drawn from the next frame, and one who walks out in sight walks on until out of it.
 layer.holdCrowd([], { area: { e: 0, n: 0, r: 6, structure: 'x' } });
-assert.deepEqual(layer.crowdArea, { e: 0, n: 0, r: 6, structure: 'x' });
+assert.deepEqual(layer.crowdArea, { e: 0, n: 0, r: 6, structure: 'x', open: false });
 assert.equal(layer.isHeld(soldier), false, 'within the stand\'s reach: about their day');
 assert.equal(layer.isHeld(peck), true, 'beyond it: held');
 assert.equal(peck.root.visible, false);
@@ -174,12 +186,30 @@ assert.equal(layer.keeps('anyone', 1, 1), true); assert.equal(layer.keeps('anyon
 layer.update(0.05, camera, { e: 0, n: 0 });
 assert.equal(soldier.root.visible, true);
 soldier.n = 9; layer.update(0.05, camera, { e: 0, n: 0 });
-assert.equal(soldier.root.visible, false, 'walked out of reach: held');
+assert.equal(soldier.root.visible, true, 'walked out of reach in sight: walks on, never blinks out');
+soldier.inRange = false; layer.update(0.05, camera, { e: 0, n: 0 }); layer.update(0.05, camera, { e: 0, n: 0 });
+soldier.inRange = true; layer.update(0.05, camera, { e: 0, n: 0 });
+assert.equal(soldier.root.visible, false, 'out of reach and once out of sight: held');
 soldier.n = 5; peck.n = 2; layer.update(0.05, camera, { e: 0, n: 0 });
 assert.equal(soldier.root.visible && peck.root.visible, true, 'walked back in: drawn again');
 layer.holdCrowd([]);   // the next stop is staged: nobody about it
 assert.equal(layer.crowdArea, null);
-assert.equal(soldier.root.visible || peck.root.visible, false);
+assert.equal(soldier.root.visible && peck.root.visible, true, 'those in sight when it falls walk on');
+for (const a of [soldier, peck]) a.inRange = false;
+layer.update(0.05, camera, { e: 0, n: 0 }); layer.update(0.05, camera, { e: 0, n: 0 });
+for (const a of [soldier, peck]) a.inRange = true;
+layer.update(0.05, camera, { e: 0, n: 0 });
+assert.equal(soldier.root.visible || peck.root.visible, false, 'and are held once out of sight');
+// T-3553: a plain stop's area is OPEN: the whole town about its day, nobody held for distance.
+layer.holdCrowd([], { area: { e: 0, n: 0, r: 6, structure: 'x', open: true } });
+assert.equal(layer.keeps('anyone', 100, 100), true, 'an open stop keeps everyone, however far');
+assert.equal(layer.isHeld(peck), false);
+layer.update(0.05, camera, { e: 0, n: 0 });
+assert.equal(soldier.root.visible && peck.root.visible, true, 'everyone drawn about an open stop');
+layer.holdCrowd([]);
+for (const a of [soldier, peck]) a.inRange = false;
+layer.update(0.05, camera, { e: 0, n: 0 }); layer.update(0.05, camera, { e: 0, n: 0 });
+for (const a of [soldier, peck]) a.inRange = true;
 soldier.n = 5; peck.n = 8;
 
 layer.setShown(false);   // Settings > Show > People hidden, during the jaunt

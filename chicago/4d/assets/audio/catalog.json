@@ -9557,6 +9557,254 @@
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
       "provenance": "Freesound HQ MP3 preview; not a lossless master. A windy day in exposed Lincolnshire farmland, the microphones half sheltered in a bus shelter, the creator having edited out intrusions; stereo folded to mono. T-3865: the gale of the fire night and the wind over the open ruins after it, where no leaves are left to rustle."
+    },
+    {
+      "id": "wall-fall-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Wall falls down from fire damage",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675899/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/675899_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/wall-fall-1871.json",
+      "source_duration_s": 16.848,
+      "excerpt_start_s": 8.9,
+      "excerpt_duration_s": 4.6,
+      "fade_out_s": 1.6,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-collapse-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A wall brought down by fire damage: a groaning slide that breaks into a heavy crash and its rubble settling (a sound-effects library recording; what wall is not given). T-3891: a stone or brick wall of the Great Fire toppling, and the chimneys that fell after it.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "collapse-masonry",
+        "scene": "1871",
+        "gain": 0.34,
+        "half_m": 40,
+        "max_distance_m": 700,
+        "lowpass_hz": [
+          12000,
+          900
+        ],
+        "lowpass_far_m": 450,
+        "note": "Andreas vol. 2 p. 720: \"Stone, brick and wooden structures fell alike\"; the walls that came down are the fire file's walls_fall_share and the chimneys that dropped after it. Each falling piece is struck when it lands; levels and reach are reconstructed listening choices (L-1871-collapse-3891)."
+      },
+      "original_integrity": {
+        "bytes": 376944,
+        "sha256": "11b03ac16b3b5fccbdb6cafbe7f2a1b95ca3455d21101d3d1156fa28e3b6e58b"
+      },
+      "duration_s": 4.6,
+      "url": "candidates/wall-fall-1871.mp3",
+      "delivery": {
+        "bytes": 74541,
+        "sha256": "a25a477b47b58bf139332fff8b4051999ad6f929f515ba66fb3fae455263cd73"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 1.6 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A wall brought down by fire damage: a groaning slide that breaks into a heavy crash and its rubble settling (a sound-effects library recording; what wall is not given). T-3891: a stone or brick wall of the Great Fire toppling, and the chimneys that fell after it."
+    },
+    {
+      "id": "chimney-fall-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Masonry crash, shorter (wall-fall recording, first fall)",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675899/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/675899_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/chimney-fall-1871.json",
+      "source_duration_s": 16.848,
+      "excerpt_start_s": 2.8,
+      "excerpt_duration_s": 3.4,
+      "fade_out_s": 1.4,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-collapse-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "The first, smaller fall in the same wall-fall recording: a short brick-and-plaster crash. T-3891: a chimney or a short run of brick wall dropping.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "collapse-chimney",
+        "scene": "1871",
+        "gain": 0.28,
+        "half_m": 30,
+        "max_distance_m": 500,
+        "lowpass_hz": [
+          12000,
+          900
+        ],
+        "lowpass_far_m": 350,
+        "note": "Chimneys stood in the burnt district after the fire (the photographs of the days after) and some fell later; which and when is reconstructed (L-1871-collapse-3891)."
+      },
+      "original_integrity": {
+        "bytes": 376944,
+        "sha256": "11b03ac16b3b5fccbdb6cafbe7f2a1b95ca3455d21101d3d1156fa28e3b6e58b"
+      },
+      "duration_s": 3.4,
+      "url": "candidates/chimney-fall-1871.mp3",
+      "delivery": {
+        "bytes": 55341,
+        "sha256": "2e6c026ab922188cc1b01a75b5076a01b105fd4ac95f1d61e98ddd536438f6b9"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 1.4 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. The first, smaller fall in the same wall-fall recording: a short brick-and-plaster crash. T-3891: a chimney or a short run of brick wall dropping."
+    },
+    {
+      "id": "frame-fall-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Wooden building collapses quickly",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675900/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/675900_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/frame-fall-1871.json",
+      "source_duration_s": 5.16,
+      "excerpt_start_s": 0.0,
+      "excerpt_duration_s": 5.1,
+      "fade_out_s": 1.2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-collapse-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A wooden structure collapsing: splintering timber and boards going down together (a sound-effects library recording). T-3891: a burning frame house's wall or gable falling.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "collapse-frame",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 30,
+        "max_distance_m": 550,
+        "lowpass_hz": [
+          12000,
+          900
+        ],
+        "lowpass_far_m": 350,
+        "note": "Frame houses burned through in about half an hour and fell (Andreas vol. 2 p. 720); the order their walls fell in is reconstructed (L-1871-collapse-3891)."
+      },
+      "original_integrity": {
+        "bytes": 115776,
+        "sha256": "9627c992c21d554d7d1a9606f2802130e274738fd4275776a6e0e15eb2fb0a1f"
+      },
+      "duration_s": 5.1,
+      "url": "candidates/frame-fall-1871.mp3",
+      "delivery": {
+        "bytes": 82605,
+        "sha256": "e7b065f5bd18b9d7a0cd155399338d4908bcdc7098ab7552b79dbbc21f3ef8b7"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 1.2 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A wooden structure collapsing: splintering timber and boards going down together (a sound-effects library recording). T-3891: a burning frame house's wall or gable falling."
+    },
+    {
+      "id": "roof-whoosh-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Fire whoosh, a deep rapid flare",
+      "creator": "hnhnh",
+      "source_url": "https://freesound.org/people/hnhnh/sounds/244926/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-11-29",
+      "original": "assets/audio/originals/intake/244926_3983630-hq.mp3",
+      "evidence": "assets/audio/evidence/roof-whoosh-1871.json",
+      "source_duration_s": 3.888,
+      "excerpt_start_s": 0.0,
+      "excerpt_duration_s": 3.85,
+      "fade_out_s": 1.0,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-collapse-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A real fire flaring up fast (diesel thrown on a fire, pitched and EQed by its recordist), stereo folded to mono. T-3891: the rush of flame and air as a burning roof falls in.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "collapse-whoosh",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 35,
+        "max_distance_m": 500,
+        "lowpass_hz": [
+          12000,
+          1200
+        ],
+        "lowpass_far_m": 350,
+        "note": "A roof falling in sends the fire up through it; the whoosh is played as the roof goes (L-1871-collapse-3891)."
+      },
+      "original_integrity": {
+        "bytes": 91488,
+        "sha256": "f7c5e6618b15c4f07502d3ceb9ce52a9146401ce0f5b8acbf8c41c51e8030bfa"
+      },
+      "duration_s": 3.85,
+      "url": "candidates/roof-whoosh-1871.mp3",
+      "delivery": {
+        "bytes": 62637,
+        "sha256": "fed3d2c1966ecb4ff68bf2b8c72fa0feaa00068bcfddd9b72d470ca1987125ca"
+      },
+      "loop": false,
+      "gain_applied": 0.6224728376446464,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 1.0 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A real fire flaring up fast (diesel thrown on a fire, pitched and EQed by its recordist), stereo folded to mono. T-3891: the rush of flame and air as a burning roof falls in."
     }
   ],
   "jaunt_score": {

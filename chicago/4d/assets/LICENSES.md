@@ -2899,6 +2899,9 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/491405_9616576-hq.mp3` | IENBA — https://freesound.org/people/IENBA/sounds/491405/ | CC0-1.0 |
 | `audio/originals/intake/438222_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438222/ | CC0-1.0 |
 | `audio/originals/intake/487541_10432520-hq.mp3` | tbsound101 — https://freesound.org/people/tbsound101/sounds/487541/ | CC0-1.0 |
+| `audio/originals/intake/675899_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675899/ | CC0-1.0 |
+| `audio/originals/intake/675900_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675900/ | CC0-1.0 |
+| `audio/originals/intake/244926_3983630-hq.mp3` | hnhnh — https://freesound.org/people/hnhnh/sounds/244926/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2908,6 +2911,10 @@ audio/evidence/crowd-walla-1871.json
 audio/evidence/crowd-panic-1871.json
 audio/evidence/bell-strike-1871.json
 audio/evidence/wind-open-1871.json
+audio/evidence/wall-fall-1871.json
+audio/evidence/chimney-fall-1871.json
+audio/evidence/frame-fall-1871.json
+audio/evidence/roof-whoosh-1871.json
 ```
 
 
@@ -3522,6 +3529,7 @@ humans/web/photo_faces/historical/page_01_hair_full.png
 humans/web/photo_faces/historical/page_01_hair_light.png
 humans/web/photo_faces/historical/recipe.json
 humans/web/photo_faces/historical/review.json
+humans/web/photo_faces/historical/runtime.json
 ```
 
 ## T-3762 additional fictional reference pools
