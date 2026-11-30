@@ -17427,7 +17427,8 @@
    "street": "prairie",
    "side": "west",
    "structures": [
-    "murdoch_house_2130_prairie"
+    "murdoch_house_2130_prairie",
+    "murdoch_house_2130_prairie_coach_house"
    ],
    "scheme": "service_court",
    "grade": "reconstructed",
@@ -17571,22 +17572,7 @@
    ],
    "posts": [],
    "crops": [],
-   "shrubs": [
-    [
-     1352.91,
-     -3705.56,
-     "lilac",
-     2.87,
-     2.57
-    ],
-    [
-     1353.26,
-     -3716.06,
-     "lilac",
-     2.96,
-     2.48
-    ]
-   ],
+   "shrubs": [],
    "trees": [],
    "creeper": [],
    "beds": []
