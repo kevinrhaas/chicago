@@ -84537,7 +84537,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-29",
-      "revised": null,
+      "revised": "2026-11-30",
       "fields": [
         {
           "label": "Decision",
@@ -84545,11 +84545,15 @@
         },
         {
           "label": "How to resolve",
-          "text": "motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright."
+          "text": "motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright. **Revised 2026-11-30 (owner, of a boy and a girl at play on an 1871 plank walk: \"he does not appear to be sitting on anything\").** A crouch (a child's play, a kettle stirred) is set from each body's own thigh and shin, so a child's short legs fold as far as a grown body's instead of holding a seat with nothing under it, and a child's hands reach only as far before the feet as their legs allow. A child at play has a game on the ground before them: a few pebbles or clay marbles, the shooter nearer the hand (invented: the game, the number, the make and the places). A woman out on a walk with the children no longer sits down on the walk to sew at its stops."
         },
         {
           "label": "Recorded",
           "text": "2026-11-29."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-11-30."
         }
       ],
       "work_refs": [
