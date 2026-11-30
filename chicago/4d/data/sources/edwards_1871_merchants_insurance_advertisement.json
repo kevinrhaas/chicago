@@ -1,0 +1,28 @@
+{
+  "id": "edwards_1871_merchants_insurance_advertisement",
+  "type": "illustration",
+  "citation": "Advertisement of the Merchants' Insurance Company of Chicago, with a wood engraving of the 'Merchants Insurance Company Building', opposite the title page of Edwards' Annual Directory of the City of Chicago, 1871 (Chicago: Richard Edwards, 1871).",
+  "author": "Unsigned engraver for the Merchants' Insurance Company",
+  "date": "1871",
+  "describes_date": "1870-1871, the building before the fire",
+  "repository": "Internet Archive, item edwardsannualdir141871chic (University of Illinois copy), leaf n11. The engraving is committed at data/sources/assets/landmarks_1871_t3886/.",
+  "url": "https://archive.org/details/edwardsannualdir141871chic",
+  "locator": "The advertisement leaf opposite the title page (Internet Archive leaf n11): the building from across LaSalle and Washington Streets to the south-east, the Washington Street front at left with the company's name along its parapet, the LaSalle Street front at right with two pediments, a flag over the corner. Below it: 'Office in Company's Building, N. W. Cor. of La Salle & Washington Sts.'",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1871 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3886) from the Internet Archive's full-size page image; the engraving cropped and committed: edwards_1871_merchants_insurance_building.jpg f10b8eb33b9b538175acccdbf9f0608b5dbeaa73f60a5a5eeea66d2ad0f4c740.",
+  "note": "The company's own picture of its building, printed in the year of the fire; an advertiser's engraving, drawn tidy and without a measured perspective.",
+  "what_it_supplies": [
+    "the building's two street fronts, storeys, bays, window forms, pediments and corner flagstaff",
+    "the company's name along the parapet",
+    "its corner, in the caption"
+  ],
+  "what_it_does_not_supply": [
+    "measured sizes",
+    "the back walls",
+    "colour"
+  ]
+}
