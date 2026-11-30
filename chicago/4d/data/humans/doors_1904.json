@@ -15241,22 +15241,6 @@
    }
   },
   {
-   "structure": "armour_house_2115_prairie_coach_house",
-   "placement": {
-    "local_e": 1471.191,
-    "local_n": -3655.108,
-    "rotation_deg": 179.318
-   },
-   "barrier": {
-    "key": "27e679d269feadaa",
-    "cell": 0.1,
-    "u0": -0.2,
-    "v0": -0.1,
-    "count": 16,
-    "rects": "1 2 16 27 1 2 42 52 1 2 70 101 1 2 118 129 1 2 144 155 18 29 169 170 46 56 169 170 73 84 169 170 101 112 169 170 129 139 169 170 155 156 16 27 155 156 42 52 155 156 67 78 155 156 93 103 155 156 118 129 155 156 144 155"
-   }
-  },
-  {
    "structure": "buckingham_house_2036_prairie_coach_house",
    "placement": {
     "local_e": 1342.141,

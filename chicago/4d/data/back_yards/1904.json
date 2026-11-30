@@ -54,12 +54,12 @@
  },
  "summary": {
   "lots": 141,
-  "surfaces": 300,
+  "surfaces": 301,
   "doors": 135,
   "posts": 108,
   "gardens": 25,
   "by_kind": {
-   "alley_walk": 23,
+   "alley_walk": 24,
    "coach_walk": 35,
    "drying_yard": 54,
    "front_walk": 16,
@@ -16840,8 +16840,7 @@
    "street": "prairie",
    "side": "east",
    "structures": [
-    "armour_house_2115_prairie",
-    "armour_house_2115_prairie_coach_house"
+    "armour_house_2115_prairie"
    ],
    "scheme": "side_lawn",
    "grade": "reconstructed",
@@ -16879,25 +16878,53 @@
      "note": "A paved terrace at the back door, in stone flagging: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
     },
     {
-     "id": "prairie_2115:drying_yard:1",
+     "id": "prairie_2115:alley_walk:1",
+     "kind": "alley_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1455.51,
+       -3660.4
+      ],
+      [
+       1455.52,
+       -3661.4
+      ],
+      [
+       1470.82,
+       -3661.29
+      ],
+      [
+       1470.81,
+       -3660.29
+      ]
+     ],
+     "along_deg": 179.56,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "A walk from the back door to the alley, where the ash box and the deliveries were (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2115:drying_yard:2",
      "kind": "drying_yard",
      "material": "trodden",
      "polygon_local_m": [
       [
-       1450.59,
-       -3664.19
+       1457.85,
+       -3664.64
       ],
       [
-       1450.64,
-       -3670.19
+       1457.89,
+       -3670.63
       ],
       [
-       1454.64,
-       -3670.16
+       1461.89,
+       -3670.6
       ],
       [
-       1454.59,
-       -3664.16
+       1461.85,
+       -3664.6
       ]
      ],
      "along_deg": 179.56,
@@ -16932,8 +16959,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1452.6,
-     "n": -3664.48,
+     "e": 1459.85,
+     "n": -3664.92,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.56,
@@ -16942,8 +16969,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1452.64,
-     "n": -3669.87,
+     "e": 1459.89,
+     "n": -3670.32,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.56,
@@ -16952,7 +16979,15 @@
     }
    ],
    "crops": [],
-   "shrubs": [],
+   "shrubs": [
+    [
+     1469.53,
+     -3656.05,
+     "lilac",
+     2.95,
+     2.19
+    ]
+   ],
    "trees": [],
    "creeper": [],
    "beds": []
