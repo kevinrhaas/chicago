@@ -92,6 +92,31 @@ Left over: the bridges stand whole; the named buildings (the Court House among t
 rubble, safes and the shanty are not solid; no engine at the coal heaps; no police or militia staged; no
 twisted iron or wire in the streets; the fire-night roam still draws the detailed fronts unburnt.
 
+## T-3869 — 1871 fire-night stops finished: fronts burn, St. Paul's by firelight, the North Side flight, the State Street viaduct (29 November 2026)
+
+- **Fronts burn.** The detailed street fronts round the stops (city-fronts.js, T-3686/T-3804/T-3843)
+  were merged meshes the fire never touched, so they stood clean over their burning stand-ins. Each
+  front now records its vertex ranges per cell buffer (`userData.ranges`), and city-fire.js binds
+  them like the far tier: charred (soot or char), glowing at its openings while it burns (the heat
+  rides in the vertex colour in steps of 4), weathered and ashen in the days after, its signs
+  burned away. Its cut is its stand-in's (T-3863 shells, T-3891 collapse): the front reads the
+  stand-in's collapse word in its vertex colour and its own place on the stand-in per vertex
+  (`aFireDetail`: the wall it fronts, its place along it, its height, the stand-in's seed), so
+  the same shader takes its cornice and mansard with the roof, brings it down section by section
+  where the wall behind it comes down, and empties its openings once cold.
+- **Fire light.** One directional light from the burning district (strength the sky glow's
+  `glowNear`, x night), and ember fires and a red char on a fallen named frame structure. The
+  church is down at the stop's hour by the account (Andreas p. 717), so it is its smouldering ruin
+  that is lit, not a standing church.
+- **North Side.** build.py `north_up_state` re-routes that stop's five fleers out of the houses on
+  Kinzie Street, round the corner and north up State Street. Chain re-run; check_fire_jaunt passes.
+- **Viaduct.** data/context/1871/viaducts_1871.json, viaduct-1871.js, mounted by city-context.js:
+  deck as sloped floor ribbons (createContextFloorIndex now takes `y1`), teams via
+  `roadHeight1871`, the track's corridor drops the two generic fronts across it. The North Side
+  stand is unchanged in plan and now stands on the ramp, about 2.6 m up.
+- Not done: the viaduct does not burn on the fire clock (Tree found the bridge "burning in spots");
+  Sheahan and Upton call Wright's stable brick, T-3846 built it frame.
+
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 
 This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
