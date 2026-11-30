@@ -136,11 +136,27 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   const kinds = doc.ground_kinds ?? {};
   const h = (e, n) => terrain.surfaceHeight(e, n);
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
+  // A ground with `feather_m` fades out over that width inside its dry edges: the vertex's
+  // alpha is how far in it stands, and the shader breaks the ground up against the noise there,
+  // so a yard frays into the streets round it instead of ending on a ruled line (Kevin
+  // 2026-11-29: the lumber district's sharp end). Edges in the water do not fade.
+  let feather = 0; let fadeEdges = [];
+  const edgeDist = (e, n) => {
+    let d = Infinity;
+    for (const [a, b] of fadeEdges) {
+      const ve = b[0] - a[0]; const vn = b[1] - a[1]; const l2 = ve * ve + vn * vn;
+      const t = l2 > 0 ? Math.max(0, Math.min(1, ((e - a[0]) * ve + (n - a[1]) * vn) / l2)) : 0;
+      d = Math.min(d, Math.hypot(e - a[0] - ve * t, n - a[1] - vn * t));
+    }
+    return d;
+  };
+  const fadeAt = (e, n) => (feather > 0 ? Math.max(0, Math.min(1, edgeDist(e, n) / feather)) : 1);
   const emit = (a, b, c, rgb, jit) => {
     for (const [e, n] of [a, b, c]) {
       const k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       pos.push(e, h(e, n) + GROUND_LIFT_M, -n);
-      col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)));
+      col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)),
+        Math.round(fadeAt(e, n) * 255));
     }
   };
   const refine = (a, b, c, rgb, jit, depth) => {
@@ -151,7 +167,9 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     const wm = wet(m[0], m[1]);
     const mixed = !(wa === wb && wb === wc && wc === wm);
     const bend = Math.abs(h(m[0], m[1]) - (h(a[0], a[1]) + h(b[0], b[1]) + h(c[0], c[1])) / 3) > GROUND_BEND_M;
-    if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M))) {
+    // inside a feathered band the triangles are cut to a third of its width, so the fade is a ramp
+    const fraying = feather > 0 && L > feather / 3 && Math.min(edgeDist(...a), edgeDist(...b), edgeDist(...c), edgeDist(...m)) < feather + L / 2;
+    if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M) || fraying)) {
       // halve along the longest edge
       if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
@@ -165,12 +183,15 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   };
   for (const g of doc.grounds ?? []) {
     const first = pos.length / 9;
+    feather = g.feather_m > 0 ? g.feather_m : 0;
     for (const poly of g.polys ?? []) {
       const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
       const rgb = colourOfHex(kind.hex);
       const pts = poly.pts.slice();
       if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
       if (pts.length < 3) continue;
+      fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length]])
+        .filter(([a, b]) => !wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) : [];
       const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
       for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
         // wound counter-clockwise in (e, n), which seen from above is the face looking up
@@ -199,7 +220,7 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
         const ccw = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0;
         for (const [e, n] of ccw ? [A, B, C] : [A, C, B]) {
           pos.push(e, h(e, n) + TRACK_LIFT_M, -n);
-          col.push(Math.round(track.r * 255), Math.round(track.g * 255), Math.round(track.b * 255));
+          col.push(Math.round(track.r * 255), Math.round(track.g * 255), Math.round(track.b * 255), 255);
         }
       }
     }
@@ -254,6 +275,10 @@ float chiYardNoise(vec2 p) {
     // trodden patches and the grain of the yard: two octaves of world-space noise
     float chiYard = chiYardNoise(vChiYardXZ * 0.21) * 0.6 + chiYardNoise(vChiYardXZ * 1.3) * 0.4;
     diffuseColor.rgb *= 0.8 + 0.4 * chiYard;
+    // a feathered edge (vertex alpha under 1) frays against blotchy noise; opaque otherwise
+    float chiFray = chiYardNoise(vChiYardXZ * 0.09) * 0.7 + chiYardNoise(vChiYardXZ * 0.55) * 0.3;
+    if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;
+    diffuseColor.a = 1.0;
   }`);
   };
   material.customProgramCacheKey = () => 'chicago4d-context-grounds';
@@ -382,7 +407,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     groundGeo = new THREE.BufferGeometry();
     groundGeo.setAttribute('position', new THREE.Float32BufferAttribute(soup.pos, 3));
     groundGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    groundGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.col), 3, true));
+    groundGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.col), 4, true));
     groundGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length / 3).fill(1), 1));
     groundGeo.computeBoundingSphere(); groundGeo.computeBoundingBox();
     groundMat = groundMaterial(confidence);
@@ -396,6 +421,10 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   const out = {
     group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
+    // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
+    // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
+    clears: (doc.grounds ?? []).filter((g) => g.clears)
+      .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
     dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); group.clear(); },
