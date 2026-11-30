@@ -321,7 +321,7 @@ export function readingAgesGroup(doc = globalThis.document) {
   }
   const note = doc.createElement('p');
   note.className = 'legend-note';
-  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages.';
+  note.textContent = 'Pick one or more. Jaunts and cards are told for these ages. 18+ lists the 18+ jaunts.';
   group.append(h, seg, note);
   before.parentNode.insertBefore(group, before);
   return seg;

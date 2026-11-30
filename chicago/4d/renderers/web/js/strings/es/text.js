@@ -1531,7 +1531,7 @@ export default {
  "Tap any building or person to inspect it.": "Toca cualquier edificio o persona para inspeccionarlo.",
  "Click any building or person, or press E, to inspect it.": "Haz clic en cualquier edificio o persona, o pulsa E, para inspeccionarlo.",
  "Reading age": "Edad de lectura",
- "Pick one or more. Jaunts and cards are told for these ages.": "Elige una o más. Los paseos y las fichas se cuentan para estas edades.",
+ "Pick one or more. Jaunts and cards are told for these ages. 18+ lists the 18+ jaunts.": "Elige una o más. Los paseos y las fichas se cuentan para estas edades. 18+ muestra los paseos 18+.",
  "Email + password": "Correo + contraseña",
  "Email only": "Solo correo",
  "Sign in with email": "Entrar con correo",

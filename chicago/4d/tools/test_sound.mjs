@@ -288,8 +288,8 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   assert(candidates.length>=17,'expanded library includes the acquired recordings');
   assert.deepEqual(candidates.filter(a=>a.runtime_enabled).map(a=>a.id).sort(),
     // T-3865: 1871's fire, crowd and bell, and the campfire crackle placed on its fire clock.
-    // T-3891: the Great Fire's falling roofs, walls and chimneys.
-    ['bell-strike-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon']);
+    // T-3891: the Great Fire's falling roofs, walls and chimneys. 2026-11-30: the 18+ 1812 tellings' shots.
+    ['bell-strike-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -301,6 +301,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh'].includes(p?.mode)) {
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs).
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
+    } else if (p?.mode === 'battle-shot') {
+      // The owner, 2026-11-30: the 18+ tellings' gunshots, played only by their staged fighting (battle-audio.js).
+      assert.deepEqual(asset.approved_eras, ['1812']); assert.equal(p.scene, '1812');
+      assert(p.gain > 0 && p.gain <= 1 && p.half_m > 0 && p.max_distance_m > p.half_m && asset.duration_s <= 6);
     } else if (p?.mode === 'visible-work') {
       assert.deepEqual(asset.approved_eras, ['1812']);
       assert(p.bindings.length > 0 && p.bindings.every(b => b.scene === '1812'
@@ -426,5 +430,38 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   runtime=null;sound.sync();assert.equal(last.jaunt,null);sound.dispose();
   const main=fs.readFileSync(new URL('../renderers/web/js/main.js',import.meta.url),'utf8');
   assert.match(main,/jaunt: \(\) => api\.jaunts\?\.state/,'the app hands its jaunt runtime to the sound');
+}
+{
+  // The owner, 2026-11-30: the 18+ tellings' gunshots (battle-audio.js), on the effects bus, from the muzzle.
+  const { shotPlacement, shotHeard, createBattleAudio, SHOT_LIMITS } = await import('../renderers/web/js/battle-audio.js');
+  const p = shotPlacement(catalog);
+  assert.equal(p?.asset.id, 'musket-outdoors', 'the catalogued battle shot');
+  assert.deepEqual(p.asset.approved_eras, ['1812']);
+  const near = shotHeard(p, 5), mid = shotHeard(p, 120), far = shotHeard(p, 700);
+  assert(near.gain > mid.gain && mid.gain > far.gain && near.lowpassHz > far.lowpassHz, 'fainter and duller with distance');
+  assert.equal(shotHeard(p, p.max_distance_m + 1), null, 'past its reach, unheard');
+  const made = [], played = [];
+  const param = () => ({ value: 0, setTargetAtTime() {} });
+  const nodeOf = (kind) => { const n = { kind, connect() {}, disconnect() {}, gain: param(), frequency: param(), Q: param(), playbackRate: param(),
+    positionX: param(), positionY: param(), positionZ: param(), start(t) { played.push({ t, n }); }, stop() {} }; made.push(n); return n; };
+  const ctx = { currentTime: 1, createBufferSource: () => nodeOf('source'), createGain: () => nodeOf('gain'), createBiquadFilter: () => nodeOf('filter'),
+    createPanner: () => nodeOf('pan'), decodeAudioData: async () => ({ duration: 3.56, numberOfChannels: 1, length: 171000 }) };
+  let effects = 1;
+  const sound = () => ({ nodes: { effects: { connect() {} } }, speech: { ctx }, state: { silent: false, levels: { effects } } });
+  const fetched = [];
+  const fetcher = async (url) => { fetched.push(String(url)); return { ok: true, json: async () => catalog, arrayBuffer: async () => new ArrayBuffer(8) }; };
+  const battle = createBattleAudio({ sound, fetcher, base: new URL('https://example.test/audio/'), random: () => 0.5 });
+  const eye = { x: 0, y: 1.6, z: 0 };
+  assert.equal(battle.shot({ x: 10, y: 1.5, z: 0 }, eye), false, 'the first shot before the recording is decoded asks for it');
+  await battle.prepare();
+  assert(battle.state.ready && fetched.some((u) => u.endsWith('candidates/musket-outdoors.mp3')), 'fetched and decoded once');
+  assert.equal(battle.shot({ x: 10, y: 1.5, z: 0 }, eye), true, 'heard ten metres off');
+  assert(played[0].t > ctx.currentTime, 'a shot is heard a little after it is seen');
+  for (let i = 0; i < 20; i++) battle.shot({ x: 300 + i, y: 1.5, z: 0 }, eye);
+  assert(battle.state.voices <= SHOT_LIMITS.voices, 'a volley keeps to its voices');
+  effects = 0; const before = played.length;
+  assert.equal(battle.shot({ x: 5, y: 1.5, z: 0 }, eye), false); assert.equal(played.length, before, 'effects off: nothing plays');
+  const stage = fs.readFileSync(new URL('../renderers/web/js/jaunt-stage.js', import.meta.url), 'utf8');
+  assert.match(stage, /hear\?\.shot\?\.\(z\.at, eye\?\.\(\)\)/, 'the stage hears each shot it draws');
 }
 console.log('SOUND PASS — separate era libraries; no muted fetch; terrain proximity; bounded decoded memory; music stream cleanup; hidden/mute/scene races; no synthetic tones');

@@ -4645,8 +4645,17 @@ async function boot() {
   });
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
+  // Kevin, 2026-11-30 (iPhone, reading Settings: "someone walked in frame their card came up but
+  // i can't swipe to exit"): walking up to someone opens their card only when the Navigator is
+  // docked or on Home or Inspect, never over another app the visitor has open; and once they
+  // swipe a card down (put Inspect away by hand), the next passer-by waits a while.
+  const APPROACH_QUIET_MS = 20000;
+  const navigatorBusy = () => {
+    try { return !!navigatorUi && navigatorUi.level > 0 && !['home', 'inspect'].includes(navigatorUi.app); } catch { return false; } // (made further down the boot)
+  };
   api.humans.on('open', ({ personId, approach }) => {
     if (!api.people) return;
+    if (approach && (navigatorBusy() || performance.now() < api.approachQuietUntil)) return;
     // T-3521 (the owner, 2026-11-08: "when you click and select someone i think that person
     // should stay up in the navigator, it curently always changes when someone walks in your
     // field of view"): a person card already open stays until the visitor closes it or picks
@@ -7451,6 +7460,18 @@ async function boot() {
   // built. In the town it waits until Home shows again, so nothing is added while the visitor
   // walks. A tap that comes first loads the same files, as before.
   let jauntModules = null, jauntsModule = null, jauntActions = null;
+  // The owner, 2026-11-30: the 18+ tellings' gunshots (battle-audio.js), loaded once a staged hand takes up a gun.
+  let battleAudio = null, battleAudioLoad = null;
+  const battleHear = {
+    prepare() {
+      battleAudioLoad ??= import('./battle-audio.js').then(({ createBattleAudio }) => (battleAudio = createBattleAudio({ sound: () => api.sound ?? null })))
+        .catch((err) => { console.warn('[4D Chicago] battle audio', err); });
+      void battleAudioLoad.then(() => battleAudio?.prepare());
+    },
+    shot(at, eye) { if (battleAudio) return battleAudio.shot(at, eye); battleHear.prepare(); return false; },
+    get state() { return battleAudio?.state ?? null; },
+  };
+  api.battleAudio = battleHear;
   const loadJauntModules = () => (jauntModules ??= Promise.all([import('./jaunt-preview.js'), import('./jaunts.js'), import('./jaunt-panel.js'), import('./travel-estimate.js'), import('./jaunt-context.js'), import('./jaunt-cards.js'), import('./narration.js'), import('./jaunt-pace.js'),
     // T-3627: a stop's stage and what it plays with load with the outing, not with the town:
     // the cast (jaunt-stage.js), the adults jaunts' weapons and motions (human-fight.js) and
@@ -7775,6 +7796,8 @@ async function boot() {
               ...stageTown(),
               // The adults jaunts (2026-11-15): weapons in the hand, and the guns' flash and smoke.
               fight: humanFight, blood: humanBlood,
+              // ... and each shot heard (2026-11-30, battle-audio.js, loaded at the first gun).
+              hear: battleHear,
               // The burning of the fort (2026-11-16): its buildings' fire, smoke and fall, and the
               // fort's gates thrown open while it burns (they are given back shut).
               fire: { create: () => createFortFire({ parent: scene3d, buildings: () => buildings,
@@ -8732,6 +8755,13 @@ async function boot() {
   paintChipDay(timeState.transient?.date); // T-3437: the Navigator's date is the Season's too
   // T-3022: Inspect opened on a building by hand is let go once the device leaves it.
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });
+  // Kevin, 2026-11-30: Inspect docked while it shows (a swipe down, the grip) quiets walk-up cards a while.
+  // A card put away by walking on (closeApproachCard) goes Home first, so it is not counted.
+  let shownLevel = navigatorUi?.level ?? 0;
+  navigatorUi?.onChange?.(({ app, level }) => {
+    if (shownLevel > 0 && level === 0 && app === 'inspect') api.approachQuietUntil = performance.now() + APPROACH_QUIET_MS;
+    shownLevel = level;
+  });
   api.openBuilding = openBuilding;
   /** T-3022: put away what the visitor has open on a building: the card, or Inspect. */
   api.closeBuilding = () => { popup.close(); if (handInspect) releaseInspect(); };
