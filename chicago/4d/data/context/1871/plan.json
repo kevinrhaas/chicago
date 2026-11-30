@@ -6098,6 +6098,66 @@
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
       "raster_reading_note": "Freshly read visible approach, included so the documented bridge joins an actual mapped road rather than an invented connector."
+    },
+    {
+      "id": "cottage_grove_avenue",
+      "name": "Cottage Grove Avenue",
+      "points": [
+        [
+          1253.97,
+          -3749.86
+        ],
+        [
+          1397.96,
+          -4057.5
+        ],
+        [
+          1665.01,
+          -4549.71
+        ],
+        [
+          1809.06,
+          -4869.66
+        ],
+        [
+          1962.04,
+          -5357.8
+        ]
+      ],
+      "width_m": 24,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1510.0,
+          2271.0
+        ],
+        [
+          1545.0,
+          2346.0
+        ],
+        [
+          1610.0,
+          2466.0
+        ],
+        [
+          1645.0,
+          2544.0
+        ],
+        [
+          1682.0,
+          2663.0
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "edwards_chicago_directory_1871"
+      ],
+      "grade": "reconstructed",
+      "liberties": "Named alignment generalized from Mitchell 1870 where within its coverage. Road width, continuous walks and exact pavement are bounded reconstruction; reported citywide paving does not establish this particular block.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-3868: read on the 1870 raster at twice its scale, the printed diagonal labelled 'Cottage Grove Av.' from its junction with Twenty-second Street (by Indiana Avenue) south-south-east to the sheet's foot at Thirty-first Street, with the Chicago City company's horse railway drawn along its whole length (the double dotted line); the centre was followed every six raster rows by the line's dark centroid and these five points lie on it within two pixels. Edwards' 1871 street list: 'COTTAGE GROVE AV. fr. 22d se. to city limits'. Read as a generalized printed centreline, not a survey. No held-out control target is used.",
+      "overlay": "T-3868"
     }
   ],
   "grid": {

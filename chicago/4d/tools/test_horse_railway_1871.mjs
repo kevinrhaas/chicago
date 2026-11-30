@@ -107,6 +107,37 @@ for (const sv of doc.services) {
   for (let i = 1; i < outs.length; i++) assert.ok(outs[i] - outs[i - 1] > 40, `${sv.id}: cars bunched (${(outs[i] - outs[i - 1]).toFixed(1)} m)`);
   for (const p of places) assert.ok(p.speed <= car.speed_m_s + 1e-6 && p.s >= 0 && p.s <= path.length + 1e-6);
 }
+// T-3868: two cars never stand on one stub. Over a whole timetable period, sampled every half second,
+// no two cars of a double line overlap (each the car from its back dash to its leaders' noses, and at a
+// stand both ends, where the team is walked round); where a stand at the stub would outlast the headway
+// (State Street at Lake: a car a minute) the next car waits back at the stub's crossover.
+{
+  const { footprintOfPose } = await import(new URL('renderers/web/js/team-drive.js', here).href);
+  const { overlaps } = await import(new URL('renderers/web/js/transport-crossings.js', here).href);
+  const hw = car.width_m / 2 + .05, team = car.horse_ahead_m + 1.4, tail = car.body_m / 2 + car.platform_m, both = Math.max(team, tail);
+  for (const sv of doc.services.filter(s => !s.single)) {
+    assert.ok(sv.stub && sv.stub.hold_m > 0 && sv.stub.clear_m > 0, `${sv.id}: its stubs' room`);
+    const path = R.pathOf(sv.loop, true);
+    const tt = R.createTimetable({ ...sv, length_m: path.length }, car);
+    assert.ok(tt.stand >= R.STAND_MIN_S, `${sv.id}: a stand at the stub of ${tt.stand.toFixed(1)} s is time to walk the team round`);
+    if (tt.hold) assert.ok(tt.wait < sv.headway_s - 10, `${sv.id}: a car waits ${tt.wait.toFixed(1)} s, gone before the next comes up`);
+    let held = 0;
+    for (let t = 0; t < tt.period; t += 0.5) {
+      const prints = [];
+      for (let k = 0; k < tt.count; k++) {
+        const pl = tt.place(t + k * sv.headway_s), p = path.at(pl.s);
+        if (pl.hold) held++;
+        prints.push({ k, pl, print: footprintOfPose({ e: p.e, n: p.n, yaw: Math.atan2(p.de, -p.dn) }, pl.dwell ? [-hw, -both, hw, both] : [-hw, -tail, hw, team]) });
+        const standing = prints.filter(x => x.pl.dwell);
+        assert.ok(new Set(standing.map(x => x.pl.dwell.end)).size === standing.length, `${sv.id}: two cars stand at one stub at t=${t}`);
+      }
+      for (let i = 0; i < prints.length; i++) for (let j = i + 1; j < prints.length; j++) {
+        assert.ok(!overlaps(prints[i].print, prints[j].print), `${sv.id}: cars ${prints[i].k} and ${prints[j].k} overlap at t=${t} (s ${prints[i].pl.s.toFixed(1)}, ${prints[j].pl.s.toFixed(1)})`);
+      }
+    }
+    if (sv.id === 'state_street') assert.ok(tt.hold > 0 && held > 0, 'State Street: a following car waits at the stub crossover');
+  }
+}
 assert.equal(R.runDistance(0, 100, 2), 0);
 assert.ok(Math.abs(R.runDistance(R.runTime(100, 2), 100, 2) - 100) < 1e-6);
 
@@ -192,6 +223,27 @@ for (const c of cells) {
     const ux = p[t + 3] - p[t], uz = p[t + 5] - p[t + 2], vx = p[t + 6] - p[t], vz = p[t + 8] - p[t + 2];
     assert.ok(uz * vx - ux * vz > 0, `track cell ${c.key}: a strip faces down`);
   }
+}
+
+// T-3868: the crews. Each car's driver and conductor wear the 1871 town's own carded dress, for the
+// body that dress was cut for, and are drawn at one level (on `auto` a moving car's crew never landed).
+{
+  const persons = JSON.parse(fs.readFileSync(new URL('assets/humans/web/hm08_variation_persons_1871.json', here), 'utf8')).persons;
+  const garment = { mahoney_patrick_1835: 'garment_upper__shirt_unbleached_1835', glessner_john_j_1904: 'garment_outer__frock_coat_black' };
+  assert.equal(doc.crew?.liberty, 'L-1871-horse-railways-3868');
+  assert.ok(liberties.includes('### L-1871-horse-railways-3868'), 'the crew liberty is recorded');
+  for (const role of ['driver', 'conductor']) {
+    const k = doc.crew[role];
+    assert.ok(garment[k.asset_id], `${role}: a body the town dresses (${k.asset_id})`);
+    assert.ok(k.dress_of.length >= 5, `${role}: a few dresses to go round the cars`);
+    for (const id of k.dress_of) {
+      const d = persons[id]?.dress;
+      assert.ok(d && d.colours?.[garment[k.asset_id]], `${role}: ${id} is a carded 1871 dress cut for ${k.asset_id}`);
+    }
+  }
+  const src = fs.readFileSync(new URL('renderers/web/js/horse-railway-1871.js', here), 'utf8');
+  assert.ok(/lod: \{ policy: 'fixed', fixed: 3 \}/.test(src) && /crewLevel\(actor, /.test(src), 'the crew is drawn at a level it holds to, stepped only once drawn');
+  assert.equal(R.CREW_NEAR_M, 25);
 }
 
 // car

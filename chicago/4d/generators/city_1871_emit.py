@@ -647,7 +647,11 @@ class City:
         self.rails=plan.get("railways",[])
         self.river_index=SpatialLines([dict(r,width_m=r.get("width_m",65),walk_m=10) for r in self.rivers],250)
         self.rail_index=SpatialLines([dict(r,width_m=r.get("width_m",16),walk_m=0) for r in self.rails],250)
-        self.arterials=plan.get("streets",[])
+        # T-3868: a street read onto the plan after the city was laid out (`overlay`) is
+        # laid over the finished blocks (lay_overlays), so the lattice, the lots and the
+        # trees the rest of the city draws in sequence keep their places.
+        self.arterials=[r for r in plan.get("streets",[]) if not r.get("overlay")]
+        self.overlays=[r for r in plan.get("streets",[]) if r.get("overlay")]
         self.diagonals=[r for r in self.arterials if r.get("diagonal") or self.is_diagonal(r)]
         self.mapped_index=SpatialLines(self.arterials)
         self.lattice_index=SpatialLines([])
@@ -1090,11 +1094,14 @@ class City:
             on[a].append((e,n));on[b].append((e,n))
         # pieces: every run cut at the junctions that lie on it
         pieces=[]
+        base_on=collections.defaultdict(list)
+        for e,n,a,b in getattr(self,"base_junctions",self.junctions):
+            base_on[a].append((e,n));base_on[b].append((e,n))
         for ri,(r,run) in enumerate(runs):
             row=[]
             for si,(a,b) in enumerate(zip(run,run[1:])):
                 L=math.dist(a,b);cuts=[]
-                for q in on.get(r.get("name"),()):
+                for q in (on if r.get("overlay") else base_on).get(r.get("name"),()):
                     u=((q[0]-a[0])*(b[0]-a[0])+(q[1]-a[1])*(b[1]-a[1]))/L/L
                     if 2/L<u<1-2/L and segdist(q,a,b)<.75:cuts.append(u)
                 pts=[a]+[(round(a[0]+(b[0]-a[0])*u,3),round(a[1]+(b[1]-a[1])*u,3)) for u in sorted(set(round(u,4) for u in cuts))]+[b]
@@ -1132,7 +1139,9 @@ class City:
                 m=mid(x[2],x[3]);u=((m[0]-f[0])*(t[0]-f[0])+(m[1]-f[1])*(t[1]-f[1]))/L/L
                 if 0<=u<=1 and segdist(m,f,t)<25:mark(x,"woodblock","report_1871")
         budget=lambda kind,div:pav["totals"][kind+"_lineal_ft"].get(div,0)*.3048
-        named=[x for x in segs if x[4] and x[5].get("alignment")!="reconstructed_grid"]
+        # T-3868: an overlay street (read from the 1870 map for its horse railway) is dirt; it takes
+        # none of the report's pavement from the streets that had it before it was carried.
+        named=[x for x in segs if x[4] and x[5].get("alignment")!="reconstructed_grid" and not x[5].get("overlay")]
         # boulders: the river streets, the blocks running along the water (within
         # 100 m of the bank and within 25 degrees of its line), nearest first, to
         # each division's figure
@@ -1206,7 +1215,7 @@ class City:
         return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon) if ring]
 
     # ---- T-3684: arterials outside the inner city ---------------------
-    def arterial_pieces(self,core):
+    def arterial_pieces(self,core,rows=None):
         out=[]
         by_base=collections.defaultdict(list)
         for r in core:
@@ -1223,7 +1232,7 @@ class City:
                     if math.dist(q,(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))<18 and 25<acc+L*t<total-25:return True
                 acc+=L
             return False
-        for r in self.arterials:
+        for r in (self.arterials if rows is None else rows):
             pts=catmull(r["points"])
             rings=self.core_rings()
             runs=[];prev=self.in_core(pts[0]);run=[] if prev else [pts[0]]
@@ -1284,9 +1293,30 @@ class City:
                         moved.append((q[0]+dx*w,q[1]+dy*w))
                     run=moved if end==0 else list(reversed(moved))
                 axis="ns" if abs(run[-1][1]-run[0][1])>abs(run[-1][0]-run[0][0]) else "ew"
-                name=self.styled(base,run[len(run)//2],"diag" if r in self.diagonals else axis)
+                name=self.styled(base,run[len(run)//2],"diag" if r in self.diagonals or (rows is not None and self.is_diagonal(r)) else axis)
                 out.append(dict(r,id=r["id"] if not k else f"{r['id']}_{k}",name=name,source_name=r["name"],points=[tuple(round(v,3) for v in q) for q in run],alignment="mapped_arterial",source_id=r["id"],name_basis=basis,eased=eased,**({"name_note":info["note"]} if info.get("note") else {})))
         return out
+
+    def lay_overlays(self,buildings,trees):
+        """T-3868: the plan's `overlay` streets (Cottage Grove Avenue, read from the 1870
+        map for its horse railway; Sedgwick Street north of Division is T-3896's), laid
+        over the finished city: drawn on their spline through the traced points as
+        every mapped arterial is, and joined to the network, with the generic lots and
+        trees on their courses taken off. Nothing else moves. Returns (buildings, trees)."""
+        if not self.overlays:return buildings,trees
+        pieces=self.arterial_pieces(self.core,self.overlays)
+        index=SpatialLines(pieces)
+        def clear_lot(b):
+            c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
+            edge=[(p[0]+(q[0]-p[0])*k/6,p[1]+(q[1]-p[1])*k/6) for p,q in zip(c[:4],c[1:4]+c[:1]) for k in range(6)]+[c[4]]
+            return all(index.clear(p,2) for p in edge)
+        kept=[b for b in buildings if clear_lot(b)]
+        self.overlay_omissions=len(buildings)-len(kept)
+        trees=[t for t in trees if index.clear((t["e"],t["n"]),8)]
+        self.arterial_runs=self.arterial_runs+pieces
+        self.streets=self.streets+pieces
+        self.mapped_index=SpatialLines(self.arterial_runs+self.core)
+        return kept,trees
 
     def join_arterial_ends(self,arterials,us,vs):
         """An arterial whose trace stops short runs on into the lattice street it
@@ -1898,6 +1928,9 @@ class City:
             return [q for q,f in zip(run,keep) if f]
         runs=[(r,[tuple(round(v,3) for v in q) for q in simplify(run)]) for r,run in runs]
         self.junctions=self.street_junctions(runs)
+        # T-3868: the streets as they were before the overlay streets were carried, whose
+        # junctions alone cut the older streets' runs, so those keep their segments as they were.
+        self.base_junctions=self.street_junctions([x for x in runs if not x[0].get("overlay")]) if self.overlays else self.junctions
         runs,surface=self.surface_plan(runs)
         carriage=collections.defaultdict(list)
         for ri,(r,run) in enumerate(runs):
@@ -2521,6 +2554,9 @@ def generate():
     if (bus,bvs)!=(us,vs):raise ValueError("T-3896: the North Division moved the lattice lines")
     draws={};base.buildings(bus,bvs,record=draws)
     buildings=city.buildings(us,vs,replay=draws)
+    # T-3868: the trees are drawn on the city as laid out, then the overlay streets go over both
+    base.trees(record=draws);trees=city.trees(replay=draws)
+    buildings,trees=city.lay_overlays(buildings,trees)
     roads,bridges,rail,segments,length=city.infrastructure()
     # T-3896: a street, segment, walk or crossing the North Division leaves where it was keeps
     # the id (and run) it had in the city laid without it; the street furniture and trees are
@@ -2536,7 +2572,6 @@ def generate():
     on_deck=[b for b in buildings if city.under_bridge(corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])[:4],.5) or in_approach(b)]
     city.bridge_clearance_omissions=len(on_deck)
     buildings=[b for b in buildings if b not in on_deck]
-    base.trees(record=draws);trees=city.trees(replay=draws)
     # T-3880: a lot or a tree a slip's water or its bank takes is dropped.
     def in_slip(b):
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])

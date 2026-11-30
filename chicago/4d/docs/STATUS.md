@@ -135,6 +135,30 @@ draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 b
 The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
 the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
 
+## T-3868 — 1871 horse cars finished: crews drawn, the pole at the yoke, one car on a stub, Sedgwick and Cottage Grove (29 November 2026)
+
+T-3844's leftovers, at the owner's word ("Ok fix them then"). **Crews**: the drivers and conductors
+were never drawn because their figures were on the `auto` level policy: a figure with no level drawn
+yet asks for a new one at each 8/20/45 m band crossing and lets the awaited one go (its source thrown
+away with its last user), so on a moving car the load never finished. They are now on a fixed level,
+as the driven wagons' teamsters and the rider are: the coarse one (3), stepped to the near one (1 on
+full, 2 otherwise) inside 25 m of the eye and back past 35 m, and only once the level last asked for is
+drawn, so a figure never gives up a level on its way. The driver wears one of
+ten 1871 working men's carded dresses (shirt, vest, soft felt hat or cap) on the town's 1835 working
+body, the conductor one of ten tradesmen's (dark sack coat, waistcoat, round felt hat) on its 1904
+body, picked per car (`crew` in the lay). **Pole**: it ends at a neck yoke slung between the two
+collars' throats. **Stubs**: a double line's stub holds one car (`service.stub`); where the layover
+would outrun the headway the car waits 27 m back, clear of the crossover, and stands only as long as
+the next car allows (State at Lake: wait 34 s, stand 30 s); the test runs a whole period of every
+double line, no footprints overlapping, never two cars at a stub. **Streets**: Mitchell's 1870 map
+prints the railway on Sedgwick Street (Division to North Avenue) and on Cottage Grove Avenue
+(Twenty-second to Thirty-first); the plan carries both as `overlay` streets, laid by
+`city_1871_emit.py` after the blocks and trees (86 lots and four context trees on their courses go;
+the older streets keep their segments, so street trees and furniture are unchanged), and the
+Sedgwick and Cottage Grove lines run on them. The Board of Public Works' Sedgwick stretches are now
+located and wood-block paved, and the principal-thoroughfare fill shifts about 1.4 km to keep the
+divisions' figures. Liberty `L-1871-horse-railways-3868`.
+
 ## T-3844 — The 1871 horse railways finished: bridles, single lines, the horse path, warped rails (28 November 2026)
 
 T-3806's leftovers, at the owner's word ("Go ahead and fix those then"). The car horses wear the
