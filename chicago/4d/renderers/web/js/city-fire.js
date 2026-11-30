@@ -846,6 +846,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (tc === undefined) { tc = map.catchAt(e, n, null); treeCatch.set(k, tc); }
       return tc !== null && minute - tc >= TREE_BARE_MIN;
     },
+    /**
+     * T-3816: has the fire burned a named structure's front away (its charring past half)? Its door's
+     * painted number goes with it (house-numbers.js setGone); before the fire, or where it never burned, no.
+     */
+    structureBurnt(id) {
+      if (minute === null) return false;
+      const nb = named.find((x) => x.id === id);
+      if (!nb) return false;
+      return burnState(nb.rec.kind, minute - nb.rec.tc, map.model).char > 0.5;
+    },
     /** The same, as 'YYYY-MM-DDTHH:MM'. */
     catchTime(e, n) { const m = map.catchAt(e, n); return m === null ? null : isoOf(m); },
     /** T-3816: the minute (fire-map.js's clock) the fire reaches a place, or null where it never burned. */
@@ -869,6 +879,17 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       for (const rec of recs) {
         if (rec.kind === 'tree' || !rec.st || !(rec.st.heat > 0.05)) continue;
         const d = Math.max(0, Math.hypot(rec.e - e, rec.n - n) - Math.max(rec.w ?? 0, rec.d ?? 0) / 2);
+        if (d < best) best = d;
+      }
+      return best;
+    },
+    /** T-3816: metres from (e, n) to the nearest heap of the families' goods alight (fire-goods.js), or Infinity. */
+    nearestGoodsAlight(e, n) {
+      if (minute === null) return Infinity;
+      let best = Infinity;
+      for (const h of goods?.heaps ?? []) {
+        if (!(h.st?.heat > 0.05) || minute < h.appear) continue;
+        const d = Math.max(0, Math.hypot(h.e - e, h.n - n) - 1.6);
         if (d < best) best = d;
       }
       return best;
