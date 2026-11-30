@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in New York and came to Chicago about 1862. He works as a architect, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "He was born about 1821 in New York and came to Chicago about 1862. He works as a architect, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a drug store on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in New York and came to Chicago about 1862. She keeps house for her husband Walter and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1826 in New York and came to Chicago about 1862. She keeps house for her husband Walter and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a store on Randolph Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in New York and came to Chicago about 1862. He lives at home and works as an errand boy."
+     "He was born about 1854 in New York and came to Chicago about 1862. He lives at home and works as an errand boy. On a working day he goes down town to a boot and shoe store on Washington Street."
     ]
    }
   },

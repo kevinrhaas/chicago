@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Editor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1815 in Hesse and came to Chicago about 1851. He works as a editor, and the household lives in the city's outer streets. The family's church is St. Michael's."
+     "He was born about 1815 in Hesse and came to Chicago about 1851. He works as a editor, and the household lives in the city's outer streets. On a working day he goes down town to an insurance office on Clark Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Hesse and came to Chicago about 1851. She keeps house for her husband Adam and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1816 in Hesse and came to Chicago about 1851. She keeps house for her husband Adam and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

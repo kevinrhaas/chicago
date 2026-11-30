@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Coal heaver",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Mayo, Ireland and came to Chicago about 1852. He works as a coal heaver, and the household lives on the West Side near Milwaukee Avenue. The family's church is Holy Family."
+     "He was born about 1839 in County Mayo, Ireland and came to Chicago about 1852. He works as a coal heaver, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a warehouse on Fifth Avenue. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in County Donegal, Ireland. He boards with the Kennedy household and works as a policeman."
+     "He was born about 1840 in County Donegal, Ireland. He boards with the Kennedy household and works as a policeman. On a working day he goes down town to a wholesale house on South Water Street."
     ]
    }
   }

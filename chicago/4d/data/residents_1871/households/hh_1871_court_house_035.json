@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dry goods merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in Norway and came to Chicago about 1863. He works as a dry goods merchant, and the household lives near the Court House square. The family's church is Our Saviour's."
+     "He was born about 1843 in Norway and came to Chicago about 1863. He works as a dry goods merchant, and the household lives near the Court House square. On a working day he goes down town to a hardware store on Randolph Street. The family's church is Our Saviour's."
     ]
    }
   },

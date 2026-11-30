@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Salesman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1823 in Missouri and came to Chicago about 1866. He works as a salesman, and the household lives in the blocks about State and Madison streets. The family's church is Quinn Chapel."
+     "He was born about 1823 in Missouri and came to Chicago about 1866. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a drug store on Madison Street. The family's church is Quinn Chapel."
     ]
    }
   },

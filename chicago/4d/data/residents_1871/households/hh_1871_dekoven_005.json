@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Limerick, Ireland and came to Chicago about 1847. He works as a policeman, and the household lives on the West Side near DeKoven Street. The family's church is Holy Family."
+     "He was born about 1839 in County Limerick, Ireland and came to Chicago about 1847. He works as a policeman, and the household lives on the West Side near DeKoven Street. On a working day he goes down town to a boot and shoe store on Randolph Street. The family's church is Holy Family."
     ]
    }
   },

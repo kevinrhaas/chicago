@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Bookkeeper",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in Wales and came to Chicago about 1858. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "He was born about 1818 in Wales and came to Chicago about 1858. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to an office on Dearborn Street. The family's church is St. James's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Wales and came to Chicago about 1858. He lives at home and works as an errand boy."
+     "He was born about 1854 in Wales and came to Chicago about 1858. He lives at home and works as an errand boy. On a working day he goes down town to a drug store on Randolph Street."
     ]
    }
   }

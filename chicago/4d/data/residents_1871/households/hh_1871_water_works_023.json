@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Seamstress",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1836 in Ohio and came to Chicago about 1845. She works as a seamstress, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "She was born about 1836 in Ohio and came to Chicago about 1845. She works as a seamstress, and the household lives on the North Side near the Water Works. On a working day she goes down town to a hat and cap store on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   }

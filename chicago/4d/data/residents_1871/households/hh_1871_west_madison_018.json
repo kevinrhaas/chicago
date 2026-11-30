@@ -334,6 +334,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -343,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1847 in County Donegal, Ireland. He boards with the McNamara household and works as a drayman."
+     "He was born about 1847 in County Donegal, Ireland. He boards with the McNamara household and works as a drayman. On a working day he goes down town to a commission house on South Water Street."
     ]
    }
   }

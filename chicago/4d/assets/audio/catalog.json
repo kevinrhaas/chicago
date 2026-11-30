@@ -9340,9 +9340,10 @@
         "scene": "1871",
         "gain": 0.09,
         "radius_m": 40,
-        "people_full": 8,
+        "people_few": 4,
+        "people_full": 18,
         "fire_night_share": 0.35,
-        "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40, full at 8; on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent."
+        "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot talking is heard as their own talk, street-talk.js, never as a crowd; T-3553, the owner 2026-11-30: \"when i walk up to just a couple people i hear crowd noises not a discussion\"), rising to full at 18 (a busy business street); on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent."
       },
       "highpass_hz": 150,
       "original_integrity": {

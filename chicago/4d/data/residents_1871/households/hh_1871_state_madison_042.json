@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Brewer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1823 in Lower Canada and came to Chicago about 1850. He works as a brewer, and the household lives in the blocks about State and Madison streets. The family's church is Notre Dame."
+     "He was born about 1823 in Lower Canada and came to Chicago about 1850. He works as a brewer, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a warehouse on South Water Street. The family's church is Notre Dame."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Illinois and born in Chicago."
+     "She was born about 1854 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a shop on Clark Street and along the street."
     ]
    }
   }

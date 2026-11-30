@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Sailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Sweden and came to Chicago about 1858. He works as a sailor, and the household lives in the blocks about State and Madison streets. The family's church is Our Saviour's."
+     "He was born about 1838 in Sweden and came to Chicago about 1858. He works as a sailor, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a hardware store on Randolph Street. The family's church is Our Saviour's."
     ]
    }
   }
