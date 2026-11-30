@@ -51,24 +51,31 @@ const made = (tier) => createFireCrowd({ streets: rows.slice(0, 2), catchAt: (e)
 now = 100;     // the front at e = 100
 const full = made('full').outdoors({ e: 200, n: 0 }, 600, 5000);
 ok(full.length > 50, `the street has its crowd (${full.length})`);
-ok(full.every((o) => o.path.every(([e]) => e >= 100 - 20 - 1e-6 || o.kind === 'run')), 'nobody walks in the burnt district');
-const along = (o) => o.path.at(-1)[0] - o.path[0][0];
+ok(full.every((o) => o.lane.every(([e]) => e >= 100 - 20 - 1e-6 || o.kind === 'run')), 'nobody walks in the burnt district');
+const along = (o) => o.lane.at(-1)[0] - o.lane[0][0];
 const fleeing = full.filter((o) => o.kind !== 'sightseer'), seeing = full.filter((o) => o.kind === 'sightseer');
 ok(fleeing.length > seeing.length && seeing.length > 0, `more flee than come to look (${fleeing.length} / ${seeing.length})`);
 ok(fleeing.every((o) => along(o) > 0), 'everyone fleeing goes east, the way the fire comes later');
 ok(seeing.every((o) => along(o) < 0), 'sightseers go west, toward it');
-ok(seeing.every((o) => o.path.at(-1)[0] - now >= SIGHT_STOP_MIN - 12.5), 'sightseers stop short of the heat');
-ok(fleeing.every((o) => o.path[0][1] < 0) && seeing.every((o) => o.path[0][1] > 0), 'lanes in counterflow: each stream on the walk on its right');
+ok(seeing.every((o) => o.lane.at(-1)[0] - now >= SIGHT_STOP_MIN - 12.5), 'sightseers stop short of the heat');
+ok(fleeing.every((o) => o.lane[0][1] < 0) && seeing.every((o) => o.lane[0][1] > 0), 'lanes in counterflow: each stream on the walk on its right');
 const half = 13 / 2;
-ok(full.every((o) => Math.abs(o.path[0][1]) >= half - 1.6 - 1e-9 && Math.abs(o.path[0][1]) <= half + 3.5), 'everyone on a walk or the roadway\'s edge, inside the street');
-ok(full.filter((o) => Math.abs(o.path[0][1]) < half).every((o) => o.kind === 'run' || o.load === 'trunk'), 'only runners and trunks take the roadway\'s edge');
-ok(full.every((o) => o.far === true && o.path.length >= 2 && o.pace > 0), 'all drawn far only, each with a path and a pace');
+ok(full.every((o) => Math.abs(o.lane[0][1]) >= half - 1.6 - 1e-9 && Math.abs(o.lane[0][1]) <= half + 3.5), 'everyone on a walk or the roadway\'s edge, inside the street');
+ok(full.filter((o) => Math.abs(o.lane[0][1]) < half).every((o) => o.kind === 'run' || o.load === 'trunk'), 'only runners and trunks take the roadway\'s edge');
+ok(full.every((o) => o.far === true && o.lane.length >= 2 && o.pace > 0), 'all drawn far only, each with a path and a pace');
+// T-3553: each stretch begins and ends in the building line, ENDS_M inside it, out to its face and
+// across to the lane (and back in at its end); the crowd layer dissolves them only over those ends.
+const face = half + 3.5;
+ok(full.every((o) => o.path.length === o.lane.length + 4 && o.ends_m === fc.ENDS_M && o.minute === now
+  && Math.abs(Math.abs(o.path[0][1]) - (face + fc.ENDS_M)) < 1e-6 && Math.abs(Math.abs(o.path[1][1]) - face) < 1e-6
+  && Math.abs(Math.abs(o.path.at(-1)[1]) - (face + fc.ENDS_M)) < 1e-6 && Math.abs(Math.abs(o.path.at(-2)[1]) - face) < 1e-6
+  && Math.sign(o.path[0][1]) === Math.sign(o.lane[0][1] || o.path[0][1])), 'everyone comes out of the building line on their right and goes in at it');
 const kids = full.filter((o) => /^child_/.test(o.asset_id));
 ok(kids.length > 0 && kids.every((o) => o.kind !== 'run' && !o.load && o.pace <= 1.4), 'children never run and never carry');
 const runs = full.filter((o) => o.kind === 'run');
 ok(runs.length > 0 && runs.every((o) => o.pace >= PACES.run[0] * 0.9), `runners near the front run (${runs.length})`);
-ok(runs.every((o) => o.path[0][0] < 100 + 360), 'nobody runs six hours ahead of the fire');
-const share = (lo, hi) => { const f = fleeing.filter((o) => o.path[0][0] >= lo && o.path[0][0] < hi); return f.filter((o) => o.kind === 'run').length / Math.max(1, f.length); };
+ok(runs.every((o) => o.lane[0][0] < 100 + 360), 'nobody runs six hours ahead of the fire');
+const share = (lo, hi) => { const f = fleeing.filter((o) => o.lane[0][0] >= lo && o.lane[0][0] < hi); return f.filter((o) => o.kind === 'run').length / Math.max(1, f.length); };
 ok(share(100, 130) > share(130, 220), `more run the nearer the fire (${share(100, 130).toFixed(2)} by it, ${share(130, 220).toFixed(2)} further)`);
 ok(['bundle', 'bed', 'trunk'].every((k) => full.some((o) => o.load === k)), 'bundles, feather beds and trunks are carried');
 const light = made('light').outdoors({ e: 200, n: 0 }, 600, 5000);
@@ -115,11 +122,11 @@ for (const stop of jaunt.stops) {
   // are shares, read off the street as the crowd reads it, not a rule for every last walker.)
   let wrong = 0, fled = 0, burntStart = 0;
   for (const o of out) {
-    const m0 = fire.catchAt(o.path[0][0], o.path[0][1]);
-    const a0 = about(o.path[0]);
+    const m0 = fire.catchAt(o.lane[0][0], o.lane[0][1]);
+    const a0 = about(o.lane[0]);
     if (!(a0 >= 0 && a0 - minute >= BANDS[0].to - 8)) burntStart++;
     if (o.kind !== 'sightseer') {
-      const s0 = about(o.path[0]), s1 = about(o.path.at(-1));
+      const s0 = about(o.lane[0]), s1 = about(o.lane.at(-1));
       if (Number.isFinite(s0)) { fled++; if (s1 < s0 - 15) wrong++; }
     }
   }
@@ -132,7 +139,7 @@ const ch = crowd.outdoors({ e: 580, n: -408 }, 600, 1560);
 const washRows = streets.filter((r) => r.street_id === 'washington_street_0210');
 const washLine = streetChains(washRows)[0].pts;
 const offWash = ([e, n]) => fc.toPath(washLine, e, n);
-const wash = ch.filter((o) => o.path.every(([e, n]) => e > 340 && e < 700 && offWash([e, n]) < 12));
-ok(wash.length > 0 && wash.every((o) => o.path.every((p) => offWash(p) >= 4.85)), `Washington Street's middle is left to the teams (${wash.length} on its walks and edges)`);
+const wash = ch.filter((o) => o.lane.every(([e, n]) => e > 340 && e < 700 && offWash([e, n]) < 12));
+ok(wash.length > 0 && wash.every((o) => o.lane.every((p) => offWash(p) >= 4.85)), `Washington Street's middle is left to the teams (${wash.length} on its walks and edges)`);
 console.log(report.join('\n'));
 console.log(`fire crowd: ${checks} checks pass`);
