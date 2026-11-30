@@ -243,7 +243,7 @@ function subdivide(mesh) {
  * the other's (the coat was cut open at the back neck and the lapels' tops stood free beside
  * the neck, read as a lump at the shoulder). Built in the lapels' own mesh. */
 export const BACK_COLLAR = Object.freeze({ lapels: /frock_coat_lapels(_lod\d+)?$/, body: /frock_coat_body(_lod\d+)?$/, shirt: /shirt_standing_collar(_lod\d+)?$/,
-  height: 0.028, fall: 0.022, gap: 0.004, span: 100, under: 4, taper: 25, K: [48, 32, 16, 10], even: [24, 12, 6, 4] });
+  height: 0.028, fall: 0.022, spread: 0.006, lie: [[-0.006, 0], [-0.002, 0.002], [0.001, 0.009], [-0.0005, 0.018], [-0.004, 0.026]], gap: 0.004, span: 100, under: -2, taper: 70, K: [48, 32, 16, 10], even: [24, 12, 6, 4] });
 
 /** Append points and triangles to a skinned mesh's geometry (attributes made plain). */
 /** `laid`: the points added lie over the cloth outside this mesh's own layer (a lapel's silk
@@ -308,10 +308,14 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
   for (let c = 0; c < cols; c++) {
     const { th, thw, gb, yb, rb, rs } = raw[c];
     const edge = Math.min(th - (Math.PI - span), (Math.PI + span) - th), k = Math.min(1, edge / taper), e = k * k * (3 - 2 * k);
-    const h = C.height * (0.35 + 0.65 * e), f = C.fall * (0.35 + 0.65 * e);
+    const h = C.height, f = C.fall;
     const rIn = Math.max(rs + C.gap, rb - 0.006);
-    // Profile: the stand from the neckline up the shirt collar, then the fall turned back down over it.
-    const prof = [[yb - 0.006, rIn], [yb + h * 0.5, rIn + 0.001], [yb + h, rIn + 0.003], [yb + h - 0.004, rIn + 0.008], [yb + h - f, rb + 0.006]];
+    // Profile: the stand from the neckline up the shirt collar, then the fall turned back down over
+    // it. Toward each end the collar lies down instead, out over the shoulder from the neckline
+    // (`lie`), as the collar's leaf it runs on into does on the chest above the lapel (cutLapels).
+    const stand = [[yb - 0.006, rIn], [yb + h * 0.5, rIn + 0.001], [yb + h, rIn + 0.003], [yb + h - 0.004, rIn + 0.008], [yb + h - f, rb + C.spread]];
+    const lie = C.lie.map(([dy, dr], i) => [yb + dy, (i ? rb : rIn) + dr]);
+    const prof = stand.map((q, i) => [lie[i][0] + (q[0] - lie[i][0]) * e, lie[i][1] + (q[1] - lie[i][1]) * e]);
     ring.push({ th: thw, prof, gb });
   }
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -640,7 +644,7 @@ function offShoulders(mesh, J) {
  * edge, faced in silk all over (in the silk's mesh); the drawn lapels and their facings are
  * left out. Every level, at its own fineness. */
 export const LAPEL = Object.freeze({ piece: /frock_coat_lapels(_lod\d+)?$/, coat: /frock_coat_body(_lod\d+)?$/, silk: /four_in_hand_tie(_lod\d+)?$/,
-  width: 0.062, widest: 0.62, press: 6, point: 0.86, gorge: 0.22, front: 0.045, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.6, flat: 0.85,
+  width: 0.062, widest: 0.62, press: 6, notch: 0.8, pointW: 0.78, leaf: [0.45, 0.65, 0.2, 0.55], leafLift: 0.0012, front: 0.045, neckZ: 0, even: 6, rows: [44, 26, 14, 8], under: 0.003, fade: 0.012, drop: 0.006, silkRoughness: 0.6, flat: 0.85,
   across: [[-0.12, 0.0008], [0, 0.0034], [0.08, 0.0044], [0.22, 0.0038], [0.45, 0.0034], [0.7, 0.0033], [0.9, 0.0031], [1, 0.0016]], lods: [0, 0, 1, 2] });
 
 /** Before refining: the drawn lapels and their silk facings left out. Returns the break height. */
@@ -659,102 +663,189 @@ function clearLapels(lapels, silk) {
   return brk;
 }
 
-/** After refining: the new lapels, in the silk's mesh. Returns { rows, points, tops } (tops: each
- * lapel's gorge, where the collar meets it). */
-function cutLapels(coat, silk, brk, lod) {
+/** After refining: the new lapels, in the silk's mesh, and the collar's two front ends ("leaves")
+ * above them, in the coat's own cloth (the lapels' mesh, where the collar round the back is built
+ * too). Returns { rows, points, tops } (tops: each leaf's top at the side of the neck, where the
+ * collar round the back takes over).
+ *
+ * The roll line is the coat's front edge from the break all the way up to the side of the neck.
+ * The lapel lies back from its lower part up to the notch (`notch`, of the edge's length): it
+ * widens from nothing at the break to full across the chest and stays full to its top, the gorge,
+ * so its point stands square at the notch. The collar's leaf lies back from the rest, from the
+ * notch to the neck: it starts narrower than the lapel's top (`leaf[0]` of its width) and widens
+ * quickly (`leaf[1]` by `leaf[2]` of its length), so a notch opens between the lapel's point and
+ * the collar's end, then narrows round to the collar's own width (`leaf[3]`) at the neck. Drawn
+ * before, the lapel stopped at the collarbone where the edge turns in toward the neck, the coat
+ * stood bare between it and a band of collar round the neck, and the front read as a lump ("there
+ * is no top part of the lapel", the owner, 2026-11-29). */
+function cutLapels(coat, silk, brk, lod, lapels = null) {
   const C = LAPEL, S = surfaceOf(coat), W = S.W, rows = C.rows[Math.min(lod, 3)];
   const loops = loopsOf(W);
-  const P = [], N = [], UV = [], SI = [], SW = [], index = [], tops = [], L = [], sides = [], RN = [];
+  const mk = () => ({ P: [], UV: [], SI: [], SW: [], index: [], RN: [], sides: [] });
+  const lap = mk(), leaf = mk(), tops = [];
   const smooth = (A, it) => { for (let k = 0; k < it; k++) { const B = A.map((p) => p.slice()); for (let i = 1; i + 1 < A.length; i++) for (let d = 0; d < 3; d++) B[i][d] = 0.25 * A[i - 1][d] + 0.5 * A[i][d] + 0.25 * A[i + 1][d]; A.splice(0, A.length, ...B); } };
+  const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  const rN = Math.round(rows * C.notch), cols = C.across.length;
   for (const side of [1, -1]) {
-    // The coat's front edge on this side, from the break up to the neck.
-    let best = null;
-    for (const l of loops) { const pts = l.filter((g) => side * W.P[g * 3] >= -0.002 && W.P[g * 3 + 2] > C.front && W.P[g * 3 + 1] >= brk - 0.004 && W.P[g * 3 + 1] < brk + 0.4); if (!best || pts.length > best.length) best = pts; }
+    // The coat's front edge on this side (the loop with the most of it on the chest), from the
+    // break up to the side of the neck.
+    let best = null, bestLoop = null;
+    for (const l of loops) { const pts = l.filter((g) => side * W.P[g * 3] >= -0.002 && W.P[g * 3 + 2] > C.front && W.P[g * 3 + 1] >= brk - 0.004 && W.P[g * 3 + 1] < brk + 0.4); if (!best || pts.length > best.length) { best = pts; bestLoop = l; } }
     if (!best || best.length < 4) continue;
-    const edge = best.map((g) => [W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]]).sort((a, b) => a[1] - b[1]);
+    const up = bestLoop.filter((g) => side * W.P[g * 3] >= -0.002 && W.P[g * 3 + 2] > C.neckZ && W.P[g * 3 + 1] >= brk - 0.004);
+    const edge = up.map((g) => [W.P[g * 3], W.P[g * 3 + 1], W.P[g * 3 + 2]]).sort((a, b) => a[1] - b[1]);
     // Even steps along it.
     const len = [0]; for (let i = 1; i < edge.length; i++) len.push(len[i - 1] + Math.hypot(edge[i][0] - edge[i - 1][0], edge[i][1] - edge[i - 1][1], edge[i][2] - edge[i - 1][2]));
     const R = []; for (let r = 0; r <= rows; r++) { const want = len.at(-1) * r / rows; let i = 1; while (i < len.length - 1 && len[i] < want) i++; const f = (want - len[i - 1]) / Math.max(1e-9, len[i] - len[i - 1]); R.push([0, 1, 2].map((d) => edge[i - 1][d] + (edge[i][d] - edge[i - 1][d]) * Math.min(1, Math.max(0, f)))); }
     smooth(R, 12);
-    const base = P.length / 3, cols = C.across.length, row = [];
-    for (let r = 0; r <= rows; r++) {
-      const u = r / rows, p = R[r], a = R[Math.max(0, r - 1)], b = R[Math.min(rows, r + 1)];
+    // One row across the edge at R[r], `w` wide.
+    const rowAt = (r, w) => {
+      const p = R[r], a = R[Math.max(0, r - 1)], b = R[Math.min(rows, r + 1)];
       const here = S.at(p); const nC = here ? here.n : [0, 0, 1];
       // Across: square to the edge as seen from in front.
       const t2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = [(b[1] - a[1]) / t2 * side, -(b[0] - a[0]) / t2 * side, 0];
       if (o[0] * side < 0) { o[0] = -o[0]; o[1] = -o[1]; }
-      // Width: from nothing at the break to full across the chest, square at the point, then the
-      // gorge up to the neck.
-      const f = u < C.point ? (u < C.widest ? Math.sin((u / C.widest) * Math.PI / 2) ** 0.8 : 1) : 1 - (1 - C.gorge) * ((u - C.point) / (1 - C.point));
-      const w = C.width * f;
-      // A ruled strip from the front edge out to the cloth under the lapel's outer edge, bowed as
-      // the chest bows under it (measured at its middle).
-      const onCoat = (v) => { const q = [p[0] + o[0] * v * w, p[1] + o[1] * v * w, p[2]]; const h = S.hit([q[0], q[1], q[2] + 0.3], [0, 0, -1], 0.5); return h && h[2] > p[2] - 0.02 ? h : null; };
+      // A ruled strip from the edge out to the cloth under its outer edge, bowed as the chest
+      // bows under it (measured at its middle).
+      const onCoat = (v) => { const q = [p[0] + o[0] * v * w, p[1] + o[1] * v * w, p[2]]; const h = S.hit([q[0], q[1], q[2] + 0.3], [0, 0, -1], 0.5); return h && h[2] > p[2] - 0.03 ? h : null; };
       const out = onCoat(1) ?? [p[0] + o[0] * w, p[1] + o[1] * w, p[2]], mid = onCoat(0.5);
       const atOut = S.at(out) ?? here, n = atOut ? atOut.n.slice() : nC.slice();
       const chord = [(p[0] + out[0]) / 2, (p[1] + out[1]) / 2, (p[2] + out[2]) / 2];
       const bow = mid ? Math.max(0, (mid[0] - chord[0]) * n[0] + (mid[1] - chord[1]) * n[1] + (mid[2] - chord[2]) * n[2]) : 0;
-      row.push({ u, p, o, out: out.slice(), n, bow: [bow] });
+      return { p, o, out: out.slice(), n, bow: [bow] };
+    };
+    const lapRows = [], leafRows = [];
+    for (let r = 0; r <= rN; r++) {
+      const u = r / rN, f = u < C.widest ? Math.sin((u / C.widest) * Math.PI / 2) ** 0.8 : 1 - (1 - C.pointW) * ease((u - C.widest) / (1 - C.widest));
+      lapRows.push({ u: u * C.notch, ...rowAt(r, C.width * f) });
     }
-    // The lapel is pressed cloth, smooth along its length: its outer edge, its tilt and its bow
-    // are evened row to row (the coat under it is set back beneath it after, so the facing no
-    // longer follows the coat's every facet; drawn, it shone on each one as a lump).
-    for (const key of ['out', 'n', 'bow']) { const A = row.map((q) => q[key]); for (let k = 0; k < Math.round(C.press * rows / C.rows[0]); k++) { const B = A.map((q) => q.slice()); for (let i = 1; i + 1 < A.length; i++) for (let d = 0; d < A[i].length; d++) B[i][d] = 0.25 * A[i - 1][d] + 0.5 * A[i][d] + 0.25 * A[i + 1][d]; A.splice(0, A.length, ...B); } row.forEach((q, i) => { q[key] = A[i]; }); }
-    for (const q of row) { const l = Math.hypot(...q.n) || 1; q.n = q.n.map((x) => x / l); }
-    for (const { u, p, o, out, n, bow: [bow] } of row) {
-      for (const [v, lift] of C.across) {
-        RN.push(n[0], n[1], n[2]);
-        const vv = Math.max(0, v), b = bow * 4 * vv * (1 - vv) + lift;
-        const x = [p[0] + (out[0] - p[0]) * vv + o[0] * Math.min(0, v) * 0.06, p[1] + (out[1] - p[1]) * vv + o[1] * Math.min(0, v) * 0.06, p[2] + (out[2] - p[2]) * vv];
-        P.push(x[0] + n[0] * b, x[1] + n[1] * b, x[2] + n[2] * b); L.push(lift);
-        S.skinAt(x, SI, SW);
-        UV.push(0.05 + 0.4 * u, 0.05 + 0.1 * vv);
+    for (let r = rN; r <= rows; r++) {
+      const t = (r - rN) / Math.max(1, rows - rN), [w0, w1, t1, w2] = C.leaf;
+      const f = t < t1 ? w0 + (w1 - w0) * ease(t / t1) : w1 + (w2 - w1) * ease((t - t1) / (1 - t1));
+      leafRows.push({ u: t, ...rowAt(r, C.width * f) });
+    }
+    // Pressed cloth, smooth along its length: outer edge, tilt and bow evened row to row.
+    for (const row of [lapRows, leafRows]) {
+      for (const key of ['out', 'n', 'bow']) { const A = row.map((q) => q[key]); for (let k = 0; k < Math.round(C.press * rows / C.rows[0]); k++) { const B = A.map((q) => q.slice()); for (let i = 1; i + 1 < A.length; i++) for (let d = 0; d < A[i].length; d++) B[i][d] = 0.25 * A[i - 1][d] + 0.5 * A[i][d] + 0.25 * A[i + 1][d]; A.splice(0, A.length, ...B); } row.forEach((q, i) => { q[key] = A[i]; }); }
+      for (const q of row) { const l = Math.hypot(...q.n) || 1; q.n = q.n.map((x) => x / l); }
+    }
+    for (const [row, T, lift0, uvAt] of [[lapRows, lap, 0, (u, vv) => [0.05 + 0.4 * u, 0.05 + 0.1 * vv]], [leafRows, leaf, C.leafLift, (u, vv) => [0.5 + 0.2 * u, 0.02 + 0.03 * vv]]]) {
+      const base = T.P.length / 3;
+      for (const { u, p, o, out, n, bow: [bow] } of row) {
+        for (const [v, lift] of C.across) {
+          T.RN.push(n[0], n[1], n[2]);
+          const vv = Math.max(0, v), b = bow * 4 * vv * (1 - vv) + lift + lift0;
+          const x = [p[0] + (out[0] - p[0]) * vv + o[0] * Math.min(0, v) * 0.06, p[1] + (out[1] - p[1]) * vv + o[1] * Math.min(0, v) * 0.06, p[2] + (out[2] - p[2]) * vv];
+          T.P.push(x[0] + n[0] * b, x[1] + n[1] * b, x[2] + n[2] * b);
+          S.skinAt(x, T.SI, T.SW);
+          T.UV.push(...uvAt(u, vv));
+        }
       }
-      if (u === 1) tops.push(p);
+      // Each side wound to face out from the chest (fixed below by the coat's normals).
+      const t0 = T.index.length;
+      for (let r = 0; r + 1 < row.length; r++) for (let c = 0; c + 1 < cols; c++) { const i0 = base + r * cols + c, i1 = i0 + 1, i2 = i0 + cols, i3 = i2 + 1; T.index.push(i0, i2, i1, i1, i2, i3); }
+      T.sides.push([t0, T.index.length]);
     }
-    // Each side wound to face out from the chest (the two sides mirror, so one was wound in:
-    // its normals pointed into the coat and the cull took that whole lapel for covered).
-    const t0 = index.length;
-    for (let r = 0; r < rows; r++) for (let c = 0; c + 1 < cols; c++) { const i0 = base + r * cols + c, i1 = i0 + 1, i2 = i0 + cols, i3 = i2 + 1; index.push(i0, i2, i1, i1, i2, i3); }
-    sides.push([t0, index.length]);
+    if (leafRows.length) tops.push(leafRows.at(-1).p);
   }
-  if (!index.length) return null;
-  const Pa = Float64Array.from(P), n = Pa.length / 3;
-  // Evened over the grid, then set again at its height over the coat: one smooth strip.
-  { const nb = Array.from({ length: n }, () => new Set()); for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) for (const j of [index[t + (k + 1) % 3], index[t + (k + 2) % 3]]) if (Math.abs(j - index[t + k]) === C.across.length) nb[index[t + k]].add(j);
-    for (let it = 0; it < C.even; it++) {
-      const T = Float64Array.from(Pa);
-      for (let i = 0; i < n; i++) { if (!nb[i].size) continue; let x = 0, y = 0, z = 0; for (const j of nb[i]) { x += Pa[j * 3]; y += Pa[j * 3 + 1]; z += Pa[j * 3 + 2]; } T[i * 3] = 0.5 * Pa[i * 3] + 0.5 * x / nb[i].size; T[i * 3 + 1] = 0.5 * Pa[i * 3 + 1] + 0.5 * y / nb[i].size; T[i * 3 + 2] = 0.5 * Pa[i * 3 + 2] + 0.5 * z / nb[i].size; }
-      Pa.set(T);
-    } }
-  // Face outward (as the coat faces), side by side: the face normal of each triangle against the
-  // coat's under it; a side that faces in is wound the other way.
-  for (const [t0, t1] of sides) {
-    let agree = 0;
-    for (let t = t0; t < t1; t += 3) {
-      const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3;
-      const ux = Pa[b] - Pa[a], uy = Pa[b + 1] - Pa[a + 1], uz = Pa[b + 2] - Pa[a + 2], vx = Pa[c] - Pa[a], vy = Pa[c + 1] - Pa[a + 1], vz = Pa[c + 2] - Pa[a + 2];
-      const at = S.at([Pa[a], Pa[a + 1], Pa[a + 2]]); if (!at) continue;
-      agree += (uy * vz - uz * vy) * at.n[0] + (uz * vx - ux * vz) * at.n[1] + (ux * vy - uy * vx) * at.n[2];
+  if (!lap.index.length) return null;
+  // Each strip evened over its grid, faced outward, shaded as pressed cloth.
+  const finish = (T) => {
+    const Pa = Float64Array.from(T.P), n = Pa.length / 3, index = T.index;
+    { const nb = Array.from({ length: n }, () => new Set()); for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) for (const j of [index[t + (k + 1) % 3], index[t + (k + 2) % 3]]) if (Math.abs(j - index[t + k]) === cols) nb[index[t + k]].add(j);
+      for (let it = 0; it < C.even; it++) {
+        const T2 = Float64Array.from(Pa);
+        // (the end rows held: evened with their one neighbour, the top row slid down the strip and
+        // the collar's leaf stopped short of the collar round the neck)
+        for (let i = 0; i < n; i++) { if (nb[i].size < 2) continue; let x = 0, y = 0, z = 0; for (const j of nb[i]) { x += Pa[j * 3]; y += Pa[j * 3 + 1]; z += Pa[j * 3 + 2]; } T2[i * 3] = 0.5 * Pa[i * 3] + 0.5 * x / nb[i].size; T2[i * 3 + 1] = 0.5 * Pa[i * 3 + 1] + 0.5 * y / nb[i].size; T2[i * 3 + 2] = 0.5 * Pa[i * 3 + 2] + 0.5 * z / nb[i].size; }
+        Pa.set(T2);
+      } }
+    // Face outward (as the coat faces), side by side: a side that faces in is wound the other way
+    // (the two sides mirror, so one was wound in, and the cull took it for covered).
+    for (const [t0, t1] of T.sides) {
+      let agree = 0;
+      for (let t = t0; t < t1; t += 3) {
+        const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3;
+        const ux = Pa[b] - Pa[a], uy = Pa[b + 1] - Pa[a + 1], uz = Pa[b + 2] - Pa[a + 2], vx = Pa[c] - Pa[a], vy = Pa[c + 1] - Pa[a + 1], vz = Pa[c + 2] - Pa[a + 2];
+        const at = S.at([Pa[a], Pa[a + 1], Pa[a + 2]]); if (!at) continue;
+        agree += (uy * vz - uz * vy) * at.n[0] + (uz * vx - ux * vz) * at.n[1] + (ux * vy - uy * vx) * at.n[2];
+      }
+      if (agree < 0) for (let t = t0; t < t1; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; }
     }
-    if (agree < 0) for (let t = t0; t < t1; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; }
-  }
-  // Shaded as pressed cloth: each row's normal is the coat's under it (evened along the lapel),
-  // not the strip's own, so the light lies flat across it. With its own normals, the strip's
-  // bow and its turned edges caught the light as a rounded pillow, a bulge on the chest ("there
-  // is a bulge in them", the owner, 2026-11-29). Its outline and its height are as before.
-  const Ng = graphNormals(Pa, index, n), Nn = new Float64Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const g = [Ng[i * 3], Ng[i * 3 + 1], Ng[i * 3 + 2]], r = [RN[i * 3], RN[i * 3 + 1], RN[i * 3 + 2]], k = C.flat;
-    const m = [0, 1, 2].map((d) => r[d] * k + g[d] * (1 - k)), l = Math.hypot(...m) || 1;
-    Nn[i * 3] = m[0] / l; Nn[i * 3 + 1] = m[1] / l; Nn[i * 3 + 2] = m[2] / l;
-  }
-  appendGeometry(silk, { P: Pa, N: Nn, UV, SI, SW, index }, true);
+    // Shaded as pressed cloth: each row's normal is the coat's under it (evened along the strip),
+    // not the strip's own, so the light lies flat across it. With its own normals, the strip's
+    // bow and its turned edges caught the light as a rounded pillow, a bulge on the chest ("there
+    // is a bulge in them", the owner, 2026-11-29).
+    const Ng = graphNormals(Pa, index, n), Nn = new Float64Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const g = [Ng[i * 3], Ng[i * 3 + 1], Ng[i * 3 + 2]], r = [T.RN[i * 3], T.RN[i * 3 + 1], T.RN[i * 3 + 2]], k = C.flat;
+      const m = [0, 1, 2].map((d) => r[d] * k + g[d] * (1 - k)), l = Math.hypot(...m) || 1;
+      Nn[i * 3] = m[0] / l; Nn[i * 3 + 1] = m[1] / l; Nn[i * 3 + 2] = m[2] / l;
+    }
+    return { P: Pa, N: Nn, UV: T.UV, SI: T.SI, SW: T.SW, index };
+  };
+  const L = finish(lap), F = leaf.index.length && lapels ? finish(leaf) : null;
+  appendGeometry(silk, L, true);
+  if (F) appendGeometry(lapels, F);
   // Faced in a faille's soft sheen, not a glaze: at the tie's drawn 0.45 each lapel shone as one
   // broad highlight, a blob on the chest (round 8).
   for (const m of [silk.material].flat()) if (m && 'roughness' in m) m.roughness = Math.max(m.roughness, C.silkRoughness);
-  const sunk = sinkUnderLapels(S.W, Pa, index);
-  return { rows, points: n, tops, sunk };
+  // The coat under both set back beneath them.
+  let Pall = L.P, Iall = L.index;
+  if (F) { const n0 = L.P.length / 3; Pall = new Float64Array(L.P.length + F.P.length); Pall.set(L.P); Pall.set(F.P, L.P.length); Iall = [...L.index, ...F.index.map((i) => i + n0)]; }
+  const sunk = sinkUnderLapels(S.W, Pall, Iall);
+  // rows: the lapel's own (in the silk); the collar leaf above its notch goes to the lapels mesh
+  return { rows: rN, points: L.P.length / 3, leaf: F ? F.P.length / 3 : 0, tops: F ? tops : [], sunk };
+}
+
+/** A four-in-hand's knot at the throat: the tie was drawn as a flat band from under the collar,
+ * with no knot ("no knots in the tie?", the owner, 2026-11-29). A small knot is built at the top
+ * of the tie, in the tie's own silk and mesh: an inverted trapezoid as seen from in front, `top`
+ * wide at the collar narrowing to `bottom`, `height` tall and `depth` thick, rounded at its ends,
+ * standing `proud` in front of the tie's top and skinned as the tie there. Every level, at its
+ * own fineness (`rings` x `segs`). Returns { points } or null. */
+export const KNOT = Object.freeze({ piece: /four_in_hand_tie(_lod\d+)?$/, height: 0.026, top: 0.028, bottom: 0.017, depth: 0.013, proud: 0.002, rings: [9, 7, 5, 4], segs: [16, 12, 8, 6] });
+function tieKnot(silk, lod) {
+  const C = KNOT, Pt = bindPositions(silk), idx = silk.geometry.index.array, n0 = silk.geometry.userData?.chicagoLaidFrom ?? Pt.length / 3;
+  const used = new Uint8Array(Pt.length / 3); for (let t = 0; t < idx.length; t++) if (idx[t] < n0) used[idx[t]] = 1;
+  let top = -Infinity; for (let i = 0; i < used.length; i++) if (used[i] && Pt[i * 3 + 2] > 0 && Math.abs(Pt[i * 3]) < 0.04) top = Math.max(top, Pt[i * 3 + 1]);
+  if (!Number.isFinite(top)) return null;
+  let zf = -Infinity, xs = 0, k = 0;
+  for (let i = 0; i < used.length; i++) if (used[i] && Pt[i * 3 + 1] > top - C.height && Math.abs(Pt[i * 3]) < 0.04 && Pt[i * 3 + 2] > 0) { zf = Math.max(zf, Pt[i * 3 + 2]); xs += Pt[i * 3]; k++; }
+  if (!k) return null;
+  const S = surfaceOf(silk), cx = xs / k, rings = C.rings[Math.min(lod, 3)], segs = C.segs[Math.min(lod, 3)];
+  const P = [], N = [], UV = [], SI = [], SW = [], index = [];
+  const y0 = top - C.height, zc = zf + C.proud - C.depth * 0.15;
+  const add = (x, y, z, nx, ny, nz) => {
+    P.push(x, y, z); const l = Math.hypot(nx, ny, nz) || 1; N.push(nx / l, ny / l, nz / l);
+    const at = S.at([x, y, z]); S.skinAt([x, y, z], SI, SW); if (at) S.uv(at.v, UV); else UV.push(0, 0);
+  };
+  for (let r = 0; r <= rings; r++) {
+    const t = r / rings, y = y0 + C.height * t;
+    // rounded at both ends: full in the middle, drawn in toward the bottom tip and the top
+    const round = Math.sqrt(Math.max(0.05, 1 - (2 * t - 1) ** 6));
+    const hw = (C.bottom + (C.top - C.bottom) * t) / 2 * round, hd = C.depth / 2 * round;
+    for (let c = 0; c < segs; c++) {
+      const a = (c / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      // a squarish section, the front fuller than the back
+      const sx = Math.sign(ca) * Math.abs(ca) ** 0.6, sz = Math.sign(sa) * Math.abs(sa) ** 0.6;
+      add(cx + hw * sx, y, zc + hd * sz, sx / Math.max(hw, 1e-4), 0, sz / Math.max(hd, 1e-4));
+    }
+  }
+  for (let r = 0; r < rings; r++) for (let c = 0; c < segs; c++) {
+    const a = r * segs + c, b = r * segs + (c + 1) % segs, d = a + segs, e = b + segs;
+    index.push(a, d, b, b, d, e);
+  }
+  // the two ends closed
+  const bot = P.length / 3; add(cx, y0, zc, 0, -1, 0); const tp = P.length / 3; add(cx, top, zc, 0, 1, 0);
+  for (let c = 0; c < segs; c++) { const c1 = (c + 1) % segs; index.push(bot, c, c1); index.push(tp, rings * segs + c1, rings * segs + c); }
+  // wound to face out: the first side triangle's normal against its corner's outward normal
+  { const [a, b, c] = [index[0], index[1], index[2]].map((q) => [P[q * 3], P[q * 3 + 1], P[q * 3 + 2]]);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (f[0] * N[index[0] * 3] + f[1] * N[index[0] * 3 + 1] + f[2] * N[index[0] * 3 + 2] < 0) for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; } }
+  appendGeometry(silk, { P: Float64Array.from(P), N: Float64Array.from(N), UV, SI, SW, index });
+  return { points: P.length / 3 };
 }
 
 /** The coat under a lapel kept `LAPEL.under` beneath it: drawn coarse, the coat's facets bulged
@@ -1125,9 +1216,11 @@ export function* refineTrimsSteps(root) {
   for (const mesh of list) { yield; const r = subdivide(mesh); report.refined.push({ mesh: mesh.name, ...r }); }
   // Shoulders evened in every coat, every level (before anything takes the coat's rows).
   if (body) { const J = bindJoints(body); for (const coat of skinned.filter((m) => SHOULDERED.test(m.name))) { yield; const n = evenShoulders(coat, J); if (n) (report.shouldered ??= []).push({ mesh: coat.name, points: n }); } }
+  // A four-in-hand knot at the throat, every level (before the lapels are faced in its silk).
+  for (const silk of skinned.filter((m) => KNOT.piece.test(m.name))) { yield; const r = tieKnot(silk, +((/_lod(\d+)$/.exec(silk.name) ?? [0, 0])[1])); if (r) (report.knotted ??= []).push({ mesh: silk.name, ...r }); }
   // The frock coat's new lapels.
   const tops = new Map();
-  for (const t of tailor) { yield; const r = Number.isFinite(t.brk) ? cutLapels(t.coat, t.silk, t.brk, t.lod) : null; if (r) { tops.set(t.lapels, r.tops); (report.lapels ??= []).push({ mesh: t.silk.name, rows: r.rows, points: r.points }); } }
+  for (const t of tailor) { yield; const r = Number.isFinite(t.brk) ? cutLapels(t.coat, t.silk, t.brk, t.lod, t.lapels) : null; if (r) { tops.set(t.lapels, r.tops); (report.lapels ??= []).push({ mesh: t.silk.name, rows: r.rows, points: r.points }); } }
   // A frock coat's collar round the back.
   for (const lapels of skinned.filter((m) => BACK_COLLAR.lapels.test(m.name))) {
     const lod = +((/_lod(\d+)$/.exec(lapels.name) ?? [0, 0])[1]), sfx = (m) => (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod;

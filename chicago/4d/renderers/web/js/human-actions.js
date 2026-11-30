@@ -626,7 +626,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         fingers: new THREE.Vector3(-sx * 0.15, -0.75, 0.62), palm: new THREE.Vector3(-sx, 0, 0), curl: 0.35 };
     }
     if (name === 'behind') {
-      return { wrist: new THREE.Vector3(sx * 0.045, L.pelvisY - 0.04, L.backZ - 0.03), pole: BEHIND_POLE(sx),
+      // Clasped low at the small of the back, wrists a little apart: the upper arm swings back
+      // less, so the coat in front of the armpit is not crushed (the owner, 2026-11-29).
+      return { wrist: new THREE.Vector3(sx * 0.10, L.pelvisY - 0.15, L.backZ - 0.02), pole: BEHIND_POLE(sx),
         fingers: new THREE.Vector3(-sx, -0.35, -0.1), palm: new THREE.Vector3(0, 0.15, -1), curl: s === 'l' ? 0.55 : 0.25 };
     }
     return null;

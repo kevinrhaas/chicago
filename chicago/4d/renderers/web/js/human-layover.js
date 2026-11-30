@@ -194,6 +194,13 @@ export function* layOverSteps(root) {
       else report.laid.push({ mesh: mesh.name, over, points, max });
     }
   }
+  // The cloth under each strap pressed under it, the strap now where it stays.
+  for (const mesh of skinned.filter((m) => BRACES.test(m.name ?? ''))) {
+    yield;
+    const under = skinned.filter((u) => u !== mesh && overRank(u) < overRank(mesh));
+    const n = under.length ? pressUnder(mesh, under) : 0;
+    const b = report.braces?.find((r) => r.mesh === mesh.name); if (b) b.pressed = n;
+  }
   return report;
 }
 
@@ -253,6 +260,50 @@ function layBraces(mesh, under) {
   return moved;
 }
 
+/** Cloth under a laid strap kept under it. A shirt's crest (its shoulder seam) can stand higher
+ * than the strap's gap over it between the strap's points, and showed through the strap as a white
+ * mark over each shoulder ("little marks up here", the owner 2026-11-29). Every point of the cloth
+ * under the strap (found looking out along the cloth's normal, within BRACES_REACH_M, and standing
+ * no more than BRACES_THROUGH_M through it) that is less
+ * than BRACES_UNDER_M beneath the strap is pressed in to that depth. The crest itself came from
+ * the skinning (the cloth's points and the strap's weighted apart across the shoulder), so cloth
+ * within BRACES_SHARE_M of a strap point takes the strap's weights there. The cloth's normals are
+ * left as they were. Returns the points pressed. */
+export const BRACES_UNDER_M = 0.002, BRACES_THROUGH_M = 0.008, BRACES_SHARE_M = 0.02;
+function pressUnder(mesh, under) {
+  const B = weldMeshes([mesh]), cast = triangleGrid(B.P, B.tris, 0.03), R = BRACES_REACH_M;
+  const strap = { u: mesh, U: B, near: pointGrid(B.P, 0.02) };
+  let pressed = 0;
+  for (const u of under) {
+    if (u.material?.name === 'skin') continue;
+    const U = weldMeshes([u]), N = graphNormals(U.P, U.tris, U.G);
+    const si = u.geometry.attributes.skinIndex, sw = u.geometry.attributes.skinWeight;
+    const local = new Map(u.skeleton.bones.map((b, i) => [b.name, i])), full = sw?.normalized ? 255 : 1;
+    let any = false;
+    for (let g = 0; g < U.G; g++) {
+      const x = U.P[g * 3], y = U.P[g * 3 + 1], z = U.P[g * 3 + 2], nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
+      // no deeper than BRACES_THROUGH_M through the strap: farther is other cloth (a sleeve)
+      const d = cast(x + nx * R, y + ny * R, z + nz * R, -nx, -ny, -nz, R + BRACES_THROUGH_M);
+      const h = R - d;   // the strap's height over this point (negative: the point stands through it)
+      // The strap's own weights, under it and a little beyond its sides (a coarse level's cloth
+      // points are far apart), so cloth and strap bend as one over a shoulder.
+      if (si && sw) {
+        const q = strap.near(x, y, z, 1), at = d < R + BRACES_THROUGH_M ? [x + nx * h, y + ny * h, z + nz * h] : [x, y, z];
+        if (q >= 0 && Math.hypot(B.P[q * 3] - at[0], B.P[q * 3 + 1] - at[1], B.P[q * 3 + 2] - at[2]) < BRACES_SHARE_M) {
+          const w = weightsAt(strap, at); if (w && setWeights(si, sw, U.members[g], w, local, full)) any = true;
+        }
+      }
+      if (!(d < R + BRACES_THROUGH_M)) continue;
+      pressed++;
+      if (h >= BRACES_UNDER_M) continue;
+      const k = BRACES_UNDER_M - h;
+      U.P[g * 3] -= nx * k; U.P[g * 3 + 1] -= ny * k; U.P[g * 3 + 2] -= nz * k; any = true;
+    }
+    if (any) { writeBack(U, null); if (si) { si.needsUpdate = true; sw.needsUpdate = true; } }
+  }
+  return pressed;
+}
+
 /** A rider's points within reach of the cloth under them take that cloth's weights there. */
 function rideOn(mesh, W, N, casts) {
   const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
@@ -270,13 +321,20 @@ function rideOn(mesh, W, N, casts) {
     if (!bc) continue;
     const p = [W.P[g * 3] - nx * (best - 0.002), W.P[g * 3 + 1] - ny * (best - 0.002), W.P[g * 3 + 2] - nz * (best - 0.002)];
     const w = weightsAt(bc, p); if (!w) continue;
-    const top = [...w].filter(([b]) => local.has(b)).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    const sum = top.reduce((a, [, x]) => a + x, 0); if (!(sum > 0)) continue;
-    let q = top.map(([b, x]) => [local.get(b), x / sum]);
-    if (full === 255) { const ints = q.map(([, x]) => Math.floor(x * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let k = 0; rest > 0; k = (k + 1) % ints.length, rest--) ints[k]++; q = q.map(([b], k) => [b, ints[k] / 255]); }
-    for (const [part, i] of W.members[g]) { void part; for (let k = 0; k < 4; k++) { si.setComponent(i, k, q[k] ? q[k][0] : 0); sw.setComponent(i, k, q[k] ? q[k][1] : 0); } }
+    setWeights(si, sw, W.members[g], w, local, full);
   }
   si.needsUpdate = true; sw.needsUpdate = true;
+}
+
+/** A point's (welded members') weights set from bone-name weights: the top four, summing to one
+ * (to 255 in whole steps when stored as bytes). */
+function setWeights(si, sw, members, w, local, full) {
+  const top = [...w].filter(([b]) => local.has(b)).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const sum = top.reduce((a, [, x]) => a + x, 0); if (!(sum > 0)) return false;
+  let q = top.map(([b, x]) => [local.get(b), x / sum]);
+  if (full === 255) { const ints = q.map(([, x]) => Math.floor(x * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let k = 0; rest > 0; k = (k + 1) % ints.length, rest--) ints[k]++; q = q.map(([b], k) => [b, ints[k] / 255]); }
+  for (const [, i] of members) for (let k = 0; k < 4; k++) { si.setComponent(i, k, q[k] ? q[k][0] : 0); sw.setComponent(i, k, q[k] ? q[k][1] : 0); }
+  return true;
 }
 
 /** The cloth's weights (by bone name) at a point on it, blended over the triangle it lies on. */
