@@ -30,7 +30,7 @@ const openApp = (id) => { page.apps[id] = (page.apps[id] ?? 0) + 1; page.level =
 
 // ---- the ten steps, and their words -----------------------------------------------------
 assert.equal(STEPS.length, 11);
-assert.deepEqual(STEPS.map((s) => s.task), ['Your device', 'Look around', 'Walk', 'Select a building', 'Release it', 'Interact', 'Jaunts', 'Move', 'Settings', 'Report a bug', 'Ready']);
+assert.deepEqual(STEPS.map((s) => s.task), ['Your device', 'Look around', 'Walk', 'Select a building', 'Release it', 'Interact', 'Jaunts', 'Go to', 'Settings', 'Report a bug', 'Ready']);
 assert(!STEPS.some((s) => /confidence/i.test(s.task + s.bubble({}))), 'no Confidence view step (T-2954)');
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
 for (const scene of ['1904', '1835', '1812', '1871']) {
@@ -44,9 +44,9 @@ for (const scene of ['1904', '1835', '1812', '1871']) {
     }
   }
 }
-assert.equal(STEPS[3].bubble({ scene: '1904' }), 'Click the Glessner House. Its card opens: Design, Timeline, Photos, Sources.', 'step 04 in 1904, with a mouse');
-assert.equal(STEPS[3].bubble({ scene: '1904', touch: true }), 'Tap the Glessner House. Its card opens: Design, Timeline, Photos, Sources.', 'and on touch');
-assert.equal(STEPS[3].bubble({ scene: '1835', front: 'Sauganash Hotel', touch: true }), 'Tap the Sauganash Hotel. Its card opens: Design, Timeline, Photos, Sources.', 'in 1835, the building in front of you');
+assert.equal(STEPS[3].bubble({ scene: '1904' }), 'Click the Glessner House. Its card opens: Overview, People, Photos, Sources.', 'step 04 in 1904, with a mouse');
+assert.equal(STEPS[3].bubble({ scene: '1904', touch: true }), 'Tap the Glessner House. Its card opens: Overview, People, Photos, Sources.', 'and on touch');
+assert.equal(STEPS[3].bubble({ scene: '1835', front: 'Sauganash Hotel', touch: true }), 'Tap the Sauganash Hotel. Its card opens: Overview, People, Photos, Sources.', 'in 1835, the building in front of you');
 assert.match(STEPS[4].bubble({}), /Esc/, 'release names Esc on a keyboard');
 assert.match(STEPS[4].bubble({ touch: true, card: true }), /Tap Close/, 'and the card\'s Close on touch');
 assert.match(STEPS[4].bubble({ touch: true }), /Tap Back/, 'and Inspect\'s Back where the building opened in Inspect (T-3022)');
@@ -68,20 +68,27 @@ assert.equal(STEPS[5].done({ acts: 1 }, { acts: 1 }), false, 'not one before it'
 assert.equal(STEPS[6].target({ touch: true, level: 0 }), '#navigator', 'on a docked phone, Jaunts rings the dock first');
 assert.equal(STEPS[6].target({ touch: true, level: 1 }), '#navigator .nav-app[data-app="jaunts"]', 'then its rail key');
 assert.equal(STEPS[6].bubble({}), 'Open Jaunts on the rail: stories read aloud, mysteries to solve, parts to play.');
-// T-3629: Move left the rail for Home's Move tile; the ring goes to Home's key, then the tile.
-assert.equal(STEPS[7].target({ touch: true, level: 0 }), '#navigator', 'on a docked phone, Move rings the dock first');
+// T-3897 (the owner, 2026-11-30: "this does not follow on the tour"): the simple Navigator's
+// Home has no Move tile; step 08 is Home's Go to, rung at the dock, the Home key, then the choice.
+assert.equal(STEPS[7].target({ touch: true, level: 0 }), '#navigator', 'on a docked phone, Go to rings the dock first');
 assert.equal(STEPS[7].target({ touch: true, level: 1 }), '#navigator .nav-app[data-app="home"]', 'then the Home key');
-assert.equal(STEPS[7].target({ touch: true, level: 1, app: 'home' }), '#nav-tile-move', 'then Home\'s Move tile');
+assert.equal(STEPS[7].target({ touch: true, level: 1, app: 'home' }), '#nav-home [data-segment="goto"]', 'then Home\'s Go to');
+assert.equal(STEPS[7].bubble({}), 'Open Go to on Home: a house, a person, a shop.');
+assert.equal(STEPS[7].bubble({ touch: true, level: 0 }), 'Open the Navigator, then Go to on Home: a house, a person, a shop.');
+assert.equal(STEPS[7].done({ gotos: 1 }, { gotos: 0 }), true, 'Go to opened during the step');
+assert.equal(STEPS[7].done({ gotos: 1 }, { gotos: 1 }), false, 'not before it');
+assert(!STEPS.some((s) => [false, true].some((touch) => [0, 1].some((level) => /\bMove\b|fly\b/.test(s.bubble({ scene: '1904', touch, level }))))),
+  'no step names Move, gone from the simple Navigator (T-3897)');
 assert.equal(STEPS[8].target({ touch: false, level: 0 }), '#navigator .nav-app[data-app="settings"]', 'the desktop rail is always out');
-assert.equal(STEPS[8].bubble({ touch: true, level: 0 }), 'Open the Navigator, then Settings: language, reading age, graphics, name cards, sound.',
-  'Settings names Language, Reading age and Graphics (T-3742)');
+assert.equal(STEPS[8].bubble({ touch: true, level: 0 }), 'Open the Navigator, then Settings: language, reading age, graphics, sound.',
+  'Settings names Language, Reading age and Graphics (T-3742); name cards are Expert mode\'s Show tab (T-3897)');
 // T-3742 (the owner, 2026-11-23): the tour stays in the year it is taken in — loading another
 // takes too long — and Ready sends the visitor on: a Jaunt, Home's Go to, or Free roam.
 assert(!STEPS.some((s) => [false, true].some((touch) => /\b(1812|1835|1871|1904|jump)\b/i.test(s.bubble({ scene: '1904', touch })))), 'no step sends the visitor to another year');
 // T-3743 (the owner, 2026-11-24): the Report a bug key, rung where it shows, passed over where
 // Settings has hidden it.
-assert.equal(STEPS[9].bubble({}), 'Something wrong? Click the bug key to tell us. Settings can hide it.');
-assert.equal(STEPS[9].bubble({ touch: true }), 'Something wrong? Tap the bug key to tell us. Settings can hide it.');
+assert.equal(STEPS[9].bubble({}), 'Something wrong? Click the bug key to tell us.');
+assert.equal(STEPS[9].bubble({ touch: true }), 'Something wrong? Tap the bug key to tell us.');
 assert.equal(STEPS[9].target, '#bug-key');
 assert.equal(STEPS[9].action, 'next', 'it waits for Next, not for a report');
 assert.equal(STEPS[9].when({ bugKey: false }), false, 'a hidden key is passed over');
@@ -114,7 +121,7 @@ page.e = 4; page.n = 4; tour.tick(); assert.equal(tour.step, 3, 'walked five met
 // 04: Inspect or a card opening on a structure, during the step.
 page.yawDeg = 120; page.e = 40; tour.tick(); assert.equal(tour.step, 3, 'turning and walking do not select');
 page.touch = true; tour.tick();
-assert.equal(views.at(-1).bubble, 'Tap the Glessner House. Its card opens: Design, Timeline, Photos, Sources.', 'a finger on the glass repaints the bubble');
+assert.equal(views.at(-1).bubble, 'Tap the Glessner House. Its card opens: Overview, People, Photos, Sources.', 'a finger on the glass repaints the bubble');
 page.opens++; page.selected = true; tour.tick(); assert.equal(tour.step, 4, 'a record opened');
 
 // Reload at step 4 (QA-16): a fresh engine over the same storage resumes there.
@@ -137,19 +144,22 @@ page.acts = (page.acts ?? 0) + 1; tour.tick(); assert.equal(tour.step, 6, 'Inter
 
 // 07: Jaunts, opened during the step.
 assert.equal(views.at(-1).target, '#navigator .nav-app[data-app="jaunts"]');
-openApp('move'); tour.tick(); assert.equal(tour.step, 6, 'another app is not Jaunts');
+openApp('people'); tour.tick(); assert.equal(tour.step, 6, 'another app is not Jaunts');
 openApp('jaunts'); tour.tick(); assert.equal(tour.step, 7, 'Jaunts opened');
 
-// 08: Move; on a docked phone the ring is on the dock, then the Home key.
+// 08: Go to on Home (T-3897); on a docked phone the ring is on the dock, then the Home key.
 page.level = 0; tour.tick();
 assert.equal(views.at(-1).target, '#navigator');
 page.level = 1; tour.tick();
-assert.equal(tour.step, 7, 'opening the Navigator is not opening Move');
-assert.equal(views.at(-1).target, '#navigator .nav-app[data-app="home"]', 'the ring moves to the Home key, where Move\'s tile is (T-3629)');
-openApp('move'); tour.tick(); assert.equal(tour.step, 8, 'Move opened');
+assert.equal(tour.step, 7, 'opening the Navigator is not opening Go to');
+assert.equal(views.at(-1).target, '#navigator .nav-app[data-app="home"]', 'the ring moves to the Home key, where Go to is');
+page.app = 'home'; tour.tick();
+assert.equal(views.at(-1).target, '#nav-home [data-segment="goto"]', 'then to Home\'s Go to');
+openApp('jaunts'); tour.tick(); assert.equal(tour.step, 7, 'Jaunts on its own segment is not Go to');
+page.gotos = (page.gotos ?? 0) + 1; tour.tick(); assert.equal(tour.step, 8, 'Go to opened');
 
-// 09: Settings, opened during the step (Move already open does not count).
-openApp('move'); tour.tick(); assert.equal(tour.step, 8, 'another app is not Settings');
+// 09: Settings, opened during the step (another app does not count).
+openApp('people'); tour.tick(); assert.equal(tour.step, 8, 'another app is not Settings');
 openApp('settings'); tour.tick(); assert.equal(tour.step, 9, 'Settings opened');
 
 // 10: Report a bug, Next.
@@ -255,4 +265,4 @@ assert(/rgb\(0 0 0 \/ 55%\)/.test(css), 'the rest of the screen dims to 55 %');
 assert(/prefers-reduced-motion: reduce/.test(css), 'and keeps still with reduced motion');
 assert(/\.tour \{[^}]*pointer-events: none/.test(css) && /\.tour-card \{[^}]*pointer-events: auto/.test(css), 'only the card takes the pointer');
 
-console.log('test_tour: eleven steps, each on its own action (select, release, Interact, Jaunts, Move, Settings), the bug key passed over where hidden; resume at 4, skip at 6, replay; bubbles of 14 words or fewer');
+console.log('test_tour: eleven steps, each on its own action (select, release, Interact, Jaunts, Go to, Settings), the bug key passed over where hidden; resume at 4, skip at 6, replay; bubbles of 14 words or fewer');
