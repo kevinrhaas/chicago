@@ -1,4 +1,90 @@
 export const CHANGELOG = [ // newest first
+  { v: 3418, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Street names on the corner gas lamps, 1871 and 1904', kind: 'feature',
+    items: [
+      'Every corner lamp\'s glass carries its two streets\' names, as the city\'s ordinances had them painted.',
+      'Walk up a street and the lantern ahead names the cross street; its card cites the city records.',
+    ] },
+  { v: 3417, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'No thin line from a child\'s head to the ground', kind: 'fix',
+    items: [
+      'Children seen from a little way off, like John H. Hamline jr., no longer have a thin line from head to ground.',
+      'Hair fitted over a head keeps every point it lifts, so no strand can drop to the ground.',
+    ] },
+  { v: 3416, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Clouds in the sky, at every hour and season', kind: 'feature',
+    items: [
+      'Summer cumulus, spring and fall broken cloud, winter stratocumulus, lit by the town\'s own sun: golden at sunset, pink after.',
+      'The sun stays clear, so street light and shadows are unchanged.',
+      'Settings › Expert research › Clouds in the sky turns them off.',
+    ] },
+  { v: 3415, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'A cleaner Navigator, with Expert mode for everything else', kind: 'change',
+    items: [
+      'The Navigator now shows Home, Jaunts, People, Map, Guide and Settings; the key on the right names what you look at.',
+      'A building\'s card opens on Overview, People, Photos and Sources.',
+      'Settings › Expert › Expert mode brings back the Confidence view, every tab and every setting.',
+    ] },
+  { v: 3414, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: '1871\'s map shows its streets, out to Fullerton Avenue', kind: 'feature',
+    items: [
+      'The minimap and the Map draw 1871\'s own streets and houses, with their 1871 names close up.',
+      'The North Side, Division to Fullerton, follows the 1870 map\'s streets and names, built up with houses.',
+      'Horse cars run up North Clark to Fullerton and up Larrabee to Center Street.',
+    ] },
+  { v: 3413, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'One time window at the bottom right', kind: 'feature',
+    items: [
+      'The date chip shows the hour. Tap it, or press T, to set the time, run it in real time or speed it up.',
+      'Jaunts and the 1871 fire roams share the window: the stops, the fire\'s moments and places, and Leave.',
+      'Seasons show their dates, and switching roams asks first.',
+    ] },
+  { v: 3412, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'The Kinzie Street depot stands at Canal', kind: 'feature',
+    items: [
+      'The Panhandle railway\'s passenger depot stands at Kinzie and Canal, where the North-Western\'s trains stopped the morning after the fire.',
+      'Its freight depot lines Kinzie Street between Union and Halsted.',
+    ] },
+  { v: 3411, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Walk the river tunnels and ride to the crib', kind: 'feature',
+    items: [
+      'Walk down the LaSalle and Washington Street tunnel ramps, or Washington\'s winding stairs, under the river.',
+      'Ride the Lake Tunnel\'s railway two miles out to the crib, where its keeper keeps watch.',
+      'A baggage wagon drives the tunnels; on the fire night crowds flee through them in the dark.',
+    ] },
+  { v: 3410, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'The Union Depot\'s stone and windows match its photograph', kind: 'improvement',
+    items: [
+      'Every stone is laid in its course with a rough, pitched face, and the windows are real openings with frames, sashes and glass.',
+      'The tower stands at the south end, as the photograph shows it, with battlements, round windows and arched doors.',
+      'Barrels, crates, a telegraph pole and two wagons stand before the depot on Canal Street.',
+    ] },
+  { v: 3409, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'The Union Stock Yards south of 1871 and 1904', kind: 'improvement',
+    items: [
+      'South of the 1871 city limit: the Yards\' pens, sheds, Exchange, Hough House, tracks and Halsted Street.',
+      'In 1904 the larger Yards, the Transit House, the Dexter Park pavilion and the packing houses beside them.',
+      'The Yards look worked: pens of planks, mud or straw, cattle standing about, gates open, worn ground fraying into the grass.',
+    ] },
+  { v: 3408, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: '1871 downtown: painted wall signs, fenced yards, bare Water Works', kind: 'improvement',
+    items: [
+      'Bare party walls by the stops carry painted advertisements for firms the 1871 directory lists on that block.',
+      'Back yards follow their lots, each fenced, in warm earth; the Water Works ground is bare graded earth, as photographed about 1869.',
+      'Lake Street west of Clark stays worn out and holed: it was not relaid before the fire.',
+    ] },
+  { v: 3407, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Natural facial hair, eyelids and consistent skin', kind: 'improvement',
+    items: [
+      'Balanced facial hair leaves lips clear, and blinking eyelids close smoothly.',
+      'Faces have softer texture; necks, ears and hands follow the face\'s skin tone.',
+    ] },
+  { v: 3406, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Fewer pauses on slower computers', kind: 'fix',
+    items: [
+      'Jaunts that change the season start without standing still for seconds.',
+      'Walking back across the river in 1812 and long 1871 Go to trips pause less.',
+      'The first 1835 jaunt start is quicker.',
+    ] },
+  { v: 3405, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Men dress as differently as the women now', kind: 'improvement',
+    items: [
+      'Gentlemen of 1904 wear frock or sack coats in checks, stripes and herringbones, with their own shirts, ties and waistcoats.',
+      'Ties come plain, spotted, figured, plaid or checked; shirts white, cream, pale or striped.',
+      'Some wear a silk hat, a brown derby or, in summer, a straw boater.',
+    ] },
+  { v: 3404, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'People in 1904 look smoother near and across the street', kind: 'fix',
+    items: [
+      'On a computer, people you walk up to turn from rough stand-ins into their full figures several times sooner.',
+      'Walking past a crowd no longer stutters while their clothes are fitted.',
+      'At Full detail, people across the walk or the street keep their finer figures instead of a coarse one.',
+    ] },
   { v: 3403, ts: '2026-11-30T13:29:40.709Z', date: 'Nov 30, 2026, 7:29 AM CT', title: 'The arrival is a time portal you travel through', kind: 'feature',
     items: [
       'Play here spins the tile into a swirling portal, coloured by the eras you pass and your machine.',
