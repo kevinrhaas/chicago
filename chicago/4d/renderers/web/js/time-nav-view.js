@@ -467,6 +467,9 @@ export function mountTimeNav(host, ctx) {
       if (root.parentNode !== home) home.append(root);
       root.classList.remove('tn-embedded'); root.classList.add('tn-dock');
     }
+    // A jaunt whose panel is not up (ended into the menu, between outings) leaves the window out of
+    // sight rather than docked over whatever comes next; it shows again inside the next panel.
+    root.dataset.parked = mode === 'jaunt' && !into?.panel ? 'yes' : 'no';
   }
   let lastMode = null;
   /** Called by main.js a few times a second: follows who holds the clock. */
