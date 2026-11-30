@@ -3,65 +3,65 @@
   "readings": [
     {
       "viewport": "desktop",
-      "stage": "1",
+      "stage": "7",
       "parts": [
-        1
+        7
       ],
       "verdict": "pass",
       "target": "published",
-      "passed": 96,
+      "passed": 39,
       "failed": 0,
       "failures": [],
-      "wallSeconds": 440,
-      "takenAt": "2026-11-30T05:12:12.124Z",
-      "ref": "claude/project-thread-0jhj7b",
-      "commit": "44d111dcb39f",
-      "devCommit": "bf538fe4c2f1",
-      "treeHash": "sha256:61dfb433a317349a",
-      "treeDirty": true,
-      "changelogHash": "sha256:fa1e47d1d1079859",
+      "wallSeconds": 518,
+      "takenAt": "2026-11-30T01:34:18.187Z",
+      "ref": "claude/project-thread-d3fa6s",
+      "commit": "8465c2982f8d",
+      "devCommit": "b149e08dd8c1",
+      "treeHash": "sha256:28336d47fbacd16f",
+      "treeDirty": false,
+      "changelogHash": "sha256:c5e5b3337b4c3d34",
       "host": {
         "kind": "local",
         "cpus": 4,
         "memGB": 15.7,
         "loadavg": [
-          4.2,
-          4,
-          3.3
+          3.7,
+          3.9,
+          3.7
         ]
       },
-      "source": "/tmp/claude-0/-home-claude/e121be8e-5ccc-5a97-85c6-c38844072de3/scratchpad/smoke-d1.log"
+      "source": "/tmp/claude-0/-home-user/d06fa295-7248-59e8-9bbd-809d304b9176/scratchpad/smoke-d7.log"
     },
     {
       "viewport": "mobile",
-      "stage": "1",
+      "stage": "7",
       "parts": [
-        1
+        7
       ],
       "verdict": "pass",
       "target": "published",
-      "passed": 96,
+      "passed": 39,
       "failed": 0,
       "failures": [],
-      "wallSeconds": 134,
-      "takenAt": "2026-11-30T05:12:11.994Z",
-      "ref": "claude/project-thread-0jhj7b",
-      "commit": "44d111dcb39f",
-      "devCommit": "bf538fe4c2f1",
-      "treeHash": "sha256:61dfb433a317349a",
-      "treeDirty": true,
-      "changelogHash": "sha256:fa1e47d1d1079859",
+      "wallSeconds": 150,
+      "takenAt": "2026-11-30T01:34:18.060Z",
+      "ref": "claude/project-thread-d3fa6s",
+      "commit": "8465c2982f8d",
+      "devCommit": "b149e08dd8c1",
+      "treeHash": "sha256:28336d47fbacd16f",
+      "treeDirty": false,
+      "changelogHash": "sha256:c5e5b3337b4c3d34",
       "host": {
         "kind": "local",
         "cpus": 4,
         "memGB": 15.7,
         "loadavg": [
-          4.2,
-          4,
-          3.3
+          3.7,
+          3.9,
+          3.7
         ]
       },
-      "source": "/tmp/claude-0/-home-claude/e121be8e-5ccc-5a97-85c6-c38844072de3/scratchpad/smoke-m1.log"
+      "source": "/tmp/claude-0/-home-user/d06fa295-7248-59e8-9bbd-809d304b9176/scratchpad/smoke-m7.log"
     },
     {
       "viewport": "mobile",
@@ -1818,6 +1818,225 @@
         "note": "GitHub-hosted ubuntu-24.04; hardware/load not recovered from job log"
       },
       "source": "https://github.com/kevinrhaas/chicago/actions/runs/42944685838/job/130274535148"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 149,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 1085,
+      "takenAt": "2026-11-30T08:55:08.872Z",
+      "ref": "claude/project-thread-gs318b",
+      "commit": "3eae554a78f3",
+      "devCommit": "b4820587bd9d",
+      "treeHash": "sha256:45c6f83579307557",
+      "treeDirty": false,
+      "changelogHash": "sha256:66664f17392324ea",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          3.2,
+          3.9,
+          3.9
+        ]
+      },
+      "source": "/tmp/claude-0/-home-user/ad398209-9b62-5aa3-8dcc-fdd8e6b1dd0c/scratchpad/smoke-desktop-14b.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "3",
+      "parts": [
+        3
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 107,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 255,
+      "takenAt": "2026-11-30T08:36:48.042Z",
+      "ref": "claude/project-thread-gs318b",
+      "commit": "3eae554a78f3",
+      "devCommit": "b4820587bd9d",
+      "treeHash": "sha256:45c6f83579307557",
+      "treeDirty": false,
+      "changelogHash": "sha256:66664f17392324ea",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          3.5,
+          3.9,
+          3.6
+        ]
+      },
+      "source": "/tmp/claude-0/-home-user/ad398209-9b62-5aa3-8dcc-fdd8e6b1dd0c/scratchpad/smoke-mobile-3.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 149,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 346,
+      "takenAt": "2026-11-30T08:36:47.856Z",
+      "ref": "claude/project-thread-gs318b",
+      "commit": "3eae554a78f3",
+      "devCommit": "b4820587bd9d",
+      "treeHash": "sha256:45c6f83579307557",
+      "treeDirty": false,
+      "changelogHash": "sha256:66664f17392324ea",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          3.5,
+          3.9,
+          3.6
+        ]
+      },
+      "source": "/tmp/claude-0/-home-user/ad398209-9b62-5aa3-8dcc-fdd8e6b1dd0c/scratchpad/smoke-mobile-14.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "3",
+      "parts": [
+        3
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 107,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 425,
+      "takenAt": "2026-11-30T08:36:47.666Z",
+      "ref": "claude/project-thread-gs318b",
+      "commit": "3eae554a78f3",
+      "devCommit": "b4820587bd9d",
+      "treeHash": "sha256:45c6f83579307557",
+      "treeDirty": false,
+      "changelogHash": "sha256:66664f17392324ea",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          3.5,
+          3.9,
+          3.6
+        ]
+      },
+      "source": "/tmp/claude-0/-home-user/ad398209-9b62-5aa3-8dcc-fdd8e6b1dd0c/scratchpad/smoke-desktop-3.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "fail",
+      "target": "published",
+      "passed": 123,
+      "failed": 1,
+      "failures": [
+        "desktop 1280x800: /1904/ boots the 1904 scene on its own ground (T-1739) — no page"
+      ],
+      "wallSeconds": 900,
+      "takenAt": "2026-11-30T08:36:47.442Z",
+      "ref": "claude/project-thread-gs318b",
+      "commit": "3eae554a78f3",
+      "devCommit": "b4820587bd9d",
+      "treeHash": "sha256:45c6f83579307557",
+      "treeDirty": false,
+      "changelogHash": "sha256:66664f17392324ea",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          3.5,
+          3.9,
+          3.6
+        ]
+      },
+      "source": "/tmp/claude-0/-home-user/ad398209-9b62-5aa3-8dcc-fdd8e6b1dd0c/scratchpad/smoke-desktop-14.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 440,
+      "takenAt": "2026-11-30T05:12:12.124Z",
+      "ref": "claude/project-thread-0jhj7b",
+      "commit": "44d111dcb39f",
+      "devCommit": "bf538fe4c2f1",
+      "treeHash": "sha256:61dfb433a317349a",
+      "treeDirty": true,
+      "changelogHash": "sha256:fa1e47d1d1079859",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          4.2,
+          4,
+          3.3
+        ]
+      },
+      "source": "/tmp/claude-0/-home-claude/e121be8e-5ccc-5a97-85c6-c38844072de3/scratchpad/smoke-d1.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 134,
+      "takenAt": "2026-11-30T05:12:11.994Z",
+      "ref": "claude/project-thread-0jhj7b",
+      "commit": "44d111dcb39f",
+      "devCommit": "bf538fe4c2f1",
+      "treeHash": "sha256:61dfb433a317349a",
+      "treeDirty": true,
+      "changelogHash": "sha256:fa1e47d1d1079859",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          4.2,
+          4,
+          3.3
+        ]
+      },
+      "source": "/tmp/claude-0/-home-claude/e121be8e-5ccc-5a97-85c6-c38844072de3/scratchpad/smoke-m1.log"
     }
   ]
 }

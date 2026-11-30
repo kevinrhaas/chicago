@@ -1,0 +1,25 @@
+{
+ "id": "met_ci_1890s_black_silk_necktie",
+ "type": "photograph",
+ "citation": "Necktie, American or European, 1890s, silk. The Metropolitan Museum of Art, The Costume Institute, C.I.43.40.3, Gift of Miss Jessie Rosenfeld, 1943; the museum's open-access object photograph.",
+ "author": "The Metropolitan Museum of Art (object photograph)",
+ "date": "1890s",
+ "describes_date": "1890s",
+ "repository": "The Metropolitan Museum of Art, The Costume Institute; object 86714 in the museum's collection API (isPublicDomain: true), images at images.metmuseum.org.",
+ "url": "https://www.metmuseum.org/art/collection/search/86714",
+ "locator": "The whole tie, laid flat.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Met's Open Access images of public-domain works are released CC0. Used only as a reference for the kinds of men's clothing dealt to the town's men (T-3553, L-menswear-3553); nothing is traced or sampled from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Viewed 2026-11-29 (T-3553) from the museum's open-access image. A plain black silk necktie of the 1890s. In colour.",
+ "note": "One of the men's clothing references of docs/RESEARCH/menswear-3553/README.md (T-3553).",
+ "what_it_supplies": [
+  "a plain black silk tie of the decade"
+ ],
+ "what_it_does_not_supply": [
+  "anything about Chicago or anyone drawn in the town",
+  "how often such a garment was worn, or by whom"
+ ]
+}

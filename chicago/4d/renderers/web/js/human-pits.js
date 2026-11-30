@@ -158,7 +158,7 @@ export function* tuckPitsSteps(root, clips = [], THREE = null) {
     }
     pos.needsUpdate = true; if (nrm) nrm.needsUpdate = true;
     if (open && !Object.keys(mesh.geometry.morphAttributes ?? {}).length) {
-      mesh.geometry.morphAttributes.position = [new THREE.BufferAttribute(open, 3)];
+      mesh.geometry.morphAttributes.position = [Object.assign(new THREE.BufferAttribute(open, 3), { name: PIT_OPEN.name })];
       mesh.geometry.morphTargetsRelative = true;
       mesh.morphTargetInfluences = [0]; mesh.morphTargetDictionary = { [PIT_OPEN.name]: 0 };
     }

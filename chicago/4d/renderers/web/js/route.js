@@ -904,6 +904,37 @@ export function createRouter({
   }
 
   /**
+   * THE GRID'S DECKS NEAR A POINT (Bill's PC, 2026-11-29). `exactHeight` bbox-tested every deck
+   * of the grid for every point it was asked, and a pulled path across 1871 asks it at every
+   * half metre of every leg it tries over 545 decks: 2.4 s of a 5.6 s Go to on an i5-10400.
+   * The grid's decks are filed once by the DECK_CELL_M cells their boxes touch (again when a
+   * build makes a new list); a point reads only its own cell's, in the same order.
+   */
+  const DECK_CELL_M = 32;
+  const NO_DECKS = [];
+  let decksFiledFor = null;
+  let decksByCell = null;
+  const deckCellKey = (ix, iy) => (ix + 32768) * 65536 + (iy + 32768);
+  function decksAt(e, n) {
+    const boxes = grid.deckBoxes;
+    if (decksFiledFor !== boxes) {
+      decksByCell = new Map();
+      for (const d of boxes) {
+        if (![d.e0, d.e1, d.n0, d.n1].every(Number.isFinite)) continue;
+        for (let ix = Math.floor(d.e0 / DECK_CELL_M); ix <= Math.floor(d.e1 / DECK_CELL_M); ix++) {
+          for (let iy = Math.floor(d.n0 / DECK_CELL_M); iy <= Math.floor(d.n1 / DECK_CELL_M); iy++) {
+            const k = deckCellKey(ix, iy);
+            const list = decksByCell.get(k);
+            if (list) list.push(d); else decksByCell.set(k, [d]);
+          }
+        }
+      }
+      decksFiledFor = boxes;
+    }
+    return decksByCell.get(deckCellKey(Math.floor(e / DECK_CELL_M), Math.floor(n / DECK_CELL_M))) ?? NO_DECKS;
+  }
+
+  /**
    * The walk surface at an exact point, by walker.surfaceAt()'s rule over the
    * decks this grid knows: the highest covering deck wins outright over water
    * and against the ground over land; water with no deck is null (the walker's
@@ -911,7 +942,7 @@ export function createRouter({
    */
   function exactHeight(e, n) {
     let deckY = null;
-    for (const d of grid.deckBoxes) {
+    for (const d of decksAt(e, n)) {
       if (e < d.e0 || e > d.e1 || n < d.n0 || n > d.n1) continue;
       if (!inside(e, n, d.pts)) continue;
       const y = deckHeightAt(d, e, n);
@@ -1043,6 +1074,87 @@ export function createRouter({
     }
     return false;
   }
+  /**
+   * SURVEYED REACH (Bill's PC, 2026-11-29). The first plan to a goal its start cannot walk to
+   * learns that only by running out of cells: in 1812 (19 million cells, the river between the
+   * fort and Kinzie's) that A* froze a Follow, a Find or a walk 2.5-3 s, once from each side
+   * of the river. The planner now surveys the same reach set off the frame: a plain flood
+   * by the search's own rules (blocked cells, corners, the step rule, exact tests on fine
+   * cells), a slice of SURVEY_SLICE_MS at a time, from a plan's start when no kept set holds
+   * it, and from a goal a plan could not reach. Finished, it is kept as remember() keeps a
+   * search's, so it only ever refuses what that search would have refused, sooner.
+   */
+  const SURVEY_SLICE_MS = 8;
+  let surveying = null;
+  const surveyQueue = [];
+  function forwardKnown(k) {
+    for (const x of grid.reach) if (!x.reverse && x.has(k)) return true;
+    return false;
+  }
+  function survey(seed) {
+    if (typeof setTimeout !== 'function' || !grid || seed < 0 || seed >= grid.N) return;
+    if (grid.cls[seed] === CLS_BLOCKED || forwardKnown(seed)) return;
+    if (surveying) {
+      if (surveying.grid === grid && surveyQueue.length < 2 && !surveyQueue.includes(seed)) surveyQueue.push(seed);
+      return;
+    }
+    const gr = grid;
+    const { N, cols, rows, cls, hgt, fine } = gr;
+    const bits = new Uint8Array((N + 7) >> 3);
+    let queue = new Int32Array(65536), head = 0, tail = 0, count = 0, cells = 0;
+    const put = (k) => {
+      if (count === queue.length) {
+        const q2 = new Int32Array(queue.length * 2);
+        for (let i = 0; i < count; i++) q2[i] = queue[(head + i) % queue.length];
+        queue = q2; head = 0; tail = count;
+      }
+      queue[tail] = k; tail = (tail + 1) % queue.length; count++;
+      bits[k >> 3] |= 1 << (k & 7);
+    };
+    const has = (k) => (bits[k >> 3] & (1 << (k & 7))) !== 0;
+    put(seed);
+    surveying = { grid: gr, seed };
+    const began = now();
+    let busy = 0;
+    const finish = () => {
+      surveying = null;
+      while (surveyQueue.length) { const next = surveyQueue.shift(); if (grid === gr) { survey(next); if (surveying) break; } }
+    };
+    const step = () => {
+      if (grid !== gr) { surveyQueue.length = 0; surveying = null; return; }
+      const sliceAt = now();
+      const until = sliceAt + SURVEY_SLICE_MS;
+      let n = 0;
+      while (count) {
+        if ((++n & 255) === 0 && now() > until) { busy += now() - sliceAt; setTimeout(step, 0); return; }
+        const cur = queue[head]; head = (head + 1) % queue.length; count--;
+        cells++;
+        const ci = cur % cols, cj = (cur / cols) | 0;
+        const hc = hgt[cur];
+        for (let d = 0; d < 8; d++) {
+          const ni = ci + DIRS[d][0], nj = cj + DIRS[d][1];
+          if (ni < 0 || nj < 0 || ni >= cols || nj >= rows) continue;
+          const nb = nj * cols + ni;
+          if (cls[nb] === CLS_BLOCKED || has(nb)) continue;
+          if (d >= 4 && (cls[cj * cols + ni] === CLS_BLOCKED || cls[nj * cols + ci] === CLS_BLOCKED)) continue;
+          if (hgt[nb] - hc > stepUp) continue;
+          if ((fine[cur] | fine[nb]) && !lineOfSight(centreE(ci), centreN(cj), centreE(ni), centreN(nj))) continue;
+          put(nb);
+        }
+      }
+      const sets = gr.reach;
+      const same = sets.filter((x) => x.large);
+      if (same.length >= REACH_LARGE) sets.splice(sets.indexOf(same[0]), 1);
+      sets.push({ reverse: false, has, large: true, cells, surveyed: true });
+      stats.reachSets = sets.length;
+      busy += now() - sliceAt;
+      stats.surveyed = (stats.surveyed ?? 0) + 1;
+      stats.lastSurvey = { cells, busyMs: Math.round(busy), wallMs: Math.round(now() - began) };
+      queue = null;
+      finish();
+    };
+    setTimeout(step, 0);
+  }
   /** Cells a goal-side probe expands before the full search is left to decide. */
   const PROBE_CELLS = 4096;
 
@@ -1167,14 +1279,20 @@ export function createRouter({
     const a = anchor(from);
     const b = anchor(to, 4, true);
     if (!a || !b) { stats.lastPlanMs = now() - t0; return null; }
+    // The visitor's own plans seed the surveys (SURVEYED REACH): their start, and a goal they
+    // could not reach, so the way back is answered at once too.
+    const who = typeof focus === 'function' ? focus() : null;
+    const mine = !!who && Math.hypot(from.e - who.e, from.n - who.n) < 5;
+    if (mine) survey(a.k);
+    const lost = () => { if (mine) survey(b.k); stats.lastPlanMs = now() - t0; return null; };
     if (mode === 'run') mode = 'walk'; // running is on foot: the walker's network (T-2651)
     // T-3695: a goal a kept reach set rules out, or one in a small closed pocket (a look back
     // from it runs out of cells before PROBE_CELLS), is refused before any long search. Every
     // route of any mode is a walk the plain search allows, so the refusal holds for them all.
     if (a.k !== b.k) {
-      if (unreachable(a.k, b.k)) { stats.refused = (stats.refused ?? 0) + 1; stats.lastPlanMs = now() - t0; return null; }
+      if (unreachable(a.k, b.k)) { stats.refused = (stats.refused ?? 0) + 1; return lost(); }
       if (!search(b.k, a.k, { reverse: true, limit: PROBE_CELLS }) && searched === 'exhausted') {
-        stats.refused = (stats.refused ?? 0) + 1; stats.lastPlanMs = now() - t0; return null;
+        stats.refused = (stats.refused ?? 0) + 1; return lost();
       }
     }
 
@@ -1213,14 +1331,14 @@ export function createRouter({
             ? (grid.cls[k] === CLS_WALK || grid.cls[k] === CLS_CROSSING ? 0.35 : grid.cls[k] === CLS_TRACK ? 8 : 1)
             : 0.35,
         });
-        if (!middle) return null;
+        if (!middle) return lost();
         cells = [...enter, ...middle.slice(1), ...leave.reverse().slice(1)];
       }
     }
     else if (a.k === b.k) cells = [a.k];
     else {
       cells = search(a.k, b.k);
-      if (!cells) { stats.lastPlanMs = now() - t0; return null; }
+      if (!cells) return lost();
     }
 
     // Cell centres with their classes. The start is where the visitor actually
@@ -1500,10 +1618,31 @@ export function createRouter({
     return best;
   }
 
+  /**
+   * CLEAR VIEW BY BOX (Bill's PC, 2026-11-29): a stand candidate's sight line was tested at
+   * every metre against every footprint in town (1835's grade-level jaunts: 2.1 s of a 3.7 s
+   * freeze starting "Across Wolf Point"). A point is never inside a footprint outside its
+   * box, so only the footprints whose box meets the line's box are sampled; same answer.
+   */
+  const ptsBoxes = new WeakMap();
+  function boxOfPts(pts) {
+    let b = ptsBoxes.get(pts);
+    if (!b) { b = bboxOf(pts); ptsBoxes.set(pts, b); }
+    return b;
+  }
   function clearView(ae, an, be, bn, id) {
     const steps = Math.ceil(Math.hypot(be - ae, bn - an));
-    return !footprints.some(f => f.id !== id && Array.from({ length: steps + 1 }, (_, i) => i / Math.max(1, steps))
-      .some(t => inside(ae + (be - ae) * t, an + (bn - an) * t, f.pts)));
+    const e0 = Math.min(ae, be), e1 = Math.max(ae, be), n0 = Math.min(an, bn), n1 = Math.max(an, bn);
+    for (const f of footprints) {
+      if (f.id === id) continue;
+      const b = f.pts && typeof f.pts === 'object' ? boxOfPts(f.pts) : null;
+      if (b && (b.e1 < e0 || b.e0 > e1 || b.n1 < n0 || b.n0 > n1)) continue;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / Math.max(1, steps);
+        if (inside(ae + (be - ae) * t, an + (bn - an) * t, f.pts)) return false;
+      }
+    }
+    return true;
   }
 
   /** True where the planner will not put a route: footprint, water, off-grid. */

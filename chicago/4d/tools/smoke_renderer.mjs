@@ -1868,6 +1868,10 @@ for (const [label, viewport, touch] of [
   // mirror, so it is handed to the page rather than written into each call.
   await page.addInitScript((b) => { window.__MODULE_BASE = b; }, MODULE_BASE);
   await page.addInitScript(pictureRefusalProbe); // T-3648
+  // T-3897: the simple Navigator is the default, and the parts below read every key, tab and
+  // setting it holds back, so this page runs in Expert mode. The Researcher-mode check turns
+  // it off to read the simple screen, and on again.
+  await page.addInitScript(() => { try { localStorage.setItem('chicago4d.researcher', 'on'); } catch { /* storage refused */ } });
   // Playwright's default 30 s action timeout is not an assertion, and on this
   // scene it had quietly become one. A click waits for the element to be stable
   // across animation frames and then hit-tests it, and every one of those steps
@@ -10784,10 +10788,16 @@ for (const [label, viewport, touch] of [
           selected: root().querySelector(`[data-insp-tab="${key}"]`)?.getAttribute('aria-selected') };
       }
       const current = () => root().querySelector('.insp-tab[aria-selected="true"]')?.dataset.inspTab ?? null;
+      const sw = document.getElementById('s-researcher');
+      const flip = (on) => { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); };
+      const shownTabs = () => [...root().querySelectorAll('.insp-tab')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim());
       await open('hogan_store');
-      // The tabs a visitor sees: Research is drawn for every building but shows only with
-      // Settings › Expert research on (T-3022), checked below.
-      const out = { tabs: [...root().querySelectorAll('.insp-tab')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()), panes: {} };
+      // T-3897: the simple card a visitor sees has four tabs; Expert mode (the Researcher
+      // switch, renamed) brings back Design, Timeline, Details and Research (T-3022).
+      flip(false);
+      const simpleTabs = shownTabs();
+      flip(true);
+      const out = { simpleTabs, tabs: shownTabs(), panes: {} };
       for (const k of ['overview', 'people', 'design', 'story', 'photos', 'details', 'sources']) {
         const r = await tab(k);
         out.panes[k] = { shown: r.shown, filled: r.filled, selected: r.selected, len: r.text.length };
@@ -10813,10 +10823,8 @@ for (const [label, viewport, touch] of [
         root().querySelector('[data-insp-pane="people"]')?.innerText ?? '');
       await open('hogan_store');
       out.reopened = current();
-      // T-3022: Expert research (Settings) shows a Research tab carrying the card's Sources,
+      // T-3022: Expert mode (Settings) shows a Research tab carrying the card's Sources,
       // Liberties and Record as folds; switched off, the tab is gone and Inspect is back on Overview.
-      const sw = document.getElementById('s-researcher');
-      const flip = (on) => { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); };
       const researchTab = () => root().querySelector('[data-insp-tab="research"]');
       flip(true);
       const shownOn = !!researchTab()?.checkVisibility();
@@ -10831,11 +10839,13 @@ for (const [label, viewport, touch] of [
       await wait(() => current() === 'overview', 50);
       out.research.hiddenOff = !researchTab()?.checkVisibility();
       out.research.backTo = current();
+      flip(true);   // this page walks on in Expert mode (T-3897)
       await a.navigator.select('home'); a.navigator.dock(); a.popup.close();
       return out;
     });
-    check(`${label}: Inspect's seven tabs ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435)`,
-      JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources'])
+    check(`${label}: Inspect's four simple tabs, eight in Expert mode, ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435, T-3897)`,
+      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos', 'Sources'])
+      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources', 'Research'])
       && inspectTabs1835.oneRow && inspectTabs1835.icons
       && Object.values(inspectTabs1835.panes).every((p) => p.shown && p.filled === 'yes' && p.selected === 'true' && p.len > 0)
       && inspectTabs1835.people.households > 0 && inspectTabs1835.people.hogan && inspectTabs1835.people.link
@@ -12667,7 +12677,17 @@ for (const [label, viewport, touch] of [
       instrument.round === '50%' && Math.abs(instrument.face.w - instrument.face.h) <= 1 && instrument.face.right <= 24 && instrument.face.top < 200
       && instrument.yaw === 274 && instrument.bearing === '274°' && instrument.needle === 'rotate(274deg)',
       JSON.stringify(instrument));
+    // T-3893: the chip opens the time window, docked at the bottom right; its Other years opens Jump.
     await clickChrome('#year-badge');
+    await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
+    const timeNav = await page.evaluate(() => {
+      const nav = document.getElementById('time-nav'), chip = document.getElementById('year-badge');
+      const b = nav?.getBoundingClientRect();
+      return { open: !!nav && !nav.hidden, mode: nav?.dataset.mode ?? null, expanded: chip.getAttribute('aria-expanded'),
+        time: document.getElementById('badge-time')?.textContent ?? '', fits: !!b && b.left >= 0 && b.right <= innerWidth + 0.5 && b.bottom <= innerHeight + 0.5,
+        docked: !!b && innerWidth - b.right <= 24 && innerHeight - b.bottom < 120 };
+    });
+    await clickChrome('#time-nav .tn-sect .tn-link');
     const jumpOpen = await page.evaluate(async () => {
       const n = window.__chicago4d.navigator;
       for (let i = 0; i < 40 && n.app !== 'jump'; i++) await new Promise((r) => setTimeout(r, 100));
@@ -12675,11 +12695,12 @@ for (const [label, viewport, touch] of [
       await n.select('home'); n.dock();
       return out;
     });
-    check(`${label}: the amber year chip sits top left, reads 1835 · 07.01 and opens Jump (T-2626)`,
+    check(`${label}: the amber year chip sits top left, reads 1835 · 07.01 and the time, opens the time navigator, whose Other years opens Jump (T-2626, T-3893)`,
       instrument.chip.tag === 'BUTTON' && instrument.chip.left <= 24 && instrument.chip.top < 80
       && /^\d{4}$/.test(instrument.chip.year ?? '') && /^\d\d\.\d\d$/.test(instrument.chip.date ?? '')
+      && timeNav.open && timeNav.mode === 'town' && timeNav.expanded === 'true' && /^\d{1,2}:\d\d[AP]M$/.test(timeNav.time) && timeNav.fits && timeNav.docked
       && jumpOpen.app === 'jump' && jumpOpen.level > 0,
-      JSON.stringify({ chip: instrument.chip, jumpOpen }));
+      JSON.stringify({ chip: instrument.chip, timeNav, jumpOpen }));
     // And the settings toggle owns BOTH of them: a pop-out standing over a map
     // the visitor has switched off is the setting not being obeyed.
     const offWhileHidden = await page.evaluate(() => {
@@ -15219,6 +15240,8 @@ for (const [label, viewport, touch] of [
     // gate, and the order book is out of sight; with it on (the root's data-researcher-mode,
     // which T-2657's switch sets) its card, its tile, its topic and Guide's fifth button
     // show. Generous waits: Guide's sheet is a lazy module, and desktop frames take seconds.
+    // T-3897: this page runs in Expert mode; the check starts from a visitor's simple screen.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
     await page.evaluate(() => window.__chicago4d.navigator.select('guide'));
     await page.waitForFunction(() => !!document.querySelector('#nav-app-guide #guide-about .nav-about-card'),
       null, { timeout: 60_000, polling: 200 }).catch(() => {});
@@ -15285,6 +15308,7 @@ for (const [label, viewport, touch] of [
       && aboutDest.researcher.topic === 'orderbook' && aboutDest.researcher.topicShown && aboutDest.offRefused,
       JSON.stringify({ ...aboutDest, blockText: (aboutDest.blockText.match(aboutLore) ?? [null])[0],
         opened: { ...aboutDest.opened, text: (aboutDest.opened.text.match(aboutLore) ?? [null])[0] } }));
+    await page.evaluate(() => window.__chicago4d.researcher?.set(true));   // back to Expert mode (T-3897)
     // <<< T-2667
     await openSection('settings');
     const unitChoice = await page.evaluate(async () => {
@@ -17343,6 +17367,12 @@ for (const [label, viewport, touch] of [
         innerW: innerWidth, innerH: innerHeight,
       };
     });
+    // T-3897: this page runs in Expert mode (its init script); off, it is the simple Navigator.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
+    await page.waitForTimeout(400); // the rail re-reads its apps every 250 ms
+    const simpleRail = await page.evaluate(() => ({ apps: window.__chicago4d.navigator?.apps ?? null,
+      legend: getComputedStyle(document.getElementById('conf-legend')).display,
+      strip: [...document.querySelectorAll('.nav-telemetry')].map((el) => getComputedStyle(el).display) }));
     const researchOff = await researchRead();
     // T-3563: Expert research is the Settings card's last tab (the owner: "at the end").
     await openSection('settings', 'research');
@@ -17353,17 +17383,23 @@ for (const [label, viewport, touch] of [
     const researchClick2 = await clickChrome('#s-researcher').then(() => null, (e) => page.evaluate(() => document.getElementById('s-researcher')?.click()).then(() => e.message));
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-researcher-mode'), null, { timeout: 30_000, polling: 100 }).catch(() => {});
     const researchBack = await researchRead();
-    // Never leave the mode on for the parts after this one, whatever happened above.
-    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
+    // T-3897: back to Expert mode for the parts after this one, whatever happened above.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(true));
+    const expertRail = await page.waitForFunction(() => window.__chicago4d.navigator?.apps?.includes('confidence'), null, { timeout: 30_000, polling: 100 })
+      .then(() => page.evaluate(() => window.__chicago4d.navigator.apps), () => null);
+    check(`${label}: the simple Navigator has no Confidence icon, grade legend or telemetry strip; Expert mode puts the Confidence icon back (T-3897)`,
+      Array.isArray(simpleRail.apps) && !simpleRail.apps.includes('confidence') && simpleRail.legend === 'none'
+      && simpleRail.strip.every((d) => d === 'none') && Array.isArray(expertRail) && expertRail.includes('confidence'),
+      JSON.stringify({ simpleRail, expertRail }));
     {
       const a = researchOff, b = researchOn, c = researchBack;
       const clear = (x, y) => !x || !y || x.r <= y.l || y.r <= x.l || x.b <= y.t || y.b <= x.t;
       const inView = (x) => !!x && x.l >= 0 && x.r <= b.innerW + 1 && x.t >= 0 && x.b <= b.innerH;
-      check(`${label}: Researcher mode is off by default; Settings › Research's Expert research switch shows the RESEARCHER label and the research it holds back, is remembered, and turns off again (T-2657); no "Why?" lines or essays in either mode (T-3445)`,
+      check(`${label}: Researcher mode turns off (T-3897: off by default; this page runs in Expert mode); Settings › Expert's Expert mode switch shows the EXPERT label and the research it holds back, is remembered, and turns off again (T-2657); no "Why?" lines or essays in either mode (T-3445)`,
         a.inAbout && !a.attr && a.apiOn === false && a.checked === false && a.stored === null && !a.badge
         && a.researchAll > 0 && a.researchShown === 0 && a.standShown === a.standAll && a.whys === 0 && a.hints === 0
         && !researchClick && b.attr && b.apiOn === true && b.checked === true && b.stored === 'on'
-        && b.badge && b.badgeText === 'RESEARCHER' && inView(b.badgeBox) && clear(b.badgeBox, b.year) && clear(b.badgeBox, b.instrument)
+        && b.badge && b.badgeText === 'EXPERT' && inView(b.badgeBox) && clear(b.badgeBox, b.year) && clear(b.badgeBox, b.instrument)
         && b.researchShown === b.researchAll && b.standShown === 0 && b.whys === 0 && b.hints === 0
         && !researchClick2 && !c.attr && c.apiOn === false && c.checked === false && c.stored === null && !c.badge
         && c.researchShown === 0 && c.standShown === c.standAll && c.whys === 0 && c.hints === 0,
@@ -18030,6 +18066,10 @@ for (const [label, viewport, touch] of [
           // the visitor has turned the Confidence view on, so like the street readout it is left
           // out of the budget, and its share is measured and reported (confLegend).
           if (el.closest('#conf-legend')) continue;
+          // T-3897: the EXPERT label shows only while the visitor has turned Expert mode on
+          // (this page runs in it); the default, simple HUD has none. Left out like the legend
+          // above, and its share measured and reported (researchBadge).
+          if (el.closest('#research-badge')) continue;
           // The target tag (T-2627) is a glance, not the HUD's steady state: since T-2736 it
           // holds 3 s and fades, and whether it is up depends on where the reticle happens to
           // rest. A run measured 10.96 % at 390x844 with it up (5,923 px2) and 9.83 % without.
@@ -18059,7 +18099,8 @@ for (const [label, viewport, touch] of [
       const streetReadout = +(share('street-readout') + share('street-toggle')).toFixed(2);
       const confLegend = +share('conf-legend').toFixed(2);
       const targetTag = +share('target-tag').toFixed(2);
-      return { viewport: `${W}x${H}`, pct: +pct.toFixed(2), boxes: boxes.length, biggest, streetReadout, confLegend, targetTag,
+      const researchBadge = +share('research-badge').toFixed(2);
+      return { viewport: `${W}x${H}`, pct: +pct.toFixed(2), boxes: boxes.length, biggest, streetReadout, confLegend, targetTag, researchBadge,
         navigatorDock, controls: window.__chicago4d.controlBackend, lookTag: !document.getElementById('look-tag')?.hidden, hintUp };
     });
     await page.evaluate(() => { window.__chicago4d.navigator?.dock?.(); window.__chicago4d.popup?.close?.(); window.__chicago4d.hud.dismissControlHelp?.({ remember: false }); });
@@ -18178,7 +18219,7 @@ for (const [label, viewport, touch] of [
     // leaves #conf-legend out, and this holds the HUD to the budget with the legend showing.
     // Its own share is still measured (confLegend) and printed. The first local reading had
     // the HUD at 10.46 % of 390x780 with the legend counted (0.59 % of it), 9.81 % without.
-    const legendVerdict = legendFoot.map((f) => `${f.viewport} ${f.pct} % with the legend on and left out (the legend ${f.confLegend} %)`).join('; ');
+    const legendVerdict = legendFoot.map((f) => `${f.viewport} ${f.pct} % with the legend on and left out (the legend ${f.confLegend} %, the EXPERT label ${f.researchBadge} %)`).join('; ');
     console.log(`        T-2649 HUD footprint: ${legendVerdict}`);
     check(`${label}: with the legend chip showing (and left out, by the owner's ruling), the HUD covers ${HUD_BUDGET_PCT} % of the screen or less (T-2649, T-2628)`,
       legendFoot.every((f) => f.pct <= HUD_BUDGET_PCT && f.boxes > 0 && f.confLegend > 0 && f.legend > 0),
@@ -18319,6 +18360,9 @@ for (const [label, viewport, touch] of [
     // page stays (part 15 makes a real jump and lands).
     await page.evaluate(() => { window.__chicago4d.navigator.dock(); window.__chicago4d.hud.setPanel(false); });
     await clickChrome('#year-badge .badge-year');
+    // T-3893: through the time navigator's Other years.
+    await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
+    await clickChrome('#time-nav .tn-sect .tn-link');
     await page.waitForFunction(() => window.__chicago4d.navigator.app === 'jump'
       && !!document.querySelector('#nav-app-jump .nav-jump'), null, { timeout: 10_000, polling: 100 }).catch(() => {});
     const jumpScreen = await page.evaluate(() => {
@@ -22444,6 +22488,8 @@ for (const [label, viewport, touch] of [
       // view app: Attested's opacity to 30 % (which turns the colouring on) and Reconstructed's
       // Show off — QA-11's two choices; after the landing in the far year, walking in, both are
       // in force and the legend shows. (Part 13 takes the same two across a reload.)
+      // T-3897: the Confidence view is Expert mode's; the switch is remembered across the Jump.
+      await p14.evaluate(() => window.__chicago4d.researcher?.set(true));
       await p14.evaluate(() => window.__chicago4d.navigator.select('confidence'));
       await until(() => !!document.getElementById('cm-opacity-attested') && !!document.getElementById('cm-reconstructed'));
       const carryBefore = await p14.evaluate(() => {
@@ -22513,8 +22559,9 @@ for (const [label, viewport, touch] of [
           && JSON.stringify(carryAfter.hidden) === '["reconstructed"]' && JSON.stringify(carryAfter.hide) === '[0,0,1]'
           && carryAfter.attested === 30 && carryAfter.mode === 'tint' && carryAfter.legend && carryAfter.dots === 'tint,tint,hidden',
         JSON.stringify({ before: carryBefore, after: carryAfter }));
-      // Leave the next load as a first visit found it: Normal.
+      // Leave the next load as a first visit found it: Normal, and the simple Navigator (T-3897).
       await p14.evaluate(() => { localStorage.removeItem('chicago4d.confidence'); localStorage.removeItem('chicago4d.confidence.hidden'); });
+      await p14.evaluate(() => window.__chicago4d.researcher?.set(false));
       // <<< T-2649
     }
     // --- a shared screen: ?nav=jump opens after the landing, Back closes it (T-2621) ----

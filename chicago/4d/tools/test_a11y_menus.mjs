@@ -70,6 +70,8 @@ try {
       const { APPS } = await import('/js/apps/index.js');
       const host = await import('/js/apps/drawer-host.js');
       document.getElementById('gate').hidden = true;
+      // T-3897: in Expert mode, so every screen is reached, the Confidence view's included.
+      document.documentElement.setAttribute('data-researcher-mode', '');
       const hudRoot = document.getElementById('hud');
       const scene = { id: '1835', target_date: '1835-07-01' };
       const hud = createHud({ root: hudRoot, scene, registry: new Map(), isTouch: false,

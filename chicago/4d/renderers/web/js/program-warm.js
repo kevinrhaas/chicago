@@ -55,9 +55,26 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
 
   const owns = (object, material) => object.material === material
     || (Array.isArray(object.material) && object.material.includes(material));
+  /*
+   * A CHANGED MATERIAL IS NOT READY EITHER (Bill's PC, 2026-11-29). A season, an hour or a
+   * detail level patches materials already on screen (needsUpdate: the trees', the prairie's,
+   * the gardens' foliage). Such a material still holds a ready program, the old one, so it was
+   * let through and three linked its new program inside the frame: a jaunt that set a season
+   * stood still 3-5 s. It is held back like a new material until its new program is built off
+   * the frame. A material that changes again and again (a uniform-only `needsUpdate` every few
+   * frames) is let through as before after VOLATILE_HOLDS rounds, so it never flickers for long.
+   */
+  const builtFor = new WeakMap();     // material -> the version its programs were last built for
+  const versionHolds = new WeakMap(); // material -> rounds held back for a new version
+  const VOLATILE_HOLDS = 6;
   const ready = (material) => {
-    const program = properties.get(material).currentProgram;
-    return !!program && program.isReady();
+    const mp = properties.get(material);
+    const program = mp.currentProgram;
+    if (!program || !program.isReady()) return false;
+    if (mp.__version !== undefined && mp.__version !== material.version
+      && builtFor.get(material) !== material.version
+      && (versionHolds.get(material) ?? 0) < VOLATILE_HOLDS) return false;
+    return true;
   };
 
   function flush() {
@@ -80,6 +97,12 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
           if (!m) continue;
           if (!ok) drawAnyway.add(m);
           if (waiting.delete(m)) counters.warmed += ok ? 1 : 0;
+          const mp = properties.get(m);
+          if (mp.__version !== undefined && mp.__version !== m.version) {
+            versionHolds.set(m, (versionHolds.get(m) ?? 0) + 1);
+            counters.rebuilt = (counters.rebuilt ?? 0) + 1;
+          }
+          builtFor.set(m, m.version);
         }
       }
       if (!ok) counters.failed += 1;

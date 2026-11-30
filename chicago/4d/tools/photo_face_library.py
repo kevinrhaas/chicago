@@ -14,6 +14,7 @@ import re
 import sys
 import time
 import struct
+import base64
 from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor
 
@@ -113,6 +114,37 @@ def soften_fictional_child_skin(im, points, age):
     weight=np.clip(distance_transform_edt(domain)/max(2,eye*.04),0,1)[...,None]*strength
     field=reference_skin_field(rgb,points)
     return Image.fromarray(L.srgb8(rgb*(1-weight)+field*weight)),strength
+
+
+def soften_fictional_adult_skin(im, points, controls=None, strength=.65):
+    """Moderate a fictional reference's skin contrast before mapping it.
+
+    A close-up photograph's pigment becomes coarse blotches on a 240px face
+    tile, beside a smoother neck and hands. Reconstruct only reliable skin
+    toward that same reference's feature-free field and robust skin median.
+    Eyes, brows, nose, lips and reviewed facial hair remain untouched. This
+    offline display calibration adds no texture or per-frame renderer work.
+    """
+    if isinstance(strength, bool) or not isinstance(strength, (int, float)) or not 0 <= strength <= 1:
+        raise ValueError('fictional adult skin softening must be between zero and one')
+    if strength == 0:
+        return im, 0.
+    rgb = L.linear(np.asarray(im, dtype=float))
+    _, domain, eye, _, _, _ = skin_support(rgb, points)
+    if domain.sum() < 8:
+        return im, 0.
+    polygon = (controls or {}).get('facial_hair_polygon')
+    if polygon:
+        mask = Image.new('L', im.size)
+        ImageDraw.Draw(mask).polygon([tuple(p) for p in polygon], fill=255)
+        domain &= ~binary_dilation(np.asarray(mask) > 0, iterations=max(1, round(eye*.025)))
+    if domain.sum() < 8:
+        return im, 0.
+    field = reference_skin_field(rgb, points)
+    anchor = np.median(rgb[domain], axis=0)
+    target = .5*field + .5*anchor
+    weight = np.clip(distance_transform_edt(domain)/max(2, eye*.04), 0, 1)[..., None]*strength
+    return Image.fromarray(L.srgb8(rgb*(1-weight)+target*weight)), float(strength)
 
 
 def digest(path):
@@ -403,6 +435,70 @@ def reviewed_hair_coverage(outline, detail, hair_rgb, softness):
     return gaussian_filter(outline.astype(float) * pigment, softness)
 
 
+def balanced_hair_mask(outline, mouth, guide=None, variation=.06):
+    """Balance a reviewed silhouette in anatomical, already-warped face space.
+
+    A scan's perspective and a hand-traced polygon are not a grooming pattern.
+    Average signed distances, rather than alpha (which makes two ghost outlines),
+    about the mouth's own axis. Fine asymmetry is bounded to a fraction of a
+    texel. This edits no source photograph, skin landmark or head-fit value.
+    ``guide`` can retain the owner's preferred half of an irregular moustache.
+    """
+    from scipy.ndimage import map_coordinates
+    mask=np.asarray(outline)>.5
+    if not mask.any():return np.zeros_like(outline,dtype=float)
+    left,right=np.asarray(mouth,dtype=float)
+    axis=right-left;width=float(np.linalg.norm(axis))
+    if width<2:raise ValueError('facial hair needs a nondegenerate anatomical mouth axis')
+    axis/=width;centre=(left+right)*.5
+    yy,xx=np.indices(mask.shape);p=np.stack([xx-centre[0],yy-centre[1]],-1)
+    across=p@axis
+    reflected=p-2*across[...,None]*axis+centre
+    distance=distance_transform_edt(mask)-distance_transform_edt(~mask)
+    # Smooth the tracing's corners at sub-millimetre scale, before reflection.
+    distance=gaussian_filter(distance,max(.55,width*.018))
+    other=map_coordinates(distance,[reflected[...,1],reflected[...,0]],order=1,mode='constant',cval=-max(mask.shape))
+    if guide not in (None,'left','right'):raise ValueError('unknown facial-hair guide')
+    if guide:
+        preferred=across>0 if guide=='right' else across<0
+        balanced=np.where(preferred,distance,other)
+    else:balanced=(distance+other)*.5
+    # Keep the observed fine differences, without permitting a bulging half.
+    residual=np.clip((distance-other)*.5,-.5,.5)*variation
+    field=balanced+residual
+    t=np.clip((field+.9)/1.8,0,1)
+    return t*t*(3-2*t)
+
+
+def facial_hair_root_bits(coverage):
+    """Grow strands inside the opaque undercoat, excluding its skin transition."""
+    roots=Image.fromarray(np.uint8(np.clip(coverage,0,1)*255)).resize((48,48),Image.Resampling.BILINEAR)
+    # Pillow's image is uint8: compare normalized alpha, not byte values to .6.
+    return np.packbits(np.asarray(roots,dtype=float)/255>.6)
+
+
+def facial_hair_detail(luma, eye):
+    """Actual photographic fibres separated from broad scan illumination.
+
+    Preserve nonperiodic source detail, rather than synthesizing a repeating
+    comb pattern that aliases when a small atlas tile is enlarged. Multiplying
+    the source exposure does not change this bounded fine-contrast field.
+    """
+    local=gaussian_filter(luma,max(.8,eye*.025))
+    return np.clip(luma/np.maximum(.004,local),.4,1.6)
+
+
+def facial_hair_lip_mask(points, size, kind):
+    """Protect the mouth/lower lip, retaining moustache-covered upper lip.
+
+    A full beard leaves both lips bare. A moustache may cover the upper lip:
+    clearing the entire outer lip outline turns it into a thin pencil line.
+    """
+    rim=LIP_OUTLINE[:20] if kind=='beard' else (*LIP_OUTLINE[:11],308,415,310,311,312,13,82,81,80,191,78)
+    mask=Image.new('L',size);ImageDraw.Draw(mask).polygon([tuple(points[i])for i in rim],fill=255)
+    return gaussian_filter(binary_dilation(np.asarray(mask)>0,iterations=1).astype(float),.5)
+
+
 def archive_hair_albedo(photo, fallback, skin_mask, hair_mask, detail, hair_rgb, gain):
     """One photographed hair silhouette with the person's existing hair palette.
 
@@ -436,7 +532,14 @@ def mouth_uv_registration(target, members, controls):
     return result
 
 
-def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=None, source_photo=None):
+def coherent_body_albedo(rgb, tone):
+    """The native colour-photo skin shader's bounded value in its own hue."""
+    weights=np.array([.2126,.7152,.0722]);tone=np.asarray(tone)
+    value=(np.asarray(rgb)@weights)/max(float(tone@weights),1e-4)
+    return tone*np.clip(value,.85,1.15)[...,None]
+
+
+def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=None, source_photo=None, hair_out=None, coherent_skin=False):
     """Landmark correspondence warps a front photo onto the existing hm08 UV island.
 
     The measured hull supplies the facial detail. Unseen forehead and margins
@@ -491,7 +594,10 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
     ring = (mask > .05) & (mask < .95)
     original = L.linear(fallback)
     base_tone = original[ring].mean(axis=0)
-    fallback = L.srgb8(body_lip_albedo(original) * (tone / np.maximum(base_tone, .001)))
+    fallback_rgb = body_lip_albedo(original) * (tone / np.maximum(base_tone, .001))
+    if coherent_skin:
+        fallback_rgb = coherent_body_albedo(fallback_rgb, tone)
+    fallback = L.srgb8(fallback_rgb)
     if (texture_controls or {}).get('monochrome_lips') and not texture_controls.get('facial_hair'):
         lip=Image.new('L',im.size)
         ImageDraw.Draw(lip).polygon([tuple(points[i]) for i in LIP_OUTLINE[:20]],fill=255)
@@ -506,9 +612,13 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
         if source_photo is None:raise ValueError('reviewed facial hair requires the original photograph')
         if len(polygon)<3 or not np.isfinite(polygon).all() or any(not(0<=x<im.width and 0<=y<im.height)for x,y in polygon):raise ValueError('facial hair polygon outside source')
         hair=Image.new('L',im.size);ImageDraw.Draw(hair).polygon([tuple(p)for p in polygon],fill=255)
-        outline=np.asarray(hair)>0;hair=outline.copy();source=L.linear(np.asarray(source_photo));luma=source@np.array([.2126,.7152,.0722])
+        outline=np.asarray(hair)>0
+        # A beard's envelope surrounds the mouth; it never fills the lips.
+        protected=np.zeros(outline.shape,dtype=float)
+        protected=facial_hair_lip_mask(points,im.size,texture_controls['facial_hair'][0])
+        outline&=protected<.1
+        hair=outline.copy();source=L.linear(np.asarray(source_photo));luma=source@np.array([.2126,.7152,.0722])
         anchor=float(np.median(luma[hair]));detail=luma/max(.004,anchor)
-        hair=reviewed_hair_coverage(outline,detail,texture_controls['hair_rgb'],max(.6,eye*.008))
         p=np.asarray(points);yy,xx=np.indices(luma.shape);centre=(p[61]+p[291])*.5;centre[1]=(p[2,1]+p[17,1])*.5
         radius=np.sqrt(((xx-centre[0])/(eye*.95))**2+((yy-centre[1])/(eye*.65))**2)
         skin=np.clip((1.1-radius)/.2,0,1)
@@ -520,8 +630,64 @@ def bake_face(im, points, sex, size=TILE - PAD * 2, body=None, texture_controls=
         halo=gaussian_filter(halo.astype(float),max(.6,eye*.025))
         skin=np.maximum(skin,halo)
         sample=lambda field:map_coordinates(field,[mapped[:,:,1],mapped[:,:,0]],order=1,mode='nearest')
-        gain=np.asarray(texture_controls['face_gain_basis'])/(tone/np.maximum(base_tone,.001))
-        warped=archive_hair_albedo(warped,fallback,sample(skin)*covered,sample(hair)*covered,sample(detail),texture_controls['hair_rgb'],gain)
+        at={k:i for i,group in enumerate(members.values()) for k in group}
+        mouth=np.array([target[at[k]] for k in (61,291)])
+        mouth=(mouth-box[:2])/(box[2:]-box[:2])*size-.5
+        balanced=balanced_hair_mask(sample(outline.astype(float))*covered,mouth,
+                                    texture_controls.get('facial_hair_guide'))
+        # Clear both the former and the balanced footprint. A corrected outline
+        # must not leave the old photographic moustache beside the new one.
+        halo=gaussian_filter(binary_dilation(balanced>.01,iterations=3).astype(float),.8)
+        clean=np.maximum(sample(skin)*covered,halo)
+        balanced*=1-sample(protected)
+        if texture_controls['facial_hair']==['moustache']:
+            # The central moustache grows above the mouth. Curled/drooping
+            # ends may pass its corners, but never become a second lower lip.
+            axis=mouth[1]-mouth[0];width=np.linalg.norm(axis);axis/=width
+            up=np.array([-axis[1],axis[0]])
+            nose=(target[at[4]]-box[:2])/(box[2:]-box[:2])*size-.5
+            if np.dot(nose-mouth.mean(0),up)<0:up=-up
+            yy,xx=np.indices((size,size));local=np.stack([xx,yy],-1)-mouth.mean(0)
+            across=np.abs(local@axis)/width
+            allowance=np.clip((across-.32)/.22,0,1)**2*.45*width
+            above=(local@up+allowance+width*.025)/max(.8,width*.018)
+            t=np.clip(above,0,1);balanced*=t*t*(3-2*t)
+        if hair_out is not None and (balanced>.3).any():
+            yy,xx=np.where(balanced>.3);x0,x1=int(xx.min()),int(xx.max())+1;y0,y1=int(yy.min()),int(yy.max())+1
+            # A tiny CPU-only root mask; no extra GPU texture. It follows the
+            # opaque interior of the photographic undercoat, not its skin blend.
+            bits=facial_hair_root_bits(balanced[y0:y1,x0:x1])
+            colour=texture_controls.get('hair_rgb')
+            if colour is None:colour=np.median(L.linear(warped)[balanced>.75],axis=0).tolist()
+            hair_out.update(kind=texture_controls['facial_hair'][0],edge=48,
+                uv_box=[float(box[0]+x0/size*(box[2]-box[0])),float(box[1]+y0/size*(box[3]-box[1])),
+                        float(box[0]+x1/size*(box[2]-box[0])),float(box[1]+y1/size*(box[3]-box[1]))],
+                roots=base64.b64encode(bits).decode(),colour_linear=colour)
+        fibre=sample(facial_hair_detail(luma,eye))
+        if texture_controls.get('colour_photo'):
+            # Colour photographs already contain the person's salt/pepper and
+            # stubble. Continue those actual pigments only at a corrected edge;
+            # do not turn a photographic beard into one flat chosen hair colour.
+            raw=sample(outline.astype(float))*covered
+            old_halo=gaussian_filter(binary_dilation(raw>.01,iterations=2).astype(float),.8)
+            clean=np.maximum(old_halo,halo)*(1-sample(protected))
+            nearest=distance_transform_edt(raw<.5,return_distances=False,return_indices=True)
+            pigment=L.linear(warped)[nearest[0],nearest[1]]
+            base=L.linear(warped)*(1-clean[...,None])+L.linear(fallback)*clean[...,None]
+            result=base*(1-balanced[...,None])+pigment*balanced[...,None]
+            warped=L.srgb8(result)
+        else:
+            gain=np.asarray(texture_controls['face_gain_basis'])/(tone/np.maximum(base_tone,.001))
+            if np.mean(texture_controls['hair_rgb'])>.3:
+                # Light whiskers retain fine skin gaps, but share the same balanced
+                # coarse coverage instead of inheriting one scan's shadowed side.
+                # A dense pale beard/moustache needs a continuous undercoat.
+                # Fine scan contrast belongs in pigment and the near strands,
+                # not holes that expose mottled skin through a full beard.
+                density=np.clip(.94+(fibre-1)*.1,.85,1)
+                feather=np.clip(distance_transform_edt(balanced>.05)/max(1.5,np.linalg.norm(mouth[1]-mouth[0])*.035),0,1)
+                balanced*=density*feather
+            warped=archive_hair_albedo(warped,fallback,clean,balanced*covered,fibre,texture_controls['hair_rgb'],gain)
     if (texture_controls or {}).get('forehead_unpictured'):
         # A hat is not a photographed forehead. Use the calibrated body's skin
         # above the visible brows rather than stretching the hat into albedo.
@@ -753,7 +919,7 @@ def prepare_face(task):
         fit=R.fit(e['id'],p)
     fit = fit or F.fit(e['id'], p, **({'yaw_starts': (0.0,)} if frontal else {}))
     historical=e.get('historical',{})
-    controls=historical.get('texture_controls')
+    controls=historical.get('texture_controls',e.get('texture_controls'))
     if historical.get('monochrome'):
         controls={**(controls or {}),'monochrome_lips':True,
                   'facial_hair':(controls or {}).get('facial_hair',historical.get('before_facial_hair',()))}
@@ -767,9 +933,13 @@ def prepare_face(task):
     else:
         skin_photo=reference_albedo(im,texture_points)
     child_softening=None
+    adult_softening=None
     if e.get('population')=='child' and e.get('synthetic') is True:
         skin_photo,child_softening=soften_fictional_child_skin(skin_photo,points,e['age'])
-    tile, tone, base_tone = bake_face(skin_photo, texture_points, e['sex'],body=p['base_body'],texture_controls=controls,source_photo=im)
+    elif not historical and (e.get('synthetic') or source_record(e['source']).get('synthetic')):
+        skin_photo,adult_softening=soften_fictional_adult_skin(skin_photo,texture_points,controls)
+    facial_hair={}
+    tile, tone, base_tone = bake_face(skin_photo, texture_points, e['sex'],body=p['base_body'],texture_controls=controls,source_photo=im,hair_out=facial_hair,coherent_skin=not historical.get('monochrome'))
     hair_tile, hair_rgb, hair_shell, hair_projection = bake_hair(im,points,e['sex'],fit,body=p['base_body'])
     face = {'id': e['id'], 'sex': e['sex'], 'age': e['age'], 'label': e.get('label', e['id']),
             'source': e['source'], 'source_url': source_record(e['source'])['url'],
@@ -779,10 +949,15 @@ def prepare_face(task):
             'tone_rgb':tone, 'body_gain':(np.array(tone)/np.maximum(base_tone,.001)).tolist(),
             'hair_rgb':hair_rgb, 'hair_shell':hair_shell, 'hair_projection':hair_projection,
             'eyes':eye_appearance(im,points,e['sex'],fit,p), 'limits':p['not_modelled']}
+    if facial_hair:face['facial_hair']=facial_hair
     if e.get('selection_tone_rgb'):face['selection_tone_rgb']=e['selection_tone_rgb']
     if child_softening is not None:
         face['skin_calibration']={'fictional_child_pigment_softening':child_softening}
         face['limits'].append('Fictional child skin contrast is softened at the atlas texel scale; source files and facial features are preserved.')
+    if adult_softening is not None:
+        face['skin_calibration']={'fictional_adult_pigment_softening':adult_softening}
+    if not historical.get('monochrome'):
+        face.setdefault('skin_calibration',{}).update(native_body_hue='measured_reference_skin',native_body_value_range=[.85,1.15])
     if e.get('reference_pool'):
         face['reference_pool']=e['reference_pool']
     if e.get('population')=='child':
@@ -947,6 +1122,12 @@ def check(manifest):
     for i,f in enumerate(result['faces']):
         source_record(f['source'])
         assert np.isfinite(list(f['values'].values())).all()
+        if f.get('facial_hair'):
+            h=f['facial_hair'];bits=base64.b64decode(h['roots'],validate=True)
+            assert h['edge']==48 and len(bits)==288 and any(bits),'bounded, nonempty CPU facial-root field'
+            assert h['kind'] in ('moustache','beard')
+            b=h['uv_box'];assert len(b)==4 and all(0<=x<=1 for x in b) and b[0]<b[2] and b[1]<b[3]
+            c=h['colour_linear'];assert len(c)==3 and all(np.isfinite(x) and 0<=x<=1 for x in c)
         assert (manifest.parent/f['photo']).exists()
         assert f['index']==i and f['page']==i//PAGE_FACES and f['page_index']==i%PAGE_FACES
         if f.get('population')=='child':

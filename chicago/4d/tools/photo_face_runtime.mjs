@@ -53,7 +53,7 @@ const LIBRARIES = ['assets/humans/web/photo_faces/pilot', 'assets/humans/web/pho
   'assets/humans/web/photo_faces/historical'];
 const LIBRARY_KEYS = ['format', 'review_only', 'activation', 'tile_px', 'padding_px', 'cols', 'size_px', 'face_mask'];
 const FACE_KEYS = ['id', 'sex', 'age', 'population', 'texture_only', 'base_body', 'index', 'page', 'page_index',
-  'values', 'tone_rgb', 'selection_tone_rgb', 'body_gain', 'reference_pool', 'hair_rgb', 'eyes', 'hair_projection'];
+  'values', 'tone_rgb', 'selection_tone_rgb', 'body_gain', 'reference_pool', 'hair_rgb', 'eyes', 'hair_projection', 'facial_hair'];
 const PORTRAIT_KEYS = ['synthetic'];
 const HISTORICAL_KEYS = ['person_id', 'scene', 'identity_basis', 'stand_in', 'shape_mode', 'monochrome', 'spectacles', 'hair_style',
   'active_cast', 'superseded_by_skin'];

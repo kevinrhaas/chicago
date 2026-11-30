@@ -363,6 +363,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       wall:wallOf(style,owner),added:true});
   }
   out.census.wallFronts=walls?.fill?.length ?? 0;
+  const lotFootprints=[];
   for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
     const t = templates.get(name);
@@ -391,6 +392,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.buildings++;
     out.census.styleCounts[name]=(out.census.styleCounts[name] ?? 0)+1;
     out.census.districtCounts[r.district]=(out.census.districtCounts[r.district] ?? 0)+1;
+    lotFootprints.push(r);
+  }
+  // T-3870: the yard ground round the stops, cut lot by lot round the buildings (and the landmarks) standing on it.
+  if (surfacing.layYardLots) {
+    const lotMap=surfacing.layYardLots([...lotFootprints,...placed]);
+    if (lotMap) textures.add(lotMap);
   }
   out.containsBuilding = (e,n,pad=.25) => (collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? []).some(r=>contains(r,e,n,pad));
   // T-3734: what a flight must clear, each building's outline and its roof's top (the kit's
@@ -401,6 +408,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       if (r.isTree || !r.pts) continue;
       list.push({ pts:r.pts, top:r.base + r.h * (1 + (Number(r.t?.rise_m) || 0) / Math.max(Number(r.t?.eave_m) || r.h, 0.1)) + 1 });
     }
+    return list;
+  };
+  // T-3896: every house's outline, for the minimap and the Map app.
+  out.mapFootprints = () => {
+    const list=[];
+    for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
     return list;
   };
   out.footprintsNear = (e,n) => collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? [];
@@ -685,7 +698,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (rings.directory_fronts) {
       try {
         const directory=await json(new URL(rings.directory_fronts,new URL(doc.detail_rings,dataBase)));
-        const frames=shopFrames({rows,rings,detail,value});
+        const frames=shopFrames({rows,rings,detail,value,blockers:placed});
         const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
         // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.
         const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M});

@@ -2624,6 +2624,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_directory_fronts.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_1871_street_walls.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_book_page_index.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2669,6 +2677,10 @@
       "wrote_ignored": []
     },
     "tools/build_trade_table_1839.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/build_tunnels_1871.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4452,6 +4464,10 @@
       "wrote_ignored": []
     },
     "tools/lay_prairie_1904_walk_joins.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/lay_street_signs.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6318,6 +6334,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_cloth_worker.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_coachman_1904.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6475,6 +6495,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_maid_1904.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_menswear.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7398,6 +7422,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_street_signs.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_street_travel.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7498,6 +7526,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_time_nav.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_time_portal.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7571,6 +7603,10 @@
       "wrote_ignored": []
     },
     "tools/test_tree_rebuilds.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tunnels_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
