@@ -25242,12 +25242,12 @@ source, would settle the copper's colour.
 **Recorded:** 2026-11-27 (T-3781).
 **Revised:** 2026-11-30 (T-3783). The oriel now turns the corner and rises to the wall head, as photographs 106
 and 220 show it: K01 lays a round oriel ACROSS its house's corner (`across_corner`, the ring K08 builds 2140
-Prairie's corner tower on, T-3800), 1.75 m in radius, its centre 0.65 m behind the front's face and 1.6 m in from
-the flank's plane, so it stands 1.1 m out of the front, meets the front 3.22 m from the corner (the sheet's bow
-about 3.4 m), buries the corner and stands 0.15 m out of the flank; its walls are carried to the eave at 10.95 m,
+Prairie's corner tower on, T-3800), 1.8 m in radius, its centre 0.6 m behind the front's face and 1.5 m in from
+the flank's plane, so it stands 1.2 m out of the front, meets the front 3.2 m from the corner (the sheet's bow
+about 3.4 m), buries the corner and stands 0.3 m out of the flank; its walls are carried to the eave at 10.95 m,
 three broad lights to a tier round the corner's diagonal. Invented in it: the ring's radius and how far it stands
 out of the flank (no picture measures either; the sheet's 0.8 m bow is read at 0.2 m a row, and a ring that buries
-the corner and runs the sheet's length along the front needs about 1.1 m), the lights' size and bearings (read by
+the corner and runs the sheet's length along the front needs about 1.2 m), the lights' size and bearings (read by
 eye off the two pictures), the cone. The flank gable, its turreted dormer and the cresting stay unbuilt.
 
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'

@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_106",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "70f4e5edbbc6638876a0ae16478912c9746950ae9939c979be4d595a64cfe772",
+  "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5",
   "camera_sha256": "0aa16eb558515463f690bc2a6dc01e6f8b61dd95eb4870a15b3e7b01ad5b45cb",
   "photo_sha256": "cd7323700ceea151af9a48c85b62fd5ddbf41723a7fba68ff8770910500431d0",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_106-side-by-side.jpg",
@@ -13,7 +13,7 @@
       "status": "open"
     },
     {
-      "what": "the oriel: it turns the north-east corner and rises to the wall head, as the photograph shows it: now a round oriel set across the corner (its ring 1.75 m in radius, 1.1 m out of the front and 0.15 m out of the flank), its walls carried to the eave at 10.95 m under a low copper cone, its first lights facing the corner's diagonal toward this camera (T-3783)",
+      "what": "the oriel: it turns the north-east corner and rises to the wall head, as the photograph shows it: now a round oriel set across the corner (its ring 1.8 m in radius, 1.2 m out of the front and 0.3 m out of the flank), its walls carried to the eave at 10.95 m under a low copper cone, its first lights facing the corner's diagonal toward this camera (T-3783)",
       "status": "fixed"
     },
     {
@@ -25,7 +25,7 @@
       "status": "within tolerance"
     },
     {
-      "what": "how far the oriel stands out of the front: 1.1 m built against the 1911 sheet's bow of about 0.8 m (read at 0.2 m a row); the photograph, looking up from the corner's diagonal, does not measure it",
+      "what": "how far the oriel stands out of the front: 1.2 m built against the 1911 sheet's bow of about 0.8 m (read at 0.2 m a row); the photograph, looking up from the corner's diagonal, does not measure it",
       "status": "within tolerance"
     },
     {

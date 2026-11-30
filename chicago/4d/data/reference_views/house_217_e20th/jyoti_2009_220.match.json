@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_220",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "70f4e5edbbc6638876a0ae16478912c9746950ae9939c979be4d595a64cfe772",
+  "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5",
   "camera_sha256": "6ee66d6b3c35760df09b95e87bbccd49691cd27514dbafd506f2c9e5e5fd82ff",
   "photo_sha256": "4569021f0831576e55873f2a96690a7fa7c48b41db1641322207fc4ba2a044bd",
   "rendered_members": [
@@ -23,7 +23,7 @@
         0
       ],
       "rotation_y": 0,
-      "glb_sha256": "70f4e5edbbc6638876a0ae16478912c9746950ae9939c979be4d595a64cfe772"
+      "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5"
     },
     {
       "structure_id": "house_215_e20th",
@@ -64,7 +64,7 @@
       "glb_sha256": "48b1e071f9d3d3780583a4a06bd7c1bbe41c56343ecdad668a2b6a014ffc5034"
     }
   ],
-  "group_sha256": "c5b7357ba0ecff2745f19ada943b0daf20a8ec58a780beb4d58006d04004af1b",
+  "group_sha256": "7ee869f780a300b30186c43ed07b6f5bb3a3a25dd90c5013ca6235991c59e06c",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_220-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -77,7 +77,7 @@
       "status": "fixed"
     },
     {
-      "what": "the oriel: it wraps the north-east corner from the flank's face, its first light facing this camera across the corner, as the photograph shows it: now a round oriel set across the corner, 0.15 m out of the flank, its walls carried to the eave (its top out of this frame) (T-3783)",
+      "what": "the oriel: it wraps the north-east corner from the flank's face, its first light facing this camera across the corner, as the photograph shows it: now a round oriel set across the corner, 0.3 m out of the flank, its walls carried to the eave (its top out of this frame) (T-3783)",
       "status": "fixed"
     },
     {

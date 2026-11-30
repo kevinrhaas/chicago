@@ -363,14 +363,14 @@
        "fabric": "copper",
        "base_m": 4.35,
        "plan": {
-        "radius_m": 1.75,
-        "centre_proud_m": -0.65,
-        "centre_in_m": 1.6
+        "radius_m": 1.8,
+        "centre_proud_m": -0.6,
+        "centre_in_m": 1.5
        },
        "apron": {
-        "foot_m": 4.15,
+        "foot_m": 4.23,
         "form": "round",
-        "radius_m": 0.2
+        "radius_m": 0.12
        },
        "storeys": [
         {
@@ -382,9 +382,9 @@
            "clear_height_m": 2.3,
            "sill_m": 0.45,
            "at_deg": [
-            -60,
-            -20,
-            20
+            -45,
+            -5,
+            35
            ],
            "why_not_ordinary": "the oriel's lower tier in photographs 106 and 220: three broad lights bent round it, one facing the corner's diagonal and one each side, each about a metre across and taller than the tier over them"
           }
@@ -399,9 +399,9 @@
            "clear_height_m": 1.9,
            "sill_m": 0.6,
            "at_deg": [
-            -60,
-            -20,
-            20
+            -45,
+            -5,
+            35
            ],
            "why_not_ordinary": "the oriel's upper tier of lights in photographs 106 and 220, about as tall as the flank's third-storey light beside it, under the copper cornice at the wall head"
           }
@@ -420,7 +420,7 @@
       "sanborn_1911_chicago_v3_sheet_35",
       "jyoti_blog_2009_cullerton_rowhouses"
      ],
-     "note": "The corner oriel: in photographs 106, 220 and 223 a round bay sheathed in copper stands out over the ground storey at the street front's east corner, on a rounded copper underside over the two round-headed lights, two storeys of lights bent round it up to the wall head under a copper cornice and a pierced copper cresting; it turns the corner, its first light facing the flank's way in photograph 220. The 1911 sheet bows the front's east end out about 0.8 m over about 3.4 m (rows 267-271). Built (T-3783) as a round oriel ACROSS the house's corner, on the across-corner ring K08 builds 2140 Prairie's tower on: 2.0 m in radius, its centre 1.1 m behind the front's face and 1.6 m in from the flank's plane, so it stands 0.9 m out of the front, meets the front 3.27 m from the corner, buries the corner and stands 0.4 m out of the flank (no picture measures that last; a ring that buries the corner and runs the sheet's length along the front needs about that much). Its floor the second's, its walls carried to the eave at 10.95 m (cap_at_eave), the upper tier's lights about as tall as the flank's third-storey light; its cap a low copper cone over the whole ring. The cresting is not built. The photographs' green is 2009's patina."
+     "note": "The corner oriel: in photographs 106, 220 and 223 a round bay sheathed in copper stands out over the ground storey at the street front's east corner, on a rounded copper underside over the two round-headed lights, two storeys of lights bent round it up to the wall head under a copper cornice and a pierced copper cresting; it turns the corner, its first light facing the flank's way in photograph 220. The 1911 sheet bows the front's east end out about 0.8 m over about 3.4 m (rows 267-271). Built (T-3783) as a round oriel ACROSS the house's corner, on the across-corner ring K08 builds 2140 Prairie's tower on: 1.8 m in radius, its centre 0.6 m behind the front's face and 1.5 m in from the flank's plane, so it stands 1.2 m out of the front, meets the front 3.2 m from the corner (the sheet's bow about 3.4 m), buries the corner (crossing the flank's plane again 0.4 m in front of the face) and stands 0.3 m out of the flank; no picture measures the last two, and a ring that buries the corner and runs the sheet's length along the front needs about that much. Its floor the second's, on a rounded copper underside turned on 0.12 m, its walls carried to the eave at 10.95 m (cap_at_eave); three broad lights a tier round the corner's diagonal, the lower tier the taller; its cap a low copper cone over the whole ring. The cresting is not built. The photographs' green is 2009's patina."
     },
     "chimneys": {
      "value": {
