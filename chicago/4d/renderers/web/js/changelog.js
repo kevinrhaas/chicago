@@ -1,4 +1,90 @@
 export const CHANGELOG = [ // newest first
+  { v: 3396, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Burnt buildings in 1871 now come down in pieces', kind: 'feature',
+    items: [
+      'Roofs fall in, walls topple section by section and chimneys stand, then drop, with dust and sparks.',
+      'Each falling piece is heard: a whoosh, then timber or brick landing.',
+      'Brick and stone shells still stand in the burnt district, as photographed.',
+    ] },
+  { v: 3395, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'The heading readout holds still as you turn', kind: 'polish',
+    items: [
+      'The heading under the compass keeps one width, so the keys beside it no longer jump between N and SSE.',
+      'Report a bug is now the same size as the other keys in that row.',
+      'The sound key on the arrival card is smaller and sits clear of the card\'s edge.',
+    ] },
+  { v: 3394, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: '1871: ten downtown landmarks from Davis\'s bird\'s-eye view', kind: 'feature',
+    items: [
+      'The Post Office, First National Bank, Drake Block, Booksellers\' Row, Terrace Row and Sheridan\'s headquarters stand as engravings draw them.',
+      'The Bigelow House, Briggs House, Times building and Michigan Avenue Hotel stand where accounts put them.',
+      'Each burns at its account\'s hour.',
+    ] },
+  { v: 3393, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: '1871: tree-lined North and West Sides, signs across downtown', kind: 'feature',
+    items: [
+      'About 86,000 more elms, maples and cottonwoods of every size line the streets and back yards beyond downtown, as the 1871 views draw them.',
+      'Every downtown shop front now carries a name board: an 1871 directory firm, or its street\'s trade.',
+      'Both burn with the Great Fire, and the trees keep every season.',
+    ] },
+  { v: 3392, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: '1904 front walks you can see', kind: 'fix',
+    items: [
+      '1904: 1905 Prairie\'s front walk shows again, straight from gate to stair; the lawn had risen through it.',
+      'Eleven more Prairie walks that sank into the lawn are lifted onto it too.',
+      'A check now keeps every 1904 front walk clear of the lawn.',
+    ] },
+  { v: 3391, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: '1919 Prairie\'s round tower now rises out of its roof', kind: 'fix',
+    items: [
+      'The main roof runs up to the tower\'s back, as the 1912-1919 pictures show.',
+      'The tower is a little broader and its chimney stands against it.',
+    ] },
+  { v: 3390, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'The 1871 Union Depot stands on Canal Street', kind: 'feature',
+    items: [
+      'The Union Depot stands at Canal and Madison: stone, three storeys and a battlemented tower, as a photograph before the fire shows it.',
+      'The Fort Wayne freight house lines the river bank from Madison to Adams, beside the passenger shed and a yard of tracks.',
+      'The Oriental Mills move north of Madison Street bridge.',
+    ] },
+  { v: 3389, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Schooners, propellers and tugs crowd the 1871 river and harbour', kind: 'feature',
+    items: [
+      '250 vessels lie at the quays, inside the breakwater and in the offing.',
+      'By day tugs and schooners move; at night they rest, and in winter the harbour is shut.',
+      'The nine vessels the fire destroyed are named and burn on the fire clock; click one for its card.',
+    ] },
+  { v: 3388, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Worn streets and alleys cross the 1871 yards', kind: 'improvement',
+    items: [
+      'Where the 1870 plan\'s streets cross the lumber district, depot grounds and the Sands they are worn dirt lanes with wheel ruts and trodden frontages.',
+      'Alleys run down the middle of the lumber district\'s blocks.',
+    ] },
+  { v: 3387, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Beach houses on firm ground, softer yard edges', kind: 'fix',
+    items: [
+      'The Sands\' sand stops short of the North Side\'s houses, which stand on ordinary ground.',
+      'The lumber district and rail yards fray into the streets round them instead of ending on a ruled line.',
+    ] },
+  { v: 3386, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'The Great Fire jaunt\'s scenes in free roam', kind: 'feature',
+    items: [
+      'In The Great Fire free roam, each jaunt stop\'s scene now plays at its place around its hour.',
+      'Find the barn\'s neighbours, the Court House prisoners and runaway, and Field, Leiter\'s loaders where the jaunt shows them.',
+    ] },
+  { v: 3385, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Great Fire clock: play, pause and what burns near you', kind: 'fix',
+    items: [
+      'The fire clock has play and pause signs, quarter-hour steps beside the time, and how soon the fire burns through the city.',
+      'The fire line names burning goods heaps and the burnt district nearby; heap scorch no longer shows as white blotches at night.',
+      'House numbers burn with their houses and no longer glow on dark doors at night.',
+    ] },
+  { v: 3384, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Brooms, hoes and boxes held and used as photographed', kind: 'fix',
+    items: [
+      'A broom sweeps with its head on the ground and both hands on the handle, never sinking or vanishing.',
+      'Tools stay in hand on the walk between places and when the work ends.',
+      'Boxes, firewood and pails are taken from a pile and set down on another, never out of nothing.',
+    ] },
+  { v: 3383, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'People no longer blink in and out around you', kind: 'fix',
+    items: [
+      'Someone coming outside walks out of their own door; someone going in walks to it.',
+      'On jaunts the street stays lived in: nobody vanishes for walking past a stop.',
+      'On the fire night the crowd comes and goes through building fronts, never out of thin air.',
+    ] },
+  { v: 3382, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Coat collars, ties, armpits and braces tidied', kind: 'fix',
+    items: [
+      'Frock coat lapels run up to a notch under the collar, and ties have a knot at the throat.',
+      'Hands clasped behind the back no longer crush the coat at the armpit.',
+      'Braces run as one straight strap over the shirt, with no marks at the shoulders.',
+    ] },
   { v: 3381, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Cloud play asks first', kind: 'feature',
     items: [
       'Play from the cloud first says it costs the Polecat team money, and shows how this computer did.',

@@ -1,0 +1,7 @@
+{
+  "title": "A lighter first visit: portraits load only what is drawn",
+  "kind": "fix",
+  "items": [
+    "The first visit skips the residents' portrait records and loads only what the street draws; a person's card still opens the full record."
+  ]
+}
