@@ -1,0 +1,25 @@
+{
+ "id": "met_ci_1885_1890_windowpane_vest",
+ "type": "photograph",
+ "citation": "Vest, American, 1885–90, cotton. The Metropolitan Museum of Art, The Costume Institute, C.I.50.49.3, Gift of Mrs. A. Lukach, 1950; the museum's open-access object photograph.",
+ "author": "The Metropolitan Museum of Art (object photograph)",
+ "date": "1885–90",
+ "describes_date": "1885–90",
+ "repository": "The Metropolitan Museum of Art, The Costume Institute; object 91124 in the museum's collection API (isPublicDomain: true), images at images.metmuseum.org.",
+ "url": "https://www.metmuseum.org/art/collection/search/91124",
+ "locator": "The front view, laid flat.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Met's Open Access images of public-domain works are released CC0. Used only as a reference for the kinds of men's clothing dealt to the town's men (T-3553, L-menswear-3553); nothing is traced or sampled from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Viewed 2026-11-29 (T-3553) from the museum's open-access image. The front view, laid flat. A man's single-breasted waistcoat of tan cotton in a blue-grey windowpane check, two pockets above and two below. American, in colour.",
+ "note": "One of the men's clothing references of docs/RESEARCH/menswear-3553/README.md (T-3553).",
+ "what_it_supplies": [
+  "a fancy waistcoat in a tan windowpane, worn with a coat not of its cloth"
+ ],
+ "what_it_does_not_supply": [
+  "anything about Chicago or anyone drawn in the town",
+  "how often such a garment was worn, or by whom"
+ ]
+}

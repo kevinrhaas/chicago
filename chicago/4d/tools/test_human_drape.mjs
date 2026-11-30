@@ -39,7 +39,8 @@
 // T-3553 round 8 (the owner 2026-11-26: "Look how bad their lapels are"): John Glessner's
 // lapels whole after the cull at every level, each facing out from his chest, his coat behind
 // every point of them, and their silk soft (not glazed).
-// Wired into humans.js's parse, after the fittings.
+// Wired into humans.js's parse, after the fittings (the menswear tie split and sack hem after
+// them, T-3553 2026-11-29).
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const here = new URL('../', import.meta.url);
@@ -434,11 +435,12 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   assert(shirt < braces && braces < waistcoat && waistcoat < coat && coat < belt, `ranks: shirt ${shirt} < braces ${braces} < waistcoat ${waistcoat} < coat ${coat} < crossbelts ${belt}`);
   lines.push(`  laid in order: shirt ${shirt} < braces ${braces} < waistcoat ${waistcoat} < coat ${coat} < crossbelts ${belt}`);
 }
-// Wired into humans.js's parse, after the fittings.
+// Wired into humans.js's parse, after the fittings (the menswear tie split and sack hem after
+// them, T-3553 2026-11-29).
 {
   const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'utf8');
   assert(/import \{ fairOuterSteps \} from '\.\/human-fair\.js';/.test(humans) && /import \{ refineTrimsSteps \} from '\.\/human-trim\.js';/.test(humans), 'humans.js imports the passes');
-  assert(/engraveSilver\(gltf\.scene\);\s*if \(!globalThis\.CHICAGO_NO_DRAPE\) \{\s*await sliced\(fairOuterSteps\(gltf\.scene\)\);\s*await sliced\(refineTrimsSteps\(gltf\.scene\)\);\s*await sliced\(settleOnBodySteps\(gltf\.scene\)\);\s*await sliced\(layOverSteps\(gltf\.scene\)\);\s*await sliced\(tuckPitsSteps\(gltf\.scene, gltf\.animations, THREE\)\);\s*await sliced\(bindLayersSteps\(gltf\.scene\)\);\s*await sliced\(cullHiddenSteps\(gltf\.scene\)\);\s*\}\s*return gltf;/.test(humans), 'parse() dresses the shared source after the fittings, a slice at a time');
+  assert(/engraveSilver\(gltf\.scene\);\s*if \(!globalThis\.CHICAGO_NO_DRAPE\) \{\s*await sliced\(fairOuterSteps\(gltf\.scene\)\);\s*await sliced\(refineTrimsSteps\(gltf\.scene\)\);\s*await sliced\(settleOnBodySteps\(gltf\.scene\)\);\s*await sliced\(layOverSteps\(gltf\.scene\)\);\s*await sliced\(tuckPitsSteps\(gltf\.scene, gltf\.animations, THREE\)\);\s*await sliced\(bindLayersSteps\(gltf\.scene\)\);\s*await sliced\(cullHiddenSteps\(gltf\.scene\)\);\s*\}\s*(?:splitLapelSilk\(gltf\.scene\); cutSackSkirts\(gltf\.scene\);[^\n]*\s*)?return gltf;/.test(humans), 'parse() dresses the shared source after the fittings, a slice at a time');
 }
 for (const l of lines) console.log(l);
 console.log(`human-drape: ${measured} body levels hung, faired and trimmed; nothing shows through more, rows whole, steps short; lapels, buttons, collar and seams on John Glessner's coat; Frances Glessner's collar under her chin: PASS`);

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1305,
+  "count": 1306,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -76367,6 +76367,40 @@
         {
           "label": "Recorded",
           "text": "2026-11-14."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-menswear-3553",
+      "title": "The men's suits, shirts, ties and hats of every year, dealt by each man's id",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner asked, 2026-11-29, for more varied men's clothing (\"vary the tie patterns, the shirt color or pattern if you can and the same with the jackets... maybe even some cut differences\"). At load, every man is dealt by his own id (the walkthrough's human menswear code). A 1904 gentleman whose record names only a coat colour gets a frock coat or a sack coat; a suiting from twelve colour families in a plain, pinstripe, chalk-stripe, herringbone, check or windowpane cloth; silk lapel facings; often a waistcoat of his own; striped, grey or matching trousers; a white, cream, pale or striped shirt; a tie of ten colours in five figures; and, where the record names no hat, a derby, silk hat or summer boater. The townsmen of 1871 and 1835 keep their recorded colours and words, with a small shade, a woven figure and their own tie or stock colour. Working men get a striped, checked or chambray shirt only where the record's words give the shirt no colour or pattern. Servants stay in black. A portrait-chosen or visitor-chosen dress is drawn as recorded. Every choice for any named man is reconstructed; no garment of any resident is claimed."
+        },
+        {
+          "label": "Shape",
+          "text": "The sack coat is the frock coat's body with its skirts cut at the hip, 0.44 m below the waist seam (a per-asset copy of the skirt piece, shown only when worn). The silk facing of a frock coat's lapels is the part of the tie mesh that carries the lapel silk, split off at load into its own piece so it can take the coat's colour on a sack coat. Neither is a new canonical piece."
+        },
+        {
+          "label": "Basis",
+          "text": "Eleven dated Costume Institute garments of 1870–1901 (the Met, open access; the met ci data, listed in the research notes on menswear) with Underwood & Underwood, State St., Chicago, Ill. (N. from Adams): noonday crowds…, [William Howard Taft, full length, standing, facing slightly right, with Elihu…, Top hat, silk, ca. 1875, British. The Metropolitan Museum of Art, Brooklyn…, Boater, American, ca. 1890, straw and silk and 'The Great fire at Chicago. Scene in Wells Street - the terrified populace in…. None shows Chicago or anyone drawn here; they are cross-checks for the kinds of cut, cloth, tie and hat, never traced or sampled. How often each was worn is not read from them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or record of a named man's dress replaces his dealt one. Bow ties, ascots, wing or turned-down collars and a true sack-coat front need new pieces."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
         }
       ],
       "work_refs": [
