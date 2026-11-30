@@ -31,6 +31,7 @@ import { restMatrix, boneRest, STRAND_GLSL, chainPatch, HAIR, headFrame, lidEdge
 export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
 import { HairDynamics } from './human-hair-dynamics.js';
+import { dressScalpCoverage } from './human-scalp-coverage.js';
 
 /** How much hair a near level grows. */
 export const CARDS = Object.freeze({
@@ -1058,7 +1059,7 @@ const built = new WeakMap();   // source geometry -> Map(person key -> geometry)
 /**
  * Give one cloned figure its strand cards. Call after the body is cloned (and varied).
  * `person` keys the seed and the material; `year` picks an era default; `style` overrides both (tests).
- * Returns { mesh, grown } or null where nothing is grown (a far level, no cap, no style).
+ * Returns { mesh, grown }, an owned cap-only material handle at far levels, or null.
  */
 export function dressHair(root, options) { return drive(dressHairSteps(root, options)); }
 
@@ -1105,7 +1106,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // T-3553: a cut that wears the cap's own bun high on the crown (`bun_to_crown_deg`, Sarah
   // Grey's top knot) turns the bun up over the back of the head, at every level.
   if (!grown && HAIR_CUTS[style.cut]?.bun_to_crown_deg) bunToCrown(root, HAIR_CUTS[style.cut].bun_to_crown_deg, HAIR_CUTS[style.cut].bun_knot_scale ?? 1, HAIR_CUTS[style.cut].cap_puff ?? 0);
-  if (!CARDS.lods[lod] || (CARDS.lods[lod].tail_only && !(style.tail_cm > 0 && HAIR_CUTS[style.cut]?.knot_cm))) return null;
+  if (!CARDS.lods[lod] && lod !== 3) return null;
   let hair = null, skin = null;
   root.traverse(o => {
     if (!o.isSkinnedMesh) return;
@@ -1117,6 +1118,13 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     else if (/^skin($|__)/.test(o.material?.name ?? '')) skin ??= o;
   });
   if (!hair?.skeleton || !hair.parent) return null;
+  const colour = sourceHair&&photo.hair_rgb?photo.hair_rgb:HAIR_COLOURS[style.colour] ?? HAIR_COLOURS.dark_brown;
+  if (!CARDS.lods[lod] || (CARDS.lods[lod].tail_only && !(style.tail_cm > 0 && HAIR_CUTS[style.cut]?.knot_cm))) {
+    // Light and distant bodies keep their baseline cap in the same person's
+    // palette. No optional card geometry or dynamics is created on this path.
+    const coverage = dressScalpCoverage(hair, { root, cut: HAIR_CUTS[style.cut], colour, baseline: !style.no_scalp });
+    return coverage ? { mesh: null, face: null, grown: { scalp: 0, facial: {} }, style, runtime: null, dispose: coverage.dispose } : null;
+  }
   const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}`;
   let cache = built.get(hair.geometry);
   if (!cache) {
@@ -1175,7 +1183,6 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     under.bind(hair.skeleton, hair.bindMatrix);
     hair.parent.add(under);
   }
-  const colour = sourceHair&&photo.hair_rgb?photo.hair_rgb:HAIR_COLOURS[style.colour] ?? HAIR_COLOURS.dark_brown;
   const bind = hair.bindMatrix.clone().multiply(entry.R.clone().invert());
   const cards = (geometry, material, name) => {
     const m = new THREE.SkinnedMesh(geometry, material);
@@ -1210,6 +1217,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     hair.parent.traverse(o => { if (o.isMesh && o.material === was) o.material = tinted; });
     hair.userData.capTinted = true;
   }
+  const scalpCoverage = dressScalpCoverage(hair, { root, cut: HAIR_CUTS[style.cut], colour, scalp: entry.grown.scalp, baseline: lod >= 2 && !style.no_scalp });
   // A hat put on later (driver-livery.js) cuts the strands above its band.
   let frame = 0, seen = null;
   const watch = mesh ?? face;
@@ -1241,6 +1249,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     dispose() {
       if (disposed) return; disposed = true;
       runtime?.dispose(); material.dispose(); faceMaterial?.dispose();
+      scalpCoverage?.dispose();
     },
   };
 }
