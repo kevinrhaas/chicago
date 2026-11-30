@@ -178,6 +178,15 @@ const COVERAGE = [
   ['renderers/web/glessner-baseline.html', NONE, 'isolated page: qa_glessner_t2200.mjs'],
   ['renderers/web/js/glessner-baseline.js', NONE, 'isolated page: qa_glessner_t2200.mjs'],
   ['renderers/web/css/glessner-baseline.css', NONE, 'isolated page: qa_glessner_t2200.mjs'],
+  // The management console (2026-11-30): the admins' page, never loaded by the walk; the
+  // vendored Polecat Shell is read by it alone. tools/test_console.mjs is its gate.
+  ['renderers/web/visitors.html', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/js/console.js', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/js/visitors.js', NONE, 'the admin console\'s data helpers: test_console.mjs'],
+  ['renderers/web/css/console.css', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/vendor/MANIFEST', NONE, 'the vendored-code register: prose, never fetched'],
+  ['renderers/web/vendor/MANIFEST.sha256', NONE, 'the vendored files\' hashes for sha256sum -c, never fetched'],
+  ['renderers/web/vendor/polecat-shell-0.6.3/', NONE, 'the shell the admin console alone loads: test_console.mjs checks its hashes'],
   // T-2685: the Observatory home page is not the walk; no smoke part loads it.
   ['renderers/web/portal/', NONE, 'the Observatory home page: test_portal_clips.mjs --browser, write_entry_pages --self-test'],
   ['data/comparisons/glessner/', NONE, 'isolated comparison data: qa_glessner_t2200.mjs'],
