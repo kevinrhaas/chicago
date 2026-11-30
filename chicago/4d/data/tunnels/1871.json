@@ -3,7 +3,7 @@
  "kind": "tunnels_1871",
  "ticket": "T-3887",
  "liberty": "L-1871-tunnels-crib-3887",
- "inputs_sha256": "e6cae0e6c4ad974424311c1004fc91378e8a1d0a81a9f8020db8656ff1ad34e6",
+ "inputs_sha256": "6d11f3d8f986d17aad43346fdb0440c41a3405a6766067ecc9f51bf45a25f043",
  "street_y": 3.23,
  "walk_y": 3.38,
  "ground_y": 3.2,
@@ -66,7 +66,12 @@
    "foot_passage": {
     "side": "s",
     "w": 3.658,
-    "built": false
+    "h": 3.048,
+    "stairs": [
+     "Market Street",
+     "Canal Street"
+    ],
+    "built": true
    },
    "pump_house": true,
    "pavement": "woodblock",
@@ -129,6 +134,11 @@
       "key": "opened",
       "value": "1869-01-01",
       "grade": "documented"
+     },
+     {
+      "key": "foot passage",
+      "value": "12 ft wide on the south side, by winding stairs on Market Street and Canal Street",
+      "grade": "documented"
      }
     ],
     "sources": [
@@ -153,7 +163,7 @@
      "Andreas: 'The tunnel is located with its center line in the middle of Washington Street. The eastern approach commences in the center of Franklin Street, and the western terminates in the center of Clinton Street.'",
      "Colbert and Chamberlin: 'From Market to Canal Streets the roadway is arched over'; the face wall stands at Market Street's east kerb, the covered way under the street.",
      "The same, at Canal Street's west kerb.",
-     "Sheahan and Upton p. 40: 'a twelve feet passage for pedestrians'; Colbert and Chamberlin p. 153: on the south side, 'reached by a winding stairway on Market and Canal Streets'. Drawn closed behind its wall: its stairs are not built (leftover).",
+     "Sheahan and Upton p. 40: 'a twelve feet passage for pedestrians'; Colbert and Chamberlin p. 153: on the south side, 'reached by a winding stairway on Market and Canal Streets'. Drawn beside the covered way's south wall from portal to portal, its floor the roadway's; its height (10 ft), its stairs' form (a round shaft the passage's width, about a newel, 16 steps a turn, its head on the south walk at each end) and its lamps are reconstructed (L-1871-tunnels-crib-3887).",
      "Andreas p. 64: the well at the east end of the river section 'carried up to the street grade, in the form of a shaft enclosed in the stone abutment ... pumped by machinery into the chamber above, which is built for that purpose'; the engraving on p. 64 shows a small stone house with a cupola over the east portal. Drawn at both portals' face walls only at the east one."
     ]
    }
@@ -409,6 +419,10 @@
    "eave_m": 4.2,
    "ridge_m": 7.4,
    "cupola_m": 2.6
+  },
+  "keeper": {
+   "dress_of": "hh_1871_water_works_016_1",
+   "basis": "The Man at the Crib (Colbert and Chamberlin p. 351: 'always there in his wave-washed prison, two miles out into the lake'), drawn on the crib's deck by the house door, looking toward the city. No record names him: he is an anonymous figure, in a North Side workman's dress (that household's Edwin Hall's colours, dress_of), and his stand, his hours and his looks are reconstructed (L-1871-tunnels-crib-3887)."
   },
   "card": {
    "rows": [

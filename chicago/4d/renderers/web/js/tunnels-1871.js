@@ -34,7 +34,8 @@
  * Tunnel) are L-1871-tunnels-crib-3887.
  */
 import * as THREE from 'three';
-import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPentagon } from './tunnels-1871-walk.js';
+import { createTunnelWalk, profileAt, frameOf, tunnelCrowd, fireMinute, cribPentagon,
+  MOUTH_H_M, NEWEL_R, STAIR_STEPS, TOP_LANDING_RAD } from './tunnels-1871-walk.js';
 import { paintSurface } from './street-surfaces-1871.js';
 
 const CONF = { attested: 0, documented: 0, inferred: 0.5, reconstructed: 1 };
@@ -359,6 +360,104 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
       }
       conf = CONF.documented;
     }
+    // T-3887: Washington Street's foot passage on the south side, from portal to portal, and its
+    // winding stairs down from the walk on Market and Canal streets (Colbert and Chamberlin
+    // p. 153). The passage's width is documented; its arch, height, lamps and the stairs' form
+    // are reconstructed.
+    for (const pass of walk.passages.filter((q) => q.r === r)) {
+      const sd = pass.side, w2 = (pass.x1 - pass.x0) / 2, xc = sd * pass.xc, spring = pass.h - w2;
+      const Tp = (s) => [s - lamp0, 0, Math.min(s - pass.s0, pass.s1 - s) + 4];
+      const sect = [[xc - w2, -0.05], [xc - w2, spring]];
+      for (let i = 1; i < arc; i++) { const a = Math.PI - (Math.PI * i) / arc; sect.push([xc + Math.cos(a) * w2, spring + Math.sin(a) * w2]); }
+      sect.push([xc + w2, spring], [xc + w2, -0.05]);
+      const along = [0];
+      for (let i = 1; i < sect.length; i++) along.push(along[i - 1] + Math.hypot(sect[i][0] - sect[i - 1][0], sect[i][1] - sect[i - 1][1]));
+      const [stA, stB] = pass.stairs;
+      const pz = (s) => pass.floor(s);
+      const pb = [stA.s + stA.R, ...brk.filter((q) => q > stA.s + stA.R && q < stB.s - stB.R), stB.s - stB.R];
+      conf = CONF.documented;
+      for (let k = 1; k < pb.length; k++) {
+        const s0 = pb[k - 1], s1 = pb[k];
+        if (s1 - s0 < 0.01) continue;
+        for (let i = 1; i < sect.length; i++) {
+          const [x0, h0] = sect[i - 1], [x1, h1] = sect[i];
+          face(buf('brickIn'), [FP(f, s0, x0, pz(s0) + h0), FP(f, s1, x0, pz(s1) + h0), FP(f, s1, x1, pz(s1) + h1), FP(f, s0, x1, pz(s0) + h1)],
+            [[s0, along[i - 1]], [s1, along[i - 1]], [s1, along[i]], [s0, along[i]]], [Tp(s0), Tp(s1), Tp(s1), Tp(s0)]);
+        }
+      }
+      // The flags of its floor, from stair foot to stair foot.
+      for (let k = 1; k < pb.length; k++) {
+        const s0 = k === 1 ? stA.s : pb[k - 1], s1 = k === pb.length - 1 ? stB.s : pb[k];
+        face(buf('pavingIn'), [FP(f, s0, xc - w2, pz(s0)), FP(f, s1, xc - w2, pz(s1)), FP(f, s1, xc + w2, pz(s1)), FP(f, s0, xc + w2, pz(s0))],
+          [[xc - w2, s0], [xc - w2, s1], [xc + w2, s1], [xc + w2, s0]], [Tp(s0), Tp(s1), Tp(s1), Tp(s0)]);
+      }
+      conf = CONF.reconstructed;
+      // Its lamps on the outer wall, at the roadways' spacing.
+      const xo = xc + sd * (w2 - 0.12);
+      for (const s of t.lamps_s ?? []) {
+        if (s <= stA.s + stA.R || s >= stB.s - stB.R) continue;
+        const y = pz(s) + 2.2;
+        box(buf('glass'), f, s - 0.13, s + 0.13, xo - 0.1, xo + 0.1, y - 0.16, y + 0.16);
+        lampsAt.push(FP(f, s, xo, y));
+      }
+      for (const st of pass.stairs) {
+        const Td = () => [0, 1, -1];
+        const fs = frameOf(st.at, [f.ue, f.un]);
+        const N = light ? 14 : 24;
+        const toward = st.mouth, open = Math.PI / 2;
+        // The shaft's brick: whole above the passage's arch, its mouth open below.
+        ring(buf('brickIn'), st.at, st.R, st.yBot + MOUTH_H_M, st.yTop - 0.02, 0, Math.PI * 2, N, Td, fs);
+        ring(buf('brickIn'), st.at, st.R, st.yBot - 0.05, st.yBot + MOUTH_H_M, toward + open, toward + Math.PI * 2 - open, Math.ceil(N / 2), Td, fs);
+        // The foot's floor, the newel, and the treads winding about it.
+        const Q = (a, rad, y) => FP(fs, Math.cos(a) * rad, Math.sin(a) * rad, y);
+        for (let i = 0; i < 12; i++) {
+          const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
+          face(buf('pavingIn'), [Q(0, 0, st.yBot), Q(a1, st.R, st.yBot), Q(a0, st.R, st.yBot)], [[0, 0], [Math.cos(a1), Math.sin(a1)], [Math.cos(a0), Math.sin(a0)]], [[0, 1, -1], [0, 1, -1], [0, 1, -1]]);
+        }
+        ring(buf('stoneIn'), st.at, NEWEL_R, st.yBot - 0.05, st.yTop + 2.2, 0, Math.PI * 2, 8, Td, fs);
+        const steps = Math.round(st.turns * STAIR_STEPS), rise = (st.yTop - st.yBot) / steps;
+        const dA = (st.turns * 2 * Math.PI) / steps;
+        const Tt = [[0, 1, -1], [0, 1, -1], [0, 1, -1], [0, 1, -1]];
+        for (let k = 0; k < steps; k++) {
+          const a0 = st.door + st.hand * k * dA, a1 = a0 + st.hand * dA;
+          const y = st.yTop - rise * (k + 1), yU = y + rise;
+          // The tread, its riser to the tread above, and its soffit.
+          face(buf('stoneIn'), [Q(a0, NEWEL_R, y), Q(a0, st.R, y), Q(a1, st.R, y), Q(a1, NEWEL_R, y)], [[0, 0], [1, 0], [1, 1], [0, 1]], Tt);
+          face(buf('stoneIn'), [Q(a0, NEWEL_R, y), Q(a0, st.R, y), Q(a0, st.R, yU), Q(a0, NEWEL_R, yU)], [[0, 0], [1, 0], [1, rise], [0, rise]], Tt);
+          face(buf('stoneIn'), [Q(a0, NEWEL_R, y - 0.12), Q(a0, st.R, y - 0.12), Q(a1, st.R, y - 0.12), Q(a1, NEWEL_R, y - 0.12)], [[0, 0], [1, 0], [1, 1], [0, 1]], Tt);
+        }
+        // The top landing, inside the door, before the first step.
+        for (let i = 0; i < 4; i++) {
+          const a0 = st.door - st.hand * (TOP_LANDING_RAD * i) / 4, a1 = st.door - st.hand * (TOP_LANDING_RAD * (i + 1)) / 4;
+          face(buf('stone'), [Q(a0, NEWEL_R, st.yTop - 0.01), Q(a0, st.R, st.yTop - 0.01), Q(a1, st.R, st.yTop - 0.01), Q(a1, NEWEL_R, st.yTop - 0.01)], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+        }
+        // The rail at the landing's edge over the well.
+        {
+          const aL = st.door - st.hand * TOP_LANDING_RAD;
+          for (const y of [st.yTop + 0.5, st.yTop + 0.95]) {
+            const [p0, p1] = [Q(aL, NEWEL_R, y), Q(aL, st.R, y)];
+            face(buf('iron'), [p0, p1, [p1[0], p1[1] + 0.04, p1[2]], [p0[0], p0[1] + 0.04, p0[2]]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+          }
+        }
+        // The head on the walk: a round brick house over the stair, its door to the walk and a
+        // conical roof (reconstructed).
+        const doorHalf = Math.asin(Math.min(0.99, 0.7 / st.R));
+        ring(buf('stone'), st.at, st.R + 0.12, st.yTop - 0.05, st.yTop + 2.5, st.door + doorHalf, st.door + Math.PI * 2 - doorHalf, N, null, fs);
+        ring(buf('stone'), st.at, st.R + 0.12, st.yTop + 2.1, st.yTop + 2.5, st.door - doorHalf, st.door + doorHalf, 2, null, fs);
+        const apex = st.yTop + 4.1;
+        for (let i = 0; i < N; i++) {
+          const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+          face(buf('roof'), [Q(a0, st.R + 0.4, st.yTop + 2.5), Q(a1, st.R + 0.4, st.yTop + 2.5), Q(0, 0, apex)], [[a0, 0], [a1, 0], [(a0 + a1) / 2, 1]]);
+        }
+        // A lamp over the door, and one at the stair's foot.
+        conf = CONF.reconstructed;
+        const ld = Q(st.door, st.R + 0.3, st.yTop + 2.2);
+        box(buf('glass'), fs, Math.cos(st.door) * (st.R + 0.3) - 0.12, Math.cos(st.door) * (st.R + 0.3) + 0.12,
+          Math.sin(st.door) * (st.R + 0.3) - 0.12, Math.sin(st.door) * (st.R + 0.3) + 0.12, st.yTop + 2.05, st.yTop + 2.35);
+        lampsAt.push(ld);
+        conf = CONF.documented;
+      }
+    }
     // Washington Street's pump chamber over the east portal (Andreas p. 64), its cupola.
     if (t.pump_house) {
       conf = CONF.reconstructed;
@@ -589,6 +688,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     pavingIn: under('tunnel-paving-in', { map: tex(wood, 0.5, 0.5) }),
     plankIn: under('tunnel-plank-in', { map: tex(plank, 1 / 2.4, 1 / 2.4) }),
     ironIn: under('tunnel-iron-in', { color: 0x4a4640 }),
+    stoneIn: under('tunnel-stair-stone', { map: tex(paintAshlar(px), 1 / 2.4, 1 / 1.2) }),
     keystone: under('lake-tunnel-keystone', { map: tex(paintKeystone(lt.keystone_text), 1, 1) }),
   };
   const meshes = [];
@@ -706,6 +806,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     const q = sh.r + 0.05, [e0, n0] = sh.at;
     out.cutPieces.push({ id: sh.id, pts: [[e0 - q, n0 - q], [e0 + q, n0 - q], [e0 + q, n0 + q], [e0 - q, n0 + q]], y: null });
   }
+  // And the foot passage's stair wells, under their houses on the walk.
+  for (const pass of walk.passages) for (const st of pass.stairs) {
+    const fs = frameOf(st.at, [pass.r.f.ue, pass.r.f.un]), q = st.R + 0.1;
+    out.cutPieces.push({ id: `stair:${st.end}`, pts: [fs.world(-q, -q), fs.world(q, -q), fs.world(q, q), fs.world(-q, q)], y: null });
+  }
   out.cutPieces = out.cutPieces.map((p) => ({
     id: p.id, pts: p.pts,
     z: p.pts.map(([e, n], i) => (p.y ? p.y[i] - (terrain?.surfaceHeight?.(e, n) ?? doc.ground_y) : 0)),
@@ -768,7 +873,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
    */
   const capPos = [];
   for (const p of out.cutPieces) {
-    if (!p.z.some((z, i) => z !== 0) && p.id !== 'shore') continue;
+    if (!p.z.some((z, i) => z !== 0) && p.id !== 'shore' && !p.id.startsWith('stair:')) continue;
     const [a, b, c, d] = p.pts.map(([e, n]) => [e, 1, -n]);
     // Wound counter-clockwise seen from above: (b - a) x (c - a) points up.
     const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
@@ -786,7 +891,7 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   function underDatum(camera) {
     if (!camera) return false;
     const e = camera.position.x, n = -camera.position.z;
-    if (camera.position.y < street - 0.2 && walk.riverAt(e, n)) return true;
+    if (camera.position.y < street - 0.2 && (walk.riverAt(e, n) || walk.passageAt(e, n))) return true;
     if (camera.position.y > 0.35) return false;
     if (walk.shaftNear(e, n, walk.shafts[0].r + 0.5)) return true;
     const { s, x } = walk.lake.frame.local(e, n);

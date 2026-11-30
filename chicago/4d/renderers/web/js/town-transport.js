@@ -318,7 +318,10 @@ export function advanceGhost(ghost, { length, speed_m_s, stops = [] }, dt) {
 export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssembly = null, heightAt,
   clear, routeClear = clear, routeSupport = null, clearWhy = null, carriageway = null, detail = 'full',
   reach = { full: 90, balanced: 60, light: 45 }, problems = [], onActorsChanged = () => {},
-  admit = null, pathHeightAt = null, stream = STREAM, obstacles = null }) {
+  admit = null, pathHeightAt = null, stream = STREAM, obstacles = null, heightFor = null }) {
+  // T-3887: a row may read its own ground (a team through the 1871 river tunnels drives down
+  // their ramps and under the street); `heightFor(row)` is that reader, or null for the scene's.
+  const groundOf = row => heightFor?.(row) ?? heightAt;
   // T-3542: a tier draws the teams when its reach is above zero; since the owner's ruling
   // (2026-11-10) Light's is, so a phone keeps its horses, carriages and wagons, nearer.
   const draws = t => (reach[t] ?? 0) > 0;
@@ -543,7 +546,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
               // This optional warmup owns no models; the real factory remains authoritative.
               try { Promise.resolve(prepareAssembly(liveRow)).catch(() => {}); } catch { /* factory reports its actual dependency error after the route passes */ }
             }
-            if (!routeReading) routeReading = await preflightTransportRouteAsync({ row, route, heightAt,
+            if (!routeReading) routeReading = await preflightTransportRouteAsync({ row, route, heightAt: groundOf(row),
               clear: (from, to) => routeClear(row, from, to), support: routeSupport ? pose => routeSupport(row, pose) : null },
               { yieldEvery: 128, cancelled: () => disposed || ownGeneration !== generation || !draws(tier) });
             if (routeReading.status === 'CANCELED_ROUTE_READING_NOT_PASS'
@@ -552,7 +555,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
             assembly = await makeAssembly(liveRow);
             if (disposed || ownGeneration !== generation || !draws(tier)) { assembly.dispose(); break; }
             const reading = liveClear(row);
-            const actor = createTransportLoop({ ...liveRow, route, assembly, heightAt,
+            const actor = createTransportLoop({ ...liveRow, route, assembly, heightAt: groundOf(row),
               clear: reading.check, why: reading.why, gate: crossingsFor().gateFor(row.id),
               road: carriageway ? pose => carriageway(row, pose) : null,
               admit: admit ? (from, to) => admit(row, from, to) : null, pathHeightAt });

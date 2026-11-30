@@ -4610,6 +4610,16 @@ async function boot() {
     hud.setPanel(true); hud.selectTab('people'); api.people.open?.(personId);
   });
   api.humans.on('role_open', ({ roleCard }) => showHumanRoleCard(roleCard));
+  // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
+  // anonymous figure (data/humans/role_profiles/anonymous_adult_1871.json).
+  if (api.tunnels1871?.walk?.keeperInstance) try {
+    const keeper = api.tunnels1871.walk.keeperInstance();
+    if (keeper) {
+      const res = await fetch(new URL(`humans/role_profiles/${keeper.anonymous_profile_id}.json`, bases.dataBase));
+      if (!res.ok) throw Error(`${res.status} ${keeper.anonymous_profile_id}`);
+      api.humans.add(keeper, { profile: await res.json() });
+    }
+  } catch (error) { problems.push(`tunnels: no keeper at the crib — ${error.message}`); }
   api.humans.on('select', ({ instanceId }) => api.interactKey?.select(`person:${instanceId}`));
   // T-3404: a figure turns to a visitor who walks up to them (human-life.js, T-3402, where
   // its rig carries the life layer), and looks a while before going back to the street.
@@ -4853,6 +4863,8 @@ async function boot() {
         ? (await import('./transport-ground.js')).createSmoothedGround({
           sample: (e, n) => profiledGroundHeight(terrain, decks, e, n), grid: terrain.grid })
         : null;
+      const roadHeight1871 = (e, n) => api.roadHeight1871?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n);
+      const tunnelGround = {};
       api.townTransport = await mountTownTransport({
         sceneId: YEAR, dataBase: bases.dataBase, people, getPeople: () => peopleDirectory.load(),
         preparePersonCard: !draws('residents') ? prepareSceneDirectoryPerson : null,
@@ -4860,8 +4872,14 @@ async function boot() {
         heightAt: String(YEAR) === '1904'
           ? (e, n) => streetGrid.carriagewayHeight(e, n)
           // T-3690: 1871's teams ride the context city's roadway ribbons where it lays them.
-          : String(YEAR) === '1871' ? (e, n) => api.roadHeight1871?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n)
+          : String(YEAR) === '1871' ? roadHeight1871
           : smoothGround ?? ((e, n) => profiledGroundHeight(terrain, decks, e, n)),
+        // T-3887: a team through the river tunnels reads their ramps and the covered way's floor.
+        rowHeightAt: (row) => {
+          const walk = row.tunnel_floor ? api.tunnels1871?.walk : null;
+          if (!walk) return null;
+          return (tunnelGround[row.id] ??= (e, n) => walk.roadFloor(e, n) ?? roadHeight1871(e, n));
+        },
         footprints: () => footprints, visitor: () => walker.state,
         // Kevin, 2026-11-17: a team waits for a horse in its way (riding.js obstacles).
         obstacles: () => [...(api.riding?.obstacles?.() ?? []), ...(api.horseRailway?.obstacles?.() ?? [])],

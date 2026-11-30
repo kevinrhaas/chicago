@@ -9,13 +9,18 @@
  *   - walks the covered way below the street while the street over it stays the street's;
  *   - walks the Lake Tunnel under its crown, rides its railway from the shore shaft to the crib's
  *     and back, and rides a cage up the crib's shaft onto its deck, and off the deck no further;
- * and that the fire night's crowd goes through the LaSalle Street tunnel northward under the
- * river on a path that carries its own floor.
+ * that the fire night's crowd goes through the LaSalle Street tunnel northward under the
+ * river on a path that carries its own floor; and that the team whose round runs through both
+ * tunnels keeps the right-hand roadway of each covered way, its wheels and hooves on the
+ * roadway's ramps and floor (the whole route's rendered-ground preflight passes on them).
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createTunnelWalk, profileAt, tunnelCrowd, crowdShare, fireMinute, insidePoly } from '../renderers/web/js/tunnels-1871-walk.js';
+import { createTunnelWalk, profileAt, roadwayAt, tunnelCrowd, crowdShare, fireMinute, insidePoly } from '../renderers/web/js/tunnels-1871-walk.js';
+import { routeFor, preflightTransportRouteAsync } from '../renderers/web/js/transport-loop.js';
+import { teamSupportAt } from '../renderers/web/js/transport-support.js';
+import { resolveHumanIdentity, humanRoleCard } from '../renderers/web/js/human-identity.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const doc = JSON.parse(readFileSync(path.join(HERE, '../data/tunnels/1871.json'), 'utf8'));
@@ -126,6 +131,105 @@ ok(north.every((p) => p.path.every((q) => q.length === 3) && p.path[p.path.lengt
 ok(north.every((p) => Math.min(...p.path.map((q) => q[2])) < lasalle.t.floor_y + 0.01), 'and under the river on the covered way’s floor');
 ok(north.every((p) => lasalle.f.local(p.path[3][0], p.path[3][1]).x < 0), 'keeping to the right (the east roadway)');
 ok(tunnelCrowd(walk, { minute: null, v, within: 400, wearers: [{ person: 'p', asset_id: 'a' }] }).length === 0, 'nobody before the fire');
+
+// Washington Street's foot passage and its winding stairs (Colbert and Chamberlin p. 153).
+{
+  ok(walk.passages.length === 1 && walk.passages[0].r === wash && walk.passages[0].stairs.length === 2, 'Washington Street has its foot passage, with a stair at each end');
+  const p = walk.passages[0];
+  ok(wash.f.world(p.s0, p.side * p.xc)[1] < wash.t.a[1], 'on the south side of the covered way');
+  /** One frame of a walk toward (e, n) at 1.4 m/s, as walker.js steps it. */
+  const step = (v, e, n, dt = 1 / 30) => {
+    const de = e - v.e, dn = n - v.n, d = Math.hypot(de, dn) || 1, k = Math.min(d, 1.4 * dt) / d;
+    const e0 = v.e, n0 = v.n;
+    v.e += de * k; v.n += dn * k;
+    const held = walk.clamp(v.e, v.n, v.y, 0.34, e0, n0);
+    if (held) { v.e = held.e; v.n = held.n; }
+    const f = walk.floorAt(v.e, v.n, v.y);
+    if (f !== null && Math.abs(f - v.y) > 0.45) v.jump = Math.max(v.jump ?? 0, Math.abs(f - v.y));
+    v.y = f ?? doc.walk_y;
+  };
+  const ang = (st, a, rad) => { const c = Math.cos(a), sn = Math.sin(a), f = wash.f;
+    return [st.at[0] + (c * f.ue + sn * f.we) * rad, st.at[1] + (c * f.un + sn * f.wn) * rad]; };
+  /** In by a stair's door, down (or up) its winding stair, out by the other end. */
+  const wind = (v, st, down) => {
+    let a = st.door;
+    const total = st.turns * 2 * Math.PI + 1.2;
+    for (let t = 0; t < total; t += 0.02) { a += (down ? st.hand : -st.hand) * 0.02; const [e, n] = ang(st, a, 1.05); for (let i = 0; i < 2; i++) step(v, e, n); }
+  };
+  const [east, west] = p.stairs;
+  // From the walk outside the Market Street stair's door.
+  const [eo, no] = ang(east, east.door, east.R + 1.2), [ei, ni] = ang(east, east.door, 1.05);
+  const v = { e: eo, n: no, y: doc.walk_y };
+  for (let i = 0; i < 120; i++) step(v, ei, ni);
+  ok(near(v.y, east.yTop, 0.05), 'in at the Market Street stair\'s door, on its landing at the walk');
+  wind(v, east, true);
+  ok(near(v.y, east.yBot, 0.05) && !v.jump, `down the winding stair to the passage, ${(east.yTop - east.yBot).toFixed(1)} m in ${east.turns} turns, never a drop`);
+  // Out through the stair's foot and along the passage to the Canal Street stair.
+  for (const s of [east.s + 3, (p.s0 + p.s1) / 2, west.s - 3]) { const [e, n] = wash.f.world(s, p.side * p.xc); for (let i = 0; i < 9000 && Math.hypot(v.e - e, v.n - n) > 0.05; i++) step(v, e, n); }
+  const mid = wash.f.local(v.e, v.n);
+  ok(mid.s > west.s - 3.2 && v.y < street - 5, `along the passage under the river to the Canal Street stair's foot (${(street - v.y).toFixed(1)} m under the street)`);
+  const [ew, nw] = ang(west, west.mouth + Math.PI, 1.05);
+  for (let i = 0; i < 300; i++) step(v, ew, nw);
+  // Up: round to the last step's foot, then climb against the stair's hand.
+  let a = Math.atan2((v.e - west.at[0]) * wash.f.we + (v.n - west.at[1]) * wash.f.wn, (v.e - west.at[0]) * wash.f.ue + (v.n - west.at[1]) * wash.f.un);
+  for (let t = 0; t < (west.turns + 1.2) * 2 * Math.PI; t += 0.02) { a -= west.hand * 0.02; const [e, n] = ang(west, a, 1.05); for (let i = 0; i < 2; i++) step(v, e, n); if (near(v.y, west.yTop, 0.02)) break; }
+  ok(near(v.y, west.yTop, 0.05) && !v.jump, 'and up the Canal Street stair to its landing, never a drop');
+  const [eu, nu] = ang(west, west.door, west.R + 1.5);
+  for (let i = 0; i < 200; i++) step(v, eu, nu);
+  ok(Math.hypot(v.e - eu, v.n - nu) < 0.1 && near(v.y, doc.walk_y, 0.01), 'out of its door onto the walk');
+  // The stair's well is walled: from the walk beside it the visitor is held off its wall.
+  const [eb2, nb2] = ang(east, east.door + Math.PI, east.R + 1), [eb3, nb3] = ang(east, east.door + Math.PI, 0.5);
+  const v2 = { e: eb2, n: nb2, y: doc.walk_y };
+  for (let i = 0; i < 200; i++) step(v2, eb3, nb3);
+  ok(Math.hypot(v2.e - east.at[0], v2.n - east.at[1]) > east.R, 'and kept out of the well everywhere but its door');
+  ok(walk.floorAt(...wash.f.world((p.s0 + p.s1) / 2, p.side * p.xc), street) === null, 'the street over the passage stays the street\'s');
+}
+
+// The Man at the Crib (Colbert and Chamberlin p. 351).
+{
+  const k = walk.keeperInstance();
+  const profile = JSON.parse(readFileSync(path.join(HERE, '../data/humans/role_profiles/anonymous_adult_1871.json'), 'utf8'));
+  const id = resolveHumanIdentity(k, { sceneId: '1871', profiles: [profile] });
+  ok(id.kind === 'anonymous' && !k.person_id, 'the Man at the Crib is an anonymous figure, never a minted resident');
+  ok(humanRoleCard(id, k).title === 'The Man at the Crib' && /p\. 351/.test(k.provenance.basis), 'his card is titled as the source names him, and cites it');
+  ok(near(walk.figureFloor(k.placement.local_e, k.placement.local_n), doc.crib.top_y, 0.001), 'he stands on the crib\'s deck');
+  ok(insidePoly(k.placement.local_e, k.placement.local_n, walk.pent) && !insidePoly(k.placement.local_e, k.placement.local_n, walk.house.corners), 'outside its house, by the door');
+}
+
+// The team through both tunnels (data/transport/driven/loops.json, tools/lay_driven_1871.mjs).
+{
+  const loops = JSON.parse(readFileSync(path.join(HERE, '../data/transport/driven/loops.json'), 'utf8'));
+  const rows = loops.rows.filter((r) => r.scene === '1871' && r.tunnel_floor);
+  ok(rows.length === 1 && rows[0].rough_road === true, 'one 1871 team drives through the tunnels, on the ramps\' grade');
+  const row = rows[0], route = routeFor(row.route);
+  const seen = new Map();
+  let inLane = true, under = 0;
+  for (let s = 0; s < route.length; s += 0.5) {
+    const p = route.at(s), at = walk.riverAt(p.e, p.n);
+    if (!at) continue;
+    const dir = Math.sign(Math.sin(p.yaw) * at.r.f.ue - Math.cos(p.yaw) * at.r.f.un) || 1;   // forward is (sin yaw, -cos yaw)
+    const key = `${at.r.t.id}:${-dir * Math.sign(at.x)}`;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    if (!walk.isOpen(at.r, at.s)) {
+      under++;
+      // The covered way's roadway: the middle of the right-hand passage, clear of its pier and wall.
+      const lane = at.r.t.pier_w / 2 + at.r.t.passage_w / 2;
+      if (Math.abs(Math.abs(at.x) - lane) > 0.1) inLane = false;
+    }
+  }
+  ok(row.tunnel_floor.every((id) => seen.get(`${id}:1`) > 100) && [...seen.keys()].every((k) => k.endsWith(':1')),
+    'it drives each tunnel both ways, always in the right-hand roadway');
+  ok(under > 1000 && inLane, `in the covered ways (${(under / 2).toFixed(0)} m) its wheels follow the roadway's middle`);
+  const flat = (e, n) => walk.roadFloor(e, n) ?? street;
+  let worst = 0;
+  for (const r of walk.rivers) for (let s = 0; s <= r.L; s += 0.25) worst = Math.max(worst, Math.abs(roadwayAt(r.t.profile, s) - profileAt(r.t.profile, s)));
+  ok(worst < 0.016, `the roadway it reads keeps within ${(worst * 1000).toFixed(0)} mm of the drawn floor`);
+  const reading = await preflightTransportRouteAsync({ row, route, heightAt: flat, clear: () => true,
+    support: (pose) => teamSupportAt(row, pose, flat, { half_width_m: 0.35, half_length_m: 0.89 }) }, { yieldEvery: 128 });
+  ok(/PASS$/.test(reading.status), `its whole round passes the wheel and hoof support preflight on the ramps (${reading.status})`);
+  const lowest = Math.min(...[...Array(Math.ceil(route.length))].map((_, s) => { const p = route.at(s); return flat(p.e, p.n); }));
+  ok(lowest < lasalle.t.floor_y + 0.05, 'and goes down to the covered way\'s floor under the river');
+}
 
 if (failed) { console.log(`test_tunnels_1871: ${failed} FAILED`); process.exit(1); }
 console.log('test_tunnels_1871: ok');

@@ -260,6 +260,8 @@ def river_tunnel(t, plan, dress, problems):
         "portals": portals,
         "passage_w": r(pw, 3), "passage_h": r(ph, 3), "pier_w": r(pier, 3),
         "foot_passage": ({"side": t["foot_passage"]["side"], "w": r(t["foot_passage"]["w_ft"] * FT, 3),
+                          "h": r(t["foot_passage"].get("h_ft", 10) * FT, 3),
+                          "stairs": t["foot_passage"].get("stairs", []),
                           "built": bool(t["foot_passage"].get("built"))} if t.get("foot_passage") else None),
         "pump_house": bool(t.get("pump_house")),
         "pavement": t.get("pavement", "woodblock"),
@@ -271,6 +273,9 @@ def river_tunnel(t, plan, dress, problems):
             ("depth", f"the roadway {t['floor_below_water_ft']} ft below the river's water under the river", "documented" if t["floor_below_water_ft"] == 32.4 else "inferred"),
             ("passages", f"two roadways {t['passage_w_ft']} ft wide and {t['passage_h_ft']} ft high, a {t['pier_ft']} ft pier between", "documented"),
             ("opened", t["opened"], "documented"),
+            *([("foot passage", f"{t['foot_passage']['w_ft']} ft wide on the {'south' if t['foot_passage']['side'] == 's' else 'north'} side, "
+                f"by winding stairs on {' and '.join(t['foot_passage'].get('stairs', []))}", "documented")]
+              if (t.get("foot_passage") or {}).get("built") else []),
         ]),
     }
 
@@ -333,6 +338,8 @@ def lake(doc, plan, field, problems):
         "armour_w": r(cb["armour"]["each_way_ft"] * FT, 3), "armour_down": r(cb["armour"]["down_ft"] * FT, 3),
         "angle_bearing_deg": lt["bearing_deg"],
         "house": {k: v for k, v in cb["house"].items() if k != "note"},
+        "keeper": ({"dress_of": cb["keeper"]["figure"]["dress_of"], "basis": cb["keeper"]["figure"]["basis"]}
+                   if cb["keeper"].get("figure") else None),
         "card": {"rows": [
             {"key": "form", "value": "a pentagon in a circle 98 1/2 ft across, 40 1/2 ft high, three timber walls 11 ft apart, filled with stone", "grade": "documented"},
             {"key": "above water", "value": "12 ft", "grade": "documented"},

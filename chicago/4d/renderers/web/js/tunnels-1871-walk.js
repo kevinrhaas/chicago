@@ -26,6 +26,13 @@ export const LAKE_FLOOR_UP_M = 0.25;        // the plank walk over the bore's in
 export const LAKE_EYE_M = 1.18;             // the eye under the Lake Tunnel's crown (5 ft 2 in inside)
 export const SEATED_EYE_M = 0.84;           // sitting in an earth car, under the crown
 export const CAGE_SPEED_M_S = 2.2;
+export const ROADWAY_CURVE_M = 2;
+export const STAIR_PITCH_M = 3.2;           // the winding stair's rise a turn (16 steps of 8 in)
+export const STAIR_STEPS = 16;              // steps a turn
+export const NEWEL_R = 0.22;
+export const MOUTH_H_M = 2.6;               // the stair foot's opening into the passage
+export const TOP_LANDING_RAD = 1.1;
+export const STEP_UP_M = 0.3;               // the most a tread is stepped up onto         // the landing inside the door, before the first step          // a team's vertical curve over each change of grade
 export const RIDE_SPEED_M_S = 16;           // a fast mule: the opening day's quarter-hour, shortened (liberty)
 const FT = 0.3048;
 
@@ -53,6 +60,21 @@ export function profileAt(profile, s) {
     }
   }
   return profile[profile.length - 1][1];
+}
+
+/**
+ * The roadway a team's wheels and hooves read along a profile: the profile averaged over
+ * `w` metres (a vertical curve of that length at each change of grade, the street level
+ * beyond the ends). It lies within w x grade / 8 of the drawn floor (under 16 mm at 2 m on
+ * 1 in 16), and no hoof box laid across a change of grade is out of its plane by more than
+ * the rough-road bound (transport-support.js).
+ */
+export function roadwayAt(profile, s, w = ROADWAY_CURVE_M) {
+  const s0 = s - w / 2, s1 = s + w / 2;
+  const cuts = [s0, ...profile.map(([x]) => x).filter((x) => x > s0 && x < s1), s1];
+  let area = 0;
+  for (let i = 1; i < cuts.length; i++) area += ((profileAt(profile, cuts[i - 1]) + profileAt(profile, cuts[i])) / 2) * (cuts[i] - cuts[i - 1]);
+  return area / w;
 }
 
 /** Point in polygon [[e, n], ...]. */
@@ -135,6 +157,86 @@ export function createTunnelWalk(doc) {
     return r;
   });
 
+  // T-3887: Washington Street's foot passage on its south side, "reached by a winding stairway on
+  // Market and Canal Streets" (Colbert and Chamberlin p. 153): a passage beside the covered way's
+  // outer wall from portal to portal, its floor the roadway's at the portals and under the river,
+  // and at each end a round stair shaft down from the walk, the stair winding about a newel.
+  const passages = [];
+  for (const r of rivers) {
+    const fp = r.t.foot_passage;
+    if (!fp?.built) continue;
+    const side = (fp.side === 's' ? -1 : 1) * Math.sign(r.f.wn || 1);        // the frame's x toward that side
+    const x0 = half + 0.6, x1 = x0 + fp.w, xc = (x0 + x1) / 2;
+    const R = fp.w / 2;
+    const floor = (s) => profileAt(r.t.profile, Math.max(r.p0, Math.min(r.p1, s)));
+    const yTop = doc.walk_y, h = fp.h;
+    const pass = { r, side, x0, x1, xc, s0: r.p0 - 1, s1: r.p1 + 1, floor, h, stairs: [] };
+    for (const [end, sAt, mouth] of [['from', r.p0 - 1, 0], ['to', r.p1 + 1, Math.PI]]) {
+      const at = r.f.world(sAt, side * xc);
+      const yBot = floor(sAt), D = yTop - yBot;
+      const door = side * Math.PI / 2;                                  // out onto the walk
+      // The stair winds from the door down to a quarter turn short of the mouth, so the turn
+      // above the mouth clears it; whichever hand gives a rise nearest STAIR_PITCH_M a turn.
+      let best = null;
+      for (const hand of [1, -1]) {
+        const frac = ((((mouth - hand * Math.PI / 2 - door) * hand) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI);
+        for (let k = 0; k < 6; k++) {
+          const turns = k + frac;
+          if (!(turns > 0)) continue;
+          const pitch = D / turns;
+          if (!best || Math.abs(pitch - STAIR_PITCH_M) < Math.abs(best.pitch - STAIR_PITCH_M)) best = { hand, turns, pitch };
+        }
+      }
+      pass.stairs.push({ end, street: fp.stairs?.[end === 'from' ? 0 : 1] ?? null, at, s: sAt, R, door, mouth, yTop, yBot, ...best });
+    }
+    // Walls: the passage's outer wall (the covered way's wall is its inner one), the newels, and
+    // each shaft's wall but for its door at the top and its mouth to the passage at the foot.
+    const band = [Math.min(floor(r.p0), floor(r.p1), r.t.floor_y) - 1, street - STREET_BELOW_M];
+    seg(r.f.world(pass.s0, side * (x1 + 0.15)), r.f.world(pass.s1, side * (x1 + 0.15)), 0.15, ...band);
+    for (const st of pass.stairs) {
+      seg(st.at, st.at, NEWEL_R, st.yBot - 1, st.yTop + 2.4);
+      const N = 24;
+      const off = (x) => Math.abs(Math.atan2(Math.sin(x), Math.cos(x)));
+      const ang = (a) => { const c = Math.cos(a), sn = Math.sin(a);
+        return [st.at[0] + (c * r.f.ue + sn * r.f.we) * (st.R + 0.12), st.at[1] + (c * r.f.un + sn * r.f.wn) * (st.R + 0.12)]; };
+      const doorHalf = Math.asin(Math.min(0.99, DOOR_W / 2 / st.R));
+      for (let i = 0; i < N; i++) {
+        const a0 = (i / N) * 2 * Math.PI, a1 = ((i + 1) / N) * 2 * Math.PI, am = (a0 + a1) / 2;
+        const inMouth = off(am - st.mouth) < Math.PI / 2 - 0.05, inDoor = off(am - st.door) < doorHalf;
+        const lo = inMouth ? st.yBot + MOUTH_H_M : st.yBot - 1, hi = inDoor ? st.yTop - 1.2 : st.yTop + 2.4;
+        if (hi > lo) seg(ang(a0), ang(a1), 0.12, lo, hi);
+      }
+      // The top landing's edge over the stairwell: a rail from the newel to the wall.
+      const aL = st.door - st.hand * TOP_LANDING_RAD;
+      const c = Math.cos(aL), sn = Math.sin(aL);
+      seg(st.at, [st.at[0] + (c * r.f.ue + sn * r.f.we) * st.R, st.at[1] + (c * r.f.un + sn * r.f.wn) * st.R], 0.05, st.yTop - 1, st.yTop + 1.2);
+    }
+    passages.push(pass);
+  }
+  /** The stair's floor at angle `a` about its newel: the highest tread a step or less above
+   * `refY` (the top landing before the first step, the foot's floor under and past the last). */
+  function stairFloor(st, a, refY) {
+    const phi = ((((a - st.door) * st.hand) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const reach = refY + STEP_UP_M;
+    let best = st.yBot;
+    if (phi > 2 * Math.PI - TOP_LANDING_RAD && st.yTop <= reach) best = st.yTop;
+    for (let m = 0; m <= Math.ceil(st.turns); m++) {
+      const y = st.yTop - st.pitch * (phi / (2 * Math.PI) + m);
+      if (y < st.yBot) break;
+      if (y <= reach && y > best) best = y;
+    }
+    return best;
+  }
+  /** The foot passage or one of its stairs at (e, n), or null. */
+  function passageAt(e, n) {
+    for (const p of passages) {
+      for (const st of p.stairs) if (hyp(e - st.at[0], n - st.at[1]) <= st.R + 0.05) return { p, st };
+      const { s, x } = p.r.f.local(e, n);
+      if (s >= p.s0 && s <= p.s1 && x * p.side >= p.x0 - 0.05 && x * p.side <= p.x1 + 0.05) return { p, st: null, s };
+    }
+    return null;
+  }
+
   // The Lake Tunnel and its two shafts.
   const lt = doc.lake_tunnel;
   const lf = frameOf(lt.shore, lt.u);
@@ -216,6 +318,13 @@ export function createTunnelWalk(doc) {
       if (refY < sh.bottom + 2) return sh.bottom;
       return sh.id === 'crib' ? crib.top_y : null;
     }
+    const ped = passages.length ? passageAt(e, n) : null;
+    if (ped?.st) {
+      const { st } = ped, f = ped.p.r.f, de = e - st.at[0], dn = n - st.at[1];
+      if (refY > st.yTop + 1.5) return null;
+      return stairFloor(st, Math.atan2(de * f.we + dn * f.wn, de * f.ue + dn * f.un), refY);
+    }
+    if (ped && refY < street - STREET_BELOW_M) return ped.p.floor(ped.s);
     const at = riverAt(e, n);
     if (at) {
       const y = profileAt(at.r.t.profile, at.s);
@@ -230,10 +339,47 @@ export function createTunnelWalk(doc) {
     return null;
   }
 
-  /** The ground a figure (the town's people, a crowd) stands on in an open approach, else null. */
+  /** The ground a figure (the town's people, a crowd, the crib's keeper) stands on in an open
+   * approach or on the crib's deck, else null. */
   function figureFloor(e, n) {
     const at = riverAt(e, n);
-    return at && isOpen(at.r, at.s) ? profileAt(at.r.t.profile, at.s) : null;
+    if (at && isOpen(at.r, at.s)) return profileAt(at.r.t.profile, at.s);
+    if (hyp(e - crib.at[0], n - crib.at[1]) < crib.r_circ + 1 && insidePoly(e, n, pent)) return crib.top_y;
+    return null;
+  }
+
+  /** T-3887: the Man at the Crib (Colbert and Chamberlin p. 351), an anonymous figure on its deck
+   * by the house door, looking toward the city: his instance for the humans layer, or null. */
+  function keeperInstance() {
+    const k = crib.keeper;
+    if (!k) return null;
+    const hd = house.d / 2, [e, n] = house.frame.world(-hd - 1.7, 0.6);
+    const toShore = ((Math.atan2(-lf.ue, -lf.un) * 180) / Math.PI + 360) % 360;
+    return {
+      id: 'hi_crib_keeper_1871', contract_version: 1, scene: '1871', display: 'shown', review_required: false,
+      anonymous_profile_id: 'anonymous_adult_1871', role: 'standing', role_title: 'The Man at the Crib',
+      fallback_basis: 'Colbert and Chamberlin (p. 351) tell of the Man at the Crib and name no man, and no carded person of the 1871 town is known to have kept it; he is an anonymous working man.',
+      considered_person_ids: [],
+      appearance: { asset_id: 'mahoney_patrick_1835', dress_of: k.dress_of },
+      placement: { local_e: e, local_n: n, heading_deg: toShore, anchor: 'terrain' },
+      animation: { clip: 'idle', loop: true, phase: 0.3 },
+      behaviour: { state: 'standing' },
+      interaction: { selectable: true, radius_m: 0.6, opens: 'role_card' },
+      lod: { policy: 'auto' },
+      provenance: { grade: 'reconstructed', basis: k.basis, liberty: doc.liberty },
+    };
+  }
+
+  /** T-3887: the roadway under a team that drives through a tunnel (its row says
+   * `tunnel_floor`): the ramps and the covered way's floor in the tunnel's footprint, else null.
+   * The street over the covered way is not this team's: it is down in the tunnel there. */
+  function roadFloor(e, n) {
+    for (const r of rivers) {
+      const { s, x } = r.f.local(e, n);
+      if (s < -ROADWAY_CURVE_M || s > r.L + ROADWAY_CURVE_M || Math.abs(x) > half + 0.6) continue;
+      return roadwayAt(r.t.profile, s);
+    }
+    return null;
   }
 
   function clamp(e, n, refY, radius = 0.34, e0 = e, n0 = n) {
@@ -287,8 +433,8 @@ export function createTunnelWalk(doc) {
   const seatAt = (s) => lf.world(s, 0);
 
   const api = {
-    doc, rivers, lake: { frame: lf, length: LL, invert, floor: lakeFloor }, shafts, ride, crib, pent, house, segs,
-    floorAt, clamp, eyeCap, arrive, figureFloor, riverAt, isOpen,
+    doc, rivers, passages, lake: { frame: lf, length: LL, invert, floor: lakeFloor }, shafts, ride, crib, pent, house, segs,
+    floorAt, clamp, eyeCap, arrive, figureFloor, roadFloor, riverAt, isOpen, passageAt, stairFloor, keeperInstance,
     /** Next teleport lands on this floor (a cage, a shaft foot). */
     arriveAt(y) { arriveY = Number.isFinite(y) ? y : null; },
     shaftOf(id) { return shafts.find((s) => s.id === id) ?? null; },

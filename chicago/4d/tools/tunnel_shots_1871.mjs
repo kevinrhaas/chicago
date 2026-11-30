@@ -24,6 +24,7 @@ import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createTunnelWalk } from '../renderers/web/js/tunnels-1871-walk.js';
+import { routeFor } from '../renderers/web/js/transport-loop.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 async function loadPlaywright() {
@@ -82,11 +83,35 @@ const STANDS = [
   // On the crib's deck at its door, the house and cupola over it.
   // In the deck's lakeward angle, looking back along one side past the house's corner.
   ((b) => stand('crib-deck', [walk.crib.at[0] + 13.2 * Math.sin(b), walk.crib.at[1] + 13.2 * Math.cos(b)], (b * 180) / Math.PI + 180 + 30, -2, { y: doc.crib.top_y }))((doc.crib.angle_bearing_deg * Math.PI) / 180),
+  // Washington Street's foot passage: its stair's house on the Market Street walk, down the
+  // winding stair, and along the passage under the river.
+  ...walk.passages.flatMap((p) => {
+    const [east] = p.stairs, f = p.r.f;
+    const out = [];
+    const [he, hn] = f.world(east.s - 9, p.side * (p.xc + 1.6));
+    out.push(stand('washington-stair-head', [he, hn], bearingOf(f) - 8 * p.side, -6, { above: true }));
+    const a = east.door + east.hand * Math.PI * 1.2, rad = 1.0;
+    const sp = [east.at[0] + (Math.cos(a) * f.ue + Math.sin(a) * f.we) * rad, east.at[1] + (Math.cos(a) * f.un + Math.sin(a) * f.wn) * rad];
+    const ty = walk.stairFloor(east, a, east.yTop - east.pitch * 0.6);
+    // Looking down the stair: across the newel, turned the way the stair winds on.
+    const toC = [east.at[0] - sp[0], east.at[1] - sp[1]];
+    const look = ((Math.atan2(toC[0], toC[1]) * 180) / Math.PI + east.hand * 50 + 360) % 360;
+    out.push(stand('washington-stair-down', sp, look, -38, { y: ty }));
+    const sm = (p.s0 + p.s1) / 2 + 30;
+    out.push(stand('washington-foot-passage', f.world(sm, p.side * (p.xc - 0.5)), bearingOf(f, -1), 0, { y: p.floor(sm) }));
+    return out;
+  }),
+  // The Man at the Crib, by the house door, from the deck.
+  ((k) => k && stand('crib-keeper', walk.house.frame.world(-walk.house.d / 2 - 4.6, -1.2), bearingOf(lt.frame) + 8, -4, { y: doc.crib.top_y, people: true }))(walk.keeperInstance()),
+  // The hotel baggage wagon coming down LaSalle Street's south approach into the arches (its
+  // round put there for the picture: `team`).
+  stand('team-lasalle-cut', at(lasalle, lasalle.p0 - 12, 2.4), bearingOf(lasalle.f, -1) - 6, -5, { y: walk.floorAt(...at(lasalle, lasalle.p0 - 12, 2.4), 0), team: lasalle.p0 - 34 }),
   // The fire night at 1:40 a.m.: the crowd down LaSalle Street's approach and into the arches.
   stand('lasalle-fire-night', at(lasalle, lasalle.p0 - 40, 2.2), bearingOf(lasalle.f), 0, { y: walk.floorAt(...at(lasalle, lasalle.p0 - 40, 2.2), 0), fire: '1871-10-09T01:40' }),
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
-let shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
+const ALL = STANDS.filter(Boolean);
+let shots = only ? ALL.filter((s) => only.has(s.name)) : ALL;
 if (flags['--before-from']) shots = shots.filter((s) => s.above);
 
 const TYPES = {
@@ -129,6 +154,22 @@ for (const vp of WANT_VP) {
     }
     await page.route('**/data/tunnels/**', (route) => route.fulfill({ status: 404, body: 'nope' }));
   }
+  // A team stand: the tunnel team's round starts at that place in its approach (northbound).
+  const teamStand = shots.find((s) => s.team);
+  if (teamStand && !flags['--before-from']) {
+    const loops = JSON.parse(readFileSync(path.join(HERE, '../data/transport/driven/loops.json'), 'utf8'));
+    const row = loops.rows.find((r) => r.scene === '1871' && r.tunnel_floor);
+    const route = routeFor(row.route);
+    let best = 0, bd = Infinity;
+    for (let d = 0; d < route.length; d += 0.5) {
+      const q = route.at(d), { s, x } = lasalle.f.local(q.e, q.n);
+      const north = Math.sin(q.yaw) * lasalle.f.ue - Math.cos(q.yaw) * lasalle.f.un > 0;
+      if (north && Math.abs(x) < 4 && Math.abs(s - teamStand.team) < bd) { bd = Math.abs(s - teamStand.team); best = d; }
+    }
+    row.initial_distance_m = best;
+    const body = JSON.stringify(loops);
+    await page.route('**/data/transport/driven/loops.json*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body }));
+  }
   page.setDefaultTimeout(240000);
   const time = flags['--time'] ? `&time=${flags['--time']}` : '';
   await page.goto(`${base}/4d/walk/?year=1871${time}`, { waitUntil: 'load' });
@@ -168,6 +209,26 @@ for (const vp of WANT_VP) {
       api.tunnels1871?.update?.(0.016, api.camera ?? null);
       return { y: api.walker.state.groundY, flying: api.walker.state.flying };
     }, t);
+    if (t.team) {
+      // The team is built near the visitor and drives on: run frames until it is there.
+      await page.evaluate(() => window.__chicago4d.setAnimationHold?.(false));
+      for (let i = 0; i < 90; i++) {
+        const built = await page.evaluate(() => { const a = window.__chicago4d; for (let j = 0; j < 3; j++) a.step?.();
+          return (a.townTransport?.actors ?? []).length || !!a.townTransport?.actorById?.('hotel_baggage_wagon_wells_1871'); });
+        await page.waitForTimeout(700);
+        if (built && i > 12) break;
+      }
+      await page.evaluate(() => window.__chicago4d.setAnimationHold?.(true));
+    }
+    if (t.people) {
+      // A figure is only placed in range and dressed over some frames (held, nobody is updated).
+      await page.evaluate(() => window.__chicago4d.setAnimationHold?.(false));
+      for (let i = 0; i < 20; i++) {
+        await page.evaluate(() => { const a = window.__chicago4d; for (let j = 0; j < 4; j++) a.step?.(); });
+        await page.waitForTimeout(500);
+      }
+      await page.evaluate(() => window.__chicago4d.setAnimationHold?.(true));
+    }
     if (t.fire) {
       // The crowd reads its sources, loads its bodies and bakes its cards over some frames: run
       // them (as tools/qa_fire_crowd_t3816.mjs does), then hold.

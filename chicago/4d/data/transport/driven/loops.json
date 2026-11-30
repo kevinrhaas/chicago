@@ -4127,7 +4127,7 @@
       ],
       "envelope_basis": "Farm-box cart bed, wheels and tongue, the two-horse team at 3.5 m, and the teamster walking 1.3 m off the near side, plus 15 cm.",
       "id": "hotel_baggage_wagon_wells_1871",
-      "name": "A hotel baggage wagon round Fifth, Washington, LaSalle and Monroe, Henry Davis at the horses' heads",
+      "name": "A hotel baggage wagon through the Washington Street and LaSalle Street tunnels, Henry Davis at the horses' heads",
       "ride_name": "Henry's wagon",
       "scene": "1871",
       "driver_mode": "on_foot",
@@ -4137,25 +4137,86 @@
         "corner_radius_m": 17,
         "points_enu_m": [
           [
-            337.51,
-            -393.31
+            458,
+            -394.3
           ],
           [
-            456.02,
-            -394.29
+            457.87,
+            -136.35
           ],
           [
-            460.48,
-            -673.41
+            455.2,
+            206.46
           ],
           [
-            340.59,
-            -674.39
+            451.98,
+            362.21
+          ],
+          [
+            329.09,
+            360.81
+          ],
+          [
+            328.01,
+            447.91
+          ],
+          [
+            449.7,
+            448.89
+          ],
+          [
+            450.62,
+            206.42
+          ],
+          [
+            453.3,
+            -136.38
+          ],
+          [
+            455.99,
+            -392.29
+          ],
+          [
+            85.2,
+            -389.51
+          ],
+          [
+            -163,
+            -389.31
+          ],
+          [
+            -517.62,
+            -389.9
+          ],
+          [
+            -519.78,
+            -251.7
+          ],
+          [
+            -399.69,
+            -252
+          ],
+          [
+            -397.89,
+            -391.99
+          ],
+          [
+            -163,
+            -393.88
+          ],
+          [
+            85.2,
+            -394.08
           ]
         ]
       },
       "stops": [],
-      "initial_distance_m": 84.75,
+      "tunnel_floor": [
+        "washington_street_tunnel_1871",
+        "lasalle_street_tunnel_1871"
+      ],
+      "rough_road": true,
+      "initial_distance_m": 449.25,
       "hours": [
         5.75,
         19.75
@@ -4175,7 +4236,7 @@
         },
         "provenance": {
           "grade": "reconstructed",
-          "basis": "Henry Davis drives a hotel's baggage wagon round Fifth, Washington, LaSalle and Monroe on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
+          "basis": "Henry Davis drives a hotel's baggage wagon through the Washington Street tunnel to the West Side and back, and through the LaSalle Street tunnel to the North Side and back on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
           "liberty": "L-1871-town-traffic"
         },
         "review_required": false
@@ -4194,7 +4255,7 @@
         "mitchell_1870_chicago_map",
         "chicago_public_works_1871"
       ],
-      "note": "Henry Davis drives a hotel's baggage wagon round Fifth, Washington, LaSalle and Monroe on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
+      "note": "Henry Davis drives a hotel's baggage wagon through the Washington Street tunnel to the West Side and back, and through the LaSalle Street tunnel to the North Side and back on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see L-1871-town-traffic).",
       "liberty": "L-1871-town-traffic"
     },
     {

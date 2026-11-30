@@ -47,8 +47,13 @@
    "foot_passage": {
     "side": "s",
     "w_ft": 12,
-    "built": false,
-    "note": "Sheahan and Upton p. 40: 'a twelve feet passage for pedestrians'; Colbert and Chamberlin p. 153: on the south side, 'reached by a winding stairway on Market and Canal Streets'. Drawn closed behind its wall: its stairs are not built (leftover)."
+    "h_ft": 10,
+    "stairs": [
+     "Market Street",
+     "Canal Street"
+    ],
+    "built": true,
+    "note": "Sheahan and Upton p. 40: 'a twelve feet passage for pedestrians'; Colbert and Chamberlin p. 153: on the south side, 'reached by a winding stairway on Market and Canal Streets'. Drawn beside the covered way's south wall from portal to portal, its floor the roadway's; its height (10 ft), its stairs' form (a round shaft the passage's width, about a newel, 16 steps a turn, its head on the south walk at each end) and its lamps are reconstructed (L-1871-tunnels-crib-3887)."
    },
    "pump_house": true,
    "pump_house_note": "Andreas p. 64: the well at the east end of the river section 'carried up to the street grade, in the form of a shaft enclosed in the stone abutment ... pumped by machinery into the chamber above, which is built for that purpose'; the engraving on p. 64 shows a small stone house with a cupola over the east portal. Drawn at both portals' face walls only at the east one.",
@@ -244,7 +249,11 @@
    "note": "Wing p. 35: 'the top of the crib was covered by a house, constructed with a cupola, where a light and a fog bell were kept at night'; Andreas p. 68 names its 'large room' and its kitchen. Its size, roof and openings are reconstructed, as one storey under a gable with the cupola on the ridge, after Wing's frontispiece section."
   },
   "keeper": {
-   "note": "Colbert and Chamberlin p. 351: the 'Man at the Crib ... always there in his wave-washed prison, two miles out into the lake'; on the fire night fire-brands and coals fell about him 'three miles from their place of starting' and he put them out with the lake's water."
+   "note": "Colbert and Chamberlin p. 351: the 'Man at the Crib ... always there in his wave-washed prison, two miles out into the lake'; on the fire night fire-brands and coals fell about him 'three miles from their place of starting' and he put them out with the lake's water.",
+   "figure": {
+    "dress_of": "hh_1871_water_works_016_1",
+    "basis": "The Man at the Crib (Colbert and Chamberlin p. 351: 'always there in his wave-washed prison, two miles out into the lake'), drawn on the crib's deck by the house door, looking toward the city. No record names him: he is an anonymous figure, in a North Side workman's dress (that household's Edwin Hall's colours, dress_of), and his stand, his hours and his looks are reconstructed (L-1871-tunnels-crib-3887)."
+   }
   },
   "sources": [
    {

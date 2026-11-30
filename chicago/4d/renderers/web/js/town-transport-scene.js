@@ -114,7 +114,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
   visitorEye = null, groundAt = () => NaN, walkEye = () => 1.6, onBoard = () => {}, reducedMotion = () => false, say = () => {},
   reinsHint = undefined, carriagewayFile = CARRIAGEWAY_FILES[String(sceneId)] ?? null,
   parked = null, coachHouse = () => null, pathHeightAt = null, obstacles = null,
-  boardingFile = 'transport/driven/boarding.json', visitorFigure = null }) {
+  boardingFile = 'transport/driven/boarding.json', visitorFigure = null, rowHeightAt = null }) {
   if (!supportsTownTransport(sceneId)) return null;
   sceneId = String(sceneId);
   const json = async (file, expectedSHA256 = null) => {
@@ -147,7 +147,10 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
       .catch(error => { problems.push(`town transport carriageways ${carriagewayFile}: ${error.message}`); });
     return null;
   } : null;
-  const rows = config.rows.filter(row => row.scene === sceneId);
+  // T-3887: a row that drives through a tunnel (`tunnel_floor`) reads that tunnel's roadway
+  // (`rowHeightAt(row)`); with no tunnel drawn it is not driven, rather than over the river.
+  const groundOf = row => (row.tunnel_floor ? rowHeightAt?.(row) : null) ?? heightAt;
+  const rows = config.rows.filter(row => row.scene === sceneId && (!row.tunnel_floor || rowHeightAt?.(row)));
   const group = new THREE.Group(); group.name = 'town-transport';
   const moduleBase = new URL('../', import.meta.url);
   // Light/remote boot needs route metadata, never assembly modules or loaders.
@@ -484,7 +487,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
     if (typeof ch?.clearFor !== 'function' || ch.clearFor(row, from, to) !== true) return false;
     return peopleClear(row)(from, to);
   };
-  town = createTownTransport({ rows, sceneId, heightAt, detail, problems, admit, pathHeightAt, obstacles,
+  town = createTownTransport({ rows, sceneId, heightAt, heightFor: groundOf, detail, problems, admit, pathHeightAt, obstacles,
     prepareAssembly(row) {
       const modules = prepareAssemblyModules();
       // Optional scene UI preparation is metadata-only and cannot block assembly.
@@ -495,7 +498,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
     // T-3557: the word a driven team gives for what pulled it up (team-drive.js).
     clearWhy: row => clearance(live, row, true).lastBlocker,
     routeClear: (row, a, b) => clearance(fixed, row, false)(a, b),
-    routeSupport: (row, pose) => teamSupportAt(row, pose, heightAt, supportByHorse.get(modelFor(row))),
+    routeSupport: (row, pose) => teamSupportAt(row, pose, groundOf(row), supportByHorse.get(modelFor(row))),
     carriageway,
     async makeAssembly(row) {
       const model = modelFor(row);
@@ -504,9 +507,10 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
         Array.isArray(people?.people) ? people : getPeople?.(), getAssemblyTools(),
       ]);
       if (!Array.isArray(directory?.people)) throw Error('town transport: this scene named people directory is unavailable');
-      if (!makeByHorse.has(model)) makeByHorse.set(model, createDrivenAssemblyLoader({
+      const loaderKey = row.tunnel_floor ? `${model}|${row.id}` : model;
+      if (!makeByHorse.has(loaderKey)) makeByHorse.set(loaderKey, createDrivenAssemblyLoader({
         sceneId, people: directory.people, profiles: config.profiles ?? [],
-        humanAssets: humans.assets, confidence, heightAt, horseSpec: config.horse_models[model], horseSupportDomain: supportByHorse.get(model),
+        humanAssets: humans.assets, confidence, heightAt: groundOf(row), horseSpec: config.horse_models[model], horseSupportDomain: supportByHorse.get(model),
         makeHitch, coatRecipe, driverLod: coarse ? 3 : 0, rampHeightAt: pathHeightAt,
         // T-3497: a teamster on foot is the scene's own figure of him, made as the layer makes it.
         createWalker: typeof humans.createActor === 'function'
@@ -517,7 +521,7 @@ export async function mountTownTransport({ sceneId, dataBase, people, getPeople 
         },
       }));
       // T-3497: phones and Light take a row's lighter level of the same vehicle, when it has one.
-      return makeByHorse.get(model)(coarse && row.vehicle_file_light
+      return makeByHorse.get(loaderKey)(coarse && row.vehicle_file_light
         ? { ...row, vehicle_file: row.vehicle_file_light, vehicle_glb_sha256: row.vehicle_glb_sha256_light } : row);
     },
     onActorsChanged(actors) {
