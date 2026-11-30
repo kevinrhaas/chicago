@@ -49,7 +49,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # 332 000, the compressed first-open limit unchanged.
 # T-3863: the Andreas engraving of Kerfoot's shanty in the burnt district, with dev's sources,
 # read 328 316; 336 000, the compressed first-open limit unchanged.
-INDEX_BUDGET = 336_000
+# T-3906 with the batch of 2026-11-30: the four gas-lamp street-name sources, with the Union Depot,
+# Stock Yards and clouds records of the same batch, read 336 354; 344 000, the compressed
+# first-open limit unchanged.
+INDEX_BUDGET = 344_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
