@@ -97,7 +97,8 @@
   "coal": {
    "hex": "#2f2d2b",
    "jitter": 0.08,
-   "what": "a coal dock's heaps"
+   "what": "a coal dock's heaps",
+   "layer": 1
   },
   "cordwood": {
    "hex": "#6b5743",
@@ -117,7 +118,32 @@
   "infield": {
    "hex": "#8f7556",
    "jitter": 0.1,
-   "what": "a ball ground's diamond, bare trodden earth"
+   "what": "a ball ground's diamond, bare trodden earth",
+   "layer": 1
+  },
+  "walk": {
+   "hex": "#a39783",
+   "jitter": 0.06,
+   "what": "a college yard's gravel walk",
+   "layer": 1
+  },
+  "lane": {
+   "hex": "#6c6457",
+   "jitter": 0.09,
+   "layer": 1,
+   "what": "a cinder lane, wheel-worn"
+  },
+  "path": {
+   "hex": "#8b806b",
+   "jitter": 0.07,
+   "layer": 2,
+   "what": "a path trodden across the cinders"
+  },
+  "weeds": {
+   "hex": "#5d6140",
+   "jitter": 0.14,
+   "layer": 1,
+   "what": "weeds and rank grass against a fence"
   }
  },
  "count": 17,

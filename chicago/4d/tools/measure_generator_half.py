@@ -736,8 +736,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # background (draft_emit.py, pure Python), restaling on none of the shared rows.
 # 1164 -> 1167 on 2026-11-28 (T-3846): the drug store at Clinton and Mather, the row north of
 # it and the frame row on the south-east corner, on the 1871 landmark archetype.
+# 1167 -> 1172 on 2026-11-30 (T-3888): the White Stockings' ball grounds, the old University
+# of Chicago and its fenced grounds, Rush Medical College and the Chicago Historical Society,
+# on the same landmark_1871 archetype, restaling on none of the shared rows.
 STATED = {
-    "assets": 1167,
+    "assets": 1172,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

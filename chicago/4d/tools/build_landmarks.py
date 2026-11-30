@@ -398,8 +398,29 @@ def shed_parts(f):
         parts.append(["box", 0, 0, eave + rise * 0.55, w * 0.18, rise * 0.55, d * 0.9, roof])
     hd = f.get("head")
     if hd:
-        parts.append(["box", 0, -d / 2 - hd["d"] / 2 + 0.5, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
-        parts.append(["gable", 0, -d / 2 - hd["d"] / 2 + 0.5, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+        # the head house across the shed's front (-z), or across its far end if it says "far"
+        sg = 1 if hd.get("end") == "far" else -1
+        zc = sg * (d / 2 + hd["d"] / 2 - 0.5)
+        parts.append(["box", 0, zc, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
+        parts.append(["gable", 0, zc, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+    ar = f.get("arches")
+    if ar:
+        # T-3888: a masonry front across the shed's near end (-z), its gable included, pierced by
+        # `n` round-headed arches the tracks run in through: each a dark opening with its head
+        # stepped in three courses, which is what a round arch reads as from the yard
+        n, aw, ah = ar["n"], ar["w"], ar["h"]
+        amat, t = ar.get("mat", "stone_pale"), 1.2
+        zf = -d / 2 - t / 2
+        parts.append(["box", 0, zf, 0, w + 1.0, eave + 1.0, t, amat])
+        parts.append(["gable", 0, zf, eave + 1.0, w + 1.0, rise, t, amat])
+        pitch = w / n
+        for k in range(n):
+            x = -w / 2 + pitch * (k + 0.5)
+            parts.append(["box", x, zf - t / 2 - 0.04, 0, aw, ah, 0.12, "glass_dark"])
+            y = ah
+            for fw, fh in ((0.86, 0.17), (0.62, 0.12), (0.34, 0.08)):
+                parts.append(["box", x, zf - t / 2 - 0.04, y, round(aw * fw, 2), round(aw * fh, 2), 0.12, "glass_dark"])
+                y += aw * fh
     return finish(parts)
 
 

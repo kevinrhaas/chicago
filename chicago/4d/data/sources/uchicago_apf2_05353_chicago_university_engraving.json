@@ -1,0 +1,24 @@
+{
+  "id": "uchicago_apf2_05353_chicago_university_engraving",
+  "type": "illustration",
+  "citation": "'The Chicago University', wood engraving with its newspaper caption, undated. University of Chicago Photographic Archive, Prints and Drawings 3, apf2-05353.",
+  "author": "unknown",
+  "date": "undated (after 1861: it speaks of 'the late Senator Douglas')",
+  "describes_date": "the University in the 1860s",
+  "repository": "University of Chicago Library, Special Collections Research Center. Committed at data/sources/assets/landmarks_1871_t3888/uchicago_apf2_05353_engraving.jpg.",
+  "url": "https://photoarchive.lib.uchicago.edu/db.xqy?one=apf2-05353.xml",
+  "locator": "Caption: 'The building is constructed of a fine quality of lime stone of a light shade'; the engraving shows the whole front with its walks and lawns.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "asset_use": "cross_check",
+  "verified": true,
+  "rights_note": "A nineteenth-century engraving; public domain.",
+  "access_notes": "Read 2026-11-30 (T-3888); sha256 c3469f27d4b26939132cd746eb17d2b574cee37d1ba8a838e4942b4e773b7a93.",
+  "what_it_supplies": [
+    "The stone, 'lime stone of a light shade'",
+    "The front walks and lawn"
+  ],
+  "what_it_does_not_supply": [
+    "Measured sizes"
+  ]
+}

@@ -35,17 +35,17 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1100,
-    "structures_reached": 136,
+    "structures_placed": 1105,
+    "structures_reached": 139,
     "structures_reached_by_grade": {
-      "inferred": 30,
-      "reconstructed": 106
+      "inferred": 32,
+      "reconstructed": 107
     },
     "structures_unreached_by_section": {
       "09": 602,
       "10": 1,
       "16": 63,
-      "outside the four sections": 298
+      "outside the four sections": 300
     },
     "school_section": {
       "parcels": {
@@ -2225,6 +2225,10 @@
       "note": null,
       "structures": [
         {
+          "id": "chicago_historical_society_1871",
+          "margin_m": 196.0
+        },
+        {
           "id": "recon_1835_north_a1_036",
           "margin_m": 60.4
         },
@@ -2343,6 +2347,10 @@
         {
           "id": "recon_1835_north_t1_061",
           "margin_m": 3.2
+        },
+        {
+          "id": "rush_medical_college_1871",
+          "margin_m": 142.9
         }
       ]
     },
@@ -2680,6 +2688,10 @@
         {
           "id": "land_sale_camp_shore",
           "margin_m": 117.4
+        },
+        {
+          "id": "white_stockings_ball_grounds_1871",
+          "margin_m": 29.8
         }
       ]
     },
@@ -40924,6 +40936,8 @@
       "tucker_smith_house_2140_prairie",
       "tucker_smith_house_2140_prairie_alley_building",
       "tucker_smith_house_2140_prairie_coach_house",
+      "university_grounds_1871",
+      "university_of_chicago_1871",
       "walker_house_1720_prairie",
       "walker_house_1720_prairie_coach_house",
       "washington_square_1871",

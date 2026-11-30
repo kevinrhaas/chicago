@@ -59,6 +59,7 @@ T1835 = ROOT / "assets" / "textures" / "chicago_1835_pbr"     # the 1835 town's 
 #: the 1835 maps are 1024 px PNG masters; a landmark embeds them at this size, as JPEG
 K1835_PX = 256
 BRICK = ROOT / "assets" / "textures" / "prairie_1904_brick"   # K03
+SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: painted lettering
 
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
 
@@ -100,6 +101,15 @@ MATERIALS = {
     # the 1835 kit's limestone and forged iron (small maps, where K02's stone is not)
     "rubble_stone": ("k1835", "masonry/limestone_rubble_lime_mortar", (1.0, 1.0, 1.0), 0.9, "walls", {}),
     "wrought_iron": ("k1835", "props/wrought_iron_forged", (1.0, 1.0, 1.0), 0.6, "iron", {}),
+    # T-3888: a ball ground's and a college yard's ground and timber work. Painted boards
+    # (a fence's lettered advertisements, a scoreboard, a sign over a gate) take their
+    # letters from the record's own `sheet` (a painted atlas, `assets/textures/
+    # landmark_1871_sheets/<name>.jpg`, and its layout `.json`), placed by explicit UVs
+    "lettered": ("sheet", None, (1.0, 1.0, 1.0), 0.85, "walls", {}),
+    "turf": (None, None, (0.16, 0.22, 0.08), 0.97, "walls", {}),
+    "dirt": ("k1835", "ground/lake_michigan_dune_sand", (0.62, 0.50, 0.40), 0.97, "walls", {}),
+    "canvas": (None, None, (0.82, 0.80, 0.74), 0.9, "roof", {}),
+    "flag": (None, None, (0.72, 0.12, 0.10), 0.9, "roof", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -180,8 +190,8 @@ def _image_bytes(src: Path) -> bytes:
 
 
 def texture_files() -> list:
-    """Every map a landmark may embed: mesh_inputs hashes them."""
-    return sorted({p for m in MATERIALS for p in _images(m).values()})
+    """Every map a landmark may embed: mesh_inputs hashes them (the painted sheets too)."""
+    return sorted({p for m in MATERIALS for p in _images(m).values()} | set(SHEETS.glob("*.jpg")) | set(SHEETS.glob("*.json")))
 
 
 class _Prim:
@@ -233,6 +243,30 @@ class Mesh:
 
     def quad(self, mat, a, b, c, d, conf, hint=None):
         self.face(mat, [a, b, c, d], conf, hint)
+
+    def face_uv(self, mat, pts, uvs, conf, hint):
+        """A planar convex polygon with its own UVs (glTF's, v down from the image's top):
+        a lettered board's cell of its sheet (T-3888)."""
+        n = (0.0, 0.0, 0.0)
+        for i, a in enumerate(pts):
+            b = pts[(i + 1) % len(pts)]
+            n = _add(n, ((a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]),
+                         (a[0] - b[0]) * (a[1] + b[1])))
+        if _dot(n, n) < 1e-14:
+            return
+        n = _unit(n)
+        if _dot(n, hint) < 0:
+            pts, uvs = list(reversed(pts)), list(reversed(uvs))
+            n = _mul(n, -1)
+        pr = self._prim(mat)
+        base = len(pr.pos)
+        for p, uv in zip(pts, uvs):
+            pr.pos.append(p)
+            pr.nrm.append(n)
+            pr.uv.append(uv)
+            pr.conf.append(conf)
+        for i in range(1, len(pts) - 1):
+            pr.idx += [base, base + i, base + i + 1]
 
     def box(self, mat, corners, conf, skip=()):
         """A convex hexahedron from its 8 corners: bottom 0-3, top 4-7, each ring the same way
@@ -1126,6 +1160,116 @@ def steps(m, blocks, p, conf):
                 conf, skip=("bottom",))
 
 
+# --------------------------------------------------------------------------- timber work (T-3888)
+# A ball ground's fence, stands and scoreboard, and a college yard's fence and walks, are
+# carpentry no masonry block describes: free posts and beams, sloping plank roofs, rows of
+# seats and painted boards. Each is in the footprint frame (x east, y north, z up, metres).
+
+
+def line_frame(a, b):
+    """A frame along the ground line a -> b, seen from the side on which a is to the left:
+    its outward normal is a -> b turned clockwise."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    t = (dx / L, dy / L)
+    return Frame((a[0], a[1]), t, (t[1], -t[0])), L
+
+
+def timber(m, t, conf):
+    """A post, beam or bench: `box` [x0, y0, x1, y1] from z[0] to z[1]; or a beam `w` wide
+    along `line` [[x, y], [x, y]] (at `d` off it, out toward its seen side); with `every`,
+    square posts `w` across, that far apart, along the line instead."""
+    mat = t.get("material", "wood_trim")
+    z0, z1 = t["z"]
+    if "box" in t:
+        x0, y0, x1, y1 = t["box"]
+        m.prism(mat, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1, conf)
+        return
+    fr, L = line_frame(*t["line"])
+    w, d = t.get("w", 0.15), t.get("d", 0.0)
+    depth = t.get("depth", w)
+    if t.get("every"):
+        n = max(1, round(L / t["every"]))
+        for k in range(n + 1):
+            s = L * k / n
+            fr.fbox(m, mat, max(0.0, s - w / 2), min(L, s + w / 2), z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
+    else:
+        fr.fbox(m, mat, 0.0, L, z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
+
+
+def slab(m, s, conf):
+    """A plank plane through four corners [[x, y, z] x 4], `t` thick below them: a stand's
+    sloping roof, a gallery's floor."""
+    top = [tuple(p) for p in s["pts"]]
+    th = s.get("t", 0.08)
+    m.box(s.get("material", "shingle"), [(p[0], p[1], p[2] - th) for p in top] + top, conf)
+
+
+def tiers(m, t, conf):
+    """A stand's seats: `n` rows, each `rise` higher and `tread` deeper than the one before,
+    climbing back from the front row's edge `line` (its seen side, the field, in front);
+    `z0` the front row's floor. Each row is a plank floor on a boarded riser and a bench
+    along its back."""
+    fr, L = line_frame(*t["line"])
+    n, rise, tread = t["n"], t.get("rise", 0.45), t.get("tread", 0.8)
+    z0 = t.get("z0", 0.5)
+    mat, bench = t.get("material", "boards"), t.get("bench", "wood_trim")
+    for i in range(n):
+        zf = z0 + i * rise
+        d1, d0 = -i * tread, -(i + 1) * tread
+        fr.fbox(m, mat, 0.0, L, 0.0 if i == 0 else zf - rise, zf, d0, d1, conf, skip=("bottom",))
+        # the bench: a seat plank 0.43 m up on a front board, 0.3 m deep, at the row's back
+        fr.fbox(m, bench, 0.0, L, zf + 0.38, zf + 0.44, d0 + 0.04, d0 + 0.36, conf)
+        fr.fbox(m, bench, 0.0, L, zf, zf + 0.38, d0 + 0.30, d0 + 0.33, conf, skip=("bottom", "top"))
+    if t.get("ends", True):   # the boarded ends of the rows
+        top = z0 + (n - 1) * rise
+        for s in (0.0, L):
+            pts = [fr.p(s, 0.0, 0.0), fr.p(s, z0, 0.0), fr.p(s, top, -(n - 1) * tread), fr.p(s, top, -n * tread),
+                   fr.p(s, 0.0, -n * tread)]
+            m.face(mat, pts, conf, (fr.t[0] * (1 if s else -1), fr.t[1] * (1 if s else -1), 0.0))
+
+
+_LAYOUT = {}
+
+
+def sheet_layout(name: str) -> dict:
+    if name not in _LAYOUT:
+        _LAYOUT[name] = json.loads((SHEETS / f"{name}.json").read_text())
+    return _LAYOUT[name]
+
+
+def lettered(m, p, conf, sheet):
+    """A painted board: the sheet's cell `board`, on the plane `d` off the ground line
+    `line`, from z[0] to z[1], read from the line's seen side. `back` boards it behind."""
+    fr, L = line_frame(*p["line"])
+    z0, z1 = p["z"]
+    d = p.get("d", 0.0)
+    u0, v0, u1, v1 = sheet_layout(sheet)["boards"][p["board"]]
+    m.face_uv("lettered", [fr.p(0.0, z0, d), fr.p(L, z0, d), fr.p(L, z1, d), fr.p(0.0, z1, d)],
+              [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], conf, fr.out)
+    if p.get("back"):
+        fr.fbox(m, p["back"], -0.05, L + 0.05, z0 - 0.05, z1 + 0.05, d - 0.06, d - 0.005, conf)
+
+
+def flag(m, f, conf, sheet=None):
+    """A flag flying from a pole's head, `flag` [w, h], out along `toward` (a unit (x, y));
+    painted from the sheet's `board` when it names one, else plain `material`."""
+    x, y, z = f["at"]
+    zt = z + f["h"]
+    fw, fh = f["flag"]
+    dx, dy = f.get("toward", (1.0, 0.0))
+    pts = [(x, y, zt - 0.1), (x + dx * fw, y + dy * fw, zt - 0.25), (x + dx * fw, y + dy * fw, zt - 0.25 - fh * 0.9),
+           (x, y, zt - 0.1 - fh)]
+    if f.get("board") and sheet:
+        u0, v0, u1, v1 = sheet_layout(sheet)["boards"][f["board"]]
+        uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        m.face_uv("lettered", pts, uvs, conf, (-dy, dx, 0.0))
+        m.face_uv("lettered", pts, uvs, conf, (dy, -dx, 0.0))
+        return
+    m.face(f.get("material", "flag"), pts, conf, (-dy, dx, 0.0))
+    m.face(f.get("material", "flag"), pts, conf, (dy, -dx, 0.0))
+
+
 def build(params: LandmarkParams) -> Mesh:
     params.validate()
     c = params.composition
@@ -1165,7 +1309,17 @@ def build(params: LandmarkParams) -> Mesh:
     for f in c.get("flagpoles") or []:
         x, y, z = f["at"]
         ring = [(x + 0.07 * math.cos(2 * math.pi * k / 6), y + 0.07 * math.sin(2 * math.pi * k / 6)) for k in range(6)]
-        m.prism("iron", ring, z, z + f["h"], base_conf)
+        m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
+        if f.get("flag"):
+            flag(m, f, base_conf, c.get("sheet"))
+    for t in c.get("timbers") or []:
+        timber(m, t, CONF.get(t.get("confidence"), base_conf))
+    for s in c.get("slabs") or []:
+        slab(m, s, CONF.get(s.get("confidence"), base_conf))
+    for t in c.get("tiers") or []:
+        tiers(m, t, CONF.get(t.get("confidence"), base_conf))
+    for p in c.get("lettered") or []:
+        lettered(m, p, CONF.get(p.get("confidence"), base_conf), c["sheet"])
     return m
 
 
@@ -1219,6 +1373,9 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
         if color == (1.0, 1.0, 1.0) and "alpha" not in extra:
             del mat["pbrMetallicRoughness"]["baseColorFactor"]
         imgs = _images(name)
+        if name == "lettered":   # T-3888: the record's own painted sheet
+            fab = params.composition["sheet"]
+            imgs = {"basecolor": SHEETS / f"{fab}.jpg"}
         for r_, src in imgs.items():
             if (fab, r_) not in image_of:
                 images.append({"name": src.stem.removesuffix("_web"), "mimeType": "image/jpeg",
@@ -1227,7 +1384,8 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
                 image_of[(fab, r_)] = len(textures) - 1
         if imgs:
             mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": image_of[(fab, "basecolor")], "texCoord": 0}
-            mat["normalTexture"] = {"index": image_of[(fab, "normal")], "texCoord": 0}
+            if "normal" in imgs:
+                mat["normalTexture"] = {"index": image_of[(fab, "normal")], "texCoord": 0}
         materials.append(mat)
         roles.setdefault(role, []).append(name)
         pos = [(round(p[0], 4), round(p[2], 4), round(-p[1], 4)) for p in pr.pos]

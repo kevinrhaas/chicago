@@ -1629,6 +1629,14 @@
   "pumping_works_grounds_1871": {
    "fate": "survives",
    "note": "Open ground before the pumping works (Kurz's 1866 lithograph): nothing on it is recorded burning; what burned here is the works' roof (chicago_pumping_station_1871, Andreas vol. 2, p. 742)."
+  },
+  "rush_medical_college_1871": {
+   "fate": "walls_stand",
+   "note": "Andreas's engraving 'Ruins, Rush Medical College' shows its brick walls standing after the fire."
+  },
+  "chicago_historical_society_1871": {
+   "fate": "walls_stand",
+   "note": "'The building was razed to the ground' (Andreas p. 514), yet his engraving of its ruins shows the basement's walls and one tall gable wall standing."
   }
  },
  "model": {

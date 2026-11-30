@@ -18,8 +18,10 @@ const {cityContextCard}=await import('../renderers/web/js/city-context.js');
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const doc=read('data/context/1871.json');
 const streetDoc=read('data/street_trees/1871.json');
-assert.equal(doc.trees.length,3543,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,6693,'the current street planting is preserved');
+// T-3888: the trees planted by hand on the University's grounds (data/context/1871/plan.json hand_trees).
+assert.equal(doc.trees.length,3563,'the current context planting is preserved');
+// T-3888: two fewer street trees, kept off the new landmarks' grounds and fronts.
+assert.equal(streetDoc.trees.length,6691,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

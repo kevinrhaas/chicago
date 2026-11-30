@@ -118,6 +118,10 @@ function faces(shape, w, h, d, segs) {
  * season's snow as a yard does (patchSeason, kind GROUND_SNOW_KIND).
  */
 const GROUND_LIFT_M = 0.015;
+// T-3888: a kind with a `layer` lies that many steps over the plain ground, so a path, a coal
+// heap's spread or a ball field's diamond reads over the yard or the turf it is laid on without
+// cutting a hole in it; the top layer stays under the tracks.
+const GROUND_LAYER_M = 0.003;
 const TRACK_LIFT_M = 0.024;
 const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
 const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
@@ -136,14 +140,14 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   const kinds = doc.ground_kinds ?? {};
   const h = (e, n) => terrain.surfaceHeight(e, n);
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
-  const emit = (a, b, c, rgb, jit) => {
+  const emit = (a, b, c, rgb, jit, lift) => {
     for (const [e, n] of [a, b, c]) {
       const k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
-      pos.push(e, h(e, n) + GROUND_LIFT_M, -n);
+      pos.push(e, h(e, n) + lift, -n);
       col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)));
     }
   };
-  const refine = (a, b, c, rgb, jit, depth) => {
+  const refine = (a, b, c, rgb, jit, depth, lift) => {
     const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]); const d1 = Math.hypot(c[0] - b[0], c[1] - b[1]); const d2 = Math.hypot(a[0] - c[0], a[1] - c[1]);
     const L = Math.max(d0, d1, d2);
     const wa = wet(a[0], a[1]); const wb = wet(b[0], b[1]); const wc = wet(c[0], c[1]);
@@ -153,21 +157,22 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     const bend = Math.abs(h(m[0], m[1]) - (h(a[0], a[1]) + h(b[0], b[1]) + h(c[0], c[1])) / 3) > GROUND_BEND_M;
     if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M))) {
       // halve along the longest edge
-      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
-      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
-      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1, lift); refine(q, b, c, rgb, jit, depth + 1, lift); }
+      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1, lift); refine(a, q, c, rgb, jit, depth + 1, lift); }
+      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1, lift); refine(q, b, c, rgb, jit, depth + 1, lift); }
       return;
     }
     // a triangle with one foot in the water is kept: it dips under the water's face at the
     // shore, so the ground meets the water there instead of stopping a triangle short of it
     if ((wa ? 1 : 0) + (wb ? 1 : 0) + (wc ? 1 : 0) > 1 || (wm && (wa || wb || wc))) return;
-    emit(a, b, c, rgb, jit);
+    emit(a, b, c, rgb, jit, lift);
   };
   for (const g of doc.grounds ?? []) {
     const first = pos.length / 9;
     for (const poly of g.polys ?? []) {
       const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
       const rgb = colourOfHex(kind.hex);
+      const lift = GROUND_LIFT_M + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M;
       const pts = poly.pts.slice();
       if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
       if (pts.length < 3) continue;
@@ -176,7 +181,7 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
         // wound counter-clockwise in (e, n), which seen from above is the face looking up
         const A = pts[i]; let B = pts[j]; let C = pts[k];
         if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
-        refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
+        refine(A, B, C, rgb, kind.jitter ?? 0.08, 0, lift);
       }
     }
     if (pos.length / 9 > first) ranges.push({ first, count: pos.length / 9 - first, ground: g });
