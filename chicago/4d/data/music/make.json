@@ -1,24 +1,7 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "The owner, 2026-11-30: jaunt openings and closings from the era overtures; host their 16 deliveries",
+  "request": "T-3923: the overture and finale cuts (score-overture-*, score-finale-*) were hosted by music workflow run 46525685048 and are verified in tools/audio-host-verification.json. Nothing to generate or host.",
   "cues": "",
   "max_usd": 0,
-  "host": [
-    "score/score-overture-1812.ogg",
-    "score/score-overture-1812.m4a",
-    "score/score-overture-1835.ogg",
-    "score/score-overture-1835.m4a",
-    "score/score-overture-1871.ogg",
-    "score/score-overture-1871.m4a",
-    "score/score-overture-1904.ogg",
-    "score/score-overture-1904.m4a",
-    "score/score-finale-1812.ogg",
-    "score/score-finale-1812.m4a",
-    "score/score-finale-1835.ogg",
-    "score/score-finale-1835.m4a",
-    "score/score-finale-1871.ogg",
-    "score/score-finale-1871.m4a",
-    "score/score-finale-1904.ogg",
-    "score/score-finale-1904.m4a"
-  ]
+  "host": []
 }
