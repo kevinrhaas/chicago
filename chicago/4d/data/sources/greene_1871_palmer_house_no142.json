@@ -1,0 +1,28 @@
+{
+  "id": "greene_1871_palmer_house_no142",
+  "type": "photograph",
+  "citation": "P. B. Greene, 'Palmer House, cor. State and Quincy Sts.', stereograph No. 142 of Views in Chicago & Vicinity Before and After the Fire, [1871]. Library of Congress Prints and Photographs Division, LOT 112054-1 (catalogue record 2025167949, '[1871] Palmer House'); another copy Chicago History Museum, ICHi-39580.",
+  "author": "P. B. Greene, photographer",
+  "date": "1871",
+  "describes_date": "1870-10-09/1871-10-08",
+  "repository": "Library of Congress (catalogue record only; no digital image online when read) and the Chicago History Museum, whose web copy (greatchicagofire.org, item ichi-39580, 'The Palmer House before the Fire') was read. Not committed.",
+  "url": "https://www.loc.gov/item/2025167949/",
+  "locator": "One half of the stereo pair: the first Palmer House from across State Street to the south-west, its State Street front and the corner, and the Quincy Street wing running away to the right: the ground storey and four tall storeys at the corner, five lower storeys along Quincy Street, the windows square-headed under cornices, then segmental under hoods, then round-arched, rusticated piers, two rows of ornate dormers in the mansard, and round arches along Quincy Street at the ground.",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "A stereograph published in 1871: public domain in the United States. The Chicago History Museum's web copy is marked 'all rights reserved by the CHM', so that copy is read and nothing is committed or derived from its pixels; a Library of Congress or Newberry copy would be the one to commit.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3918) in the Chicago History Museum's web copy (greatchicagofire.org/item/ichi-39580) and a larger copy of the same print on WTTW's site; the Library of Congress record 2025167949 was found by its catalogue search and has no image online. No camera is solved on it: the build reads its storeys, windows and piers into the view of Andreas's engraving (p. 509), which was drawn from the same spot.",
+  "note": "The first photograph of the 1870 Palmer House found for this project. It agrees with Andreas's engraving on the masses and differs in the windows, which the engraving drew as tall round-heads throughout; the photograph's window heads are followed.",
+  "what_it_supplies": [
+    "the corner's four tall storeys and the Quincy Street wing's five lower ones under one cornice",
+    "the window heads storey by storey (square under cornices, segmental under hoods, round-arched at the top), the rusticated piers and the dormers",
+    "the Quincy Street ground-storey arcade"
+  ],
+  "what_it_does_not_supply": [
+    "measured heights (no camera solved; heights come through the engraving's camera)",
+    "the Quincy Street front's far end and the rear",
+    "colour"
+  ]
+}

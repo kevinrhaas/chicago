@@ -1464,6 +1464,10 @@
   "palmer_house_1871": {
    "fate": "walls_stand"
   },
+  "second_presbyterian_church_1871": {
+   "fate": "walls_stand",
+   "note": "Burned out; its walls and tower stood, as the Clark album's photograph of the ruins shows."
+  },
   "tribune_building_1871": {
    "fate": "walls_stand",
    "burning_by": {

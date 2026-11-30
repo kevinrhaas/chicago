@@ -656,9 +656,9 @@
     "field_leiter_1871__store_1868_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 2649116,
+      "bytes": 3032268,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "85ed85f40eabcca172c3c1ef2f553cf302102a22b1382fee3c6f08432d93ddf9",
+      "inputs_sha256": "59b88e719e92608e61251177d3522e54bd2ed2952dd6ce5c13ae78daa515ad6d",
       "kind": "generated",
       "phase_id": "store_1868_1871",
       "structure_id": "field_leiter_1871"
@@ -4410,9 +4410,9 @@
     "palmer_house_1871__hotel_1870_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 2366436,
+      "bytes": 1853144,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9f4a389c6e419b3546e0ac00287ece3cc08789ab76b9c9edb920a5c03ef7a3e7",
+      "inputs_sha256": "e53c1809ab7726d38ec6728202d469d85cf4d4480f0a3c9414714257452d7bf0",
       "kind": "generated",
       "phase_id": "hotel_1870_1871",
       "structure_id": "palmer_house_1871"
@@ -10361,6 +10361,16 @@
       "phase_id": "draft_1904",
       "structure_id": "sears_meeker_house_1815_prairie_coach_house"
     },
+    "second_presbyterian_church_1871__church_1851_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1136008,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "11a55991abba2022fa7848d15858e76f76c50f9bdce5cc696b10c7fefdafedae",
+      "kind": "generated",
+      "phase_id": "church_1851_1871",
+      "structure_id": "second_presbyterian_church_1871"
+    },
     "second_presbyterian_church_1936_michigan__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
@@ -10661,12 +10671,12 @@
       "triangles": 97749
     },
     "terrain__e1871_prefire.glb": {
-      "kind": "generated",
-      "generator": "generators/city_1871_emit.py",
-      "terrain_epoch": "e1871_prefire",
-      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "baked_ao": false,
       "bytes": 21035700,
-      "baked_ao": false
+      "generator": "generators/city_1871_emit.py",
+      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "kind": "generated",
+      "terrain_epoch": "e1871_prefire"
     },
     "thomas_church_store__frame_1834.glb": {
       "archetype": "frame_storefront",
@@ -10873,12 +10883,12 @@
       "triangles": 2
     },
     "water__e1871_prefire.glb": {
-      "kind": "generated",
-      "generator": "generators/city_1871_emit.py",
-      "terrain_epoch": "e1871_prefire",
-      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "baked_ao": false,
       "bytes": 1780,
-      "baked_ao": false
+      "generator": "generators/city_1871_emit.py",
+      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "kind": "generated",
+      "terrain_epoch": "e1871_prefire"
     },
     "water_tower_grounds_1871__grounds_1867_1871.glb": {
       "archetype": "landmark_1871",
