@@ -88,7 +88,7 @@ body.ps-shell{background:var(--bg)}
 .chip.r-admin{background:color-mix(in srgb,var(--brand) 22%,var(--surface-2));color:var(--brand-2)}
 .chip.r-wait{background:color-mix(in srgb,var(--warning) 18%,var(--surface-2));color:var(--warning)}
 .chip.r-new{background:transparent;border:1px dashed var(--border);color:var(--text-2)}
-.chip.k-message{color:var(--info)} .chip.k-bug{color:var(--brand-2)} .chip.k-crash,.chip.k-error{color:var(--danger)} .chip.k-context{color:var(--warning)}
+.chip.k-message{color:var(--info)} .chip.k-bug{color:var(--brand-2)} .chip.k-crash,.chip.k-machine,.chip.k-error{color:var(--danger)} .chip.k-context{color:var(--warning)}
 .chip.phase{background:color-mix(in srgb,var(--brand) 20%,var(--surface-2));color:var(--brand-2)}
 
 /* needs attention */
@@ -140,7 +140,7 @@ body.ps-shell{background:var(--bg)}
 /* inbox */
 .inbox{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .inbox-item{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);display:grid;gap:6px;background:var(--surface)}
-.inbox-item.k-crash,.inbox-item.k-error{border-left:3px solid var(--danger)}
+.inbox-item.k-crash,.inbox-item.k-machine,.inbox-item.k-error{border-left:3px solid var(--danger)}
 .inbox-item.k-context{border-left:3px solid var(--warning)}
 .inbox-item.k-message{border-left:3px solid var(--info)}
 .inbox-item .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px}

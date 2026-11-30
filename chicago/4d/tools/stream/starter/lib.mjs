@@ -312,6 +312,55 @@ export async function signInPass(g, { sa, uid, now }) {
   return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(jwt) ? jwt : '';
 }
 
+// ---- A machine that went early (the owner, 2026-11-30: "if Bill is using it and his instance
+// crashes will I get a record, a notification, something in the console" — yes) ------------
+/** An access token as the Firebase project's admin account, for Firestore only, five minutes:
+ * the same Token Creator grant the sign-in pass uses (setup.sh), so no new permission. */
+export async function firestoreToken(g, sa) {
+  if (!sa) return '';
+  const r = await g.call(`https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(sa)}:generateAccessToken`,
+    { method: 'POST', body: JSON.stringify({ scope: ['https://www.googleapis.com/auth/datastore'], lifetime: '300s' }) });
+  return r.ok ? String(r.body?.accessToken || '') : '';
+}
+/** One `bugs/machine-<name>` row of kind `machine` for a session the sweep found gone early:
+ * the same inbox, crash count and email as a crash in the browser (firebase/functions/index.js
+ * chicagoBug, which fills in the player's address from visitors/<uid>). Every field the
+ * browser's own report has, so the console reads it the same way. */
+export function lostMachineWrite({ projectId = FIREBASE_PROJECT, name, s }) {
+  const mins = Math.max(0, Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000));
+  const gpu = String(s.gpu || 'l4').toUpperCase();
+  const where = [gpu, s.zone].filter(Boolean).join(' · ');
+  const comment = `The cloud play machine for ${s.year || 'a year'} went ${mins} minute${mins === 1 ? '' : 's'} into the session, before it could say it was ending: ${s.spot === false ? 'it stopped' : 'Google took the Spot machine back, or it stopped'} (${where}). The player's stream will have frozen or gone black; starting again gets a new machine.`;
+  const S = (v, max) => ({ stringValue: String(v ?? '').slice(0, max) });
+  const fields = {
+    uid: S(s.uid, 128), email: S('', 254), kind: S('machine', 10), comment: S(comment, 4000), year: S(s.year, 10),
+    site: S(s.site === 'dev' ? 'dev' : 'live', 10), build: S('', 80), device: S(`Cloud play ${where}`, 160), gpu: S(gpu, 200),
+    place: S(name, 200), link: S('', 600), page: S('cloud play', 300), env: S('', 20000), errors: S('', 8000), steps: S('', 20000), shot: S('', 900000),
+  };
+  return {
+    update: { name: `projects/${projectId}/databases/(default)/documents/bugs/machine-${name}`, fields },
+    updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+    currentDocument: { exists: false },
+  };
+}
+/** File the rows; best effort, never throws. → how many were written. */
+export async function reportLost(g, { sa, lost, projectId = FIREBASE_PROJECT, fetchFn = fetch }) {
+  if (!lost.length) return 0;
+  try {
+    const token = await firestoreToken(g, sa);
+    if (!token) return 0;
+    let n = 0;
+    for (const { name, s } of lost) {
+      const res = await fetchFn(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents:commit`, {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ writes: [lostMachineWrite({ projectId, name, s })] }),
+      });
+      if (res.ok) n++;
+    }
+    return n;
+  } catch { return 0; }
+}
+
 /** The instance the starter asks for. */
 export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '', play = '', maxSeconds = MAX_RUN_SECONDS, idleSeconds = 0 }) {
   // Console phase 3: the console's settings may shorten the run (one to two hours) and set the

@@ -69,6 +69,11 @@ image from before stages still works: the screen folds the machine's steps into 
   machine as the starter would (and on demand only if none), in the same zones, deletes it at
   once, and logs what was free. At most one machine-minute an hour, about $1 for the week. The
   tally is at `<starter>/probe`.
+* Every five minutes Cloud Scheduler calls `/sweep`: a session whose machine is gone before its
+  two hours (Spot took it back, or it died) is closed and filed as `bugs/machine-<name>` in
+  Firestore, written as the Firebase admin account through the sign-in pass's own grant. It shows
+  in the console's inbox as "Cloud machine lost", counts as a crash, and the `chicagoBug` function
+  emails the owner (the automatic cap: 3 a person a day).
 * The $100 budget's 100 % alert reaches `/budget`, which deletes every machine and stops the starter
   until next month or until an admin calls `/resume`.
 * The starter reads rights in the Firebase project (chicago-61643) with the player's own token, as

@@ -7,7 +7,8 @@
 // admin already let in, so nobody can use these to write to strangers:
 //
 //   messages/{id}    the public site's contact page  → the project's inbox, reply-to the writer
-//   bugs/{id}        a bug, a crash, a display reset → the project's inbox (errors are not
+//   bugs/{id}        a bug, a crash, a display reset, a cloud machine lost (the starter's
+//                    machine-<name> rows) → the project's inbox (errors are not
 //                    mailed; automatic ones at most 3 a person or device a day)
 //   waitlist/{email} a player asked for cloud play   → the project's inbox, reply-to them
 //   invites/{id}     an admin ticked "Email them"    → that person: a sign-in link (Admin SDK)
@@ -86,11 +87,16 @@ export const chicagoBug = onDocumentCreated({ ...OPTS, document: 'bugs/{id}' }, 
   const snap = event.data;
   if (!snap) return;
   const report = snap.data();
-  if (!['bug', 'crash', 'context'].includes(report.kind)) return;   // errors are kept, not mailed
+  if (!['bug', 'crash', 'context', 'machine'].includes(report.kind)) return;   // errors are kept, not mailed
+  // A lost cloud machine (the starter's row) carries the player's account id only: name them.
+  if (report.kind === 'machine' && !report.email && report.uid) {
+    report.email = String((await db.doc(`visitors/${report.uid}`).get().catch(() => null))?.get?.('email') || '');
+    if (report.email) await snap.ref.update({ email: report.email }).catch(() => {});
+  }
   // One person (or, not signed in, one device) cannot fill the inbox: a looping crash, a
   // stuck key. The page caps itself too; this is the cap the page cannot skip.
   const limit = report.kind === 'bug' ? LIMITS.bug : LIMITS.auto;
-  const auto = (k) => k === 'crash' || k === 'context';
+  const auto = (k) => k === 'crash' || k === 'context' || k === 'machine';
   const same = report.uid ? db.collection('bugs').where('uid', '==', report.uid) : db.collection('bugs').where('device', '==', report.device || '');
   const since = Date.now() - limit.per;
   const recent = (await same.get()).docs.filter((d) => d.id !== snap.id && d.get('mail') === 'sent'

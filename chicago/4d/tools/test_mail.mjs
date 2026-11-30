@@ -67,6 +67,7 @@ assert.equal(oneLine('a\nb\t  c'), 'a b c');
   const m = bugEmail({ report: { kind: 'crash', site: 'dev', year: '1904', email: '', device: 'phone · iPhone · Safari 18' }, link: `${pageUrl('dev', 'visitors')}?bug=ID1` });
   assert.equal(m.subject, '4D Chicago [dev] — Crash — 1904 — not signed in');
   assert.ok(m.html.includes('?bug=ID1') && m.text.includes('Device: phone · iPhone · Safari 18'));
+  { const lost = bugEmail({ report: { kind: 'machine', site: 'live', year: '1904', email: 'b@example.com', comment: 'went early' }, link: 'https://x.test/' }); assert.match(lost.subject, /Cloud machine lost — 1904 — b@example\.com/, 'a lost cloud machine is named in the subject'); }
   const b = bugEmail({ report: { kind: 'bug', site: 'live', year: '1835', email: 'v@example.com', comment: 'the door sticks' }, link: 'https://x.test/' });
   assert.equal(b.subject, '4D Chicago — Bug report — 1835 — v@example.com');
   assert.equal(b.replyTo, 'v@example.com');

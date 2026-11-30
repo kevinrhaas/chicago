@@ -118,7 +118,7 @@ export function messageEmail({ message = {}, link, to = INBOX }) {
   return mail({ to, subject, heading, quote: String(message.message || '').slice(0, 5000), facts, link, button: 'Open the visitors page', foot, reply: message.email });
 }
 
-export const BUG_WORD = Object.freeze({ bug: 'Bug report', crash: 'Crash', context: 'Display reset', error: 'Error' });
+export const BUG_WORD = Object.freeze({ bug: 'Bug report', crash: 'Crash', context: 'Display reset', error: 'Error', machine: 'Cloud machine lost' });
 
 /** A bug report, a crash or a display reset (bug-report.js). To the project's inbox. */
 export function bugEmail({ report = {}, link, to = INBOX }) {

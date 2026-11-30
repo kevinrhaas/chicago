@@ -15,6 +15,9 @@
  *   POST /resume               an admin turns the starter back on after a budget stop
  *   POST /probe?secret=…       Cloud Scheduler, hourly for a week: is a GPU machine to be had?
  *   GET  /probe                that week's tally (no names, no addresses)
+ *   POST /sweep?secret=…       Cloud Scheduler, every five minutes: sessions whose machine went early
+ *                              are closed and filed as bugs/machine-<name> (the console's inbox, and
+ *                              an email to the owner through the chicagoBug function)
  *   GET  /health
  *   GET  /admin/machines, POST /admin/stop-all, GET /admin/ledgers, GET|POST /admin/settings
  *                              the console's Cost and keys page, admins only (admin.mjs)
@@ -22,7 +25,7 @@
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
-import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf } from './lib.mjs';
+import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, DEV_ORIGIN, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, reportLost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf } from './lib.mjs';
 import { adminRoutes, settingsReader, defaultsFrom, withCap, SETTINGS_PATH } from './admin.mjs';
 
 const env = process.env;
@@ -84,13 +87,22 @@ async function sweep() {
   const all = await g.machines();
   for (const m of all) if (m.status === 'TERMINATED' || m.status === 'STOPPED') await g.remove(m.zone, m.name);
   const live = new Set(all.filter((m) => m.status !== 'TERMINATED' && m.status !== 'STOPPED').map((m) => m.name));
+  // The sessions this sweep closed as gone early (not at the two-hour limit): each becomes a
+  // report in the console's inbox and an email to the owner (reportLost). Reset on each try,
+  // since withLedger runs again when another write got there first.
+  let lost = [];
   await withLedger((d) => {
     let changed = false;
+    lost = [];
     for (const [name, s] of Object.entries(d.sessions ?? {})) {
-      if (!s.end && !live.has(name)) { s.end = new Date(Math.min(Date.now(), Date.parse(s.start) + 7200e3)).toISOString(); s.ended = goneEnding(s); changed = true; }
+      if (!s.end && !live.has(name)) {
+        s.end = new Date(Math.min(Date.now(), Date.parse(s.start) + 7200e3)).toISOString(); s.ended = goneEnding(s); changed = true;
+        if (s.ended === 'gone') lost.push({ name, s: { ...s } });
+      }
     }
     return changed ? d : null;
   });
+  if (lost.length) await reportLost(g, { sa: FIREBASE_SA, lost });
   const running = all.filter((m) => live.has(m.name));
   await tidyNames(running);
   return running;
@@ -139,7 +151,7 @@ const routes = {
     // well before the machine has booted and asks for its certificate.
     const made = (await g.machines().catch(() => [])).find((m) => m.name === out.name);
     if (made) await nameMachine(made);
-    await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, uid: p.uid, by: p.admin ? 'admin' : 'player' }; return d; });
+    await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, uid: p.uid, by: p.admin ? 'admin' : 'player', site: req.headers.origin === DEV_ORIGIN ? 'dev' : 'live' }; return d; });
     return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, zone: out.zone, spentThisMonth: Number(used.dollars.toFixed(2)) }];
   },
   'GET /status': async (req, url) => {
@@ -220,6 +232,13 @@ const routes = {
       if (await g.saveObject(BUCKET, 'probe/log.json', generation, cur)) break;
     }
     return [200, { ok: true, ...row }];
+  },
+  // Every five minutes (Cloud Scheduler, setup.sh): close the sessions whose machine is gone, so
+  // a machine that dies is reported within minutes even when nobody opens the console.
+  'POST /sweep': async (req, url) => {
+    if (!env.BUDGET_SECRET || url.searchParams.get('secret') !== env.BUDGET_SECRET) return [403, { ok: false }];
+    const live = await sweep();
+    return [200, { ok: true, live: live.length }];
   },
   'GET /probe': async () => {
     const { data: log } = await g.object(BUCKET, 'probe/log.json', { rows: [] });

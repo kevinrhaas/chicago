@@ -226,7 +226,7 @@ const VIEWS = {
   inbox() {
     const items = [];
     for (const m of S.messages || []) items.push({ type: 'message', at: m.at, m });
-    for (const b of S.bugs || []) items.push({ type: b.kind === 'crash' ? 'crash' : 'bug', at: b.at, b });
+    for (const b of S.bugs || []) items.push({ type: b.kind === 'crash' || b.kind === 'machine' ? 'crash' : 'bug', at: b.at, b });
     items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     const KINDS = [['all', 'Everything'], ['message', 'Messages'], ['bug', 'Bug reports'], ['crash', 'Crashes']];
     const count = k => items.filter(i => (k === 'all' || i.type === k) && (!S.inboxSite || i.type === 'message' || i.b.site === S.inboxSite)).length;
@@ -326,7 +326,7 @@ function messageItem(m) {
   li.append(el('div', { class: 'meta' }, [h('span', 'chip k-message', 'Message'), h('b', null, m.name || '—'), mail, h('span', null, m.topic || ''), h('span', 'muted', when(m.at))]), h('p', 'body', m.message || ''));
   return li;
 }
-const KIND_WORDS = { bug: 'Bug report', crash: 'Crash', context: 'Display reset', error: 'Error' };
+const KIND_WORDS = { bug: 'Bug report', crash: 'Crash', context: 'Display reset', error: 'Error', machine: 'Cloud machine lost' };
 function bugItem(b) {
   const li = el('li', { class: `inbox-item k-${b.kind || 'bug'}`, id: `bug-${b.id}` });
   const who = b.email ? el('a', { href: `mailto:${b.email}?subject=${encodeURIComponent('Re: your 4D Chicago report')}`, text: b.email }) : h('span', 'muted', 'not signed in');

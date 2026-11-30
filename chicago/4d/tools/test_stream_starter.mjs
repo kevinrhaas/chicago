@@ -349,4 +349,33 @@ ok(!r.ok, 'a link that is not an sslip.io stream is never followed');
 r = await startCloud({ year: '1835', account, config: { streamStarter: 'https://s.run.app' }, fetchFn: async () => ({ status: 429, json: async () => ({ ok: false, why: 'busy', message: 'All 1 cloud machine is in use.' }) }) });
 ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly');
 
+// ---- a machine that went early is reported (the owner, 2026-11-30) ------------------------
+{
+  const s = { start: '2026-11-30T17:00:00Z', end: '2026-11-30T17:34:10Z', year: '1904', spot: true, gpu: 'l4', zone: 'us-central1-a', uid: 'u-bill', by: 'player', site: 'live', ended: 'gone' };
+  const w = lib.lostMachineWrite({ name: 'stream-1904-ab12', s });
+  const { BUG_FIELDS, BUG_LIMITS } = await import('../renderers/web/js/bug-report.js');
+  const keys = [...Object.keys(w.update.fields), ...w.updateTransforms.map((t) => t.fieldPath)];
+  ok(JSON.stringify(keys.slice().sort()) === JSON.stringify(BUG_FIELDS.slice().sort()), 'a lost machine is a bug row with exactly the browser report\'s fields, so the console reads it the same');
+  ok(Object.entries(w.update.fields).every(([k, v]) => v.stringValue.length <= BUG_LIMITS[k]), 'every field within the report\'s limits');
+  ok(w.update.name.endsWith('/documents/bugs/machine-stream-1904-ab12') && w.currentDocument.exists === false, 'one row per machine, never written twice');
+  ok(w.update.fields.kind.stringValue === 'machine' && w.update.fields.uid.stringValue === 'u-bill' && w.update.fields.year.stringValue === '1904', 'kind machine, the player\'s account and the year');
+  ok(/34 minutes into the session/.test(w.update.fields.comment.stringValue) && /L4 · us-central1-a/.test(w.update.fields.device.stringValue), 'it says how long it ran and where');
+  ok(w.update.fields.site.stringValue === 'live' && lib.lostMachineWrite({ name: 'n', s: { ...s, site: 'dev' } }).update.fields.site.stringValue === 'dev', 'live or dev, as the player started it');
+  // Filed as the Firebase admin account through the sign-in pass's own grant; best effort.
+  const calls = [];
+  const g = { call: async (url, init) => { calls.push(url); return { ok: true, body: { accessToken: 'tok' } }; } };
+  const sent = [];
+  const n = await lib.reportLost(g, { sa: 'firebase-adminsdk@p.iam.gserviceaccount.com', lost: [{ name: 'm1', s }, { name: 'm2', s }], fetchFn: async (url, init) => { sent.push({ url, init }); return { ok: true }; } });
+  ok(n === 2 && /:generateAccessToken$/.test(calls[0]) && sent.every((x) => x.init.headers.Authorization === 'Bearer tok' && /documents:commit$/.test(x.url)), 'reportLost files each one with a five-minute Firestore token');
+  ok(await lib.reportLost(g, { sa: '', lost: [{ name: 'm1', s }], fetchFn: async () => { throw new Error('no'); } }) === 0
+    && await lib.reportLost({ call: async () => { throw new Error('down'); } }, { sa: 'x', lost: [{ name: 'm1', s }] }) === 0, 'and never throws');
+  const server = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  const sweep = server.slice(server.indexOf('async function sweep()'), server.indexOf('\n}\n', server.indexOf('async function sweep()')));
+  ok(/lost = \[\];/.test(sweep) && /s\.ended === 'gone'\) lost\.push/.test(sweep) && /reportLost\(g, \{ sa: FIREBASE_SA, lost \}\)/.test(sweep), 'the sweep reports only sessions gone early, not the two-hour limit');
+  ok(/'POST \/sweep': async \(req, url\) => \{\n\s+if \(!env\.BUDGET_SECRET \|\| url\.searchParams\.get\('secret'\) !== env\.BUDGET_SECRET\) return \[403/.test(server), '/sweep answers only the scheduler\'s secret');
+  ok(/chicago-stream-sweep[\s\S]*--schedule "\*\/5 \* \* \* \*"[\s\S]*\/sweep\?secret=/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'setup.sh calls it every five minutes');
+  const fn = fs.readFileSync(path.join(HERE, '../firebase/functions/index.js'), 'utf8');
+  ok(/\['bug', 'crash', 'context', 'machine'\]\.includes\(report\.kind\)/.test(fn) && /k === 'machine'/.test(fn) && /visitors\/\$\{report\.uid\}/.test(fn), 'the function emails it like a crash (the automatic cap), naming the player');
+}
+
 console.log(`PASS stream starter: ${passed} checks (tokens, rights as the player, the machine, zones and on demand, hours and dollars, scripts, the cloud button)`);

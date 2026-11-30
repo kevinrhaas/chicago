@@ -156,7 +156,7 @@ FormSubmit, no mail app, and nothing a stranger can use to write to anyone.
   | Trigger | On a new | Goes to |
   |---|---|---|
   | `chicagoMessage` | `messages/<id>` (the contact page) | the project's inbox, reply-to the writer |
-  | `chicagoBug` | `bugs/<id>` of kind bug, crash or context | the project's inbox, with a link to the report; at most 3 automatic and 10 bug emails a person (or device) a day; errors are not mailed |
+  | `chicagoBug` | `bugs/<id>` of kind bug, crash, context or machine (the cloud starter's `machine-<name>` row when a machine goes early; the player named from `visitors/<uid>`) | the project's inbox, with a link to the report; at most 3 automatic and 10 bug emails a person (or device) a day; errors are not mailed |
   | `chicagoWaitlist` | `waitlist/<email>` (Join the cloud waitlist) | the project's inbox, reply-to the player |
   | `chicagoInvite` | `invites/<id>` (the Admin sheet) | the person given rights: "<admin> gave you cloud play" with a sign-in link to the launch page; at most 3 to one person in 10 minutes |
 
