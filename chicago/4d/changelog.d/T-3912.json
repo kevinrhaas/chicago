@@ -1,0 +1,8 @@
+{
+  "title": "Every year link on the website opens the launch screen",
+  "kind": "change",
+  "items": [
+    "The website's year tiles and Go to buttons now open the launch screen with that year already chosen.",
+    "Play here or the cloud is picked there, after the System check."
+  ]
+}
