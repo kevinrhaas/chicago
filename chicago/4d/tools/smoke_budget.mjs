@@ -182,6 +182,10 @@ const COVERAGE = [
   // vendored Polecat Shell is read by it alone. tools/test_console.mjs is its gate.
   ['renderers/web/visitors.html', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/js/console.js', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/js/console-kit.js', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/js/console-control.js', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/js/console-costs.js', NONE, 'the admin console page: test_console.mjs'],
+  ['renderers/web/js/console-archive.js', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/js/visitors.js', NONE, 'the admin console\'s data helpers: test_console.mjs'],
   ['renderers/web/css/console.css', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/vendor/MANIFEST', NONE, 'the vendored-code register: prose, never fetched'],

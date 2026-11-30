@@ -17,6 +17,11 @@ import { initShell, rightPanel } from '../vendor/polecat-shell-0.6.3/shell.js';
 import { el, toast, modal, confirmDialog } from '../vendor/polecat-shell-0.6.3/ui.js';
 import { icon } from '../vendor/polecat-shell-0.6.3/icons.js';
 import { configure as configureTheme, applyTheme, getTheme, setTheme } from '../vendor/polecat-shell-0.6.3/theme.js';
+import * as kit from './console-kit.js';
+import { h, btn, card, stat, bars, columns, unreadable, table, rightChips, statusDot, STATE_WORD } from './console-kit.js';
+import control from './console-control.js';
+import costs from './console-costs.js';
+import archive from './console-archive.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { configured, signedInUser } from './sign-in.js';
 import { listVisitors, listVisits, listMessages, listBugs, getBug } from './visitor-store.js';
@@ -57,83 +62,31 @@ const SECTIONS = [
   { key: 'cloud', label: 'Cloud play', icon: 'rocket' },
   { group: 'Data' },
   { key: 'export', label: 'Export', icon: 'download' },
-  { group: 'Planned' },
-  { key: 'control', label: 'Control', icon: 'shield' },
-  { key: 'costs', label: 'Cost and keys', icon: 'key' },
-  { key: 'archive', label: 'Archive', icon: 'archive' },
-  { key: 'reports', label: 'Reports', icon: 'chart' },
   { group: 'System' },
   { key: 'settings', label: 'Settings', icon: 'settings' },
 ];
+// Each later phase is a module of its own (console-control.js, console-costs.js,
+// console-archive.js): { sections: [{ key, label, icon, after }], views: { key(ctx) },
+// subs: { key }, load?(ctx), demo?(ctx), personExtras?(ctx, p), attention?(ctx) }. A section
+// goes in the rail after the key it names.
+const PHASES = [control, costs, archive];
+for (const ph of PHASES) for (const sec of ph.sections || []) {
+  const at = SECTIONS.findIndex(x => x.key === sec.after);
+  SECTIONS.splice(at < 0 ? SECTIONS.length - 2 : at + 1, 0, { key: sec.key, label: sec.label, icon: sec.icon });
+}
 const LABEL = Object.fromEntries(SECTIONS.filter(s => s.key).map(s => [s.key, s.label]));
 const LOGO = '<svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 16H16M16 16L7 7M16 16L7 25"/></svg>';
 
 let shell = null, view = null, title = null, sub = null, current = 'overview';
 
-// ---- small builders -----------------------------------------------------------------------
-const h = (tag, cls, text) => el(tag, { class: cls || null, text: text ?? null });
-const btn = (text, { kind = '', ic = '', onclick, title: t } = {}) => el('button', { class: `btn ${kind}`.trim(), type: 'button', title: t || null, html: `${ic ? icon(ic, 16) : ''}<span>${text}</span>`, onclick });
-function card(head, body, { cls = '', actions = [] } = {}) {
-  const c = el('section', { class: `card ${cls}`.trim() });
-  if (head) c.append(el('div', { class: 'card-head' }, [h('h2', null, head), el('span', { class: 'sp' }), ...actions]));
-  c.append(...[].concat(body).filter(Boolean));
-  return c;
-}
-function stat({ k, v, d, go, tone = '', meter }) {
-  const s = el('div', { class: `card stat ${tone} ${go ? 'hover' : ''}`.trim(), role: go ? 'button' : null, tabindex: go ? '0' : null });
-  s.append(h('div', 'k', k), h('div', 'v', v), h('div', 'd', d || ''));
-  if (meter != null) { const m = el('span', { class: 'meter' }); const i = el('i'); i.style.width = `${Math.min(100, 100 * meter).toFixed(1)}%`; m.append(i); s.append(m); }
-  if (go) { s.onclick = () => go(); s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
-  return s;
-}
-/** One series of horizontal bars, single hue, each with its own hover title. */
-function bars(pairs, { unit = 'entries' } = {}) {
-  const ul = el('ul', { class: 'bars' });
-  if (!pairs.length) { ul.append(h('li', 'none', 'Nothing yet.')); return ul; }
-  const max = Math.max(1, ...pairs.map(p => p[1]));
-  for (const [label, n] of pairs) {
-    const li = el('li', { title: `${label}: ${n} ${unit}` });
-    const bar = el('span', { class: 'track' }); const i = el('i'); i.style.width = `${(100 * n / max).toFixed(1)}%`; bar.append(i);
-    li.append(h('span', 'lbl', label), bar, h('b', null, String(n)));
-    ul.append(li);
-  }
-  return ul;
-}
-/** Columns for a run of days (a level over time). */
-function columns(pairs, { unit = 'entries' } = {}) {
-  const max = Math.max(1, ...pairs.map(p => p[1]));
-  const wrap = el('div', { class: 'cols', role: 'img', 'aria-label': pairs.map(([d, n]) => `${d}: ${n}`).join(', ') });
-  for (const [d, n] of pairs) {
-    const c = el('div', { class: 'col', title: `${d}: ${n} ${unit}` });
-    const bar = el('i'); bar.style.height = `${Math.max(n ? 4 : 0, 100 * n / max).toFixed(1)}%`;
-    c.append(h('b', null, n ? String(n) : ''), el('span', { class: 'colbar' }, bar), h('small', null, d.slice(3)));
-    wrap.append(c);
-  }
-  return wrap;
-}
-function unreadable(what) {
-  const why = S.why[what];
-  return el('div', { class: 'empty muted' }, [h('p', null, why === 'denied' ? 'Only the owner’s account can read this.' : why ? `Could not read this: ${why}.` : 'Not read yet.')]);
-}
-function table(cols, rows, { empty = 'Nothing here.' } = {}) {
-  const wrap = el('div', { class: 'table-wrap' });
-  const t = el('table', { class: 'grid-table' });
-  t.append(el('thead', {}, el('tr', {}, cols.map(c => el('th', { class: c.cls || null, text: c.label })))));
-  const tb = el('tbody');
-  if (!rows.length) tb.append(el('tr', {}, el('td', { colspan: String(cols.length), class: 'muted', text: empty })));
-  for (const r of rows) tb.append(r);
-  t.append(tb); wrap.append(t);
-  return wrap;
-}
-const rightChips = (p) => {
-  const out = [];
-  for (const r of p.rights) out.push(h('span', `chip r-${r}`, r === 'cloud' ? 'Cloud' : 'Admin'));
-  if (p.waiting) out.push(h('span', 'chip r-wait', 'Waitlist'));
-  if (!p.visitor) out.push(h('span', 'chip r-new', 'Not in yet'));
-  return out;
+// What a phase module is handed: the state, the builders, the shell's dialogs and the
+// console's own moves. Built once; its members read the live state.
+const ctx = {
+  S, DEMO, SIGN_IN, kit, token, siteHere, MAIL_ON,
+  ui: { el, toast, modal, confirmDialog, rightPanel, icon },
+  data: { when, tally, byDay, methodLabel, mergePeople, saveFile, stamp, toCsv, dollars, minutes, DAY },
+  nav: (k, q) => nav(k, q), render: () => render(), refresh: () => refresh(),
 };
-const statusDot = (state) => el('span', { class: `dot s-${state}`, 'aria-hidden': 'true' });
-const STATE_WORD = { ok: 'Up', slow: 'Slow', bad: 'Down' };
 
 // ---- loading ------------------------------------------------------------------------------
 async function attempt(key, fn) {
@@ -145,6 +98,7 @@ async function loadAll() {
     const { visitors, visits } = demoRows();
     const a = demoAdmin();
     Object.assign(S, { visitors, visits, access: a.access, waitlist: a.waitlist, messages: a.messages, bugs: a.bugs, cloud: a.cloud, sessions: demoSessions(), health: a.health, loadedAt: Date.now() });
+    for (const ph of PHASES) await ph.demo?.(ctx);
     return;
   }
   const { projectId } = S;
@@ -159,6 +113,7 @@ async function loadAll() {
     attempt('waitlist', async () => { const r = await listWaitlist({ projectId, account: S.account }); if (!r.ok) throw Object.assign(new Error(r.why), { code: r.why === 'refused' ? 'denied' : '' }); return r.waiting; }),
     attempt('cloud', () => cloudState({ projectId, account: S.account })),
     loadSessions(S.month),
+    ...PHASES.map(ph => (ph.load ? ph.load(ctx).catch(err => console.warn('[console]', err)) : null)),
   ]);
   S.firestoreMs = Math.round(performance.now() - t0);
   S.loadedAt = Date.now();
@@ -202,6 +157,7 @@ const VIEWS = {
     for (const c of S.health || []) if (c.state === 'bad') attn.push(['bad', `${c.label} is not answering (${c.detail}).`, 'health']);
     if (o.waiting) attn.push(['warn', `${o.waiting} ${o.waiting === 1 ? 'person is' : 'people are'} waiting for cloud play.`, 'people', 'waiting']);
     if (o.crashesWeek) attn.push(['bad', `${o.crashesWeek} crash${o.crashesWeek === 1 ? '' : 'es'} reported this week.`, 'inbox']);
+    for (const ph of PHASES) for (const row of ph.attention?.(ctx) || []) attn.push(row);
     const attnList = el('ul', { class: 'attn' }, attn.length ? attn.map(([tone, text, k, q]) => {
       const li = el('li', { class: `attn-row t-${tone}`, role: 'button', tabindex: '0' }, [statusDot(tone === 'bad' ? 'bad' : 'slow'), h('span', null, text), el('span', { class: 'go', html: icon('chevron', 16) })]);
       li.onclick = () => nav(k, q); li.onkeydown = e => { if (e.key === 'Enter') nav(k, q); };
@@ -213,7 +169,7 @@ const VIEWS = {
       card('Entries by year · 30 days', bars(tally(visits, 'year').sort((a, b) => String(a[0]).localeCompare(String(b[0]))))),
       card('Entries by device · 30 days', bars(tally(visits, 'device'))),
       card('People by sign-in', bars(tally(S.visitors || [], 'method').map(([m, n]) => [methodLabel(m), n]), { unit: 'people' })),
-    ] : [card('Entries', unreadable('visits'), { cls: 'wide' })]);
+    ] : [card('Entries', unreadable(S.why.visits), { cls: 'wide' })]);
     return [tiles, card('Needs attention', attnList), charts];
   },
 
@@ -239,7 +195,7 @@ const VIEWS = {
   },
 
   people() {
-    if (!S.visitors && !S.access) return [card('People', unreadable('visitors'))];
+    if (!S.visitors && !S.access) return [card('People', unreadable(S.why.visitors))];
     const people = mergePeople({ visitors: S.visitors || [], access: S.access || [], waitlist: S.waitlist || [] });
     const counts = { all: people.length, cloud: 0, admin: 0, waiting: 0, invited: 0 };
     for (const k of ['cloud', 'admin', 'waiting', 'invited']) counts[k] = filterPeople(people, { filter: k }).length;
@@ -297,7 +253,7 @@ const VIEWS = {
       state ? btn(open ? 'Close cloud play' : 'Open cloud play', { kind: open ? 'danger' : 'primary', onclick: () => toggleCloud(!open) }) : null,
       r?.totals?.stopped ? btn('Resume', { kind: 'primary', ic: 'play', onclick: () => resume() }) : null,
     ].filter(Boolean) });
-    if (!r) return [stateCard, card('Sessions', unreadable('sessions'))];
+    if (!r) return [stateCard, card('Sessions', unreadable(S.why.sessions))];
     const t = r.totals || {};
     const rows = r.rows || [];
     const tiles = el('div', { class: 'grid stats' }, [
@@ -349,28 +305,6 @@ const VIEWS = {
     return [card('Export', [h('p', 'muted', 'Files are made in this browser from what the console has read; nothing is sent anywhere. Times are UTC.'), all]), grid];
   },
 
-  control: () => planned(2, 'Control', 'Stop someone and take their data out, with every action written down.', [
-    'Block an address: the sign-in gate, the rules and the cloud starter all refuse it; a stronger block disables the account itself.',
-    'More roles: viewer (reads the console) and support (reads people and reports, can block), beside cloud play and admin.',
-    'Delete one person’s data everywhere, with their address typed again to confirm.',
-    'Keep bug reports and entries for a set time, for example 180 days.',
-    'An audit log of every grant, block, delete, stop and resume: who, what and when.',
-  ]),
-  costs: () => planned(3, 'Services, cost and keys', 'The machines, the bills and the keys in one place.', [
-    'Every cloud machine on Google and, once it lands, AWS: region, graphics card, player, age, stage; stop one or all.',
-    'Spend by month and service: the starter’s ledgers, the cap, and monthly lines for music, voices, mail and hosting.',
-    'A register of every key and account the project depends on, with where it lives, who rotates it and when it expires. Names and dates only: no secret ever enters the console.',
-    'Sign-in providers, authorized domains and accounts by provider.',
-  ]),
-  archive: () => planned(4, 'Archive', 'Nothing lost, and lists brought in safely.', [
-    'A nightly backup of every collection, 30 nightly and 12 monthly copies kept, listed here with their sizes.',
-    'Restore or import from a backup, JSON or CSV, with a dry run first. Imports never delete.',
-  ]),
-  reports: () => planned(4, 'Reports', 'The rows turned into answers.', [
-    'A weekly email: new people, entries by year, cloud hours and spend, reports opened.',
-    'Returning visitors by week, the path from sign-in to a year to cloud play, busy hours and days, and devices by system check.',
-  ]),
-
   settings() {
     const { mode } = getTheme();
     const seg = el('div', { class: 'ps-seg', role: 'group', 'aria-label': 'Light or dark' }, [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']].map(([m, l]) => el('button', { class: `ps-seg-btn ${mode === m ? 'on' : ''}`, type: 'button', text: l, onclick: () => { setTheme('chicago', m); render(); } })));
@@ -379,9 +313,8 @@ const VIEWS = {
   },
 };
 
-function planned(phase, name, lead, items) {
-  return [card(name, [h('span', 'chip phase', `Phase ${phase}`), h('p', 'lead', lead), el('ul', { class: 'plan' }, items.map(t => h('li', null, t))), h('p', 'note', 'Planned. Nothing on this page changes anything yet.')], { cls: 'planned' })];
-}
+
+for (const ph of PHASES) for (const [k, fn] of Object.entries(ph.views || {})) VIEWS[k] = () => fn(ctx);
 
 function messageItem(m) {
   const li = el('li', { class: 'inbox-item k-message' });
@@ -445,7 +378,7 @@ function personPanel(p) {
   if (bugs.length) body.append(el('section', { class: 'panel-sec' }, [h('h3', null, `Reports · ${bugs.length}`), el('ul', { class: 'mini' }, bugs.map(b => h('li', null, `${KIND_WORDS[b.kind] || 'Report'} · ${when(b.at)} · ${b.comment || ''}`)))]));
   const sess = (S.sessions?.rows || []).filter(x => p.uid && x.uid === p.uid);
   if (sess.length) body.append(el('section', { class: 'panel-sec' }, [h('h3', null, `Cloud sessions this month · ${sess.length}`), el('ul', { class: 'mini' }, sess.map(x => h('li', null, `${x.year} · ${when(x.start)} · ${minutes(x.hours)} · ${dollars(x.cost)}`)))]));
-  body.append(h('p', 'note', 'Blocking and deleting a person’s data come in phase 2 (Control).'));
+  for (const ph of PHASES) { const extra = ph.personExtras?.(ctx, p); if (extra) body.append(extra); }
   rightPanel({ title: p.email || p.name || 'Person', body });
 }
 
@@ -557,8 +490,9 @@ function paintBadges() {
 const SUBS = {
   overview: 'Who is coming in, what it costs, what needs you', health: 'Every service the town depends on',
   people: 'Visitors, rights and the cloud waitlist', inbox: 'Contact messages and bug reports', cloud: 'Machines, sessions and spend',
-  export: 'Every list as CSV or JSON', settings: 'This console', control: 'Phase 2', costs: 'Phase 3', archive: 'Phase 4', reports: 'Phase 4',
+  export: 'Every list as CSV or JSON', settings: 'This console',
 };
+for (const ph of PHASES) Object.assign(SUBS, ph.subs || {});
 function render() {
   if (!view) return;
   title.textContent = LABEL[current] || '';
