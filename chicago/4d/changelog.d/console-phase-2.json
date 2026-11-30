@@ -1,9 +1,0 @@
-{
-  "title": "Console can block an address and delete a person's data",
-  "kind": "feature",
-  "items": [
-    "A blocked address cannot enter any year or start a cloud machine.",
-    "The owner can delete everything kept on one person and set how long reports are kept.",
-    "New support and viewer roles, and an audit log of every change."
-  ]
-}

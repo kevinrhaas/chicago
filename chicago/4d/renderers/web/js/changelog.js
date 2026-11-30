@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 3426, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'Nightly backups, safe imports and a weekly report', kind: 'feature',
+    items: [
+      'Every collection is backed up each night, locked, and listed in the console with its size.',
+      'Admins can bring in a list of people with rights after a dry run; an import never removes anyone.',
+      'A Reports page and a Monday email show new people, entries, cloud play, returning visitors and busy hours.',
+    ] },
+  { v: 3425, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'Console: cloud machines, monthly costs and the key register', kind: 'feature',
+    items: [
+      'Admins see every cloud machine, stop one or all, and hear by email within minutes when one dies mid-session.',
+      'Spend by month puts cloud play beside music, voices, mail and hosting.',
+      'A register of keys and accounts, names and dates only, warns before one expires.',
+    ] },
+  { v: 3424, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'Console can block an address and delete a person\'s data', kind: 'feature',
+    items: [
+      'A blocked address cannot enter any year or start a cloud machine.',
+      'The owner can delete everything kept on one person and set how long reports are kept.',
+      'New support and viewer roles, and an audit log of every change.',
+    ] },
+  { v: 3423, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'The visitors page is now a management console', kind: 'feature',
+    items: [
+      'Admins get one console: overview, people and rights, the cloud waitlist, cloud play, inbox, health and export.',
+      'Every change asks first, and later phases add blocking, costs, keys, backups and reports.',
+    ] },
   { v: 3422, ts: '2026-11-30T19:07:53.694Z', date: 'Nov 30, 2026, 1:07 PM CT', title: 'Window mode walks with you on the street', kind: 'improvement',
     items: [
       'Holding a phone or iPad up, your steps now walk you through the town smoothly instead of jumping every few metres.',
