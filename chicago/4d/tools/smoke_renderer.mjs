@@ -15229,6 +15229,8 @@ for (const [label, viewport, touch] of [
     // gate, and the order book is out of sight; with it on (the root's data-researcher-mode,
     // which T-2657's switch sets) its card, its tile, its topic and Guide's fifth button
     // show. Generous waits: Guide's sheet is a lazy module, and desktop frames take seconds.
+    // T-3897: this page runs in Expert mode; the check starts from a visitor's simple screen.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
     await page.evaluate(() => window.__chicago4d.navigator.select('guide'));
     await page.waitForFunction(() => !!document.querySelector('#nav-app-guide #guide-about .nav-about-card'),
       null, { timeout: 60_000, polling: 200 }).catch(() => {});
@@ -15295,6 +15297,7 @@ for (const [label, viewport, touch] of [
       && aboutDest.researcher.topic === 'orderbook' && aboutDest.researcher.topicShown && aboutDest.offRefused,
       JSON.stringify({ ...aboutDest, blockText: (aboutDest.blockText.match(aboutLore) ?? [null])[0],
         opened: { ...aboutDest.opened, text: (aboutDest.opened.text.match(aboutLore) ?? [null])[0] } }));
+    await page.evaluate(() => window.__chicago4d.researcher?.set(true));   // back to Expert mode (T-3897)
     // <<< T-2667
     await openSection('settings');
     const unitChoice = await page.evaluate(async () => {
@@ -18052,6 +18055,10 @@ for (const [label, viewport, touch] of [
           // the visitor has turned the Confidence view on, so like the street readout it is left
           // out of the budget, and its share is measured and reported (confLegend).
           if (el.closest('#conf-legend')) continue;
+          // T-3897: the EXPERT label shows only while the visitor has turned Expert mode on
+          // (this page runs in it); the default, simple HUD has none. Left out like the legend
+          // above, and its share measured and reported (researchBadge).
+          if (el.closest('#research-badge')) continue;
           // The target tag (T-2627) is a glance, not the HUD's steady state: since T-2736 it
           // holds 3 s and fades, and whether it is up depends on where the reticle happens to
           // rest. A run measured 10.96 % at 390x844 with it up (5,923 px2) and 9.83 % without.
@@ -18081,7 +18088,8 @@ for (const [label, viewport, touch] of [
       const streetReadout = +(share('street-readout') + share('street-toggle')).toFixed(2);
       const confLegend = +share('conf-legend').toFixed(2);
       const targetTag = +share('target-tag').toFixed(2);
-      return { viewport: `${W}x${H}`, pct: +pct.toFixed(2), boxes: boxes.length, biggest, streetReadout, confLegend, targetTag,
+      const researchBadge = +share('research-badge').toFixed(2);
+      return { viewport: `${W}x${H}`, pct: +pct.toFixed(2), boxes: boxes.length, biggest, streetReadout, confLegend, targetTag, researchBadge,
         navigatorDock, controls: window.__chicago4d.controlBackend, lookTag: !document.getElementById('look-tag')?.hidden, hintUp };
     });
     await page.evaluate(() => { window.__chicago4d.navigator?.dock?.(); window.__chicago4d.popup?.close?.(); window.__chicago4d.hud.dismissControlHelp?.({ remember: false }); });
@@ -18200,7 +18208,7 @@ for (const [label, viewport, touch] of [
     // leaves #conf-legend out, and this holds the HUD to the budget with the legend showing.
     // Its own share is still measured (confLegend) and printed. The first local reading had
     // the HUD at 10.46 % of 390x780 with the legend counted (0.59 % of it), 9.81 % without.
-    const legendVerdict = legendFoot.map((f) => `${f.viewport} ${f.pct} % with the legend on and left out (the legend ${f.confLegend} %)`).join('; ');
+    const legendVerdict = legendFoot.map((f) => `${f.viewport} ${f.pct} % with the legend on and left out (the legend ${f.confLegend} %, the EXPERT label ${f.researchBadge} %)`).join('; ');
     console.log(`        T-2649 HUD footprint: ${legendVerdict}`);
     check(`${label}: with the legend chip showing (and left out, by the owner's ruling), the HUD covers ${HUD_BUDGET_PCT} % of the screen or less (T-2649, T-2628)`,
       legendFoot.every((f) => f.pct <= HUD_BUDGET_PCT && f.boxes > 0 && f.confLegend > 0 && f.legend > 0),
