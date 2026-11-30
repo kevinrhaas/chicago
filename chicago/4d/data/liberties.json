@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1309,
+  "count": 1310,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -54,12 +54,24 @@
       "name": "Col. Jean Baptiste Beaubien's Trading Post"
     },
     {
+      "id": "bigelow_house_1871",
+      "name": "The Bigelow House, Dearborn and Adams Streets"
+    },
+    {
       "id": "blacksmith_shop_state_st",
       "name": "Government Blacksmith Shop"
     },
     {
+      "id": "booksellers_row_1871",
+      "name": "Booksellers' Row, State Street"
+    },
+    {
       "id": "brickyard_north_side",
       "name": "Blodgett's Brickyard"
+    },
+    {
+      "id": "briggs_house_1871",
+      "name": "The Briggs House, Randolph Street and Fifth Avenue"
     },
     {
       "id": "brown_boarding_house",
@@ -116,6 +128,10 @@
     {
       "id": "chicago_pumping_station_1871",
       "name": "The Water Works engine house (W. W. Boyington, 1869), Pine Street at Chicago Avenue"
+    },
+    {
+      "id": "chicago_times_building_1871",
+      "name": "The Chicago Times building, Dearborn Street"
     },
     {
       "id": "chicago_water_tower_1871",
@@ -220,6 +236,10 @@
     {
       "id": "dole_warehouse_south",
       "name": "George W. Dole's Warehouse"
+    },
+    {
+      "id": "drake_block_1871",
+      "name": "The Drake Block, Wabash Avenue and Washington Street"
     },
     {
       "id": "edson_keith_house_1906_prairie",
@@ -384,6 +404,10 @@
     {
       "id": "first_fort_wharf",
       "name": "First Fort Dearborn — the wharf"
+    },
+    {
+      "id": "first_national_bank_1871",
+      "name": "The First National Bank, State and Washington Streets"
     },
     {
       "id": "first_presbyterian_church",
@@ -1678,8 +1702,16 @@
       "name": "David McKee's log house"
     },
     {
+      "id": "merchants_insurance_building_1871",
+      "name": "The Merchants' Insurance Company's Building, LaSalle and Washington Streets"
+    },
+    {
       "id": "miami_escort_camp_1812",
       "name": "The Miami escort's camp, August 1812"
+    },
+    {
+      "id": "michigan_avenue_hotel_1871",
+      "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street"
     },
     {
       "id": "miller_house",
@@ -1828,6 +1860,10 @@
     {
       "id": "pierce_blacksmith_shop",
       "name": "Asahel Pierce's Blacksmith Shop"
+    },
+    {
+      "id": "post_office_custom_house_1871",
+      "name": "The Post Office and Custom House, Dearborn and Monroe Streets"
     },
     {
       "id": "potawatomi_camp_1812_far_west",
@@ -3676,6 +3712,10 @@
     {
       "id": "temple_lake_st_building",
       "name": "Dr Temple's Building, Lake Street"
+    },
+    {
+      "id": "terrace_row_1871",
+      "name": "Terrace Row, Michigan Avenue"
     },
     {
       "id": "thomas_church_store",
@@ -18509,14 +18549,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 136
+        "count": 138
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 136 structures (135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 138 structures (136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18544,6 +18584,7 @@
         }
       ],
       "work_refs": [
+        "T-3886",
         "T-3688",
         "T-2485",
         "T-2497",
@@ -84815,6 +84856,202 @@
       ],
       "work_refs": [
         "T-3887"
+      ]
+    },
+    {
+      "id": "L-1871-davis-landmarks-3886",
+      "title": "The downtown buildings Davis's bird's-eye view names (the Post Office and Custom House, the First National Bank, the Drake Block, Booksellers' Row, Terrace Row, the Bigelow House, the Briggs House, the Chicago Times building, the Michigan Avenue Hotel, the Merchants' Insurance Company's Building): what their pictures and texts do not say",
+      "section": "per_subject",
+      "subjects": [
+        "bigelow_house_1871",
+        "booksellers_row_1871",
+        "briggs_house_1871",
+        "chicago_times_building_1871",
+        "drake_block_1871",
+        "first_national_bank_1871",
+        "merchants_insurance_building_1871",
+        "michigan_avenue_hotel_1871",
+        "post_office_custom_house_1871",
+        "terrace_row_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "bigelow_house_1871",
+          "phase": "hotel_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "bigelow_house_1871",
+          "phase": "hotel_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "booksellers_row_1871",
+          "phase": "row_1869_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "booksellers_row_1871",
+          "phase": "row_1869_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "briggs_house_1871",
+          "phase": "hotel_1853_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "briggs_house_1871",
+          "phase": "hotel_1853_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "briggs_house_1871",
+          "phase": "hotel_1853_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "drake_block_1871",
+          "phase": "block_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "drake_block_1871",
+          "phase": "block_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "first_national_bank_1871",
+          "phase": "bank_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "first_national_bank_1871",
+          "phase": "bank_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "merchants_insurance_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "merchants_insurance_building_1871",
+          "phase": "office_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "merchants_insurance_building_1871",
+          "phase": "office_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "post_office_custom_house_1871",
+          "phase": "government_building_1855_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "terrace_row_1871",
+          "phase": "terrace_1856_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "terrace_row_1871",
+          "phase": "terrace_1856_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "ten more of the pre-fire city's named buildings stand in the 1871 scene on the landmark 1871 archetype, the ones Theodore R. Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871, LOC 74693213) numbers in its key and the scene lacked: The Post Office and Custom House, Dearborn and Monroe Streets (key no. 9), Booksellers' Row, State Street (4), The Bigelow House, Dearborn and Adams Streets (19), The Michigan Avenue Hotel, Michigan Avenue and Congress Street (23), Terrace Row, Michigan Avenue (24), The Drake Block, Wabash Avenue and Washington Street (25), The Chicago Times building, Dearborn Street (26), The Merchants' Insurance Company's Building, LaSalle and Washington Streets (27, 'Sheridan's Head-quarters'), The Briggs House, Randolph Street and Fifth Avenue (48), and The First National Bank, State and Washington Streets. Five are built to Andreas's engravings of them (vol. 2, pp. 385, 484, 574, 626 and 738), each through a fitted camera; the Merchants' Insurance Company's Building to the engraving in its own advertisement in Edwards's 1871 directory, without a camera; four have no picture of them standing. **What the sources give** — each building's corner or frontage, its use, and where given its size (the Post Office's 80 by 150 feet, the Bigelow House's 178 by 110 feet, Booksellers' Row's 190 feet of depth), storeys, stone, builder and the hour or the account of its burning — is cited attribute by attribute in its record. - **Places.** Each stands at the corner its texts name, its fronts on the 1871 scene's building lines. Booksellers' Row's place along State Street is read from the 1871 directory's numbers (113-123 State, odd numbers on the east side, 129 on the south-east corner of Madison), which disagrees with the scene's own street-number model (the directory fronts data, Madison at 142 by spacing, not read); the directory's corner listing is followed here. The Briggs House is set on the north-east corner of Randolph and Fifth Avenue; the directory says only \"cor.\" The Chicago Times building stands on the north side of the alley between Washington and Madison Streets, west of Dearborn, its alley set midway between them. Terrace Row's north end is on Van Buren Street, leaving the vacant ground Andreas names at its south end. The Merchants' Insurance Company's Building is on the north-west corner of LaSalle and Washington Streets, as its advertisement and the directory give it. - **Sizes.** The First National Bank's fronts (about 25 m on Washington by 16 m on State), the Drake Block's (about 29 m each way), Booksellers' Row's front (56 m) and Terrace Row's front and depth (110 by 19 m) are read through each engraving's camera against its storeys; an engraving's perspective is drawn, not optical, so these are reconstructions. The Briggs House (80 by 160 feet), the Chicago Times building (60 by 100 feet) the Michigan Avenue Hotel (80 by 100 feet) and the Merchants' Insurance Company's Building (100 feet square, its engraving drawing eight like bays on each front) have no size in any text read and are this project's. - **Heights.** Read through each picture's camera; the Bigelow House's 76 feet to the cornice and 115 to the middle tower's top are the Tribune's. The unpictured buildings' storey heights, and the Merchants' Insurance Company's Building's, are this project's. - **Forms with no picture.** The Bigelow House is built to the Tribune's words (four storeys and basement, Athens stone, mansard with towers): the towers' number, places and shapes and the window rhythm are this project's, the rhythm checked against the ruins engraving. The Briggs House's front follows the part Leslie's cut of 28 October 1871 shows (five storeys, an arched ground storey), its dome is Sheahan and Upton's named dome at a size and place of our choosing. The Chicago Times building and the Michigan Avenue Hotel are generic fronts of their years. - **The Drake Block in 1871.** Andreas's engraving shows the seven-storey block finished in the spring of 1870, which burned on 4 September 1870; that it stood again by October 1871 rests on Sheahan and Upton's 'Drake and Farwell Block, Wabash avenue, before the fire' and Colbert and Chamberlin's losses. It is built as the 1870 engraving draws it. - **Walls no picture shows.** Every rear and party wall is built blank in the front's material, except the Post Office's north and west walls on its open courts, given the same windows as its fronts. - **Detail.** Ornament is simplified to the archetype's vocabulary: carved crests and gables are plain pediments, scrolls or segmental crests; the First National Bank's lettered corner pediment is a low hipped attic; lettered and painted signs are left out; window awnings are left out. - **Dates.** The Chicago Times building's and the Merchants' Insurance Company's Building's years of building are not found: 1865 and 1870 are this project's, the Times standing from 1865 only so that it stands in October 1871, where Nash saw it. - **Tones.** The pictures are monochrome. The Post Office and the Chicago Times building are the K02 kit's Lemont limestone; the First National Bank, Terrace Row and the Bigelow House the pale limestone (the Bigelow's 'Athens stone' is that stone) and the Merchants' Insurance Company's Building, Colbert and Chamberlin's 'stone palace'; Booksellers' Row's fronts and the Drake Block the 1904 kit's marble; the Briggs House and the Michigan Avenue Hotel the K03 kit's red brick. - **The fire.** The Post Office (burning by 02:45), the Chicago Times building (03:00) and the Bigelow House (03:55) burn at the hours their accounts give; the others at the fire map's own hours for their places (the Merchants' Insurance Company's Building at a quarter past one, as its telegraph operators left with the Court House under attack). Each but the Michigan Avenue Hotel leaves its walls standing, as their ruins pictures and accounts show; the hotel survives."
+        },
+        {
+          "label": "Covers",
+          "text": "`first_national_bank_1871.bank_1868_1871.footprint`, `drake_block_1871.block_1871.footprint`, `booksellers_row_1871.row_1869_1871.footprint`, `terrace_row_1871.terrace_1856_1871.footprint`, `briggs_house_1871.hotel_1853_1871.footprint`, `chicago_times_building_1871.office_1871.footprint`, `michigan_avenue_hotel_1871.hotel_1870_1871.footprint`, `first_national_bank_1871.bank_1868_1871.form.wall_material`, `drake_block_1871.block_1871.form.wall_material`, `terrace_row_1871.terrace_1856_1871.form.wall_material`, `briggs_house_1871.hotel_1853_1871.form.wall_material`, `chicago_times_building_1871.office_1871.form.wall_material`, `michigan_avenue_hotel_1871.hotel_1870_1871.form.wall_material`, `merchants_insurance_building_1871.office_1870_1871.footprint`, `chicago_times_building_1871.built`, `chicago_times_building_1871.office_1871.documented_range`, `merchants_insurance_building_1871.built`, `post_office_custom_house_1871.government_building_1855_1871.form.wall_material`, `booksellers_row_1871.row_1869_1871.form.wall_material`, `bigelow_house_1871.hotel_1871.form.wall_material`, `merchants_insurance_building_1871.office_1870_1871.form.wall_material`, `bigelow_house_1871.hotel_1871.form.composition`, `briggs_house_1871.hotel_1853_1871.form.composition`, `chicago_times_building_1871.office_1871.form.composition`, `michigan_avenue_hotel_1871.hotel_1870_1871.form.composition`"
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Sanborn or Rascher sheet of the business district for 1870-1871, a photograph of any of these buildings before the fire, or a building notice giving their sizes, replaces the parts above."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on photo match, the research notes on photo match, the research notes on photo match, the research notes on photo match, the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3886)."
+        }
+      ],
+      "work_refs": [
+        "T-3886"
       ]
     },
     {
