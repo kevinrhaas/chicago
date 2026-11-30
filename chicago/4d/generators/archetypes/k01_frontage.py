@@ -41,6 +41,10 @@ THE COMPONENTS (k01_contract.json `families`), each built about its own socket:
                             curb's cresting turned round it on two mitres
   k01.wall.cant_strip       the light stone strips framing a blank canted face's brick at its
                             two angles (T-3271, `cant_corner.strips`; 1905's)
+  k01.wall.wing.*.cut       a rear wing's front corner cut on a face of its own (T-3634,
+                            `rear_wings[].cut_corner`; 2021's south wing): the wing's walling
+                            from grade to its wall top, its own lights (windows.cut), the
+                            roof carried on square over it and closed under on the wall top
   k01.wall.round_arcade     the porch's arcade round that corner (T-2991, the loggia's
                             `round_arcade`): round-headed lights cut through the round's
                             courses into the porch's shadow, each over a colonnette
@@ -1284,6 +1288,8 @@ class Assembly:
                     k03_brick.string_course(self, seed_of(self.sid, cid, 0), frame, s0, s1, w["floors_m"][1], sc_conf)
         if (w.get("dressings") or {}).get("quoins") and not frame_wing and not p.stone.get("all_round"):
             self.wing_quoins(w, walls)
+        if w.get("cut_corner"):   # T-3634: the roof carried on square over a cut corner
+            self.wing_cut_soffit(w)
         self.soffit_m = keep
         if w["roof"]["kind"] == "flat":
             self.wing_deck(w)
@@ -1293,6 +1299,21 @@ class Assembly:
             # T-3626: an open, roofed porch on the deck (2013's rear block)
             from . import k01_wing_porch
             k01_wing_porch.dress(self, w)
+
+    def wing_cut_soffit(self, w):
+        """T-3634: a wing's cut corner (`cut_corner`; 2021 Prairie's south wing on the
+        Chicagology photograph) stands from grade to the wing's wall top, and the roof is carried
+        on over it square, its eave and its gable's walling standing on the corner it took off.
+        Under them, on the wall top, the eave's boarding closes the triangle between the cut
+        face and that corner, so nothing of the roof's inside shows from the street below it."""
+        (au, av), (bu, bv), (cu, cv) = k01_frontage_params.wing_cut_plan(w)
+        y = w["top_m"]
+        tri = [(au, y, -av), (bu, y, -bv), (cu, y, -cv)]
+        seed = self.instance(f"k01.wall.wing.{w['id']}.cut_soffit", "soffit",
+                             {"front_m": w["cut_corner"]["front_m"], "side_m": w["cut_corner"]["side_m"]},
+                             {"corner": tri[2]})
+        b = self.basis("fascia", (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), seed)
+        self.prim("fascia").face(tri, (0.0, -1.0, 0.0), b, self.p.worst_conf("rear_wings", "footprint"))
 
     def group_holes(self, o):
         """T-3354: an opening's holes in its wall — one, or for a rear wing's stone-mullioned

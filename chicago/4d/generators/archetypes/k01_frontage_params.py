@@ -6056,6 +6056,12 @@ def door_arch_of(entrance_kit) -> dict:
 WING_SIDES = ("south", "north", "rear")
 #: T-2900: the wall a wing has only where it runs past its host wall (`past_host`)
 WING_FRONT = "front"
+#: T-3634: the face a wing's cut corner (`cut_corner`) stands its walling and lights on
+WING_CUT = "cut"
+#: T-3634: how much of each wall a cut corner may take, and how much of the front past the
+#: host and of the north wall it leaves standing
+WING_CUT_M = (0.5, 3.0)
+WING_CUT_LEAVES_M = 0.6
 #: T-2900: how much of its host wall a wing longer than it still stands on, at the least
 WING_HOST_MIN_M = 1.0
 #: T-2417: what a wing's walls are made of — the K03 brick, or a frame wall in painted timber
@@ -6092,7 +6098,28 @@ def wing_walls(w: dict) -> dict:
     # the host, read from its south end; the host's span on it is drawn by the host
     if w.get("past_host"):
         walls["front"] = ((u1, 0.0, -v0), (0.0, 0.0, -1.0), v1 - v0)
+    # T-3634: its front's north corner cut on a face of its own (`cut_corner`, 2021 Prairie's
+    # south wing): the front stopped `front_m` short of it, the north wall `side_m` short of
+    # it, and the cut face between them, read from the front's end to the north wall's start
+    cc = w.get("cut_corner")
+    if cc:
+        a, b = cc["front_m"], cc["side_m"]
+        L = math.hypot(a, b)
+        O, _R, n = walls["front"]
+        walls["front"] = (O, _R, n - a)
+        walls[WING_CUT] = ((u1, 0.0, -(v1 - a)), (-b / L, 0.0, -a / L), L)
+        walls["north"] = ((u1 - b, 0.0, -v1), (-1.0, 0.0, 0.0), u1 - u0 - b)
     return walls
+
+
+def wing_cut_plan(w: dict):
+    """T-3634: a wing's cut corner in plan, (u, v): the cut face's two ends, on the front and
+    on the north wall, and the corner it took off, or None for a wing with square corners."""
+    cc = w.get("cut_corner")
+    if not cc:
+        return None
+    u0, u1, v0, v1 = w["rect"]
+    return (u1, v1 - cc["front_m"]), (u1 - cc["side_m"], v1), (u1, v1)
 
 
 #: T-2841: what a wing is roofed with — K04's tin deck (T-2343), or a slated hip or gable;
@@ -6489,7 +6516,8 @@ def _rear_wings(entries, depth, width, openings, cw, ch, structure_id: str, ston
                                               for side in (e.get("windows") or {}))):
                 raise ParamError(f"rear_wings: {wid}'s storey {k} is blind (no sash row), so it is not the "
                                  f"first and every side's windows_by_storey lists it no lights")
-        walls = wing_walls({"rect": (u0, u1, v0, v1), "past_host": past})
+        cut = _wing_cut_corner(wid, e.get("cut_corner"), (u0, u1, v0, v1), past, kind, cornice, e)
+        walls = wing_walls({"rect": (u0, u1, v0, v1), "past_host": past, **({"cut_corner": cut} if cut else {})})
         ops = []
         # T-3133: the sides whose lights a picture draws round-headed (1811's south flank on the
         # c. 1888 Chicagology photograph), cut as one round hole under K06's arch band, and the
@@ -6622,7 +6650,8 @@ def _rear_wings(entries, depth, width, openings, cw, ch, structure_id: str, ston
                 "floors_m": tuple(floors), "top_m": top, "deck_m": deck, "overhang_m": ov, "fascia_m": fas,
                 "host_v_m": (hv0, hv1), "openings": tuple(ops), "roof": pitched or {"kind": "flat"},
                 **({"cornice": True} if cornice else {}),
-                **({"past_host": past} if past else {})}
+                **({"past_host": past} if past else {}),
+                **({"cut_corner": cut} if cut else {})}
         stacks = _wing_stacks(wing, e.get("stacks"), stone)
         if stacks:
             wing["stacks"] = stacks
@@ -6648,6 +6677,42 @@ def _rear_wings(entries, depth, width, openings, cw, ch, structure_id: str, ston
         raise ParamError(f"rear_wings: the wings are slated in {', '.join(sorted(slates))}; a K01 house's "
                          f"wings share one slate (the assembly's wing_slate)")
     return tuple(out)
+
+
+def _wing_cut_corner(wid, cc, rect, past, kind, cornice, e):
+    """T-3634: a wing's front corner cut on a face of its own (2021 Prairie's south wing: the
+    1911 sheet's cut corner, the Chicagology photograph's light standing on it). `corner` is
+    the one it takes, `north` (the front's far end, where the front runs past its host);
+    `front_m` and `side_m` how much of the front and of the north wall it takes. The face
+    stands from grade to the wing's wall top, in the wing's walling, with its own lights
+    (windows.cut); the roof is carried on over it square, closed under on the wall top.
+
+    Refused on a corner the wing has no front at, past what its walls can give, on a flat
+    deck with a cornice round it (K10's run is square-cornered) and under stone dressings."""
+    if cc is None:
+        return None
+    u0, u1, v0, v1 = rect
+    if not isinstance(cc, dict) or set(cc) != {"corner", "front_m", "side_m"}:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner takes corner, front_m and side_m, not {cc}")
+    if cc["corner"] != "north":
+        raise ParamError(f"rear_wings: {wid}'s cut_corner takes the front's north corner (north), not "
+                         f"{cc['corner']!r}")
+    a, b = float(cc["front_m"]), float(cc["side_m"])
+    lo, hi = WING_CUT_M
+    if not (lo <= a <= hi and lo <= b <= hi):
+        raise ParamError(f"rear_wings: {wid}'s cut_corner takes {lo}-{hi} m of each wall, not "
+                         f"front_m {a} and side_m {b}")
+    run = next((y - x for x, y in past if abs(y - v1) < 1e-9), 0.0)
+    if run <= 0.0:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner stands on its front, and {wid} has no front at "
+                         f"its north corner (it runs past its host there: past_host)")
+    if a > run - WING_CUT_LEAVES_M + 1e-9 or b > (u1 - u0) - WING_CUT_LEAVES_M + 1e-9:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner leaves under {WING_CUT_LEAVES_M} m of its front past "
+                         f"the host ({run:.2f} m) or of its north wall ({u1 - u0:.2f} m)")
+    if cornice or e.get("dressings") is not None:
+        raise ParamError(f"rear_wings: {wid}'s cut_corner is laid in plain walling: no cornice run round the "
+                         f"deck and no stone dressings")
+    return {"corner": "north", "front_m": a, "side_m": b}
 
 
 #: T-3353: the corners of a wing a quoin may stand on, each the two walls meeting there and
