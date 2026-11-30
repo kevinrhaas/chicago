@@ -7031,3 +7031,8 @@ published desktop/phone and original performance gates before
 merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
 No production promotion is part of this pass.
 
+
+
+### T-3902–T-3905 — First human presence pass (30 November 2026)
+
+The owner-authorized group adds restrained greeting smiles and coordinated expression controls; carrying-thumb and seated-finger contacts; planted-shoe direction through turns; and consistent scalp/strand pigment. Keep exact neutral likeness, full blinks, existing identities and the low-power floor. Additional expression memory is lazy and bounded per layer; Light allocates no new expression shapes. Record invented poses and pigment responses as reconstruction, with actual CPU/GPU residency accounting and matched runtime evidence. The grouped PR carries full project and published desktop/phone validation. Further anatomical refinement, reference-calibrated expression shapes and physical-GPU crowd timing remain distinct from this bounded pass.

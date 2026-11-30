@@ -37,7 +37,9 @@ import { chooseMotion, motionFrame } from './human-motions.js';
 import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, CARRY_HOLDS } from './human-tasks.js';
 import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
+import { createHumanExpression, createExpressionPool } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
+import { coverGlovedHandsSteps } from './human-hands.js';
 import { createHumanSkirt } from './human-skirt.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerKTX2 } from './ktx2.js';
@@ -91,6 +93,13 @@ export const LOD_BANDS_M = Object.freeze([8, 20, 45]);
 /** A figure must cross a band by this share of it before its LOD changes back. */
 export const LOD_HYSTERESIS = 0.12;
 export const FACE_M = 20;
+/** T-3902: expressive shaping is reserved for a nearby face, within the shared byte cap. */
+export const EXPRESSION_M = 8;
+const expressionEye = new THREE.Vector3();
+function humanHoldsEye(root, eye, probe) {
+  const p = root.getWorldPosition(probe), dx = eye.x - p.x, dz = eye.z - p.z, dy = eye.y - p.y;
+  return dx * dx + dz * dz < EYE_CLEAR_M * EYE_CLEAR_M && dy >= -0.3 && dy <= BODY_TALL_M;
+}
 export const SHADOW_M = 30;
 export const ANIMATE_M = 70;
 /**
@@ -311,6 +320,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       await sliced(tuckPitsSteps(gltf.scene, gltf.animations, THREE));
       await sliced(bindLayersSteps(gltf.scene));
       await sliced(cullHiddenSteps(gltf.scene));
+      await sliced(coverGlovedHandsSteps(gltf.scene));
     }
     return gltf;
   }
@@ -447,8 +457,16 @@ export function pendingBuilds() { return buildQueue.length; }
 /** T-3553: the season people are dressed for (Settings › Season), set by the layer. */
 let dressSeason = 'summer';
 
+// Standalone actors (the fixture/API path) share a bounded pool for each detail tier too.
+// The normal layer passes one pool to all its residents and transferred vehicle actors.
+const standaloneExpressions = new Map();
+function standaloneExpressionPool(tier) {
+  if (!standaloneExpressions.has(tier)) standaloneExpressions.set(tier, createExpressionPool({ detail: tier }));
+  return standaloneExpressions.get(tier);
+}
+
 export class HumanActor {
-  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', prepare = null, hairBudget = null }) {
+  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', prepare = null, hairBudget = null, expressionPool = null }) {
     this.instance = instance;
     this.person = person;
     this.identity = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
@@ -503,6 +521,9 @@ export class HumanActor {
     this.costs = '';
     this.counters = { updates: 0, animated: 0, faced: 0, swaps: 0, reused: 0 };
     this.expression = {};
+    this.expressionPool = expressionPool;
+    this.emotion = createHumanExpression({ id: this.personId ?? this.id, pool: expressionPool ?? standaloneExpressionPool(tier),
+      schedule: steps => queueBuild(this, () => steps), prepare: scene => this.prepare?.(scene) });
     this.blinkClock = hashPhase(instance.id) * 4;
     // T-3639: a far figure's posing stride (animateEvery): its turn, and the time and ground saved up.
     this.animTurn = Math.floor(hashPhase(`${instance.id}:pose`) * 6);
@@ -1158,6 +1179,9 @@ export class HumanActor {
     carry ??= garrisonCarry(next.garrison);
     if (this.actions) this.actions.bind(next.scene);
     else this.actions = createHumanActions({ id: this.personId ?? this.id, scene: next.scene, greeting: dressed ? 'nod' : 'brow', skirt: dressed, carry, fightMotions });
+    // The dressed skin, teeth and facial cards are all present; a level swap gives the old
+    // admission back before the new geometry is considered, retaining the requested emotion.
+    this.emotion.bind(next.scene);
     if (this.gait) this.gait.bind(next.scene);
     else {
       // Who walks: this person's sex and age where the variation kit drew them (T-3412).
@@ -1424,6 +1448,9 @@ export class HumanActor {
     return this.applyFace(this.expression);
   }
 
+  /** T-3902: a reconstructed facial response, eased over the person's own neutral likeness. */
+  setEmotion(name = 'neutral', options = {}) { return this.emotion.set(name, options); }
+
   applyFace(weights) {
     const applied = new Set();
     for (const m of this.body?.faces ?? []) {
@@ -1613,7 +1640,7 @@ export class HumanActor {
    */
   update(dt, cameraPosition, visualDt = dt) {
     if (this.disposed) return false;
-    if (this.indoors) { this.root.visible = false; this.inRange = false; return false; }
+    if (this.indoors) { this.emotion.release(); this.root.visible = false; this.inRange = false; return false; }
     this.recheck -= dt;
     this.clock += dt;
     // T-3481: a figure on a looped route walks it out of range too, so she comes round again.
@@ -1638,6 +1665,7 @@ export class HumanActor {
     this.inRange = lod >= 0;
     if (this.parked.size) this.prune(!this.inRange);
     if (!this.inRange) {
+      this.emotion.release();
       this.root.visible = false;
       this.visualIdleBody = null;
       this.recheck = RECHECK_S;
@@ -1677,18 +1705,22 @@ export class HumanActor {
       if (gait) gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped });
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) this.life.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, posture: this.posture });
+      if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
+      const stillFace = this.posture && POSTURES[this.posture.kind]?.still;
+      this.emotion.apply(clipDt, { near: this.distance < EXPRESSION_M && !stillFace && !humanHoldsEye(this.root, cameraPosition, expressionEye),
+        distance: this.distance, mouth: this.actions?.mouth ?? b.scene.userData?.chiMouth ?? null });
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
         this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands() });
-        if (this.actions.takeNod()) this.life?.nod();
+        if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);
       // Last, the skirt over wherever the legs went.
       if (this.skirt?.bound) this.skirt.apply(clipDt, { state: this.state, root: this.root, gait });
       this.visualIdleBody = naturalStanding ? b : null;
       this.counters.animated++;
-    } else this.visualIdleBody = null;
+    } else { this.visualIdleBody = null; this.emotion.release(); }
     if (this.distance < FACE_M && b.faces.length) {
       // A deterministic blink, so a near face is alive and a still one is a choice: the
       // life layer's irregular one (T-3402) where it is bound, else every 4 s.
@@ -1697,7 +1729,8 @@ export class HumanActor {
       // T-3493: an older face's upper lids rest a little lower (restingLid), and blink from there.
       const rest = this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age);
       const still = this.posture && POSTURES[this.posture.kind]?.still ? this.posture.w : 0;
-      const blink = rest + (1 - rest) * (this.life?.bound ? this.life.blink : t < 0.15 ? Math.sin((t / 0.15) * Math.PI) : 0);
+      const naturalBlink = this.life?.bound ? this.life.blink : t < 0.15 ? Math.sin((t / 0.15) * Math.PI) : 0;
+      const blink = this.emotion.composeBlink(naturalBlink, rest);
       const w = still > 0 ? Math.max(still, blink) : blink;
       this.applyFace({ ...this.expression, eyeBlinkLeft: w, eyeBlinkRight: w });
       this.counters.faced++;
@@ -1709,6 +1742,7 @@ export class HumanActor {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.emotion.dispose();
     this.dropTaskThings();
     this.hairBudget?.unregister(this);
     this.hairBudget = null;
@@ -1739,8 +1773,9 @@ function hashPhase(id) {
  * resident_card`). Nothing here is a conversation: L1 allows no invented dialogue, and the
  * card is the person record's own.
  */
-export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0, tier = 'full', clipLibrary = [], prepare = null, sceneId = null } = {}) {
+export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0, tier = 'full', clipLibrary = [], prepare = null, sceneId = null, maxTextureSize = null } = {}) {
   const hairBudget = new HairBudget();
+  const expressionPool = createExpressionPool({ detail: tier, maxTextureSize });
   const group = new THREE.Group();
   group.name = 'humans';
   const events = new EventTarget();
@@ -1773,6 +1808,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   /** T-3553: whether `a` is in sight now (drawn, out of doors), so a hold falling on it lets it be. */
   const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disposed;
   const hide = (a) => {
+    a.emotion.release();
     a.root.visible = false;
     if (near.delete(a)) emit('leave', a);
     if (hovered === a) hovered = null;
@@ -1826,12 +1862,10 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       if (!shown || disposed || !eye) return hid;
       for (const a of layer.actors) {
         if (a.disposed || !a.root.visible) continue;
-        // A seated driver's root hangs on his vehicle; the layer's own stand in the scene.
-        const p = actors.has(a.id) ? a.root.position : a.root.getWorldPosition(eyeProbe);
-        const dx = eye.x - p.x, dz = eye.z - p.z;
-        if (dx * dx + dz * dz >= EYE_CLEAR_M * EYE_CLEAR_M) continue;
-        const dy = eye.y - p.y;
-        if (dy < -0.3 || dy > BODY_TALL_M) continue;
+        // The same predicate prevents expression admission on the following frames;
+        // a hidden first-person body must not repeatedly prepare and discard a face.
+        if (!humanHoldsEye(a.root, eye, eyeProbe)) continue;
+        a.emotion?.release();
         a.root.visible = false;
         hid++;
       }
@@ -1842,6 +1876,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     /** T-3439: show or hide every figure, drivers on their seats included. */
     setShown(on) {
       shown = on !== false;
+      expressionPool.configure(shown ? { detail: tier } : { maxHeads: 0 });
       group.visible = shown;
       for (const token of withheld.values()) if (token.externalActor?.root) token.externalActor.root.visible = shown;
       if (!shown) {
@@ -1897,7 +1932,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const identity = validatedIdentity ?? (instance.anonymous_profile_id
         ? resolveHumanIdentity(instance, { profiles: profile ? [profile] : [] })
         : { kind: 'person', personId: instance.person_id, person, profile: null, role: null });
-      const actor = new HumanActor({ instance, person, identity, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget });
+      const actor = new HumanActor({ instance, person, identity, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
       actors.set(instance.id, actor);
       group.add(actor.root);
       return actor;
@@ -1908,7 +1943,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     createActor(instance, { person = null, identity = null } = {}) {
       if (disposed) throw Error('humans: layer disposed');
       const id = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
-      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget });
+      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
     },
 
     /** Transfer only the standing depiction; the vehicle owns its seated actor.
@@ -1927,6 +1962,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       withheld.set(personId, token);
       if (externalActor?.root && !shown) externalActor.root.visible = false;
       if (actor) {
+        actor.emotion?.release();
         actors.delete(actor.id); near.delete(actor);
         if (hovered === actor) hovered = null;
         actor.root.removeFromParent();
@@ -1973,6 +2009,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     setTier(next) {
       if (!HUMAN_TIERS[next]) return false;
       tier = next;
+      expressionPool.configure(shown ? { detail: next } : { detail: next, maxHeads: 0 });
       for (const a of actors.values()) { a.tier = next; a.recheck = 0; }
       return true;
     },
@@ -2016,6 +2053,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       hairBudget.update(null, visualDt, tier);
     },
     get hairStats() { return { ...hairBudget.stats }; },
+    get expressionStats() { return expressionPool.snapshot(); },
 
     /** The selectable, drawn figure under `ndc` (the crosshair when null), nearest first. */
     pickAt(ndc, camera) {
@@ -2052,6 +2090,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
 
     dispose() {
       disposed = true;
+      expressionPool.configure({ maxHeads: 0 });
       hairBudget.dispose();
       for (const token of [...withheld.values()]) token.release();
       for (const id of [...actors.keys()]) layer.remove(id);
@@ -2073,10 +2112,10 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
  */
 export async function mountHumans({
   dataBase = null, assetBase, assets = null, sceneId, people = null, getPeople = null, terrain = null, tier = 'full',
-  problems = [], fetchImpl = fetch, contract = null, groundHeight = null, prepare = null,
+  problems = [], fetchImpl = fetch, contract = null, groundHeight = null, prepare = null, maxTextureSize = null,
 } = {}) {
   const heightAt = groundHeight ?? (terrain ? (e, n) => terrain.surfaceHeight(e, n) : () => 0);
-  const layer = createHumanLayer({ assetBase, assets, heightAt, tier, prepare, sceneId });
+  const layer = createHumanLayer({ assetBase, assets, heightAt, tier, prepare, sceneId, maxTextureSize });
   const out = Object.assign(layer, { records: [], withheld: [], refused: [] });
   if (!dataBase) return out;
 

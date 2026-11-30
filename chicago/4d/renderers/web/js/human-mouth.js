@@ -338,16 +338,22 @@ const DEG = Math.PI / 180;
 export function createMouth({ id = 'human', scene = null } = {}) {
   const rand = seededRandom(`mouth:${id}`);
   let faces = [], jaw = null, teeth = [], shown = false, time = rand() * 40, smile = 0, after = 0, open = 0, said = null, rest = false, last = 0;
+  // T-3902: one coordinated expression channel, over the greeting's own smile and jaw.
+  // Its values are already eased by human-expression.js. A voice still owns its jaw level.
+  let expressionWeight = 0, expressionSmile = 0, expressionJaw = 0;
   const off = [rand() * 6.283, rand() * 6.283], turn = new THREE.Quaternion();
+  const smileNow = () => faces.length ? smile * (1 - expressionWeight) + expressionSmile * expressionWeight : smile;
+  const jawNow = () => said !== null ? open : Math.max(open, expressionJaw * expressionWeight);
   // The jaw's bone is the clip's to pose: what it holds is taken as found each frame, unless it
   // is what this left there, and the opening is turned on over it.
   const turnJaw = () => {
     if (!jaw) return;
     const q = jaw.bone.quaternion;
     if (q.equals(jaw.out)) q.copy(jaw.base); else jaw.base.copy(q);
-    if (open > 0) { q.premultiply(turn.setFromAxisAngle(jaw.axis, open * DEG)); jaw.out.copy(q); } else jaw.out.set(NaN, NaN, NaN, NaN);
+    const angle = jawNow();
+    if (angle > 0) { q.premultiply(turn.setFromAxisAngle(jaw.axis, angle * DEG)); jaw.out.copy(q); } else jaw.out.set(NaN, NaN, NaN, NaN);
   };
-  const show = () => { for (const f of faces) f.mesh.morphTargetInfluences[f.smile] = smile; turnJaw(); for (const t of teeth) t.visible = shown && open > MOUTH.teeth_deg; };
+  const show = () => { for (const f of faces) f.mesh.morphTargetInfluences[f.smile] = smileNow(); turnJaw(); for (const t of teeth) t.visible = shown && jawNow() > MOUTH.teeth_deg; };
   const api = {
     /** The meshes of `next` that take the smile, and its jaw; false where the figure has neither. */
     bind(next) {
@@ -370,6 +376,19 @@ export function createMouth({ id = 'human', scene = null } = {}) {
       return faces.length > 0 || jaw !== null;
     },
     get bound() { return faces.length > 0 || jaw !== null; },
+    /**
+     * T-3902: an eased expression's pictured smile (0..1) and jaw (degrees), at `weight`
+     * 0..1. null releases the channel. A commanded sad/angry/indifferent face can suppress
+     * the greeting's smile; jawOpen is never written. say(level) takes precedence over this
+     * jaw, so a closed voice phoneme stays closed even during a laugh or surprise.
+     */
+    express(pose = null) {
+      expressionWeight = pose ? Math.min(1, Math.max(0, Number.isFinite(pose.weight) ? pose.weight : 1)) : 0;
+      expressionSmile = pose ? Math.min(1, Math.max(0, Number.isFinite(pose.smile) ? pose.smile : 0)) : 0;
+      expressionJaw = pose ? Math.min(MOUTH.say_deg, Math.max(0, Number.isFinite(pose.jaw) ? pose.jaw : 0)) : 0;
+      show();
+      return api;
+    },
     /** A voice's level now (0..1) turns the jaw in place of the talk's own run; null gives it back. */
     say(level) { said = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : null; rest = false; return api; },
     /**
@@ -382,16 +401,17 @@ export function createMouth({ id = 'human', scene = null } = {}) {
     /** Hold the face so (a still): `smile` 0..1 of the smile, `jaw` degrees open; its drawn teeth are in view where the jaw is open, until the next `apply`. */
     pose({ smile: s = smile, jaw: j = open } = {}) {
       smile = Math.min(1, Math.max(0, Number(s) || 0)); open = Math.max(0, Number(j) || 0); shown = true;
+      expressionWeight = expressionSmile = expressionJaw = 0;
       show();
       return api;
     },
     /** Carry on from another mouth of the same person (the level drawn before this one). */
     follow(prev) {
       const s = prev?.state?.();
-      if (s) { ({ time, smile, after, open, said, shown = false, rest = false, last = 0 } = s); show(); }
+      if (s) { ({ time, smile, after, open, said, shown = false, rest = false, last = 0, expressionWeight = 0, expressionSmile = 0, expressionJaw = 0 } = s); show(); }
       return api;
     },
-    state() { return { time, smile, after, open, said, shown, rest, last }; },
+    state() { return { time, smile, after, open, said, shown, rest, last, expressionWeight, expressionSmile, expressionJaw }; },
     /**
      * A frame of `dt` seconds. `greeting`: the person is greeting someone; `talk`: how much they
      * are talking (0..1); `viewer` (a world position) and `root` (the figure's own root, which
@@ -441,7 +461,7 @@ export function createMouth({ id = 'human', scene = null } = {}) {
       if (open < 1e-3 && to === 0) open = 0;
       show();
     },
-    snapshot() { return { smile: +smile.toFixed(3), jaw_deg: +open.toFixed(3), faces: faces.length, said, hushed: rest }; },
+    snapshot() { return { smile: +smileNow().toFixed(3), jaw_deg: +jawNow().toFixed(3), faces: faces.length, said, hushed: rest }; },
   };
   if (scene) api.bind(scene);
   return api;
