@@ -18,6 +18,7 @@ import { applyCoachwork } from './coachwork.js';
 import { createCabDoor } from './cab-door.js';
 import { seatInCab, passengerRoot } from './cab-passenger.js';
 import { plainTransmissiveGlass } from './glass.js';
+import { createCheckpoint } from './boot-phases.js';
 
 
 /** T-3557: hoof support over an admitted carriage drive (a kerb ramp, a coach-house floor):
@@ -427,7 +428,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       animation: { clip: driverClip, loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: driverLod },
     };
     const identity = resolveHumanIdentity(instance, { sceneId, people, profiles });
-    let vehicle = null, actor = null, template = null, team = null, hitch = null, restore = null, inspectionLease = false, coachwork = null;
+    let vehicle = null, actor = null, template = null, team = null, hitch = null, restore = null, inspectionLease = false, coachwork = null, undress = null;
     let door = null; const riders = [], restores = [];
     try {
       const binding = row.driver_binding;
@@ -505,7 +506,8 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       // tails swing each frame after the clip and the driver-life layer have moved him.
       const livery = acquired[3].value;
       if (livery && (livery.asset_id !== row.driver_asset || livery.body_master_sha256 !== row.driver_livery_body_sha256)) throw Error('driven assembly: livery was draped on another body');
-      const undress = livery && actor.body ? dressInLivery(actor.body, livery, { colours: row.driver_livery_colours ?? null }) : null;
+      undress = livery && actor.body ? dressInLivery(actor.body, livery, { colours: row.driver_livery_colours ?? null }) : null;
+      if (undress?.prepareHands) await undress.prepareHands(createCheckpoint({ budgetMs: 6 }));
       // T-1790: breathing, the ride, weight shifts, looking around and hands on the
       // reins, layered over the seated clip each frame (driver-life.js). Bound to the
       // clip's first pose; a rig that is not the contract skeleton is left as it was.
@@ -606,6 +608,7 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
       for (const r of restores.splice(0)) r?.();
       if (inspectionLease) humanAssets.release(row.driver_asset, driverLod);
       coachwork?.dispose();
+      undress?.();
       hitch?.dispose(); team?.dispose(); actor?.dispose();
       if (template && !team) releaseHorse(template);
       if (vehicle) disposeLoadedAsset(vehicle);
