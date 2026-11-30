@@ -26,8 +26,10 @@
  * Every call returns { ok, … } or { ok: false, why } and never throws.
  */
 
-export const RIGHTS = Object.freeze(['cloud', 'admin']);
-export const RIGHT_WORD = Object.freeze({ cloud: 'cloud play', admin: 'admin' });
+// Console phase 2 (Control): `support` reads people and reports in the console and may block;
+// `viewer` reads the console and changes nothing. An admin grants either; only the owner, admin.
+export const RIGHTS = Object.freeze(['cloud', 'admin', 'support', 'viewer']);
+export const RIGHT_WORD = Object.freeze({ cloud: 'cloud play', admin: 'admin', support: 'support', viewer: 'viewer' });
 export const NOTE_MAX = 200;
 
 const API = 'https://firestore.googleapis.com/v1';

@@ -1,0 +1,9 @@
+{
+  "title": "Nightly backups, safe imports and a weekly report",
+  "kind": "feature",
+  "items": [
+    "Every collection is backed up each night, locked, and listed in the console with its size.",
+    "Admins can bring in a list of people with rights after a dry run; an import never removes anyone.",
+    "A Reports page and a Monday email show new people, entries, cloud play, returning visitors and busy hours."
+  ]
+}

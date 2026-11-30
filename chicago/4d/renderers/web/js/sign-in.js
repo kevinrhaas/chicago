@@ -42,6 +42,8 @@
  */
 import { SIGN_IN } from './sign-in-config.js';
 import { deviceClass, recordEntry } from './visitor-store.js';
+// Console phase 2: a blocked address is refused here, after sign-in (js/blocks.js; fails open).
+import { blockedOut } from './blocks.js';
 
 const FIREBASE = 'https://www.gstatic.com/firebasejs/13.3.0/';
 export const EMAIL_KEY = 'chicago4d.signin.email';
@@ -446,6 +448,7 @@ export async function signInGate({
   const current = auth.currentUser;
   const storedEmail = read(storage, EMAIL_KEY);
   if (current && (!current.isAnonymous || storedEmail)) {
+    await blockedOut({ gate, user: current, projectId: config.firebase.projectId, signOut: accountOf(current, '').signOut });
     enter(current, current.isAnonymous ? storedEmail : '');
     return { how: 'returning', account: accountOf(current, current.isAnonymous ? storedEmail : '') };
   }
@@ -519,6 +522,7 @@ export async function signInGate({
     },
   });
   logLogin(how);
+  await blockedOut({ gate, user: auth.currentUser, projectId: config.firebase.projectId, signOut: accountOf(auth.currentUser, '')?.signOut });
   enter(auth.currentUser, how === 'email' ? typed : '');
   return { how, account: accountOf(auth.currentUser, how === 'email' ? typed : '') };
 }

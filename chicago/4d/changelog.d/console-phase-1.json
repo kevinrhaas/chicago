@@ -1,0 +1,8 @@
+{
+  "title": "The visitors page is now a management console",
+  "kind": "feature",
+  "items": [
+    "Admins get one console: overview, people and rights, the cloud waitlist, cloud play, inbox, health and export.",
+    "Every change asks first, and later phases add blocking, costs, keys, backups and reports."
+  ]
+}
