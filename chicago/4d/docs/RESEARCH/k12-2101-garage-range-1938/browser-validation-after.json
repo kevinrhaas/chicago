@@ -1,0 +1,730 @@
+{
+  "method": "Actual published /1904/ app, normal boot (TAG after); js heap after a forced GC via CDP Runtime.getHeapUsage; desktop 1280x800 at full detail, mobile 390x780 at light. Animation paused after readiness so the stands are deterministic; frame_ms_median is the median of 3 renders each waited on with a one-pixel read, on this machine's software GL (a relative reading, not a device claim).",
+  "results": [
+    {
+      "label": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "detail": "full",
+      "load_ms_to_ready": 52390,
+      "js_heap_used_bytes": 116378120,
+      "js_heap_total_bytes": 120438784,
+      "draft_records_in_registry": 189,
+      "placed": [
+        "house_2101_prairie_coach_house",
+        "house_2101_prairie",
+        "roloson_house_2109_prairie_coach_house"
+      ],
+      "boot": {
+        "ready": true,
+        "error": null,
+        "scene": "1904"
+      },
+      "errors": [],
+      "bad": [],
+      "glb": {
+        "count": 1,
+        "bytes": 0
+      },
+      "stands": [
+        {
+          "name": "street-21st-north-east",
+          "detail": "full",
+          "problems": [],
+          "stats": {
+            "drawCalls": 1440,
+            "rendererCalls": 425,
+            "multiDraw": true,
+            "triangles": 1986750,
+            "programs": 88,
+            "geometries": 952,
+            "textures": 1935,
+            "batches": 685,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 1024,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 1024,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 99810908,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 4700000
+            },
+            "withinBudget": true,
+            "farBudget": {
+              "triangles": 6670000,
+              "drawCalls": 8500
+            }
+          },
+          "frame_ms_median": 8357.2,
+          "camera": [
+            1479,
+            -3607,
+            6.18
+          ],
+          "target": [
+            1467,
+            -3619,
+            8.49
+          ]
+        },
+        {
+          "name": "alley-from-north",
+          "detail": "full",
+          "problems": [],
+          "stats": {
+            "drawCalls": 1180,
+            "rendererCalls": 376,
+            "multiDraw": true,
+            "triangles": 1901215,
+            "programs": 88,
+            "geometries": 993,
+            "textures": 2014,
+            "batches": 685,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 1024,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 1024,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 99810908,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 4700000
+            },
+            "withinBudget": true,
+            "farBudget": {
+              "triangles": 6670000,
+              "drawCalls": 8500
+            }
+          },
+          "frame_ms_median": 6782.5,
+          "camera": [
+            1474,
+            -3606,
+            6.19
+          ],
+          "target": [
+            1470,
+            -3626,
+            8.49
+          ]
+        },
+        {
+          "name": "range-from-alley-north-east",
+          "detail": "full",
+          "problems": [],
+          "stats": {
+            "drawCalls": 1265,
+            "rendererCalls": 385,
+            "multiDraw": true,
+            "triangles": 1753230,
+            "programs": 91,
+            "geometries": 994,
+            "textures": 2031,
+            "batches": 685,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 1024,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 1024,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 99810908,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 4700000
+            },
+            "withinBudget": true,
+            "farBudget": {
+              "triangles": 6670000,
+              "drawCalls": 8500
+            }
+          },
+          "frame_ms_median": 6918.8,
+          "camera": [
+            1476,
+            -3627,
+            6.18
+          ],
+          "target": [
+            1468,
+            -3639,
+            6.49
+          ]
+        },
+        {
+          "name": "yard-west",
+          "detail": "full",
+          "problems": [],
+          "stats": {
+            "drawCalls": 582,
+            "rendererCalls": 180,
+            "multiDraw": true,
+            "triangles": 820658,
+            "programs": 100,
+            "geometries": 1003,
+            "textures": 2047,
+            "batches": 685,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 1024,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 1024,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 99810908,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 4700000
+            },
+            "withinBudget": true,
+            "farBudget": {
+              "triangles": 6670000,
+              "drawCalls": 8500
+            }
+          },
+          "frame_ms_median": 6719.8,
+          "camera": [
+            1449,
+            -3627,
+            6.19
+          ],
+          "target": [
+            1462,
+            -3627,
+            8.49
+          ]
+        },
+        {
+          "name": "air",
+          "detail": "full",
+          "problems": [],
+          "stats": {
+            "drawCalls": 2242,
+            "rendererCalls": 651,
+            "multiDraw": true,
+            "triangles": 2678127,
+            "programs": 100,
+            "geometries": 1033,
+            "textures": 2275,
+            "batches": 685,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 1024,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 1024,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 99810908,
+            "fps": 0,
+            "cameraNear": 1.2000000000000002,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 4700000
+            },
+            "withinBudget": true,
+            "farBudget": {
+              "triangles": 6670000,
+              "drawCalls": 8500
+            }
+          },
+          "frame_ms_median": 4449.3,
+          "camera": [
+            1492,
+            -3652,
+            34.47
+          ],
+          "target": [
+            1466,
+            -3627,
+            4.49
+          ]
+        }
+      ]
+    },
+    {
+      "label": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 780
+      },
+      "detail": "light",
+      "load_ms_to_ready": 35507,
+      "js_heap_used_bytes": 116678820,
+      "js_heap_total_bytes": 122277888,
+      "draft_records_in_registry": 189,
+      "placed": [
+        "house_2101_prairie_coach_house",
+        "house_2101_prairie",
+        "roloson_house_2109_prairie_coach_house"
+      ],
+      "boot": {
+        "ready": true,
+        "error": null,
+        "scene": "1904"
+      },
+      "errors": [],
+      "bad": [],
+      "glb": {
+        "count": 1,
+        "bytes": 0
+      },
+      "stands": [
+        {
+          "name": "street-21st-north-east",
+          "detail": "light",
+          "problems": [],
+          "stats": {
+            "drawCalls": 1425,
+            "rendererCalls": 385,
+            "multiDraw": true,
+            "triangles": 766541,
+            "programs": 86,
+            "geometries": 1010,
+            "textures": 2724,
+            "batches": 774,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 512,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 512,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 69390184,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 1270000
+            },
+            "withinBudget": true,
+            "farBudget": null
+          },
+          "frame_ms_median": 1487.8,
+          "camera": [
+            1479,
+            -3607,
+            6.18
+          ],
+          "target": [
+            1467,
+            -3619,
+            8.49
+          ]
+        },
+        {
+          "name": "alley-from-north",
+          "detail": "light",
+          "problems": [],
+          "stats": {
+            "drawCalls": 945,
+            "rendererCalls": 277,
+            "multiDraw": true,
+            "triangles": 608382,
+            "programs": 86,
+            "geometries": 1048,
+            "textures": 2795,
+            "batches": 774,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 512,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 512,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 69390184,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 1270000
+            },
+            "withinBudget": true,
+            "farBudget": null
+          },
+          "frame_ms_median": 1285.8,
+          "camera": [
+            1474,
+            -3606,
+            6.19
+          ],
+          "target": [
+            1470,
+            -3626,
+            8.49
+          ]
+        },
+        {
+          "name": "range-from-alley-north-east",
+          "detail": "light",
+          "problems": [],
+          "stats": {
+            "drawCalls": 985,
+            "rendererCalls": 281,
+            "multiDraw": true,
+            "triangles": 616842,
+            "programs": 88,
+            "geometries": 1049,
+            "textures": 2807,
+            "batches": 774,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 512,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 512,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 69390184,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 1270000
+            },
+            "withinBudget": true,
+            "farBudget": null
+          },
+          "frame_ms_median": 1358.1,
+          "camera": [
+            1476,
+            -3627,
+            6.18
+          ],
+          "target": [
+            1468,
+            -3639,
+            6.49
+          ]
+        },
+        {
+          "name": "yard-west",
+          "detail": "light",
+          "problems": [],
+          "stats": {
+            "drawCalls": 392,
+            "rendererCalls": 143,
+            "multiDraw": true,
+            "triangles": 298850,
+            "programs": 96,
+            "geometries": 1054,
+            "textures": 2818,
+            "batches": 774,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 512,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 512,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 69390184,
+            "fps": 0,
+            "cameraNear": 0.1,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 1270000
+            },
+            "withinBudget": true,
+            "farBudget": null
+          },
+          "frame_ms_median": 1200.5,
+          "camera": [
+            1449,
+            -3627,
+            6.19
+          ],
+          "target": [
+            1462,
+            -3627,
+            8.49
+          ]
+        },
+        {
+          "name": "air",
+          "detail": "light",
+          "problems": [],
+          "stats": {
+            "drawCalls": 3502,
+            "rendererCalls": 561,
+            "multiDraw": true,
+            "triangles": 1087322,
+            "programs": 96,
+            "geometries": 1097,
+            "textures": 2998,
+            "batches": 774,
+            "wallRelief": {
+              "off": false,
+              "substrates": {
+                "clapboard": {
+                  "id": "clapboard_board_face",
+                  "px": 512,
+                  "tileM": 4.48,
+                  "meanRough": 0.867,
+                  "ktx2": true
+                },
+                "hewn_log": {
+                  "id": "hewn_log_face",
+                  "px": 512,
+                  "tileM": 4.08,
+                  "meanRough": 0.907,
+                  "ktx2": true
+                }
+              }
+            },
+            "brickBond": {
+              "off": false,
+              "panels": {
+                "common_buff_common_6": 115,
+                "rough_red_brown_running": 27,
+                "cream_rough_running": 1
+              }
+            },
+            "structures": 288,
+            "structuresExpected": 288,
+            "structuresStanding": 288,
+            "bytes": 69390184,
+            "fps": 0,
+            "cameraNear": 1.2000000000000002,
+            "budget": {
+              "drawCalls": 7800,
+              "triangles": 1270000
+            },
+            "withinBudget": true,
+            "farBudget": null
+          },
+          "frame_ms_median": 2341.6,
+          "camera": [
+            1492,
+            -3652,
+            34.47
+          ],
+          "target": [
+            1466,
+            -3627,
+            4.49
+          ]
+        }
+      ]
+    }
+  ]
+}

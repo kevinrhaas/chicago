@@ -740,8 +740,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # numbers (the Post Office, First National Bank, Drake Block, Booksellers' Row, Terrace Row,
 # Bigelow and Briggs Houses, Times building, Michigan Avenue Hotel and the Merchants'
 # Insurance Building), on the same archetype, restaling on none of the shared rows.
+# 1177 -> 1182 on 2026-11-30 (T-3888): the White Stockings' ball grounds, the old University
+# of Chicago and its fenced grounds, Rush Medical College and the Chicago Historical Society,
+# on the same landmark_1871 archetype, restaling on none of the shared rows.
 STATED = {
-    "assets": 1177,
+    "assets": 1182,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

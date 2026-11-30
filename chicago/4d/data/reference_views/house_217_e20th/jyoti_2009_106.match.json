@@ -2,7 +2,7 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_106",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "f92ea2ae9c40aad0dc04aee1e41ac51d5ca240c59360b5c3a5db06dc79c000d4",
+  "glb_sha256": "c8f4f855760949e6741280128c50b143f8bc9ff909a8b1aae3789eecabd82d07",
   "camera_sha256": "0aa16eb558515463f690bc2a6dc01e6f8b61dd95eb4870a15b3e7b01ad5b45cb",
   "photo_sha256": "cd7323700ceea151af9a48c85b62fd5ddbf41723a7fba68ff8770910500431d0",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_106-side-by-side.jpg",
@@ -17,12 +17,20 @@
       "status": "open"
     },
     {
-      "what": "the east flank's window column: the photograph's lights are about 1.2 m wide (the build's 0.71 m), the second storey's sill about 0.9 m lower and the third storey's head about 0.85 m higher than built (camera residuals -27 to -31 px and +19 to +27 px); the column's centre agrees (u 12.09 against 11.91)",
+      "what": "the east flank's window column, its breadth and its second storey: the lights now stand 1.15 m across (the photograph's about 1.2 m, the broadest ordinary sash K01 lays) on the cameras' centre (u 12.0 against 12.09), and the second storey's sill is down at 4.5 m, 0.6 m under the ordinary sash's, where the level camera 220 reads it (T-3783)",
+      "status": "fixed"
+    },
+    {
+      "what": "the east flank's third-storey light: its head stands about 0.6 m under the photograph's, just under the wall head. It is raised from 9.95 to 10.25 m, the highest a lintel stands under K01's clearance to this hip's 10.65 m soffit; the rest wants the lintel nearer the eave than K01's clearance allows, the photograph's head standing just under the copper band at the wall head",
       "status": "open"
     },
     {
-      "what": "the east flank's ground-storey light: round-headed in a moulded brick arch in the photograph, a square-headed sash in the build",
-      "status": "open"
+      "what": "the east flank's ground-storey light: now round-headed, 1.15 m across, its crown 3.6 m over grade where the photograph's stands (T-3783)",
+      "status": "fixed"
+    },
+    {
+      "what": "the moulded brick ring round that ground light's arch: laid as a plain round-headed hole in the brick, the ring's mouldings being brick in the same red as the wall and a few centimetres proud",
+      "status": "within tolerance"
     },
     {
       "what": "the street front's two round-headed ground lights under the oriel, and the oriel's two tiers of three bent lights: where the photograph puts them",

@@ -161,8 +161,9 @@ def main():
             raise ValueError(f'Stored fit statistic differs: {key}')
     check_ids = {point['id'] for point in checks}
     count = 0
-    for section in ('rivers', 'streets', 'railways', 'parks', 'bridges', 'water_polygons', 'exclusions'):
-        for feature in plan[section]:
+    # T-3880: the lumber district's slips are read off the same raster and held to it.
+    for section in ('rivers', 'streets', 'railways', 'parks', 'bridges', 'water_polygons', 'exclusions', 'slips'):
+        for feature in plan.get(section, []):
             if check_ids.intersection(feature.get('reading_control_ids', [])):
                 raise ValueError('Reserved check used to anchor geometry: ' + feature['id'])
             raw = feature.get('source_pixels')

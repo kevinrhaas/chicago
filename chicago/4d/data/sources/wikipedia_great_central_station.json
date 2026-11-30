@@ -1,0 +1,22 @@
+{
+  "id": "wikipedia_great_central_station",
+  "type": "website",
+  "citation": "Wikipedia, \"Great Central Station\" (the Illinois Central's Great Central Depot, Chicago, 1856-1893).",
+  "author": "Wikipedia contributors",
+  "date": "2026",
+  "describes_date": "1856-1893",
+  "repository": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Great_Central_Station",
+  "locator": "'The train shed incorporated a Howe truss in its design and measured 166 feet (51 m) wide and 36 feet (11 m) high'; 'The most distinctive feature of the train shed was the three masonry arches fronting the wooden structure'; 'Its passenger depot building was located on Water Street'; 'In 1871, the Great Chicago Fire destroyed the train shed, which was never rebuilt.'",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3888) through a fetch of the page; the sentences quoted are the ones used.",
+  "what_it_supplies": [
+    "The train shed's width (166 ft) and height (36 ft), its Howe-truss roof, its three masonry arches across a wooden shed, the passenger building on Water Street, and the shed's loss in the 1871 fire"
+  ],
+  "what_it_does_not_supply": [
+    "The shed's length, the arches' sizes, the number of tracks entering, or anything of the yard round it"
+  ]
+}

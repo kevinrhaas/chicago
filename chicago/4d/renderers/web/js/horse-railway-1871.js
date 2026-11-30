@@ -76,6 +76,8 @@ const TACK_DETAIL_M = 45;
 const REINS_HOLD = Object.freeze({ side: 'l', wrist_from_shoulder: [0.06, -0.36, 0.34], elbow_pole: [0.75, -0.35, -0.55],
   fingers: [-0.15, -0.25, 0.95], palm: [-0.9, 0.3, 0], curl: 0.9 });
 /** Where a figure's left hand grips now (human-actions.js gripFrame), or null. */
+/** T-3868: inside this many metres of the eye a car's crew is drawn at the near level (the light tier's last band). */
+export const CREW_NEAR_M = 25;
 const handOf = actor => { try { return actor?.actions?.gripFrame?.('l')?.pos ?? null; } catch { return null; } };
 const DEG = Math.PI / 180;
 const yawOf = (de, dn) => Math.atan2(de, -dn);   // model forward is +z (horseYaw's convention)
@@ -116,30 +118,84 @@ export function runDistance(t, L, v) {
 }
 export const runTime = (L, v) => { const a = v / ACCEL_S, da = a * ACCEL_S * ACCEL_S / 2; return L <= 2 * da ? 2 * Math.sqrt(L / a) : 2 * ACCEL_S + (L - 2 * da) / v; };
 
+/** Seconds a run of `L` m from rest (runDistance) takes to cover its first `d` m. */
+export function timeToCover(d, L, v) {
+  if (d <= 0) return 0;
+  if (d >= L) return runTime(L, v);
+  let lo = 0, hi = runTime(L, v);
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (runDistance(mid, L, v) < d) lo = mid; else hi = mid; }
+  return hi;
+}
+/** T-3868: seconds kept in hand between the car leaving a stub clearing its crossover and the next one moving in. */
+export const STUB_MARGIN_S = 2;
+/** T-3868: the shortest stand at a stub: the team walked round the car and the men through it. */
+export const STAND_MIN_S = 24;
+
 /**
  * One line's timetable: car k's place at clock t (s). Returns { s, leg: 'out'|'back', dwell: null |
- * { u (0..1 through the stop), end: 'a'|'b' }, speed }. The run is out (0..cusp) then back
- * (cusp..length); a stop of `dwell_s` at each end.
+ * { u (0..1 through the stand), end: 'a'|'b', span (s) }, hold: null | { end }, speed }. The run is
+ * out (0..cusp) then back (cusp..length); a layover at each end.
+ *
+ * T-3868 (the owner, 2026-11-29: "Ok fix them then"): on a double line whose stub has room for one
+ * car (`service.stub`: `hold_m`, how far back from the stub's end a following car waits clear of its
+ * crossover; `clear_m`, how far a leaving car has gone when it is off the crossover), a layover longer
+ * than the headway allows would have the next car run into the stub while the last still stood there
+ * (State Street: 67.5 s at Lake against a car a minute). There the layover is cut in two: the car
+ * waits at the hold point (`hold`), runs in, and stands at the stub only as long as the next car's
+ * headway leaves (`dwell`), so two cars never stand on one stub. Elsewhere it stands the whole
+ * layover at the stub, as before.
  */
 export function createTimetable(service, car) {
-  const v = car.speed_m_s;
+  const v = car.speed_m_s, H = service.headway_s;
   const outL = service.cusp_m[1], backL = service.length_m - outL;
-  const tOut = runTime(outL, v), tBack = runTime(backL, v);
-  // the round trip is a whole number of headways: the layover at each stub takes up the rest
-  const count = Math.max(1, Math.ceil((2 * car.dwell_s + tOut + tBack) / service.headway_s));
-  const T = count * service.headway_s, D = (T - tOut - tBack) / 2;
+  const plain = () => {
+    const tOut = runTime(outL, v), tBack = runTime(backL, v);
+    const count = Math.max(1, Math.ceil((2 * car.dwell_s + tOut + tBack) / H));
+    return { count, D: (count * H - tOut - tBack) / 2 };
+  };
+  let hold = 0, tIn = 0, tOutMain = runTime(outL, v), tBackMain = runTime(backL, v);
+  let { count, D } = plain(), S = D, W = 0;
+  const stub = service.stub;
+  if (stub && stub.hold_m > 0) {
+    // would the next car run in over the crossover before this one has cleared it?
+    const clear = Math.max(timeToCover(stub.clear_m, outL, v), timeToCover(stub.clear_m, backL, v));
+    const lastIn = L => runTime(L, v) - timeToCover(L - stub.hold_m, L, v);   // a car's last hold_m in to a stub
+    const arriving = Math.max(lastIn(outL), lastIn(backL));
+    if (D + clear + STUB_MARGIN_S > H - arriving) {
+      hold = stub.hold_m; tIn = runTime(hold, v);
+      tOutMain = runTime(outL - hold, v); tBackMain = runTime(backL - hold, v);
+      const tOut = tOutMain + tIn, tBack = tBackMain + tIn;
+      count = Math.max(1, Math.ceil((2 * car.dwell_s + tOut + tBack) / H));
+      D = (count * H - tOut - tBack) / 2;
+      const leave = Math.max(timeToCover(stub.clear_m, outL - hold, v), timeToCover(stub.clear_m, backL - hold, v));
+      S = Math.min(D, H - tIn - leave - STUB_MARGIN_S);
+      W = D - S;
+    }
+  }
+  const T = count * H;
+  const run = (u, L) => { const s = runDistance(u, L, v); return { s, speed: Math.min(v, (runDistance(u + .1, L, v) - s) / .1) }; };
   return {
-    period: T, count,
+    period: T, count, layover: D, stand: S, wait: W, hold,
     place(t) {
-      let u = ((t % T) + T) % T;
-      if (u < D) return { s: 0, leg: 'out', dwell: { u: u / D, end: 'a' }, speed: 0 };
-      u -= D;
-      if (u < tOut) { const s = runDistance(u, outL, v); return { s, leg: 'out', dwell: null, speed: Math.min(v, (runDistance(u + .1, outL, v) - s) / .1) }; }
-      u -= tOut;
-      if (u < D) return { s: outL, leg: 'back', dwell: { u: u / D, end: 'b' }, speed: 0 };
-      u -= D;
-      const s = runDistance(u, backL, v);
-      return { s: outL + s, leg: 'back', dwell: null, speed: Math.min(v, (runDistance(u + .1, backL, v) - s) / .1) };
+      let u = ((t % T) + T) % T, r;
+      // end a: waiting back at the hold point, running in, standing at the stub
+      if (u < W) return { s: service.length_m - hold, leg: 'back', dwell: null, hold: { end: 'a' }, speed: 0 };
+      u -= W;
+      if (u < tIn) { r = run(u, hold); return { s: service.length_m - hold + r.s, leg: 'back', dwell: null, hold: null, speed: r.speed }; }
+      u -= tIn;
+      if (u < S) return { s: 0, leg: 'out', dwell: { u: u / S, end: 'a', span: S }, hold: null, speed: 0 };
+      u -= S;
+      if (u < tOutMain) { r = run(u, outL - hold); return { s: r.s, leg: 'out', dwell: null, hold: null, speed: r.speed }; }
+      u -= tOutMain;
+      // end b, the same
+      if (u < W) return { s: outL - hold, leg: 'out', dwell: null, hold: { end: 'b' }, speed: 0 };
+      u -= W;
+      if (u < tIn) { r = run(u, hold); return { s: outL - hold + r.s, leg: 'out', dwell: null, hold: null, speed: r.speed }; }
+      u -= tIn;
+      if (u < S) return { s: outL, leg: 'back', dwell: { u: u / S, end: 'b', span: S }, hold: null, speed: 0 };
+      u -= S;
+      r = run(u, backL - hold);
+      return { s: outL + r.s, leg: 'back', dwell: null, hold: null, speed: r.speed };
     },
   };
 }
@@ -787,15 +843,40 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     return { mesh, body, band, guide, guides: definition.surface_guides };
   }
 
-  const people = (role, line) => {
+  // T-3868: each car's crew in the 1871 town's own working dress (the lay's `crew`, one dress per car by its id).
+  const crewOf = (role, c) => {
+    const k = doc.crew?.[role];
+    if (!k?.asset_id) return { asset_id: role === 'driver' ? 'billings_august_1904_stable_helper' : 'mahoney_patrick_1835' };
+    const list = k.dress_of ?? [];
+    let h = role === 'driver' ? 7 : 3;
+    for (const ch of String(c?.id ?? '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return list.length ? { asset_id: k.asset_id, dress_of: list[h % list.length] } : { asset_id: k.asset_id };
+  };
+  // T-3868: why the crews were never drawn. On `auto` a figure picks its level by the camera's
+  // distance, and until one is drawn it has no level to hold to, so a car moving through the 8, 20 and
+  // 45 m bands asked for a new level at each crossing; the level it had been waiting for was let go
+  // when it came (and, its last user gone, thrown away), and the next asked for from the start. On a
+  // moving car the wait never ended. A vehicle's crew is drawn at one level, as the driven wagons'
+  // teamsters and the riding horse's rider are (driven-assembly-loader.js, riding.js): every car's
+  // driver and conductor then share their sources, loaded and worked once. Each starts at the
+  // coarse level and steps to the near one inside CREW_NEAR_M (back past it and 10 m more), but
+  // only once the level it last asked for is drawn, so it never gives up a level on its way.
+  const crewNear = () => (detail() === 'full' && !coarse ? 1 : 2);
+  const crewLevel = (actor, d) => {
+    const want = actor.instance.lod;
+    if (actor.lod < 0 && !actor.pending) { want.fixed = d < CREW_NEAR_M ? crewNear() : 3; return; }
+    if (actor.lod !== want.fixed && actor.lod !== Math.max(want.fixed, actor.tier === 'light' ? 2 : 0)) return;
+    if (want.fixed === 3 && d < CREW_NEAR_M) want.fixed = crewNear();
+    else if (want.fixed !== 3 && d > CREW_NEAR_M + 10) want.fixed = 3;
+  };
+  const people = (role, line, c) => {
     const layer = humans();
     if (!layer?.createActor) return null;
-    const asset = role === 'driver' ? 'billings_august_1904_stable_helper' : 'mahoney_patrick_1835';
-    const instance = { id: `horse-car:${line.service.id}:${role}`, contract_version: 1, display: 'shown', scene: '1871',
-      appearance: { asset_id: asset }, placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' },
+    const instance = { id: `horse-car:${c?.id ?? line.service.id}:${role}`, contract_version: 1, display: 'shown', scene: '1871',
+      appearance: crewOf(role, c), placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' },
       behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: role === 'driver' ? .1 : .6 },
-      lod: { policy: 'auto' }, interaction: { opens: 'none', selectable: false },
-      provenance: { grade: 'reconstructed', basis: `The ${role} of a ${doc.companies[line.service.operator].name} car (an anonymous figure; no source names him).`, liberty: doc.liberty } };
+      lod: { policy: 'fixed', fixed: 3 }, interaction: { opens: 'none', selectable: false },
+      provenance: { grade: 'reconstructed', basis: `The ${role} of a ${doc.companies[line.service.operator].name} car (an anonymous figure; no source names him).`, liberty: doc.crew?.liberty ?? doc.liberty } };
     try {
       return layer.createActor(instance, { identity: { kind: 'anonymous', personId: null, person: null, profile: null, role: null } });
     } catch (error) { problems.push(`horse railways: ${role}: ${error.message}`); return null; }
@@ -844,13 +925,15 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const bit = head ? (() => { const local = head.worldToLocal(h.localToWorld(new THREE.Vector3(0, 1.36, 1.48))); return () => head.localToWorld(local.clone()); })() : null;
         const gait = createHorseGait(h, { walk: T.walk, walkCycle_m: T.spec.stride_m, trot: T.trot, trotCycle_m: T.spec.trot_stride_m, rest: true });
         group.add(h);
-        out.horses.push({ root: h, lods, gait, hook, bit, tack, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
+        // T-3868: under the collar's throat, where the neck yoke hangs (without the fitted tack)
+        const yoke = ride(new THREE.Vector3(0, .98, .86));
+        out.horses.push({ root: h, lods, gait, hook, bit, tack, yoke, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
         out.coats.push(coat);
       }
     } catch (error) {
       if (error.message !== 'gone') problems.push(`horse railways: horses: ${error.message}`);
     }
-    out.driver = people('driver', line); out.conductor = people('conductor', line);
+    out.driver = people('driver', line, c); out.conductor = people('conductor', line, c);
     for (const p of [out.driver, out.conductor]) if (p) group.add(p.root);
     return out;
   }
@@ -870,6 +953,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   }
 
   const teamRound = teamRoundPath(car.horse_ahead_m);
+  /** T-3868: where the neck yoke hangs from a horse's collar: the fitted collar's throat, or under the plain collar. */
+  const neckYokeEnd = h => (h.tack && h.tack.mesh.visible ? h.tack.band('full_collar', 'bottom') : h.yoke());
   // where a car of `line` stands at loop distance s on `leg`, and which way it faces
   // T-3844 (the owner, 2026-11-28: "I saw them totally flip"): the car is double-ended and never
   // turns. Its body keeps one end towards the far terminus all day (`bodyYaw`, the out leg's way);
@@ -959,7 +1044,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       const bearing = (180 - heading + 360) % 360;
       actor.standY = ey;
       actor.tow = () => ({ e: at.x, n: -at.z, heading: bearing });
-      actor.update(dt, cameraPosition ?? b.root.position, dt);
+      const eye = cameraPosition ?? b.root.position;
+      crewLevel(actor, Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z));
+      actor.update(dt, eye, dt);
     };
     const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
     const changing = pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85;
@@ -992,7 +1079,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const off = h.side * car.horse_half_spacing_m;                                 // abreast, to the heading's left
         e = pose.e + lf.e * at.z + ll.e * at.x - hn * off; n = pose.n + lf.n * at.z + ll.n * at.x + he * off;
         yaw = yawOf(he, hn);
-        moved = (teamRound.metres / (.7 * car.dwell_s)) * dt;
+        moved = (teamRound.metres / (.7 * (dw.span ?? car.dwell_s))) * dt;
         h.walking = true;
       } else {
         let q;
@@ -1057,9 +1144,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         else if (h.bit) strap(h.bit(), grip, .02, .008);
       }
     }
-    // the pole between a pair
+    // the pole between a pair. T-3868: it ends at the neck yoke, the bar hung across between the
+    // bottoms of the two collars, where the pole is held up (before, it ran on past the leaders' heads)
     if (b.horses.length === 2 && !b.horses.some(h => h.walking)) {
-      const tip = new THREE.Vector3(0, 1.05, fs * (car.body_m / 2 + car.platform_m + ahead - .8)).applyMatrix4(b.root.matrixWorld);
+      const yokeEnds = b.horses.map(h => neckYokeEnd(h));
+      const tip = yokeEnds[0].clone().lerp(yokeEnds[1], .5);
+      strap(yokeEnds[0], yokeEnds[1], .05, .05);
       strap(front, tip, .07, .07);
     }
     b.straps.count = k;
@@ -1154,7 +1244,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       for (const line of lines) for (const c of line.cars) if (c.built && c.pose) built.push({ id: c.id, e: +c.pose.e.toFixed(2), n: +c.pose.n.toFixed(2),
         yaw: +c.pose.yaw.toFixed(3), dwell: !!c.pose.dwell, held: c.why ?? null, horses: c.built.horses.length, people: [c.built.driver, c.built.conductor].filter(Boolean).length,
         bridled: c.built.horses.filter(h => h.tack).length, reins: !!c.built.reinsHeld,
-        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver) } : null });
+        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver),
+          at: [+(+c.built.driver.e).toFixed(2), +(+c.built.driver.n).toFixed(2)] } : null,
+        conductor: c.built.conductor ? { body: !!c.built.conductor.body, lod: c.built.conductor.lod ?? null } : null });
       return { running, hour: lastHour, date: lastDate, clock: +clock.toFixed(2), cells: cells.length, cellsShown: cells.filter(x => x.mesh.visible).length,
         fire: !!fire, minute: warpNow === null ? null : Math.round(warpNow),
         warped: cells.reduce((a, x) => a + (x.warped?.visible ? Math.max(0, x.shown) : 0), 0),

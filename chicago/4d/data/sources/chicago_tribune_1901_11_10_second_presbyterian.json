@@ -7,7 +7,7 @@
  "describes_date": "1901-11 (the church as rededicated after the fire of March 1900)",
  "repository": "Internet Archive (Chicago Tribune microfilm, pub_chicago-daily-tribune)",
  "url": "https://archive.org/details/per_chicago-daily-tribune_1901-11-10_60_313/page/n7/mode/1up",
- "locator": "Page index 7; the Prairie library's crop nps-2ndpres-tribune-1901-11-10-open-today-cut (874 x 1400 px).",
+ "locator": "Page index 7; the Prairie library's crop nps-2ndpres-tribune-1901-11-10-open-today-cut (874 x 1400 px), committed for the image gate at data/sources/assets/second_presbyterian_tribune_t3838/ (T-3838).",
  "tier": 2,
  "rights_status": "public_domain",
  "asset_use": "cross_check",
@@ -16,7 +16,8 @@
  "what_it_supplies": [
   "the 1901-1904 tower state: the spire standing",
   "that the hall across the west end stood by November 1901",
-  "the massing seen from the south-east, as a proportion check on the heights"
+  "the massing seen from the south-east, as a proportion check on the heights",
+  "the south flank's buttressed bays and clerestory band and the hall's gable and pinnacle, checked through its solved camera (T-3838: data/reference_views/second_presbyterian_church_1936_michigan/tribune_1901.json), and the east front's north half: a narrower gable with a pinnacle turret at its north foot and a lower bay beyond (recorded open in the view's match record)"
  ],
  "what_it_does_not_supply": [
   "any dimension: the cut has no scale and its perspective is drawn",

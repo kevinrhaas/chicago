@@ -182,6 +182,73 @@ for (const season of Object.keys(SEASON_CROPS)) {
     for (const kind of Object.keys(g.plants)) ok(town.crops[kind] && KINDS[kind], `${g.id} plants ${kind}, not in the crop table`);
   }
   ok(Number.isFinite(town.reach_m) && town.reach_m <= 200, '1835 draws its plants no farther than 200 m');
+
+  // T-3866: this accepted, separately enclosed garden was omitted by the loop
+  // over town_dooryard_pickets. Its crops are invented; its fence and gate stay.
+  const enclosure = JSON.parse(fs.readFileSync(new URL('../data/enclosures/wabansia_doctors_garden.json', import.meta.url), 'utf8'));
+  const doctor = town.gardens.find((g) => g.id === enclosure.id);
+  ok(doctor, 'the separately enclosed Wabansia doctor\'s garden is still unplanted');
+  ok(doctor.beds.length > 0 && Object.keys(doctor.plants).length > 0, 'the doctor\'s garden has no beds or crops');
+  const ring = enclosure.ground.interior_local_enu_m;
+  const es = ring.map((p) => p[0]), ns = ring.map((p) => p[1]);
+  const gateN = enclosure.openings.find((o) => o.id === 'house_gate').at_local_enu_m[1];
+  const world = ([u, v]) => [doctor.frame.origin[0] + doctor.frame.u[0] * u + doctor.frame.v[0] * v,
+    doctor.frame.origin[1] + doctor.frame.u[1] * u + doctor.frame.v[1] * v];
+  const clear = ([e, n]) => e > Math.min(...es) && e < Math.max(...es)
+    && n > Math.min(...ns) && n < Math.max(...ns) && Math.abs(n - gateN) > 1;
+  for (const b of doctor.beds) {
+    ok(b.grade === 'reconstructed', `${b.id}: the doctor's invented bed is not labelled reconstructed`);
+    ok(b.sources.includes('chicago_democrat_1833_1835') && b.sources.includes('mmahon_1857_american_gardeners_calendar'),
+      `${b.id}: the garden existence and the later period-practice proxy are not stated`);
+    ok(b.poly.every((p) => clear(world(p))), `${b.id}: the doctor's bed crosses its retained fence or gate path`);
+  }
+  for (const [kind, rows] of Object.entries(doctor.plants)) {
+    ok(town.crops[kind]?.grade === 'reconstructed', `the doctor's ${kind} is presented as an attested crop`);
+    ok(rows.every(([e, n]) => clear([e, n])), `the doctor's ${kind} crosses its retained fence or gate path`);
+  }
+}
+
+// T-3866: packed, rooted motion at every LOD/season; ground and supports stay
+// still while leaves, supple stalks and winter canes retain their own freedom.
+{
+  let packedBytes = 0;
+  for (const season of ['summer', 'spring', 'fall', 'winter']) {
+    for (const kind of Object.keys(KINDS)) {
+      for (const lod of LEVELS) {
+        const t = growTemplate(kind, 0, lod, 1, season);
+        if (!t) continue;
+        for (const geo of [t.leaves, t.solid]) {
+          if (!geo) continue;
+          const a = geo.getAttribute('aGardenWind');
+          ok(a?.array instanceof Uint8Array && a.itemSize === 1 && !a.normalized,
+            `${season} ${kind} ${lod}: wind is one packed byte per vertex`);
+          ok(a.count === geo.getAttribute('position').count, `${season} ${kind} ${lod}: missing wind vertices`);
+          if (kind === 'pole_bean') ok([...a.array].every(v => v % 2 === 0), 'a planted pole or its climbing vine cannot bend away');
+          geo.dispose();
+        }
+      }
+    }
+  }
+  for (const kind of Object.keys(KINDS)) for (const lod of LEVELS) {
+    for (let v = 0; v < (VARIANTS_OF[kind] ?? 3); v++) {
+      const t = growTemplate(kind, v, lod, 1);
+      for (const geo of [t.leaves, t.solid]) if (geo) { packedBytes += geo.getAttribute('aGardenWind').array.byteLength; geo.dispose(); }
+    }
+  }
+  const corn = growTemplate('corn', 0, 'near', 1), bean = growTemplate('pole_bean', 0, 'near', 1);
+  ok(corn.solid.getAttribute('aGardenWind').array.some(v => v === 0), 'corn soil hills stay still');
+  ok(corn.solid.getAttribute('aGardenWind').array.some(v => v === 1), 'corn stalks, ears and tassels move together');
+  ok(corn.leaves.getAttribute('aGardenWind').array.some(v => v > 1), 'corn tips can flutter');
+  ok(bean.solid.getAttribute('aGardenWind').array.every(v => v === 0), 'bean supports remain rigid');
+  ok(bean.leaves.getAttribute('aGardenWind').array.some(v => v > 0), 'bean leaf tips still move on their petioles');
+  for (const kind of ['muskmelon', 'watermelon', 'squash', 'cucumber', 'cabbage', 'beet', 'carrot', 'onion']) {
+    const t = growTemplate(kind, 0, 'near', 1);
+    const a = t.solid?.getAttribute('aGardenWind');
+    if (a) ok(a.array.some(v => v === 0), `${kind}: heavy fruit, heads, roots or soil stay fixed`);
+    t.leaves?.dispose(); t.solid?.dispose();
+  }
+  for (const t of [corn, bean]) { t.leaves?.dispose(); t.solid?.dispose(); }
+  console.log(`garden wind: ${packedBytes} added template bytes; ${bytes - packedBytes} before, ${bytes} after; original ceiling ${TEMPLATE_BYTES}`);
 }
 
 console.log(`test_gardens: PASS (${checks} checks; far ${far} tris, templates ${(bytes / 1e6).toFixed(2)} MB; `

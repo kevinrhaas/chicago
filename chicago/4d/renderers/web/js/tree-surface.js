@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { patchLeafLight } from './leaf-light.js';
-import { GUST_GLSL, uGustClock } from './wind-gust.js';
+import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock } from './wind-gust.js';
 
 export const TREE_ALPHA_CUTOFF = 0.38;
 const TILE = 512;
@@ -259,16 +259,21 @@ export function patchTreeWind(material, uWind, { surface = false, leaves = false
     // T-3586: the shared gust rhythm (wind-gust.js) scales the sway; 1 at a gust's top
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
-    shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}`
+    shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>
-vec3 chiW = (modelMatrix * vec4(transformed, 1.0)).xyz;
+mat4 chiWindMatrix = modelMatrix;
 #ifdef USE_BATCHING
 // T-2473: an instanced tree's sway is phased by where it STANDS, not by its
 // shared local mesh. The 1835 timber's batch matrices are identity, so it is
 // unchanged.
-chiW = (modelMatrix * batchingMatrix * vec4(transformed, 1.0)).xyz;
+chiWindMatrix = chiWindMatrix * batchingMatrix;
 #endif
+#ifdef USE_INSTANCING
+chiWindMatrix = chiWindMatrix * instanceMatrix;
+#endif
+vec3 chiW = (chiWindMatrix * vec4(transformed, 1.0)).xyz;
+mat3 chiWindFrame = mat3(chiWindMatrix);
 float chiS = sin(uWind * 0.85 + chiW.x * 0.055 + chiW.z * 0.041) * 0.62
            + sin(uWind * 1.63 + chiW.x * 0.113 - chiW.z * 0.087) * 0.28;
 float chiGust = chiTownGust(chiW);
@@ -280,8 +285,17 @@ chiS *= chiGust;
 // in. Every other plant's flex is >= 0, so chiWall is 0 and its sway is unchanged.
 float chiWall = step(aFlex, -0.0001);
 float chiFlex = abs(aFlex);
-transformed.x += mix(chiS, abs(chiS) * 0.5, chiWall) * chiFlex * 0.42;
-transformed.z += chiS * chiFlex * mix(0.26, 0.13, chiWall);
+if (chiWall > 0.5) {
+  transformed.x += abs(chiS) * 0.5 * chiFlex * 0.42;
+  transformed.z += chiS * chiFlex * 0.13;
+} else {
+  // A planting's yaw turns its branches, not the town's wind. Keep the previous
+  // displacement's length (sqrt(.42²+.26²)), scaled by the plant's height, while
+  // converting the common compass vector back through its own planting frame.
+  float chiSize = length(chiWindFrame[1]);
+  vec2 chiDelta = chiWindDirection * (chiS * chiFlex * 0.4939636 * chiSize);
+  transformed += chiWindToLocal(vec3(chiDelta.x, 0.0, chiDelta.y), chiWindFrame);
+}
 ${leaves ? `
 // A small, faster leaf motion over the shared branch sway. Its rest offset is
 // zero at clock zero, and wall vines retain their outward-only deformation.
@@ -289,8 +303,9 @@ if (uChiLeafFlutter > 0.5) {
   float chiPhase = chiW.x * 1.7 + chiW.z * 1.3;
   float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
     * 0.014 * chiFlex * (1.0 - chiWall) * chiGust;
-  transformed.x += chiFlutter;
-  transformed.z -= chiFlutter * 0.7;
+  vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
+    * (chiFlutter * 1.2206556 * length(chiWindFrame[1]));
+  transformed += chiWindToLocal(vec3(chiLeafDelta.x, 0.0, chiLeafDelta.y), chiWindFrame);
 }
 ` : ''}
 `);
@@ -316,6 +331,6 @@ roughnessFactor *= mix(1.0, 0.82, vTreeLeaf);
 `);
     }
   };
-  material.customProgramCacheKey = () => `tree-surface-t3835-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
+  material.customProgramCacheKey = () => `tree-surface-t3866-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
   if (surface) patchLeafLight(material, { mask: 'vTreeLeaf', lowSpec: true });
 }

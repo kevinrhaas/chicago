@@ -434,8 +434,29 @@ def shed_parts(f):
         parts.append(["box", 0, 0, eave + rise * 0.55, w * 0.18, rise * 0.55, d * 0.9, roof])
     hd = f.get("head")
     if hd:
-        parts.append(["box", 0, -d / 2 - hd["d"] / 2 + 0.5, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
-        parts.append(["gable", 0, -d / 2 - hd["d"] / 2 + 0.5, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+        # the head house across the shed's front (-z), or across its far end if it says "far"
+        sg = 1 if hd.get("end") == "far" else -1
+        zc = sg * (d / 2 + hd["d"] / 2 - 0.5)
+        parts.append(["box", 0, zc, 0, hd["w"], hd["h"], hd["d"], hd.get("mat", mat)])
+        parts.append(["gable", 0, zc, hd["h"], hd["w"], hd.get("rise", 4), hd["d"], roof])
+    ar = f.get("arches")
+    if ar:
+        # T-3888: a masonry front across the shed's near end (-z), its gable included, pierced by
+        # `n` round-headed arches the tracks run in through: each a dark opening with its head
+        # stepped in three courses, which is what a round arch reads as from the yard
+        n, aw, ah = ar["n"], ar["w"], ar["h"]
+        amat, t = ar.get("mat", "stone_pale"), 1.2
+        zf = -d / 2 - t / 2
+        parts.append(["box", 0, zf, 0, w + 1.0, eave + 1.0, t, amat])
+        parts.append(["gable", 0, zf, eave + 1.0, w + 1.0, rise, t, amat])
+        pitch = w / n
+        for k in range(n):
+            x = -w / 2 + pitch * (k + 0.5)
+            parts.append(["box", x, zf - t / 2 - 0.04, 0, aw, ah, 0.12, "glass_dark"])
+            y = ah
+            for fw, fh in ((0.86, 0.17), (0.62, 0.12), (0.34, 0.08)):
+                parts.append(["box", x, zf - t / 2 - 0.04, y, round(aw * fw, 2), round(aw * fh, 2), 0.12, "glass_dark"])
+                y += aw * fh
     return finish(parts)
 
 
@@ -451,6 +472,37 @@ def pier_parts(f):
         parts.append(["box", 0, z, deck, s, h, s, "frame_white"])
         parts.append(["box", 0, z, deck + h, s * 0.7, 2.4, s * 0.7, "glass_dark"])
         parts.append(["pyramid", 0, z, deck + h + 2.4, s * 0.9, 2.2, s * 0.9, "iron_dark"])
+    return finish(parts)
+
+
+def massing_parts(f):
+    """T-3888: a building drawn as the parts its sources and pictures give, in its own frame:
+    `parts` as authored ([shape, dx, dz, y0, w, h, d, material]), a parapet's battlements along
+    a block's top (`crenels`: [dx, dz, w, d, top, mat]), and a ball ground's board `fence`
+    ({w, d, h, t, gate}) round its field, open at its gate."""
+    parts = [list(p) for p in f.get("parts", [])]
+    for (dx, dz, w, d, top, mat) in f.get("crenels", []):
+        for sx, sz, L, along_x in ((0, -d / 2, w, True), (0, d / 2, w, True), (-w / 2, 0, d, False), (w / 2, 0, d, False)):
+            n = max(2, int(L // 2.4))
+            for k in range(n):
+                if k % 2:
+                    continue
+                o = -L / 2 + (k + 0.5) * L / n
+                cx, cz = (dx + o, dz + sz) if along_x else (dx + sx, dz + o)
+                parts.append(["box", cx, cz, top, 0.9 if along_x else 0.5, 0.9, 0.5 if along_x else 0.9, mat])
+    fc = f.get("fence")
+    if fc:
+        w, d, h, t = fc["w"], fc["d"], fc.get("h", 3.6), fc.get("t", 0.3)
+        gate = fc.get("gate", 0)
+        mat = fc.get("mat", "timber_grey")
+        parts.append(["box", 0, d / 2, 0, w, h, t, mat])
+        for sx in (-1, 1):
+            parts.append(["box", sx * w / 2, 0, 0, t, h, d, mat])
+        if gate:
+            for sx in (-1, 1):
+                parts.append(["box", sx * (w + gate) / 4, -d / 2, 0, (w - gate) / 2, h, t, mat])
+        else:
+            parts.append(["box", 0, -d / 2, 0, w, h, t, mat])
     return finish(parts)
 
 
@@ -626,6 +678,8 @@ def parts_for(L):
         return yard_parts(f, L["id"])
     if k == "tower_building":
         return tower_building_parts(f)
+    if k == "massing":
+        return massing_parts(f)
     if k == "pens":
         return pens_parts(f, L["id"])
     if k == "building":
@@ -1135,6 +1189,25 @@ def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
     return out
 
 
+def in_slip(pts, slips, bank_m=10.0):
+    """T-3880: the name of the lumber-district slip whose water or bank (the terrain's 10 m
+    transition) a footprint reaches, or None. The footprint's edges are walked every 2 m."""
+    ring = [q[:2] for q in pts]
+    samples = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        k = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2))
+        samples += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+    for sl in slips:
+        reach = sl["width_m"] / 2 + bank_m
+        for a, b in zip(sl["points"], sl["points"][1:]):
+            L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1
+            for e, n in samples + ([] if not ring else [(sum(q[0] for q in ring) / len(ring), sum(q[1] for q in ring) / len(ring))]):
+                t = max(0, min(1, ((e - a[0]) * (b[0] - a[0]) + (n - a[1]) * (b[1] - a[1])) / L2))
+                if math.hypot(e - a[0] - t * (b[0] - a[0]), n - a[1] - t * (b[1] - a[1])) < reach:
+                    return sl["name"]
+    return None
+
+
 def ragged(pts, step, amp, seed):
     """An outline made ragged: each edge cut every `step` metres and its points pushed in or out
     by up to `amp` (two slow swells and a little scatter), so a yard's edge wanders into the
@@ -1226,7 +1299,42 @@ def ground_lanes(plan, polys, alleys):
                 p1 = [e1, (n_at(a1, b1, e1) + n_at(a2, b2, e1)) / 2]
                 for r in clip_run(p0, p1, clip):
                     lanes.append([*r[0], *r[1], alleys])
+    lanes = [piece for x in lanes for piece in lane_off_slips(x)]
     return [[round(v, 1) for v in x] for x in lanes if math.hypot(x[2] - x[0], x[3] - x[1]) > 3]
+
+
+def lane_off_slips(lane, bank_m=10.0):
+    """T-3880: a lane [e0, n0, e1, n1, w] cut where it would cross a slip of the lumber district
+    or its bank (the terrain's 10 m fall to the water), with room for the lane's trodden verge
+    either side, so a way stops at the slip's edge as the blocks' alleys did and no lane is
+    laid over the water. Sampled every metre along the lane."""
+    e0, n0, e1, n1, w = lane
+    L = math.hypot(e1 - e0, n1 - n0)
+    k = max(1, int(L))
+    def dry(t):
+        e, n = e0 + (e1 - e0) * t, n0 + (n1 - n0) * t
+        for sl in SLIPS:
+            reach = sl["width_m"] / 2 + bank_m + w / 2 + 6
+            for a, b in zip(sl["points"], sl["points"][1:]):
+                L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1
+                u = max(0, min(1, ((e - a[0]) * (b[0] - a[0]) + (n - a[1]) * (b[1] - a[1])) / L2))
+                if math.hypot(e - a[0] - u * (b[0] - a[0]), n - a[1] - u * (b[1] - a[1])) < reach:
+                    return False
+        return True
+    out, start = [], None
+    for i in range(k + 1):
+        t = i / k
+        if dry(t):
+            start = t if start is None else start
+            last = t
+        elif start is not None:
+            out.append((start, last)); start = None
+    if start is not None:
+        out.append((start, last))
+    return [[e0 + (e1 - e0) * a, n0 + (n1 - n0) * a, e0 + (e1 - e0) * b, n0 + (n1 - n0) * b, w] for a, b in out]
+
+
+SLIPS = load(ROOT / "data/context/1871/plan.json").get("slips", [])
 
 
 def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
@@ -1330,7 +1438,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
 
 KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
               "yard": "A lumber yard", "tower_building": "A tower", "shed": "A railway's depot or freight house",
-              "pier": "A harbour pier", "pens": "A stock-yard's pens", "building": "A building"}
+              "pier": "A harbour pier", "pens": "A stock-yard's pens", "building": "A building", "massing": "A building"}
 GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
                "reconstructed": "of a sort the sources name here, its spot this project's choice"}
 
@@ -1341,6 +1449,7 @@ def build(check=False):
     g04 = Grid1904(load(ROOT / "data/context/1904.json"))
     rail04 = load(ROOT / "data/railway/1904_context.json")
     src_ids = {p.stem for p in (ROOT / "data/sources").glob("*.json")}
+    slips = load(ROOT / "data/context/1871/plan.json").get("slips", [])
     problems = []
     outs = {}
     beyond_h = {"1871": load(ROOT / "data/context/1871.json")["surface_heights_m"]["ground"],
@@ -1365,6 +1474,9 @@ def build(check=False):
                 hit = None if "river" in L["at"] else plan.on_carriageway(p["pts"])
                 if hit:
                     problems.append(f"{L['id']} (1871): stands on a carriageway at {p['e']:.0f},{p['n']:.0f} ({hit})")
+                wet = in_slip(p["pts"], slips)
+                if wet and L["kind"] != "pier":
+                    problems.append(f"{L['id']} (1871): stands in {wet} or on its bank at {p['e']:.0f},{p['n']:.0f}")
             elif L.get("beyond_context"):
                 # T-3874: past the 1904 context's last street, on the scene's own lines carried
                 # south at their pitch (the record's `placed_by` says how); no street to clear
@@ -1389,7 +1501,7 @@ def build(check=False):
                 if overlaps(other["pts"], p["pts"]):
                     problems.append(f"{L['id']} ({year}) overlaps {other['id']}")
             name = L.get("names", {}).get(year, L["name"])
-            says = (f"{KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
+            says = (f"{L.get('kind_words') or KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
                     + (L.get("form_note", "") + " " if L.get("form_note") else "")
                     + (L["dress"].get("says", "") if L.get("dress")
                        else "Drawn as a few plain masses at the period's common heights, not a model of it."))
@@ -1401,7 +1513,7 @@ def build(check=False):
                 row["burned_1871"] = True
             if L.get("beyond_context"):
                 row["beyond_context"] = True
-            if L.get("liberty"):          # a record under its own ticket's liberty (T-3874)
+            if L.get("liberty"):          # a record under its own ticket's liberty (T-3874, T-3888)
                 row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
             if L.get("dress"):
                 problems.extend(check_dress(L["id"], L["dress"]))

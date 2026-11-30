@@ -65,8 +65,8 @@ const PRAIRIE_SIDES = { near: [5, 4, 3, 0] };
  *             its floor in metres, 0.7 unless the species says)
  *   density   clumps per metre of terminal branch
  *   leaf      the leaf-atlas family; bark the bark tile
- *   core      a SHEARED plant's solid body under its sprays, as a share of the crown's
- *             envelope (T-1934; the arborvitae cone, ball and standard): see solidCore
+ *   core      a SHEARED plant's dense inner foliage, as a share of the crown's
+ *             envelope (T-1934; the arborvitae cone, ball and standard): see clippedFoliage
  */
 export const ARCH = {
   populus_deltoides: {
@@ -1204,11 +1204,10 @@ const BLOOM_SHAPES = {
 /** The pale bark texel a solid bloom is drawn off is about this dark (linear), so its
  *  vertex colour is lifted by this much to come back to the flower's. */
 const BLOOM_FLAT_GAIN = 2.6;
-/** T-1934 — a sheared plant's solid body (solidCore): [sides, rings] at each level. The far
- *  level is the one that needs it most: there a sheared column is a handful of binned cards
- *  with its stem showing between them (the Pullman terrace's four, from Taylor's eye over
- *  70 m off). A `distant` shrub is not drawn at all. */
-const CORE_SEGS = { near: [8, 8], mid: [6, 5], far: [5, 4] };
+/** Inner sprays of a sheared plant: [bearings, layers]. Their 64/36/20 triangles
+ *  replace the former opaque body's 128/60/40, using the existing leaf batches
+ *  and alpha-tested shadows. A `distant` shrub is not drawn at all. */
+const CORE_SPRAYS = { near: [8, 4], mid: [6, 3], far: [5, 2] };
 
 /**
  * T-1934 — A BARE CROWN'S TWIGS AT THE COARSE LEVELS. The `mid` and `far` levels leave
@@ -1575,51 +1574,56 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
   }
 }
 
-/** T-3223: a solid bloom, a small low sphere squashed by `sy`, drawn with the wood off one
- *  flat texel of the smooth bark tile. */
 /**
- * T-1934 — A SHEARED PLANT'S BODY. Clipped arborvitae is a solid mass of scale leaf: the
- * shears leave no sky through it, and from the street it reads as one dense dark shape.
- * Grown as sprays alone it read as an open stack of small clumps with the stem showing
- * between them (Taylor's 16554, where the Pullman palm house terrace's four clipped columns
- * print as dense dark cones 10-14 px wide and the render drew them 8-10 px of scattered
- * clumps). So the habit's `core` stands a closed body of the crown's own envelope, `k` of its
- * radius, under the shell's sprays: the sprays still make the edge, and what shows between
- * them is the plant's own shaded interior instead of the wall behind it. It is drawn with the
- * wood (opaque, no cut-out) off the same flat bark texel as a solid bloom, so its vertex
- * colour is its own, and it sways with the leaf at its height. Closed at its foot and apex.
+ * Clipped evergreens need foliage under their outer sprays, but the former
+ * closed body sampled a single bark texel in the opaque WOOD batch. At a walk
+ * that was a faceted green ball, and removing leaves could leave the ball.
+ * Fill the same clipped envelope with separate scale-leaf sprays at varied
+ * depths and turns instead. Every face has a real leaf mask, including sun and
+ * point shadows; there is no closed surface or green material in the wood.
+ * Its own random stream preserves the existing supporting branches and sprays.
  */
-function solidCore(buf, sk, k, colour, [seg, rings], flexAt) {
-  const uv = atlasUV(BARK_GRID, BARK_TILES.smooth, 0.5, 0.5);
-  const base = buf.count;
+function clippedFoliage(buf, sk, k, colour, [sectors, layers], seed, tile, leafCover, leafScale) {
+  const rnd = mulberry32(seed ^ 0x3866c);
+  const [u0, u1, v0, v1] = LEAF_CROP[tile] ?? FULL_TILE;
   const y0 = sk.baseY + sk.crownH * 0.02;
   const y1 = sk.baseY + sk.crownH * 0.97;
-  const step = (y1 - y0) / rings;
-  const rAt = (y, ph) => sk.envR([sk.off[0] + Math.cos(ph), y, sk.off[2] + Math.sin(ph)]) * k;
-  // Top ring first, as blob() turns its rings, so the faces wind the same way.
-  for (let j = 0; j <= rings; j++) {
-    const y = y1 - step * j;
-    const up = clamp01((y - sk.baseY) / sk.crownH);
-    for (let i = 0; i <= seg; i++) {
-      const ph = (i / seg) * Math.PI * 2;
-      const end = j === 0 || j === rings;
-      const r = end ? 0 : rAt(y, ph);
-      const dr = (rAt(Math.min(y1, y + step * 0.5), ph) - rAt(Math.max(y0, y - step * 0.5), ph)) / step;
-      const n = j === 0 ? [0, 1, 0] : j === rings ? [0, -1, 0] : norm([Math.cos(ph), -dr, Math.sin(ph)]);
-      const shade = 0.82 + 0.18 * up;
-      buf.vert([sk.off[0] + Math.cos(ph) * r, y, sk.off[2] + Math.sin(ph) * r], n, mul(colour, shade), uv, flexAt(up));
-    }
-  }
-  for (let j = 0; j < rings; j++) {
-    for (let i = 0; i < seg; i++) {
-      const a = base + j * (seg + 1) + i;
-      const b = a + seg + 1;
-      buf.tri(a, a + 1, b);
-      buf.tri(a + 1, b + 1, b);
+  for (let j = 0; j < layers; j++) {
+    for (let i = 0; i < sectors; i++) {
+      const keep = rnd() < leafCover;
+      const up = (j + 0.3 + rnd() * 0.4) / layers;
+      const y = lerp(y0, y1, up);
+      const ph = ((i + rnd() * 0.45) / sectors) * Math.PI * 2 + j * 2.39996;
+      const radial = [Math.cos(ph), 0, Math.sin(ph)];
+      const r = sk.envR([sk.off[0] + radial[0], y, sk.off[2] + radial[2]]) * k * (0.62 + rnd() * 0.35);
+      const at = [sk.off[0] + radial[0] * r, y, sk.off[2] + radial[2] * r];
+      const turn = ph + (rnd() - 0.5) * 0.8;
+      const side = [-Math.sin(turn), 0, Math.cos(turn)];
+      const along = norm([radial[0] * 0.25, 1, radial[2] * 0.25]);
+      const width = Math.max(sk.R * 0.5, 2 * Math.PI * r / sectors * 1.5);
+      const height = Math.max((y1 - y0) / layers * 1.6, width * 0.8);
+      const tint = 0.78 + rnd() * 0.22;
+      if (!keep) continue;
+      const base = buf.count;
+      for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
+        let p = add(at, add(mul(side, (u - 0.5) * width * leafScale), mul(along, (v - 0.5) * height * leafScale)));
+        const py = Math.max(y0, Math.min(y1, p[1]));
+        const delta = [p[0] - sk.off[0], 0, p[2] - sk.off[2]];
+        const reach = len(delta);
+        const limit = sk.envR([p[0], py, p[2]]) * 0.98;
+        if (reach > limit) p = [sk.off[0] + delta[0] * limit / reach, py, sk.off[2] + delta[2] * limit / reach];
+        else p[1] = py;
+        const n = norm(add(radial, [side[0] * (u - 0.5) * 0.3, 0.2 + (v - 0.5) * 0.3, side[2] * (u - 0.5) * 0.3]));
+        buf.vert(p, n, mul(colour, tint * (0.82 + 0.18 * up)), atlasUV(LEAF_GRID, tile, u, v), 0.45 + 0.4 * up + v * 0.18);
+      }
+      buf.tri(base, base + 1, base + 2);
+      buf.tri(base, base + 2, base + 3);
     }
   }
 }
 
+/** T-3223: a solid bloom, a small low sphere squashed by `sy`, drawn with the wood off one
+ *  flat texel of the smooth bark tile. */
 function blob(buf, at, r, sy, colour, [seg, rings], flex) {
   const uv = atlasUV(BARK_GRID, BARK_TILES.smooth, 0.5, 0.5);
   const base = buf.count;
@@ -1759,8 +1763,8 @@ const ELM_SHARE_COARSE = { near: 1, mid: 0.40, far: 0.02 };
  *             crownR: number, trunkR: number }}
  */
 export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false, fullSprays = false } = {}) {
-  if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf });
+  coarse = false, fullSprays = false, season = null } = {}) {
+  if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);
   const arch = archFor(spec);
@@ -1947,7 +1951,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
       if (lod === 'mid' && (leafSeeds.get(c) & 1)) continue;
       const { outward, colour, flex } = shade(c.at);
       // T-1934: a sheared plant's sprays are smaller, so they stay on its clipped face
-      // over its body (solidCore) and do not make it shaggy.
+      // over its inner foliage and do not make it shaggy.
       const ks = arch.core ? 0.65 : 1;
       if (lod === 'mid') {
         // Turned to face out of the crown, near square, so a card this size
@@ -1962,14 +1966,10 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
       }
     }
   }
-  // T-1934: a sheared plant's body under its sprays (solidCore), at the near, mid and far
-  // levels, so the gaps between them show its shaded interior and not what is behind it.
-  const coreSegs = CORE_SEGS[lod];
-  if (arch.core && clumps.length && coreSegs) {
-    // Its leaf's own colour a little into the shade: Taylor's 16554 prints the terrace's
-    // columns at about half the lit stone's value behind them.
-    const cc = dark.map((v, j) => lerp(v, light[j], 0.5) * 1.3 * BLOOM_FLAT_GAIN);
-    solidCore(wood, sk, arch.core, cc, coreSegs, (up) => 0.45 + 0.4 * up);
+  const coreSprays = CORE_SPRAYS[lod];
+  if (arch.core && clumps.length && coreSprays) {
+    const cc = dark.map((v, j) => lerp(v, light[j], 0.5) * LEAF_GAIN * 0.82);
+    clippedFoliage(leaves, sk, arch.core, cc, coreSprays, seed, clumpTile, leafCover, leafScale);
   }
   // T-2784 — A PRAIRIE SHRUB IN FLOWER (`bloom`, its record's July
   // inflorescence: the rose's pink, New Jersey tea's and meadowsweet's white,
@@ -1978,7 +1978,9 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   // centimetres across that the far levels could not resolve. The leaf atlas
   // is a pale green, so the colour is set against its cast (`BLOOM_CAST`) to
   // come out the record's and not a green-grey.
-  const bloom = spec.bloom;
+  // A native zone's inflorescence is its July record. The yard's separately
+  // chosen spring/fall heads and hips have no such restriction (front-yards.js).
+  const bloom = inViewingSeason(spec.bloom, season) ? spec.bloom : null;
   if (bloom && Array.isArray(bloom.rgb) && (lod === 'near' || lod === 'mid') && clumps.length) {
     const brnd = mulberry32(seed ^ 0x2784b);
     const [br, bg, bb] = bloom.rgb;
@@ -2115,6 +2117,17 @@ const VINE_SPACING = { near: 0.16, mid: 0.26, far: 0.5, distant: 1.0 };
 /** T-1881: a `mantle_ring` strip's largest spray, as a fraction of the strip's width. */
 const RING_LEAF_FRAC = 0.8;
 
+/** A decoration with no seasonal restriction is already the caller's chosen
+ * look. An undated/legacy build keeps the source season, as it always did. */
+function inViewingSeason(decoration, season) {
+  return !decoration?.season || !season?.name || decoration.season === season.name;
+}
+
+// Walk the same card recipe for a shed leaf without allocating its vertices.
+// This consumes its original random draws, so opening a bud cannot rotate the
+// leaves that were already there, and a full summer curtain is byte-identical.
+const OMITTED_VINE_CARD = { count: 0, vert() {}, tri() {} };
+
 /**
  * T-2810 — A VINE ON AN EDGE TREE, built in the tree's frame with its open
  * side to +X (trees.js turns +X toward the water or the shade).
@@ -2126,7 +2139,8 @@ const RING_LEAF_FRAC = 0.8;
  * a narrow column on the bole. The anchors are laid out once from the seed, so
  * every level hangs the same curtain and only the grain changes.
  */
-export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {}) {
+export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5, leafCover = 1, leafScale = 1,
+  season = null } = {}) {
   const rnd = mulberry32(seed);
   const lrnd = mulberry32(seed ^ 0x9e3779b9);
   const curtain = spec.habit !== 'trunk';
@@ -2160,7 +2174,11 @@ export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {})
   const [sunTile, clumpTile] = LEAF_TILES[spec.leaf] ?? LEAF_TILES.heart;
   const dark = linearRGB(spec.dark ?? 0x56763c);
   const light = linearRGB(spec.light ?? 0x7f9b5a);
+  const buds = mulberry32(seed ^ 0x3866b);
   for (const a of anchors) {
+    // Rank every anchor before choosing the LOD, so coarse levels shed the
+    // same leaves as their near counterpart; the supporting ropes never move.
+    const keep = buds() < leafCover;
     if (a.c % stride || a.r % stride) continue;
     // Brighter high on the curtain and on its outer face, as a crown's shell is.
     // A curtain is one leaf deep and hangs in its host's shade: it takes less of
@@ -2171,12 +2189,13 @@ export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {})
     const facing = norm([1, (lrnd() - 0.5) * 0.3, (lrnd() - 0.5) * 0.5]);
     const tile = lod === 'near' && lrnd() < 0.5 ? sunTile : clumpTile;
     // Hung from the anchor: the card's length runs down, the way the sprays fall.
-    card(leaves, a.at, [0, -1, 0], s0 * k, tile, colour, norm([1, 0.25, 0]), 0.25 + 0.35 * a.up, lrnd, facing);
+    card(keep ? leaves : OMITTED_VINE_CARD, a.at, [0, -1, 0], s0 * k * leafScale, tile,
+      colour, norm([1, 0.25, 0]), 0.25 + 0.35 * a.up, lrnd, facing);
   }
   // The record's July fruit (the grape's "hard green fruit"), hung in its band
   // of the curtain at the two near levels: clusters a hand long, which the far
   // levels could not resolve.
-  const bunch = spec.berries;
+  const bunch = leafCover > 0 && inViewingSeason(spec.berries, season) ? spec.berries : null;
   if (bunch && Array.isArray(bunch.rgb) && (lod === 'near' || lod === 'mid')) {
     const frnd = mulberry32(seed ^ 0x2810f);
     const [fr, fg, fb] = bunch.rgb;
@@ -2211,6 +2230,11 @@ export function buildVineTemplate(spec, seed, lod = 'near', { conf = 0.5 } = {})
       rad.push(lerp(0.035, 0.025, t));
     }
     tube(wood, { pts, rad, order: 1 }, lod === 'near' ? 5 : 3, barkTile, barkTint, () => 0.2);
+  }
+  // Match the common grown-tree batch contract for a leafless winter vine.
+  if (!leaves.count) {
+    for (let i = 0; i < 3; i++) leaves.vert([0, 0.05, 0], [0, 1, 0], [0, 0, 0], [0.5, 0.5], 0);
+    leaves.tri(0, 1, 2);
   }
   return {
     wood: wood.build(0, conf),

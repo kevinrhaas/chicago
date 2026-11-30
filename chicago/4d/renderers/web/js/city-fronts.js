@@ -329,9 +329,12 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     // T-3843: the light tier's economies for a front more than 60 m from its stop's ring.
     const thin = lite && k.near > 60;
     const key = cellKeyOf(r.e, r.n, cellM);
-    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {} });
+    if (!cells.has(key)) cells.set(key, { e: (Math.floor(r.e / cellM) + .5) * cellM, n: (Math.floor(r.n / cellM) + .5) * cellM, buffers: {}, ranges: {} });
     const cell = cells.get(key);
     const buf = name => cell.buffers[name] ??= new Buffer();
+    // T-3869: where each front's vertices start in its cell's buffers, so the fire (city-fire.js)
+    // can char, bring down and unroof this front with its stand-in.
+    const mark = Object.fromEntries(Object.entries(cell.buffers).map(([name, b]) => [name, b.vertices]));
 
     // Front frame: a runs left to right as the street sees the front, y up,
     // o outward from the stand-in's face. Local x = w/2 - a, z = -d/2 - o.
@@ -848,6 +851,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         }
       }
     }
+    for (const [name, b] of Object.entries(cell.buffers)) {
+      const v0 = mark[name] ?? 0;
+      if (b.vertices > v0) (cell.ranges[name] ??= []).push({ row: r, v0, v1: b.vertices - 1 });
+    }
     census.buildings++;
   }
 
@@ -860,11 +867,11 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       const mesh = new THREE.Mesh(b.geometry(), material);
       mesh.name = `context:1871:fronts:${cell.e},${cell.n}:${name}`;
       mesh.receiveShadow = true; mesh.castShadow = false; mesh.visible = false;
-      mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed' };
+      mesh.userData = { contextTier: 'detail', triangles: b.i.length / 3, confidence: 'reconstructed', ranges: cell.ranges[name] ?? [], part: name };
       census.triangles += b.i.length / 3;
       cell.meshes.push(mesh); meshes.push(mesh);
     }
-    delete cell.buffers;
+    delete cell.buffers; delete cell.ranges;
   }
   census.cells = cells.size;
   return { cells: [...cells.values()], meshes, census, showM: rings.show_m?.[detail] ?? 300, signPlans: signs?.plans ?? null };

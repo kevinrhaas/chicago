@@ -3441,7 +3441,9 @@
         ]
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Re-read the water between Lake Park and the Illinois Central embankment. East water bank is near pixel 1519, track centre near 1523 and outer lake edge near 1534; these distinct printed lines were previously conflated. Southern lagoon tapers closed near Park Place (pixel y1853), before Twelfth Street. Widths remain small-scale map interpretation, not an engineering survey."
+      "raster_reading_note": "Re-read the water between Lake Park and the Illinois Central embankment. East water bank is near pixel 1519, track centre near 1523 and outer lake edge near 1534; these distinct printed lines were previously conflated. Southern lagoon tapers closed near Park Place (pixel y1853), before Twelfth Street. Widths remain small-scale map interpretation, not an engineering survey.",
+      "filled_north_of_n_m": -440.0,
+      "fill_note": "T-3888: the polygon is Mitchell's 1870 reading, its north end at Randolph Street; by the spring of 1871 the water north of local N -440 m (south of Washington Street) was filled, and the generator cuts the lagoon there, moving each vertex north of the line along its edge to the line. The base-ball club's grounds, granted in Lake Park in March 1871 'between Randolph and Madison streets' (Chicago Tribune, 28 January 1871) and drawn by Davis across Michigan Avenue from Dearborn Park, stood on the filled ground (Colbert and Chamberlin p. 140: some fourteen acres filled). Reconstructed: where the fill ended."
     }
   ],
   "streets": [
@@ -6096,6 +6098,66 @@
       ],
       "projection": "mitchell_1870_affine_28fit_8check",
       "raster_reading_note": "Freshly read visible approach, included so the documented bridge joins an actual mapped road rather than an invented connector."
+    },
+    {
+      "id": "cottage_grove_avenue",
+      "name": "Cottage Grove Avenue",
+      "points": [
+        [
+          1253.97,
+          -3749.86
+        ],
+        [
+          1397.96,
+          -4057.5
+        ],
+        [
+          1665.01,
+          -4549.71
+        ],
+        [
+          1809.06,
+          -4869.66
+        ],
+        [
+          1962.04,
+          -5357.8
+        ]
+      ],
+      "width_m": 24,
+      "walk_m": 2.5,
+      "surface": "packed_earth",
+      "source_pixels": [
+        [
+          1510.0,
+          2271.0
+        ],
+        [
+          1545.0,
+          2346.0
+        ],
+        [
+          1610.0,
+          2466.0
+        ],
+        [
+          1645.0,
+          2544.0
+        ],
+        [
+          1682.0,
+          2663.0
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "edwards_chicago_directory_1871"
+      ],
+      "grade": "reconstructed",
+      "liberties": "Named alignment generalized from Mitchell 1870 where within its coverage. Road width, continuous walks and exact pavement are bounded reconstruction; reported citywide paving does not establish this particular block.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-3868: read on the 1870 raster at twice its scale, the printed diagonal labelled 'Cottage Grove Av.' from its junction with Twenty-second Street (by Indiana Avenue) south-south-east to the sheet's foot at Thirty-first Street, with the Chicago City company's horse railway drawn along its whole length (the double dotted line); the centre was followed every six raster rows by the line's dark centroid and these five points lie on it within two pixels. Edwards' 1871 street list: 'COTTAGE GROVE AV. fr. 22d se. to city limits'. Read as a generalized printed centreline, not a survey. No held-out control target is used.",
+      "overlay": "T-3868"
     }
   ],
   "grid": {
@@ -8079,5 +8141,411 @@
       "reason": "The added canal meets the generalized Halsted corridor near pixel[1003,934], but the map reading does not establish a continuous bridge there. The road is clipped by water; no generic-grid crossing is invented."
     }
   ],
-  "bridge_inventory_note": "The rendered context contains21 bridge records attributed to the1871 municipal report plus1 separately map-attested Division canal crossing. This is a sourced model inventory, not a census of all city bridges. Reported lengths are retained only where present in the report."
+  "bridge_inventory_note": "The rendered context contains21 bridge records attributed to the1871 municipal report plus1 separately map-attested Division canal crossing. This is a sourced model inventory, not a census of all city bridges. Reported lengths are retained only where present in the report.",
+  "slips": [
+    {
+      "id": "stetsons_canal",
+      "name": "Stetson's Canal",
+      "points": [
+        [
+          -2036.963,
+          -4025.92
+        ],
+        [
+          -2034.32,
+          -4592.07
+        ]
+      ],
+      "source_pixels": [
+        [
+          701.7,
+          2338
+        ],
+        [
+          701.7,
+          2476
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "sampsons_canal",
+      "name": "Sampson's Canal",
+      "points": [
+        [
+          -1827.337,
+          -3909.743
+        ],
+        [
+          -1825.455,
+          -4313.022
+        ],
+        [
+          -1804.892,
+          -4355.271
+        ]
+      ],
+      "source_pixels": [
+        [
+          753.3,
+          2309.7
+        ],
+        [
+          753.3,
+          2408
+        ],
+        [
+          758.3,
+          2418.3
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "throops_canal",
+      "name": "Throop's Canal",
+      "points": [
+        [
+          -1644.256,
+          -3865.779
+        ],
+        [
+          -1642.834,
+          -4170.598
+        ],
+        [
+          -1622.149,
+          -4239.103
+        ],
+        [
+          -1608.172,
+          -4266.585
+        ]
+      ],
+      "source_pixels": [
+        [
+          798.3,
+          2299
+        ],
+        [
+          798.3,
+          2373.3
+        ],
+        [
+          803.3,
+          2390
+        ],
+        [
+          806.7,
+          2396.7
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "allens_canal",
+      "name": "Allen's Canal",
+      "points": [
+        [
+          -1404.432,
+          -3849.283
+        ],
+        [
+          -1402.517,
+          -4259.536
+        ]
+      ],
+      "source_pixels": [
+        [
+          857.2,
+          2295
+        ],
+        [
+          857.2,
+          2395
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "masons_canal",
+      "name": "Mason's Canal",
+      "points": [
+        [
+          -1202.786,
+          -3856.184
+        ],
+        [
+          -1200.961,
+          -4247.156
+        ]
+      ],
+      "source_pixels": [
+        [
+          906.7,
+          2296.7
+        ],
+        [
+          906.7,
+          2392
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    },
+    {
+      "id": "joys_canal",
+      "name": "Joy's Canal",
+      "points": [
+        [
+          -1011.434,
+          -3838.885
+        ],
+        [
+          -1009.682,
+          -4214.267
+        ]
+      ],
+      "source_pixels": [
+        [
+          953.7,
+          2292.5
+        ],
+        [
+          953.7,
+          2384
+        ]
+      ],
+      "width_m": 20,
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "colbert_chamberlin_1871_great_conflagration",
+        "andreas_1885_v2"
+      ],
+      "grade": "reconstructed",
+      "ticket": "T-3880",
+      "liberty": "L-lumber-slips-3880",
+      "liberties": "Centreline read from the slip Mitchell 1870 draws and names, head to its mouth on the South Branch's north bank. Width 20 m is the printed slip's (about five pixels between its edges); no survey of the slips is used. Water at the shared zero datum; depth is the context river bed.",
+      "raster_reading_note": "Read at six times enlargement between the slip's two printed edges, head first; where the printed slip turns before it meets the river the bend is a point of its own."
+    }
+  ],
+  "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880).",
+  "hand_trees": {
+    "_doc": "T-3888: trees planted by hand where a landmark's own pictures show them, added to the city's scattered trees (generators/city_1871_emit.py trees()). Positions and sizes reconstructed from the pictures named; kind deciduous.",
+    "groups": [
+      {
+        "id": "university_grounds_1871",
+        "sources": [
+          "uchicago_apf2_05358_old_university",
+          "uchicago_apf2_05353_chicago_university_engraving"
+        ],
+        "confidence": "reconstructed",
+        "note": "The University's grounds: a row of young trees inside the front fence, as the photograph shows them thin and young, clumps at the corners of the lawn and a few on the back lawn (L-1871-birdseye-edges-3888).",
+        "trees": [
+          {
+            "id": "tree1871_university_00",
+            "e": 2302.04,
+            "n": -6125.01,
+            "height_m": 7.5,
+            "crown_m": 2.89
+          },
+          {
+            "id": "tree1871_university_01",
+            "e": 2301.05,
+            "n": -6115.76,
+            "height_m": 9.16,
+            "crown_m": 2.4
+          },
+          {
+            "id": "tree1871_university_02",
+            "e": 2301.13,
+            "n": -6093.03,
+            "height_m": 8.85,
+            "crown_m": 2.55
+          },
+          {
+            "id": "tree1871_university_03",
+            "e": 2300.76,
+            "n": -6082.25,
+            "height_m": 7.8,
+            "crown_m": 2.94
+          },
+          {
+            "id": "tree1871_university_04",
+            "e": 2300.32,
+            "n": -6069.07,
+            "height_m": 9.66,
+            "crown_m": 2.87
+          },
+          {
+            "id": "tree1871_university_05",
+            "e": 2300.48,
+            "n": -6039.28,
+            "height_m": 8.14,
+            "crown_m": 2.93
+          },
+          {
+            "id": "tree1871_university_06",
+            "e": 2300.68,
+            "n": -6029.47,
+            "height_m": 8.2,
+            "crown_m": 2.87
+          },
+          {
+            "id": "tree1871_university_07",
+            "e": 2285.9,
+            "n": -6122.06,
+            "height_m": 12.13,
+            "crown_m": 3.52
+          },
+          {
+            "id": "tree1871_university_08",
+            "e": 2295.23,
+            "n": -6117.83,
+            "height_m": 11.56,
+            "crown_m": 3.08
+          },
+          {
+            "id": "tree1871_university_09",
+            "e": 2290.2,
+            "n": -6034.1,
+            "height_m": 8.74,
+            "crown_m": 3.54
+          },
+          {
+            "id": "tree1871_university_10",
+            "e": 2250.46,
+            "n": -6127.11,
+            "height_m": 11.26,
+            "crown_m": 3.66
+          },
+          {
+            "id": "tree1871_university_11",
+            "e": 2249.58,
+            "n": -6024.32,
+            "height_m": 9.84,
+            "crown_m": 4.1
+          },
+          {
+            "id": "tree1871_university_12",
+            "e": 2241.67,
+            "n": -6023.75,
+            "height_m": 8.57,
+            "crown_m": 4.39
+          },
+          {
+            "id": "tree1871_university_13",
+            "e": 2212.22,
+            "n": -6111.49,
+            "height_m": 8.74,
+            "crown_m": 4.13
+          },
+          {
+            "id": "tree1871_university_14",
+            "e": 2206.53,
+            "n": -6074.94,
+            "height_m": 10.19,
+            "crown_m": 3.86
+          },
+          {
+            "id": "tree1871_university_15",
+            "e": 2212.81,
+            "n": -6039.58,
+            "height_m": 12.57,
+            "crown_m": 4.55
+          },
+          {
+            "id": "tree1871_university_16",
+            "e": 2189.94,
+            "n": -6104.61,
+            "height_m": 8.08,
+            "crown_m": 3.2
+          },
+          {
+            "id": "tree1871_university_17",
+            "e": 2180.68,
+            "n": -6053.78,
+            "height_m": 12.47,
+            "crown_m": 3.41
+          },
+          {
+            "id": "tree1871_university_18",
+            "e": 2160.91,
+            "n": -6082.82,
+            "height_m": 8.87,
+            "crown_m": 3.67
+          },
+          {
+            "id": "tree1871_university_19",
+            "e": 2148.64,
+            "n": -6033.83,
+            "height_m": 8.0,
+            "crown_m": 4.1
+          },
+          {
+            "id": "tree1871_university_20",
+            "e": 2143.98,
+            "n": -6111.78,
+            "height_m": 10.27,
+            "crown_m": 2.86
+          }
+        ]
+      }
+    ]
+  }
 }
