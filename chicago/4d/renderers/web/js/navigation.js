@@ -162,6 +162,7 @@ const MODERN_STROKE_UNDER = 'rgba(96, 205, 235, .42)';
 const CONTEXT_ROAD = 'rgba(201, 184, 146, .92)';
 const CONTEXT_HOUSE = 'rgba(122, 98, 70, .9)';
 const CONTEXT_HOUSE_EDGE = 'rgba(52, 40, 26, .75)';
+const HOUSES_PER_PATH = 100;
 const CONTEXT_LABEL = '#f6e7c4';
 
 export function createNavigation({ root, terrain, registry, streets, year = '', where = null, onOpen = null, context = null } = {}) {
@@ -330,22 +331,30 @@ export function createNavigation({ root, terrain, registry, streets, year = '', 
       }
       dest.stroke();
     }
+    // The houses go in paths of HOUSES_PER_PATH: one path of 39,000 houses took 6 s to fill
+    // in Chromium (15 s on a UHD 630 PC while 1871 loaded), a hundred at a time under 0.1 s.
+    // Every fill goes down before any edge, as when it was one path.
+    const shown = view ? contextHouses.filter((house) => !outsideView(house.box, view)) : contextHouses;
+    const tracePaths = (paint) => {
+      for (let start = 0; start < shown.length; start += HOUSES_PER_PATH) {
+        dest.beginPath();
+        for (const house of shown.slice(start, start + HOUSES_PER_PATH)) {
+          house.pts.forEach(([e, n], i) => {
+            const [x, y] = toPx(e, n);
+            if (i === 0) dest.moveTo(x, y); else dest.lineTo(x, y);
+          });
+          dest.closePath();
+        }
+        paint();
+      }
+    };
     dest.fillStyle = CONTEXT_HOUSE;
-    dest.beginPath();
-    for (const house of contextHouses) {
-      if (view && outsideView(house.box, view)) continue;
-      house.pts.forEach(([e, n], i) => {
-        const [x, y] = toPx(e, n);
-        if (i === 0) dest.moveTo(x, y); else dest.lineTo(x, y);
-      });
-      dest.closePath();
-    }
-    dest.fill();
+    tracePaths(() => dest.fill());
     // Close up, each house is edged, so a row reads as its houses.
     if (k >= 1.5) {
       dest.strokeStyle = CONTEXT_HOUSE_EDGE;
       dest.lineWidth = Math.min(1, 0.25 * k);
-      dest.stroke();
+      tracePaths(() => dest.stroke());
     }
     dest.restore();
   }
