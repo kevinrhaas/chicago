@@ -25227,10 +25227,8 @@ solved camera; the roof's form and pitch behind the gable; the walls' thickness;
 beyond the bay of them the photographs show; the stack; the gutters and downpipe; the stoop's steps and landing;
 the kits' sash and door; the keys over the round heads; the iron railing on a curb at the walk's inner edge, its gate and the flagged walk to the stoop (no picture shows 217's strip in 1904); the stone: K02 has no red sandstone and its brown stands in.
 **What is not built.** The steep gable with a finial over the east flank (photograph 106) and its small turreted
-dormer: K01 stands a shaped gable on the street front only. The oriel turning the corner onto the east flank: K01
-keeps 0.3 m of wall between a bay and its corner, so the oriel stands on the front 1.9 m in from the corner, 3.2 m on
-its chord and 0.8 m out, and its top stops a metre under the eave where the photographs carry it up to a copper
-cornice at the wall head. The east flank's large round-headed ground light (photograph 220; the flank's lights are
+dormer: K01 stands a shaped gable on the street front only. The oriel's pierced copper cresting over its cornice at the wall head
+(photograph 106): its cap is a low copper cone. The east flank's large round-headed ground light (photograph 220; the flank's lights are
 the kit's flat-headed ones). The door's carved sandstone surround and transom panel (photograph 223). The sheet's
 frame strip across the plan and the rear range's cut south-west corner (built square). The copper's green is
 2009's patina: in 1904 the sheet would have been younger and browner, its colour unread.
@@ -25242,6 +25240,15 @@ source, would settle the copper's colour.
 **Ticket:** T-3781 (piece 1 of T-1939, the X01 package of T-1837).
 **Review:** `docs/RESEARCH/k01-217-e20th-3781/README.md`.
 **Recorded:** 2026-11-27 (T-3781).
+**Revised:** 2026-11-30 (T-3783). The oriel now turns the corner and rises to the wall head, as photographs 106
+and 220 show it: K01 lays a round oriel ACROSS its house's corner (`across_corner`, the ring K08 builds 2140
+Prairie's corner tower on, T-3800), 1.75 m in radius, its centre 0.65 m behind the front's face and 1.6 m in from
+the flank's plane, so it stands 1.1 m out of the front, meets the front 3.22 m from the corner (the sheet's bow
+about 3.4 m), buries the corner and stands 0.15 m out of the flank; its walls are carried to the eave at 10.95 m,
+three broad lights to a tier round the corner's diagonal. Invented in it: the ring's radius and how far it stands
+out of the flank (no picture measures either; the sheet's 0.8 m bow is read at 0.2 m a row, and a ring that buries
+the corner and runs the sheet's length along the front needs about 1.1 m), the lights' size and bearings (read by
+eye off the two pictures), the cone. The flank gable, its turreted dormer and the cresting stay unbuilt.
 
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 

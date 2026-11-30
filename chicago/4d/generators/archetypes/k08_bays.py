@@ -420,6 +420,7 @@ def plan_of(v: dict):
         R, c, k = p["radius_m"], (float(p.get("centre_x_m", 0.0)), p["centre_proud_m"]), p["across_corner"]
         run = Run("arc", "wall" if k == "right" else "side", "side" if k == "right" else "wall", c=c, R=R)
         run.across = k
+        run.quadrant = v.get("kind") == "oriel"   # T-3783: an oriel's slabs trimmed exactly
         return [run], {"centre": c, "kind": "arc", "R": R, "across_corner": k}
     if p["kind"] == "circle":
         R, c = p["radius_m"], (0.0, p["centre_proud_m"])
@@ -611,6 +612,7 @@ def bend(run: Run, flat: dict, out: dict, step, join_quads=False, keep_behind=()
                 # (T-3047: but a shallow bay's window recesses, which run back through it).
                 # T-3048: a chamfer's run stands behind it to the side wall, whose plane trims it
                 across = getattr(run, "across", None)
+                subs = None
                 if getattr(run, "whole", False):
                     pass   # T-3370: a whole ring's stage stands clear of the wall plane
                 elif across is not None:
@@ -618,7 +620,18 @@ def bend(run: Run, flat: dict, out: dict, step, join_quads=False, keep_behind=()
                     # wall's side of the corner (trimmed by the wall's plane) or past the end wall
                     # (trimmed by the end wall's plane), whichever side this run stands on
                     k = 1.0 if across == "right" else -1.0
-                    if run.kind == "arc":
+                    if run.kind == "arc" and getattr(run, "quadrant", False):
+                        # T-3783: a round ORIEL across its corner (217 East Twentieth's) whose ring
+                        # crosses the end wall's plane again just in front of the face, so half
+                        # its arc is no guide to which plane trims a slab: each slab keeps exactly
+                        # what stands outside the house, past the end wall's plane, and what
+                        # stands in front of the face (the house's corner quadrant is the only
+                        # thing taken out), as two pieces
+                        X = lambda q: k * run.world(q[0], q[1], q[2])[0]
+                        subs = [clip_half(piece, lambda q: X(q) + 1e-9),
+                                clip_half(clip_half(piece, lambda q: -X(q)),
+                                          lambda q: run.world(q[0], q[1], q[2])[2] + 1e-9)]
+                    elif run.kind == "arc":
                         # T-3800: a round tower's one arc stands on both sides of the corner: a
                         # slab is trimmed by the plane its own end of the arc meets (the wall's
                         # face at its "wall" junction, the end wall's at its "side" junction)
@@ -640,24 +653,25 @@ def bend(run: Run, flat: dict, out: dict, step, join_quads=False, keep_behind=()
                     piece = clip_half(piece, lambda q: run.world(q[0], q[1], q[2])[0] - xs + 1e-9)
                 elif role not in keep_behind:
                     piece = clip_half(piece, lambda q: run.world(q[0], q[1], q[2])[2] + 1e-9)
-                if len(piece) < 3:
-                    continue
-                pts, nrms, uvs = [], [], []
-                for q in piece:
-                    s, y, z = q[0], q[1], q[2]
-                    al, ou = run.frame(s)
-                    p = run.world(s, y, z)
-                    if -0.01 < p[2] < 0.0 and "side" not in (run.start, run.end) and across is None \
-                            and not getattr(run, "whole", False):     # a mitre's end bent onto the curve: onto the wall plane
-                        p = (p[0], p[1], 0.0)
-                    pts.append(p)
-                    nrms.append(_unit((q[3] * al[0] + q[5] * ou[0], q[4], q[3] * al[2] + q[5] * ou[2])))
-                    uvs.append((q[6], q[7]))
-                n = (0.0, 0.0, 0.0)
-                for j in range(1, len(pts) - 1):
-                    n = _add(n, _cross(_sub(pts[j], pts[0]), _sub(pts[j + 1], pts[0])))
-                if _dot(n, n) > 4e-14:      # a sliver the wall plane left: nothing to draw
-                    add_poly(dst, pts, nrms, uvs)
+                for piece in (subs if subs is not None else [piece]):
+                    if len(piece) < 3:
+                        continue
+                    pts, nrms, uvs = [], [], []
+                    for q in piece:
+                        s, y, z = q[0], q[1], q[2]
+                        al, ou = run.frame(s)
+                        p = run.world(s, y, z)
+                        if -0.01 < p[2] < 0.0 and "side" not in (run.start, run.end) and across is None \
+                                and not getattr(run, "whole", False):     # a mitre's end bent onto the curve: onto the wall plane
+                            p = (p[0], p[1], 0.0)
+                        pts.append(p)
+                        nrms.append(_unit((q[3] * al[0] + q[5] * ou[0], q[4], q[3] * al[2] + q[5] * ou[2])))
+                        uvs.append((q[6], q[7]))
+                    n = (0.0, 0.0, 0.0)
+                    for j in range(1, len(pts) - 1):
+                        n = _add(n, _cross(_sub(pts[j], pts[0]), _sub(pts[j + 1], pts[0])))
+                    if _dot(n, n) > 4e-14:      # a sliver the wall plane left: nothing to draw
+                        add_poly(dst, pts, nrms, uvs)
 
 
 def wall_cells(o: K6.Opening, role, holes, s_lo, s_hi, y_lo, y_hi, d=0.0, hint=(0.0, 0.0, 1.0)):
