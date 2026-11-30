@@ -88,6 +88,7 @@ const css = read('renderers/web/css/time-nav.css');
 ok(/\.time-nav \{\n\s*position: fixed; z-index: 40; right: 16px; bottom: calc\(16px/.test(css), 'one window, docked at the bottom right');
 ok(/@media \(max-width: 560px\)[\s\S]*\.time-nav\.tn-dock \{ left: 16px; right: 16px;/.test(css), 'on a phone it spans the screen with a 16 px gutter');
 ok(/html\[data-sheet="half"\] \.time-nav\.tn-dock, html\[data-sheet="full"\] \.time-nav\.tn-dock \{ visibility: hidden; \}/.test(css), 'and steps aside for the Navigator\'s sheet');
+ok(/html:has\(#gate:not\(\[hidden\]\)\) \.time-nav\.tn-dock \{ visibility: hidden; \}/.test(css) && /\.time-nav\.tn-dock\[data-parked="yes"\] \{ display: none !important; \}/.test(css), 'never over the start menu, nor docked for a jaunt with no panel up');
 ok(/\.time-nav \.tn-slot \.fire-clock-head, \.time-nav \.tn-slot \.fire-clock-when, \.time-nav \.tn-slot \.fire-clock-controls/.test(css), 'a hosted fire bar shows its places, not a second clock');
 ok(/mountFireClockBar\(await timeNavHost\(\), \{/.test(main) && /mountAfterFireBar\(await timeNavHost\(\), \{/.test(main), 'the fire roams\' bars live inside the window');
 ok(/if \(sheetOverTime\(\)\) \{ navigatorUi\?\.dock\(\); v\.open\(o\); \}/.test(main), 'on a phone the chip puts the Navigator sheet down and shows the window');

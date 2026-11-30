@@ -160,7 +160,15 @@
 @media (max-width: 560px) {
   .time-nav.tn-dock { left: 16px; right: 16px; width: auto; max-width: none;
     bottom: calc(80px + env(safe-area-inset-bottom, 0px)); max-height: calc(var(--vh, 100vh) - 190px); }
-  .year-chip .badge-time { font-size: 14px; }
+  /* Batch smoke, 2026-11-30: at full width the chip ran under the RESEARCHER label and put the
+     HUD over its 10% budget. On a phone it reads year │ time with the state as its sign alone;
+     the date stays in its label and at the head of the time window. */
+  .year-chip { gap: 5px; padding: 6px 8px 6px 10px; }
+  .year-chip :is(.badge-dot, .badge-sub, .badge-caret) { display: none; }
+  .year-chip .badge-year { font-size: 15px; letter-spacing: .06em; }
+  .year-chip .badge-time { font-size: 13px; letter-spacing: .02em; padding-left: 6px; }
+  .year-chip .badge-time small { font-size: 9px; margin-left: 1px; }
+  .year-chip .badge-state { font-size: 0; gap: 0; letter-spacing: 0; padding: 3px; }
 }
 html[data-sheet="half"] .time-nav.tn-dock, html[data-sheet="full"] .time-nav.tn-dock { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
@@ -237,3 +245,7 @@ html[data-sheet="half"] .time-nav.tn-dock, html[data-sheet="full"] .time-nav.tn-
 /* The fire's burn-through line under the speed (the fire bar's words, T-3816). */
 .time-nav .tn-through { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-dim); text-align: center; }
 .time-nav .tn-through[hidden] { display: none; }
+/* Out of sight, never over: a jaunt's window with no panel to sit in, and the window under the
+   start menu (the gate), whose cards and Start keys it would otherwise cover on a phone. */
+.time-nav.tn-dock[data-parked="yes"] { display: none !important; }
+html:has(#gate:not([hidden])) .time-nav.tn-dock { visibility: hidden; }
