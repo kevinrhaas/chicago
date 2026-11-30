@@ -144,9 +144,12 @@ export function waterKind(wet, terrain, zone) {
 }
 
 /** The owner, 2026-11-30: an opening or closing statement and the bed overlap for `xfade_s`; a
- *  closing swells in over `rise_s`; a decoded statement may hold at most `max_bytes`
- *  (a minute of 48 kHz stereo is 23 MB), else it streams on the element as before. */
-export const STATEMENT = Object.freeze({ xfade_s: 6, rise_s: 3, max_bytes: 24 * 1024 * 1024 });
+ *  closing swells in over `rise_s`. A statement leads rather than sits under a voice, so it plays
+ *  at `lead` times the bed's level on the music bus (+10 dB: at the default Music level a bed sits
+ *  some 27 dB under the narrator, too far down for a close to be heard swelling in); narration
+ *  still ducks it. A decoded statement may hold at most `max_bytes` (a minute of 48 kHz stereo is
+ *  23 MB), else it streams on the element as before. */
+export const STATEMENT = Object.freeze({ xfade_s: 6, rise_s: 3, lead: 3.2, max_bytes: 24 * 1024 * 1024 });
 
 export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}),
   fetcher = globalThis.fetch?.bind(globalThis), media = () => new Audio(),
@@ -215,7 +218,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       const source = ctx.createBufferSource(), gain = ctx.createGain(), at = ctx.currentTime;
       source.buffer = buffer; source.connect(gain); gain.connect(music);
       gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(1, at + (role === 'closing' ? STATEMENT.rise_s : .05));
+      gain.gain.linearRampToValueAtTime(STATEMENT.lead, at + (role === 'closing' ? STATEMENT.rise_s : .05));
       s.source = source; s.gain = gain;
       source.onended = () => {
         source.disconnect(); gain.disconnect();
