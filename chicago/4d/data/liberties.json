@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1338,
+  "count": 1339,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -53667,7 +53667,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "217 East Twentieth Street, the corner rowhouse, by later work, which refined it in place on the K01 frontage kit under `“217 East Twentieth Street, the corner rowhouse, refined from the district draft onto K01: its plan off the 1911 sheet, its red brick, round-headed lights and copper corner oriel off three 2009 photographs of the surviving house, the rest the kits'”`, under the same id; its draft attributes are gone. 213 and 215 by later work, which refined them in place on the K01 frontage kit under `“213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'”`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by later work (the X02 package), which refined it in place on the K01 frontage kit under `“2008 Calumet, the Hanford house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, south flank and roof off the 1883 Inland Architect plate, the rest the kits'”`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are 's). Second Presbyterian's tower and east front, in part, by later work: its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `“Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain”`; its south flank and the hall's south gable, in part, by later work, dressed from HABS IL-328 sheet 4 and the 1901 Tribune cut under `“Second Presbyterian's south flank and hall gable: one drawn bay repeated, and the cut's north half left for the next piece”`; the north aisle range and the hall's other faces keep the draft's sash."
+          "text": "217 East Twentieth Street, the corner rowhouse, by later work, which refined it in place on the K01 frontage kit under `“217 East Twentieth Street, the corner rowhouse, refined from the district draft onto K01: its plan off the 1911 sheet, its red brick, round-headed lights and copper corner oriel off three 2009 photographs of the surviving house, the rest the kits'”`, under the same id; its draft attributes are gone. 213 and 215 by later work, which refined them in place on the K01 frontage kit under `“213 and 215 East Twentieth Street refined from the district draft onto K01: their plans off the 1911 sheet, 215's round-headed front behind its yard and 213's four-storey red front under its cornice off four 2009 photographs of the surviving houses, the rest the kits'”`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by later work (the X02 package), which refined it in place on the K01 frontage kit under `“2008 Calumet, the Hanford house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, south flank and roof off the 1883 Inland Architect plate, the rest the kits'”`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are 's). Second Presbyterian's tower and east front, in part, by later work: its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `“Second Presbyterian's tower and east front dressed from one photograph: what it does not show is mirrored or drawn plain”`; its south flank and the hall's south gable, in part, by later work, dressed from HABS IL-328 sheet 4 and the 1901 Tribune cut under `“Second Presbyterian's south flank and hall gable: one drawn bay repeated, and the cut's north half left for the next piece”`; and its east front's north half and open belfry, by later work's second piece, under `“Second Presbyterian's east front north half and open belfry, read off a drawn cut”`; the north aisle range and the hall's other faces keep the draft's sash."
         },
         {
           "label": "Decision",
@@ -85149,6 +85149,50 @@
       ],
       "work_refs": [
         "T-3837",
+        "T-3838"
+      ]
+    },
+    {
+      "id": "L-2ndpres-north-front-belfry-3838",
+      "title": "Second Presbyterian's east front north half and open belfry, read off a drawn cut",
+      "section": "per_subject",
+      "subjects": [
+        "second_presbyterian_church_1936_michigan"
+      ],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Second Presbyterian's east front north half (1936 S. Michigan Avenue) is worked to the 1901 Tribune cut through its solved camera (the tribune 1901 data; about 33 px/m at the front's foot): the nave's gable stands from the tower to a pinnacle turret, its feet at v 5.46 and 16.38 on the coping line the front already had, so the gable is symmetric on the great window as the cut draws it; the turret (v 16.18-17.78) rises as a stepped buttress to a lantern at about 21.2-26.2 m and a spirelet to 31.0 m; beyond it the north bay carries its own gable (spring 11.8 m, apex 14.5 m, a finial) with a roundel, a lancet and a paired lower window, and a pinnacled angle buttress to 16.4 m at the north corner. The nave's roof stops its north slope at a clerestory wall over the turret, keeping its ridge, and the north aisle carries its own gabled roof back to the chancel. The tower's belfry stage (25.25-34.5 m) is open through on all four faces, and a bell hangs in it, as Sloan's photograph shows."
+        },
+        {
+          "label": "What is attested",
+          "text": "the turret, its lantern and spirelet, the north bay's gable, roundel, lancet and lower window, its corner pinnacle and the apex finials, all in the cut; the gable's feet at the tower and the turret; the sky through the belfry's south arch and the bell in it, in Sloan's photograph."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the gable's north foot is placed at 16.38 m, mirroring its south foot about the great window, where the cut's back-projection puts it near v 14-15 (a drawn cut, fitted at RMS 11.6 px); the north aisle's own roof behind its gable, which neither picture sees, follows from the cut's sky over the bay and the plan's aisle; the belfry's north and west faces repeat its east and south ones."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the turret's width (1.6 m), its stage heights and its square lantern (the cut may draw it octagonal); the north bay's openings' sizes; the clerestory wall's height (where the roof's own slope reaches it, 19.2 m) and the leaded gutter strip between it and the aisle roof; the belfry walls' depth (0.9 m); the bell's profile and its headstock."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the east front square-on, Renwick's 1874 east elevation, or a HABS IL-328 east-elevation sheet (the Library of Congress refused automated fetches on 2026-11-30) would place the turret and the north bay's openings exactly."
+        },
+        {
+          "label": "Review",
+          "text": "an image in the research notes on photo match, an image in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3838)."
+        }
+      ],
+      "work_refs": [
         "T-3838"
       ]
     },
