@@ -392,12 +392,18 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     variation() {
       const persons = (name) => Promise.resolve(fetchImpl(new URL(`humans/web/${name}`, assetBase)))
         .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      variation ??= Promise.all([
+      // T-3556: a scene's own townspeople (the 1835 town's thousands) in their own table, so
+      // the other years never fetch or hold them (tools/human_variation_kit.py SCENE_PERSONS).
+      // T-3873: and that table carries the scene's other people too, so the scene fetches it
+      // alone: the main table is 1812's and 1904's people, 0.26 MB on the wire that an 1835
+      // first visit downloaded at boot and never drew. Only if the scene's own table fails does
+      // the main one come instead, which still carries the scene's named people.
+      if (variation) return variation;
+      const ownTable = SCENE_PERSONS.includes(String(sceneId)) ? persons(`hm08_variation_persons_${sceneId}.json`) : null;
+      variation = Promise.all([
         loadVariationKit(new URL('humans/web/', assetBase), fetchImpl),
-        persons('hm08_variation_persons.json'),
-        // T-3556: a scene's own townspeople (the 1835 town's thousands) in their own table, so
-        // the other years never fetch or hold them (tools/human_variation_kit.py SCENE_PERSONS).
-        SCENE_PERSONS.includes(String(sceneId)) ? persons(`hm08_variation_persons_${sceneId}.json`) : null,
+        ownTable ? ownTable.then((own) => (own ? null : persons('hm08_variation_persons.json'))) : persons('hm08_variation_persons.json'),
+        ownTable,
       ]).then(([kit, main, own]) => {
         if (!kit) return null;
         // The scene's table says its looks' one basis once (`looks_basis`), for every row of it.
