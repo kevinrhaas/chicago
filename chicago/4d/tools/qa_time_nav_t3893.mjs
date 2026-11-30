@@ -67,35 +67,38 @@ try {
   if (!r.fits) fail.push('the panel fits the screen');
   if (!r.docked) fail.push(`the window is docked at the bottom right: ${JSON.stringify(r.navBox)}`);
   await shot('2-open');
-  // Run at a minute a second.
-  await page.click('#time-nav .tn-speedkey');
-  await page.click('#time-nav .tn-speedopt[data-rate="60"]');
-  await page.click('#time-nav .tn-player .tn-play');
-  const before = (await reading()).town.minute;
-  for (let i = 0; i < 12; i++) { await frames(4); await settle(400); }
-  r = await reading(); console.log('  running:', JSON.stringify(r));
-  if (!(r.town.rate === 60) || !(r.town.minute > before) || !/60×/.test(r.chip)) fail.push(`Run moves the clock and the chip says so: ${before} → ${JSON.stringify(r.town)} ${r.chip}`);
-  await shot('3-running');
-  await page.click('#time-nav .tn-player .tn-play');
-  r = await reading();
-  if (r.town.rate !== 0) fail.push('Hold stops it');
-  // A named hour: Dusk.
-  await page.click('#time-nav .tn-name[data-name="dusk"]');
-  for (let i = 0; i < 4; i++) { await frames(3); await settle(300); }
-  r = await reading(); console.log('  dusk:', JSON.stringify(r));
-  await shot('4-dusk');
-  // Fold to one line, and open again.
-  await page.click('#time-nav .tn-fold');
-  await settle(300);
-  r = await reading();
-  if (r.folded !== 'yes' || !(r.navBox?.h < 90)) fail.push(`▾ folds the window to one line: ${JSON.stringify(r.navBox)}`);
-  await shot('4b-folded');
-  await page.click('#time-nav .tn-unfold');
-  await settle(300);
-  for (const [skin, theme] of [['brass', 'dark'], ['worlds-fair', 'light'], ['deep-space', 'dark'], ['control-room', 'dark']]) {
-    await page.evaluate(([s, th]) => { document.documentElement.dataset.skin = s; document.documentElement.dataset.theme = th; }, [skin, theme]);
-    await frames(2); await settle(300);
-    await shot(`5-skin-${skin}`);
+  // QA_SKIP_TOWN: straight on to the jaunt and the fire (a slow software renderer).
+  if (!process.env.QA_SKIP_TOWN) {
+    // Run at a minute a second.
+    await page.click('#time-nav .tn-speedkey');
+    await page.click('#time-nav .tn-speedopt[data-rate="60"]');
+    await page.click('#time-nav .tn-player .tn-play');
+    const before = (await reading()).town.minute;
+    for (let i = 0; i < 12; i++) { await frames(4); await settle(400); }
+    r = await reading(); console.log('  running:', JSON.stringify(r));
+    if (!(r.town.rate === 60) || !(r.town.minute > before) || !/60×/.test(r.chip)) fail.push(`Run moves the clock and the chip says so: ${before} → ${JSON.stringify(r.town)} ${r.chip}`);
+    await shot('3-running');
+    await page.click('#time-nav .tn-player .tn-play');
+    r = await reading();
+    if (r.town.rate !== 0) fail.push('Hold stops it');
+    // A named hour: Dusk.
+    await page.click('#time-nav .tn-name[data-name="dusk"]');
+    for (let i = 0; i < 4; i++) { await frames(3); await settle(300); }
+    r = await reading(); console.log('  dusk:', JSON.stringify(r));
+    await shot('4-dusk');
+    // Fold to one line, and open again.
+    await page.click('#time-nav .tn-fold');
+    await settle(300);
+    r = await reading();
+    if (r.folded !== 'yes' || !(r.navBox?.h < 90)) fail.push(`▾ folds the window to one line: ${JSON.stringify(r.navBox)}`);
+    await shot('4b-folded');
+    await page.click('#time-nav .tn-unfold');
+    await settle(300);
+    for (const [skin, theme] of [['brass', 'dark'], ['worlds-fair', 'light'], ['deep-space', 'dark'], ['control-room', 'dark']]) {
+      await page.evaluate(([s, th]) => { document.documentElement.dataset.skin = s; document.documentElement.dataset.theme = th; }, [skin, theme]);
+      await frames(2); await settle(300);
+      await shot(`5-skin-${skin}`);
+    }
   }
   await page.evaluate(() => window.__chicago4d.timeOfDay.set('daytime'));
   if (process.env.QA_JAUNT) {
