@@ -450,6 +450,8 @@ step "Watch a block grow shows each year only the buildings recorded standing by
   node tools/check_block_grow.mjs
 step "Browser magnification preserves viewport size and independent movement and look controls (T-3658)" \
   node tools/test_viewport_accessibility.mjs
+step "A lifted thumb always stops the phone's stick, even when the browser loses its pointer end, and a new thumb clears a latched stick (T-3899)" \
+  node tools/test_touch_release.mjs
 step "Focused menus own arrows and Space while world controls and card closing remain available (T-3658)" \
   node tools/test_keyboard_ownership.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
