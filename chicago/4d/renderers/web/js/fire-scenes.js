@@ -33,13 +33,14 @@
  *
  * `planScenes` is pure (no three.js, no DOM): it gives a jaunt stage (jaunt-stage.js) to play,
  * `{ id, stage: { cast, props } }`, each castmate an unnamed figure whose beats loop: shown at
- * the head of the stretch, walked to its foot, hidden there, and placed back, for LOOP_S seconds.
+ * the head of the stretch inside a building's front (INSIDE_M, T-3553), walked out across the walk
+ * and along it to its foot, in at a front there and hidden, and placed back, for LOOP_S seconds.
  * The page (main.js) builds it in a stage of its own, plays it, and plans again when the
  * visitor has walked off the block, when the fire changes what the street is, or when the loop
  * runs out. Reconstructed throughout (liberty L-1871-fire-night-3814): who, and exactly where, is
  * a seeded draw; the kinds of people, what they carried and which way they went are the accounts'.
  */
-import { streetChains, alongChain, stretch, hash01 } from './fire-crowd.js';
+import { streetChains, alongChain, stretch, withEnds, hash01 } from './fire-crowd.js';
 import { minutesOf } from './fire-map.js';
 
 /** How long one plan loops (s), after which it is planned again where the visitor is. */
@@ -62,6 +63,12 @@ export const AHEAD_MIN = 120;
 export const HURRY_MIN = 15;
 /** With this much in hand or more, some sit and rest. */
 export const REST_MIN = 30;
+/**
+ * T-3553 (the owner, 2026-11-29, at the fire's edge: "watch people materialize and fade in and out
+ * in front of me"): how far inside the building line a group is shown and hidden (m): they come
+ * out of a front, cross the walk to their line and go in at another, never shown in the open.
+ */
+export const INSIDE_M = 2;
 /** Seconds between a group's hiding at the stretch's foot and showing again at its head. */
 export const GAP_S = 4;
 
@@ -409,14 +416,16 @@ export function planScenes({ visitor, minute, catchAt = () => null, finder, seq 
     const toward = !!spec.toward;
     const a0 = toward ? foot : head, a1 = toward ? head : foot;
     const pace = round2(spec.pace * (hurry && !toward && spec.pace < 2 ? 1.45 : 1));
-    const walkT = span / pace;
+    // Out of a front and in at another: the crossings of the walk to and from their line too.
+    const walkT = (span + 2 * (INSIDE_M + Math.max(0.5, c.walk || 2.4))) / pace;
     const period = walkT * 1.12 + GAP_S + 2 + seed(`p${gi}`) * 6;
     const offset = (gi / groups.length) * period + seed(`o${gi}`) * 4;
     spec.members.forEach((mb, mi) => {
       const dress = DRESS[mb.who][Math.floor(seed(`d${gi}:${mi}`) * DRESS[mb.who].length)];
       // Each member's own line, beside the group's: the walk on the right of the way they go.
       const off = walkOff + mb.side;
-      const path = stretch(c, a0 + Math.sign(a1 - a0) * mb.along, a1 + Math.sign(a1 - a0) * mb.along, off).map(([e, n]) => [round2(e), round2(n)]);
+      const b0 = a0 + Math.sign(a1 - a0) * mb.along, b1 = a1 + Math.sign(a1 - a0) * mb.along;
+      const path = withEnds(c, b0, b1, stretch(c, b0, b1, off), INSIDE_M, c.walk || 2.4).map(([e, n]) => [round2(e), round2(n)]);
       const start = path[0], heading = round2(deg(path[1][0] - start[0], path[1][1] - start[1]));
       const id = `fire_roam_${g}_${mi}`;
       const beats = [];

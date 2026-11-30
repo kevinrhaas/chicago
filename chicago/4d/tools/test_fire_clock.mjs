@@ -92,9 +92,40 @@ ok(fc.standing({ phase: 'burning' }, at21, { alightM: Infinity }).kind === 'fron
   ok(view.standingText(s, 'metric') === 'Buildings are burning about 60 m from you.', `in metres when chosen: ${view.standingText(s, 'metric')}`);
 }
 
+// ── the owner, 2026-11-29: goods alight, the ruins in sight, the burn-through, play / pause ──
+ok(fc.standing({ phase: 'none' }, at21, { alightM: Infinity, goodsM: 5 }).kind === 'goodsBeside', 'beside a heap of goods alight: said so, not "not near you"');
+ok(fc.standing({ phase: 'none' }, at21, { alightM: Infinity, goodsM: 40 }).metres === 40 && fc.standing({ phase: 'none' }, at21, { alightM: Infinity, goodsM: 40 }).kind === 'goods', 'a heap alight 40 m off');
+ok(fc.standing({ phase: 'burnt' }, at21, { alightM: 20, goodsM: 60 }).kind === 'close', 'a building alight nearer than the heap: the building');
+ok(fc.standing({ phase: 'none' }, at21, { alightM: Infinity, burntM: 70 }).kind === 'burntNear', 'out of its way with the ruins 70 m off: said so');
+ok(fc.standing({ phase: 'none' }, at21, { alightM: Infinity, burntM: Infinity }).kind === 'safe', 'nothing near at all: not near you');
+{
+  const catchAt = (e) => (e > 100 ? at21 : null);
+  ok(fc.burntWithin(catchAt, { e: 0, n: 0 }, at21 + 5) === 120 && fc.burntWithin(catchAt, { e: 200, n: 0 }, at21 + 5) === 0 && fc.burntWithin(catchAt, { e: -400, n: 0 }, at21 + 5) === Infinity
+    && fc.burntWithin(catchAt, { e: 0, n: 0 }, at21 - 5) === Infinity, 'the nearest burnt ground: by rings, none before it burns');
+  ok(Math.round(fc.burnThroughSeconds(minutesOf('1871-10-08T21:00'), 900)) === 104 && fc.burnThroughSeconds(minutesOf('1871-10-09T23:30'), 900) === null
+    && fc.burnThroughSeconds(minutesOf('1871-10-08T20:45'), 900) === fc.burnThroughSeconds(minutesOf('1871-10-08T21:00'), 900), 'the burn-through: 26 hours at a quarter hour a second is 104 s; none after the rain');
+  const view = await import(new URL('../renderers/web/js/fire-clock-view.js', import.meta.url).href);
+  ok(view.burnThroughText(minutesOf('1871-10-08T21:00'), 900) === 'At this speed the fire burns through the city in about 2 minutes.', view.burnThroughText(minutesOf('1871-10-08T21:00'), 900));
+  ok(view.burnThroughText(minutesOf('1871-10-08T21:00'), 1) === 'At this speed the fire burns through the city in about 26 hours.', view.burnThroughText(minutesOf('1871-10-08T21:00'), 1));
+  ok(view.burnThroughText(minutesOf('1871-10-09T22:00'), 900) === 'At this speed the fire burns through the city in about 5 seconds.', view.burnThroughText(minutesOf('1871-10-09T22:00'), 900));
+  ok(view.spanText(40) === '40 seconds' && view.spanText(61) === '60 seconds' && view.spanText(400) === '7 minutes' && view.spanText(7200) === '2 hours', 'spans read as estimates');
+  ok(view.standingText({ kind: 'goods', metres: 40 }, 'metric') === 'Families\' goods are burning about 40 m from you.', view.standingText({ kind: 'goods', metres: 40 }, 'metric'));
+  // A button that holds an icon: the play sign when held, the pause sign when running, its words read out.
+  const made = [];
+  const el = (tag) => { const node = { tag, attrs: {}, dataset: {}, children: [], textContent: '', title: '', ownerDocument: fakeDoc,
+    setAttribute(k, v) { this.attrs[k] = String(v); }, append(...c) { this.children.push(...c); }, querySelector(q) { return q === 'svg' ? this.children.find((c) => c.tag === 'svg') ?? null : null; },
+    get firstChild() { return this.children[0] ?? null; } }; made.push(node); return node; };
+  const fakeDoc = { createElementNS: (_ns, tag) => el(tag) };
+  const b = el('button');
+  view.setPlayIcon(b, false, { play: 'Play', pause: 'Pause' });
+  ok(b.attrs['aria-label'] === 'Play' && b.dataset.shape === 'play' && b.attrs['aria-pressed'] === 'false' && /^M7 4.5v15/.test(b.children[0].children[0].attrs.d), 'held: the play sign, "Play" read out');
+  view.setPlayIcon(b, true, { play: 'Play', pause: 'Pause' });
+  ok(b.attrs['aria-label'] === 'Pause' && b.dataset.shape === 'pause' && b.children.length === 1 && b.attrs['aria-pressed'] === 'true', 'running: the pause sign, one icon');
+}
+
 // ── words ──────────────────────────────────────────────────────────────────────────────────
 const keys = ['title', 'leave', 'leaveShort', 'fold', 'unfold', 'play', 'pause', 'slower', 'faster', 'back', 'ahead', 'time', 'moment', 'momentPick', 'barn', 'edge', 'noEdge',
-  'edgeAt', 'clock', 'am', 'pm', 'sunday', 'monday', 'tuesday', 'before', 'safe', 'aheadOne', 'aheadMany', 'burning', 'close', 'front', 'burnt', 'out',
+  'edgeAt', 'clock', 'am', 'pm', 'sunday', 'monday', 'tuesday', 'before', 'safe', 'aheadOne', 'aheadMany', 'burning', 'close', 'front', 'burnt', 'out', 'goodsBeside', 'goods', 'burntNear', 'burnThrough', 'burnedThrough', 'secs', 'mins', 'minOne', 'hours', 'hourOne',
   'entryIntro', 'entryStart', 'entryNow', 'only1871', ...fc.RATES.map((r) => `rate${r}`), ...fc.MOMENTS.map((m) => `m.${m.id}`)];
 for (const k of keys) ok(t(`fireclock.${k}`) !== '', `the bar's words: fireclock.${k}`);
 ok(t('fireclock.clock', { day: 'Sunday', date: 8, h: 8, mm: '57', ampm: 'pm' }) === 'Sunday 8 October, 8:57 pm', 'the clock reads as a clock');
