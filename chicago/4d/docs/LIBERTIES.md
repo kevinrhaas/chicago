@@ -46389,10 +46389,12 @@ nomination photographs, once readable and cleared, read the flanks and rear.
 
 **Every jaunt (revised 2026-11-27, T-3809 and T-3811):** the owner: *"every jaunt should have music, pull from the existing library and let me know if you need anything to fill in"*, then, of thirteen new cues made for 1835, 1871 and the scandal jaunts, *"These are all fine"*. Every jaunt of every year now has music. 1835 has its own opening and closing (the fixed fanfare phrase and cadence around a fiddle, fife and keyed-bugle bed) and three beds, for the town, the river and the trades; 1871 has its own opening and closing, a bed for the wooden city and one for the inquiry into the fire's start, and the Great Fire three movements of its own (rising from the barn to the river, the inferno through the business district and the North Side, the ruins at the last refuges), closing on the 1812 Remembrance theme as the battle does. The scandal jaunts have their own bed. Like the rest, these are newly made, not period music; which movement plays at which stop of the fire is ours.
 
+**The time portal (revised 2026-11-29, T-3889):** the owner asked for *"dramatic and exciting music for the time travel sequences based on year"*, chose to have it made, and of the five cues made said *"go ahead and implement them"*. The arrival's trip plays five cues of its own (`score-portal-now`, `-1904`, `-1871`, `-1835`, `-1812`), one for each stretch of years the ticker passes (`js/time-portal.js` ERA_BANDS), each the Portage hook driven hard in that stretch's instrument colours: a modern orchestra for the present, ragtime piano for the Avenue years, a saxhorn band and bells for the wooden city, fiddle, fife and keyed bugle for the river town, and for the fort a Métis fiddle, harp and cedar flute, written as wonder and open water and never a battle. They are generated whole from their plans; no part is cut from the owner's fixed recording. Like the rest, they are newly made, not period music; which cue plays over which years is ours.
+
 **Re-opens on:** a documented piece of music played or sung at Fort Dearborn in 1812 or on Prairie Avenue about 1904, which could be arranged for the stop it belongs to; a Potawatomi musician's or the nation's guidance on how their music may be represented.
 
-**Ticket:** T-3710, T-3811.
-**Recorded:** 2026-11-20. **Revised:** 2026-11-27.
+**Ticket:** T-3710, T-3811, T-3889.
+**Recorded:** 2026-11-20. **Revised:** 2026-11-29.
 
 ### L-k01-2013-reid-porch-3626 — 2013 Prairie's rear block re-stacked under an open, roofed porch on its deck, read off the 2003 nomination photographs
 
