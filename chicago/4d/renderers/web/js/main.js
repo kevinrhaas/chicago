@@ -63,7 +63,7 @@ import { readGlassRequest, glassForDetail } from './glass.js';
 import { createConfidenceView } from './confidence.js';
 import { createRoughSurfaceLighting } from './rough-surface-lighting.js';
 import { renderBudget } from './render-budget.js';
-import { toggleByGrade, restoreLooks } from './confidence-presets.js';
+import { toggleByGrade, restoreLooks, applyPreset } from './confidence-presets.js';
 import { createConfidenceLegend } from './confidence-legend.js';
 import { createIntent, createBackendSwitch } from './controls/intent.js';
 import { createPointerLockBackend, isTyping } from './controls/pointerlock.js';
@@ -5161,7 +5161,8 @@ async function boot() {
     structureVersion: loaded.versionState,
     onConfidence: (on) => { confidence.set(on); },
     // T-2647: C toggles the BY GRADE preset (confidence-presets.js).
-    onConfidenceKey: () => toggleByGrade({ hud, view: confidence, storage: safeStorage() }),
+    // T-3897: an Expert mode key; in the simple Navigator C does nothing.
+    onConfidenceKey: () => { if (api.researcher?.on) toggleByGrade({ hud, view: confidence, storage: safeStorage() }); },
     onFly: (on) => { intent.flying = !!on; },
     onGoTo: (target) => goToTarget(target),
     // Hiding a level removes it from the view outright — see confidence.setHidden.
@@ -8684,6 +8685,17 @@ async function boot() {
     }),
   });
   api.navigator = navigatorUi;
+  // T-3897: the simple Navigator has no Confidence view. Turning Expert mode off (or arriving
+  // with it off and a coloured town remembered) puts the town back to Normal, and an app whose
+  // icon the simple rail does not show (Confidence) closes to Home rather than stay open with
+  // no way back to it.
+  const simpleAgain = () => {
+    if (api.researcher?.on) return;
+    if (hud.confidenceOn || [...(hud.hiddenLevels ?? [])].length) applyPreset('normal', { hud, view: confidence, storage: safeStorage(), announce: false });
+    if (navigatorUi?.app === 'confidence') navigatorUi.closeApp();
+  };
+  simpleAgain();
+  api.researcher?.onChange?.(simpleAgain);
   paintChipDay(timeState.transient?.date); // T-3437: the Navigator's date is the Season's too
   // T-3022: Inspect opened on a building by hand is let go once the device leaves it.
   navigatorUi?.onChange?.(({ app, level }) => { if (handInspect && !handInspect.opening && (app !== 'inspect' || level === 0)) handInspect = null; });

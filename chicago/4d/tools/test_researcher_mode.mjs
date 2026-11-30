@@ -98,10 +98,11 @@ function fakeStorage() {
     'its group closes Settings, after About');
   assert.match(group, /data-set-pane="research"/, 'on the Research tab');
   assert.match(group, /<input type="checkbox" id="s-researcher">/, 'the switch is in Settings › Research');
-  assert.match(group, /data-str="research.switch">Expert research</, 'named Expert research');
+  // T-3897: and Expert mode, which brings back all the simple Navigator leaves out.
+  assert.match(group, /data-str="research.switch">Expert mode</, 'named Expert mode');
   assert.doesNotMatch(group, /id="s-researcher"[^>]*checked/, 'and is not checked in the markup');
-  assert.match(page, /<span class="research-badge" id="research-badge" data-researcher data-str="research.badge">RESEARCHER<\/span>/,
-    'a small RESEARCHER label, shown only while it is on');
+  assert.match(page, /<span class="research-badge" id="research-badge" data-researcher data-str="research.badge">EXPERT<\/span>/,
+    'a small EXPERT label, shown only while it is on');
   // T-3445 (the owner, 2026-11-07): the "Why this default" essays and their "Why?" lines are
   // gone in both modes; test_short_why.mjs holds that.
   assert.equal(page.split('<details class="why"').length - 1, 0, 'no "Why this default" essays');
@@ -143,7 +144,9 @@ function fakeStorage() {
   // hides it in place; a visitor never lands on it.
   const view = fs.readFileSync(path.join(WEB, 'js', 'apps', 'inspect-view.js'), 'utf8');
   assert.match(view, /\['research', 'Research'\]\]/, 'Inspect has a Research tab, last');
-  assert.match(view, /if \(EXPERT_TABS\.has\(key\)\) b\.setAttribute\('data-researcher', ''\)/, 'marked for Expert research');
+  assert.match(view, /if \(EXPERT_TABS\.has\(key\)\) b\.setAttribute\(RESEARCH_TABS\.has\(key\) \? 'data-researcher' : EXPERT_ATTR, ''\)/, 'marked for Expert mode');
+  // T-3897: Design, Timeline and Details are Expert mode's too; the simple card keeps four.
+  assert.match(view, /const EXPERT_TABS = new Set\(\['research', 'design', 'story', 'details'\]\)/, 'the simple card is Overview, People, Photos, Sources');
   assert.match(view, /if \(EXPERT_TABS\.has\(key\) && !expertOn\(root\.ownerDocument\)\) key = 'overview'/, 'and never selected with it off');
   // A building the visitor opens opens in Inspect, not the floating card.
   const main = fs.readFileSync(path.join(WEB, 'js', 'main.js'), 'utf8');
