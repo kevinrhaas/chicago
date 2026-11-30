@@ -1000,6 +1000,8 @@ export default {
   "fire": "El Gran Incendio",
   "fireSub": "Desde el establo de los O'Leary",
   "roamTab": "Explorar",
+  "roamLine": "Elige un recorrido: la ciudad antes del incendio, la noche en que ardió o el distrito quemado después.",
+  "now": "Ahora",
   "leave": "Salir del distrito quemado",
   "leaveShort": "Salir",
   "fold": "Plegar el reloj de los días",
