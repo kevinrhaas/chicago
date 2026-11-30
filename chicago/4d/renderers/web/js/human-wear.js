@@ -66,6 +66,22 @@ export const WEARS = Object.freeze({
       Object.freeze({ id: 'navy', label: 'Navy', colours: { garment_outer__waistcoat_wool: NAVY, garment_lower__highwaist_pantaloons: DARK, garment_upper__shirt_linen: SHIRT_BLUE }, hat: cap(NAVY) }),
     ]),
   }),
+  // T-3817: the Court House's released prisoners, "all bareheaded, many barefooted" (Andreas vol.
+  // 2, p. 725): the shirt-and-waistcoat body as working_1904 wears it, with no cap. Their shoes are
+  // the body's own (the figure has no bare foot to show); the cloth's colours are reconstructed.
+  bareheaded_1871: Object.freeze({
+    label: 'Shirt and waistcoat, bareheaded',
+    worn: 'A collarless shirt, a wool waistcoat and trousers, and no hat.',
+    base: Object.freeze({
+      colours: Object.freeze({ garment_upper__shirt_linen: SHIRT_OAT, garment_outer__waistcoat_wool: BROWN,
+        garment_lower__highwaist_pantaloons: DARK, footwear__closed_leather_shoes: BOOT }),
+    }),
+    looks: Object.freeze([
+      Object.freeze({ id: 'brown', label: 'Brown', colours: { garment_outer__waistcoat_wool: BROWN, garment_lower__highwaist_pantaloons: DARK } }),
+      Object.freeze({ id: 'charcoal', label: 'Charcoal', colours: { garment_outer__waistcoat_wool: CHARCOAL, garment_lower__highwaist_pantaloons: GREY, garment_upper__shirt_linen: SHIRT_GREY } }),
+      Object.freeze({ id: 'navy', label: 'Navy', colours: { garment_outer__waistcoat_wool: NAVY, garment_lower__highwaist_pantaloons: DARK, garment_upper__shirt_linen: SHIRT_BLUE } }),
+    ]),
+  }),
   // The coat and cap of the photographs (Kevin's picture, 2026-11-27): the 1904 gentleman's body
   // (glessner_john_j_1904) with the frock coat's skirts, the tie and the derby set aside, its
   // body a short coat over the waistcoat, all in a working man's wool.

@@ -159,7 +159,8 @@ export function castFor(stop, tier = 'full') {
 export function castAt(c, t, { walkSpeed = 1.3 } = {}) {
   const at = pt(c.at);
   const s = { e: at.e, n: at.n, heading: Number.isFinite(c.heading) ? c.heading : 0, pose: c.pose ?? 'stand', hidden: !!c.hidden, talk: !!c.talk,
-    arm: c.arm ?? 'none', act: null, mounted: !!c.mount, horse: null, speed: 0, carry: typeof c.carry === 'string' ? c.carry : null };
+    arm: c.arm ?? 'none', act: null, mounted: !!c.mount, horse: null, speed: 0, carry: typeof c.carry === 'string' ? c.carry : null,
+    up: Number.isFinite(c.up) ? c.up : 0 };
   for (const b of sortedBeats(c)) {
     if (b.t > t) break;
     const to = pt(b.place);
@@ -421,6 +422,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       }
       if (c.mount && typeof c.mount.horse === 'string' && horses?.create) m.mount = { spec: c.mount, handle: null, loading: false, seating: false, failed: false, heading: null, face: null };
       begin(c, actor);
+      upFrame(m);
       arm(m, castAt(c, 0).arm);
       take(m, castAt(c, 0).carry);
       cast.push(m);
@@ -687,6 +689,15 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     if (b.carry !== undefined) take(m, typeof b.carry === 'string' ? b.carry : null);
   }
 
+  /** T-3817: a castmate `up` metres over the ground (a man on a roof) stands there, wherever their
+   *  mark is; they do not walk (compile_jaunts.py refuses a walk), so nothing else sets their height. */
+  function upFrame(m) {
+    const a = m.actor;
+    if (!Number.isFinite(m.c.up) || a.path) return;
+    const y = groundAt(a.e, a.n, a) + m.c.up;
+    if (a.standY !== y) { a.standY = y; a.place?.(); }
+  }
+
   /** T-3814: the ground's height at (e, n), as the figures stand on it. */
   function groundAt(e, n, a = null) {
     const f = a?.heightAt ?? humans?.heightAt ?? cast.find((x) => x.actor.heightAt)?.actor.heightAt;
@@ -797,7 +808,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     lightLoad(w);
     const g = w.load;
     if (!g) return;
-    g.visible = !!w.pose && Number.isFinite(w.pose.height) && !w.hidden && humans?.shown !== false;
+    // T-3817: from its `unload` second the load is gone off the bed (the prisoners "emptied it").
+    const emptied = Number.isFinite(w.c.unload) && clock >= w.c.unload;
+    g.visible = !!w.pose && Number.isFinite(w.pose.height) && !w.hidden && !emptied && humans?.shown !== false;
     if (!g.visible) return;
     const at = seatAt(w.pose, LOAD_SEAT);
     g.position.set(at.e, at.y, -at.n);
@@ -922,6 +935,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         const up = m.mount ? mountFrame(m, step, shown, at) : false;
         if (!shown) { m.actor.root.visible = false; if (m.weapon) m.weapon.visible = false; if (m.goods) m.goods.visible = false; if (m.cord) m.cord.visible = false; continue; }
         if (up) { m.actor.root.visible = !m.actor.indoors; continue; }
+        upFrame(m);
         if (at) m.actor.update(step, at, step);
         wieldFrame(m);
         goodsFrame(m);
@@ -942,6 +956,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       return { stop: stopKey, playing, clock: +clock.toFixed(2), cast: cast.map((m) => ({ person: m.c.person ?? null, extra: m.c.extra ?? null,
         e: +m.actor.e.toFixed(2), n: +m.actor.n.toFixed(2), heading: +m.actor.heading.toFixed(1), posture: m.actor.posture?.kind ?? 'stand',
         hidden: !!m.actor.indoors, drawn: !!m.actor.root.visible, lod: m.actor.lod, ...(m.ride ? { ride: m.ride.team } : {}),
+        ...(Number.isFinite(m.c.up) ? { up: m.c.up, standY: Number.isFinite(m.actor.standY) ? +m.actor.standY.toFixed(2) : null } : {}),
         ...(m.mount ? { mount: m.mount.handle ? (m.mount.handle.seated ? 'up' : 'down') : m.mount.failed ? 'failed' : 'coming' } : {}),
         ...(m.arm && m.arm !== 'none' ? { arm: m.arm, armed: !!m.weapon?.visible, act: m.actor.actions?.fight?.act ?? null } : {}),
         ...(m.load ? { carry: m.load.kind, carried: !!m.goods?.visible, held: m.actor.actions?.carrying ?? null } : {}) })),

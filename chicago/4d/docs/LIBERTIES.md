@@ -47800,16 +47800,37 @@ free roam, within 90 m of a stop's stand from ten minutes before its hour (never
 after, that stop's scene (the student telling's, under `L-1871-great-fire-jaunt`) plays at its place,
 held at its end and played again when the visitor comes back (`fire-scenes.js` `stopAt`). That the
 scene goes on that long about its hour is a device of free roam, not a claim that it did.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam).
+**The scenes the accounts set at the stops (T-3817, 2026-11-30):** read: at the Court House, "the
+released prisoners, all bareheaded, many barefooted, rushed into the street ... A large truck, loaded
+with ready-made clothing, was passing the corner of Randolph Street at the time. In an instant the
+ex-prisoners swarmed upon it, emptied it of its contents" (Andreas vol. 2 p. 725); at the Parmelee
+stable, "Messrs. J. W. Parmelee and J. E. Sullivan ... were at the stable, hoping to be able to prevent
+the destruction of the building" until the fire "compel[led] them to flee for their lives", in a stable
+that "would have been occupied for the first time on Wednesday" (p. 719); at the Water Works, "men with
+buckets of water were stationed upon the roof and between that and the ceiling" (the Board of Public
+Works' report for 1871, p. 742). Reconstructed: the six prisoners, their way out along the Court House's
+south front and up Clark Street, the truck (an express wagon of the town's teams, its load drawn as dry
+goods) stopped at the Clark Street corner of Randolph, the moment it is empty and the ways they scatter
+with the clothes (north and east, away from the fire); their dress, the town's shirt and waistcoat with
+no hat, and their shoes, the figure's own (it has no bare foot to show, so "many barefooted" is not
+drawn); Parmelee's and Sullivan's dress (a 1904 gentleman's and an 1835 merchant's, until 1871 dress is
+drawn), their places before the westmost carriage door on Jackson Street, the moment they run and their
+way up Franklin Street, and the watchers at the corner stepping back as they come; the three men on the
+engine house roof, their places in its south half, their buckets and their stooping and straightening.
+They are not shown leaving: the men were "driven from the buildings" a few minutes before four, after the
+stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the
+lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and
+Wabash Avenue (no stop stands there at that hour), which T-3917 carries on.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam); T-3817 (the prisoners, the Parmelee stable, the Water Works roof).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
-stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
+stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`; T-3817 `prisoners`, `parmelee_men`, `draw_back`, `roof_men`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
-`loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
+`loadFrame`, `lightLoad`; T-3817 `upFrame`, a team's `unload`), `renderers/web/js/human-wear.js` (`bareheaded_1871`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
 (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
 `data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
