@@ -1358,7 +1358,8 @@
   "ogden_house_1871",
   "sullivan_house_1871",
   "old_city_cemetery_1871",
-  "lake_shore_sands_1871"
+  "lake_shore_sands_1871",
+  "michigan_avenue_hotel_1871"
  ],
  "structures": {
   "st_michaels_church_1871": {
@@ -1629,6 +1630,59 @@
   "pumping_works_grounds_1871": {
    "fate": "survives",
    "note": "Open ground before the pumping works (Kurz's 1866 lithograph): nothing on it is recorded burning; what burned here is the works' roof (chicago_pumping_station_1871, Andreas vol. 2, p. 742)."
+  },
+  "post_office_custom_house_1871": {
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T02:45",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Nash (Andreas vol. 2, p. 731): the fire came in at the west side, where the Post-office floor had no shutters, and the inside fell into the basement 'at about 3 o'clock a.m.'; the outside walls stood. Burning by a quarter to three. The fire map's own hour for the corner is after six: the gutting is the account's, the corner's spread the model's."
+   }
+  },
+  "chicago_times_building_1871": {
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T03:00",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "colbert_chamberlin_1871_chicago_great_conflagration"
+    ],
+    "note": "Nash (Andreas vol. 2, p. 731) passed it printing the Monday paper, 'destroyed, with their office, a few hours later. (I think it was about half-past three or four o'clock a.m.)'; Colbert and Chamberlin (p. 207) have it going soon after the Court House. Burning by three."
+   }
+  },
+  "bigelow_house_1871": {
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T03:55",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "'At four o'clock in the morning ... to the eastward, it had reached Dearborn Street, having included ... the new and unoccupied Bigelow House' (Andreas vol. 2, p. 739); its walls fell as 'the day was fully ushered in' (p. 739), and ruins of it are pictured (p. 507)."
+   }
+  },
+  "first_national_bank_1871": {
+   "fate": "walls_stand"
+  },
+  "drake_block_1871": {
+   "fate": "walls_stand"
+  },
+  "booksellers_row_1871": {
+   "fate": "walls_stand"
+  },
+  "terrace_row_1871": {
+   "fate": "walls_stand"
+  },
+  "briggs_house_1871": {
+   "fate": "walls_stand"
+  },
+  "merchants_insurance_building_1871": {
+   "fate": "walls_stand",
+   "note": "Colbert and Chamberlin pp. 207-208: its telegraph operators left as the Court House was attacked; Andreas vol. 2 p. 721 (quoting): powder in its basement failed to stop the fire. The stone walls are taken to stand, as LaSalle Street's did. The fire map's own hour for the corner (01:17) fits."
   }
  },
  "model": {
