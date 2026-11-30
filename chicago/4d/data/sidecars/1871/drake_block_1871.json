@@ -1,0 +1,437 @@
+{
+  "id": "drake_block_1871",
+  "phase": "block_1871",
+  "name": "The Drake Block, Wabash Avenue and Washington Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/drake_block_1871__block_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_davis_landmark_plates"
+    ]
+  },
+  "documented_range": {
+    "from": "1871-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "sheahan_upton_1871_great_conflagration",
+      "colbert_chamberlin_1871_chicago_great_conflagration"
+    ],
+    "note": "Standing again in 1871 (Sheahan and Upton; Colbert and Chamberlin); burned 9 October 1871."
+  },
+  "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype.",
+  "placement": {
+    "local_e": 981.887,
+    "local_n": -435.047,
+    "rotation_deg": 359.86,
+    "position_confidence": "attested",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its Wabash Avenue front on the east building line of Wabash Avenue and its Washington Street front on Washington Street's south building line, at the corner Andreas and the directory give it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 981.88 N -435.05.",
+    "symbolic_location": "South-east corner of Wabash Avenue and Washington Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        28.84,
+        0
+      ],
+      [
+        28.84,
+        29.45
+      ],
+      [
+        0,
+        29.45
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_davis_landmark_plates"
+    ],
+    "note": "Both fronts' lengths read through the engraving's camera against its seven storeys (about 29 m each way), to the break in the Wabash Avenue front where the next block's mansard begins; no dimension is given in the texts read."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2",
+            "colbert_chamberlin_1871_chicago_great_conflagration"
+          ],
+          "note": "Its ruins are pictured beside it (Andreas vol. 2, p. 574). The hour is the fire map's own for the corner.",
+          "time": "1871-10-09T05:00"
+        },
+        "blocks": [
+          {
+            "name": "the block",
+            "box": [
+              0,
+              0,
+              28.84,
+              29.45
+            ],
+            "storeys": [
+              6.4,
+              4.2,
+              4.1,
+              4.1,
+              4.0,
+              4.0,
+              3.9
+            ],
+            "wall": "marble",
+            "belts": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.1,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "urns": {
+              "every": 7.0,
+              "h": 1.4
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 8,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.4,
+                    "h": 4.8,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.5500000000000003,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.5,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.45,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.35,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 7,
+                  "margin": 2.4
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.4,
+                    "h": 4.8,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.5500000000000003,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.5,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.45,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 2.35,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ],
+                "awnings": "all"
+              },
+              "S": "blank",
+              "E": "blank"
+            },
+            "confidence": "inferred",
+            "note": "Seven storeys: iron shop fronts under six storeys of round-arched windows with hoods, a bracketed cornice with urns and finials, awnings on the Wabash Avenue front, as Andreas's engraving draws it."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "N",
+            "s": 9.0,
+            "w": 12.0,
+            "h": 3.4,
+            "kind": "segment",
+            "depth": 0.8,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The great curved gable over the Washington Street front's east half, as the engraving draws it."
+          },
+          {
+            "block": 0,
+            "face": "W",
+            "s": 8.0,
+            "w": 11.0,
+            "h": 3.4,
+            "kind": "segment",
+            "depth": 0.8,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The curved gable over the Wabash Avenue front near the corner, as the engraving draws it."
+          }
+        ],
+        "note": "The fronts read off Andreas's engraving (vol. 2, p. 574): Washington Street at left, Wabash Avenue at right. Heights and lengths read through its camera."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_davis_landmark_plates",
+        "andreas_1885_v2"
+      ],
+      "note": "The fronts read off Andreas's engraving (vol. 2, p. 574): Washington Street at left, Wabash Avenue at right. Heights and lengths read through its camera."
+    },
+    "wall_material": {
+      "value": "Stone",
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2_davis_landmark_plates"
+      ],
+      "note": "The engraving draws carved stone or cast-iron fronts; no text read names the material. The 1904 kit's marble.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "sheahan_upton_1871_great_conflagration",
+        "colbert_chamberlin_1871_chicago_great_conflagration"
+      ],
+      "note": "Wholesale stores (Andreas vol. 2, p. 574; Colbert and Chamberlin's losses list 'Drake & Farwell, Wabash and Washington')."
+    },
+    "built": {
+      "value": 1871,
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2",
+        "sheahan_upton_1871_great_conflagration",
+        "colbert_chamberlin_1871_chicago_great_conflagration"
+      ],
+      "note": "The seven-storey block of spring 1870 burned on 4 September 1870 (Andreas vol. 2, p. 574); Sheahan and Upton picture the 'Drake and Farwell Block, Wabash avenue, before the fire' of 1871 and list Drake's block among its losses, so it stood again by October 1871."
+    },
+    "land_owner": {
+      "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS 91 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_davis_landmark_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Post-office' (the Post Office and Custom House), p. 385; 'Bookseller's Row and ruins', p. 484; 'Ruins, Bigelow House', p. 507; 'Drake Block and ruins', p. 574; 'First National Bank and ruins', p. 626; 'Terrace Row, Michigan Avenue', p. 738.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "each building's fronts, storeys, bays, arches, pavilions, cornices, crests and entrances",
+        "the fronts' proportions, as drawn",
+        "that walls of each stood after the fire"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the walls the draughtsman did not draw",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "colbert_chamberlin_1871_chicago_great_conflagration",
+      "citation": "Colbert, Elias, and Everett Chamberlin. Chicago and the Great Conflagration. Cincinnati and New York: C. F. Vent; Chicago: J. S. Goodman & Co., 1871.",
+      "url": "https://archive.org/details/cu31924028806814",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Crosby's Opera House as built (1865, 2,500 seats) and its fall after the Court House",
+        "the fall of the Tribune building and of Potter Palmer's marble store leased to Field, Leiter & Co.",
+        "thirty thousand people in the old cemetery on Monday night; 17,450 buildings destroyed, 98,500 homeless, more than 250 dead"
+      ],
+      "what_it_does_not_supply": [
+        "exact times for most of the South Side's buildings"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "sheahan_upton_1871_great_conflagration",
+      "citation": "Sheahan, James W., and George P. Upton. The Great Conflagration. Chicago: Its Past, Present and Future. Philadelphia: Union Publishing Co., 1871.",
+      "url": "https://archive.org/details/cu31924028806855",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the authors' count of the people made homeless by the fire of October 1871: 98,860"
+      ],
+      "what_it_does_not_supply": [
+        "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"
+      ]
+    }
+  ],
+  "research_note": "THE DRAKE BLOCK, built by T-3886 from Davis's bird's-eye view (key no. 25) and Andreas's engraving 'Drake Block and ruins' (vol. 2, p. 574): on the south-east corner of Wabash Avenue and Washington Street, 'seven stories high ... one of the most imposing buildings of the kind in the United States' when finished in the spring of 1870 (Andreas vol. 2, p. 574). It burned on 4 September 1870 and stood again in 1871 (Sheahan and Upton's 'Drake and Farwell Block, Wabash avenue, before the fire'; Colbert and Chamberlin: 'I saw the stores of Messrs. Drake, Hamlin, and Farwell burn'). Built as the engraving draws it.",
+  "research_doc": "",
+  "review_required": false
+}

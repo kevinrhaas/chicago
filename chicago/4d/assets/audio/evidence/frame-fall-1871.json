@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675900/",
+  "creator": "craigsmith",
+  "description": "Wooden building collapses quickly",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "8bfb65e1b75d7357b12ec9770e6da88a0c48bf4e4c40780bb8da9b935126e645",
+  "download_url": "https://cdn.freesound.org/previews/675/675900_2524442-hq.mp3",
+  "file_sha256": "9627c992c21d554d7d1a9606f2802130e274738fd4275776a6e0e15eb2fb0a1f",
+  "file_bytes": 115776,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

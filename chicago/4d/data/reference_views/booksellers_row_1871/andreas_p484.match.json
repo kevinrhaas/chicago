@@ -1,0 +1,29 @@
+{
+ "structure_id": "booksellers_row_1871",
+ "view": "andreas_p484",
+ "glb": "assets/gltf/booksellers_row_1871__row_1869_1871.glb",
+ "glb_sha256": "c82d00d381af8729d8b997fb6e3a9277b23dc9cd5d6d00aae0bb8474e9462ebe",
+ "camera_sha256": "6ab79a6686cda73b5390e779ecb2373e5dbc2a849408bebdabf348e47cecf21e",
+ "photo_sha256": "07c349b86702bd3c1397fbe72b8c43ca7dfb61a4321e365b1167fc01cf39b794",
+ "side_by_side": "docs/RESEARCH/photo-match/booksellers_row_1871/andreas_p484-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Five storeys of marble fronts, iron shop fronts under four storeys of round-arched windows with hoods, the heavy bracketed cornice, the bare south wall, its north end at left, where the engraving shows them",
+   "status": "fixed"
+  },
+  {
+   "what": "The crests over the middle front and the Western News Company's front at the south end, and the strips dividing the six fronts",
+   "status": "fixed"
+  },
+  {
+   "what": "The fronts' own differing window groupings (paired windows on some, the eagles over the north front) are simplified to one even rhythm",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The lettered signs ('THE WESTERN NEWS COMPANY', 'S. S. WHITE DENTAL DEPOT', the painted south wall) are not drawn; the south wall's brick reads dark in the render's shadow",
+   "status": "within tolerance"
+  }
+ ],
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
