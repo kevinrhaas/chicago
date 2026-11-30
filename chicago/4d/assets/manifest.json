@@ -5,7 +5,7 @@
       "baked_ao": false,
       "bytes": 1527076,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "bfe3e8c7d1eb2fc5995ffcb8995634d79872a015b8f23338f278f9493048836a",
+      "inputs_sha256": "cd1954af2bd6794cb0218909a697acd9f2b0bf7a94c80087d05d2e52f182f80c",
       "kind": "generated",
       "phase_id": "academy_1870_1871",
       "structure_id": "academy_of_design_1871"
@@ -465,7 +465,7 @@
       "baked_ao": false,
       "bytes": 1362732,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f5d164a8bde65e453afde9722cedde5be4cf68df26417da358d9632918dd03cb",
+      "inputs_sha256": "5341698b662027c5503d80a3bc1d7bec3f641844168b682c7cb9be49025c8043",
       "kind": "generated",
       "phase_id": "opera_house_1865_1871",
       "structure_id": "crosbys_opera_house_1871"
@@ -678,7 +678,7 @@
       "baked_ao": false,
       "bytes": 3032268,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "59b88e719e92608e61251177d3522e54bd2ed2952dd6ce5c13ae78daa515ad6d",
+      "inputs_sha256": "b4be7521f2a1e59f58be7af87be481c35a2eac3502caac7a5b1e4cbf7c53807d",
       "kind": "generated",
       "phase_id": "store_1868_1871",
       "structure_id": "field_leiter_1871"
@@ -4133,7 +4133,7 @@
       "baked_ao": false,
       "bytes": 918168,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6c7e1f42673cabbaa826eb399bee0d33a27317324459e14bb97fe200af609270",
+      "inputs_sha256": "0350f751535a057d30ee898ba3465a0c1b234452d1c93aabc455abb62726d79a",
       "kind": "generated",
       "phase_id": "theatre_1857_1871",
       "structure_id": "mcvickers_theatre_1871"
@@ -4462,7 +4462,7 @@
       "baked_ao": false,
       "bytes": 1853144,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e53c1809ab7726d38ec6728202d469d85cf4d4480f0a3c9414714257452d7bf0",
+      "inputs_sha256": "053fc1dee8073238e29963e4f8accba7a1b2bc7c5b5ae0c064eccac19dbbbb6e",
       "kind": "generated",
       "phase_id": "hotel_1870_1871",
       "structure_id": "palmer_house_1871"
@@ -10416,7 +10416,7 @@
       "baked_ao": false,
       "bytes": 1136008,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "11a55991abba2022fa7848d15858e76f76c50f9bdce5cc696b10c7fefdafedae",
+      "inputs_sha256": "98cdac8ffd297ec1c226f3b89ca8886f54790b5f1c52adb3b39ac4e56db4cfa0",
       "kind": "generated",
       "phase_id": "church_1851_1871",
       "structure_id": "second_presbyterian_church_1871"
@@ -10762,7 +10762,7 @@
       "baked_ao": false,
       "bytes": 1649848,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ce1145f3c2d433136a3a5e54e508b76d0f0b7246fbc321fc5ec45c6824c4a9e7",
+      "inputs_sha256": "5f04cf93caa523e63736b0530b708ff3f69085540810cb393d63424d7854384f",
       "kind": "generated",
       "phase_id": "hotel_1850_1871",
       "structure_id": "tremont_house_1871"

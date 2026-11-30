@@ -225,7 +225,10 @@
               "E": "blank"
             },
             "confidence": "attested",
-            "note": "The south aisle, its narrow front between the nave and the tower with a door and a tall lancet, and its long side to Washington Street of seven tall pointed windows between buttresses, as the photograph and the lithograph show it."
+            "note": "The south aisle, its narrow front between the nave and the tower with a door and a tall lancet, and its long side to Washington Street of seven tall pointed windows between buttresses, as the photograph and the lithograph show it.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "the nave",
@@ -335,7 +338,10 @@
               "E": "blank"
             },
             "confidence": "attested",
-            "note": "The nave's tall gabled front to Wabash Avenue, the main door under the great traceried window, its steep slated roof over the aisles; its clerestory lights are reconstructed (no picture shows them). Heights through the photograph's camera: its eaves 15.9 m, the gable's peak 22.0 m."
+            "note": "The nave's tall gabled front to Wabash Avenue, the main door under the great traceried window, its steep slated roof over the aisles; its clerestory lights are reconstructed (no picture shows them). Heights through the photograph's camera: its eaves 15.9 m, the gable's peak 22.0 m.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "the north aisle",
@@ -475,7 +481,10 @@
               "E": "blank"
             },
             "confidence": "attested",
-            "note": "The north aisle's front with its door and window under the turret's corner, as the photograph shows it; its north side, which no picture shows, is built as the south one."
+            "note": "The north aisle's front with its door and window under the turret's corner, as the photograph shows it; its north side, which no picture shows, is built as the south one.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           }
         ],
         "towers": [
@@ -520,7 +529,10 @@
               "kind": "flat"
             },
             "confidence": "attested",
-            "note": "The square tower at the Wabash and Washington corner, a tall pointed light in its shaft, its clock under the belfry and the belfry's tall pointed openings, as the photograph and the lithograph show it; its cornice 29.9 m up through the photograph's camera."
+            "note": "The square tower at the Wabash and Washington corner, a tall pointed light in its shaft, its clock under the belfry and the belfry's tall pointed openings, as the photograph and the lithograph show it; its cornice 29.9 m up through the photograph's camera.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "the spire",
@@ -545,7 +557,10 @@
             },
             "finial": 2.0,
             "confidence": "attested",
-            "note": "The tall octagonal spire over the belfry, its tip about 56 m up through the photograph's camera."
+            "note": "The tall octagonal spire over the belfry, its tip about 56 m up through the photograph's camera.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "the north-west turret",
@@ -576,7 +591,10 @@
             },
             "finial": 1.0,
             "confidence": "attested",
-            "note": "The slender turret and spirelet at the front's north corner, as the photograph and the lithograph show it."
+            "note": "The slender turret and spirelet at the front's north corner, as the photograph and the lithograph show it.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a front buttress's pinnacle",
@@ -601,7 +619,10 @@
             },
             "finial": 0.8,
             "confidence": "attested",
-            "note": "The buttresses either side of the nave's front, rising into pinnacles, as the photograph shows them."
+            "note": "The buttresses either side of the nave's front, rising into pinnacles, as the photograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a front buttress's pinnacle",
@@ -626,7 +647,10 @@
             },
             "finial": 0.8,
             "confidence": "attested",
-            "note": "The buttresses either side of the nave's front, rising into pinnacles, as the photograph shows them."
+            "note": "The buttresses either side of the nave's front, rising into pinnacles, as the photograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -650,7 +674,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -674,7 +701,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -698,7 +728,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -722,7 +755,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -746,7 +782,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -770,7 +809,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -794,7 +836,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -818,7 +863,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a side buttress's pinnacle",
@@ -842,7 +890,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them."
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a tower pinnacle",
@@ -866,7 +917,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles at the tower's corners at the spire's foot."
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a tower pinnacle",
@@ -890,7 +944,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles at the tower's corners at the spire's foot."
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a tower pinnacle",
@@ -914,7 +971,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles at the tower's corners at the spire's foot."
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "name": "a tower pinnacle",
@@ -938,7 +998,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The pinnacles at the tower's corners at the spire's foot."
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           }
         ],
         "railings": [
@@ -951,7 +1014,10 @@
             "h": 1.2,
             "kind": "iron",
             "d": 1.0,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           },
           {
             "block": 0,
@@ -962,10 +1028,16 @@
             "h": 1.2,
             "kind": "iron",
             "d": 1.0,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
           }
         ],
-        "note": "The church read off the Clark album's photograph of it before the fire (camera solved against the plan, data/reference_views/second_presbyterian_church_1871/) and Jevne and Almini's lithograph of 1866: the corner tower with its clock, belfry and tall octagonal spire, the gabled front with its great window and pinnacled buttresses, the north-west turret, the buttressed side with pinnacles, and the iron fence. The bituminous limestone's dark spots are not modelled; the stone is drawn a shade darker than the town's Lemont limestone."
+        "note": "The church read off the Clark album's photograph of it before the fire (camera solved against the plan, data/reference_views/second_presbyterian_church_1871/) and Jevne and Almini's lithograph of 1866: the corner tower with its clock, belfry and tall octagonal spire, the gabled front with its great window and pinnacled buttresses, the north-west turret, the buttressed side with pinnacles, and the iron fence. The bituminous limestone's dark spots are not modelled; the stone is drawn a shade darker than the town's Lemont limestone.",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian"
+        ]
       },
       "confidence": "attested",
       "sources": [

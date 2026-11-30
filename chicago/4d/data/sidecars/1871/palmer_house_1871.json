@@ -323,7 +323,11 @@
               "W": "blank"
             },
             "confidence": "attested",
-            "note": "The hotel's two fronts as P. B. Greene's photograph of it (No. 142, 1871) shows them: on State Street and at the corner four tall storeys over the ground storey, the windows square-headed under cornices, then segmental under hoods, then round-arched; along Quincy Street the wing behind the corner's rusticated pier in five lower storeys to the same cornice. Heights read through the engraving's camera, the storeys' division off the photograph."
+            "note": "The hotel's two fronts as P. B. Greene's photograph of it (No. 142, 1871) shows them: on State Street and at the corner four tall storeys over the ground storey, the windows square-headed under cornices, then segmental under hoods, then round-arched; along Quincy Street the wing behind the corner's rusticated pier in five lower storeys to the same cornice. Heights read through the engraving's camera, the storeys' division off the photograph.",
+            "sources": [
+              "greene_1871_palmer_house_no142",
+              "andreas_1885_v2_downtown_plates"
+            ]
           },
           {
             "name": "the mansard's upper tier",
@@ -490,7 +494,11 @@
               "W": "none"
             },
             "confidence": "attested",
-            "note": "The State Street entrance pavilion breaks forward in paired round-arched windows over the columned entrance and its balcony, and rises into a taller mansard with round dormers, as Greene's photograph and the engraving show it."
+            "note": "The State Street entrance pavilion breaks forward in paired round-arched windows over the columned entrance and its balcony, and rises into a taller mansard with round dormers, as Greene's photograph and the engraving show it.",
+            "sources": [
+              "greene_1871_palmer_house_no142",
+              "andreas_1885_v2_downtown_plates"
+            ]
           },
           {
             "name": "the corner section's Quincy Street front",
@@ -595,7 +603,11 @@
               "W": "none"
             },
             "confidence": "attested",
-            "note": "The corner's four bays on Quincy Street, in the State Street front's tall storeys, between the rusticated corner pier and a second rusticated pier where the lower wing begins, the round arches of the Quincy Street arcade under them and a plate-glass window by the corner, as Greene's photograph shows them."
+            "note": "The corner's four bays on Quincy Street, in the State Street front's tall storeys, between the rusticated corner pier and a second rusticated pier where the lower wing begins, the round arches of the Quincy Street arcade under them and a plate-glass window by the corner, as Greene's photograph shows them.",
+            "sources": [
+              "greene_1871_palmer_house_no142",
+              "andreas_1885_v2_downtown_plates"
+            ]
           }
         ],
         "porches": [
@@ -647,7 +659,11 @@
             "d": 0.8
           }
         ],
-        "note": "The fronts read off P. B. Greene's photograph 'Palmer House, cor. State and Quincy Sts.' (No. 142 of his Views in Chicago & Vicinity, 1871; Library of Congress LOT 112054-1, read in the Chicago History Museum's copy) and the engraving in Andreas (vol. 2, p. 509), which was drawn from the same view; eight storeys with 'handsome stone fronts' (p. 509). The State Street front's length is read through the engraving's camera; the Quincy Street front's far end is reconstructed."
+        "note": "The fronts read off P. B. Greene's photograph 'Palmer House, cor. State and Quincy Sts.' (No. 142 of his Views in Chicago & Vicinity, 1871; Library of Congress LOT 112054-1, read in the Chicago History Museum's copy) and the engraving in Andreas (vol. 2, p. 509), which was drawn from the same view; eight storeys with 'handsome stone fronts' (p. 509). The State Street front's length is read through the engraving's camera; the Quincy Street front's far end is reconstructed.",
+        "sources": [
+          "greene_1871_palmer_house_no142",
+          "andreas_1885_v2_downtown_plates"
+        ]
       },
       "confidence": "attested",
       "sources": [

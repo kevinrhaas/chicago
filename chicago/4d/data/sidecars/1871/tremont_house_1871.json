@@ -470,7 +470,11 @@
               4.6
             ],
             "material": "iron",
-            "confidence": "inferred"
+            "confidence": "inferred",
+            "sources": [
+              "jevne_almini_1866_tremont_house_plate"
+            ],
+            "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
           },
           {
             "box": [
@@ -484,7 +488,11 @@
               8.3
             ],
             "material": "iron",
-            "confidence": "inferred"
+            "confidence": "inferred",
+            "sources": [
+              "jevne_almini_1866_tremont_house_plate"
+            ],
+            "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
           },
           {
             "box": [
@@ -498,7 +506,11 @@
               8.3
             ],
             "material": "iron",
-            "confidence": "inferred"
+            "confidence": "inferred",
+            "sources": [
+              "jevne_almini_1866_tremont_house_plate"
+            ],
+            "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
           }
         ]
       },

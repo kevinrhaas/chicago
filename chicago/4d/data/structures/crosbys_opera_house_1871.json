@@ -248,7 +248,10 @@
          "N": "blank"
         },
         "confidence": "inferred",
-        "note": "Four storeys of pale stone on Washington Street under a slated mansard with arched dormers: shop fronts in round arches either side of the great arched entrance, round-arched windows above, the top storey's in pairs, as Carbutt's stereograph shows them. Heights read through the stereograph's camera."
+        "note": "Four storeys of pale stone on Washington Street under a slated mansard with arched dormers: shop fronts in round arches either side of the great arched entrance, round-arched windows above, the top storey's in pairs, as Carbutt's stereograph shows them. Heights read through the stereograph's camera.",
+        "sources": [
+         "newberry_clark_prefire_crosbys_opera_house"
+        ]
        }
       ],
       "porches": [
@@ -326,7 +329,11 @@
         "d": 0.06,
         "back": "wood_trim",
         "confidence": "attested",
-        "note": "J. BAUER & CO. over the shops at the west end, as Carbutt's stereograph letters it; J. Bauer & Co., music and musical instruments, 69 Washington, in the 1871 directory."
+        "note": "J. BAUER & CO. over the shops at the west end, as Carbutt's stereograph letters it; J. Bauer & Co., music and musical instruments, 69 Washington, in the 1871 directory.",
+        "sources": [
+         "loc_stereo_1s47902_crosbys_opera_house",
+         "edwards_chicago_directory_1871"
+        ]
        },
        {
         "board": "root_cady",
@@ -347,7 +354,11 @@
         "d": 0.06,
         "back": "wood_trim",
         "confidence": "attested",
-        "note": "ROOT & CADY over the shops next to the entrance, as the stereograph letters it; Root & Cady, 67 Washington, in the 1871 directory."
+        "note": "ROOT & CADY over the shops next to the entrance, as the stereograph letters it; Root & Cady, 67 Washington, in the 1871 directory.",
+        "sources": [
+         "loc_stereo_1s47902_crosbys_opera_house",
+         "edwards_chicago_directory_1871"
+        ]
        },
        {
         "board": "kimball_pianos",
@@ -389,7 +400,11 @@
         "d": 0.06,
         "back": "wood_trim",
         "confidence": "inferred",
-        "note": "W. W. KIMBALL over the shops at the east end, as Jevne and Almini's 1866 lithograph letters it; in the 1871 directory at Crosby's Opera House."
+        "note": "W. W. KIMBALL over the shops at the east end, as Jevne and Almini's 1866 lithograph letters it; in the 1871 directory at Crosby's Opera House.",
+        "sources": [
+         "jevne_almini_1866_crosbys_opera_house_plate",
+         "edwards_chicago_directory_1871"
+        ]
        },
        {
         "board": "opera_house",
@@ -409,7 +424,10 @@
         ],
         "d": 0.1,
         "confidence": "attested",
-        "note": "The house's name in the panel under the cornice over the entrance, as the stereograph shows it."
+        "note": "The house's name in the panel under the cornice over the entrance, as the stereograph shows it.",
+        "sources": [
+         "loc_stereo_1s47902_crosbys_opera_house"
+        ]
        },
        {
         "board": "art_gallery",
@@ -430,7 +448,10 @@
         "d": 0.03,
         "back": "wood_trim",
         "confidence": "attested",
-        "note": "ART GALLERY on the board hung out over the entrance, as the C. R. Clark album's photograph shows it; the Art Gallery is in the 1871 directory at Crosby's Opera House."
+        "note": "ART GALLERY on the board hung out over the entrance, as the C. R. Clark album's photograph shows it; the Art Gallery is in the 1871 directory at Crosby's Opera House.",
+        "sources": [
+         "newberry_clark_prefire_crosbys_opera_house"
+        ]
        },
        {
         "board": "art_gallery",
@@ -449,7 +470,10 @@
          16.0
         ],
         "d": 0.03,
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_prefire_crosbys_opera_house"
+        ]
        }
       ],
       "timbers": [
@@ -465,8 +489,14 @@
          16.08
         ],
         "material": "iron",
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "newberry_clark_prefire_crosbys_opera_house"
+        ]
        }
+      ],
+      "sources": [
+       "newberry_clark_prefire_crosbys_opera_house"
       ]
      },
      "confidence": "inferred",

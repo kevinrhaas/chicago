@@ -262,7 +262,10 @@
               "S": "blank"
             },
             "confidence": "attested",
-            "note": "The marble front on Adams Street as Andreas's engraving shows it: an iron shop front of thirteen openings on the ground storey, then four storeys of nine windows in three groups of three between rusticated pilasters, the outer groups' windows under radiating heads, the middle group's under carved crowns with a double arch in the middle, round arches in the top storey; a balustrade with urns on the cornice. Heights through the engraving's camera."
+            "note": "The marble front on Adams Street as Andreas's engraving shows it: an iron shop front of thirteen openings on the ground storey, then four storeys of nine windows in three groups of three between rusticated pilasters, the outer groups' windows under radiating heads, the middle group's under carved crowns with a double arch in the middle, round arches in the top storey; a balustrade with urns on the cornice. Heights through the engraving's camera.",
+            "sources": [
+              "andreas_1885_v2_academy_of_design_plate"
+            ]
           }
         ],
         "pediments": [
@@ -275,7 +278,10 @@
             "kind": "segment",
             "depth": 0.6,
             "z": 25.2,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_academy_of_design_plate"
+            ]
           }
         ],
         "towers": [
@@ -301,7 +307,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "The statue on the crest over the front's middle, drawn as a pedestal and figure block."
+            "note": "The statue on the crest over the front's middle, drawn as a pedestal and figure block.",
+            "sources": [
+              "andreas_1885_v2_academy_of_design_plate"
+            ]
           },
           {
             "name": "the east corner figure",
@@ -325,7 +334,10 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "A statue at the east corner of the parapet, drawn as a block."
+            "note": "A statue at the east corner of the parapet, drawn as a block.",
+            "sources": [
+              "andreas_1885_v2_academy_of_design_plate"
+            ]
           },
           {
             "name": "the west corner figure",
@@ -349,10 +361,16 @@
               "covering": "stone_trim"
             },
             "confidence": "attested",
-            "note": "A statue at the west corner of the parapet, drawn as a block."
+            "note": "A statue at the west corner of the parapet, drawn as a block.",
+            "sources": [
+              "andreas_1885_v2_academy_of_design_plate"
+            ]
           }
         ],
-        "note": "The Chicago Academy of Design's building at 66 and 68 Adams Street, read off Andreas's engraving (vol. 2, p. 558; camera solved, data/reference_views/academy_of_design_1871/) against its stated 80-foot front, of Cleveland stone; opened 22 March 1870. The crest over the middle carries 'CHICAGO 1867 ACADEMY OF DESIGN' in the engraving, not lettered here."
+        "note": "The Chicago Academy of Design's building at 66 and 68 Adams Street, read off Andreas's engraving (vol. 2, p. 558; camera solved, data/reference_views/academy_of_design_1871/) against its stated 80-foot front, of Cleveland stone; opened 22 March 1870. The crest over the middle carries 'CHICAGO 1867 ACADEMY OF DESIGN' in the engraving, not lettered here.",
+        "sources": [
+          "andreas_1885_v2_academy_of_design_plate"
+        ]
       },
       "confidence": "attested",
       "sources": [

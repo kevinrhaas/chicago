@@ -257,7 +257,10 @@
          "S": "none"
         },
         "confidence": "attested",
-        "note": "The four-storey brick front on Madison Street, eight bays of tall windows under ornate crowns, the arched entrance in the middle of the ground storey behind its iron colonnade, the theatre's name along the east side under the cornice, as Andreas's engraving shows it; heights through its camera (the cornice 17.6 m)."
+        "note": "The four-storey brick front on Madison Street, eight bays of tall windows under ornate crowns, the arched entrance in the middle of the ground storey behind its iron colonnade, the theatre's name along the east side under the cornice, as Andreas's engraving shows it; heights through its camera (the cornice 17.6 m).",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        },
        {
         "name": "the auditorium and stage house",
@@ -344,7 +347,10 @@
          "N": "none"
         },
         "confidence": "attested",
-        "note": "The long brick house of the auditorium and stage behind the front, a little lower, its side wall rising over the low building next door with a row of windows and chimneys along its eaves, as the engraving shows it; its wall 15.1 m through the camera. Its far end and its west side are not pictured."
+        "note": "The long brick house of the auditorium and stage behind the front, a little lower, its side wall rising over the low building next door with a row of windows and chimneys along its eaves, as the engraving shows it; its wall 15.1 m through the camera. Its far end and its west side are not pictured.",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        }
       ],
       "towers": [
@@ -375,7 +381,10 @@
          "kind": "flat"
         },
         "confidence": "attested",
-        "note": "The belvedere over the middle of the front, with its small arched lights and its own bracketed cornice, as the engraving shows it."
+        "note": "The belvedere over the middle of the front, with its small arched lights and its own bracketed cornice, as the engraving shows it.",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        }
       ],
       "porches": [
@@ -389,7 +398,10 @@
         "columns": 9,
         "balcony": true,
         "confidence": "attested",
-        "note": "The iron colonnade along the ground storey carrying a balcony at the first floor, as the engraving shows it."
+        "note": "The iron colonnade along the ground storey carrying a balcony at the first floor, as the engraving shows it.",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        }
       ],
       "flagpoles": [
@@ -446,7 +458,10 @@
         ],
         "d": 0.06,
         "confidence": "attested",
-        "note": "McVICKER'S THEATRE lettered along the east side under the cornice, as the engraving letters it."
+        "note": "McVICKER'S THEATRE lettered along the east side under the cornice, as the engraving letters it.",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        }
       ],
       "timbers": [
@@ -463,7 +478,10 @@
         ],
         "material": "stone_trim",
         "confidence": "attested",
-        "note": "The pedestal of the eagle over the front, as the engraving shows it."
+        "note": "The pedestal of the eagle over the front, as the engraving shows it.",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        },
        {
         "box": [
@@ -491,7 +509,10 @@
         "h": 2.0,
         "w": 0.9,
         "d": 0.6,
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        },
        {
         "at": [
@@ -502,7 +523,10 @@
         "h": 2.0,
         "w": 0.9,
         "d": 0.6,
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        },
        {
         "at": [
@@ -513,7 +537,10 @@
         "h": 2.0,
         "w": 0.9,
         "d": 0.6,
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        },
        {
         "at": [
@@ -524,7 +551,10 @@
         "h": 2.0,
         "w": 0.9,
         "d": 0.6,
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        },
        {
         "at": [
@@ -535,10 +565,16 @@
         "h": 2.0,
         "w": 0.9,
         "d": 0.6,
-        "confidence": "attested"
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
        }
       ],
-      "note": "The theatre read off Andreas's engraving of it (vol. 2, p. 598; camera solved, data/reference_views/mcvickers_theatre_1871/), the same view as Jevne and Almini's 1866 lithograph. The 1871 remodelling kept 'nothing but the walls of the old theater', so the walls and front are taken as pictured; whether the colonnade and belvedere survived it is reconstructed."
+      "note": "The theatre read off Andreas's engraving of it (vol. 2, p. 598; camera solved, data/reference_views/mcvickers_theatre_1871/), the same view as Jevne and Almini's 1866 lithograph. The 1871 remodelling kept 'nothing but the walls of the old theater', so the walls and front are taken as pictured; whether the colonnade and belvedere survived it is reconstructed.",
+      "sources": [
+       "andreas_1885_v2_mcvickers_theatre_plate"
+      ]
      },
      "confidence": "attested",
      "sources": [

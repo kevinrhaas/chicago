@@ -704,7 +704,10 @@
               "E": "blank"
             },
             "confidence": "attested",
-            "note": "Five storeys of white marble, the ground storey's plate glass between marble columns and the four over it each a row of round-arched windows between smooth pilasters, under a bracketed cornice with an open stone balustrade along its top and a low slated mansard lit by round dormers, as the Clark album's photograph shows it from across State Street. Heights from that photograph's camera: the ground storey 4.95 m, the cornice 20.7 m."
+            "note": "Five storeys of white marble, the ground storey's plate glass between marble columns and the four over it each a row of round-arched windows between smooth pilasters, under a bracketed cornice with an open stone balustrade along its top and a low slated mansard lit by round dormers, as the Clark album's photograph shows it from across State Street. Heights from that photograph's camera: the ground storey 4.95 m, the cornice 20.7 m.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "name": "the corner pavilion",
@@ -920,7 +923,10 @@
               }
             },
             "confidence": "attested",
-            "note": "The State and Washington corner breaks forward three bays each way and rises into the tall mansard with a pair of arched dormers on each face, as the photograph shows it."
+            "note": "The State and Washington corner breaks forward three bays each way and rises into the tall mansard with a pair of arched dormers on each face, as the photograph shows it.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "name": "the north pavilion",
@@ -1067,7 +1073,10 @@
               }
             },
             "confidence": "attested",
-            "note": "The State Street front's north end breaks forward four bays and rises into its own mansard, with a round dormer either side of a pedimented centre, as the photograph shows it."
+            "note": "The State Street front's north end breaks forward four bays and rises into its own mansard, with a round dormer either side of a pedimented centre, as the photograph shows it.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "name": "the east pavilion",
@@ -1198,7 +1207,10 @@
               "W": "none"
             },
             "confidence": "attested",
-            "note": "The Washington Street front's east end breaks forward and rises into its own mansard, as the photograph and the 1870 trade card show it."
+            "note": "The Washington Street front's east end breaks forward and rises into its own mansard, as the photograph and the 1870 trade card show it.",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           }
         ],
         "railings": [
@@ -1211,7 +1223,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "block": 2,
@@ -1222,7 +1237,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "block": 2,
@@ -1233,7 +1251,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "block": 1,
@@ -1244,7 +1265,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "block": 1,
@@ -1255,7 +1279,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "block": 3,
@@ -1266,7 +1293,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "block": 3,
@@ -1277,7 +1307,10 @@
             "h": 0.85,
             "kind": "stone",
             "d": 0.75,
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           }
         ],
         "timbers": [
@@ -1293,7 +1326,10 @@
               9.08
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "box": [
@@ -1307,7 +1343,10 @@
               13.03
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "box": [
@@ -1321,7 +1360,10 @@
               16.98
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "box": [
@@ -1335,7 +1377,10 @@
               9.08
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "box": [
@@ -1349,7 +1394,10 @@
               9.08
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "box": [
@@ -1363,7 +1411,10 @@
               9.08
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           },
           {
             "box": [
@@ -1377,7 +1428,10 @@
               13.03
             ],
             "material": "stone_trim",
-            "confidence": "attested"
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_field_leiter"
+            ]
           }
         ],
         "flagpoles": [
@@ -1390,7 +1444,10 @@
             "h": 7.0
           }
         ],
-        "note": "The fronts read off the C. R. Clark album's photograph of the store before the fire (the Newberry Library), its camera solved against the plan; the pavilions and the flagstaff also off the 1870 trade card (Edwards family photographs, the Newberry) and Andreas's engraving (vol. 2, p. 563), which draws a sixth storey the photograph does not show. 'Pure marble and iron' (Horace White, Andreas vol. 2, p. 734). The walls behind are not pictured."
+        "note": "The fronts read off the C. R. Clark album's photograph of the store before the fire (the Newberry Library), its camera solved against the plan; the pavilions and the flagstaff also off the 1870 trade card (Edwards family photographs, the Newberry) and Andreas's engraving (vol. 2, p. 563), which draws a sixth storey the photograph does not show. 'Pure marble and iron' (Horace White, Andreas vol. 2, p. 734). The walls behind are not pictured.",
+        "sources": [
+          "newberry_clark_prefire_field_leiter"
+        ]
       },
       "confidence": "attested",
       "sources": [
