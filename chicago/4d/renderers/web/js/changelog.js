@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3400, ts: '2026-11-30T09:57:04.211Z', date: 'Nov 30, 2026, 3:57 AM CT', title: 'Switch roams in 1871, and the ruins blackened with soot', kind: 'improvement',
+    items: [
+      'The Navigator\'s Free roam tab lists Before the fire, The Great Fire and After the fire, the one you are in marked Now.',
+      'Burnt walls are smoked black, heaviest at their broken tops, and every burnt lot\'s ground is black with soot and ash.',
+    ] },
   { v: 3399, ts: '2026-11-30T09:05:21.875Z', date: 'Nov 30, 2026, 3:05 AM CT', title: 'The phone\'s walking stick always stops when you let go', kind: 'fix',
     items: [
       'A lifted thumb stops the walk even when the phone loses the lift.',
