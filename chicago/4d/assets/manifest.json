@@ -10661,12 +10661,12 @@
       "triangles": 97749
     },
     "terrain__e1871_prefire.glb": {
-      "kind": "generated",
-      "generator": "generators/city_1871_emit.py",
-      "terrain_epoch": "e1871_prefire",
-      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "baked_ao": false,
       "bytes": 21035700,
-      "baked_ao": false
+      "generator": "generators/city_1871_emit.py",
+      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "kind": "generated",
+      "terrain_epoch": "e1871_prefire"
     },
     "thomas_church_store__frame_1834.glb": {
       "archetype": "frame_storefront",
@@ -10873,12 +10873,12 @@
       "triangles": 2
     },
     "water__e1871_prefire.glb": {
-      "kind": "generated",
-      "generator": "generators/city_1871_emit.py",
-      "terrain_epoch": "e1871_prefire",
-      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "baked_ao": false,
       "bytes": 1780,
-      "baked_ao": false
+      "generator": "generators/city_1871_emit.py",
+      "inputs_sha256": "30d66f93956974b9b3ffbd17f63f9880b372014e1f9a548443912d5b5fbe6e22",
+      "kind": "generated",
+      "terrain_epoch": "e1871_prefire"
     },
     "water_tower_grounds_1871__grounds_1867_1871.glb": {
       "archetype": "landmark_1871",
