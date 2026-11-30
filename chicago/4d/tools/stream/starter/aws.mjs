@@ -95,6 +95,9 @@ export const STATUS = Object.freeze({ pending: 'STAGING', running: 'RUNNING', 's
 export function awsRefusal(code) {
   if (/InsufficientInstanceCapacity|InsufficientCapacity|SpotMaxPriceTooLow|InsufficientHostCapacity|Unsupported/.test(code)) return 'stockout';
   if (/VcpuLimitExceeded|MaxSpotInstanceCountExceeded|InstanceLimitExceeded|PendingVerification/.test(code)) return 'quota';
+  // A policy over the account says no (2026-11-30: the account's organization denies every Spot
+  // launch, on-demand ones pass): try the other market, if there is one to try.
+  if (/UnauthorizedOperation/.test(code)) return 'denied';
   return 'error';
 }
 
@@ -205,9 +208,11 @@ export async function startOnAws(a, { year, player, admin, demand = false, gpus,
         if (r.ok) return { ok: true, cloud: 'aws', name, id: textAt(r.doc, 'instancesSet/item/instanceId'), zone: s.zone, spot, token, gpu: gpu.gpu };
         last = `${r.code}: ${r.message}`;
         const why = awsRefusal(r.code);
-        // A limit on the account (no GPU quota yet, or one machine already) holds in every zone.
-        if (why === 'quota') { if (spot && onDemand) break; return { ok: false, why: 'quota', detail: last }; }
-        if (why === 'error') return { ok: false, why: 'no capacity', detail: last };
+        // A limit on the account (no GPU quota yet, or one machine already), or a policy that bars
+        // Spot, holds in every zone.
+        const spotBarred = spot && why === 'denied';
+        if (why === 'quota' || spotBarred) { if (spot && onDemand) break; return { ok: false, why: spotBarred ? 'no capacity' : 'quota', detail: last }; }
+        if (why === 'error' || why === 'denied') return { ok: false, why: 'no capacity', detail: last };
       }
     }
   }

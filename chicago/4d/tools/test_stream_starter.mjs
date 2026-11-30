@@ -382,7 +382,7 @@ ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly')
     && m.labels.player === 'p1' && m.labels.year === '1871' && m.token === 'ab'.repeat(24) && m.said.stage === 'cert' && m.said.ready === '0', `an AWS machine reads as a Google one does (${JSON.stringify(m)})`);
   ok(lib.stageOf(m.said) === 'cert', 'its step tags feed the start-up screen');
   ok(aws.STATUS.pending === 'STAGING' && aws.STATUS['shutting-down'] === 'TERMINATED', 'AWS states read as Google\'s');
-  ok(aws.awsRefusal('InsufficientInstanceCapacity') === 'stockout' && aws.awsRefusal('VcpuLimitExceeded') === 'quota' && aws.awsRefusal('MaxSpotInstanceCountExceeded') === 'quota' && aws.awsRefusal('UnauthorizedOperation') === 'error', 'AWS refusals read as stockout, quota, error');
+  ok(aws.awsRefusal('InsufficientInstanceCapacity') === 'stockout' && aws.awsRefusal('VcpuLimitExceeded') === 'quota' && aws.awsRefusal('MaxSpotInstanceCountExceeded') === 'quota' && aws.awsRefusal('UnauthorizedOperation') === 'denied' && aws.awsRefusal('InvalidAMIID.Malformed') === 'error', 'AWS refusals read as stockout, quota, denied, error');
 
   // Signing in: Google's identity token for the starter's account, traded at STS; no AWS key.
   const calls = [];
@@ -436,6 +436,14 @@ ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly')
   const spotQuota = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, RunInstances: (p) => { runs.push(p); return p.get('InstanceMarketOptions.MarketType') ? { error: 'MaxSpotInstanceCountExceeded' } : { xml: '<r><instancesSet><item><instanceId>i-d</instanceId></item></instancesSet></r>' }; } }) });
   q = await aws.startOnAws(spotQuota, { year: '1904', player: 'p', demand: true, gpus: lib.gpusFrom('l4'), url: 'u' });
   ok(q.ok && !q.spot && runs.length === 2, 'no Spot room on the account (on-demand room only): one Spot try, then on demand');
+  runs.length = 0;
+  const spotDenied = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, RunInstances: (p) => { runs.push(p); return p.get('InstanceMarketOptions.MarketType') ? { error: 'UnauthorizedOperation' } : { xml: '<r><instancesSet><item><instanceId>i-d</instanceId></item></instancesSet></r>' }; } }) });
+  q = await aws.startOnAws(spotDenied, { year: '1904', player: 'p', demand: true, gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(q.ok && !q.spot && runs.length === 2, 'a policy that bars Spot (seen 2026-11-30): one Spot try, then on demand');
+  runs.length = 0;
+  q = await aws.startOnAws(spotDenied, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(!q.ok && runs.length === 1, 'without on demand, a barred Spot is one try and a plain no');
+  ok(aws.awsRefusal('UnauthorizedOperation') === 'denied' && aws.awsRefusal('InvalidParameterValue') === 'error', 'a policy refusal is told from a plain error');
   const noImage = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, DescribeImages: { xml: '<r><imagesSet/></r>' } }) });
   q = await aws.startOnAws(noImage, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
   ok(!q.ok && /build-ami/.test(q.detail), 'no AWS image yet: AWS says so and starts nothing');

@@ -117,7 +117,8 @@ AWS for one in Ohio (us-east-2, about as near Chicago as Iowa). Two sessions can
   `app=chicago-stream` (`aws/build-ami.sh`, on Amazon's Deep Learning base image for Ubuntu 22.04,
   which comes with the NVIDIA driver). Spot in each Ohio zone, then on demand: for an admin always, and for players while `AWS_DEMAND=1`
   (on in `aws/starter.env`: Amazon granted the on-demand GPU room on 2026-11-30, the Spot room is
-  still asked for). An admin can try Amazon alone with `POST /start {"year":…, "cloud":"aws"}`.
+  still asked for, and the account's organization policy denies Spot launches anyway: a Spot try
+  refused that way moves on to on demand). An admin can try Amazon alone with `POST /start {"year":…, "cloud":"aws"}`.
 * The same `machine/session.sh` runs on both clouds. On AWS the session is JSON in the user-data,
   the steps go in the machine's own tags (`chicago:stage`, `chicago:ready`, `chicago:host`), and it
   ends itself by powering off: at ten idle minutes, or at two hours (`shutdown -P +120`; the starter
