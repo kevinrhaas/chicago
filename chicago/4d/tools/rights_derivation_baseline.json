@@ -3963,6 +3963,14 @@
       "sole_support": true,
       "confidence": "inferred"
     },
+    "house_217_e20th/as_mapped_1904/form.side_bays": {
+      "kind": "structure",
+      "blocked_sources": [
+        "jyoti_blog_2009_cullerton_rowhouses"
+      ],
+      "sole_support": true,
+      "confidence": "reconstructed"
+    },
     "house_217_e20th/as_mapped_1904/form.stone_front": {
       "kind": "structure",
       "blocked_sources": [
