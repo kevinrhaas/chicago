@@ -158,6 +158,13 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   handLayer.update(0.1);
   ok(handLayer.handedBack > back, `left far behind, they go back to the crowd (${handLayer.handedBack - back})`);
   ok(handLayer.outdoors(v, 300, 5000).some((o) => o.person === first.person), 'and the crowd lists them again');
+  // T-3553: drawn on from where the figure stood, and the figure kept one frame more, so for no
+  // frame is nobody there.
+  const lastSpot = handLayer.lastOut(first.person);
+  ok(lastSpot && Math.abs(lastSpot.e - (first.at.e + 0.4)) < 1e-9, `let go, their last spot is the crowd's to draw them on from (${JSON.stringify(lastSpot)})`);
+  ok(!made[0].disposed, 'the figure let go stands one frame more');
+  handLayer.update(0.1);
+  ok(made[0].disposed, 'and is taken away on the next');
   handLayer.dispose?.();
   humansStub.shown = false;
   ok(layer.outdoors(v, 300).length === 0, 'Show › People hidden: nobody is read');
@@ -336,6 +343,125 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   henry.body = {}; henry.n = 200;
   for (let i = 0; i < 4; i++) layer.update(0.5, camera, { e: 0, n: 0 });
   ok(released.includes('dress_henry.3'), `the level kept is let go once no one in that dress is near (${released})`);
+  layer.dispose();
+}
+
+// ── T-3553 (owner, 2026-11-29, the flowers jaunt: people "just appear ... they should walk out the
+// front door"): in and out by the door, on from a figure let go, and everyone in place at a cut ──
+{
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const humans = { actors: [], assets: store, shown: true };
+  let listed = [], hour = 10, handedBack = 0;
+  const last = new Map();
+  const doorOf = { a: { step: { e: 15, n: 20 }, leaf: { e: 18, n: 20 } }, b: { step: { e: 15, n: 30 }, leaf: { e: 18, n: 30 } }, c: { step: { e: -15, n: 30 }, leaf: { e: -18, n: 30 } } };
+  const days = {
+    outdoors: () => listed.map((o) => ({ ...o, asset_id: `dress_${o.person}`, d: Math.hypot(o.at.e, o.at.n), activity: 'stand', to: null })),
+    get when() { return { date: '1904-04-15', hour }; },
+    get handedBack() { return handedBack; },
+    doorFor: (person) => doorOf[person] ?? null,
+    lastOut: (person) => last.get(person) ?? null,
+  };
+  const layer = crowd.createCrowd({ humans, days, tier: 'full' });
+  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
+  const run = (seconds) => { for (let t = 0; t < seconds; t += 0.25) layer.update(0.25, camera, { e: 0, n: 0 }); };
+  const at = (key) => layer.sample(50).find((p) => p.key === key) ?? null;
+  // The first read is a cut: Ada is where her hour has her.
+  listed = [{ person: 'a', at: { e: 2, n: 20, heading_deg: 0 } }];
+  run(1);
+  ok(at('a') && Math.abs(at('a').e - 2) < 0.01, `at the first read, everyone is where their hour has them (${JSON.stringify(at('a'))})`);
+  // Ben's hour takes him out while the visitor looks on: out of his door, down its step, to his place.
+  listed.push({ person: 'b', at: { e: 5, n: 30, heading_deg: 0 } });
+  run(2.75);
+  const out = at('b');
+  ok(out && out.e > 9 && out.e <= 18.01, `one whose hour takes him out comes from his own door (${JSON.stringify(out)})`);
+  run(15);
+  ok(at('b') && Math.abs(at('b').e - 5) < 0.05 && Math.abs(at('b').n - 30) < 0.05, `and walks on to his place (${JSON.stringify(at('b'))})`);
+  ok(layer.placeOf('b') && Math.abs(layer.placeOf('b').e - 5) < 0.05, 'placeOf: where the crowd draws him, for a figure built for him');
+  // Ada's hour takes her in: she walks to her door and is gone in its doorway.
+  listed = listed.filter((o) => o.person !== 'a');
+  run(2.75);
+  const going = at('a');
+  ok(going && going.e > 2.5, `one whose hour takes her in walks toward her door, still drawn (${JSON.stringify(going)})`);
+  ok(layer.placeOf('a') === null, 'one on her way in is not handed a figure');
+  run(20);
+  ok(!at('a'), 'and is gone once in at it');
+  // A figure let go out of doors: drawn on from where it stood, at once, not dissolved in.
+  last.set('d', { e: 3, n: 40, heading_deg: 90 }); handedBack++;
+  listed.push({ person: 'd', at: { e: 6, n: 40, heading_deg: 0 } });
+  run(0.25);
+  const d0 = at('d');
+  ok(d0 && Math.abs(d0.e - 3) < 0.4 && d0.wm + d0.wf > 0.99, `one let go by their figure is drawn on from its spot, whole at once (${JSON.stringify(d0)})`);
+  // A clock set (a cut): Cal is simply where his new hour has him.
+  hour = 15;
+  listed.push({ person: 'c', at: { e: -5, n: 30, heading_deg: 0 } });
+  run(2.75);
+  ok(at('c') && Math.abs(at('c').e + 5) < 0.01, `at a cut (the hour set), one newly out is where his hour has him (${JSON.stringify(at('c'))})`);
+  layer.dispose();
+}
+
+// ── T-3553 (owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin air";
+// at the fire's edge: "materialize and fade in and out in front of me"): a source's walkers keep
+// their lap, finish it when no longer listed, start a new one at its start, dissolve only over
+// their stretch's ends, and are drawn however near ──
+{
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const humans = { actors: [], assets: store, shown: true };
+  const days = { outdoors: () => [], get when() { return { date: '1871-10-09', hour: 1 }; }, get handedBack() { return 0; } };
+  // A street along n = 0; their stretches begin and end 1.2 m inside the building line at n = -10.
+  const lane = (e0, e1) => [[e0, -10], [e0, -8.8], [e1, -8.8], [e1, -10]];
+  let minute = 200, listed = [];
+  const paths = { r1: lane(-60, 60), r2: lane(-40, 80), r3: lane(-200, 200) };
+  const entry = (person, path = paths[person]) => ({ person, asset_id: `dress_${person}`, d: 9, far: true, path, ends_m: 1.2, minute, pace: 1.5 });
+  const layer = crowd.createCrowd({ humans, days, tier: 'full' });
+  layer.addSource({ outdoors: () => listed });
+  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
+  const step = (dt = 0.25) => layer.update(dt, camera, { e: 0, n: 0 });
+  const run = (seconds) => { for (let t = 0; t < seconds; t += 0.25) step(); };
+  const at = (key) => layer.sample(50).find((p) => p.key === key) ?? null;
+  // The first read is a cut: r1 is along their stretch where their phase has them.
+  listed = [entry('r1')];
+  run(1);
+  const r1a = at('r1');
+  ok(r1a && Math.abs(r1a.n + 8.8) < 0.01 && r1a.wm + r1a.wf > 0.99, `at a cut a walker is along their lane, whole (${JSON.stringify(r1a)})`);
+  // r2 newly listed between cuts: from their stretch's start, inside the building line, dissolving in there.
+  listed = [entry('r1'), entry('r2')];
+  for (let t = 0; t < 3 && !at('r2'); t += 0.25) step();
+  const r2a = at('r2');
+  ok(r2a && r2a.e === -40 && r2a.n < -9 && r2a.wm + r2a.wf < 0.99, `one newly listed comes out of the building line at their stretch's start (${JSON.stringify(r2a)})`);
+  run(3);
+  const r2b = at('r2');
+  ok(r2b && r2b.n >= -8.81 && r2b.wm + r2b.wf > 0.99, `and is whole once at its face, out on the walk (${JSON.stringify(r2b)})`);
+  // Nobody fades walking past the visitor: drawn whole however near (r3's lane passes 8.8 m off).
+  // r1 given a new stretch while out: taken at the end of their lap, no jump now.
+  let prev = at('r1');
+  listed = [entry('r1', lane(-30, 30)), entry('r2')];
+  let jump = 0, minW = 1;
+  for (let t = 0; t < 120; t += 0.25) {
+    step();
+    const q = at('r1');
+    if (!q || !prev) { prev = q; continue; }
+    const d = Math.hypot(q.e - prev.e, q.n - prev.n);
+    // (begun again at its start inside the building, faded out at its end: the wrap is in the wall.)
+    if (d > 1 && (prev.n > -8.81 || q.n > -8.81)) jump = Math.max(jump, d);
+    if (Math.abs(q.n + 8.8) < 0.01) minW = Math.min(minW, q.wm + q.wf);
+    prev = q;
+  }
+  ok(jump === 0, `a walker given a new stretch keeps their lap, with no jump in sight (${jump.toFixed(2)} m)`);
+  ok(minW >= 0.98, `and is never faded on the walk, close to the visitor or not (${minW})`);
+  // r2 no longer listed: walks their lap out and is gone at its end, in the building.
+  listed = [entry('r1', lane(-30, 30))];
+  step();
+  const r2c = at('r2');
+  ok(r2c && r2c.wm + r2c.wf > 0.99, `one no longer listed is still out, walking on (${JSON.stringify(r2c)})`);
+  let lastSeen = null;
+  for (let t = 0; t < 120 && at('r2'); t += 0.25) { step(); const q = at('r2'); if (q && q.wm + q.wf > 0.01) lastSeen = q; }
+  ok(!at('r2') && lastSeen && lastSeen.e > 79 && lastSeen.n < -8.8, `and is gone at its end, inside the building line (${JSON.stringify(lastSeen)})`);
+  // The source's clock set (a jump of more than ROUTE_CUT_MIN): a cut, r3 simply placed along.
+  minute = 260;
+  listed = [entry('r1', lane(-30, 30)), entry('r3')];
+  run(3);
+  const r3a = at('r3');
+  ok(r3a && Math.abs(r3a.n + 8.8) < 0.01 && r3a.wm + r3a.wf > 0.99, `at a jump of the source's clock, a walker is simply placed (${JSON.stringify(r3a)})`);
   layer.dispose();
 }
 

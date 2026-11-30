@@ -4726,6 +4726,21 @@
    "hex": "#2e2925",
    "jitter": 0.0,
    "what": "a track: its ties and rails"
+  },
+  "lane": {
+   "hex": "#5c4a3a",
+   "jitter": 0.06,
+   "what": "a street or alley crossing a yard: worn dirt"
+  },
+  "rut": {
+   "hex": "#3f342b",
+   "jitter": 0.0,
+   "what": "a wheel rut in a lane"
+  },
+  "verge": {
+   "hex": "#6e5b49",
+   "jitter": 0.06,
+   "what": "the trodden frontage either side of a lane"
   }
  },
  "grounds": [
@@ -4825,7 +4840,8 @@
     }
    ],
    "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street.",
-   "feather_m": 15
+   "feather_m": 15,
+   "lanes": true
   },
   {
    "id": "ic_breakwater_1871",
@@ -4892,7 +4908,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "the plan draws the trestle and breakwater east of the lagoon"
     }
-   ]
+   ],
+   "lanes": true
   },
   {
    "id": "lake_park_fill_1871",
@@ -4967,7 +4984,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "LAKE PARK printed on the strip, the lagoon beyond it"
     }
-   ]
+   ],
+   "lanes": true
   },
   {
    "id": "the_sands_1871",
@@ -5844,7 +5862,8 @@
     }
    ],
    "note": "How far inland the sand runs (up to 95 m) is read off the 1868 view, not measured; it stops 6 m short of the houses, which stand on ordinary ground.",
-   "feather_m": 25
+   "feather_m": 25,
+   "lanes": true
   },
   {
    "id": "northwestern_wells_depot_1871",
@@ -5929,7 +5948,8 @@
     }
    ],
    "note": "The depot's and freight house's places on the ground and the tracks are this project's.",
-   "feather_m": 15
+   "feather_m": 15,
+   "lanes": true
   },
   {
    "id": "michigan_southern_yard_1871",
@@ -6016,7 +6036,8 @@
     }
    ],
    "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots.",
-   "feather_m": 20
+   "feather_m": 20,
+   "lanes": true
   },
   {
    "id": "fort_wayne_depot_yard_1871",
@@ -6276,7 +6297,9 @@
     }
    ],
    "note": "The slips themselves are not cut into the plan's bank; how far north the yards ran, and the piles' rows, are this project's.",
-   "feather_m": 130
+   "feather_m": 130,
+   "lanes": true,
+   "alleys_m": 5
   },
   {
    "id": "river_docks_1871",

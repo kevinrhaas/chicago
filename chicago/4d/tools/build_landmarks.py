@@ -802,6 +802,41 @@ def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
     return out
 
 
+def ground_lanes(plan, polys, alleys):
+    """The plan's streets where they cross a working ground, as worn lanes [e0, n0, e1, n1, w]
+    (Kevin 2026-11-29: a yard's ground had covered its streets, a smooth field with no way
+    through it). With `alleys`, a lane of that width midway between each pair of the plan's
+    neighbouring east-west streets inside the ground, as the city's blocks had their alleys."""
+    clip = [p["pts"] for p in polys]
+    lanes = []
+    ew = []
+    for st in plan.doc["streets"]:
+        a, b = st["a"], st["b"]
+        runs = clip_run(a, b, clip)
+        for r in runs:
+            lanes.append([*r[0], *r[1], st["width_m"]])
+        if runs and abs(b[0] - a[0]) > abs(b[1] - a[1]):
+            ew.append((a, b))
+    if alleys:
+        # each east-west street as n(e); an alley midway between two neighbours 60-260 m apart
+        e0 = min(q[0] for c in clip for q in c); e1 = max(q[0] for c in clip for q in c)
+        em = (e0 + e1) / 2
+        def n_at(a, b, e):
+            return a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0])
+        lines = {}
+        for a, b in ew:   # a street the plan draws in pieces is one line
+            lines.setdefault(round(n_at(a, b, em) / 4), (a, b))
+        order = sorted(lines.values(), key=lambda ab: n_at(*ab, em))
+        for (a1, b1), (a2, b2) in zip(order, order[1:]):
+            gap = n_at(a2, b2, em) - n_at(a1, b1, em)
+            if 60 <= gap <= 260:
+                p0 = [e0, (n_at(a1, b1, e0) + n_at(a2, b2, e0)) / 2]
+                p1 = [e1, (n_at(a1, b1, e1) + n_at(a2, b2, e1)) / 2]
+                for r in clip_run(p0, p1, clip):
+                    lanes.append([*r[0], *r[1], alleys])
+    return [[round(v, 1) for v in x] for x in lanes if math.hypot(x[2] - x[0], x[3] - x[1]) > 3]
+
+
 def build_grounds(R, year, plan, rail04, box, src_ids, problems):
     rows, tracks = [], []
     explicit = []
@@ -845,6 +880,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                 tracks += clip_run(a, b, clip) if clip else [[a, b]]
         if not polys:
             problems.append(f"ground {g['id']} ({year}): no ground drawn"); continue
+        lanes = ground_lanes(plan, polys, g.get("alleys_m")) if (year == "1871" and g.get("lanes")) else []
         for p in polys:
             if len(p["pts"]) < 3:
                 problems.append(f"ground {g['id']}: a polygon of fewer than three points")
@@ -861,6 +897,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                      # T-3879: a yard the sources fill with the railway's own tracks and houses
                      # clears the context city's generic stand-ins off its ground (landmarks.js)
                      **({"clears": True} if g.get("clears") else {}),
+                     **({"lanes": lanes} if lanes else {}),
                      "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys]})
     tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
               if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]

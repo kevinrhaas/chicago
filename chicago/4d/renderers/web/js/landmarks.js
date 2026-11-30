@@ -120,6 +120,7 @@ function faces(shape, w, h, d, segs) {
  */
 const GROUND_LIFT_M = 0.015;
 const TRACK_LIFT_M = 0.024;
+const LANE_LIFT_M = 0.019;        // a lane over its yard, its ruts just over it, the tracks over both
 const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
 const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
@@ -134,6 +135,7 @@ function hash2(e, n) {
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
 function groundSoup(doc, terrain, colourOfHex, edgeM) {
   const pos = []; const col = []; const ranges = [];
+  const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
   const kinds = doc.ground_kinds ?? {};
   const h = (e, n) => terrain.surfaceHeight(e, n);
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
@@ -203,30 +205,48 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     }
     if (pos.length / 9 > first) ranges.push({ first, count: pos.length / 9 - first, ground: g });
   }
-  // the tracks: a dark strip a tie long, in pieces that follow the ground
-  const track = colourOfHex(kinds.track?.hex ?? '#2f2a25');
-  const half = TRACK_WIDTH_M / 2;
-  for (const [e0, n0, e1, n1] of doc.tracks ?? []) {
+  // a straight strip of ground of one colour, in pieces that follow the ground, `off` to the
+  // right of the run; pieces with a foot in the water are left out
+  const strip = (e0, n0, e1, n1, width, lift, rgb, off = 0) => {
     const L = Math.hypot(e1 - e0, n1 - n0);
-    if (!(L > 0)) continue;
+    if (!(L > 0)) return;
     const ue = (e1 - e0) / L; const un = (n1 - n0) / L;
+    const half = width / 2;
     const k = Math.max(1, Math.ceil(L / 24));
     for (let i = 0; i < k; i++) {
       const a = (L * i) / k; const b = (L * (i + 1)) / k;
-      const P = [e0 + ue * a, n0 + un * a]; const Q = [e0 + ue * b, n0 + un * b];
+      const P = [e0 + ue * a + un * off, n0 + un * a - ue * off]; const Q = [e0 + ue * b + un * off, n0 + un * b - ue * off];
       if (wet(P[0], P[1]) || wet(Q[0], Q[1])) continue;
       const l1 = [P[0] - un * half, P[1] + ue * half]; const r1 = [P[0] + un * half, P[1] - ue * half];
       const l2 = [Q[0] - un * half, Q[1] + ue * half]; const r2 = [Q[0] + un * half, Q[1] - ue * half];
       for (const [A, B, C] of [[l1, r1, r2], [l1, r2, l2]]) {
         const ccw = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0;
         for (const [e, n] of ccw ? [A, B, C] : [A, C, B]) {
-          pos.push(e, h(e, n) + TRACK_LIFT_M, -n);
-          col.push(Math.round(track.r * 255), Math.round(track.g * 255), Math.round(track.b * 255), 255);
+          const k2 = 1 + (hash2(e, n) - 0.5) * 0.12;
+          wpos.push(e, h(e, n) + lift, -n);
+          wcol.push(Math.min(255, Math.round(rgb.r * 255 * k2)), Math.min(255, Math.round(rgb.g * 255 * k2)), Math.min(255, Math.round(rgb.b * 255 * k2)), 255);
         }
       }
     }
+  };
+  // the lanes: the plan's streets (and a block's alley) where they cross a yard, worn dirt with
+  // two wheel ruts, so the yard is crossed by its ways and not a smooth field (Kevin 2026-11-29)
+  const lane = colourOfHex(kinds.lane?.hex ?? '#5c4a3a');
+  const rut = colourOfHex(kinds.rut?.hex ?? '#3f342b');
+  const verge = colourOfHex(kinds.verge?.hex ?? '#6e5b49');
+  // laid in three passes (they draw in this order, each over the last, see groundMaterial):
+  // the frontages either side, trodden darker than the yard; then the lanes; then their ruts
+  const lanes = (doc.grounds ?? []).flatMap((g) => g.lanes ?? []);
+  for (const [e0, n0, e1, n1, w] of lanes) strip(e0, n0, e1, n1, w + 12, LANE_LIFT_M - 0.002, verge);
+  for (const [e0, n0, e1, n1, w] of lanes) strip(e0, n0, e1, n1, w, LANE_LIFT_M, lane);
+  for (const [e0, n0, e1, n1, w] of lanes) {
+    const ruts = w >= 8 ? [-w / 4 - 1.2, -w / 4 + 1.2, w / 4 - 1.2, w / 4 + 1.2] : [-0.8, 0.8];
+    for (const o of ruts) strip(e0, n0, e1, n1, 0.6, LANE_LIFT_M + 0.002, rut, o);
   }
-  return { pos, col, ranges };
+  // the tracks: a dark strip a tie long, in pieces that follow the ground
+  const track = colourOfHex(kinds.track?.hex ?? '#2f2a25');
+  for (const [e0, n0, e1, n1] of doc.tracks ?? []) strip(e0, n0, e1, n1, TRACK_WIDTH_M, TRACK_LIFT_M, track);
+  return { pos, col, ranges, wpos, wcol };
 }
 
 /** The card the working ground opens: what kind of ground, on whose word, how sure. */
@@ -257,10 +277,13 @@ export function groundCard(g, doc) {
   };
 }
 
-function groundMaterial(confidence) {
+function groundMaterial(confidence, ways = false) {
+  // The ways are drawn after the ground, pulled further toward the eye and without writing
+  // depth, so each piece lies over the last in the order laid (frontage, lane, ruts, track):
+  // millimetre lifts alone are lost to the depth buffer at a bird's-eye distance.
   const material = new THREE.MeshStandardMaterial({
-    color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, name: 'context-grounds',
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, name: ways ? 'context-ground-ways' : 'context-grounds',
+    polygonOffset: true, polygonOffsetFactor: ways ? -4 : -1, polygonOffsetUnits: ways ? -4 : -1, depthWrite: !ways,
   });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = 'varying vec2 vChiYardXZ;\n' + shader.vertexShader.replace(
@@ -428,7 +451,23 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     groundMesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: soup.pos.length / 9, ranges: soup.ranges };
     group.add(groundMesh);
   }
-  const groundTriangles = soup.pos.length / 9;
+  let waysMesh = null; let waysGeo = null; let waysMat = null;
+  if (soup.wpos.length) {
+    waysGeo = new THREE.BufferGeometry();
+    waysGeo.setAttribute('position', new THREE.Float32BufferAttribute(soup.wpos, 3));
+    waysGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    waysGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.wcol), 4, true));
+    waysGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length / 3).fill(1), 1));
+    waysGeo.computeBoundingSphere(); waysGeo.computeBoundingBox();
+    waysMat = groundMaterial(confidence, true);
+    waysMesh = new THREE.Mesh(waysGeo, waysMat);
+    waysMesh.name = `ground-ways:${doc.scene}`;
+    waysMesh.renderOrder = 1;
+    waysMesh.castShadow = false; waysMesh.receiveShadow = true;
+    waysMesh.userData = { layer: 'context', confidence: 'reconstructed', triangles: soup.wpos.length / 9 };
+    group.add(waysMesh);
+  }
+  const groundTriangles = (soup.pos.length + soup.wpos.length) / 9;
   for (const m of dressMeshes) group.add(m);
   const out = {
     group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
@@ -439,7 +478,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
       .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
-    dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); group.clear(); },
+    dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); },
   };
   const raycaster = new THREE.Raycaster();
   const pickGround = (ndc, camera) => {
@@ -497,6 +536,6 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     const record = landmarkCard(r.landmark, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.dispose = () => { disposeDress(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
+  out.dispose = () => { disposeDress(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
   return out;
 }
