@@ -4,7 +4,7 @@
 // Firestore rules allow.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { configured, gateMode, validEmail, signInGate, cloudPass, offered, manualLabel, methodOf, AUTH_ERRORS, showAccount } from '../renderers/web/js/sign-in.js';
+import { authDomainFor, configured, gateMode, validEmail, signInGate, cloudPass, offered, manualLabel, methodOf, AUTH_ERRORS, showAccount } from '../renderers/web/js/sign-in.js';
 import { entryWrites, fromFields, deviceClass, autoId, MESSAGE_FIELDS } from '../renderers/web/js/visitor-store.js';
 import { SIGN_IN } from '../renderers/web/js/sign-in-config.js';
 import { ACCOUNT_DOCS, ACCOUNT_ROWS, ACCOUNT_TREES, ACCOUNT_CLASSES, ACCOUNT_BY_EMAIL, cloudFeaturesOn, deleteMyData, rowsQuery, showSavedData } from '../renderers/web/js/student-data.js';
@@ -24,6 +24,11 @@ assert.equal(gateMode({ config: on, hostname: 'localhost' }), 'off', 'a local se
 assert.equal(gateMode({ config: on, hostname: 'chicago.polecat.live', webdriver: true }), 'robot', 'automation passes');
 assert.equal(gateMode({ config: { ...on, enabled: false }, hostname: 'localhost', search: '?signin=preview' }), 'preview');
 assert.equal(gateMode({ config: on, hostname: 'chicago.polecat.live', search: '?signin=preview' }), 'on', 'preview never weakens a live gate');
+
+// T-3913: the live site signs in through its own address; elsewhere firebaseapp.com.
+assert.equal(authDomainFor('chicago.polecat.live', { sameSiteAuth: ['chicago.polecat.live'], firebase: FULL }), 'chicago.polecat.live');
+assert.equal(authDomainFor('dev.chicago.polecat.live', { sameSiteAuth: ['chicago.polecat.live'], firebase: FULL }), 'p.firebaseapp.com');
+assert.equal(authDomainFor('chicago.polecat.live', { firebase: FULL }), 'p.firebaseapp.com', 'no list keeps firebaseapp.com');
 
 // One sign-in for cloud play: the machine's pass is read only in its own exact form.
 assert.equal(cloudPass('#cloud-signin=aa.bb-_.cc'), 'aa.bb-_.cc');
