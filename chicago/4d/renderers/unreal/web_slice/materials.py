@@ -206,6 +206,7 @@ def make_ground_master():
         return unreal.load_asset(path)
     m = tools.create_asset('M_WebSlice_Ground', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+    m.set_editor_property('two_sided', True)   # draped streets are wound either way
     m.set_editor_property('opacity_mask_clip_value', 0.5)
     tc = MEL.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -1500, -400)
     bake = _tex(m, 'BaseColorTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, tc, -1200, -400)
