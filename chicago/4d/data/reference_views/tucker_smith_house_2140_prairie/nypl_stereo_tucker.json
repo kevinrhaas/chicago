@@ -1,0 +1,24 @@
+{
+ "structure_id": "tucker_smith_house_2140_prairie",
+ "source_id": "nypl_dennis_tucker_1010_prairie_stereo",
+ "library_image": "a20-nypl-dennis-tucker-1010-prairie-stereo",
+ "photo": "../../sources/assets/tucker_2140_photos_t3801/nypl_dennis_tucker_stereo.jpg",
+ "image_px": [
+  1280,
+  652
+ ],
+ "principal_px": [
+  380.0,
+  477.97
+ ],
+ "focal_px": 800.0,
+ "eye": [
+  36.03,
+  -18.66,
+  1.39
+ ],
+ "yaw_deg": -46.94,
+ "sky": "overcast",
+ "scene": "1904",
+ "solve": "FITTED FOR T-3801 on the stereograph's LEFT frame (the card is 1280 x 652 px as the image store holds it; the left frame spans about x 120-640, its principal column x 380 the frame's middle; the render's right half has nothing to compare and is ignored). In this house's frame (u east from its rear wall, v north from its 22nd Street wall), the same points T-3799 fitted the first two cameras on: the round drum's axis (13.0, 0.8), 2.3 m in radius (its two silhouette edges; a level camera stands verticals upright, so an edge's column does not depend on its height); the lot's south-east corner pier (18.18, -6.99) at its foot; the tall stack's axis (9.15, 2.25) and its cap's top at 16.62 m (the stack's column only: no pots stand on it in this picture); the porch pairs, the square tower's south edge and the front's north end as on the plate's camera; and two heights on the drum's nearest face, its cornice's top at about 10.6 m and its foot at grade. ON THE LEFT FRAME: the drum's edges at x 275.5 and 402; the stack at x 283; the porch pairs at x 462 and 510; the tower's edge at x 525; the front's end at x 623; the drum's cornice at y 226 and its foot, behind the fence, at about y 505. The focal length is held at 800 px, a stereo camera's lens of about 4.5 inches on this frame's scale (left free, the fit runs away to a telephoto 120 m off, the drum's height and width disagreeing by about 9 per cent between the two). Residuals 13.6 px RMS, worst 24 px (the stack's column); about 0.5 m at the drum. LIGHT: not read for the fit; rendered under the overcast key. DATE: the mount's photographer (P. B. Greene, 315 W. Jackson) and the title (Tucker, the old number 1010) put it between the house's building in 1876 and the Smith purchase about 1881: the house new, its towers crowned flat with iron cresting."
+}

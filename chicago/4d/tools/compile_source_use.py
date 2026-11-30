@@ -45,9 +45,14 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # cottage, the Ogden house, St. Michael's) read 313 267; 320 000, the compressed limit unchanged.
 # T-3729: the Glessner House blog's print of 2140, the second photograph of 2130 Prairie's Murdoch
 # house, read 320 502; 328 000, the compressed first-open limit unchanged.
+# T-3879: C. R. Clark's pre-fire photograph of the West Side Union Depot read 328 481;
+# 332 000, the compressed first-open limit unchanged.
+# T-3863: the Andreas engraving of Kerfoot's shanty in the burnt district, with dev's sources,
+# read 328 316; 336 000, the compressed first-open limit unchanged.
 # T-3870 (2026-11-29): the 1871 streets' three sources (the Council's 1870-71 proceedings on
 # Lake Street's repaving, C. R. Clark's photograph of the Water Works ground, Edwards' 1871
-# census directory searched for the Clinton and Mather druggist) read 328 202; 336 000, the
+# census directory searched for the Clinton and Mather druggist) read 328 202, 329 951 with
+# dev's T-3879 and T-3863 sources; 336 000, the
 # compressed first-open limit unchanged, nothing cut.
 INDEX_BUDGET = 336_000
 GRADES = {'attested', 'inferred', 'reconstructed'}

@@ -357,6 +357,8 @@ step "Dated habitat audio qualifies real fauna, leaves silence and bounds voices
   node tools/test_habitat_audio.mjs
 step "Recorded transport follows moving dated actors with bounded spatial voices and mute cleanup (T-3544)" \
   node tools/test_transport_audio.mjs
+step "1871 heard: the fire by distance on its clock, the crowd, the Court House bell, the teams, the river, the ruins and each roam's bed (T-3865)" \
+  node --test tools/test_city_audio_1871.mjs
 step "1812 nature follows actual seasonal habitats with sparse wildlife and cold-season silence (T-3551)" \
   node tools/test_habitat_audio_1812.mjs
 step "1904 nature sounds perch in the parkway elms by season: robins, afternoon cicadas, dusk crickets, silent winter (T-3585)" \
@@ -537,6 +539,8 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
+step "A Season chosen in town re-grows the woods, parkway trees and front yards on the in-town 40 ms budget (T-3867)" \
+  node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
   node tools/test_fort_gates.mjs
 step "a goal nobody can walk to is refused at once, and only such a goal (T-3695)" \
@@ -795,6 +799,10 @@ step "The vessels' rows are what their layer writes: the 1835 schooners of the M
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
   node tools/test_vessels.mjs
+step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
+  python3 tools/lay_fleet_1871.py --check
+step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
+  node tools/test_fleet_1871.mjs
 step "A seated driver breathes, looks round and holds his reins, bounded and deterministic, on the real 1904 driver (T-1790)" \
   node tools/test_driver_life.mjs
 step "People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)" \
@@ -821,6 +829,8 @@ step "The Great Fire in free roam: a clock from before the barn catches to the f
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
   node tools/test_fire_scenes.mjs
+step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
+  node tools/test_after_fire.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
@@ -2273,10 +2283,10 @@ selftest "…and a lifted picket, a 6 mm rail, a curb across the gate, a one-hin
 # solid footprint stands across. The 1600 and 1700 blocks' houses that fail it today are in its
 # PENDING list, each naming the lane that fixes it (T-3204, T-3205); a pending house that passes
 # fails the gate until it is taken out.
-step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the walker can follow (T-3206)" \
+step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the walker can follow and that stands clear of the lawn (T-3206, T-3883)" \
   python3 tools/check_house_walks.py --check
 
-selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint across it, a coping run across it and a stale PENDING entry are each refused" \
+selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint across it, a coping run across it, ground through its flags and a stale PENDING entry are each refused" \
   python3 tools/check_house_walks.py --self-test
 
 # T-2320. ...and what stands at the back of the lot. The K12 kit's parts are sized in

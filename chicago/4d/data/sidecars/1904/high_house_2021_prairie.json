@@ -396,6 +396,35 @@
             1.8,
             2.55
           ],
+          "porch_door": {
+            "width_m": 1.0,
+            "offset_m": -0.2,
+            "height_m": 2.4,
+            "leaves": 1,
+            "panels": [
+              1,
+              2
+            ],
+            "transom_m": 0.45
+          },
+          "loggia": {
+            "v_m": [
+              0.33,
+              3.75
+            ],
+            "depth_m": 1.5,
+            "ceiling_m": 3.0,
+            "lights": [
+              {
+                "v_m": [
+                  0.48,
+                  0.98
+                ],
+                "sill_m": 1.1,
+                "head_m": 1.9
+              }
+            ]
+          },
           "cheek_form": {
             "kind": "swept",
             "head_m": 0.1,
@@ -409,7 +438,7 @@
       "sources": [
         "chicagology_2021_high_photo"
       ],
-      "note": "The round-arched porch the register names: in the photograph a broad round arch at x 235-420 px (v 1.2-3.5 m), its crown at about 4.75 m over grade and its opening about 1.8 m wide, opening on a porch with a small light in its north wall and the door at its south end. Built as the kit's round-headed principal entrance cut in the brick front (street_front_round_heads.door) in a 0.45 m reveal: K01 builds an open porch behind an arch (its loggia) only behind a stone front's voussoirs, so the porch's depth, its small north light and its door at the south end are not built, and the match record says so. T-3634: the stoop's cheeks are the photograph's (`cheek_form` swept, `fall` straight): on the solved camera the south cheek's snowy coping falls in one straight line from about 1.95 m over grade where it meets the arch's south jamb (x 400, y 1463 px) to about 0.95 m (x 227, y 1563 px) on a block at the flight's foot about 0.5 m long and 1.0 m high (x 220-287, y 1557-1670 px), and the north cheek's falls the same way to about 0.76 m where it leaves the print (x 0, y 1583 px). So each cheek stands 0.1 m over the landing beside it (the least that keeps a straight fall 0.1 m clear of the first tread; the print reads its head about 0.25 m lower, where the jamb's shadow hides it) and falls straight to a 0.55 m block whose top is 0.9 m over grade. The flight's treads show over the cheeks' tops, as in the print."
+      "note": "The round-arched porch the register names: in the photograph a broad round arch at x 235-420 px (v 1.2-3.5 m), its crown at about 4.75 m over grade and its opening about 1.8 m wide, opening on a porch with a small light in its north wall and the door at its south end. Built as the kit's round-headed principal entrance cut in the brick front (street_front_round_heads.door) in a 0.45 m reveal: K01 builds an open porch behind an arch (its loggia) only behind a stone front's voussoirs, so the porch's depth, its small north light and its door at the south end are not built, and the match record says so. T-3634: the stoop's cheeks are the photograph's (`cheek_form` swept, `fall` straight): on the solved camera the south cheek's snowy coping falls in one straight line from about 1.95 m over grade where it meets the arch's south jamb (x 400, y 1463 px) to about 0.95 m (x 227, y 1563 px) on a block at the flight's foot about 0.5 m long and 1.0 m high (x 220-287, y 1557-1670 px), and the north cheek's falls the same way to about 0.76 m where it leaves the print (x 0, y 1583 px). So each cheek stands 0.1 m over the landing beside it (the least that keeps a straight fall 0.1 m clear of the first tread; the print reads its head about 0.25 m lower, where the jamb's shadow hides it) and falls straight to a 0.55 m block whose top is 0.9 m over grade. The flight's treads show over the cheeks' tops, as in the print. T-3634 opens the porch behind the arch, read through the same camera: the photograph's arch (x 228-420 px) shows no door in its reveal but a dark porch, with a pale light in its back wall seen past the north jamb (x 236-288 px, y 1265-1340) and, behind the arch's south half, a door's pale frame (x 362-413 px) whose head is level with the light's; both read square-on, so both stand in the back wall (a light in the north side wall would print edge-on from this camera). Built as K01's loggia behind the brick round door (porch_door, loggia): a room 1.5 m behind the front's face (1.05 m behind the 0.45 m wall), v 0.33-3.75 along the front under a 3.0 m ceiling, its back wall carrying a light 0.5 m across at its north end (v 0.48-0.98, sill 1.1 m, head 1.9 m over the porch floor, the print's y 1340 and 1265) and a 1.0 m door with a 0.45 m transom centred 0.2 m north of the arch's axis, so its north frame prints at x 362 px and its south half stands behind the jamb, as in the print. The room's depth, ends and ceiling, the light's hidden north half, the door's width and its transom are reconstructed to fit those readings (docs/LIBERTIES.md L-k01-2021-high-3633)."
     },
     "bays": {
       "value": [
@@ -555,6 +584,12 @@
           "flag_m": 0.75,
           "top_m": 0.06,
           "wear_tone": 0.9
+        },
+        "grade_m": {
+          "front": 0.036,
+          "street": 0.041,
+          "per_m_s": -0.0025,
+          "note": "the app's ground over the house's lowest foot, read off the committed 1904 heightfield as the app beds the house (T-3883, tools/check_house_walks.py --grades): the flags stood 17 mm over it and the lawn came up through the walk, so the yard is lifted onto it"
         }
       },
       "confidence": "reconstructed",

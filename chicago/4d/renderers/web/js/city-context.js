@@ -717,6 +717,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.tiles=tiles.size;
   const frustum=new THREE.Frustum(), viewProjection=new THREE.Matrix4();
   out.setDetail=level=>{ if (['full','balanced','light'].includes(level)) detail=level; };
+  // T-3863: `fn(cell)` true hides that cell's detailed fronts (the burnt district after the fire),
+  // read once a cell until it is set again; null shows them all as before.
+  let detailHide=null;
+  out.hideDetail=fn=>{ detailHide=typeof fn==='function'?fn:null; for (const cell of fronts?.cells??[]) cell.burnt=undefined; };
   out.update=(_dt,camera)=>{
     if (!camera) return;
     camera.updateMatrixWorld();
@@ -742,7 +746,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     let detailTriangles=0, detailMeshes=0;
     if (fronts) {
       for (const cell of fronts.cells) {
-        const show=Math.hypot(cell.e-camera.position.x,-cell.n-camera.position.z)<fronts.showM && camera.position.y<fronts.showM;
+        // T-3863: a cell the fire has burnt keeps no whole fronts (the stand-ins below take its char).
+        if (detailHide && cell.burnt===undefined) { try { cell.burnt=!!detailHide(cell); } catch { cell.burnt=false; } }
+        const show=Math.hypot(cell.e-camera.position.x,-cell.n-camera.position.z)<fronts.showM && camera.position.y<fronts.showM && !(detailHide && cell.burnt);
         for (const mesh of cell.meshes) {
           mesh.visible=show;
           if (show && frustum.intersectsObject(mesh)) { detailTriangles+=mesh.userData.triangles; detailMeshes++; }

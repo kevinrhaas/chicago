@@ -1,0 +1,222 @@
+{
+  "kind": "after_fire",
+  "scene": "1871",
+  "ticket": "T-3863",
+  "title": "The burnt district in the days after the Great Fire, for free roam (Tuesday 10 to Friday 13 October 1871)",
+  "liberty": "L-1871-after-fire-3863",
+  "grade": "reconstructed",
+  "note": "The fire's own data (1871.json) says where and when each building burned; this file says what free roam shows in the days after: the clock's span, the places to go to, the coal heaps still burning along the river, the cellars still smoking, the first building put up in the burnt district, and who is about. What is attested is cited; where things stand and how many of them there are is reconstructed (docs/LIBERTIES.md L-1871-after-fire-3863).",
+  "clock": {
+    "from": "1871-10-10T06:00",
+    "to": "1871-10-13T18:00",
+    "start": "1871-10-11T10:00",
+    "note": "From Tuesday's first light, the rain over and the fire out (1871.json end, 04:00 Tuesday), to Friday evening. Wednesday morning is the default: Kerfoot's shanty is up, the crowds are out, the coal heaps and cellars still smoke."
+  },
+  "places": [
+    {
+      "id": "court-house",
+      "anchor": "fire_court_house",
+      "grade": "attested",
+      "sources": [
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "locator": "pp. 389-390: the population pouring through the burnt streets 'stopping occasionally to gaze at the ruins'."
+    },
+    {
+      "id": "kerfoot",
+      "local_e": 680.5,
+      "local_n": -401.5,
+      "yaw_deg": 322,
+      "grade": "reconstructed",
+      "sources": [
+        "andreas_1886_v3",
+        "andreas_1886_v3_kerfoot_block"
+      ],
+      "locator": "pp. 61-62",
+      "note": "Standing in Washington Street south-east of the shanty, as the engraving looks at it."
+    },
+    {
+      "id": "tribune",
+      "local_e": 667,
+      "local_n": -478,
+      "yaw_deg": 141,
+      "grade": "attested",
+      "sources": [
+        "andreas_1885_v2_downtown_plates"
+      ],
+      "locator": "p. 492: the Tribune building's walls standing after the fire.",
+      "note": "Standing in Calhoun Place, the alley behind the Tribune's corner, and looking south-east across the ruins toward Dearborn and Madison: the jaunt's stand at the corner itself is filled by the burnt block's stand-in once its detailed front gives way."
+    },
+    {
+      "id": "crosbys",
+      "anchor": "fire_crosbys"
+    },
+    {
+      "id": "state-street",
+      "anchor": "fire_field_leiter"
+    },
+    {
+      "id": "chamber",
+      "anchor": "sunday_chamber"
+    },
+    {
+      "id": "sherman-house",
+      "anchor": "fire_sherman_house"
+    },
+    {
+      "id": "coal",
+      "local_e": 45,
+      "local_n": -425,
+      "yaw_deg": 285,
+      "grade": "reconstructed",
+      "sources": [
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "locator": "pp. 282-283, 324, 388",
+      "note": "Market Street by the South Branch, looking at a coal heap still alight on the bank."
+    },
+    {
+      "id": "north-side",
+      "anchor": "fire_state_kinzie"
+    },
+    {
+      "id": "water-works",
+      "anchor": "fire_water_works",
+      "grade": "attested",
+      "sources": [
+        "loc_stereo_1s12374_water_works",
+        "loc_stereo_1s12375_water_tower"
+      ]
+    },
+    {
+      "id": "ogden-house",
+      "anchor": "fire_ogden_house"
+    },
+    {
+      "id": "oleary",
+      "anchor": "fire_oleary_barn",
+      "grade": "attested",
+      "sources": [
+        "loc_cph_3b04891_oleary_cottage"
+      ],
+      "note": "The cottage stood; the barn behind it is gone."
+    }
+  ],
+  "coal_heaps": {
+    "grade": "reconstructed",
+    "sources": [
+      "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "locator": "pp. 282-283: at Tuesday's dawn 'the bright glow of a mile of burning coal - a mountain-range of flame along the river', 'yellow and mephitic flames which flickered from the coal-heaps among the ruins'; p. 324: 'nearly a week before the great coal heaps ceased to light up the evening sky with a lurid glare'; p. 388: on Tuesday the engines 'playing on the blazing coal heaps along the river'.",
+    "note": "A mile of heaps along the east bank of the South Branch, in the burnt South Division, each about 16 m from the bank: where the coal yards stood and how big each heap was are reconstructed. They burn on through the clock's whole span, lower by Friday.",
+    "radius_m": 9,
+    "height_m": 3.2,
+    "burn_until": "1871-10-15T00:00",
+    "at": [
+      [
+        11.8,
+        -34.5
+      ],
+      [
+        8.9,
+        -164.4
+      ],
+      [
+        6.2,
+        -284.4
+      ],
+      [
+        3.3,
+        -414.4
+      ],
+      [
+        12.8,
+        -557.2
+      ],
+      [
+        33.1,
+        -695.7
+      ],
+      [
+        53.4,
+        -834.2
+      ],
+      [
+        79.1,
+        -973.6
+      ],
+      [
+        112.1,
+        -1120.0
+      ],
+      [
+        140.6,
+        -1246.8
+      ],
+      [
+        181.5,
+        -1385.6
+      ],
+      [
+        217.1,
+        -1500.2
+      ]
+    ]
+  },
+  "cellars": {
+    "grade": "reconstructed",
+    "sources": [
+      "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "locator": "p. 324: 'long before the smoke had cleared away or the cellars stopped burning'; p. 388: on Tuesday morning 'an occasional puff of smoke'.",
+    "note": "A quarter of the stone and brick ruins keep a fire in the cellar, smoking thinly, full through the first day after they burn and dying away by the fourth.",
+    "share": 0.25,
+    "smoke": 0.45,
+    "full_h": 24,
+    "out_h": 96
+  },
+  "ruins": {
+    "grade": "reconstructed",
+    "sources": [
+      "colbert_chamberlin_1871_great_conflagration",
+      "andreas_1885_v2_downtown_plates",
+      "andreas_1886_v3"
+    ],
+    "locator": "Colbert and Chamberlin p. 389: the streets passable but strewn with fallen bricks and stones, fragments of tin roofs, telegraph wires and street-railway rails; p. 394: the South Division's burnt district 'strewn with valuable safes - two or three score to every block'. Andreas v2 p. 492: brick and stone heaps before the Tribune's walls. Andreas v3 p. 61: 'broken bricks, the curiously-twisted iron beams'.",
+    "note": "Rubble heaps of the ruin's own brick or stone stand in each burnt-out stone or brick building (the whole footprint where the walls came down, a spill towards the street where they stand), with iron safes among them in the South Division. How big, where and how many are reconstructed. About one safe to each stone or brick ruin in the South Division (two or three score to a block of forty or fifty fronts).",
+    "radius_m": {
+      "full": 320,
+      "balanced": 240,
+      "light": 160
+    },
+    "safes_per_ruin": 0.9
+  },
+  "kerfoot": {
+    "grade": "attested",
+    "sources": [
+      "andreas_1886_v3",
+      "andreas_1886_v3_kerfoot_block",
+      "andreas_1885_v2"
+    ],
+    "locator": "Andreas v3 pp. 61-62: W. D. Kerfoot put up a board shanty 12 by 16 feet on Washington Street between Dearborn and Clark on the morning of October 10, 'a few feet from the pavement, in the middle of the street', the ruined walls being too hot to build against; it stood there until October 19. Its sign: 'W. D. Kerfoot. Everything gone but wife, children, and energy.' In front, 'a long board, covered with notices of removals'. The engraving 'First building erected after the fire' (p. 62) shows 'W.D. KERFOOT'S BLOCK - FIRST IN THE BURNT DISTRICT' along the roof, 'REAL ESTATE OFFICE W. D. KERFOOT' and '89 Washington Street' over the door. Andreas v2 p. 577 puts the building on the Wednesday morning: the two volumes disagree by a day, and the scene follows vol. 3, which gives the fuller account.",
+    "place_grade": "reconstructed",
+    "place_note": "No. 89 Washington (the old numbers) read between Dearborn (about 83) and Clark (about 106) on the odd, north side; the shanty stands in the roadway a metre off the north curb. Its front faces south across the street, as the engraving's men stand in the open before it.",
+    "e": 671.7,
+    "n": -390.6,
+    "heading_deg": 180,
+    "width_m": 4.88,
+    "depth_m": 3.66,
+    "height_m": 3.0,
+    "from": "1871-10-10T09:00",
+    "to": "1871-10-19T18:00",
+    "picture": "data/sources/assets/after_fire_t3863/andreas_v3_p62_kerfoot_block.jpg"
+  },
+  "people": {
+    "grade": "reconstructed",
+    "sources": [
+      "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "locator": "pp. 389-391: wagons of every description, crowds 'bound for the burnt district on a tour of curiosity', people meeting with 'How did you come out of it?', sightseers from abroad from the day after; pp. 391-394: special police with pistols and muskets, the militia, and regulars stationed through the South Division's burnt district; p. 397: boys digging melted crockery and relics out of the cellars.",
+    "note": "Who walks the burnt streets in the days after: sightseers, people on errands, people carrying out what was saved, men meeting and talking, gazers at the ruins, boys hunting relics in a cellar, and an armed watchman in the South Division. How many and where is reconstructed; nobody lives in the ruins."
+  }
+}

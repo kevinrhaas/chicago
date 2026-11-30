@@ -1,4 +1,79 @@
 export const CHANGELOG = [ // newest first
+  { v: 3381, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Cloud play asks first', kind: 'feature',
+    items: [
+      'Play from the cloud first says it costs the Polecat team money, and shows how this computer did.',
+      'A computer that runs the town well is told so and asked once more.',
+      'Play here now says how the town runs on this computer. In English and Spanish.',
+    ] },
+  { v: 3380, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Overheard street talk in 1904 is quieter', kind: 'polish',
+    items: [
+      'Conversations are about a quarter quieter and plain only as you pass them on the walk.',
+      'From the roadway they are a faint murmur, and across the street you no longer hear them.',
+    ] },
+  { v: 3379, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Rail yards, docks and beach are working ground', kind: 'improvement',
+    items: [
+      'Depot grounds, lumber yards, docks and railway lines lie on cinders, planks and coal with tracks, not lawn.',
+      '1871 gains the Great Central Depot\'s train shed, freight houses, the piers and light-house, and the Sands beach.',
+      '1904 gains its railway terminal lands, Illinois Central yards and the Grant Park fill.',
+    ] },
+  { v: 3378, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Trees take a new Season much sooner', kind: 'fix',
+    items: [
+      'A Season chosen from Settings, a jaunt or a spot link reaches the woods, street trees and front yards in under half the wait.',
+    ] },
+  { v: 3377, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Hear 1871 and the Great Fire around you', kind: 'feature',
+    items: [
+      'The fire roars and crackles louder as you near it, and the Court House bell rings the alarm.',
+      'Streets fill with talk, wagons and hoofs; crowds shout near the flames; wind blows over the ruins.',
+      'Each 1871 roam has its own music: the city, the fire night and the burnt district.',
+    ] },
+  { v: 3376, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Walk the burnt district in the days after the fire', kind: 'feature',
+    items: [
+      'A third 1871 free roam, Tuesday to Friday: roofless shells with empty windows, rubble and safes, coal heaps still burning along the river, Kerfoot\'s shanty.',
+      'Sightseers, salvagers and neighbours meeting walk the burnt streets.',
+      'On 1871 Home the three roams sit together beside Jaunt and Go to.',
+    ] },
+  { v: 3375, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: '2021 Prairie\'s arch now opens on a porch', kind: 'improvement',
+    items: [
+      'The round arch opens on a shallow porch, a window at its north end and the door beside it, as the old photograph shows.',
+    ] },
+  { v: 3374, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Smoother detail changes and jaunt starts on slower computers', kind: 'fix',
+    items: [
+      'The first switch to Light no longer stands still for seconds.',
+      'Changing detail in 1835 and 1812 no longer uses more memory each time.',
+      '"A Message for the Opera House" starts, and the Great Fire\'s first jaunt begins without a long pause.',
+    ] },
+  { v: 3373, ts: '2026-11-29T18:59:16.896Z', date: 'Nov 29, 2026, 12:59 PM CT', title: 'Pullman\'s court simplified to its photographs', kind: 'change',
+    items: [
+      '1904: Pullman\'s court is a flagged landing with one broad flight across it, not a sunken lawn.',
+      'The east walk opens onto the court by wide steps, and the bench is gone.',
+      'The east terrace awning has the photograph\'s narrow stripes.',
+    ] },
+  { v: 3372, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'The Water Tower stands through the Great Fire', kind: 'fix',
+    items: [
+      'The ground round the Water Tower no longer burns, so the tower no longer looks alight.',
+      'Only the pumping works\' roof across the street burns, as it did.',
+    ] },
+  { v: 3371, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: 'Wagons and riders on the Great Fire\'s streets', kind: 'feature',
+    items: [
+      'In The Great Fire, wagons now pass you with households\' goods, store goods, and loads on fire.',
+      'Empty wagons go back toward the fire for another load, and men ride their horses out of it.',
+      'Where the fire has reached the street, the night\'s one runaway team gallops by.',
+    ] },
+  { v: 3370, ts: '2026-11-29T17:04:56.804Z', date: 'Nov 29, 2026, 11:04 AM CT', title: '2140 Prairie checked against four more old pictures', kind: 'improvement',
+    items: [
+      'The 1898 book plate, a close photograph and a stereograph from about 1880 now sit beside the Tucker/Smith house.',
+      'So does the Tribune\'s 1928 view, after its three tall spires were added.',
+    ] },
+  { v: 3369, ts: '2026-11-29T16:45:02.154Z', date: 'Nov 29, 2026, 10:45 AM CT', title: 'Cloud play looks for a machine in Canada too', kind: 'improvement',
+    items: [
+      'Pressing play searches every nearby place with a graphics machine, Toronto and Montreal included, nearest first.',
+      'Fewer tries end with every machine taken.',
+    ] },
+  { v: 3368, ts: '2026-11-29T16:06:46.828Z', date: 'Nov 29, 2026, 10:06 AM CT', title: 'Shared spot links with a season open at the spot', kind: 'fix',
+    items: [
+      'A link to a spot in winter, spring or fall opened at the starting spot.',
+      'You now arrive where it was taken; the trees turn to its season around you.',
+    ] },
   { v: 3367, ts: '2026-11-29T14:13:37.489Z', date: 'Nov 29, 2026, 8:13 AM CT', title: 'Second Presbyterian\'s tower and spire built from their photograph', kind: 'feature',
     items: [
       'The tower now has its open belfry, buttresses, lancets and corbelled parapet, under a crocketed slate spire.',

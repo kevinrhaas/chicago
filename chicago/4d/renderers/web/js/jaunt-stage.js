@@ -189,9 +189,10 @@ export function castAt(c, t, { walkSpeed = 1.3 } = {}) {
   return s;
 }
 
-/** The town teams a stop's stage takes (each by its row id, with a mark and beats). */
-export function teamsFor(stop) {
-  return (Array.isArray(stop?.stage?.teams) ? stop.stage.teams : []).filter((c) => c && typeof c.team === 'string' && pt(c.at));
+/** The town teams a stop's stage takes (each by its row id, with a mark and beats); a
+ *  `tier: "desktop"` team is left out at Light, as a castmate is. */
+export function teamsFor(stop, tier = 'full') {
+  return (Array.isArray(stop?.stage?.teams) ? stop.stage.teams : []).filter((c) => c && typeof c.team === 'string' && pt(c.at) && (tier !== 'light' || c.tier !== 'desktop'));
 }
 
 /** A seat on a team posed at (e, n) facing `heading` (deg): vehicle-local [x, y, z] -> ENU, the
@@ -416,7 +417,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       take(m, castAt(c, 0).carry);
       cast.push(m);
     });
-    wagons = teamsFor(next).map((c) => ({ c, actor: null, heading: castAt(c, 0).heading, pose: null, load: still(c.load), out: null }));
+    wagons = teamsFor(next, tier()).map((c) => ({ c, actor: null, heading: castAt(c, 0).heading, pose: null, load: still(c.load), out: null, hidden: !!c.hidden }));
     for (const p of Array.isArray(next.stage?.props) ? next.stage.props : []) {
       const g = pt(p?.at) ? still(p.kind) : null;
       if (!g) continue;
@@ -469,9 +470,14 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         w.actor = actor; w.heading = castAt(w.c, clock).heading; w.pose = null;
       }
       const s = castAt(w.c, clock);
+      // T-3816: out of sight between its passes (a loop's `hide` and `show`), and put back at the
+      // head of its way facing along it, not swung round there.
+      const back = w.hidden && !s.hidden;
+      w.hidden = s.hidden;
+      w.actor.stageHide?.(s.hidden);
       // The team swings round a bend at a horse's pace, not on the spot.
       const d = ((s.heading - w.heading + 540) % 360) - 180, most = TURN_DEG_S * step;
-      w.heading = (w.heading + (w.pose ? Math.max(-most, Math.min(most, d)) : d) + 360) % 360;
+      w.heading = (w.heading + (w.pose && !back && !s.hidden ? Math.max(-most, Math.min(most, d)) : d) + 360) % 360;
       w.actor.stageTo({ e: s.e, n: s.n, heading_deg: w.heading, dt: step });
       // T-3815: a runaway: from its `loose` second the team has got away from its teamster.
       if (Number.isFinite(w.c.loose)) w.actor.loose?.(clock >= w.c.loose);
@@ -501,7 +507,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     }
     const h = M.handle;
     if (!h) return false;
-    h.visible = shown;
+    // T-3816: the horse goes out of sight with its rider (a loop's `hide`, out of the visitor's view).
+    h.visible = shown && !a.indoors;
     const s = castAt(m.c, clock);
     if (s.mounted) {
       const want = M.face ?? s.heading;
@@ -756,7 +763,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     if (!w.c.burning || w.out || !burning?.add) return;
     const flames = BURNING_LOAD.map((p, i) => ({ p, w: 1.15 + 0.25 * (i % 2), h: 2.2 + 0.4 * i, seed: 13.7 * (i + 1) + w.c.team.length }));
     const fn = () => {
-      if (!w.pose || !Number.isFinite(w.pose.height) || humans?.shown === false || clock < (Number.isFinite(w.c.burning) ? w.c.burning : 0)) return null;
+      if (!w.pose || !Number.isFinite(w.pose.height) || w.hidden || humans?.shown === false || clock < (Number.isFinite(w.c.burning) ? w.c.burning : 0)) return null;
       const at = (p) => { const s = seatAt(w.pose, p); return { x: s.e, y: s.y, z: -s.n }; };
       return { flames: flames.map((f) => ({ ...at(f.p), w: f.w, h: f.h, heat: 0.95, seed: f.seed })),
         top: at([0, LOAD_SEAT[1] + 3.0, 0.1]), foot: at([0, 0.05, 0]) };
@@ -769,7 +776,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     lightLoad(w);
     const g = w.load;
     if (!g) return;
-    g.visible = !!w.pose && Number.isFinite(w.pose.height) && humans?.shown !== false;
+    g.visible = !!w.pose && Number.isFinite(w.pose.height) && !w.hidden && humans?.shown !== false;
     if (!g.visible) return;
     const at = seatAt(w.pose, LOAD_SEAT);
     g.position.set(at.e, at.y, -at.n);
@@ -816,7 +823,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         grade: m.c.person ? (m.actor.person?.grade ?? null) : 'reconstructed' }));
     },
     sync(next, { arrived = false } = {}) {
-      const key = next?.stage?.cast?.length ? String(next.id ?? '') : null;
+      // (T-3816: a free-roam street's stage may be its traffic alone, teams and no cast.)
+      const key = next?.stage?.cast?.length || next?.stage?.teams?.length ? String(next.id ?? '') : null;
       if (!key) { if (stop) teardown(); stopKey = null; return api; }
       if (key !== stopKey || !stop) { stopKey = key; build(next); }
       if (arrived && !playing) { playing = true; clock = 0; }
@@ -897,8 +905,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
           who: m.c.person ?? m.c.extra, out: !!m.emerging })),
         ...(gore ? { blood: gore.counts } : {}),
         ...(burn?.active ? { fire: burn.snapshot() } : {}),
-        teams: wagons.map((w) => ({ team: w.c.team, taken: !!w.actor, e: w.pose ? +w.pose.e.toFixed(2) : null,
-          n: w.pose ? +w.pose.n.toFixed(2) : null, heading: w.pose ? +w.pose.heading.toFixed(1) : null, ...(w.c.load ? { load: w.c.load, loaded: !!w.load?.visible } : {}), ...(w.c.burning ? { burning: !!w.out } : {}) })) };
+        teams: wagons.map((w) => ({ team: w.c.team, ...(w.c.mover ? { mover: w.c.mover } : {}), taken: !!w.actor, e: w.pose ? +w.pose.e.toFixed(2) : null,
+          n: w.pose ? +w.pose.n.toFixed(2) : null, heading: w.pose ? +w.pose.heading.toFixed(1) : null, hidden: !!w.hidden, ...(Number.isFinite(w.c.loose) ? { loose: clock >= w.c.loose } : {}), ...(w.c.load ? { load: w.c.load, loaded: !!w.load?.visible } : {}), ...(w.c.burning ? { burning: !!w.out } : {}) })) };
     },
   };
   return api;
