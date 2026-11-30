@@ -288985,7 +288985,85 @@
     0.45078578283822346,
     0.21586050011389926,
     0.1301364766903643
-   ]
+   ],
+   "texture_controls": {
+    "facial_hair": [
+     "beard"
+    ],
+    "facial_hair_polygon": [
+     [
+      84.78,
+      188.4
+     ],
+     [
+      92.107,
+      211.427
+     ],
+     [
+      109.9,
+      208.287
+     ],
+     [
+      128.74,
+      199.913
+     ],
+     [
+      151.767,
+      198.867
+     ],
+     [
+      173.747,
+      204.1
+     ],
+     [
+      195.727,
+      218.753
+     ],
+     [
+      213.52,
+      204.1
+     ],
+     [
+      230.267,
+      185.26
+     ],
+     [
+      235.5,
+      233.407
+     ],
+     [
+      221.893,
+      264.807
+     ],
+     [
+      195.727,
+      289.927
+     ],
+     [
+      165.373,
+      301.44
+     ],
+     [
+      128.74,
+      297.253
+     ],
+     [
+      98.387,
+      275.273
+     ],
+     [
+      79.547,
+      247.013
+     ]
+    ],
+    "colour_photo": true,
+    "basis": "T-3864: reviewed existing photographic facial hair, not a new style. Balanced coarse envelope is reconstructed; original colour, grey strands, identity and source pixels are retained. Near strands use a reviewed approximate linear hair palette from this colour photograph; it does not replace the photographed pigment in the skin undercoat.",
+    "hair_rgb": [
+     0.22,
+     0.21,
+     0.19
+    ]
+   }
   },
   {
    "id": "pilot_146",
@@ -298950,7 +299028,65 @@
     0.21586050011389926,
     0.09989872824711389,
     0.06480326669290577
-   ]
+   ],
+   "texture_controls": {
+    "facial_hair": [
+     "beard"
+    ],
+    "facial_hair_polygon": [
+     [
+      110.593,
+      199.277
+     ],
+     [
+      128.33,
+      187.8
+     ],
+     [
+      153.37,
+      188.843
+     ],
+     [
+      175.28,
+      195.103
+     ],
+     [
+      193.017,
+      209.71
+     ],
+     [
+      196.147,
+      242.053
+     ],
+     [
+      183.627,
+      273.353
+     ],
+     [
+      157.543,
+      287.96
+     ],
+     [
+      127.287,
+      283.787
+     ],
+     [
+      108.507,
+      265.007
+     ],
+     [
+      102.247,
+      234.75
+     ]
+    ],
+    "colour_photo": true,
+    "basis": "T-3864: reviewed existing photographic facial hair, not a new style. Balanced coarse envelope is reconstructed; original colour, grey strands, identity and source pixels are retained. Near strands use a reviewed approximate linear hair palette from this colour photograph; it does not replace the photographed pigment in the skin undercoat.",
+    "hair_rgb": [
+     0.28,
+     0.29,
+     0.29
+    ]
+   }
   },
   {
    "id": "pilot_151",
@@ -362726,7 +362862,73 @@
     0.25015828472995344,
     0.1119324278369056,
     0.06480326669290577
-   ]
+   ],
+   "texture_controls": {
+    "facial_hair": [
+     "moustache"
+    ],
+    "facial_hair_polygon": [
+     [
+      106.42,
+      203.45
+     ],
+     [
+      123.113,
+      196.147
+     ],
+     [
+      142.937,
+      195.103
+     ],
+     [
+      153.37,
+      199.277
+     ],
+     [
+      162.76,
+      198.233
+     ],
+     [
+      181.54,
+      204.493
+     ],
+     [
+      193.017,
+      217.013
+     ],
+     [
+      191.973,
+      224.317
+     ],
+     [
+      176.323,
+      220.143
+     ],
+     [
+      159.63,
+      215.97
+     ],
+     [
+      141.893,
+      215.97
+     ],
+     [
+      125.2,
+      221.187
+     ],
+     [
+      108.507,
+      225.36
+     ]
+    ],
+    "colour_photo": true,
+    "basis": "T-3864: reviewed existing photographic facial hair, not a new style. Balanced coarse envelope is reconstructed; original colour, grey strands, identity and source pixels are retained. Near strands use a reviewed approximate linear hair palette from this colour photograph; it does not replace the photographed pigment in the skin undercoat.",
+    "hair_rgb": [
+     0.3,
+     0.3,
+     0.28
+    ]
+   }
   },
   {
    "id": "pilot_183",
@@ -460383,7 +460585,93 @@
     0.5088813208549338,
     0.238397573812271,
     0.14412847085805777
-   ]
+   ],
+   "texture_controls": {
+    "facial_hair": [
+     "beard"
+    ],
+    "facial_hair_polygon": [
+     [
+      86.597,
+      180.497
+     ],
+     [
+      93.9,
+      197.19
+     ],
+     [
+      108.507,
+      200.32
+     ],
+     [
+      130.417,
+      191.973
+     ],
+     [
+      150.24,
+      193.017
+     ],
+     [
+      166.933,
+      191.973
+     ],
+     [
+      186.757,
+      199.277
+     ],
+     [
+      200.32,
+      205.537
+     ],
+     [
+      218.057,
+      187.8
+     ],
+     [
+      226.403,
+      179.453
+     ],
+     [
+      227.447,
+      226.403
+     ],
+     [
+      215.97,
+      255.617
+     ],
+     [
+      191.973,
+      280.657
+     ],
+     [
+      165.89,
+      294.22
+     ],
+     [
+      131.46,
+      291.09
+     ],
+     [
+      106.42,
+      276.483
+     ],
+     [
+      86.597,
+      252.487
+     ],
+     [
+      79.293,
+      224.317
+     ]
+    ],
+    "colour_photo": true,
+    "basis": "T-3864: reviewed existing photographic facial hair, not a new style. Balanced coarse envelope is reconstructed; original colour, grey strands, identity and source pixels are retained. Near strands use a reviewed approximate linear hair palette from this colour photograph; it does not replace the photographed pigment in the skin undercoat.",
+    "hair_rgb": [
+     0.035,
+     0.028,
+     0.025
+    ]
+   }
   },
   {
    "id": "pilot_232",
@@ -546100,7 +546388,101 @@
      0.13038467327040124
     ]
    },
-   "fit_signature": "4b23ef184510c8c8486244bf0bb1fd9616300e542c309bdd3a59835bf79d4b0c"
+   "fit_signature": "4b23ef184510c8c8486244bf0bb1fd9616300e542c309bdd3a59835bf79d4b0c",
+   "texture_controls": {
+    "facial_hair": [
+     "moustache"
+    ],
+    "facial_hair_polygon": [
+     [
+      108,
+      206
+     ],
+     [
+      115,
+      197
+     ],
+     [
+      125,
+      189
+     ],
+     [
+      140,
+      182
+     ],
+     [
+      151,
+      179
+     ],
+     [
+      159,
+      182
+     ],
+     [
+      169,
+      179
+     ],
+     [
+      180,
+      185
+     ],
+     [
+      191,
+      194
+     ],
+     [
+      204,
+      201
+     ],
+     [
+      214,
+      201
+     ],
+     [
+      208,
+      209
+     ],
+     [
+      198,
+      211
+     ],
+     [
+      185,
+      207
+     ],
+     [
+      171,
+      202
+     ],
+     [
+      156,
+      200
+     ],
+     [
+      140,
+      202
+     ],
+     [
+      126,
+      208
+     ],
+     [
+      116,
+      211
+     ],
+     [
+      108,
+      209
+     ]
+    ],
+    "colour_photo": true,
+    "basis": "T-3864: reviewed photographed moustache, retained original style and pigments. The balanced coarse envelope is a rendering reconstruction. Near strands use a reviewed approximate linear hair palette from this colour photograph; it does not replace the photographed pigment in the skin undercoat.",
+    "hair_rgb": [
+     0.065,
+     0.045,
+     0.03
+    ]
+   }
   },
   {
    "id": "ref_european_02_03",

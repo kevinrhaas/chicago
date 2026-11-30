@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1309,
+  "count": 1311,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -85006,6 +85006,66 @@
       ],
       "work_refs": [
         "T-3886"
+      ]
+    },
+    {
+      "id": "L-facial-hair-balance-3864",
+      "title": "Balanced grooming and thick eyelid closure",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Smooth and balance reviewed photographed moustache/beard envelopes about the native mouth axis after photographic registration. McKinlock and Charles use the owner-preferred viewer-right half as the coarse guide; other reviewed contours average signed distances, retaining bounded small edge variation. Mouth/lip exclusion and drooping outer ends are anatomical rendering choices. Monochrome sources keep the existing chosen hair palette, bounded nonperiodic source fibre contrast. Five explicitly reviewed colour-library styles retain their photographed pigments and grey/stubble detail. Other clean-shaven and already natural photographic regions are retained. Paired procedural roots project onto each cheek's own triangles, with independent fine strands and the previous per-style card ceiling. This is a shared grooming reconstruction, not evidence that historical faces or facial hair were perfectly symmetrical."
+        },
+        {
+          "label": "Evidence",
+          "text": "The retained source portraits, photograph hashes, labelled owner models and controls in the person photo references data and the photo face pilot data. No source photograph, identity, scene date, head-fit value, camera or reading grade is replaced. The two newly traced pale beard envelopes and Kimball's moustache are reviewed from their existing portrait files; no new portrait or rights claim is introduced."
+        },
+        {
+          "label": "Limits",
+          "text": "Eyelid thickness closes by an ordered vertical displacement over each vertex's existing globe radius rather than applying the inner rim's rotation to the outer rim. Original rest positions, topology, morph slots and the Light floor stay unchanged. Near-grade growth adds load-time projection work and remains yielded. Reviewed photo envelopes also supply a 48 by 48 CPU-only root bit field (288 decoded bytes). One admitted facial-strand draw adds at most 220/100 moustache cards or 800/360 beard cards at Full/Balanced; every added triangle is charged to the existing shared hair admission. Light decodes no field and adds no cards or draw. The root mask adds no GPU texture; near geometry and morph bytes are recorded in qualification. Photo ribbons are.25 mm wide; their density keeps the former.65 mm allowance so slimming bright strand highlights adds no roots, buffers, triangles or draws. Strand lift/length and reviewed colour-photo strand palettes are rendering reconstructions. Photo strands share the skin’s existing r185 sky-fill bridge so pale fibres do not turn black under hats; the shared environment remains scene-owned. Dense pale facial hair keeps a continuous undercoat, with bounded photographed detail in pigment instead of scan-shadow holes. Photo pages keep their original dimensions and residency cap. These are visual and structural checks; no physical low-power GPU frame-rate is claimed."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3864"
+      ]
+    },
+    {
+      "id": "L-photo-skin-continuity-3881",
+      "title": "moderated fictional skin texture and one exposed-skin complexion",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Following the owner's app review of Arthur George Parker, moderate the skin-only pigment contrast of the 320 fictional adult photo references before mapping them. Reliable skin blends 65 percent toward a field and robust median measured from the same face; registered eyes, brows, nose, lips and reviewed facial-hair envelopes stay protected. Existing child pigment softening remains age-dependent. The native neck, ears and hands and each colour-reference tile's unpictured margins use that reference's measured skin hue, retaining native albedo value variation between 0.85 and 1.15 of it. Ordinary scene lighting and geometry provide the rendered shading."
+        },
+        {
+          "label": "Basis",
+          "text": "The owner reports Arthur's heavily mottled face and different neck colour. His assigned ref european 02 03 belongs to the existing fictional library (112 fictional period portrait references (64 adults, 48 children) generated for…), alongside the existing 240 additional fictional adult photographic-style portraits generated for the… and Sixteen fictional adult head portraits generated for the project owner's… sources. His appearance remains a seeded reconstruction, not a verified portrait. The correction addresses the displayed albedo and leaves the recorded person, head fit, photographic landmarks and source files intact."
+        },
+        {
+          "label": "Limits",
+          "text": "The smoothing and bounded native albedo are rendering reconstructions; the references do not establish historical skin condition. Each reference supplies its own complexion. Monochrome historical references retain their existing calibrated palette; the full-head Grey and Stirling mappings keep their existing path. Atlas dimensions, resident-page limits, geometry and draw counts stay fixed. The body correction adds one four-component uniform and bounded colour arithmetic to the existing skin program, with no additional sampler. No physical-GPU frame-rate claim is made."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3881"
       ]
     },
     {
