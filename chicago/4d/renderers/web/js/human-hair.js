@@ -803,7 +803,7 @@ export function fitPhotoHairline(root, face) {
       if(Math.abs(x)<.08&&y>.025&&y<.14&&z>-.045&&normal.dot(f.z)>.1)forehead.push([x,y,z,normal.dot(f.x),normal.dot(f.y),normal.dot(f.z)]);
     }
     geometry=new THREE.BufferGeometry();geometry.setIndex(src.index?.clone()??null);
-    for(const [name,attribute]of Object.entries(src.attributes))geometry.setAttribute(name,name==='normal'?new THREE.Float32BufferAttribute(new Float32Array(attribute.count*3),3):name==='position'?attribute.clone():attribute);
+    for(const [name,attribute]of Object.entries(src.attributes))geometry.setAttribute(name,name==='normal'?new THREE.Float32BufferAttribute(new Float32Array(attribute.count*3),3):name==='position'?movablePosition(attribute):attribute);
     const attr=geometry.attributes.position,inv=scalp.R.clone().invert();
     for(let i=0;i<local.length;i++){
       const [x,y,z]=local[i],w=smooth(-.065,-.012,z)*(1-smooth(.04,.085,Math.abs(x)))*smooth(.025,.05,y)*(1-smooth(native+.02,native+.06,y));
@@ -870,7 +870,7 @@ export function* fitChildHairCapSteps(root, face) {
     if (!points.length) return null;
     geometry = new THREE.BufferGeometry(); geometry.setIndex(source.index?.clone() ?? null);
     for (const [name, attr] of Object.entries(source.attributes)) geometry.setAttribute(name,
-      name === 'normal' ? new THREE.Float32BufferAttribute(new Float32Array(attr.count * 3), 3) : name === 'position' ? attr.clone() : attr);
+      name === 'normal' ? new THREE.Float32BufferAttribute(new Float32Array(attr.count * 3), 3) : name === 'position' ? movablePosition(attr) : attr);
     const position = geometry.attributes.position, inverse = scalp.R.clone().invert();
     let count = 0;
     for (const i of new Set(scalp.index)) {
@@ -900,10 +900,27 @@ export function* fitChildHairCapSteps(root, face) {
 const turnedBuns = new WeakMap();
 
 /** A geometry of `src`'s triangles `tris` (indices into src) alone; `from` maps its points back to src's. */
+// A position the fits below may move. Exported positions are normalized Int16 on the body's
+// own box, and three.js writes a value past that box's edge by wrapping it: a crown point
+// lifted 3 mm over the top of the box came back at the bottom, at the feet, and drew a thin
+// line from the head to the ground (John H. Hamline jr., child_boy_1904 far levels). Moved
+// positions are kept as plain floats, so a lift is only ever a lift.
+function movablePosition(attr) {
+  if (!attr.normalized) return attr.clone();
+  const out = new THREE.Float32BufferAttribute(new Float32Array(attr.count * attr.itemSize), attr.itemSize);
+  for (let i = 0; i < attr.count; i++) for (let c = 0; c < attr.itemSize; c++) out.setComponent(i, c, attr.getComponent(i, c));
+  return out;
+}
+
 function sub(src, tris) {
   const from = [...new Set(tris)], at = new Map(from.map((i, k) => [i, k]));
   const geometry = new THREE.BufferGeometry();
   for (const [name, attr] of Object.entries(src.attributes)) {
+    if (name === 'position' && attr.normalized) {   // moved below: plain floats (movablePosition)
+      const out = new THREE.Float32BufferAttribute(new Float32Array(from.length * attr.itemSize), attr.itemSize);
+      from.forEach((i, k) => { for (let c = 0; c < attr.itemSize; c++) out.setComponent(k, c, attr.getComponent(i, c)); });
+      geometry.setAttribute(name, out); continue;
+    }
     const out = new attr.array.constructor(from.length * attr.itemSize);
     from.forEach((i, k) => { for (let c = 0; c < attr.itemSize; c++) out[k * attr.itemSize + c] = attr.array[i * attr.itemSize + c]; });
     geometry.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize, attr.normalized));
