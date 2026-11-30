@@ -4642,6 +4642,7 @@ async function boot() {
     // T-3439: a figure's new distance level is compiled off the frame (parallel compile)
     // before it is drawn, so walking up to someone is not a stall on her skin's programs.
     prepare: (object) => renderer.compileAsync(object, camera, scene3d),
+    maxTextureSize: renderer.capabilities.maxTextureSize,
   });
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
