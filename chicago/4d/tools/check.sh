@@ -4988,6 +4988,16 @@ selftest "…and its own assertions still fire when broken" \
 step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
   python3 tools/build_landmarks.py --check
 
+# T-3887: the 1871 river tunnels, the Lake Tunnel and the crib are laid by
+# tools/build_tunnels_1871.py from data/tunnels/research.json on the 1870 plan (a portal too
+# shallow for its arch, a cut that leaves no roadway, a crib ashore or a source not on disk
+# fails), and walked as tunnels-1871-walk.js walks them: down a ramp, under the river, out to
+# the crib and back, kept off the railings from the street.
+step "1871 river tunnels, Lake Tunnel and crib rebuild from their research file (T-3887)" \
+  python3 tools/build_tunnels_1871.py --check
+step "1871 tunnels walk: ramps, covered ways, cages, the tunnel railway, the crib's deck, the fire night's crowd (T-3887)" \
+  node tools/test_tunnels_1871.mjs
+
 # The renderer reads the sidecars and never the dataset, which only keeps the
 # walkthrough and the archive together if a record edited without a recompile is
 # a failure here rather than a discovery on the deployed site.

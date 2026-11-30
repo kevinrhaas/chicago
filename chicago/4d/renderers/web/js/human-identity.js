@@ -30,7 +30,8 @@ export function resolveHumanIdentity(instance, { sceneId = instance.scene, peopl
 }
 export function humanRoleCard(identity, instance) {
   if (identity.kind !== 'anonymous') return null;
-  return { title: `Anonymous adult ${identity.role}`, profileId: identity.profile.id, instanceId: instance.id,
+  // T-3887: a role a source describes and names no one for (the Man at the Crib) is titled so.
+  return { title: typeof instance.role_title === 'string' && instance.role_title ? instance.role_title : `Anonymous adult ${identity.role}`, profileId: identity.profile.id, instanceId: instance.id,
     scene: instance.scene, grade: 'reconstructed', basis: instance.provenance.basis,
     wardrobeBasis: identity.wardrobeBasis, fallbackBasis: instance.fallback_basis,
     description: 'An anonymous reconstructed adult role, not an identified historical resident or an attested likeness.' };

@@ -769,6 +769,15 @@ const COVERAGE = [
   // the laid data, the timetable, the hours, the track cells and the car.
   ['renderers/web/js/horse-railway-1871.js', NONE, 'the 1871 horse railways\u2019 tracks and cars: test_horse_railway_1871.mjs'],
   ['data/transport/horse_railways_1871.json', NONE, 'the 1871 horse railways as laid: lay_horse_railways_1871.py --check'],
+  // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
+  // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs
+  // (check.sh) walks them; tunnel_shots_1871.mjs renders them.
+  ['renderers/web/js/tunnels-1871.js', NONE, 'the 1871 tunnels and crib as drawn: tunnel_shots_1871.mjs'],
+  ['renderers/web/js/tunnels-1871-walk.js', NONE, 'the 1871 tunnels and crib as walked: test_tunnels_1871.mjs'],
+  ['data/tunnels/', NONE, 'the 1871 tunnels and crib as laid: build_tunnels_1871.py --check'],
+  ['tools/build_tunnels_1871.py', NONE, 'lays data/tunnels/1871.json (T-3887)'],
+  ['tools/test_tunnels_1871.mjs', NONE, 'a native walk test of the 1871 tunnels (T-3887)'],
+  ['tools/tunnel_shots_1871.mjs', NONE, 'a render diagnostic of the 1871 tunnels (T-3887)'],
   // The fort's burning (T-3553) and the city's share these flames; a jaunt stage loads them.
   ['renderers/web/js/fort-fire.js', [15], 'the flames, smoke and sparks a jaunt stage burns with'],
 ];

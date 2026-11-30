@@ -737,6 +737,15 @@ if [ -d data/landmarks ]; then
   cp -a data/landmarks/1871.json data/landmarks/1904.json "$SITE/data/landmarks/"
 fi
 
+# T-3887: the 1871 river tunnels, the Lake Tunnel and the water crib, laid by
+# tools/build_tunnels_1871.py and drawn by renderers/web/js/tunnels-1871.js (research.json,
+# their authored sources, stays home).
+if [ -f data/tunnels/1871.json ]; then
+  rm -rf "$SITE/data/tunnels"
+  mkdir -p "$SITE/data/tunnels"
+  cp -a data/tunnels/1871.json "$SITE/data/tunnels/"
+fi
+
 # The Great Fire's map and clock (T-3687): where and when the 1871 city burned, read by
 # renderers/web/js/city-fire.js the first time a jaunt stop (or api.fire.set) names an hour.
 if [ -d data/fire ]; then

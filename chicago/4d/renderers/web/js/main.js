@@ -2838,6 +2838,33 @@ async function boot() {
     ? (e, n) => contextCity.footprintsNear(e, n) : null);
   walker.setContextFloor(typeof contextCity.floorHeight === 'function'
     ? (e, n) => contextCity.floorHeight(e, n) : null);
+  // T-3887 (the owner, 2026-11-29: the river tunnels "with open ramps cut into the streets", the
+  // crib "two miles out in the lake with the Lake Tunnel", and "we should be able to walk or ride
+  // the crib through the tunnel"): the Washington and LaSalle street tunnels, the Lake Tunnel and
+  // the crib (tunnels-1871.js). The walk goes down their ramps and through them below the street
+  // (walker.js setSubsurface), the field and the street surfaces are cut out over the approaches,
+  // and the shafts' cages and the tunnel railway are things to work with Interact.
+  api.tunnels1871 = null;
+  if (String(YEAR) === '1871') {
+    try {
+      const { createTunnels1871 } = await import('./tunnels-1871.js');
+      const tunnels = await createTunnels1871({ dataBase: bases.dataBase, terrain, confidence, problems, detail: detailLevel,
+        daylight: () => Math.max(0, Math.min(1, ((world.sun?.elevationDeg ?? 30) + 3) / 12)),
+        place: ({ e, n, bearing }) => walker.teleport({ local_e: e, local_n: n, yaw_deg: bearing, pitch_deg: 0 }),
+        visitor: () => (walker.state.flying ? null : walker.state),
+        say: (text) => hud.say(text) });
+      if (tunnels.walk) {
+        scene3d.add(tunnels.group);
+        walker.setSubsurface(tunnels.walk);
+        passageGround.push(...tunnels.cutPieces);
+        terrain.setPassageGround?.(passageGround);
+        tunnels.cutStreets(contextCity.group);
+        tunnels.setWater(terrain.water);
+        for (const thing of tunnels.things) interactions.add(thing);
+        api.tunnels1871 = tunnels;
+      }
+    } catch (error) { problems.push(`tunnels: ${error.message}`); }
+  }
   walker.resettle();
   const streetTrees = await createStreetTrees({
     dataBase: layerBase('street_trees'), sceneId: loaded.scene.id ?? YEAR, terrain, confidence,
@@ -3155,6 +3182,9 @@ async function boot() {
     warm: (seconds = 8) => fireState.engine?.warm(seconds, camera),
     update(dt, cam) { fireState.engine?.update(dt, cam); },
   };
+  // T-3887: the tunnels' gas lamps go out when the fire reaches the gas works.
+  api.tunnels1871?.setClock({ minute: () => fireState.engine?.minute ?? null,
+    catchAt: (e, n) => fireState.engine?.catchMinute?.(e, n) ?? null });
   // T-3377: `own` is the visitor's Season; `held` is a jaunt's, set for the outing and
   // given back by api.season.restore() (a choice made by hand ends the hold).
   const seasonState = { season: 'summer', date: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
@@ -4569,7 +4599,8 @@ async function boot() {
   const figureGround = (e, n) => figureGroundHeight(terrain, decks, e, n,
     yards.groundLiftAt?.(e, n) ?? 0, String(YEAR) === '1904' ? streetGrid.pedestrianHeight?.(e, n) ?? null
       // T-3690: the 1871 city's people stand on its plank walks and roadways, not under them.
-      : String(YEAR) === '1871' ? api.contextCity?.floorHeight?.(e, n) ?? null : null);
+      // T-3887: and down a tunnel's open approach, on its ramp.
+      : String(YEAR) === '1871' ? api.tunnels1871?.figureFloor?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? null : null);
   api.humans = await mountHumans({
     dataBase: layerBase('humans'), assetBase: bases.assetBase, sceneId: loaded.scene.id ?? YEAR,
     people, terrain, tier: detailLevel, problems: layerProblems('humans'),
@@ -4606,6 +4637,16 @@ async function boot() {
     hud.setPanel(true); hud.selectTab('people'); api.people.open?.(personId);
   });
   api.humans.on('role_open', ({ roleCard }) => showHumanRoleCard(roleCard));
+  // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
+  // anonymous figure (data/humans/role_profiles/anonymous_adult_1871.json).
+  if (api.tunnels1871?.walk?.keeperInstance) try {
+    const keeper = api.tunnels1871.walk.keeperInstance();
+    if (keeper) {
+      const res = await fetch(new URL(`humans/role_profiles/${keeper.anonymous_profile_id}.json`, bases.dataBase));
+      if (!res.ok) throw Error(`${res.status} ${keeper.anonymous_profile_id}`);
+      api.humans.add(keeper, { profile: await res.json() });
+    }
+  } catch (error) { problems.push(`tunnels: no keeper at the crib — ${error.message}`); }
   api.humans.on('select', ({ instanceId }) => api.interactKey?.select(`person:${instanceId}`));
   // T-3404: a figure turns to a visitor who walks up to them (human-life.js, T-3402, where
   // its rig carries the life layer), and looks a while before going back to the street.
@@ -4751,6 +4792,8 @@ async function boot() {
         },
       });
       api.fireCrowd = { get stats() { return fireCrowd?.stats ?? null; } };
+      // T-3887: and the night's crowd through the river tunnels, under the river.
+      if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
     // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
     // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
@@ -4850,6 +4893,8 @@ async function boot() {
         ? (await import('./transport-ground.js')).createSmoothedGround({
           sample: (e, n) => profiledGroundHeight(terrain, decks, e, n), grid: terrain.grid })
         : null;
+      const roadHeight1871 = (e, n) => api.roadHeight1871?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n);
+      const tunnelGround = {};
       api.townTransport = await mountTownTransport({
         sceneId: YEAR, dataBase: bases.dataBase, people, getPeople: () => peopleDirectory.load(),
         preparePersonCard: !draws('residents') ? prepareSceneDirectoryPerson : null,
@@ -4857,8 +4902,14 @@ async function boot() {
         heightAt: String(YEAR) === '1904'
           ? (e, n) => streetGrid.carriagewayHeight(e, n)
           // T-3690: 1871's teams ride the context city's roadway ribbons where it lays them.
-          : String(YEAR) === '1871' ? (e, n) => api.roadHeight1871?.(e, n) ?? profiledGroundHeight(terrain, decks, e, n)
+          : String(YEAR) === '1871' ? roadHeight1871
           : smoothGround ?? ((e, n) => profiledGroundHeight(terrain, decks, e, n)),
+        // T-3887: a team through the river tunnels reads their ramps and the covered way's floor.
+        rowHeightAt: (row) => {
+          const walk = row.tunnel_floor ? api.tunnels1871?.walk : null;
+          if (!walk) return null;
+          return (tunnelGround[row.id] ??= (e, n) => walk.roadFloor(e, n) ?? roadHeight1871(e, n));
+        },
         footprints: () => footprints, visitor: () => walker.state,
         // Kevin, 2026-11-17: a team waits for a horse in its way (riding.js obstacles).
         obstacles: () => [...(api.riding?.obstacles?.() ?? []), ...(api.horseRailway?.obstacles?.() ?? [])],
@@ -6032,6 +6083,9 @@ async function boot() {
      * well layer from data/wells/ — where it is, what two witnesses say about
      * the place, and what was invented to draw it (T-0887).
      */
+    // T-3887: and the 1871 tunnels and the crib, with their own cards.
+    const tunnelHit = api.tunnels1871?.pickAt(ndc, camera);
+    if (tunnelHit?.record && (!hit || tunnelHit.distance < hit.distance)) hit = { ...tunnelHit };
     const well = wells.pickAt(ndc, camera);
     if (well && well.record && (!hit || well.distance < hit.distance)) {
       hit = { ...well };
@@ -9078,6 +9132,8 @@ async function boot() {
     // and the eye goes with the helm.
     api.pilot?.update(visualDt);
     vessels.update(visualDt, camera);
+    // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
+    api.tunnels1871?.update(visualDt, camera);
     api.pilot?.hold(walker, WALK);
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });

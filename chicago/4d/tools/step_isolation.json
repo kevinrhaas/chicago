@@ -2672,6 +2672,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_tunnels_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/calibrate_boot_weights.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7571,6 +7575,10 @@
       "wrote_ignored": []
     },
     "tools/test_tree_rebuilds.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_tunnels_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
