@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3422, ts: '2026-11-30T19:07:53.694Z', date: 'Nov 30, 2026, 1:07 PM CT', title: 'Window mode walks with you on the street', kind: 'improvement',
+    items: [
+      'Holding a phone or iPad up, your steps now walk you through the town smoothly instead of jumping every few metres.',
+      'Tap a person or a house in the window to open their card.',
+      'A Recenter key lines the view back up with the compass and your GPS.',
+    ] },
   { v: 3421, ts: '2026-11-30T18:18:51.433Z', date: 'Nov 30, 2026, 12:18 PM CT', title: 'Every year link on the website opens the launch screen', kind: 'change',
     items: [
       'The website\'s year tiles and Go to buttons now open the launch screen with that year already chosen.',
