@@ -1,0 +1,8 @@
+{
+  "title": "Console: Live, Dev or Both",
+  "kind": "feature",
+  "items": [
+    "A switch at the top of the console shows the live site's numbers, the dev preview's, or both.",
+    "Each visit now records which site it came from."
+  ]
+}

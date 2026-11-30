@@ -31,7 +31,7 @@ import { audit } from './console-audit.js';
 import {
   DAY, when, tally, byDay, methodLabel, mergePeople, filterPeople, overview, toCsv, EXPORTS, saveFile, stamp,
   healthTargets, checkAll, ENDED_WORDS, minutes, dollars, monthChoices, sessionWho, fetchSessions, stopSession,
-  resumeStarter, demoSessions, demoRows, demoAdmin,
+  resumeStarter, demoSessions, demoRows, demoAdmin, SITES, scopeToSite,
 } from './visitors.js';
 
 const THEME_KEY = 'chicago4d.console.theme';
@@ -48,8 +48,14 @@ const S = {
   account: null, projectId: SIGN_IN.firebase?.projectId || '', base: SIGN_IN.streamStarter || '',
   visitors: null, visits: null, access: null, waitlist: null, messages: null, bugs: null,
   cloud: null, sessions: null, month: '', health: null, why: {}, loadedAt: 0,
-  peopleFilter: params.get('filter') || 'all', peopleQ: '', inboxKind: 'all', inboxSite: '',
+  peopleFilter: params.get('filter') || 'all', peopleQ: '', inboxKind: 'all',
+  // Live / Dev / Both, at the top of every page (remembered in this browser; Live by default).
+  site: readSite(), raw: {},
 };
+function readSite() { try { const v = localStorage.getItem('chicago4d.console.site'); return SITES.some(([k]) => k === v) ? v : 'live'; } catch { return 'live'; } }
+/** Keep what was read whole in S.raw, and show one site's share of it. */
+function scope() { Object.assign(S, scopeToSite(S.raw, S.site)); }
+function keepRaw() { S.raw = { visitors: S.visitors, visits: S.visits, bugs: S.bugs, sessions: S.sessions }; scope(); }
 const token = () => S.account?.idToken();
 
 // ---- sections -----------------------------------------------------------------------------
@@ -102,6 +108,7 @@ async function loadAll() {
     const a = demoAdmin();
     Object.assign(S, { visitors, visits, access: a.access, waitlist: a.waitlist, messages: a.messages, bugs: a.bugs, cloud: a.cloud, sessions: demoSessions(), health: a.health, loadedAt: Date.now() });
     for (const ph of PHASES) await ph.demo?.(ctx);
+    keepRaw();
     return;
   }
   const { projectId } = S;
@@ -120,13 +127,15 @@ async function loadAll() {
   ]);
   S.firestoreMs = Math.round(performance.now() - t0);
   S.loadedAt = Date.now();
+  keepRaw();
   void runHealth();
 }
 async function loadSessions(month = '') {
   S.month = month;
-  if (DEMO) { S.sessions = demoSessions(); return; }
+  if (DEMO) { S.sessions = demoSessions(); S.raw.sessions = S.sessions; scope(); return; }
   S.sessions = await fetchSessions({ base: S.base, idToken: await token(), month }).catch(() => null);
   if (!S.sessions) S.why.sessions = S.base ? 'the starter answers admins only' : 'no cloud starter set';
+  S.raw.sessions = S.sessions; scope();
 }
 async function runHealth() {
   if (DEMO) { S.health = demoAdmin().health; paintBadges(); if (current === 'health' || current === 'overview') render(); return; }
@@ -229,17 +238,16 @@ const VIEWS = {
     for (const b of S.bugs || []) items.push({ type: b.kind === 'crash' || b.kind === 'machine' ? 'crash' : 'bug', at: b.at, b });
     items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     const KINDS = [['all', 'Everything'], ['message', 'Messages'], ['bug', 'Bug reports'], ['crash', 'Crashes']];
-    const count = k => items.filter(i => (k === 'all' || i.type === k) && (!S.inboxSite || i.type === 'message' || i.b.site === S.inboxSite)).length;
+    const count = k => items.filter(i => k === 'all' || i.type === k).length;
     const pills = el('div', { class: 'shell-pills' }, KINDS.map(([k, label]) => el('button', { class: `pill ${S.inboxKind === k ? 'on' : ''}`, type: 'button', 'aria-pressed': String(S.inboxKind === k), html: `${label} <b>${count(k)}</b>`, onclick: () => { S.inboxKind = k; render(); } })));
-    const site = el('select', { class: 'input site', 'aria-label': 'Which site' }, [['', 'Live and dev'], ['live', 'Live site'], ['dev', 'Dev preview'], ['local', 'Local']].map(([v, l]) => el('option', { value: v, text: l })));
-    site.value = S.inboxSite; site.onchange = () => { S.inboxSite = site.value; render(); };
-    const shown = items.filter(i => (S.inboxKind === 'all' || i.type === S.inboxKind) && (!S.inboxSite || i.type === 'message' || i.b.site === S.inboxSite));
+    const shown = items.filter(i => S.inboxKind === 'all' || i.type === S.inboxKind);
     const list = el('ol', { class: 'inbox' }, shown.map(i => (i.type === 'message' ? messageItem(i.m) : bugItem(i.b))));
     const notes = [];
     if (S.messages === null) notes.push(h('p', 'note', S.why.messages === 'denied' ? 'Only the owner reads contact messages.' : 'Contact messages could not be read.'));
     if (S.bugs === null) notes.push(h('p', 'note', S.why.bugs === 'denied' ? 'Only the owner reads bug reports.' : 'Bug reports could not be read.'));
     if (!shown.length) list.append(h('li', 'empty muted', 'Nothing here.'));
-    return [card(null, [el('div', { class: 'toolbar' }, [pills, el('span', { class: 'sp' }), site]), ...notes, list])];
+    if (S.messages?.length && S.site !== 'both') notes.push(h('p', 'note', 'Contact messages come from the public site and show on every setting of Live / Dev / Both.'));
+    return [card(null, [el('div', { class: 'toolbar' }, [pills]), ...notes, list])];
   },
 
   cloud() {
@@ -522,6 +530,12 @@ async function refresh() {
 function buildShell() {
   title = el('b', { class: 'tb-title' }); sub = el('small', { class: 'tb-sub muted' });
   const who = el('span', { class: 'tb-who muted', text: DEMO ? 'Sample data' : (S.account?.email || '') });
+  const siteSwitch = el('div', { class: 'site-switch', role: 'group', 'aria-label': 'Which site the numbers are for', title: 'Which site the numbers are for. Rights, blocks, backups and spend cover both.' },
+    SITES.map(([k, label]) => el('button', { type: 'button', class: `ss-${k}`, 'aria-pressed': String(S.site === k), text: label, onclick: () => {
+      S.site = k; try { localStorage.setItem('chicago4d.console.site', k); } catch { /* remembered for this visit only */ }
+      for (const b of siteSwitch.children) b.setAttribute('aria-pressed', String(b.classList.contains(`ss-${k}`)));
+      scope(); render();
+    } })));
   const reload = el('button', { class: 'btn icon ghost', type: 'button', 'aria-label': 'Read everything again', title: 'Read everything again', html: icon('refresh', 18), onclick: async () => { reload.disabled = true; await refresh(); reload.disabled = false; toast('Read again'); } });
   const theme = el('button', { class: 'btn icon ghost', type: 'button', 'aria-label': 'Light or dark', title: 'Light or dark', html: icon('sun', 18), onclick: () => { const m = getTheme().mode === 'light' ? 'dark' : 'light'; setTheme('chicago', m); } });
   const out = DEMO || !S.signOut ? null : el('button', { class: 'btn sm ghost', type: 'button', text: 'Sign out', onclick: S.signOut });
@@ -530,7 +544,7 @@ function buildShell() {
     sections: SECTIONS.map(s => (s.group ? s : { ...s, icon: icon(s.icon) })),
     onNav: k => nav(k),
     rail: { storageKey: 'chicago4d.console.rail' },
-    topbar: { left: [el('div', { class: 'tb-head' }, [title, sub])], right: [who, reload, theme, out].filter(Boolean) },
+    topbar: { left: [el('div', { class: 'tb-head' }, [title, sub])], right: [siteSwitch, who, reload, theme, out].filter(Boolean) },
   });
   view = shell.els.main;
   view.classList.add('console-view');
