@@ -576,10 +576,14 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.deepEqual(ST.linesFor(lib, maid, 'remark', { season: 'summer' }).map(l => l.id), [], 'winter talk is not had in summer; Mayo is not hers');
   assert.deepEqual(ST.linesFor(lib, irish, 'remark', { season: 'winter' }).map(l => l.id), ['c', 'd']);
   assert.deepEqual(ST.linesFor(lib, irish, 'remark', { season: 'winter', heard: new Set(['c']) }).map(l => l.id), ['d'], 'what was heard waits');
-  // T-3812 round 2: loudness by distance is the street's other sounds' (level × (1 − d/hear)^1.5).
-  assert.equal(ST.gainAt(0), ST.STREET.level); assert.ok(ST.gainAt(3) > ST.gainAt(10) && ST.gainAt(10) > ST.gainAt(20));
+  // T-3812 round 4: full level passing them on the walk, then level × (1 − (d − near)/(hear − near))^2.5.
+  assert.equal(ST.gainAt(0), ST.STREET.level); assert.equal(ST.gainAt(ST.STREET.near_m), ST.STREET.level, 'beside them on the walk');
+  assert.ok(ST.gainAt(3) > ST.gainAt(6) && ST.gainAt(6) > ST.gainAt(9));
   assert.equal(ST.gainAt(ST.STREET.hear_m), 0); assert.equal(ST.gainAt(40), 0, 'out of earshot is silent');
-  assert.ok(Math.abs(ST.gainAt(11) - ST.STREET.level * 0.5 ** ST.STREET.falloff) < 1e-9);
+  const mid = (ST.STREET.near_m + ST.STREET.hear_m) / 2;
+  assert.ok(Math.abs(ST.gainAt(mid) - ST.STREET.level * 0.5 ** ST.STREET.falloff) < 1e-9);
+  assert.ok(ST.STREET.level <= 0.6 * 0.8 && ST.STREET.level >= 0.6 * 0.75, 'a fifth to a quarter quieter than round 2 at their side (owner 2026-11-29)');
+  assert.ok(ST.gainAt(8) < ST.gainAt(1) / 10, 'from the roadway\'s middle, barely heard');
   // Conversations: parsed in alternating turns, a recorded line's words reuse its recording, two of
   // one voice are two voices, and a conversation is had by the two voices it is written for.
   {
