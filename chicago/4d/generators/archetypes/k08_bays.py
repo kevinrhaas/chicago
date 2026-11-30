@@ -4295,19 +4295,29 @@ class Bay:
         ring = lambda r, y: [(c[0] + r * math.cos(2 * math.pi * j / k), y_e + y,
                               cz + r * math.sin(2 * math.pi * j / k)) for j in range(k)]
         rings = [ring(r, y) for r, y in prof]
+        pr = world.prims.setdefault("roof", Prim("roof"))
         for (r1, y1), (r2, y2), a, b in zip(prof, prof[1:], rings, rings[1:]):
             dr, dy = r2 - r1, y2 - y1
             ln = math.hypot(dr, dy)
             if ln < 1e-9:
                 continue
+            # each vertex is shaded as its band of the profile at its OWN angle round the axis
+            # (the cone's way), so the lathed slabs read as one smooth curve, not as facets
+            N = lambda f: (math.cos(f) * dy / ln, -dr / ln, math.sin(f) * dy / ln)
             for j in range(k):
                 jj = (j + 1) % k
-                t = 2 * math.pi * (j + 0.5) / k
-                n = (math.cos(t) * dy / ln, -dr / ln, math.sin(t) * dy / ln)
-                q = [a[j], a[jj], b[jj], b[j]]
-                q = [p for i, p in enumerate(q) if math.dist(p, q[i - 1]) > 1e-9]
-                if len(q) >= 3:
-                    world.face("roof", q, n)
+                fa, fb = 2 * math.pi * j / k, 2 * math.pi * jj / k
+                q = [(a[j], N(fa)), (a[jj], N(fb)), (b[jj], N(fb)), (b[j], N(fa))]
+                q = [e for i, e in enumerate(q) if math.dist(e[0], q[i - 1][0]) > 1e-9]
+                if len(q) < 3:
+                    continue
+                pts = [e[0] for e in q]
+                g = (0.0, 0.0, 0.0)
+                for i in range(1, len(pts) - 1):
+                    g = _add(g, _cross(_sub(pts[i], pts[0]), _sub(pts[i + 1], pts[0])))
+                if _dot(g, N(2 * math.pi * (j + 0.5) / k)) < 0:
+                    q = q[::-1]
+                add_poly(pr, [e[0] for e in q], [e[1] for e in q], [(e[0][0], e[0][2]) for e in q])
         y_d = y_e + pts[-1][1]
         self.meta["roof"] = {"kind": "cone", "pitch": self.v["roof"]["pitch"], "eave_radius_m": round(Re, 4),
                              "segments": k, "apex": [round(c[0], 4), round(y_d, 4), round(cz, 4)],
