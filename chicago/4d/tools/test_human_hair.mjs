@@ -14,7 +14,7 @@ const here = new URL('../', import.meta.url);
 const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', here).href;
 const hooks = registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
-const { dressHair, growHair, growHairSteps, CARDS, headFrame, keepsHair, fitPhotoHairline, fitChildHairCap, fitChildHairCapSteps, metricSurface } = await import(new URL('renderers/web/js/human-hair.js', here));
+const { dressHair, growHair, growHairSteps, CARDS, headFrame, keepsHair, fitPhotoHairline, fitChildHairCap, fitChildHairCapSteps, metricSurface, photoFacialPiece } = await import(new URL('renderers/web/js/human-hair.js', here));
 const { dressSpectacles, fitSpectacles, PEOPLE_SPECTACLES, spectaclesFor } = await import(new URL('renderers/web/js/human-spectacles.js', here));
 const { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, PEOPLE_HAIR, ERA_DEFAULT, hairFor } = await import(new URL('renderers/web/js/human-hair-styles.js', here));
 const { dressSkin, domeCornea, SKIN } = await import(new URL('renderers/web/js/human-skin.js', here));
@@ -65,6 +65,67 @@ function figure(UNIT = UNIT_DEFAULT) {
   const skin = sphere(false, 'skin', FACE);   // the face sits forward of the cap's sphere
   root.updateMatrixWorld(true);
   return { root, cap, skin, skeleton };
+}
+
+// T-3864: coarse facial-hair density is paired on the actual surface;
+// individual strand directions/lengths remain varied. No new far-level work.
+for (const name of ['moustache','beard_short','side_whiskers_short']) {
+  const {root,cap,skin}=figure();
+  if(name.startsWith('side_')) {
+    // Put the synthetic sphere's cheeks at the table's ear-side depth.
+    skin.geometry.scale(.8,1,1);
+  }
+  const bytes=skin.geometry.attributes.position.array.slice();
+  const style={cut:'short_part',no_scalp:true,facial:[name]};
+  // Use a table cut supported by this renderer; only its facial region grows.
+  style.cut=Object.keys(HAIR_CUTS)[0];
+  const grown=growHair({hair:cap,skin,root,style,lod:0,seed:'paired-'+name});
+  assert(grown?.cards,`${name}: facial geometry exists`);
+  const f=headFrame(cap,root),roots=grown.cards.map(c=>c.root);
+  assert(roots.length>10,`${name}: enough roots to inspect`);
+  let near=0,left=0;
+  for(const p of roots){const x=p.clone().sub(f.o).dot(f.x);if(x>0)left++;
+    const mirror=p.clone().addScaledVector(f.x,-2*x);
+    if(roots.some(q=>q.distanceTo(mirror)<.0041))near++;
+  }
+  assert(Math.abs(left-(roots.length-left))<=Math.max(3,roots.length*.07),`${name}: halves have balanced density (${left}/${roots.length})`);
+  assert(near/roots.length>.85,`${name}: paired roots hug both cheeks (${near}/${roots.length})`);
+  assert.deepEqual(skin.geometry.attributes.position.array,bytes,'grooming never changes the shared face');
+  assert.equal(growHair({hair:cap,skin,root,style,lod:3,seed:'paired-'+name}),null,'far levels allocate no hair');
+  console.log(`T-3864 ${name}: ${roots.length} roots; ${near} matched within 4.1 mm; balanced density: PASS`);
+}
+
+// Photographic undercoat and near strands share one reviewed root envelope.
+// The bit field stays on the CPU; Light and explicit visitor styles keep theirs.
+{
+ const record={kind:'beard',edge:48,uv_box:[0,0,1,1],roots:Buffer.alloc(288,255).toString('base64'),colour_linear:[.44,.41,.36]};
+ const piece=photoFacialPiece(record);assert(piece);assert(piece.contains(new THREE.Vector2(.5,.5)));assert(!piece.contains(new THREE.Vector2(1.1,.5)));
+ assert.equal(photoFacialPiece({...record,edge:1000000}),null,'unbounded root fields are refused');
+ for(const lod of [0,1]){
+  const {root}=figure();root.userData.chiPhotoFace={id:'reviewed-beard',facial_hair:record};
+  const style={cut:Object.keys(HAIR_CUTS)[0],no_scalp:true,facial:[]};
+  const result=dressHair(root,{lod,person:'reviewed-beard',style});assert(result?.face,'photo fibres have one own facial draw');
+  assert(result.grown.facial.photo_facial>0&&result.grown.facial.photo_facial<=piece.max_cards[lod],'near photographic strand count is capped');
+  const surface=metricSurface(result.face,root);let widest=0;
+  for(let i=0;i<surface.count;i+=2)widest=Math.max(widest,new THREE.Vector3().fromArray(surface.P,3*i).distanceTo(new THREE.Vector3().fromArray(surface.P,3*(i+1))));
+  assert(widest>.0001&&widest<.00036,`photographic near ribbon ${widest*1000}mm must remain finer than0.36mm instead of coarse bright blades`);
+  console.log(`T-3864 photographic LOD${lod}: widest ribbon ${Math.round(widest*1e6)} micrometres within the original root/geometry allowance: PASS`);
+  assert.equal(result.face.material.map,null,'root mask adds no GPU texture');
+  assert.deepEqual(result.face.material.color.toArray(),record.colour_linear,'facial strands use the photograph’s hair palette');
+  assert.equal(result.face.geometry.index.count/3,result.grown.facial.photo_facial*(lod===0?6:4),'all added facial triangles are countable');
+  assert.equal(result.runtime.addedTriangles,result.face.geometry.index.count/3,'the complete photo layer is charged to shared crowd admission');
+  const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
+  result.face.material.onBeforeCompile(shader,null);
+  assert(shader.fragmentShader.includes('envMapIntensity * chiEnvironmentScale'),'r185 scene fill preserves the hair material intensity');
+  result.face.onBeforeRender(null,{environment:{}},null,null,result.face.material);
+  assert.equal(shader.uniforms.chiEnvironmentScale.value,SKIN.environment,'photographic strands and skin share sky fill');
+  result.face.onBeforeRender(null,{},null,null,result.face.material);
+  assert.equal(shader.uniforms.chiEnvironmentScale.value,1,'no extra fill when a scene has no environment');
+
+ }
+ const low=figure();low.root.userData.chiPhotoFace={get facial_hair(){throw Error('Light must not decode a facial mask');}};
+ assert.equal(dressHair(low.root,{lod:2,person:'floor',style:{cut:Object.keys(HAIR_CUTS)[0],facial:[]}}),null);
+ console.log('T-3864 photographed roots: capped near geometry, one facial layer/palette, no GPU mask and zero Light allocation: PASS');
 }
 
 // Photo hairlines follow the actual varied head without expanding geometry,
@@ -266,8 +327,8 @@ function figure(UNIT = UNIT_DEFAULT) {
   for (const marker of ['if ( vChiSkinP.y > chiCards.z ) discard;', 'void chiHairDirect(', 'normal = normalize( normal * faceDirection );', 'float tipAt = 1.0 - h * 0.45;'])
     assert.equal(shader.fragmentShader.split(marker).length, 2, `once: ${marker}`);
   assert(shader.vertexShader.includes('attribute vec3 chiStrandT;') && shader.vertexShader.includes('tObj = ( skinMatrix * vec4( tObj, 0.0 ) ).xyz;'));
-  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiSkinRest']);
-  assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v2-motion');
+  assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest']);
+  assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion');
   assert(shader.uniforms.chiHairMotion, 'the near scalp has its own motion uniform');
   // A hat put on later: strands above its band are cut; taken off, none are.
   skeleton.bones[1].rotation.set(0, 0, 0); root.updateMatrixWorld(true);

@@ -26,7 +26,7 @@
  * L418, its hair supplement); no likeness of anyone's hair is claimed.
  */
 import * as THREE from 'three';
-import { restMatrix, boneRest, STRAND_GLSL, chainPatch, HAIR, headFrame, lidEdges } from './human-skin.js';
+import { restMatrix, boneRest, STRAND_GLSL, chainPatch, HAIR, headFrame, lidEdges, bindEnvironmentFill } from './human-skin.js';
 
 export { headFrame };
 import { HAIR_CUTS, FACIAL_HAIR, HAIR_COLOURS, hairFor } from './human-hair-styles.js';
@@ -48,7 +48,7 @@ export const CARDS = Object.freeze({
   sheen: .5,            // the cap's strand lobes, scaled: cards lie in layers, the cap is one sheet
 });
 
-const KEY = 'chicago-strands-v2';
+const KEY = 'chicago-strands-v3';
 const NO_CLIP = 1e6;
 
 /** A small seeded random of a string (FNV-1a into mulberry32). */
@@ -143,8 +143,10 @@ export function keepsHair(cut, f, p) {
 }
 
 /** Area-weighted random points over the triangles `keep` lets through. */
-function sampler(surface, keep, rand) {
+function sampler(surface, keep, rand, withUV = false) {
   const { P, N, index } = surface, tris = [], cum = [];
+  const UV = withUV ? surface.mesh?.geometry.attributes.uv : null;
+  const uvAt = (i,j,k,w,u,v) => UV ? new THREE.Vector2(UV.getX(i)*w+UV.getX(j)*u+UV.getX(k)*v,UV.getY(i)*w+UV.getY(j)*u+UV.getY(k)*v) : null;
   let total = 0;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (let t = 0; t < index.length; t += 3) {
@@ -159,6 +161,25 @@ function sampler(surface, keep, rand) {
   }
   return {
     area: total,
+    // Closest point ON the other cheek, with its own normal and bone weights.
+    // Mirroring a card in space would make it float on an asymmetric head.
+    project(point) {
+      const triangle = new THREE.Triangle(), q = new THREE.Vector3(), bary = new THREE.Vector3();
+      let best = null, distance = .004 ** 2;
+      for (const [i, j, k] of tris) {
+        triangle.set(a.fromArray(P, 3*i), b.fromArray(P, 3*j), c.fromArray(P, 3*k));
+        triangle.closestPointToPoint(point, q);
+        const d = q.distanceToSquared(point);
+        if (d >= distance) continue;
+        triangle.getBarycoord(q, bary);
+        const n = new THREE.Vector3().fromArray(N,3*i).multiplyScalar(bary.x)
+          .addScaledVector(new THREE.Vector3().fromArray(N,3*j),bary.y)
+          .addScaledVector(new THREE.Vector3().fromArray(N,3*k),bary.z).normalize();
+        best = { p:q.clone(), n, uv:uvAt(i,j,k,bary.x,bary.y,bary.z), vertex:bary.x>=bary.y&&bary.x>=bary.z?i:bary.y>=bary.z?j:k };
+        distance = d;
+      }
+      return best;
+    },
     draw() {
       if (!tris.length) return null;
       const r = rand() * total;
@@ -170,12 +191,34 @@ function sampler(surface, keep, rand) {
       const w = 1 - u - v;
       const p = new THREE.Vector3(P[3 * i] * w + P[3 * j] * u + P[3 * k] * v, P[3 * i + 1] * w + P[3 * j + 1] * u + P[3 * k + 1] * v, P[3 * i + 2] * w + P[3 * j + 2] * u + P[3 * k + 2] * v);
       const n = new THREE.Vector3(N[3 * i] * w + N[3 * j] * u + N[3 * k] * v, N[3 * i + 1] * w + N[3 * j + 1] * u + N[3 * k + 1] * v, N[3 * i + 2] * w + N[3 * j + 2] * u + N[3 * k + 2] * v).normalize();
-      return { p, n, vertex: w >= u && w >= v ? i : u >= v ? j : k };
+      return { p, n, uv:uvAt(i,j,k,w,u,v), vertex: w >= u && w >= v ? i : u >= v ? j : k };
     },
   };
 }
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** Reviewed photographic roots, CPU-only: one 288-byte bit field, no texture. */
+export function photoFacialPiece(record) {
+  if (!record || record.edge !== 48 || !['moustache','beard'].includes(record.kind)) return null;
+  const {uv_box:box,colour_linear:colour}=record;
+  if(!Array.isArray(box)||box.length!==4||!box.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||box[2]<=box[0]||box[3]<=box[1]
+    ||!Array.isArray(colour)||colour.length!==3||!colour.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||record.roots?.length!==384)return null;
+  let raw;try{raw=atob(record.roots);}catch{return null;}if(raw.length!==288)return null;
+  const bits=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const contains = uv => {
+    if(!uv)return false;
+    const x=Math.floor((uv.x-box[0])/(box[2]-box[0])*48),y=Math.floor((uv.y-box[1])/(box[3]-box[1])*48);
+    if(x<0||x>=48||y<0||y>=48)return false;
+    const i=y*48+x;return !!(bits[i>>3]&(128>>(i&7)));
+  };
+  return { region_cm:{x:[0,10],y:[-18,1],z_min:-7.5},facing:'front',exact:true,even:.65,
+    length_cm:record.kind==='beard'?1.2:.45,fall:1,outward:record.kind==='moustache'?.65:.1,
+    // Clear the skin's existing fine relief; sub-relief roots z-fight into dots.
+    lift_mm:{root:1,tip:2},width_mm:.25,density_width_mm:.65,cover:3.5,spread:.2,jitter_deg:10,curl:.035,
+    uv_box:box,contains,max_cards:record.kind==='beard'?{0:800,1:360}:{0:220,1:100},colour,
+    root_shade:colour.reduce((a,b)=>a+b,0)/3>.25?.9:.75 };
+}
 
 /** The way a cut combs the hair at `p` (normal `n`), in the head's frame. Not yet on the tangent plane. */
 function combed(cut, f, p, n) {
@@ -231,7 +274,7 @@ function combed(cut, f, p, n) {
 }
 
 /** Lay one card: a ribbon from `root` along the comb, a few millimetres off the surface. */
-function layCard(out, { start, n0, length, segments, width, lift, dir, surface, nearest, reach, rand, curl, weights, seed, layer, hang = false, wave = 0, waveLen = .06 }) {
+function layCard(out, { start, n0, length, segments, width, lift, dir, surface, nearest, project = null, reach, rand, curl, weights, seed, layer, hang = false, wave = 0, waveLen = .06 }) {
   const p = start.clone().addScaledVector(n0, lift.root), n = n0.clone();
   const step = length / segments, wob = (rand() - .5) * 2 * curl;
   // T-3553: a wave (William Grey's sheet): the strand bends one way and back along its length,
@@ -254,8 +297,13 @@ function layCard(out, { start, n0, length, segments, width, lift, dir, surface, 
     const bend = wave ? wave * Math.cos(phase + 2 * Math.PI * (s + .5) * step / waveLen) : 0;
     d.applyAxisAngle(n, wob * (1 + s * .3) + bend).normalize();
     p.addScaledVector(d, step);
-    const vi = nearest(p.x, p.y, p.z);
-    if (vi >= 0) {
+    const projected=project?.(p);
+    const vi = projected ? -1 : nearest(p.x, p.y, p.z);
+    if(projected){
+      const want=lift.root+(lift.tip-lift.root)*(s+1)/segments;
+      p.copy(projected.p).addScaledVector(projected.n,want);
+      n.copy(projected.n).lerp(n,.35).normalize();
+    } else if (vi >= 0) {
       const q = new THREE.Vector3().fromArray(surface.P, 3 * vi), nq = new THREE.Vector3().fromArray(surface.N, 3 * vi);
       const off = p.clone().sub(q), h = off.dot(nq), side = off.addScaledVector(nq, -h).length();
       const want = lift.root + (lift.tip - lift.root) * (s + 1) / segments;
@@ -485,8 +533,16 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
     out.facialIndexFrom = out.index.length;
     out.faceR = face.R;
     for (const name of style.facial) {
-      const piece = FACIAL_HAIR[name];
+      let piece = name==='photo_facial'?style.photo_facial:FACIAL_HAIR[name];
       if (!piece) continue;
+      const wasExact=piece.exact;
+      const balanced = name==='photo_facial'||/^(moustache|beard|side_whiskers)/.test(name);
+      // A common grooming envelope, including older styles that previously
+      // selected whole triangles. Fine strands vary; the two halves' volume
+      // and density should not be independent random accidents.
+      if (balanced) piece = { ...piece, exact:true, even:piece.even ?? .6,
+        feather_cm:piece.feather_cm ?? {top:.12,bottom:.12,out:.12},
+        spread:Math.min(.22,piece.spread ?? .3), jitter_deg:piece.jitter_deg ?? 8 };
       // Lashes on the upper lids' own edges (T-3493), free of the skin, rather than combed over it.
       if (piece.lid === 'upper') {
         const edges = lidEdges(face, f).filter(e => e.upper), total = edges.reduce((a, e) => a + e.length, 0);
@@ -524,6 +580,12 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
         return T[T.length - 1][1];
       };
       const keep = (c, n, _tri, m = 0) => {
+        if(piece.uv_box&&_tri){
+          const uv=skin.geometry.attributes.uv,b=piece.uv_box;
+          if(!uv)return false;
+          const U=_tri.map(i=>uv.getX(i)),V=_tri.map(i=>uv.getY(i));
+          if(Math.max(...U)<b[0]||Math.min(...U)>b[2]||Math.max(...V)<b[1]||Math.min(...V)>b[3])return false;
+        }
         const l = c.clone().sub(f.o), x = Math.abs(l.dot(f.x)) * 100, y = l.dot(f.y) * 100, z = l.dot(f.z) * 100;
         if (x < r.x[0] - m || x > r.x[1] + m || z < r.z_min - m || z > (r.z_max ?? Infinity)) return false;
         // The band narrows toward its ends, and droops there by \`droop\` cm.
@@ -535,21 +597,31 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
       // An exact piece (T-3456) is kept point by point, not by whole triangles: a band a few
       // millimetres tall otherwise takes only the few skin triangles whose centres fall in it,
       // and its hairs bunch over those triangles in clumps with bare skin between.
-      let region = sampler(face, piece.exact ? (c, n, tri) => keep(c, n, tri, .9) : keep, rand);
+      let region = sampler(face, piece.exact ? (c, n, tri) => keep(c, n, tri, .9) : keep, rand,!!piece.contains);
+      const accepts = s => s&&keep(s.p,s.n)&&(!piece.contains||piece.contains(s.uv));
       if (piece.exact && region.area > 0) {
         const loose = region, trials = 600;
         let hit = 0;
-        for (let k = 0; k < trials; k++) { const s = loose.draw(); if (s && keep(s.p, s.n)) hit++; }
-        region = { area: loose.area * hit / trials, draw() { for (let k = 0; k < 400; k++) { const s = loose.draw(); if (s && keep(s.p, s.n)) return s; } return null; } };
+        for (let k = 0; k < trials; k++) { const s = loose.draw(); if (accepts(s)) hit++; }
+        region = { area: loose.area * hit / trials, project:loose.project, draw() { for (let k = 0; k < 400; k++) { const s = loose.draw(); if (accepts(s)) return s; } return null; } };
       }
-      const width = piece.width_mm / 1000, len = piece.length_cm / 100;
-      const want = Math.round(level.facial * piece.cover * region.area / (width * len));
+      // The photographed undercoat supplies volume. Fine ribbons must not buy
+      // more roots merely because their highlights were made narrower.
+      const width = piece.width_mm / 1000, densityWidth=(piece.density_width_mm??piece.width_mm)/1000, len = piece.length_cm / 100;
+      // Keep the previous per-style card ceiling. Exact placement spends that
+      // allowance more evenly; it does not buy a denser beard on weak machines.
+      const areaLimit = balanced && !wasExact
+        ? Math.min(region.area,sampler(face,keep,rand).area) : region.area;
+      const want = Math.min(piece.max_cards?.[lod]??Infinity,Math.round(level.facial * piece.cover * areaLimit / (densityWidth * len)));
       // An even piece (T-3456, owner 2026-11-07: brows "super clumpy bunchy") spaces its roots
       // apart, a few tries each, so the hairs lie as a smooth band, not in random clumps.
       const spacing = piece.even ? piece.even * Math.sqrt(region.area / Math.max(1, want)) : 0, roots = [];
+      let partner = null, pairLength = 1, pairEdge = 1;
       for (let c = 0; c < want; c++) {
-        let s = region.draw();
-        for (let k = 0; spacing && s && k < 12 && roots.some(q => q.distanceToSquared(s.p) < spacing * spacing); k++) s = region.draw();
+        let s = partner; partner = null;
+        const paired = !!s;
+        s ??= region.draw();
+        for (let k = 0; !paired && spacing && s && k < 12 && roots.some(q => q.distanceToSquared(s.p) < spacing * spacing); k++) s = region.draw();
         if (!s) break;
         // T-3553: a feathered piece (`feather_cm`: its top, bottom and outer edges) thins and
         // shortens toward them, so a beard dies away up the cheek as stubble, not at a line.
@@ -559,7 +631,17 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
           const t = Math.min(1, Math.max(0, (x - r.x[0]) / (r.x[1] - r.x[0]))), mid = (r.y[0] + r.y[1]) / 2 - (r.droop ?? 0) * t * t;
           const half = (r.y[1] - r.y[0]) / 2 * Math.sqrt(Math.max(0, 1 - t * t * .75));
           edge = Math.max(0, Math.min(1, fc.top ? (Math.min(mid + half, topAt(x)) - y) / fc.top : 1, fc.bottom ? (y - mid + half) / fc.bottom : 1, fc.out ? (r.x[1] - x) / fc.out : 1));
-          if (rand() > Math.pow(edge, 1.6)) continue;
+          let chance = Math.pow(edge,1.6);
+          // Accept/reject a PAIR together, preserving the old expected density.
+          // Independent rejection of the second half would break the balance.
+          if (balanced) chance /= 2-chance;
+          if (!paired && rand() > chance) continue;
+        }
+        if (balanced && !paired) {
+          const mirror = s.p.clone().addScaledVector(f.x,-2*s.p.clone().sub(f.o).dot(f.x));
+          const other = region.project(mirror);
+          if (accepts(other)) partner = other;
+          pairLength = 1 - piece.spread/2 + piece.spread*rand(); pairEdge = edge;
         }
         if (spacing) roots.push(s.p);
         const across = s.p.clone().sub(f.o).dot(f.x);
@@ -576,9 +658,9 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
         if (piece.jitter_deg) way.applyAxisAngle(s.n, (rand() - .5) * 2 * piece.jitter_deg * Math.PI / 180);
         const loft = piece.loft ? 1 + piece.loft * rand() : 1, grey = piece.grey && rand() < piece.grey ? 2 : 0;
         layCard(out, {
-          start: s.p, n0: s.n, length: len * taper * (.3 + .7 * edge) * (1 - (piece.spread ?? .3) / 2 + (piece.spread ?? .3) * rand()), segments: Math.max(2, level.segments - 2), width: width * (.8 + .4 * rand()),
+          start: s.p, n0: s.n, length: len * taper * (.3 + .7 * (balanced ? pairEdge : edge)) * (balanced ? pairLength*(.97+.06*rand()) : 1 - (piece.spread ?? .3) / 2 + (piece.spread ?? .3) * rand()), segments: Math.max(2, level.segments - 2), width: width * (.8 + .4 * rand()),
           lift: { root: piece.lift_mm.root / 1000, tip: piece.lift_mm.tip / 1000 * loft }, dir: () => way.clone(),
-          surface: face, nearest: nearFace, reach: .01, rand, curl: piece.curl ?? .12, weights: weightsOf(skin, s.vertex, toBones), seed: rand(), layer: grey + rand(),
+          surface: face, nearest: nearFace, project:piece.contains?region.project:null, reach: .02, rand, curl: piece.curl ?? .12, weights: weightsOf(skin, s.vertex, toBones), seed: rand(), layer: grey + rand(),
         });
         out.cards.push({ first, last: out.position.length / 3, vertex: s.vertex, root: s.p });
         grown.facial[name] = (grown.facial[name] ?? 0) + 1;
@@ -663,6 +745,7 @@ const STRAND_VERTEX = `
   }`;
 const STRAND_DECLARE = `
 uniform vec3 chiCards; // strands per card, opacity, hat band (bind-pose height, m)
+uniform float chiHairRoot;
 varying vec4 vChiCard;
 `;
 // Cut the card into strands: each its own length, tapering to its tip; under a pixel, its mean.
@@ -689,7 +772,7 @@ const STRAND_COLOR = `
     cov = mix( cov, mean, smoothstep( 0.5, 1.5, rate ) );
     diffuseColor.a *= cov * chiCards.y;
     // Darker at the roots and in the lower layers, lighter strand to strand.
-    float root = mix( 0.5, 1.0, smoothstep( 0.0, 0.55, vChiCard.y ) );
+    float root = mix( chiHairRoot, 1.0, smoothstep( 0.0, 0.55, vChiCard.y ) );
     float streak = chiSkinNoise( vec3( s * 1.3, vChiCard.y * 3.0, vChiCard.z * 17.0 ) );
     // A layer of 2 or more (T-3553) is a grey hair: the same card, its colour gone to grey.
     float greyHair = step( 1.5, vChiCard.w );
@@ -700,7 +783,7 @@ const STRAND_COLOR = `
 const STRAND_NORMAL = `
   normal = normalize( normal * faceDirection );`;
 
-function strandMaterial(colour, personKey, dynamic = false) {
+function strandMaterial(colour, personKey, dynamic = false, rootShade = .5) {
   // Per-body uniforms: two actors/LODs of one person must not move or clip each
   // other's hair. The compiled program is still shared through its stable key.
   const m = new THREE.MeshStandardMaterial({ name: 'hair_cards', color: new THREE.Color().setRGB(...colour, THREE.LinearSRGBColorSpace),
@@ -713,6 +796,7 @@ function strandMaterial(colour, personKey, dynamic = false) {
     chiSkinRest: { value: new THREE.Matrix4() },
     chiHair: { value: new THREE.Vector4(HAIR.primary * CARDS.sheen, HAIR.secondary * CARDS.sheen, HAIR.shift, HAIR.roughness_floor) },
     chiCards: { value: new THREE.Vector3(CARDS.strands, 1, NO_CLIP) },
+    chiHairRoot: { value:rootShade },
   };
   if (dynamic) uniforms.chiHairMotion = { value: new THREE.Vector4(0, 0, 0, 1) };
   const motion = dynamic ? `
@@ -1103,6 +1187,10 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // spills onto the cheeks. A visitor retains their explicit facial-hair choice.
   if (photo) style = { ...style, facial: photo.customize_colour
     ? (style.facial ?? []).filter(name => !/^(brow|lash)/.test(name)) : [] };
+  // The photographic undercoat and these fine strands use ONE reviewed UV
+  // envelope. An unrelated procedural beard must never be layered over it.
+  const photoPiece=lod<=1&&!photo?.customize_colour&&photoFacialPiece(photo?.facial_hair);
+  if(photoPiece&&lod<=1)style={...style,facial:['photo_facial'],photo_facial:photoPiece};
   // T-3553: a figure that wears its own skin sheet (human-skin.js) has its brows, lashes,
   // moustache and beard in the pictures on it; cards grown over them would be a second set. Where the sheet
   // also says how far the hair stands out from the skin (`grow`), the skin itself is the hair,
@@ -1134,7 +1222,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     else if (/^skin($|__)/.test(o.material?.name ?? '')) skin ??= o;
   });
   if (!hair?.skeleton || !hair.parent) return null;
-  const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}`;
+  const key = `${person ?? 'anon'}|${lod}|${style.cut}|${(style.facial ?? []).join('+')}|${style.tail_cm ?? 0}${style.no_scalp ? '|grown' : ''}${style.photo_facial?'|photo:'+photo.id:''}`;
   let cache = built.get(hair.geometry);
   if (!cache) {
     cache = new Map();
@@ -1147,7 +1235,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     if (!grown || !grown.index.length) return null;
     // The face's cards are their own mesh (T-3493) where they move with the face's morphs or
     // take a colour of their own: the scalp's cards then carry no morph data.
-    const N = grown.position.length / 3, split = grown.facialFrom >= 0 && !!(grown.morph || style.brow_colour);
+    const N = grown.position.length / 3, split = grown.facialFrom >= 0 && !!(grown.morph || style.brow_colour || style.photo_facial);
     const part = (from, to, i0, i1, morph) => {
       if (i1 <= i0) return null;
       const g = new THREE.BufferGeometry(), at = (a, k) => a.slice(from * k, to * k);
@@ -1209,8 +1297,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   const material = strandMaterial(colour, person ?? 'anon', lod <= 1 && !!entry.geometry);
   const mesh = entry.geometry ? cards(entry.geometry, material, 'hair_cards') : null;
   // Brows and lashes (T-3493) may take a colour of their own, nearer a cap's own texture.
-  const faceMaterial = entry.face ? strandMaterial(HAIR_COLOURS[style.brow_colour] ?? colour, person ?? 'anon') : null;
+  const faceMaterial = entry.face ? strandMaterial(style.photo_facial?.colour ?? HAIR_COLOURS[style.brow_colour] ?? colour, person ?? 'anon', false,style.photo_facial?.root_shade??.5) : null;
   const face = entry.face ? cards(entry.face, faceMaterial, 'hair_cards_face') : null;
+  if(face&&(style.photo_facial||Object.keys(entry.grown.facial).some(name=>/^(moustache|beard|side_whiskers)/.test(name))))bindEnvironmentFill(face);
   // Under the cards the cap is the scalp's colour: solid, not its own masked strands, so no
   // skin shows between the cards. (The far levels keep the cap as it was, alone.)
   if (entry.grown.scalp && hair.material?.alphaTest > CARDS.cap_alpha_test) hair.material.alphaTest = CARDS.cap_alpha_test;
@@ -1230,7 +1319,9 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   // A hat put on later (driver-livery.js) cuts the strands above its band.
   let frame = 0, seen = null;
   const watch = mesh ?? face;
-  watch.onBeforeRender = () => {
+  const previousWatch=watch.onBeforeRender;
+  watch.onBeforeRender = function(...args) {
+    previousWatch?.apply(this,args);
     if (frame++ % 30) return;
     // Only a hat that is worn: one left off (a bareheaded still, T-3440) cuts nothing.
     const hat = watch.parent?.children.find(o => o.isSkinnedMesh && o.visible && /^headwear/.test(o.material?.name ?? '') && !/band/.test(o.material.name)) ?? null;
@@ -1245,7 +1336,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
     // Every optional near card draw is charged, including existing scalp and
     // facial styles. The body's cap, full likeness skin and Light tails remain.
     triangles: ((mesh?.geometry.index.count ?? 0) + (face?.geometry.index.count ?? 0)) / 3,
-    addedTriangles: layered ? mesh.geometry.index.count / 3 : 0,
+    addedTriangles: (layered ? mesh.geometry.index.count / 3 : 0)+(style.photo_facial ? (face?.geometry.index.count??0)/3 : 0),
     tied: !HAIR_CUTS[style.cut]?.hang,
     phase: seeded(person ?? 'anon')() * Math.PI * 2,
     setVisible: on => { if (mesh) mesh.visible = on; if (face) face.visible = on; },
