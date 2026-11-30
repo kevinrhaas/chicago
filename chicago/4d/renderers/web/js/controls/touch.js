@@ -16,6 +16,17 @@
  *  - **Pointer capture and multi-touch.** Walking and looking happen at the same
  *    time, one finger each, and either can be lifted first. Every pointer is
  *    tracked by id; nothing is global state that the other thumb can clobber.
+ *
+ *  - **A lift is never missed (T-3899).** A phone's browser can swallow the
+ *    one pointerup the canvas was waiting for — a system or browser gesture, the
+ *    page losing focus, an end that lands somewhere else. Trusting that single
+ *    event latched the stick at full speed on an iPhone (Kevin, 2026-11-30): it
+ *    turned but would not stop, and the left half refused every new thumb. So a
+ *    held pointer ends on ANY of: its pointerup or pointercancel anywhere on the
+ *    page, the canvas losing its capture, a touch end that leaves no finger on
+ *    the glass, or the page blurring or going hidden. And a new thumb on a half
+ *    that is still (wrongly) held takes that half over, so touching the stick
+ *    again always clears a latch.
  */
 
 const LOOK_SENSITIVITY = 0.0032;   // radians per CSS pixel
@@ -130,6 +141,44 @@ export function createTouchBackend({ intent, domElement, ui = {}, onViewport, sn
     }
   }
 
+  /**
+   * End one held pointer, whatever told us it ended. `tap` is true only for a real
+   * lift (pointerup): a cancel, a lost capture or a sweep after the fact is never an
+   * inspect. Idempotent — the second signal for the same lift finds nothing.
+   */
+  function endPointer(pointerId, { tap = false } = {}) {
+    const p = active.get(pointerId);
+    if (!p) return;
+    active.delete(pointerId);
+    capture(pointerId, false);
+
+    if (p.role === 'move') {
+      if (moveId === pointerId) moveId = null;
+      intent.forward = 0;
+      intent.strafe = 0;
+      intent.sprint = false;
+      hideStick();
+    } else {
+      if (lookId === pointerId) lookId = null;
+      const quick = performance.now() - p.t0 < TAP_MS;
+      if (tap && quick && p.moved < TAP_SLOP) {
+        // A tap on the right half inspects whatever is under the finger.
+        const rect = domElement.getBoundingClientRect();
+        intent.interactPoint = {
+          x: (p.x / rect.width) * 2 - 1,
+          y: -(p.y / rect.height) * 2 + 1,
+        };
+        intent.interactSource = 'point';
+        intent.interact = true;
+      }
+    }
+  }
+
+  /** Everything held lets go — the page went away, or no finger is left on the glass. */
+  function releaseAll() {
+    for (const id of [...active.keys()]) endPointer(id);
+  }
+
   function onPointerDown(e) {
     if (!enabled || !isTouchLike(e)) return;
     const rect = domElement.getBoundingClientRect();
@@ -145,12 +194,17 @@ export function createTouchBackend({ intent, domElement, ui = {}, onViewport, sn
     const middle = visibleRight > visibleLeft ? (visibleLeft + visibleRight) / 2 : rect.left + rect.width / 2;
     const leftHalf = e.clientX < middle;
 
-    // One thumb per role. A second finger in an occupied half is ignored rather
-    // than stealing the role out from under the first.
-    let role = null;
-    if (leftHalf && moveId === null) { role = 'move'; moveId = e.pointerId; }
-    else if (!leftHalf && lookId === null) { role = 'look'; lookId = e.pointerId; }
-    else return;
+    // One thumb per role. A new thumb on a half that is already held takes it over
+    // (T-3899): the held pointer may be one whose lift the browser never delivered,
+    // and refusing the new thumb is what made a latched stick impossible to stop.
+    // A thumb that really is still down simply stops driving; its later lift finds
+    // nothing to end.
+    if (active.has(e.pointerId)) return;
+    const role = leftHalf ? 'move' : 'look';
+    const held = role === 'move' ? moveId : lookId;
+    if (held !== null) endPointer(held);
+    if (role === 'move') moveId = e.pointerId;
+    else lookId = e.pointerId;
 
     active.set(e.pointerId, { role, startX: x, startY: y, x, y, t0: performance.now(), moved: 0 });
     capture(e.pointerId, true);
@@ -205,35 +259,36 @@ export function createTouchBackend({ intent, domElement, ui = {}, onViewport, sn
     e.preventDefault();
   }
 
-  function onPointerUp(e) {
-    const p = active.get(e.pointerId);
-    if (!p) return;
-    active.delete(e.pointerId);
-    capture(e.pointerId, false);
+  function onPointerUp(e) { endPointer(e.pointerId, { tap: true }); }
 
-    if (p.role === 'move') {
-      moveId = null;
-      intent.forward = 0;
-      intent.strafe = 0;
-      intent.sprint = false;
-      hideStick();
-    } else {
-      lookId = null;
-      const quick = performance.now() - p.t0 < TAP_MS;
-      if (quick && p.moved < TAP_SLOP) {
-        // A tap on the right half inspects whatever is under the finger.
-        const rect = domElement.getBoundingClientRect();
-        intent.interactPoint = {
-          x: (p.x / rect.width) * 2 - 1,
-          y: -(p.y / rect.height) * 2 + 1,
-        };
-        intent.interactSource = 'point';
-        intent.interact = true;
-      }
-    }
+  function onCancel(e) { endPointer(e.pointerId); }
+
+  /** The canvas lost a pointer it held — released, cancelled or taken — so it ended. */
+  function onLostCapture(e) { endPointer(e.pointerId); }
+
+  /**
+   * T-3899: the touch stream's own word on how many fingers are down. When a touch
+   * ends with none left, everything still held a moment later was a lift whose pointer
+   * end never came. The moment lets a pointerup that is merely queued behind the touch
+   * end land first and keep its tap; only the pointers held NOW are swept, so a thumb
+   * that lands in between is left alone.
+   */
+  function onTouchEnd(e) {
+    if ((e.touches?.length ?? 0) > 0 || active.size === 0) return;
+    const stale = [...active.keys()];
+    setTimeout(() => { for (const id of stale) endPointer(id); }, 0);
   }
 
-  function onCancel(e) { onPointerUp(e); }
+  function onHidden() {
+    if (document.visibilityState === 'hidden') releaseAll();
+  }
+
+  // Page-wide listeners, in the capture phase so nothing on the way can stop them.
+  const PAGE = [
+    ['pointerup', onPointerUp], ['pointercancel', onCancel],
+    ['touchend', onTouchEnd], ['touchcancel', onTouchEnd],
+    ['blur', releaseAll], ['pagehide', releaseAll],
+  ];
 
   /**
    * The iOS URL bar problem. `visualViewport` is the only honest answer for how
@@ -259,6 +314,9 @@ export function createTouchBackend({ intent, domElement, ui = {}, onViewport, sn
       domElement.addEventListener('pointermove', onPointerMove, { passive: false });
       domElement.addEventListener('pointerup', onPointerUp);
       domElement.addEventListener('pointercancel', onCancel);
+      domElement.addEventListener('lostpointercapture', onLostCapture);
+      for (const [type, fn] of PAGE) window.addEventListener?.(type, fn, { capture: true, passive: true });
+      document.addEventListener?.('visibilitychange', onHidden);
       window.visualViewport?.addEventListener('resize', reportViewport);
       window.visualViewport?.addEventListener('scroll', reportViewport);
       reportViewport();
@@ -271,6 +329,10 @@ export function createTouchBackend({ intent, domElement, ui = {}, onViewport, sn
       active.clear();
       moveId = lookId = null;
       hideStick();
+      // The walk this backend wrote goes with it, whoever turns it off (T-3899).
+      intent.forward = 0;
+      intent.strafe = 0;
+      intent.sprint = false;
       intent.rise = 0;
       syncRisePad();
       layer?.setAttribute('hidden', '');
@@ -279,6 +341,9 @@ export function createTouchBackend({ intent, domElement, ui = {}, onViewport, sn
       domElement.removeEventListener('pointermove', onPointerMove);
       domElement.removeEventListener('pointerup', onPointerUp);
       domElement.removeEventListener('pointercancel', onCancel);
+      domElement.removeEventListener('lostpointercapture', onLostCapture);
+      for (const [type, fn] of PAGE) window.removeEventListener?.(type, fn, { capture: true });
+      document.removeEventListener?.('visibilitychange', onHidden);
       window.visualViewport?.removeEventListener('resize', reportViewport);
       window.visualViewport?.removeEventListener('scroll', reportViewport);
     },
