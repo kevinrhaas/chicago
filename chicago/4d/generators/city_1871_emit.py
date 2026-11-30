@@ -574,7 +574,10 @@ class Mesh:
                 materials.append({"name":"1871_"+mat,"pbrMetallicRoughness":{"baseColorFactor":col,"roughnessFactor":rough,"metallicFactor":.45 if mat=="iron" else 0},"doubleSided":False})
                 if mat in ("woodblock","plank","dirt","ballast","timber","charred","setts"):
                     pbr=materials[-1]["pbrMetallicRoughness"];pbr["baseColorTexture"]={"index":texture(mat)};pbr["baseColorFactor"]=[1,1,1,1]
-            primitive={"attributes":{"POSITION":acc(q["p"],"VEC3",3),"NORMAL":acc(q["n"],"VEC3",3),"TEXCOORD_0":acc(q["uv"],"VEC2",2),"_CONFIDENCE":acc([1.]*len(q["p"]),"SCALAR",1)},"indices":acc(q["i"],"SCALAR",1,"I"),"material":matids[mat]}
+            # T-3896: normals to a millionth (and no -0.0), so a cross product of two nearly
+            # parallel edges cannot leave a last-bit residue that differs from one libm to another
+            # (a truss normal's -2.4992573e-13 vs -2.4993129e-13 on ubuntu-26.04).
+            primitive={"attributes":{"POSITION":acc(q["p"],"VEC3",3),"NORMAL":acc([[round(t,6)+0. for t in n] for n in q["n"]],"VEC3",3),"TEXCOORD_0":acc(q["uv"],"VEC2",2),"_CONFIDENCE":acc([1.]*len(q["p"]),"SCALAR",1)},"indices":acc(q["i"],"SCALAR",1,"I"),"material":matids[mat]}
             name=f"{self.name}__{layer}__{tx}_{ty}"
             if self.name in ("terrain__e1871_prefire","water__e1871_prefire"):name=self.name
             meshes.append({"name":name,"primitives":[primitive]})
