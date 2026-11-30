@@ -1,9 +1,0 @@
-{
-  "title": "The heading readout holds still as you turn",
-  "kind": "polish",
-  "items": [
-    "The heading under the compass keeps one width, so the keys beside it no longer jump between N and SSE.",
-    "Report a bug is now the same size as the other keys in that row.",
-    "The sound key on the arrival card is smaller and sits clear of the card's edge."
-  ]
-}

@@ -91,7 +91,8 @@ export async function loadVariationKit(base, fetchImpl = fetch) {
       }catch{/* Keep the child's existing appearance if its own source library fails. */}
       const portraitsOff=typeof location!=='undefined'&&new URLSearchParams(location.search).get('personPhotos')==='off';
       if(!portraitsOff)try{
-        const url=new URL('photo_faces/historical/review.json',jsonURL),r=await fetchImpl(url);
+        // T-3872: the portraits' runtime.json too (photo_face_runtime.mjs); the card keeps the review.
+        const url=new URL('photo_faces/historical/runtime.json',jsonURL),r=await fetchImpl(url);
         if(r.ok)attachPhotoPortraits(kit,await r.json(),url);
       }catch{/* A missing personal photograph never substitutes another person's face. */}
     }

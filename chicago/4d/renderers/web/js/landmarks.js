@@ -124,7 +124,10 @@ const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track rea
 const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
 const GROUND_BEND_M = 0.08;        // a triangle is halved where the ground leaves its plane by more
-const GROUND_SNOW_KIND = 0.55;     // about an alley's: trodden, yet white between the tracks
+const GROUND_SNOW_KIND = 0.55;
+const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken below this height
+const SHORE_Y_M = -0.1;            // terrain.js SHORE_Y: the water's face
+const BANK_DARK = 0.42;            // how much darker it is at the water's edge     // about an alley's: trodden, yet white between the tracks
 
 function hash2(e, n) {
   const v = Math.sin(e * 12.9898 + n * 78.233) * 43758.5453;
@@ -154,7 +157,6 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   // so a yard frays into the streets round it instead of ending on a ruled line (Kevin
   // 2026-11-29: the lumber district's sharp end). Edges in the water do not fade.
   let feather = 0; let fadeEdges = [];
-  let lift = GROUND_LIFT_M;       // T-3874: a poly may lie over another (a pen's floor on its yard)
   const edgeDist = (e, n) => {
     let d = Infinity;
     for (const [a, b] of fadeEdges) {
@@ -165,10 +167,14 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     return d;
   };
   const fadeAt = (e, n) => (feather > 0 ? Math.max(0, Math.min(1, edgeDist(e, n) / feather)) : 1);
+  let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
   const emit = (a, b, c, rgb, jit) => {
     for (const [e, n] of [a, b, c]) {
-      const k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
-      pos.push(e, h(e, n) + lift, -n);
+      const y = h(e, n);
+      let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
+      // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
+      if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
+      pos.push(e, y + lift, -n);
       col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)),
         Math.round(fadeAt(e, n) * 255));
     }
@@ -192,11 +198,16 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     }
     // a triangle with one foot in the water is kept: it dips under the water's face at the
     // shore, so the ground meets the water there instead of stopping a triangle short of it
-    if ((wa ? 1 : 0) + (wb ? 1 : 0) + (wc ? 1 : 0) > 1 || (wm && (wa || wb || wc))) return;
+    // A riverbank's ground keeps every triangle with a foot on dry land (T-3894): the bank's
+    // slope is steep, and a triangle the water's face cuts across would otherwise leave a strip
+    // of the bank bare between the dock and the water
+    if (wetBank ? (wa && wb && wc && wm) : ((wa ? 1 : 0) + (wb ? 1 : 0) + (wc ? 1 : 0) > 1 || (wm && (wa || wb || wc)))) return;
     emit(a, b, c, rgb, jit);
   };
   for (const g of doc.grounds ?? []) {
     const first = pos.length / 9;
+    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
+    wetBank = !!g.wet_bank;
     for (const poly of g.polys ?? []) {
       const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
       // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
@@ -204,13 +215,15 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       const rgb = colourOfHex(kind.hex, kind.fade === false);
       // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
       // yards' worn halo fades; the pens' floors on it do not)
-      lift = GROUND_LIFT_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
+      lift = baseLift + (Number.isFinite(poly.lift) ? poly.lift : 0);
       feather = Number.isFinite(poly.feather) ? poly.feather : g.feather_m > 0 ? g.feather_m : 0;
       const pts = poly.pts.slice();
       if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
       if (pts.length < 3) continue;
-      fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length]])
-        .filter(([a, b]) => !wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) : [];
+      // an edge a polygon shares with the next piece of the same ground (`seams`) does not fray
+      const seams = new Set(poly.seams ?? []);
+      fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
+        .filter(([a, b, i]) => !seams.has(i) && !wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)).map(([a, b]) => [a, b]) : [];
       const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
       for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
         // wound counter-clockwise in (e, n), which seen from above is the face looking up
