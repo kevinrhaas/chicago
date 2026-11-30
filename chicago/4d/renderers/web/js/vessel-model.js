@@ -1211,3 +1211,12 @@ export function buildVessel(spec, opts = {}) {
   if (spec.kind === 'rowboat' || spec.kind === 'bark_canoe') return buildSmallBoat(spec, opts);
   throw new Error(`vessel: unknown kind '${spec.kind}'`);
 }
+
+/**
+ * T-3877: the building blocks, for fleet-model.js (the 1871 port's schooners, barks,
+ * propellers, tugs and canal boats, drawn as instanced templates from the same planking,
+ * canvas and paint). Read-only use: nothing here changes how the 1812 and 1835 vessels build.
+ */
+export const hullKit = Object.freeze({
+  Parts, lin, schoonerLines, sectionPoint, plankHull, deckOf, bulwarks, sailQuad, sailTri, furl, halfAtY,
+});

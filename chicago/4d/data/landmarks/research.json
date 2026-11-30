@@ -1825,15 +1825,14 @@
     "1871"
    ],
    "at": {
-    "river": "south_branch",
-    "near": [
-     -30,
-     -560
+    "local": [
+     -106.1,
+     -500.0
     ],
-    "inland": "w",
-    "back_m": 2
+    "bearing": 1.29,
+    "basis": "at the west end of Madison Street bridge, on the north side of Madison Street: the Fort Wayne freight house held the bank south of it (Andreas vol. 2 p. 148)"
    },
-   "where": "at the west end of Madison Street bridge",
+   "where": "at the west end of Madison Street bridge, the north side",
    "form": {
     "shops": [
      [
@@ -2907,6 +2906,207 @@
    "form_grade": "reconstructed"
   },
   {
+   "id": "union_depot_west_side_1871",
+   "name": "The Union Depot",
+   "kind": "tower_building",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -127.07,
+     -575.7
+    ],
+    "bearing": 179.16,
+    "basis": "on the east side of Canal Street at Madison, its long front on Canal Street and its tower at the Madison Street corner"
+   },
+   "where": "Canal Street near Madison, the east side, south of Madison Street",
+   "form": {
+    "blocks": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "w": 18,
+      "d": 52,
+      "h": 15,
+      "mat": "stone_grey",
+      "storeys": 3,
+      "bays": 13,
+      "parapet": 1.2
+     }
+    ],
+    "tower": {
+     "at": [
+      3.8,
+      -21.5
+     ],
+     "s": 11,
+     "h": 25,
+     "mat": "stone_grey",
+     "battlement": true,
+     "stages": [
+      3.0,
+      7.6,
+      12.2
+     ]
+    },
+    "turrets": [
+     [
+      -7.6,
+      24.6,
+      2.6,
+      18.5
+     ],
+     [
+      7.6,
+      24.6,
+      2.6,
+      18.5
+     ]
+    ]
+   },
+   "form_note": "Three storeys of rock-faced stone under a crenellated parapet, a long front of about thirteen bays, and a square tower of five stages with a battlemented top, as C. R. Clark's pre-fire photograph shows it; its length and heights are read from the print by eye.",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: specifications of July 1858 for a union depot of the Pittsburgh, Fort Wayne & Chicago, the St. Paul & Fond du Lac, the Chicago & Milwaukee and the Alton roads; 'ground was not broken on Canal Street, near Madison, until 1861'; the temporary depot burned in March 1862, was repaired and served 'with additions and slight improvements, until the present magnificent brick structure was erected, in 1881'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The paid fire department, p. 100: on 15 March 1862 'the temporary depot of the Pittsburgh, Fort Wayne & Chicago Railroad Company, on Canal, near Madison Street, was struck by lightning and destroyed by fire. The great Union Depot was then in course of construction'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the company's tracks 'reached to the passenger and freight depots, south of Madison Street'; on the Saturday night the 'destruction of the Pittsburgh & Fort Wayne Railway freight and passenger depots ... seemed inevitable. But by the demolition of the outstanding sheds, the great disaster was averted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 728: a traveller's letter, 'the baggage at the Union depot was all moved and protected'"
+    },
+    {
+     "id": "newberry_clark_union_depot_nby1313",
+     "locator": "the whole print: the stone depot with its corner tower, captioned 'Union Depot'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "inferred",
+   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither."
+  },
+  {
+   "id": "union_depot_train_shed_1871",
+   "name": "The Union Depot's passenger shed",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -123.33,
+     -636.1
+    ],
+    "bearing": 179.16,
+    "basis": "behind the Canal Street front south of the depot, to Monroe Street, the tracks running in from the south"
+   },
+   "where": "the east side of Canal Street, the depot to Monroe Street",
+   "form": {
+    "w": 24,
+    "d": 64.8,
+    "eave": 9,
+    "rise": 6,
+    "mat": "timber_grey",
+    "lantern": true,
+    "doors": false
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: 'the passenger and freight depots, south of Madison Street', and north of Adams Street 'the sheds and coach-yard of the railroad, in the latter of which were the usual number of cars'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed"
+  },
+  {
+   "id": "fort_wayne_freight_house_1871",
+   "name": "The Fort Wayne freight house, Madison to Monroe",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -90.79,
+     -610.66
+    ],
+    "bearing": 171.42,
+    "basis": "along the South Branch's west bank from Madison Street to Monroe Street, 4.5 m back from the plan's quays"
+   },
+   "where": "the river bank, Madison Street to Adams Street, the West Side",
+   "form": {
+    "w": 20,
+    "d": 114.3,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
+   "id": "fort_wayne_freight_house_south_1871",
+   "name": "The Fort Wayne freight house, Monroe to Adams",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -69.81,
+     -749.66
+    ],
+    "bearing": 171.42,
+    "basis": "along the South Branch's west bank from Monroe Street to Adams Street, 4.5 m back from the plan's quays"
+   },
+   "where": "the river bank, Monroe Street to Adams Street, the West Side",
+   "form": {
+    "w": 20,
+    "d": 120.3,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: 'During the fall of 1862, the Fort Wayne Company extended the new freight house several hundred feet south, and, finally, from Madison Street, along the river bank, to Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, pp. 705-706: the freight and passenger depots south of Madison Street, saved on the Saturday night by pulling down the outstanding sheds"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
    "id": "north_pier_1871",
    "name": "The north pier and its light-house",
    "kind": "pier",
@@ -3582,7 +3782,7 @@
      "locator": "Illinois and Michigan Canal, pp. 122-123: 'in 1859 ... two steam engines were added to the hydraulic works', which 'in later years ... were also made to serve the purpose of flushing the Chicago River'; navigation closed 26 June to 18 July 1871, 'the labor of removing the locks being greater than was anticipated', after which the deep cut 'caused the South Branch of the river to run \"up stream\"'"
     },
     {
-     "id": "davis_1871_harpers_birds_eye",
+     "id": "davis_harpers_1871_birds_eye_view",
      "locator": "key no. 41, 'Entrance of Chicago River into Canal'"
     },
     {
@@ -3595,1075 +3795,6 @@
    "form_grade": "reconstructed",
    "form_note": "The hydraulic works' engine house, boiler house and stack at the canal's head; the locks were taken out in July 1871, so none is drawn.",
    "note": "Andreas names the hydraulic works at the canal's summit but not its bank or size; the north bank at the canal's head is this project's choice."
-  },
-  {
-   "id": "merchants_building_sheridan_hq_1871",
-   "name": "Sheridan's headquarters, the Merchants' Building",
-   "kind": "massing",
-   "kind_words": "A building",
-   "years": [
-    "1871"
-   ],
-   "ticket": "T-3888",
-   "liberty": "L-1871-birdseye-edges-3888",
-   "at": {
-    "division": "s",
-    "ns": "LaSalle",
-    "ew": "Washington",
-    "corner": "nw"
-   },
-   "where": "the northwest corner of LaSalle and Washington streets",
-   "form": {
-    "front": "s",
-    "parts": [
-     [
-      "box",
-      0,
-      0,
-      0,
-      25,
-      22,
-      30,
-      "stone_pale"
-     ],
-     [
-      "box",
-      0,
-      0,
-      22,
-      25.8,
-      0.9,
-      30.8,
-      "stone_pale"
-     ],
-     [
-      "box",
-      0,
-      0,
-      22.9,
-      24.4,
-      0.3,
-      29.4,
-      "roof_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -12.857142857142858,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -12.857142857142858,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -8.571428571428571,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -8.571428571428571,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -4.2857142857142865,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -4.2857142857142865,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      0.0,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      0.0,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      4.285714285714285,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      4.285714285714285,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      8.571428571428573,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      8.571428571428573,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      12.857142857142858,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      12.857142857142858,
-      1.4,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -10.416666666666666,
-      -15.06,
-      1.4,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -6.25,
-      -15.06,
-      1.4,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -2.083333333333334,
-      -15.06,
-      1.4,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      2.083333333333334,
-      -15.06,
-      1.4,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      6.25,
-      -15.06,
-      1.4,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      10.416666666666668,
-      -15.06,
-      1.4,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -12.857142857142858,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -12.857142857142858,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -8.571428571428571,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -8.571428571428571,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -4.2857142857142865,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -4.2857142857142865,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      0.0,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      0.0,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      4.285714285714285,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      4.285714285714285,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      8.571428571428573,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      8.571428571428573,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      12.857142857142858,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      12.857142857142858,
-      5.6,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -10.416666666666666,
-      -15.06,
-      5.6,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -6.25,
-      -15.06,
-      5.6,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -2.083333333333334,
-      -15.06,
-      5.6,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      2.083333333333334,
-      -15.06,
-      5.6,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      6.25,
-      -15.06,
-      5.6,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      10.416666666666668,
-      -15.06,
-      5.6,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -12.857142857142858,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -12.857142857142858,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -8.571428571428571,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -8.571428571428571,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -4.2857142857142865,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -4.2857142857142865,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      0.0,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      0.0,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      4.285714285714285,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      4.285714285714285,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      8.571428571428573,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      8.571428571428573,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      12.857142857142858,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      12.857142857142858,
-      9.8,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -10.416666666666666,
-      -15.06,
-      9.8,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -6.25,
-      -15.06,
-      9.8,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -2.083333333333334,
-      -15.06,
-      9.8,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      2.083333333333334,
-      -15.06,
-      9.8,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      6.25,
-      -15.06,
-      9.8,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      10.416666666666668,
-      -15.06,
-      9.8,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -12.857142857142858,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -12.857142857142858,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -8.571428571428571,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -8.571428571428571,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -4.2857142857142865,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -4.2857142857142865,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      0.0,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      0.0,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      4.285714285714285,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      4.285714285714285,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      8.571428571428573,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      8.571428571428573,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      12.857142857142858,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      12.857142857142858,
-      14.000000000000002,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -10.416666666666666,
-      -15.06,
-      14.000000000000002,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -6.25,
-      -15.06,
-      14.000000000000002,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -2.083333333333334,
-      -15.06,
-      14.000000000000002,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      2.083333333333334,
-      -15.06,
-      14.000000000000002,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      6.25,
-      -15.06,
-      14.000000000000002,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      10.416666666666668,
-      -15.06,
-      14.000000000000002,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -12.857142857142858,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -12.857142857142858,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -8.571428571428571,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -8.571428571428571,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      -4.2857142857142865,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      -4.2857142857142865,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      0.0,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      0.0,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      4.285714285714285,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      4.285714285714285,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      8.571428571428573,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      8.571428571428573,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      12.56,
-      12.857142857142858,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -12.56,
-      12.857142857142858,
-      18.2,
-      0.14,
-      2.8,
-      1.5,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -10.416666666666666,
-      -15.06,
-      18.2,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -6.25,
-      -15.06,
-      18.2,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      -2.083333333333334,
-      -15.06,
-      18.2,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      2.083333333333334,
-      -15.06,
-      18.2,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      6.25,
-      -15.06,
-      18.2,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ],
-     [
-      "box",
-      10.416666666666668,
-      -15.06,
-      18.2,
-      1.5,
-      2.8,
-      0.14,
-      "glass_dark"
-     ]
-    ]
-   },
-   "sources": [
-    {
-     "id": "andreas_1885_v2",
-     "locator": "Military Division of the Missouri, p. 383: its headquarters moved from St. Louis to Chicago on 1 April 1869; 'The first military headquarters were located in the Merchants' Building, at the northwest corner of LaSalle and Washington streets. There they were totally destroyed in the fire of 1871, scarcely a record being saved'; p. 125: the Western Union's offices moved in 1869 'to the northwest corner of Washington and LaSalle streets'"
-    },
-    {
-     "id": "davis_1871_harpers_birds_eye",
-     "locator": "key no. 27, 'Sheridan's Head-quarters'"
-    }
-   ],
-   "grade": "documented",
-   "position_grade": "documented",
-   "form_grade": "reconstructed",
-   "burned_1871": true,
-   "form_note": "A five-storey stone-fronted office block at the common size of the blocks round the Court House square; no picture of it was found.",
-   "note": "General Sheridan commanded the Military Division of the Missouri from these rooms in 1871."
   },
   {
    "id": "ic_yard_fence_1871",
@@ -8529,13 +7660,13 @@
    "liberty": "L-1871-birdseye-edges-3888",
    "at": {
     "local": [
-     1219.53,
-     -274.98
+     1290.46,
+     -283.92
     ],
     "bearing": 16.31,
     "basis": "this project's place for it in the Illinois Central's depot grounds, on the 1870 plan's lines"
    },
-   "where": "where the breakwater's tracks fan out into the depot yard",
+   "where": "at the yard's throat, among the switches where the tracks gather to the main line",
    "form": {
     "parts": [
      [
@@ -9286,7 +8417,7 @@
    "what": "the dock's trodden earth and planking"
   },
   "lumber": {
-   "hex": "#9a8463",
+   "hex": "#86705a",
    "jitter": 0.12,
    "what": "a lumber yard's ground: bark, sawdust and trodden earth between the piles"
   },
@@ -9306,6 +8437,21 @@
    "jitter": 0.0,
    "what": "a track: its ties and rails"
   },
+  "lane": {
+   "hex": "#5c4a3a",
+   "jitter": 0.06,
+   "what": "a street or alley crossing a yard: worn dirt"
+  },
+  "rut": {
+   "hex": "#3f342b",
+   "jitter": 0.0,
+   "what": "a wheel rut in a lane"
+  },
+  "verge": {
+   "hex": "#6e5b49",
+   "jitter": 0.06,
+   "what": "the trodden frontage either side of a lane"
+  },
   "turf": {
    "hex": "#6b7046",
    "jitter": 0.12,
@@ -9323,12 +8469,6 @@
    "what": "a college yard's gravel walk",
    "layer": 1
   },
-  "lane": {
-   "hex": "#6c6457",
-   "jitter": 0.09,
-   "layer": 1,
-   "what": "a cinder lane, wheel-worn"
-  },
   "path": {
    "hex": "#8b806b",
    "jitter": 0.07,
@@ -9340,6 +8480,12 @@
    "jitter": 0.14,
    "layer": 1,
    "what": "weeds and rank grass against a fence"
+  },
+  "cinder_lane": {
+   "hex": "#6c6457",
+   "jitter": 0.09,
+   "layer": 1,
+   "what": "a cinder lane, wheel-worn"
   }
  },
  "grounds": [
@@ -9412,33 +8558,3171 @@
    "tracks": [
     {
      "a": [
-      1268.528099738343,
-      -396.77899256066166
+      1310.66,
+      -252.82
      ],
      "b": [
       1422.2359501308285,
       128.38949628033083
      ],
      "offsets": [
-      -77.9,
-      -71.9,
-      -61.0,
-      -55.0,
-      -44.2,
-      -38.2,
-      -17,
-      -12.4,
-      -7.8,
-      0,
-      4.6,
-      9.2,
-      40,
-      44.6,
+      -77.9
+     ]
+    },
+    {
+     "a": [
+      1235.9,
+      -230.94
+     ],
+     "b": [
+      1236.28,
+      -233.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1236.28,
+      -233.0
+     ],
+     "b": [
+      1238.22,
+      -236.1
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1238.22,
+      -236.1
+     ],
+     "b": [
+      1241.47,
+      -240.56
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1241.47,
+      -240.56
+     ],
+     "b": [
+      1245.76,
+      -246.7
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1245.76,
+      -246.7
+     ],
+     "b": [
+      1250.85,
+      -254.84
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1250.85,
+      -254.84
+     ],
+     "b": [
+      1256.49,
+      -265.28
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1256.49,
+      -265.28
+     ],
+     "b": [
+      1262.41,
+      -278.35
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1262.41,
+      -278.35
+     ],
+     "b": [
+      1268.36,
+      -294.36
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1268.36,
+      -294.36
+     ],
+     "b": [
+      1274.1,
+      -313.63
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1274.1,
+      -313.63
+     ],
+     "b": [
+      1279.36,
+      -336.48
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1279.36,
+      -336.48
+     ],
+     "b": [
+      1283.9,
+      -363.23
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1283.9,
+      -363.23
+     ],
+     "b": [
+      1287.45,
+      -394.19
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1287.45,
+      -394.19
+     ],
+     "b": [
+      1289.77,
+      -429.67
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.77,
+      -429.67
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1310.66,
+      -252.82
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -71.9
+     ]
+    },
+    {
+     "a": [
+      1241.66,
+      -232.62
+     ],
+     "b": [
+      1241.96,
+      -234.66
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1241.96,
+      -234.66
+     ],
+     "b": [
+      1243.66,
+      -237.69
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1243.66,
+      -237.69
+     ],
+     "b": [
+      1246.54,
+      -242.05
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1246.54,
+      -242.05
+     ],
+     "b": [
+      1250.38,
+      -248.05
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1250.38,
+      -248.05
+     ],
+     "b": [
+      1254.93,
+      -256.03
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1254.93,
+      -256.03
+     ],
+     "b": [
+      1259.98,
+      -266.3
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1259.98,
+      -266.3
+     ],
+     "b": [
+      1265.29,
+      -279.19
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1265.29,
+      -279.19
+     ],
+     "b": [
+      1270.63,
+      -295.02
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1270.63,
+      -295.02
+     ],
+     "b": [
+      1275.78,
+      -314.13
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1275.78,
+      -314.13
+     ],
+     "b": [
+      1280.5,
+      -336.82
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1280.5,
+      -336.82
+     ],
+     "b": [
+      1284.58,
+      -363.43
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1284.58,
+      -363.43
+     ],
+     "b": [
+      1287.77,
+      -394.28
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1287.77,
+      -394.28
+     ],
+     "b": [
+      1289.85,
+      -429.7
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.85,
+      -429.7
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1310.66,
+      -252.82
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -61.0
+     ]
+    },
+    {
+     "a": [
+      1252.12,
+      -235.68
+     ],
+     "b": [
+      1252.26,
+      -237.68
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1252.26,
+      -237.68
+     ],
+     "b": [
+      1253.54,
+      -240.59
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1253.54,
+      -240.59
+     ],
+     "b": [
+      1255.77,
+      -244.75
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1255.77,
+      -244.75
+     ],
+     "b": [
+      1258.77,
+      -250.51
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1258.77,
+      -250.51
+     ],
+     "b": [
+      1262.34,
+      -258.2
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1262.34,
+      -258.2
+     ],
+     "b": [
+      1266.32,
+      -268.16
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1266.32,
+      -268.16
+     ],
+     "b": [
+      1270.52,
+      -280.72
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1270.52,
+      -280.72
+     ],
+     "b": [
+      1274.75,
+      -296.23
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1274.75,
+      -296.23
+     ],
+     "b": [
+      1278.83,
+      -315.02
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1278.83,
+      -315.02
+     ],
+     "b": [
+      1282.58,
+      -337.43
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1282.58,
+      -337.43
+     ],
+     "b": [
+      1285.81,
+      -363.79
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1285.81,
+      -363.79
+     ],
+     "b": [
+      1288.35,
+      -394.45
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1288.35,
+      -394.45
+     ],
+     "b": [
+      1290.01,
+      -429.74
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.01,
+      -429.74
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1310.66,
+      -252.82
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -55.0
+     ]
+    },
+    {
+     "a": [
+      1257.88,
+      -237.37
+     ],
+     "b": [
+      1257.94,
+      -239.34
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1257.94,
+      -239.34
+     ],
+     "b": [
+      1258.98,
+      -242.18
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1258.98,
+      -242.18
+     ],
+     "b": [
+      1260.85,
+      -246.24
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1260.85,
+      -246.24
+     ],
+     "b": [
+      1263.38,
+      -251.86
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1263.38,
+      -251.86
+     ],
+     "b": [
+      1266.42,
+      -259.39
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1266.42,
+      -259.39
+     ],
+     "b": [
+      1269.81,
+      -269.18
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1269.81,
+      -269.18
+     ],
+     "b": [
+      1273.4,
+      -281.56
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1273.4,
+      -281.56
+     ],
+     "b": [
+      1277.01,
+      -296.89
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1277.01,
+      -296.89
+     ],
+     "b": [
+      1280.51,
+      -315.51
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1280.51,
+      -315.51
+     ],
+     "b": [
+      1283.72,
+      -337.76
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1283.72,
+      -337.76
+     ],
+     "b": [
+      1286.49,
+      -363.99
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1286.49,
+      -363.99
+     ],
+     "b": [
+      1288.67,
+      -394.54
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1288.67,
+      -394.54
+     ],
+     "b": [
+      1290.09,
+      -429.76
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.09,
+      -429.76
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1310.66,
+      -252.82
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -44.2
+     ]
+    },
+    {
+     "a": [
+      1268.24,
+      -240.4
+     ],
+     "b": [
+      1268.15,
+      -242.33
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1268.15,
+      -242.33
+     ],
+     "b": [
+      1268.77,
+      -245.04
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1268.77,
+      -245.04
+     ],
+     "b": [
+      1269.99,
+      -248.91
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1269.99,
+      -248.91
+     ],
+     "b": [
+      1271.69,
+      -254.29
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1271.69,
+      -254.29
+     ],
+     "b": [
+      1273.77,
+      -261.54
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1273.77,
+      -261.54
+     ],
+     "b": [
+      1276.1,
+      -271.02
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1276.1,
+      -271.02
+     ],
+     "b": [
+      1278.58,
+      -283.08
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1278.58,
+      -283.08
+     ],
+     "b": [
+      1281.09,
+      -298.09
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1281.09,
+      -298.09
+     ],
+     "b": [
+      1283.53,
+      -316.39
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1283.53,
+      -316.39
+     ],
+     "b": [
+      1285.77,
+      -338.36
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1285.77,
+      -338.36
+     ],
+     "b": [
+      1287.72,
+      -364.35
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1287.72,
+      -364.35
+     ],
+     "b": [
+      1289.24,
+      -394.71
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.24,
+      -394.71
+     ],
+     "b": [
+      1290.24,
+      -429.81
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.24,
+      -429.81
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1310.66,
+      -252.82
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -38.2
+     ]
+    },
+    {
+     "a": [
+      1274.0,
+      -242.09
+     ],
+     "b": [
+      1273.83,
+      -243.99
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1273.83,
+      -243.99
+     ],
+     "b": [
+      1274.21,
+      -246.63
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1274.21,
+      -246.63
+     ],
+     "b": [
+      1275.07,
+      -250.4
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1275.07,
+      -250.4
+     ],
+     "b": [
+      1276.31,
+      -255.64
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1276.31,
+      -255.64
+     ],
+     "b": [
+      1277.85,
+      -262.74
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1277.85,
+      -262.74
+     ],
+     "b": [
+      1279.59,
+      -272.04
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1279.59,
+      -272.04
+     ],
+     "b": [
+      1281.46,
+      -283.92
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1281.46,
+      -283.92
+     ],
+     "b": [
+      1283.36,
+      -298.75
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1283.36,
+      -298.75
+     ],
+     "b": [
+      1285.21,
+      -316.89
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1285.21,
+      -316.89
+     ],
+     "b": [
+      1286.92,
+      -338.7
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1286.92,
+      -338.7
+     ],
+     "b": [
+      1288.4,
+      -364.55
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1288.4,
+      -364.55
+     ],
+     "b": [
+      1289.56,
+      -394.8
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.56,
+      -394.8
+     ],
+     "b": [
+      1290.33,
+      -429.83
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.33,
+      -429.83
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -17
+     ]
+    },
+    {
+     "a": [
+      1290.41,
+      -261.48
+     ],
+     "b": [
+      1290.0,
+      -263.1
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.0,
+      -263.1
+     ],
+     "b": [
+      1289.72,
+      -264.95
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.72,
+      -264.95
+     ],
+     "b": [
+      1289.54,
+      -267.5
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.54,
+      -267.5
+     ],
+     "b": [
+      1289.47,
+      -271.19
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.47,
+      -271.19
+     ],
+     "b": [
+      1289.47,
+      -276.47
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.47,
+      -276.47
+     ],
+     "b": [
+      1289.54,
+      -283.8
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.54,
+      -283.8
+     ],
+     "b": [
+      1289.66,
+      -293.62
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.66,
+      -293.62
+     ],
+     "b": [
+      1289.82,
+      -306.38
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.82,
+      -306.38
+     ],
+     "b": [
+      1289.99,
+      -322.54
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1289.99,
+      -322.54
+     ],
+     "b": [
+      1290.17,
+      -342.54
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.17,
+      -342.54
+     ],
+     "b": [
+      1290.33,
+      -366.84
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.33,
+      -366.84
+     ],
+     "b": [
+      1290.47,
+      -395.88
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.47,
+      -395.88
+     ],
+     "b": [
+      1290.57,
+      -430.12
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.57,
+      -430.12
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -12.4
+     ]
+    },
+    {
+     "a": [
+      1294.83,
+      -262.77
+     ],
+     "b": [
+      1294.35,
+      -264.37
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1294.35,
+      -264.37
+     ],
+     "b": [
+      1293.89,
+      -266.17
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1293.89,
+      -266.17
+     ],
+     "b": [
+      1293.44,
+      -268.64
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1293.44,
+      -268.64
+     ],
+     "b": [
+      1293.01,
+      -272.23
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1293.01,
+      -272.23
+     ],
+     "b": [
+      1292.6,
+      -277.39
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1292.6,
+      -277.39
+     ],
+     "b": [
+      1292.22,
+      -284.58
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1292.22,
+      -284.58
+     ],
+     "b": [
+      1291.87,
+      -294.26
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1291.87,
+      -294.26
+     ],
+     "b": [
+      1291.56,
+      -306.89
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1291.56,
+      -306.89
+     ],
+     "b": [
+      1291.28,
+      -322.92
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1291.28,
+      -322.92
+     ],
+     "b": [
+      1291.05,
+      -342.8
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1291.05,
+      -342.8
+     ],
+     "b": [
+      1290.86,
+      -366.99
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.86,
+      -366.99
+     ],
+     "b": [
+      1290.72,
+      -395.95
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.72,
+      -395.95
+     ],
+     "b": [
+      1290.63,
+      -430.13
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.63,
+      -430.13
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      -7.8
+     ]
+    },
+    {
+     "a": [
+      1299.24,
+      -264.06
+     ],
+     "b": [
+      1298.7,
+      -265.64
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1298.7,
+      -265.64
+     ],
+     "b": [
+      1298.06,
+      -267.39
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1298.06,
+      -267.39
+     ],
+     "b": [
+      1297.33,
+      -269.78
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.33,
+      -269.78
+     ],
+     "b": [
+      1296.55,
+      -273.26
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1296.55,
+      -273.26
+     ],
+     "b": [
+      1295.73,
+      -278.3
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.73,
+      -278.3
+     ],
+     "b": [
+      1294.9,
+      -285.37
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1294.9,
+      -285.37
+     ],
+     "b": [
+      1294.08,
+      -294.91
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1294.08,
+      -294.91
+     ],
+     "b": [
+      1293.29,
+      -307.4
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1293.29,
+      -307.4
+     ],
+     "b": [
+      1292.57,
+      -323.29
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1292.57,
+      -323.29
+     ],
+     "b": [
+      1291.92,
+      -343.05
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1291.92,
+      -343.05
+     ],
+     "b": [
+      1291.38,
+      -367.14
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1291.38,
+      -367.14
+     ],
+     "b": [
+      1290.96,
+      -396.02
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.96,
+      -396.02
+     ],
+     "b": [
+      1290.69,
+      -430.15
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.69,
+      -430.15
+     ],
+     "b": [
+      1290.6,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      0
+     ]
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1305.01,
+      -271.7
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1305.01,
+      -271.7
+     ],
+     "b": [
+      1303.44,
+      -276.11
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1303.44,
+      -276.11
+     ],
+     "b": [
+      1302.02,
+      -280.09
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1302.02,
+      -280.09
+     ],
+     "b": [
+      1300.76,
+      -284.25
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1300.76,
+      -284.25
+     ],
+     "b": [
+      1299.64,
+      -289.21
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1299.64,
+      -289.21
+     ],
+     "b": [
+      1298.65,
+      -295.56
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1298.65,
+      -295.56
+     ],
+     "b": [
+      1297.81,
+      -303.92
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.81,
+      -303.92
+     ],
+     "b": [
+      1297.08,
+      -314.91
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.08,
+      -314.91
+     ],
+     "b": [
+      1296.49,
+      -329.12
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1296.49,
+      -329.12
+     ],
+     "b": [
+      1296.01,
+      -347.18
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1296.01,
+      -347.18
+     ],
+     "b": [
+      1295.65,
+      -369.69
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.65,
+      -369.69
+     ],
+     "b": [
+      1295.4,
+      -397.25
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.4,
+      -397.25
+     ],
+     "b": [
+      1295.25,
+      -430.49
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.25,
+      -430.49
+     ],
+     "b": [
+      1295.2,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      4.6
+     ]
+    },
+    {
+     "a": [
+      1311.15,
+      -267.55
+     ],
+     "b": [
+      1309.36,
+      -272.98
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1309.36,
+      -272.98
+     ],
+     "b": [
+      1307.61,
+      -277.33
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1307.61,
+      -277.33
+     ],
+     "b": [
+      1305.92,
+      -281.23
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1305.92,
+      -281.23
+     ],
+     "b": [
+      1304.3,
+      -285.29
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1304.3,
+      -285.29
+     ],
+     "b": [
+      1302.77,
+      -290.12
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1302.77,
+      -290.12
+     ],
+     "b": [
+      1301.33,
+      -296.34
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1301.33,
+      -296.34
+     ],
+     "b": [
+      1300.01,
+      -304.57
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1300.01,
+      -304.57
+     ],
+     "b": [
+      1298.82,
+      -315.42
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1298.82,
+      -315.42
+     ],
+     "b": [
+      1297.78,
+      -329.5
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.78,
+      -329.5
+     ],
+     "b": [
+      1296.89,
+      -347.44
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1296.89,
+      -347.44
+     ],
+     "b": [
+      1296.17,
+      -369.84
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1296.17,
+      -369.84
+     ],
+     "b": [
+      1295.64,
+      -397.32
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.64,
+      -397.32
+     ],
+     "b": [
+      1295.31,
+      -430.5
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.31,
+      -430.5
+     ],
+     "b": [
+      1295.2,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1306.73,
+      -266.25
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      9.2
+     ]
+    },
+    {
+     "a": [
+      1315.56,
+      -268.84
+     ],
+     "b": [
+      1313.71,
+      -274.25
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1313.71,
+      -274.25
+     ],
+     "b": [
+      1311.78,
+      -278.55
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1311.78,
+      -278.55
+     ],
+     "b": [
+      1309.81,
+      -282.37
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1309.81,
+      -282.37
+     ],
+     "b": [
+      1307.84,
+      -286.33
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1307.84,
+      -286.33
+     ],
+     "b": [
+      1305.89,
+      -291.04
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1305.89,
+      -291.04
+     ],
+     "b": [
+      1304.01,
+      -297.13
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1304.01,
+      -297.13
+     ],
+     "b": [
+      1302.22,
+      -305.22
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1302.22,
+      -305.22
+     ],
+     "b": [
+      1300.56,
+      -315.93
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1300.56,
+      -315.93
+     ],
+     "b": [
+      1299.06,
+      -329.88
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1299.06,
+      -329.88
+     ],
+     "b": [
+      1297.76,
+      -347.69
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.76,
+      -347.69
+     ],
+     "b": [
+      1296.69,
+      -369.99
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1296.69,
+      -369.99
+     ],
+     "b": [
+      1295.89,
+      -397.39
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.89,
+      -397.39
+     ],
+     "b": [
+      1295.38,
+      -430.52
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.38,
+      -430.52
+     ],
+     "b": [
+      1295.2,
+      -470.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1321.9,
+      -214.43
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      40
+     ]
+    },
+    {
+     "a": [
+      1360.29,
+      -225.66
+     ],
+     "b": [
+      1354.67,
+      -243.51
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1354.67,
+      -243.51
+     ],
+     "b": [
+      1348.72,
+      -260.33
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1348.72,
+      -260.33
+     ],
+     "b": [
+      1342.57,
+      -276.59
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1342.57,
+      -276.59
+     ],
+     "b": [
+      1336.33,
+      -292.75
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1336.33,
+      -292.75
+     ],
+     "b": [
+      1330.12,
+      -309.27
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1330.12,
+      -309.27
+     ],
+     "b": [
+      1324.06,
+      -326.61
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1324.06,
+      -326.61
+     ],
+     "b": [
+      1318.26,
+      -345.22
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1318.26,
+      -345.22
+     ],
+     "b": [
+      1312.86,
+      -365.58
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1312.86,
+      -365.58
+     ],
+     "b": [
+      1307.96,
+      -388.13
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1307.96,
+      -388.13
+     ],
+     "b": [
+      1303.68,
+      -413.35
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1303.68,
+      -413.35
+     ],
+     "b": [
+      1300.15,
+      -441.68
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1300.15,
+      -441.68
+     ],
+     "b": [
+      1297.48,
+      -473.59
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.48,
+      -473.59
+     ],
+     "b": [
+      1295.79,
+      -509.55
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.79,
+      -509.55
+     ],
+     "b": [
+      1295.2,
+      -550.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1321.9,
+      -214.43
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
+      44.6
+     ]
+    },
+    {
+     "a": [
+      1364.7,
+      -226.96
+     ],
+     "b": [
+      1359.02,
+      -244.78
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1359.02,
+      -244.78
+     ],
+     "b": [
+      1352.89,
+      -261.55
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1352.89,
+      -261.55
+     ],
+     "b": [
+      1346.46,
+      -277.73
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1346.46,
+      -277.73
+     ],
+     "b": [
+      1339.87,
+      -293.79
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1339.87,
+      -293.79
+     ],
+     "b": [
+      1333.25,
+      -310.19
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1333.25,
+      -310.19
+     ],
+     "b": [
+      1326.73,
+      -327.39
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1326.73,
+      -327.39
+     ],
+     "b": [
+      1320.47,
+      -345.87
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1320.47,
+      -345.87
+     ],
+     "b": [
+      1314.6,
+      -366.09
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1314.6,
+      -366.09
+     ],
+     "b": [
+      1309.24,
+      -388.51
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1309.24,
+      -388.51
+     ],
+     "b": [
+      1304.56,
+      -413.6
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1304.56,
+      -413.6
+     ],
+     "b": [
+      1300.67,
+      -441.83
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1300.67,
+      -441.83
+     ],
+     "b": [
+      1297.72,
+      -473.66
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.72,
+      -473.66
+     ],
+     "b": [
+      1295.85,
+      -509.57
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.85,
+      -509.57
+     ],
+     "b": [
+      1295.2,
+      -550.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1321.9,
+      -214.43
+     ],
+     "b": [
+      1422.2359501308285,
+      128.38949628033083
+     ],
+     "offsets": [
       49.2
      ]
+    },
+    {
+     "a": [
+      1369.12,
+      -228.25
+     ],
+     "b": [
+      1363.37,
+      -246.06
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1363.37,
+      -246.06
+     ],
+     "b": [
+      1357.06,
+      -262.77
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1357.06,
+      -262.77
+     ],
+     "b": [
+      1350.36,
+      -278.87
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1350.36,
+      -278.87
+     ],
+     "b": [
+      1343.41,
+      -294.82
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1343.41,
+      -294.82
+     ],
+     "b": [
+      1336.37,
+      -311.1
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1336.37,
+      -311.1
+     ],
+     "b": [
+      1329.41,
+      -328.17
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1329.41,
+      -328.17
+     ],
+     "b": [
+      1322.68,
+      -346.52
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1322.68,
+      -346.52
+     ],
+     "b": [
+      1316.33,
+      -366.6
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1316.33,
+      -366.6
+     ],
+     "b": [
+      1310.53,
+      -388.89
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1310.53,
+      -388.89
+     ],
+     "b": [
+      1305.43,
+      -413.86
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1305.43,
+      -413.86
+     ],
+     "b": [
+      1301.19,
+      -441.98
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1301.19,
+      -441.98
+     ],
+     "b": [
+      1297.97,
+      -473.74
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1297.97,
+      -473.74
+     ],
+     "b": [
+      1295.92,
+      -509.58
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.92,
+      -509.58
+     ],
+     "b": [
+      1295.2,
+      -550.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1290.6,
+      -470.0
+     ],
+     "b": [
+      1290.6,
+      -610.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
+    },
+    {
+     "a": [
+      1295.2,
+      -470.0
+     ],
+     "b": [
+      1295.2,
+      -610.0
+     ],
+     "offsets": [
+      0
+     ],
+     "clip": false
     }
    ],
-   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's."
+   "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's.",
+   "feather_m": 15,
+   "lanes": true
   },
   {
    "id": "ic_breakwater_1871",
@@ -9505,7 +11789,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "the plan draws the trestle and breakwater east of the lagoon"
     }
-   ]
+   ],
+   "lanes": true
   },
   {
    "id": "lake_park_fill_1871",
@@ -9580,7 +11865,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "LAKE PARK printed on the strip, the lagoon beyond it"
     }
-   ]
+   ],
+   "lanes": true
   },
   {
    "id": "the_sands_1871",
@@ -9591,40 +11877,848 @@
    "kind": "sand",
    "outline": [
     [
-     1634.54,
-     184.61
+     1634.5,
+     184.6
     ],
     [
-     1707.25,
-     315.91
+     1639.4,
+     193.4
     ],
     [
-     1559.08,
-     644.06
+     1644.2,
+     202.1
     ],
     [
-     1357.52,
-     1070.66
+     1649.1,
+     210.9
+    ],
+    [
+     1653.9,
+     219.6
+    ],
+    [
+     1658.8,
+     228.4
+    ],
+    [
+     1663.6,
+     237.1
+    ],
+    [
+     1668.5,
+     245.9
+    ],
+    [
+     1673.3,
+     254.6
+    ],
+    [
+     1678.2,
+     263.4
+    ],
+    [
+     1683.0,
+     272.1
+    ],
+    [
+     1687.9,
+     280.9
+    ],
+    [
+     1692.7,
+     289.6
+    ],
+    [
+     1697.6,
+     298.4
+    ],
+    [
+     1702.4,
+     307.2
+    ],
+    [
+     1707.2,
+     315.9
+    ],
+    [
+     1703.1,
+     325.0
+    ],
+    [
+     1699.0,
+     334.1
+    ],
+    [
+     1694.9,
+     343.3
+    ],
+    [
+     1690.8,
+     352.4
+    ],
+    [
+     1686.7,
+     361.5
+    ],
+    [
+     1682.6,
+     370.6
+    ],
+    [
+     1678.4,
+     379.7
+    ],
+    [
+     1674.3,
+     388.8
+    ],
+    [
+     1670.2,
+     397.9
+    ],
+    [
+     1666.1,
+     407.1
+    ],
+    [
+     1662.0,
+     416.2
+    ],
+    [
+     1657.9,
+     425.3
+    ],
+    [
+     1653.7,
+     434.4
+    ],
+    [
+     1649.6,
+     443.5
+    ],
+    [
+     1645.5,
+     452.6
+    ],
+    [
+     1641.4,
+     461.8
+    ],
+    [
+     1637.3,
+     470.9
+    ],
+    [
+     1633.2,
+     480.0
+    ],
+    [
+     1629.0,
+     489.1
+    ],
+    [
+     1624.9,
+     498.2
+    ],
+    [
+     1620.8,
+     507.3
+    ],
+    [
+     1616.7,
+     516.4
+    ],
+    [
+     1612.6,
+     525.6
+    ],
+    [
+     1608.5,
+     534.7
+    ],
+    [
+     1604.4,
+     543.8
+    ],
+    [
+     1600.2,
+     552.9
+    ],
+    [
+     1596.1,
+     562.0
+    ],
+    [
+     1592.0,
+     571.1
+    ],
+    [
+     1587.9,
+     580.3
+    ],
+    [
+     1583.8,
+     589.4
+    ],
+    [
+     1579.7,
+     598.5
+    ],
+    [
+     1575.5,
+     607.6
+    ],
+    [
+     1571.4,
+     616.7
+    ],
+    [
+     1567.3,
+     625.8
+    ],
+    [
+     1563.2,
+     634.9
+    ],
+    [
+     1559.1,
+     644.1
+    ],
+    [
+     1554.8,
+     653.1
+    ],
+    [
+     1550.5,
+     662.2
+    ],
+    [
+     1546.2,
+     671.3
+    ],
+    [
+     1541.9,
+     680.4
+    ],
+    [
+     1537.6,
+     689.4
+    ],
+    [
+     1533.3,
+     698.5
+    ],
+    [
+     1529.1,
+     707.6
+    ],
+    [
+     1524.8,
+     716.7
+    ],
+    [
+     1520.5,
+     725.7
+    ],
+    [
+     1516.2,
+     734.8
+    ],
+    [
+     1511.9,
+     743.9
+    ],
+    [
+     1507.6,
+     753.0
+    ],
+    [
+     1503.3,
+     762.1
+    ],
+    [
+     1499.0,
+     771.1
+    ],
+    [
+     1494.8,
+     780.2
+    ],
+    [
+     1490.5,
+     789.3
+    ],
+    [
+     1486.2,
+     798.4
+    ],
+    [
+     1481.9,
+     807.4
+    ],
+    [
+     1477.6,
+     816.5
+    ],
+    [
+     1473.3,
+     825.6
+    ],
+    [
+     1469.0,
+     834.7
+    ],
+    [
+     1464.7,
+     843.7
+    ],
+    [
+     1460.4,
+     852.8
+    ],
+    [
+     1456.2,
+     861.9
+    ],
+    [
+     1451.9,
+     871.0
+    ],
+    [
+     1447.6,
+     880.1
+    ],
+    [
+     1443.3,
+     889.1
+    ],
+    [
+     1439.0,
+     898.2
+    ],
+    [
+     1434.7,
+     907.3
+    ],
+    [
+     1430.4,
+     916.4
+    ],
+    [
+     1426.1,
+     925.4
+    ],
+    [
+     1421.8,
+     934.5
+    ],
+    [
+     1417.6,
+     943.6
+    ],
+    [
+     1413.3,
+     952.7
+    ],
+    [
+     1409.0,
+     961.7
+    ],
+    [
+     1404.7,
+     970.8
+    ],
+    [
+     1400.4,
+     979.9
+    ],
+    [
+     1396.1,
+     989.0
+    ],
+    [
+     1391.8,
+     998.0
+    ],
+    [
+     1387.5,
+     1007.1
+    ],
+    [
+     1383.3,
+     1016.2
+    ],
+    [
+     1379.0,
+     1025.3
+    ],
+    [
+     1374.7,
+     1034.4
+    ],
+    [
+     1370.4,
+     1043.4
+    ],
+    [
+     1366.1,
+     1052.5
+    ],
+    [
+     1361.8,
+     1061.6
+    ],
+    [
+     1357.5,
+     1070.7
+    ],
+    [
+     1351.7,
+     1079.1
+    ],
+    [
+     1345.9,
+     1087.6
+    ],
+    [
+     1340.2,
+     1096.1
+    ],
+    [
+     1334.4,
+     1104.6
+    ],
+    [
+     1328.6,
+     1113.0
+    ],
+    [
+     1322.8,
+     1121.5
     ],
     [
      1317.0,
      1130.0
     ],
     [
-     1226.5,
-     1076.4
+     1236.8,
+     1083.5
     ],
     [
-     1260.5,
-     1028.3
+     1263.8,
+     1089.4
     ],
     [
-     1460.9,
-     604.1
+     1282.7,
+     1089.9
     ],
     [
-     1601.5,
-     300.5
+     1297.4,
+     1087.5
+    ],
+    [
+     1303.2,
+     1079.0
+    ],
+    [
+     1309.0,
+     1070.6
+    ],
+    [
+     1289.4,
+     1044.8
+    ],
+    [
+     1300.6,
+     1040.0
+    ],
+    [
+     1315.9,
+     1045.6
+    ],
+    [
+     1320.2,
+     1036.5
+    ],
+    [
+     1332.8,
+     1031.3
+    ],
+    [
+     1337.1,
+     1022.3
+    ],
+    [
+     1281.1,
+     984.7
+    ],
+    [
+     1305.1,
+     984.9
+    ],
+    [
+     1327.5,
+     984.4
+    ],
+    [
+     1331.8,
+     975.4
+    ],
+    [
+     1336.1,
+     966.3
+    ],
+    [
+     1344.4,
+     959.1
+    ],
+    [
+     1361.9,
+     956.3
+    ],
+    [
+     1366.2,
+     947.2
+    ],
+    [
+     1370.5,
+     938.1
+    ],
+    [
+     1319.7,
+     903.0
+    ],
+    [
+     1331.7,
+     897.6
+    ],
+    [
+     1350.9,
+     895.6
+    ],
+    [
+     1375.7,
+     896.2
+    ],
+    [
+     1395.4,
+     894.4
+    ],
+    [
+     1399.6,
+     885.3
+    ],
+    [
+     1403.9,
+     876.2
+    ],
+    [
+     1384.8,
+     856.1
+    ],
+    [
+     1389.1,
+     847.0
+    ],
+    [
+     1358.3,
+     821.3
+    ],
+    [
+     1362.5,
+     812.2
+    ],
+    [
+     1378.1,
+     808.5
+    ],
+    [
+     1382.4,
+     799.4
+    ],
+    [
+     1420.3,
+     806.2
+    ],
+    [
+     1424.6,
+     797.2
+    ],
+    [
+     1428.9,
+     788.1
+    ],
+    [
+     1435.5,
+     780.1
+    ],
+    [
+     1448.8,
+     775.3
+    ],
+    [
+     1453.1,
+     766.2
+    ],
+    [
+     1457.3,
+     757.1
+    ],
+    [
+     1405.4,
+     721.5
+    ],
+    [
+     1421.5,
+     718.0
+    ],
+    [
+     1438.7,
+     715.0
+    ],
+    [
+     1467.7,
+     717.6
+    ],
+    [
+     1472.0,
+     708.5
+    ],
+    [
+     1476.3,
+     699.4
+    ],
+    [
+     1480.6,
+     690.3
+    ],
+    [
+     1497.6,
+     687.3
+    ],
+    [
+     1501.9,
+     678.2
+    ],
+    [
+     1506.2,
+     669.2
+    ],
+    [
+     1454.2,
+     633.5
+    ],
+    [
+     1458.5,
+     624.4
+    ],
+    [
+     1496.5,
+     631.3
+    ],
+    [
+     1514.7,
+     628.8
+    ],
+    [
+     1518.7,
+     620.3
+    ],
+    [
+     1522.9,
+     611.2
+    ],
+    [
+     1519.7,
+     598.8
+    ],
+    [
+     1523.8,
+     589.7
+    ],
+    [
+     1528.0,
+     580.6
+    ],
+    [
+     1485.2,
+     550.3
+    ],
+    [
+     1489.3,
+     541.2
+    ],
+    [
+     1528.7,
+     548.0
+    ],
+    [
+     1543.1,
+     543.5
+    ],
+    [
+     1547.2,
+     534.4
+    ],
+    [
+     1551.3,
+     525.3
+    ],
+    [
+     1556.2,
+     516.5
+    ],
+    [
+     1560.3,
+     507.4
+    ],
+    [
+     1564.4,
+     498.2
+    ],
+    [
+     1568.5,
+     489.1
+    ],
+    [
+     1526.4,
+     459.1
+    ],
+    [
+     1530.5,
+     450.0
+    ],
+    [
+     1575.2,
+     459.2
+    ],
+    [
+     1590.2,
+     455.0
+    ],
+    [
+     1594.3,
+     445.9
+    ],
+    [
+     1598.4,
+     436.8
+    ],
+    [
+     1602.5,
+     427.7
+    ],
+    [
+     1555.2,
+     395.3
+    ],
+    [
+     1559.3,
+     386.2
+    ],
+    [
+     1563.4,
+     377.1
+    ],
+    [
+     1567.5,
+     368.0
+    ],
+    [
+     1571.6,
+     358.9
+    ],
+    [
+     1575.7,
+     349.7
+    ],
+    [
+     1579.9,
+     340.6
+    ],
+    [
+     1602.6,
+     339.9
+    ],
+    [
+     1641.0,
+     346.3
+    ],
+    [
+     1645.1,
+     337.2
+    ],
+    [
+     1649.2,
+     328.0
+    ],
+    [
+     1600.4,
+     295.0
+    ],
+    [
+     1604.6,
+     285.9
+    ],
+    [
+     1608.7,
+     276.8
+    ],
+    [
+     1650.7,
+     329.1
+    ],
+    [
+     1645.9,
+     320.4
+    ],
+    [
+     1641.0,
+     311.6
+    ],
+    [
+     1606.9,
+     319.1
+    ],
+    [
+     1602.0,
+     310.3
+    ],
+    [
+     1583.1,
+     309.4
+    ],
+    [
+     1578.2,
+     300.7
+    ],
+    [
+     1573.4,
+     291.9
+    ],
+    [
+     1595.8,
+     268.0
+    ],
+    [
+     1591.0,
+     259.3
+    ],
+    [
+     1586.1,
+     250.5
+    ],
+    [
+     1564.5,
+     251.1
+    ],
+    [
+     1549.1,
+     248.1
+    ],
+    [
+     1544.3,
+     239.4
     ],
     [
      1539.4,
@@ -9637,7 +12731,7 @@
    "grade": "documented",
    "position_grade": "documented",
    "surface_grade": "documented",
-   "placed_by": "the 1870 plan's lake shore from the north pier to Chicago Avenue, 95 m inland",
+   "placed_by": "the 1870 plan's lake shore from the north pier to Chicago Avenue, up to 95 m inland and stopping short of the blocks' houses",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -9648,7 +12742,9 @@
      "locator": "the 1868 view draws a broad sand beach along the North Side's shore"
     }
    ],
-   "note": "How far inland the sand runs (95 m) is read off the 1868 view, not measured."
+   "note": "How far inland the sand runs (up to 95 m) is read off the 1868 view, not measured; it stops 6 m short of the houses, which stand on ordinary ground.",
+   "feather_m": 25,
+   "lanes": true
   },
   {
    "id": "northwestern_wells_depot_1871",
@@ -9732,7 +12828,9 @@
      ]
     }
    ],
-   "note": "The depot's and freight house's places on the ground and the tracks are this project's."
+   "note": "The depot's and freight house's places on the ground and the tracks are this project's.",
+   "feather_m": 15,
+   "lanes": true
   },
   {
    "id": "michigan_southern_yard_1871",
@@ -9818,7 +12916,176 @@
      ]
     }
    ],
-   "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots."
+   "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots.",
+   "feather_m": 20,
+   "lanes": true
+  },
+  {
+   "id": "fort_wayne_depot_yard_1871",
+   "name": "The Union Depot's yard",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "clears": true,
+   "outline": [
+    [
+     -136.6,
+     -549.2
+    ],
+    [
+     -86.0,
+     -549.2
+    ],
+    [
+     -84.0,
+     -558.2
+    ],
+    [
+     -79.2,
+     -591.4
+    ],
+    [
+     -75.2,
+     -590.8
+    ],
+    [
+     -73.3,
+     -624.3
+    ],
+    [
+     -68.5,
+     -657.5
+    ],
+    [
+     -63.6,
+     -690.6
+    ],
+    [
+     -58.8,
+     -723.8
+    ],
+    [
+     -57.8,
+     -723.6
+    ],
+    [
+     -53.9,
+     -756.9
+    ],
+    [
+     -49.1,
+     -790.0
+    ],
+    [
+     -46.0,
+     -810.0
+    ],
+    [
+     -132.2,
+     -810.0
+    ]
+   ],
+   "where": "between Canal Street and the river, Madison Street to Adams Street, the West Side",
+   "surface": "cinders and ballast, the depot's tracks and coach-yard",
+   "says": "The Pittsburgh, Fort Wayne & Chicago's ground behind the Union Depot: its tracks, the coach-yard by Adams Street, and the freight house along the bank. Saved on the Saturday night before the great fire by pulling down the sheds nearest the flames.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "inferred",
+   "placed_by": "the ground the 1870 plan leaves between Canal Street's east walk, the river's quays, Madison Street and Adams Street",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: 'The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street, and reached to the passenger and freight depots, south of Madison Street'; north of Adams 'the sheds and coach-yard of the railroad'; 'An iron viaduct spanned the tracks from Canal Street to the bridge, along Adams Street'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 148: the freight house 'from Madison Street, along the river bank, to Adams Street'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -85.88,
+      -546
+     ],
+     "b": [
+      -45.74,
+      -812
+     ],
+     "offsets": [
+      13.0,
+      17.6,
+      22.2,
+      26.8,
+      31.4,
+      36.0
+     ]
+    }
+   ],
+   "note": "The yard's tracks, their number and spacing, and the coach-yard's extent are this project's."
+  },
+  {
+   "id": "fort_wayne_line_canal_1871",
+   "name": "The Fort Wayne's tracks east of Canal Street",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "clears": true,
+   "polys": [
+    {
+     "kind": "cinders",
+     "pts": [
+      [
+       -97.5,
+       -810.9
+      ],
+      [
+       -85.5,
+       -811.1
+      ],
+      [
+       -91.0,
+       -1093.1
+      ],
+      [
+       -103.0,
+       -1092.9
+      ]
+     ]
+    }
+   ],
+   "where": "east of Canal Street, Adams Street to Van Buren Street",
+   "surface": "the line's cinder bed, two tracks",
+   "says": "The Pittsburgh, Fort Wayne & Chicago's line into the Union Depot, through the coal, wood and lumber yards east of Canal Street. The Saturday fire of 7 October burned across it between Adams and Van Buren.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "40 m east of Canal Street's building line, Adams Street to Van Buren Street",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Burning of Chicago, p. 705: between Jackson and Van Buren, 'Extensive coal and wood yards occupied most of the space between the river and Canal Street ... The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -91.5,
+      -811.0
+     ],
+     "b": [
+      -97.0,
+      -1093.0
+     ],
+     "offsets": [
+      -2.3,
+      2.3
+     ]
+    }
+   ],
+   "note": "Where in the lots the line ran is this project's: the source says only that it crossed the lots east of Canal Street."
   },
   {
    "id": "lumber_district_1871",
@@ -9829,12 +13096,12 @@
    "kind": "lumber",
    "outline": [
     [
-     -750,
-     -3955
+     -680,
+     -3790
     ],
     [
-     -2310,
-     -3955
+     -2380,
+     -3790
     ],
     [
      -2310,
@@ -9899,7 +13166,7 @@
    "grade": "documented",
    "position_grade": "inferred",
    "surface_grade": "reconstructed",
-   "placed_by": "the 1870 plan's South Branch from Halsted Street to Reuben Street, north to a block beyond Twenty-second Street",
+   "placed_by": "the 1870 plan's South Branch from Halsted Street to Reuben Street, north to a block beyond Twenty-second Street; its edge frays over about 130 m into the lots round it, a district of yards and workers' cottages on trodden ground",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
@@ -9910,7 +13177,10 @@
      "locator": "p. 582: the South Branch Dock Company 'purchased large tracts of land in the region now known as the lumber district, and, by making slips and docking the property, made a valuable and remunerative district'"
     }
    ],
-   "note": "The slips themselves are not cut into the plan's bank; how far north the yards ran, and the piles' rows, are this project's."
+   "note": "The slips themselves are not cut into the plan's bank; how far north the yards ran, and the piles' rows, are this project's.",
+   "feather_m": 130,
+   "lanes": true,
+   "alleys_m": 5
   },
   {
    "id": "river_docks_1871",
@@ -10071,7 +13341,8 @@
      ]
     }
    ],
-   "note": "The yards' tracks are drawn in even bunches; which ran where is this project's."
+   "note": "The yards' tracks are drawn in even bunches; which ran where is this project's.",
+   "feather_m": 35
   },
   {
    "id": "ic_yards_1904",
@@ -10585,12 +13856,12 @@
    "years": [
     "1871"
    ],
-   "kind": "lane",
+   "kind": "cinder_lane",
    "ticket": "T-3888",
    "liberty": "L-1871-birdseye-edges-3888",
    "polys": [
     {
-     "kind": "lane",
+     "kind": "cinder_lane",
      "pts": [
       [
        1171.2,
@@ -10611,7 +13882,7 @@
      ]
     },
     {
-     "kind": "lane",
+     "kind": "cinder_lane",
      "pts": [
       [
        1127.0,
@@ -10782,7 +14053,7 @@
      ]
     },
     {
-     "kind": "lane",
+     "kind": "cinder_lane",
      "pts": [
       [
        1241.7,
@@ -10878,6 +14149,140 @@
       [
        1205.2,
        -40.59
+      ]
+     ]
+    },
+    {
+     "kind": "cinders",
+     "role": "throat",
+     "pts": [
+      [
+       1232.9,
+       -230.94
+      ],
+      [
+       1233.28,
+       -233.0
+      ],
+      [
+       1235.22,
+       -236.1
+      ],
+      [
+       1238.47,
+       -240.56
+      ],
+      [
+       1242.76,
+       -246.7
+      ],
+      [
+       1247.85,
+       -254.84
+      ],
+      [
+       1253.49,
+       -265.28
+      ],
+      [
+       1259.41,
+       -278.35
+      ],
+      [
+       1265.36,
+       -294.36
+      ],
+      [
+       1271.1,
+       -313.63
+      ],
+      [
+       1276.36,
+       -336.48
+      ],
+      [
+       1280.9,
+       -363.23
+      ],
+      [
+       1284.45,
+       -394.19
+      ],
+      [
+       1286.77,
+       -429.67
+      ],
+      [
+       1287.6,
+       -470.0
+      ],
+      [
+       1287.6,
+       -610.0
+      ],
+      [
+       1298.2,
+       -610.0
+      ],
+      [
+       1298.2,
+       -550.0
+      ],
+      [
+       1298.92,
+       -509.58
+      ],
+      [
+       1300.97,
+       -473.74
+      ],
+      [
+       1304.19,
+       -441.98
+      ],
+      [
+       1308.43,
+       -413.86
+      ],
+      [
+       1313.53,
+       -388.89
+      ],
+      [
+       1319.33,
+       -366.6
+      ],
+      [
+       1325.68,
+       -346.52
+      ],
+      [
+       1332.41,
+       -328.17
+      ],
+      [
+       1339.37,
+       -311.1
+      ],
+      [
+       1346.41,
+       -294.82
+      ],
+      [
+       1353.36,
+       -278.87
+      ],
+      [
+       1360.06,
+       -262.77
+      ],
+      [
+       1366.37,
+       -246.06
+      ],
+      [
+       1372.12,
+       -228.25
       ]
      ]
     }

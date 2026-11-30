@@ -539,6 +539,8 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
+step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
+  node tools/test_street_canopy_t3885.mjs
 step "A Season chosen in town re-grows the woods, parkway trees and front yards on the in-town 40 ms budget (T-3867)" \
   node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
@@ -799,6 +801,10 @@ step "The vessels' rows are what their layer writes: the 1835 schooners of the M
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
   node tools/test_vessels.mjs
+step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
+  python3 tools/lay_fleet_1871.py --check
+step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
+  node tools/test_fleet_1871.mjs
 step "A seated driver breathes, looks round and holds his reins, bounded and deterministic, on the real 1904 driver (T-1790)" \
   node tools/test_driver_life.mjs
 step "People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)" \
@@ -827,6 +833,8 @@ step "The fire night's scenes about the visitor in free roam: on the street they
   node tools/test_fire_scenes.mjs
 step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
   node tools/test_after_fire.mjs
+step "The Great Fire's buildings come down in pieces: a frame house's roof falls in before its walls go, section by section a face at a time inside the fire file's fall window, two in five chimneys drop after; a stone or brick block's roof falls in, its walls thrown down only where the fire file throws them and its whole shells kept; the shader cuts the sections the pieces show; every kit's walls, roof and chimney read; a wall goes over in a second or two and is heard once, brick breaks to rubble, a roof drops with a whoosh, the pool holds by detail (T-3891)" \
+  node tools/test_fire_collapse.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
@@ -2279,10 +2287,10 @@ selftest "…and a lifted picket, a 6 mm rail, a curb across the gate, a one-hin
 # solid footprint stands across. The 1600 and 1700 blocks' houses that fail it today are in its
 # PENDING list, each naming the lane that fixes it (T-3204, T-3205); a pending house that passes
 # fails the gate until it is taken out.
-step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the walker can follow (T-3206)" \
+step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the walker can follow and that stands clear of the lawn (T-3206, T-3883)" \
   python3 tools/check_house_walks.py --check
 
-selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint across it, a coping run across it and a stale PENDING entry are each refused" \
+selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint across it, a coping run across it, ground through its flags and a stale PENDING entry are each refused" \
   python3 tools/check_house_walks.py --self-test
 
 # T-2320. ...and what stands at the back of the lot. The K12 kit's parts are sized in

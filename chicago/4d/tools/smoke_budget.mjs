@@ -334,6 +334,8 @@ const COVERAGE = [
   ['renderers/web/js/boats.js', [2], 'the boats on the river (T-0063)'],
   ['renderers/web/js/vessels.js', [2], 'the vessels on the river and the lake, their crews and circuits (T-3612)'],
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
+  ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
+  ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
   ['data/frontage/', [2], 'the frontage records'],
@@ -745,6 +747,8 @@ const COVERAGE = [
   // stop dated in the fire, or api.fire.set); the smoke body walks 1835 and never sets one.
   // tools/qa_city_fire_1871.mjs drives it at both viewports; tools/fire_1871.py holds the data.
   ['renderers/web/js/city-fire.js', NONE, 'the 1871 Great Fire as drawn: qa_city_fire_1871.mjs'],
+  // T-3891: the burnt buildings coming down in pieces; city-fire.js alone imports it.
+  ['renderers/web/js/fire-collapse.js', NONE, 'the burnt buildings coming down (T-3891): qa_city_fire_1871.mjs, qa_fire_collapse_t3891.mjs, test_fire_collapse.mjs'],
   ['renderers/web/js/fire-map.js', NONE, 'the 1871 Great Fire\u2019s map and clock: qa_city_fire_1871.mjs, fire_1871.py --check'],
   ['renderers/web/js/fire-mass.js', NONE, 'where a named structure\u2019s flames may stand (T-3802): qa_city_fire_1871.mjs --self-test'],
   ['renderers/web/js/fire-goods.js', NONE, 'the 1871 families\u2019 goods the fire burns (T-3751): qa_city_fire_1871.mjs, check_fire_jaunt.mjs'],

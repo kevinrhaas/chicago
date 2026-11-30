@@ -127,6 +127,24 @@
       "asset": "gltf/batehams_yard_1871__yard_1871.glb"
     },
     {
+      "id": "bigelow_house_1871",
+      "name": "The Bigelow House, Dearborn and Adams Streets",
+      "sidecar": "sidecars/1871/bigelow_house_1871.json",
+      "asset": "gltf/bigelow_house_1871__hotel_1871.glb"
+    },
+    {
+      "id": "booksellers_row_1871",
+      "name": "Booksellers' Row, State Street",
+      "sidecar": "sidecars/1871/booksellers_row_1871.json",
+      "asset": "gltf/booksellers_row_1871__row_1869_1871.glb"
+    },
+    {
+      "id": "briggs_house_1871",
+      "name": "The Briggs House, Randolph Street and Fifth Avenue",
+      "sidecar": "sidecars/1871/briggs_house_1871.json",
+      "asset": "gltf/briggs_house_1871__hotel_1853_1871.glb"
+    },
+    {
       "id": "cemetery_dead_house_1871",
       "name": "The cemetery's dead-house",
       "sidecar": "sidecars/1871/cemetery_dead_house_1871.json",
@@ -149,6 +167,12 @@
       "name": "The Water Works engine house (W. W. Boyington, 1869), Pine Street at Chicago Avenue",
       "sidecar": "sidecars/1871/chicago_pumping_station_1871.json",
       "asset": "gltf/chicago_pumping_station_1871__works_1869_1871.glb"
+    },
+    {
+      "id": "chicago_times_building_1871",
+      "name": "The Chicago Times building, Dearborn Street",
+      "sidecar": "sidecars/1871/chicago_times_building_1871.json",
+      "asset": "gltf/chicago_times_building_1871__office_1871.glb"
     },
     {
       "id": "chicago_water_tower_1871",
@@ -205,10 +229,22 @@
       "asset": "gltf/dalton_shed_1871__shed_1871.glb"
     },
     {
+      "id": "drake_block_1871",
+      "name": "The Drake Block, Wabash Avenue and Washington Street",
+      "sidecar": "sidecars/1871/drake_block_1871.json",
+      "asset": "gltf/drake_block_1871__block_1871.glb"
+    },
+    {
       "id": "field_leiter_1871",
       "name": "Field, Leiter & Co., State and Washington Streets",
       "sidecar": "sidecars/1871/field_leiter_1871.json",
       "asset": "gltf/field_leiter_1871__store_1868_1871.glb"
+    },
+    {
+      "id": "first_national_bank_1871",
+      "name": "The First National Bank, State and Washington Streets",
+      "sidecar": "sidecars/1871/first_national_bank_1871.json",
+      "asset": "gltf/first_national_bank_1871__bank_1868_1871.glb"
     },
     {
       "id": "forbes_cottage_1871",
@@ -227,6 +263,18 @@
       "name": "The lake shore sands",
       "sidecar": "sidecars/1871/lake_shore_sands_1871.json",
       "asset": "gltf/lake_shore_sands_1871__shore_1860_1871.glb"
+    },
+    {
+      "id": "merchants_insurance_building_1871",
+      "name": "The Merchants' Insurance Company's Building, LaSalle and Washington Streets",
+      "sidecar": "sidecars/1871/merchants_insurance_building_1871.json",
+      "asset": "gltf/merchants_insurance_building_1871__office_1870_1871.glb"
+    },
+    {
+      "id": "michigan_avenue_hotel_1871",
+      "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street",
+      "sidecar": "sidecars/1871/michigan_avenue_hotel_1871.json",
+      "asset": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.glb"
     },
     {
       "id": "ogden_house_1871",
@@ -263,6 +311,12 @@
       "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets",
       "sidecar": "sidecars/1871/parmelee_stables_1871.json",
       "asset": "gltf/parmelee_stables_1871__stable_1871.glb"
+    },
+    {
+      "id": "post_office_custom_house_1871",
+      "name": "The Post Office and Custom House, Dearborn and Monroe Streets",
+      "sidecar": "sidecars/1871/post_office_custom_house_1871.json",
+      "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb"
     },
     {
       "id": "pumping_works_grounds_1871",
@@ -317,6 +371,12 @@
       "name": "Dennis Sullivan's house, 134 DeKoven Street",
       "sidecar": "sidecars/1871/sullivan_house_1871.json",
       "asset": "gltf/sullivan_house_1871__house_1871.glb"
+    },
+    {
+      "id": "terrace_row_1871",
+      "name": "Terrace Row, Michigan Avenue",
+      "sidecar": "sidecars/1871/terrace_row_1871.json",
+      "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb"
     },
     {
       "id": "tremont_house_1871",

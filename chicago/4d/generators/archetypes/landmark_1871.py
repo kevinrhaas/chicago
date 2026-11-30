@@ -924,13 +924,17 @@ def tower(m: Mesh, t, conf):
         ring = [(cx + R * math.cos(rot + 2 * math.pi * i / sides), cy + R * math.sin(rot + 2 * math.pi * i / sides))
                 for i in range(sides)]
         side_len = 2 * R * math.sin(math.pi / sides)
-        op = st.get("openings")
+        # T-3886: a stage's `openings` may be a list, each naming its own faces (the First
+        # National Bank's cut corner has its door on the diagonal and windows either side)
+        op_list = st.get("openings")
+        op_list = op_list if isinstance(op_list, list) else [op_list]
         for i in range(sides):
             a, b = ring[i], ring[(i + 1) % sides]
             tx, ty = (b[0] - a[0]) / side_len, (b[1] - a[1]) / side_len
             fr = Frame(a, (tx, ty), (ty, -tx))
             ops = []
-            if op and (op.get("faces") is None or i in op["faces"]):
+            op = next((o for o in op_list if o and (o.get("faces") is None or i in o["faces"])), None)
+            if op:
                 n = op.get("count", 1)
                 for k in range(n):
                     o = {"kind": op.get("kind", "round"), "w": op.get("w", side_len * 0.45),
