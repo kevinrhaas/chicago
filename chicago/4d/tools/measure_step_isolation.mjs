@@ -85,7 +85,9 @@ export function toolOf(command) {
   // The leading boundary allows a QUOTE as well as whitespace: check.sh really does
   // carry `sh -c 'python3 tools/select_resident_research_pilot.py --self-test …'`, and a
   // \s-only boundary silently skipped it — caught by this tool's own self-test.
-  const m = /(?:^|[\s'"])(?:python3|node)\s+(tools\/[A-Za-z0-9_.\-]+\.(?:py|mjs))(?:[\s'"]|$)/.exec(command);
+  // T-3870: `python3 -I tools/x.py` (isolated mode) is the same tool; the two 1871 street
+  // writers run that way and were unkeyed.
+  const m = /(?:^|[\s'"])(?:python3(?:\s+-I)?|node)\s+(tools\/[A-Za-z0-9_.\-]+\.(?:py|mjs))(?:[\s'"]|$)/.exec(command);
   return m ? m[1] : null;
 }
 

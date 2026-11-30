@@ -45,7 +45,7 @@ import { storyTimeline, renderStory } from '../inspect-story.js';
 import { formerResidentsBlock } from './former-residents.js';
 import { count as countField } from '../field-log.js'; // T-2660
 import { designModel, renderDesign } from '../inspect-design.js';
-import { MODE_ATTR } from '../researcher.js';
+import { MODE_ATTR, EXPERT_ATTR } from '../researcher.js';
 import { personModel, renderPersonCard } from '../person-card.js';
 import { readingTabs } from '../reading-level.js';
 
@@ -80,7 +80,12 @@ const TAB_ICON = {
 };
 /** T-3022: the tabs only Expert research shows (Settings; js/researcher.js). They are drawn
  *  for every building and marked `data-researcher`, so the switch shows or hides them in place. */
-const EXPERT_TABS = new Set(['research']);
+const EXPERT_TABS = new Set(['research', 'design', 'story', 'details']);
+/** T-3897 (Kevin, 2026-11-29: "the click and multiple panels with examine and inspect is
+ *  confusing"): the simple card is Overview, People, Photos and Sources. Design, Timeline and
+ *  Details come back with Expert mode, as Research does; they are visitor writing, so they are
+ *  marked `data-expert` (still linted) where Research is `data-researcher`. */
+const RESEARCH_TABS = new Set(['research']);
 const expertOn = (doc) => !!doc?.documentElement?.hasAttribute?.(MODE_ATTR);
 
 function el(doc, tag, cls, text) {
@@ -375,7 +380,7 @@ function render(root, ctx) {
     b.setAttribute('role', 'tab');
     b.id = `insp-tab-${key}`;
     b.setAttribute('aria-controls', `insp-pane-${key}`);
-    if (EXPERT_TABS.has(key)) b.setAttribute('data-researcher', '');
+    if (EXPERT_TABS.has(key)) b.setAttribute(RESEARCH_TABS.has(key) ? 'data-researcher' : EXPERT_ATTR, '');
     bar.append(b);
     const pane = el(doc, 'section', `insp-pane${key === 'overview' ? '' : ' insp-card-pane'}`);
     pane.id = `insp-pane-${key}`;

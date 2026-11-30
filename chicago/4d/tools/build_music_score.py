@@ -106,6 +106,26 @@ for id, use, jaunts, txt in [
     kind = "fire" if id.startswith("fire-") else "jaunt"
     themes = ["mystery"] if id.endswith("inquiry") else ["remembrance", "portage"] if id.startswith("fire-") else ["portage"]
     cue(id, kind, "bed", themes, use, bed(id.split("-")[-1].title(), "1871", txt), jaunts, "1871")
+# T-3889 (owner, 2026-11-29: "dramatic and exciting music for the time travel sequences based on
+# year"): the arrival's time portal. One 60 s cue per stretch of the trip (js/transit-music.js
+# ERA_BANDS), each the Portage hook driven hard in that era's own band, so the trip stays in one
+# voice while the period changes under it. Not narrator beds: these lead, build and loop.
+PORTAL = "rushing through a time portal, driving and exciting, heroic and wondrous, a sense of great speed"
+PORTALN = ["soft", "sparse", "ambient", "slow", "sad", "sleepy", "battle", "war drums", "victory fanfare"]
+def portal(era, colour):
+    g = G + (ERA[era] if era else []) + [PORTAL]
+    n = N + (ERAN[era] if era else []) + PORTALN
+    return {"positive_global_styles": g, "negative_global_styles": n, "sections": [
+      sec("Surge", 12, "a rising string ostinato and a swelling timpani roll, ticking pizzicato like a great clock, the energy climbing fast", colour),
+      sec("Drive", 30, "a driving ostinato at about 140 beats per minute under pounding timpani; soaring French horns state " + HOOK + ", bold and soaring, wonder rather than victory", colour),
+      sec("Onward", 18, "the drive keeps going at full speed, the hook answered by the lead instruments, ending on a held chord that can loop straight back to the start", colour)]}
+for era, use, colour in [
+  (None, "the present, the first stretch of every trip", "modern cinematic orchestra at full power, bright brass and shimmering high strings"),
+  ("1904", "the Prairie Avenue years, 1880 to 1945", "romantic orchestra with a ragtime piano racing in octaves"),
+  ("1871", "the wooden city, 1850 to 1879", "a saxhorn brass band and cornet leading, church bells ringing out"),
+  ("1835", "the river town, 1820 to 1849", "a fast fiddle and fife over the orchestra, keyed bugle calls"),
+  ("1812", "the fort, before 1820", "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle")]:
+    cue(f"portal-{era or 'now'}", "portal", "statement", ["portage"], f"The arrival's time portal: {use}", portal(era, colour), None, era)
 out = {"version": 1,
  "about": "T-3710 (owner, 2026-11-20): the generated part of the Chicago 4D score, as ElevenLabs Music composition plans through fal (the owner picked ElevenLabs over MiniMax v2.5 and Stable Audio). The main theme is a FIXED recording the owner chose (THEME-FINAL-portage-main-title.mp3); the title, ident, stings and overtures are cut from or built around it, never regenerated. Themes and rules: the Chicago 4D Score doc (https://claude.ai/artifact/ACXQqZ3pvHqLpofx2ZuqUP). Nothing here is played by the app yet. Built by a script; re-run it rather than hand-editing.",
  "models": {"elevenlabs": {"endpoint": "fal-ai/elevenlabs/music", "price": {"usd": 0.6, "per": "minute", "rounded_up": True}, "duration_param": "music_length_ms", "duration_scale": 1000, "duration_range": [3, 600], "output": "audio", "plans": True, "extra": {"force_instrumental": True}}},

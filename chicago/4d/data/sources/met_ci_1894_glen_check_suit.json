@@ -1,0 +1,25 @@
+{
+ "id": "met_ci_1894_glen_check_suit",
+ "type": "photograph",
+ "citation": "Suit, British, 1894, wool. The Metropolitan Museum of Art, The Costume Institute, 2009.300.548a–c, Brooklyn Museum Costume Collection at The Metropolitan Museum of Art, Gift of the Brooklyn Museum, 2009; Designated Purchase Fund, 1983; the museum's open-access object photograph.",
+ "author": "The Metropolitan Museum of Art (object photograph)",
+ "date": "1894",
+ "describes_date": "1894",
+ "repository": "The Metropolitan Museum of Art, The Costume Institute; object 159090 in the museum's collection API (isPublicDomain: true), images at images.metmuseum.org.",
+ "url": "https://www.metmuseum.org/art/collection/search/159090",
+ "locator": "The front view on a stand, the trousers beside the coat.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Met's Open Access images of public-domain works are released CC0. Used only as a reference for the kinds of men's clothing dealt to the town's men (T-3553, L-menswear-3553); nothing is traced or sampled from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Viewed 2026-11-29 (T-3553) from the museum's open-access image. The view on a stand, the trousers beside the coat. A man's grey wool suit of 1894 in a small black-and-white check with a pale windowpane overcheck (a Glen check): a single-breasted coat of four buttons cut away below the waist, flap pockets, and trousers of the same cloth; the waistcoat does not show in this view. British, in colour.",
+ "note": "One of the men's clothing references of docs/RESEARCH/menswear-3553/README.md (T-3553).",
+ "what_it_supplies": [
+  "a light grey check suiting with a windowpane overcheck, coat and trousers of the one cloth"
+ ],
+ "what_it_does_not_supply": [
+  "anything about Chicago or anyone drawn in the town",
+  "how often such a garment was worn, or by whom"
+ ]
+}

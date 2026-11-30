@@ -77,9 +77,19 @@ console.log(`town people 1871: ${doc.people.length} people placed on the walks a
   const ctx = JSON.parse(fs.readFileSync(new URL('../data/context/1871.json', import.meta.url)));
   const road = roadHeightOf(ctx.walk_surfaces);
   const { routeFor } = await import('../renderers/web/js/transport-loop.js');
+  // A team routed under the river (T-3887) reads the tunnel's own roadway there;
+  // everywhere else it keeps to the one level street roadway.
+  const { createTunnelWalk } = await import('../renderers/web/js/tunnels-1871-walk.js');
+  const tunnelWalk = createTunnelWalk(JSON.parse(fs.readFileSync(new URL('../data/tunnels/1871.json', import.meta.url))));
   for (const r of loops) {
     const route = routeFor(r.route), ys = new Set();
-    for (let s = 0; s < route.length; s += 2) { const p = route.at(s); ys.add(road(p.e, p.n)); }
+    let under = 0;
+    for (let s = 0; s < route.length; s += 2) {
+      const p = route.at(s);
+      if (r.tunnel_floor && tunnelWalk.roadFloor(p.e, p.n) != null) { under++; continue; }
+      ys.add(road(p.e, p.n));
+    }
     assert(!ys.has(null) && ys.size === 1, `${r.id} runs on one level roadway the whole way round (${[...ys]})`);
+    assert(!r.tunnel_floor || under > 0, `${r.id} is routed through a tunnel and reaches it`);
   }
 }

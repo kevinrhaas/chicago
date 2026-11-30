@@ -18,7 +18,7 @@ function fakeDoc() {
     const fns = {};
     const el = {
       tagName: tag.toUpperCase(), className: '', textContent: '', dataset: {}, attrs: {}, children: [], parentNode: null,
-      hidden: false, tabIndex: 0, focused: 0, classList: { set: new Set(), toggle(c, on) { if (on) this.set.add(c); else this.set.delete(c); }, contains(c) { return this.set.has(c); } },
+      hidden: false, tabIndex: 0, focused: 0, classList: { set: new Set(), add(c) { this.set.add(c); }, toggle(c, on) { if (on) this.set.add(c); else this.set.delete(c); }, contains(c) { return this.set.has(c); } },
       get id() { return this._id; }, set id(v) { this._id = v; byId.set(v, el); },
       get nextSibling() { const p = el.parentNode; return p ? p.children[p.children.indexOf(el) + 1] ?? null : null; },
       setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return this.attrs[k] ?? null; },
@@ -101,6 +101,40 @@ assert.equal(list.parentNode, pJaunts);
 unmount(panel);
 assert.equal(list.parentNode, region, 'unmounting hands everything back too');
 
+// T-3863 (the owner, 2026-11-29): in 1871 Free roam lists the three roams, any reached from inside
+// another, the one the visitor is in marked Now; elsewhere (`roams` null) the one key, as before.
+{
+  let now = 'before';
+  const went = [];
+  const roams = () => ['before', 'fire', 'after'].map((id) => ({ id, current: id === now, go: () => { went.push(id); now = id; } }));
+  const panel2 = doc.make('div');
+  mount(panel2, { api, actions: { ...ctx.actions, roams } });
+  api.jauntsApp.segment('roam');
+  const pR = panel2.children.find((c) => c.id === 'nav-seg-panel-roam');
+  const key = pR.children.find((c) => c.className.split(' ').includes('nav-roam'));
+  const group = pR.children.find((c) => c.className === 'nav-roams');
+  assert.equal(key.hidden, true, 'in 1871 the single Free roam key gives way to the three');
+  assert.equal(group.hidden, false);
+  const marks = () => group.children.map((b) => `${b.dataset.roam}${b.getAttribute('aria-current') === 'true' ? '*' : ''}`).join(' ');
+  assert.equal(marks(), 'before* fire after');
+  assert.ok(group.children[0].children.some((c) => c.className === 'nav-roam-now'), 'the current roam says Now');
+  group.children[1].dispatch('click');
+  assert.deepEqual(went, ['fire']);
+  assert.equal(marks(), 'before fire* after', 'redrawn after a switch: the fire is now current');
+  group.children[2].dispatch('click');
+  assert.equal(marks(), 'before fire after*');
+  group.children[0].dispatch('click');
+  assert.deepEqual(went, ['fire', 'after', 'before'], 'from the days after straight back to the city before');
+  unmount(panel2);
+  const panel3 = doc.make('div');
+  mount(panel3, { api, actions: { ...ctx.actions, roams: () => null } });
+  api.jauntsApp.segment('roam');
+  const pR3 = panel3.children.find((c) => c.id === 'nav-seg-panel-roam');
+  assert.equal(pR3.children.find((c) => c.className === 'nav-roams').hidden, true, 'another year: no roam list');
+  assert.equal(pR3.children.find((c) => c.className.split(' ').includes('nav-roam')).hidden, false);
+  unmount(panel3);
+}
+
 // The page: Navigator Home's three choices; the Welcome card keeps its three. T-3629: Take a
 // Jaunt left Home for the labelled Jaunts tab, and Other years (Jump, off the rail) took its place.
 {
@@ -119,4 +153,4 @@ assert.equal(list.parentNode, region, 'unmounting hands everything back too');
   assert.match(manifest, /load: \(\) => import\('\.\/jaunts-view\.js'\)/, 'Jaunts is a screen, no longer a stub');
 }
 
-console.log('NAV JAUNTS PASS — Jaunts · Go to · Free roam as tabs; the Welcome card\'s list and search lent and handed back in place; Home\'s choices open their segment');
+console.log('NAV JAUNTS PASS — Jaunts · Go to · Free roam as tabs; the Welcome card\'s list and search lent and handed back in place; Home\'s choices open their segment; 1871\'s three roams, the current one marked');

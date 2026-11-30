@@ -10,6 +10,7 @@
 <link rel="preload" as="image" imagesrcset="walk/portal/stills/1835-800.webp 800w, walk/portal/stills/1835.webp 1600w" imagesizes="100vw" type="image/webp">
 <link rel="stylesheet" href="walk/css/skins.css">
 <link rel="stylesheet" href="walk/portal/launch.css">
+<link rel="stylesheet" href="walk/css/time-portal.css">
 <script>/* T-3798: old deep links (/4d/?year=1904&anchor=…) still land in their year, before paint. */(function(){var p=new URLSearchParams(location.search),keep=['skin','utm_source','utm_medium','utm_campaign','signin'];var k=[];p.forEach(function(v,key){k.push(key)});if(k.some(function(key){return keep.indexOf(key)<0})){var y=/^\d{4}$/.test(p.get('year')||'')?p.get('year'):'1835';location.replace(new URL(y+'/'+location.search+location.hash,location.href).href)}})();</script>
 <script src="walk/js/skin.js"></script>
 <script type="module" src="walk/portal/launch.js"></script>
@@ -118,6 +119,6 @@
   </div>
 </dialog>
 
-<div class="launching" id="launching" role="status" aria-live="polite" hidden><p class="launching-eyebrow">TEMPORAL TRANSFER</p><p class="launching-year" id="launching-year"></p><p class="launching-line"><span class="prompt" aria-hidden="true">&gt;</span> <span id="launching-line">LOCK CONFIRMED · LOADING THE TOWN</span><span class="cursor" aria-hidden="true"></span></p></div>
+<div class="launching" id="launching" role="status" aria-live="polite" hidden><div class="time-portal" aria-hidden="true"><i class="tp-arms"></i><i class="tp-arms tp-arms-b"></i><i class="tp-rings"></i><i class="tp-rings tp-rings-b"></i><i class="tp-streaks"></i><i class="tp-core"></i></div><p class="launching-eyebrow">TEMPORAL TRANSFER</p><p class="launching-year" id="launching-year"></p><p class="launching-line"><span class="prompt" aria-hidden="true">&gt;</span> <span id="launching-line">LOCK CONFIRMED · LOADING THE TOWN</span><span class="cursor" aria-hidden="true"></span></p></div>
 </body>
 </html>

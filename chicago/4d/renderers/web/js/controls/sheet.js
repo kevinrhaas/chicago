@@ -41,6 +41,7 @@ export const CONTROL_SHEETS = {
       [['C'], 'the Confidence view'],
       [['G'], 'go to a viewpoint, a building, a corner or a photo'],
       [['M'], 'the whole map'],
+      [['T'], 'the time: set the hour, run the clock faster or slower'],
       [['P'], 'change your pace'],
       [['N'], 'open or close the Navigator'],
       [['1–9'], 'open a Navigator app, in the order of its rail'],
