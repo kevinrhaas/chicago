@@ -352,6 +352,8 @@ def landmark_polys():
             if isinstance(polys, str):
                 polys = json.loads(polys)
             for poly in polys or []:
+                if isinstance(poly, dict):      # build_landmarks writes {kind, pts, ...} per poly
+                    poly = poly.get("pts")
                 if poly and len(poly) >= 3:
                     grounds.append([tuple(map(float, p)) for p in poly])
     return out, grounds
