@@ -4184,14 +4184,14 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "murdoch_house_2130_prairie"
     },
-    "murdoch_house_2130_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "murdoch_house_2130_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 78580,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8a1f0820df831bd915e2eea6926fae0e1b02ef0235145043ae86a4709a58836e",
+      "bytes": 102888,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "6904950f7fca29645b51ccf47386b06f0467bfe5255c54487dcf2f2dce6eab91",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "murdoch_house_2130_prairie_coach_house"
     },
     "new_york_house__frame_1834.glb": {

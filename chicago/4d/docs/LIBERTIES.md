@@ -25104,7 +25104,7 @@ and its draft attributes are gone.
 
 ### L-draft-prairie-20-22-west-2351 — The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state
 
-**Covers:** `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`
+**Covers:** `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`
 **Decision:** the district draft's 20th-22nd block, west side (T-2351, piece 1 of T-2161), run
 by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is invented"
 and "What is not" hold here word for word, reading sheet 35's trace (T-2340) and the T-1842
@@ -25159,6 +25159,7 @@ buildings are T-1937's.
 **Retired in part:** 2100's alley building, the Sherman wagon house and stable, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2100-wagon-house-1937`, under the same id `sherman_house_2100_prairie_coach_house`, as one rectangle under the hip and deck the sheet draws; its draft attributes are gone.
 **Retired in part:** 2112's alley building, the Rothschild barn, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2112-barn-1937`, under the same id `rothschild_house_2112_prairie_coach_house`, as one rectangle between two party walls on the outline and window marks the sheet draws; its draft attributes are gone.
 **Retired in part:** 2120's alley building, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2120-stone-front-1937`, under the same id `house_2120_prairie_coach_house`, as one brick rectangle with a stone front toward the house between two party walls, on the outline and window marks the sheet draws; its draft attributes are gone.
+**Retired in part:** 2130's alley building, the stable the sheet crosses, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2130-stable-1937`, under the same id `murdoch_house_2130_prairie_coach_house`, as one brick rectangle with a stone front toward the house between two party walls, on the outline and window mark the sheet draws; its draft attributes are gone.
 **Retired in part:** the coach house 2108 and 2110 shared, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2108-2110-coach-house-1937`, under the same id `mark_kimball_house_2108_prairie_coach_house`, as one building divided on the lot line under a flat roof; its draft attributes are gone.
 **Ticket:** T-2351 (piece 1 of T-2161, the district draft's 20th-22nd block).
 **Review:** `docs/RESEARCH/prairie-draft-20-22-west-2351/README.md`.
@@ -47092,6 +47093,40 @@ and the two window marks' places are the sheet's.
 **Covers:** `house_2120_prairie_coach_house.as_standing_1904.form.coach_house`, `house_2120_prairie_coach_house.as_standing_1904.form.stories`, `house_2120_prairie_coach_house.as_standing_1904.form.construction`
 **Ticket:** T-1937.
 **Recorded:** 2026-11-29 (T-1937).
+
+### L-k12-2130-stable-1937 — The stable behind 2130 Prairie, built from the K12 kit between two party walls with the stone front the 1911 sheet draws toward the house
+
+**Decision:** the district draft's alley building behind 2130 Prairie Avenue (T-1937) is refined in place, under its
+own id `murdoch_house_2130_prairie_coach_house`, onto the K12 coach-house kit (L-k12-coach-house-kit-2320), facing the
+alley on its west (`alley_side: west`), under the kit's gable, with a party wall at both ends (`east_end: party`) and its
+yard wall laid in stone (`yard_face: stone`), as 2120's (L-k12-2120-stone-front-1937) is.
+**What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, by darkness centroids
+through the sheet's fitted similarity (each wall line the centroid of its one-pixel ink line at every clear row or column,
+the median kept; on 2112's and 2120's committed alley and yard lines it gives 474.19, 520.35, 474.51 and 525.30 against
+474.00, 520.37, 474.23 and 525.49): one plain two-storey rectangle on the alley line, 9.56 m deep (columns 474.43 and
+525.86) and 13.35 m between its own wall lines (rows 1463.00 and 1534.83); pink, the key's brick, with the key's blue
+strip along its whole yard face, the key's 'Brick building with stone front'; crossed corner to corner, the key's
+stable; '2' storeys; no use lettered; no roof line, wing or porch; the key's fire-wall sign at the alley end of its north
+and its south wall; one of the key's window marks on the alley wall, centred 9.48 m south of the north wall line. Its
+north wall stands 0.37 m from 2126's crossed stable. The draft had fitted an 11.0 x 8.5 m rectangle short of both end
+walls, and its census row read the stone as an alley face; both are gone. Not read: the wall-thickness figures inside
+the south wall and a filled dot beside them.
+**The date.** The 1911 sheet and the T-1842 census's carry-back (present_as_mapped); the range claims 1904 and no more.
+**What is invented.** The roof: the kit's 40-degree gable, its ridge along the alley between the two party walls (the
+sheet draws none); the party walls' parapets and their 0.5 m returns past both eaves. The use for 1904 (a stable and
+coach house, carried back from the 1911 sheet's sign). The split of the two storeys into the kit's 3.6 m carriage room
+and 2.7 m loft. The stone: the sheet gives that the face toward the house is stone, not its kind, tone or coursing, so
+the wall keeps the kit's 13-inch thickness on the outline and is laid in the kit's plain dressed stone. Every opening but
+the mark's place: on the alley, a carriage bay 3.0 m clear north of the mark under the loft hatch and hoist, a man door,
+a loft sash over the mark and over the door; on the stone yard face, a door toward the house and two stable sash, a loft
+sash over each. The kit's 1.8 m basement, its brick colour and 13-inch walls, its slate. **What is not.** The outline,
+its place, the two storeys, the brick, the stone front's face, the two party walls and the window mark's place are the
+sheet's.
+**How to resolve:** a view down the alley or from the house's rear, a permit, or a full-resolution copy of sheet 35
+(which would read the wall figures and the dot) would place the openings, the roof and the stone.
+**Covers:** `murdoch_house_2130_prairie_coach_house.as_standing_1904.form.coach_house`, `murdoch_house_2130_prairie_coach_house.as_standing_1904.form.stories`, `murdoch_house_2130_prairie_coach_house.as_standing_1904.form.construction`
+**Ticket:** T-1937.
+**Recorded:** 2026-11-30 (T-1937).
 
 ### L-k12-2031-stable-1938 — The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark
 
