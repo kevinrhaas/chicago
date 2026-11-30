@@ -217,6 +217,33 @@ Resend's free plan covers the volume (3,000 emails a month, 100 a day).
    months; renew it before then or Microsoft sign-in stops. A school's IT may block its
    students from consenting to an unverified app; personal accounts always work.
 
+## Sign-in on the site's own address (T-3913)
+
+Google's account chooser says "to continue to <address>", the `authDomain` the page
+signs in through; left at the default it reads `chicago-61643.firebaseapp.com`. The
+site uses Firebase's "self-host the helper code" option instead, as the family album
+in kevinrhaas/custom does:
+
+- `.github/workflows/deploy.yml` copies the helper pages from
+  `chicago-61643.firebaseapp.com/__/auth/…` into `site/__/auth/` at each deploy
+  (`handler.html`, `iframe.html`, their scripts). Not committed. The step never fails
+  the deploy: on any error it removes the copy and warns.
+- On the hosts in `SIGN_IN.sameSiteAuth` (`chicago.polecat.live`), `js/sign-in.js`
+  signs in through the page's own address once `/__/auth/handler.js` answers; otherwise,
+  and on dev.chicago.polecat.live (deployed by kevinrhaas/chicago-dev), it keeps
+  firebaseapp.com.
+- **One-time console steps, before the promotion that ships this:**
+  1. console.cloud.google.com → project `chicago-61643` → APIs & Services → Credentials
+     → "Web client (auto created by Google Service)" → Authorized redirect URIs → add
+     `https://chicago.polecat.live/__/auth/handler`; Authorized JavaScript origins → add
+     `https://chicago.polecat.live`. Keep the firebaseapp.com entries. Save.
+  2. portal.azure.com → App registrations → the 4D Chicago app → Authentication → Web →
+     Redirect URIs → add `https://chicago.polecat.live/__/auth/handler`. Keep the old one.
+
+For the chooser to show a **name** ("Polecat") rather than an address, the project's
+Google Auth Platform branding needs that app name, a logo, `polecat.live` as an
+authorised domain and a completed brand verification.
+
 ## Firestore rules
 
 ```
