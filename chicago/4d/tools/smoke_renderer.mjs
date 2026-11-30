@@ -10788,10 +10788,16 @@ for (const [label, viewport, touch] of [
           selected: root().querySelector(`[data-insp-tab="${key}"]`)?.getAttribute('aria-selected') };
       }
       const current = () => root().querySelector('.insp-tab[aria-selected="true"]')?.dataset.inspTab ?? null;
+      const sw = document.getElementById('s-researcher');
+      const flip = (on) => { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); };
+      const shownTabs = () => [...root().querySelectorAll('.insp-tab')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim());
       await open('hogan_store');
-      // The tabs a visitor sees: Research is drawn for every building but shows only with
-      // Settings › Expert research on (T-3022), checked below.
-      const out = { tabs: [...root().querySelectorAll('.insp-tab')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()), panes: {} };
+      // T-3897: the simple card a visitor sees has four tabs; Expert mode (the Researcher
+      // switch, renamed) brings back Design, Timeline, Details and Research (T-3022).
+      flip(false);
+      const simpleTabs = shownTabs();
+      flip(true);
+      const out = { simpleTabs, tabs: shownTabs(), panes: {} };
       for (const k of ['overview', 'people', 'design', 'story', 'photos', 'details', 'sources']) {
         const r = await tab(k);
         out.panes[k] = { shown: r.shown, filled: r.filled, selected: r.selected, len: r.text.length };
@@ -10817,10 +10823,8 @@ for (const [label, viewport, touch] of [
         root().querySelector('[data-insp-pane="people"]')?.innerText ?? '');
       await open('hogan_store');
       out.reopened = current();
-      // T-3022: Expert research (Settings) shows a Research tab carrying the card's Sources,
+      // T-3022: Expert mode (Settings) shows a Research tab carrying the card's Sources,
       // Liberties and Record as folds; switched off, the tab is gone and Inspect is back on Overview.
-      const sw = document.getElementById('s-researcher');
-      const flip = (on) => { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); };
       const researchTab = () => root().querySelector('[data-insp-tab="research"]');
       flip(true);
       const shownOn = !!researchTab()?.checkVisibility();
@@ -10835,11 +10839,13 @@ for (const [label, viewport, touch] of [
       await wait(() => current() === 'overview', 50);
       out.research.hiddenOff = !researchTab()?.checkVisibility();
       out.research.backTo = current();
+      flip(true);   // this page walks on in Expert mode (T-3897)
       await a.navigator.select('home'); a.navigator.dock(); a.popup.close();
       return out;
     });
-    check(`${label}: Inspect's seven tabs ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435)`,
-      JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources'])
+    check(`${label}: Inspect's four simple tabs, eight in Expert mode, ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435, T-3897)`,
+      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos', 'Sources'])
+      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources', 'Research'])
       && inspectTabs1835.oneRow && inspectTabs1835.icons
       && Object.values(inspectTabs1835.panes).every((p) => p.shown && p.filled === 'yes' && p.selected === 'true' && p.len > 0)
       && inspectTabs1835.people.households > 0 && inspectTabs1835.people.hogan && inspectTabs1835.people.link
