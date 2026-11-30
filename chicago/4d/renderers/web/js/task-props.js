@@ -368,6 +368,13 @@ export const GROUND = Object.freeze({
     P(g, 'box', 'hide', [0.72, 0.012, 1.0], [0, 0.006, 0]);
     for (const [x, z] of [[-0.34, -0.48], [0.34, -0.48], [-0.38, 0.44], [0.38, 0.44]]) P(g, 'cyl6', 'oak', [0.02, 0.08, 0.02], [x, 0.03, z]);
   },
+  // A child's game on the ground: pebbles or clay marbles, a few in a little ring and the shooter
+  // nearer the hand (owner, 2026-11-30: a child at play crouched over nothing).
+  marbles(g) {
+    const at = [[0.02, 0.06], [-0.05, 0.03], [0.07, -0.02], [-0.02, -0.05], [0.05, 0.1], [-0.08, -0.08]];
+    for (const [i, [x, z]] of at.entries()) P(g, 'ball', i % 3 ? 'clay' : 'stone', [0.026, 0.024, 0.026], [x, 0.012, z]);
+    P(g, 'ball', 'cut', [0.03, 0.028, 0.03], [0.02, 0.014, -0.17]);
+  },
   // A board on the ground with the meat or squash being cut.
   board(g) {
     P(g, 'box', 'oak', [0.5, 0.04, 0.3], [0, 0.02, 0]);

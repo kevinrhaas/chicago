@@ -67,9 +67,14 @@ const kneeling = (d, { tip = 0, back = 0, lean = 0, look = -10 } = {}) => {
   return { tip, hip: [-back * 0.12, up], lean, look, spread: 6,
     a: { ankle: [-0.45, 0.09], foot: -170 }, b: { ankle: [-0.47, 0.09], foot: -170 } };
 };
-/** Crouched low on the heels, the knees up before the chest. */
+/**
+ * Crouched low on the heels, the knees up before the chest. The hips are set by this body's own
+ * thigh and shin (a grown body's 0.3 m behind the feet and 0.38 m up), so a child folds as far as a
+ * grown man. (owner, 2026-11-30: a boy and a girl at play on the plank walk were "not sitting on
+ * anything": a grown man's hip on a child's short legs is a chair's seat with no chair under it.)
+ */
 const crouched = (d, { tip = 18, lean = -10, look = -18 } = {}) => ({
-  tip, hip: [-0.3, 0.38], lean, look, spread: 10,
+  tip, hip: [-0.3 * d.thigh / DIMS.thigh, ANKLE_Y + (0.38 - ANKLE_Y) * d.shin / DIMS.shin], lean, look, spread: 10,
   a: { ankle: [0.02, ANKLE_Y], foot: 6 }, b: { ankle: [-0.04, ANKLE_Y], foot: 4 },
 });
 /** Sitting on the ground, the knees up a little and the feet before him. */
@@ -329,13 +334,17 @@ export const TASKS = Object.freeze({
     },
   },
   // Children at play: crouched over the ground, both hands at their game (pebbles, sticks, snow).
+  // The hands reach as far before the feet as this body's own legs let them (a child's are short).
   play: {
-    cycle: 2.4, label: 'playing',
-    body: (u, d, own) => ({ ...crouched(d, { tip: 20, lean: -14, look: -30 }),
-      hands: {
-        a: H([0.32 + own.reach + 0.06 * Math.sin(u * Math.PI * 2), 0.03 + 0.12 * pulse(u, 0.3, 0.2), 0.1]),
-        b: H([0.3 + own.reach, 0.03 + 0.1 * pulse(u, 0.75, 0.2), 0.14]),
-      } }),
+    cycle: 2.4, label: 'playing', props: [['marbles', 0.3, 0.1, 0]],
+    body: (u, d, own) => {
+      const k = Math.min(1, d.thigh / DIMS.thigh);
+      return { ...crouched(d, { tip: 20, lean: -14, look: -30 }),
+        hands: {
+          a: H([(0.32 + own.reach) * k + 0.06 * Math.sin(u * Math.PI * 2), 0.03 + 0.12 * pulse(u, 0.3, 0.2), 0.1]),
+          b: H([(0.3 + own.reach) * k, 0.03 + 0.1 * pulse(u, 0.75, 0.2), 0.14]),
+        } };
+    },
   },
   // Looking things over: walking the place, hands behind the back (human-actions.js `behind`).
   inspect: { cycle: 6, label: 'looking things over', handPose: 'behind', body: null },
@@ -488,7 +497,7 @@ const RULES = [
   [/harness|pony|horse|team|stable|carriage washed|rubbing down/i, 'harness'],
   [/air and brush|brush/i, 'brush'],
   [/carry|carrying|deliver|goods|chests|boxes|bundles|bedding|baggage|provisions|loading|stowing|packing|stacking|kitchen work|sacks/i, 'carry'],
-  [/minding|with the children/i, 'sew'],
+  [/minding|(?<!a walk )with the children/i, 'sew'],   // out on a walk with them she does not sit down to sew
   [/canoe/i, 'whittle'],
   [/dairy|cattle|stock|fodder/i, 'water'],
   [/farm|about (his|the) place/i, 'hoe'],
