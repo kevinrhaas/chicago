@@ -3528,6 +3528,7 @@ humans/web/photo_faces/historical/page_01_hair_full.png
 humans/web/photo_faces/historical/page_01_hair_light.png
 humans/web/photo_faces/historical/recipe.json
 humans/web/photo_faces/historical/review.json
+humans/web/photo_faces/historical/runtime.json
 ```
 
 ## T-3762 additional fictional reference pools
