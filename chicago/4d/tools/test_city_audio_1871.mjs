@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cityPlacements, fireRoar, fireCrackle, smoulder, openWind, crowdLevels, bellWindow, bellRound, bellHeard, clockMinutes,
-  createCityAudio, CITY_AUDIO_LIMITS } from '../renderers/web/js/city-audio.js';
+  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, fallHeard } from '../renderers/web/js/city-audio.js';
 import { transportCandidates } from '../renderers/web/js/transport-audio.js';
 import { hoofCandidates, hoofRecording } from '../renderers/web/js/hoof-contact-events.js';
 import { waterKind, windGain, roamCueFor } from '../renderers/web/js/recorded-audio.js';
@@ -20,7 +20,8 @@ const TEAMS = read('data/transport/driven/loops.json').rows.filter((r) => r.scen
 const src = (d, heat = 1, area = 300) => ({ x: d, y: 6, z: 0, heat, area, d });
 
 test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () => {
-  assert.deepEqual(Object.keys(placements).sort(), ['crowd-talk', 'fire-crackle', 'fire-crowd', 'fire-roar', 'open-wind', 'struck-bell']);
+  assert.deepEqual(Object.keys(placements).sort(), ['collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
+    'crowd-talk', 'fire-crackle', 'fire-crowd', 'fire-roar', 'open-wind', 'struck-bell']);
   assert.deepEqual(cityPlacements(catalog, '1904'), {});
   assert.deepEqual(cityPlacements(catalog, '1835'), {});
   const intake = read('assets/audio/intake.json').assets;
@@ -36,6 +37,9 @@ test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () =
     assert(a.duration_s <= CITY_AUDIO_LIMITS.sourceSeconds);
   }
   assert(JSON.stringify(read('data/liberties.json')).includes('L-city-audio-1871-3865'));
+  // T-3891: the falls are short single sounds, each from its own catalogued recording.
+  for (const mode of Object.values(FALL_MODES)) assert(placements[mode] && !placements[mode].asset.loop && placements[mode].asset.duration_s < 6, mode);
+  assert(JSON.stringify(read('data/liberties.json')).includes('L-1871-collapse-3891'));
 });
 
 test('the roar grows as the fire comes nearer and as more of the city burns, and loses its top far off', () => {
@@ -105,7 +109,7 @@ function context() {
   return { currentTime: 0, sources, createGain: node,
     createPanner() { return { ...node(), positionX: param(), positionY: param(), positionZ: param() }; },
     createBiquadFilter() { return { ...node(), frequency: param(), Q: param() }; },
-    createBufferSource() { const s = { ...node(), start(...args) { this.args = args; }, stop(t) { this.stopAt = t ?? 0; } }; sources.push(s); return s; },
+    createBufferSource() { const s = { ...node(), playbackRate: param(), start(...args) { this.args = args; }, stop(t) { this.stopAt = t ?? 0; } }; sources.push(s); return s; },
     createBuffer(ch, n, sr) { const d = new Float32Array(n); return { numberOfChannels: ch, length: n, sampleRate: sr, duration: n / sr, getChannelData: () => d }; } };
 }
 const decoded = (seconds) => { const d = new Float32Array(Math.round(seconds * 48000)); return { numberOfChannels: 1, length: d.length, sampleRate: 48000, duration: seconds, getChannelData: () => d }; };
@@ -211,4 +215,38 @@ test('each 1871 roam has its own bed: the city, the fire night by its clock, the
     const a = catalog.assets.find((x) => x.id === r.cue);
     assert.equal(a.era, '1871'); assert.equal(a.playlist, false); assert(a.delivery?.opus ?? a.opus ?? a.url, r.cue);
   }
+});
+
+test('T-3891: a fall is heard once, where it fell, nearer louder and brighter, a few at a time', async () => {
+  const p = placements['collapse-masonry'];
+  assert(fallHeard(p, 5, 1).gain > fallHeard(p, 60, 1).gain && fallHeard(p, 60, 1).gain > fallHeard(p, 300, 1).gain, 'nearer is louder');
+  assert(fallHeard(p, 5, 1).lowpassHz > fallHeard(p, 300, 1).lowpassHz, 'far off it loses its top');
+  assert(fallHeard(p, 10, 1).gain > fallHeard(p, 10, 0.1).gain, 'a bigger piece is louder');
+  assert.equal(fallHeard(p, p.max_distance_m + 1, 1), null, 'beyond its reach: unheard');
+  const ctx = context(), output = ctx.createGain();
+  const fall = (id, kind, d, ageMs = 50) => ({ id, kind, x: d, y: 4, z: 0, size: 0.8, d, ageMs });
+  let city = { fire: { minute: clockMinutes('1871-10-08T23:00'), sources: [], far: 0, nearest: Infinity, falls: [] } };
+  const engine = createCityAudio({ ctx, output, catalog: () => catalog,
+    environment: () => ({ camera: { position: { x: 0, y: 1.7, z: 0 } }, groundAt: () => 3, city1871: city }),
+    decodeAudio: async (bytes) => decoded(bytes.byteLength / 100),
+    fetcher: async (url) => { const a = catalog.assets.find((x) => String(url).endsWith(x.url));
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(Math.round(a.duration_s * 100)) }; } });
+  engine.sync({ enabled: true, year: '1871' }); await flush();
+  const short = () => ctx.sources.filter((x) => x.buffer && !x.loop && x.args && x.buffer.duration > 3);
+  city.fire.falls = [fall(1, 'whoosh', 20), fall(2, 'frame', 25), fall(3, 'masonry', 2000), fall(4, 'chimney', 30, 9000)];
+  engine.sync({ enabled: true, year: '1871' });
+  assert.equal(short().length, 2, 'the roof\'s whoosh and the wall\'s crash; not one out of reach, nor one long past');
+  engine.sync({ enabled: true, year: '1871' });
+  assert.equal(short().length, 2, 'each fall once');
+  city.fire.falls = Array.from({ length: 9 }, (_, i) => fall(10 + i, 'frame', 15));
+  engine.sync({ enabled: true, year: '1871' });
+  assert(short().length <= 2 + CITY_AUDIO_LIMITS.fallVoices, 'a few at a time');
+  const before = short().length;
+  city.fire.falls = [fall(30, 'frame', 400), fall(31, 'frame', 5)];
+  engine.sync({ enabled: true, year: '1871' });
+  const played = short().slice(before);
+  assert.equal(played.length, 1, 'with every voice taken, only the fall beside the listener is heard');
+  assert(ctx.sources.some((x) => x.stopAt !== undefined && x.buffer?.duration > 3), 'it takes the voice of a fainter fall');
+  assert(engine.state.decodedBytes <= CITY_AUDIO_LIMITS.decodedBytes);
+  engine.dispose();
 });

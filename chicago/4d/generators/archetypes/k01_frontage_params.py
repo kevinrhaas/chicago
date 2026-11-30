@@ -4882,6 +4882,22 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                 at.append({"run": run, "s_m": s_})
             columns = {"diameter_m": d, "from_m": y0, "to_m": y1, "base_m": hb, "capital_m": hc,
                        "at": tuple(at)}
+        saddle = None
+        if "saddle" in e:
+            # T-3882: a round tower on a flank carried well past the eave, whose back the main
+            # roof is carried up to (1919's, as the 1981 and 2004 photographs show it: a steep
+            # slope either side of the tower's back rising from the eave to its top, the stack
+            # bonded to its shoulder), so it stands joined into the roof rather than clear of
+            # it: a gabled saddle behind its back, its ridge at the tower's wall top, its slopes
+            # from the eave across the tower's chord on the wall plane, run back into the hip
+            # until its ridge is buried (k01_frontage.roof)
+            if e["saddle"] is not True or v["kind"] != "tower" or v["plan"]["kind"] != "circle" \
+                    or corner or across or cant is not None or face is not None \
+                    or e["wall"] not in ("k01.wall.side.south", "k01.wall.side.north") or top < eave + 1.0:
+                raise ParamError(f"bays: {e['id']}.saddle (true) joins a round tower on a side wall, its wall "
+                                 f"top a metre or more over the eave ({eave:.2f} m; has {top:.2f}), into the roof")
+            r_, c_ = float(v["plan"]["radius_m"]), float(v["plan"]["centre_proud_m"])
+            saddle = {"ridge_m": round(top, 4), "half_m": round(math.sqrt(r_ * r_ - c_ * c_), 4)}
         dress = _bay_dress(e, v, top, columns) if e.get("dress") is not None else None
         mansard_dormers = _bay_mansard_dormers(e, v) if "mansard_dormers" in e else None
         if e.get("fabric") == "front_stone" and not front_stone:
@@ -4926,7 +4942,8 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     **({"columns": columns} if columns else {}),
                     **({"dress": dress} if dress else {}),
                     **({"mansard_dormers": mansard_dormers} if mansard_dormers else {}),
-                    **({"brick_above_m": brick_above} if brick_above is not None else {})})
+                    **({"brick_above_m": brick_above} if brick_above is not None else {}),
+                    **({"saddle": saddle} if saddle else {})})
     # T-1881: a front step abuts a forward block on its wall, overlapping it by at most 0.1 m so
     # the step's inner cheek stands inside the block, and stands less far out than the block
     for e in entries:

@@ -108,6 +108,21 @@
    "hex": "#2e2925",
    "jitter": 0.0,
    "what": "a track: its ties and rails"
+  },
+  "lane": {
+   "hex": "#5c4a3a",
+   "jitter": 0.06,
+   "what": "a street or alley crossing a yard: worn dirt"
+  },
+  "rut": {
+   "hex": "#3f342b",
+   "jitter": 0.0,
+   "what": "a wheel rut in a lane"
+  },
+  "verge": {
+   "hex": "#6e5b49",
+   "jitter": 0.06,
+   "what": "the trodden frontage either side of a lane"
   }
  },
  "count": 17,

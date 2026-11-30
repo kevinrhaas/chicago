@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675899/",
+  "creator": "craigsmith",
+  "description": "Wall falls down from fire damage",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "4b3b9329b285052e14f5650638c96258ba3ee8b9d24a37b80c2e1d4ff7792937",
+  "download_url": "https://cdn.freesound.org/previews/675/675899_2524442-hq.mp3",
+  "file_sha256": "11b03ac16b3b5fccbdb6cafbe7f2a1b95ca3455d21101d3d1156fa28e3b6e58b",
+  "file_bytes": 376944,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}
