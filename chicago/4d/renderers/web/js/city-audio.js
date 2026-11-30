@@ -22,6 +22,10 @@
  *                of the ruins still smouldering and the coal heaps alight; sightseers' and salvage
  *                crews' talk from the figures drawn there; and wind over the open ground, nothing
  *                left standing to rustle. The fire night's gale is the same wind, stronger.
+ *   the falls    T-3891: each roof, wall and chimney that comes down near the listener, once, where it
+ *                fell (city-fire.js `heard().falls`, drawn by fire-collapse.js): a fire whoosh as a roof
+ *                goes in, a timber crash for frame walls, a masonry crash for stone and brick and a
+ *                shorter one for a chimney; nearer is louder and brighter, and only a few at a time.
  *   the bell     the Court House bell, struck from the tower from Schaffer's alarm at 9:28 until he
  *                and Denene were driven out at half past one (Andreas pp. 711-712, 724-725), heard
  *                across the city, its top falling away with distance.
@@ -32,8 +36,10 @@
  * reconstructed listening choices, not measurements.
  */
 export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 16 * 1024 * 1024,
-  loops: 5, bellVoices: 3 });
-export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind']);
+  loops: 5, bellVoices: 3, fallVoices: 4, fallLateMs: 1500 });
+/** T-3891: what each kind of fall (fire-collapse.js) is heard as. */
+export const FALL_MODES = Object.freeze({ whoosh: 'collapse-whoosh', frame: 'collapse-frame', masonry: 'collapse-masonry', chimney: 'collapse-chimney' });
+export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind', ...Object.values(FALL_MODES)]);
 const finite = Number.isFinite;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -157,11 +163,24 @@ export function bellHeard(p, d) {
   return { gain, lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 1500))) };
 }
 
+/** T-3891: a fall heard at `d` metres (`p` its placement, `size` 0..1): { gain, lowpassHz }, or null
+ *  beyond its reach. Like the bell's, falling off past `half_m` and its top dulled with distance. */
+export function fallHeard(p, d, size = 0.5) {
+  if (!p || !finite(d) || d > (p.max_distance_m ?? 500)) return null;
+  const reach = p.max_distance_m ?? 500;
+  const gain = p.gain * (0.45 + 0.55 * clamp(size, 0, 1)) / (1 + d / (p.half_m ?? 35)) * (1 - smooth((d - reach * .6) / (reach * .4)));
+  if (gain < .002) return null;
+  const top = p.lowpass_hz ?? [12000, 900];
+  return { gain, lowpassHz: Math.round(top[0] * (top[1] / top[0]) ** smooth(d / (p.lowpass_far_m ?? 350))) };
+}
+
 export function createCityAudio({ ctx, output, catalog, environment, decodeAudio,
   fetcher = globalThis.fetch?.bind(globalThis), base = new URL('../audio/', import.meta.url), onError = () => {} } = {}) {
   let disposed = false, active = false, year = '', generation = 0, duck = 1, controller = null;
   let bellAt = null, bellRoundStart = null, bellPattern = '', lastStrike = -1;
   const buffers = new Map(), loads = new Set(), failed = new Set(), voices = new Map(), strikes = new Set(), errors = new Set();
+  const fallVoices = new Set();
+  let fallSeen = 0;
   const bytes = () => [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0);
   const report = (m) => { errors.add(m); onError(m); };
   function stop(key, now = false) {
@@ -177,7 +196,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     generation++; active = false; controller?.abort(); controller = null;
     for (const key of [...voices.keys()]) stop(key, true);
     for (const s of strikes) { try { s.source.stop(); } catch { /* ended */ } }
-    strikes.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
+    for (const s of fallVoices) { try { s.source.stop(); } catch { /* ended */ } }
+    strikes.clear(); fallVoices.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
   }
   async function load(asset, cut = null) {
     if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
@@ -243,6 +263,49 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     source.onended = () => { strikes.delete(s); for (const n of [source, filter, gain, pan]) n.disconnect(); };
     source.start(when);
   }
+  /** T-3891: one fall, heard once where it fell. */
+  function fallOne(p, f, heard) {
+    const buffer = buffers.get(p.asset.id);
+    if (!buffer || fallVoices.size >= CITY_AUDIO_LIMITS.fallVoices) return;
+    const source = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createPanner();
+    source.buffer = buffer; gain.gain.value = heard.gain * duck;
+    // A little of each take's pitch, so a street of falls is not one sound repeated.
+    source.playbackRate.value = 0.92 + 0.16 * ((f.id * 0.618034) % 1);
+    filter.type = 'lowpass'; filter.Q.value = Math.SQRT1_2; filter.frequency.value = heard.lowpassHz;
+    pan.panningModel = 'HRTF'; pan.rolloffFactor = 0;
+    for (const axis of ['x', 'y', 'z']) pan[`position${axis.toUpperCase()}`].value = f[axis];
+    source.connect(filter); filter.connect(gain); gain.connect(pan); pan.connect(output);
+    const s = { source, gain: heard.gain };
+    fallVoices.add(s);
+    source.onended = () => { fallVoices.delete(s); for (const n of [source, filter, gain, pan]) n.disconnect(); };
+    source.start(ctx.currentTime + .02);
+  }
+  function fallsHeard(placements, falls) {
+    const modes = Object.values(FALL_MODES).filter((m) => placements[m]);
+    if (!modes.length) return;
+    // Decoded once the fire is on: about 17 seconds in all, inside the 16 MiB with the loops.
+    for (const m of modes) if (!buffers.has(placements[m].asset.id)) void load(placements[m].asset);
+    const fresh = [];
+    for (const f of falls ?? []) {
+      if (!(f?.id > fallSeen)) continue;
+      fallSeen = f.id;
+      if (!point(f) || !(f.ageMs < CITY_AUDIO_LIMITS.fallLateMs)) continue;
+      const p = placements[FALL_MODES[f.kind]], heard = p && fallHeard(p, f.d, f.size);
+      if (heard) fresh.push({ p, f, heard });
+    }
+    // The loudest first; a fall beside the listener takes the voice of the faintest one far off.
+    fresh.sort((a, b) => b.heard.gain - a.heard.gain);
+    for (const { p, f, heard } of fresh) {
+      if (fallVoices.size >= CITY_AUDIO_LIMITS.fallVoices) {
+        let faint = null;
+        for (const v of fallVoices) if (!faint || v.gain < faint.gain) faint = v;
+        if (!faint || heard.gain < 1.5 * faint.gain) continue;
+        try { faint.source.stop(); } catch { /* ended */ }
+        fallVoices.delete(faint);
+      }
+      fallOne(p, f, heard);
+    }
+  }
   function bell(p, env, eye) {
     const m = finite(env.fire?.minute) ? env.fire.minute : null, w = bellWindow(p, m);
     const g = Number.isFinite(env.groundAt?.(p.at.e, p.at.n)) ? env.groundAt(p.at.e, p.at.n) : 3;
@@ -286,11 +349,12 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       if (placements['crowd-talk']) loop('crowd-talk', placements['crowd-talk'], { gain: levels.talk });
       if (placements['fire-crowd']) loop('fire-crowd', placements['fire-crowd'], { gain: levels.panic });
       if (placements['struck-bell']) bell(placements['struck-bell'], { ...city, groundAt: env.groundAt }, eye);
+      if (city.fire && Number.isFinite(city.fire.minute)) fallsHeard(placements, city.fire.falls);
     },
     setDuck(next) { duck = next; },
     reset,
     get state() {
-      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : [])], decodedBytes: bytes(), loading: loads.size,
+      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : [])], decodedBytes: bytes(), loading: loads.size,
         errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])) };
     },
     dispose() { disposed = true; reset(); },

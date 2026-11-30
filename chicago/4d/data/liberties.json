@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1313,
+  "count": 1316,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -81550,7 +81550,7 @@
         },
         {
           "label": "The form (reconstructed)",
-          "text": "no picture of these fronts with their numbers is read (Mountford's card looks at the cottages from the burnt lots behind), so each number is white painted figures, about 4 in high, on the front door's top rail, as earlier work's rule puts figures on a door without a transom; a Roman or a block letter, dealt per house."
+          "text": "no picture of these fronts with their numbers is read (Mountford's card looks at the cottages from the burnt lots behind), so each number is white painted figures, about 4 in high, on the front door's top rail, as earlier work's rule puts figures on a door without a transom; a Roman or a block letter, dealt per house. **Worn and unlit (the owner, 2026-11-29: \"the house numbers stand out...too much\"):** the white is a weathered off-white, the figures have no light of their own once the sun is down (a lamp, a fire or the moon shows them), and a house the fire has burned takes its number with it (*\"numbers hovering in the air?\"*)."
         },
         {
           "label": "How to resolve",
@@ -84563,7 +84563,7 @@
         },
         {
           "label": "Limits",
-          "text": "The outlines of the yards and fills, the width of the Sands (up to 95 m, stopping 6 m short of the North Side's houses, which stand on ordinary ground), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The lumber district, the Sands, the Michigan Southern and Wells Street yards and the 1904 terminal lands fray at their dry edges over 15 to 130 m (the lumber district reaching across its north street into the lots of workers' cottages) instead of ending on a ruled line; that margin is drawn, not surveyed. The context's generic stand-ins still stand where a yard's ground runs under them."
+          "text": "The outlines of the yards and fills, the width of the Sands (up to 95 m, stopping 6 m short of the North Side's houses, which stand on ordinary ground), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The lumber district, the Sands, the Michigan Southern and Wells Street yards and the 1904 terminal lands fray at their dry edges over 15 to 130 m (the lumber district reaching across its north street into the lots of workers' cottages) instead of ending on a ruled line; that margin is drawn, not surveyed. Where the 1870 plan's streets cross an 1871 yard they are drawn as worn dirt lanes at the plan's width, with wheel ruts and a trodden frontage 6 m either side; the alleys down the middle of the lumber district's blocks (5 m) and the ruts' and frontages' widths and colours are this project's reading, not surveyed. The context's generic stand-ins still stand where a yard's ground runs under them."
         },
         {
           "label": "Recorded",
@@ -84674,6 +84674,48 @@
       ],
       "work_refs": [
         "T-3863"
+      ]
+    },
+    {
+      "id": "L-1871-collapse-3891",
+      "title": "The Great Fire's buildings coming down in pieces: roofs falling in, walls toppling section by section, chimneys standing and some dropping, and the sound of each fall",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: *\"i like how the buildings burn but they just kind of subtract down, you should do a better job of collapsing and whoosh fall noise when a burnt building collapses in pieces over time like walls fall etc etc\"*. A burning building in the 1871 city no longer sinks into the ground. Inside the fire file's own fall windows (the 1871 fire data `model`: a frame house falls between 20 and 30 minutes after the front reaches it; a stone or brick block's roof between 40 and 55, its walls, where they fall, from 55), each building's roof falls in at a seeded moment, sending up a burst of sparks, and its walls go 3.6 m section by section, a face at a time, each section seen toppling about its foot outward into the street or in onto the fire, leaving a ragged stump (the walkthrough's fire collapse code, cut in the near kit's shader in the walkthrough's city fire code). A frame house ends as a heap about a metre high; its chimney stands on its own from when the roof goes, and two in five drop later, in the embers' hours. A stone or brick block keeps the After the fire roam's shells: two in five stand whole to the eave, roofless; the rest break off part way down, section by section; the fire file's third whose walls are thrown down fall to a tenth to a third of the eave and break into rubble where they land. Named structures the fire file brings down (`fate` collapses) fall piece by piece, their upper parts first, then settle to the heap; the roofs of those whose walls stand drop in. Each fall throws dust and sparks where it lands and is heard there once (the walkthrough's city audio code, `heard.falls`): a fire whoosh as a roof goes in or a large wall goes, a timber crash for frame, a masonry crash for stone, brick and named masonry, a shorter crash for a chimney, louder and brighter the nearer it is."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "that the buildings fell, frame, brick and stone alike (Andreas vol. 2 p. 720, *\"Stone, brick and wooden structures fell alike\"*); the fall windows and the share of masonry walls thrown down are the fire file's (“The Great Fire burns the 1871 city hour by hour”'s model); chimneys standing among the frame ruins and stone walls standing broken in the photographs of the days after (Colbert and Chamberlin 1871, pp. 389-390), as the After the fire roam draws them (“The burnt district in the days after the Great Fire: ruins weathered, cellars and coal heaps still burning, rubble and safes, Kerfoot's shanty, the people in the burnt streets”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the order and moment of every roof, wall section and chimney (seeded by building, inside the windows above); the 3.6 m sections and their stumps; which way each falls (three in five outward); the share of chimneys that drop (two in five) and when; the heap's height; the dust and spark bursts. The recordings are proxies (the intake model): craigsmith's sound-effects-library recordings of a wall falling from fire damage (its main fall for stone and brick walls, its first, shorter fall for chimneys) and of a wooden building collapsing, and hnhnh's fire flaring as diesel is thrown on it for the whoosh, all CC0 from Freesound. None is a recording of Chicago or of 1871."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "pieces lie where they fall only while the eye is near (a fixed pool by detail row; beyond about 150 to 270 m a section is simply gone); the far city's buildings still lower as they fall; the detailed street fronts round the jaunt stops take no fire state on the fire night, as before; a named structure's pieces fall as boxes and panels, not as their own shapes."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "an account or photograph of a particular building's fall; a licensed recording of a real masonry or timber collapse nearer the sound."
+        },
+        {
+          "label": "Review",
+          "text": "node the fire collapse test; node --test the city audio 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3891)."
+        }
+      ],
+      "work_refs": [
+        "T-3891"
       ]
     },
     {
@@ -84810,6 +84852,82 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-k01-1919-tower-saddle-3882",
+      "title": "1919 Prairie's round north tower joined into the main roof by a saddle",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the round tower on 1919 Prairie's north flank (the owner's report of 2026-11-29) is joined into the main hip: the main roof is carried up to the tower's back as a steep saddle, a K05 gable whose ridge runs in from the flank's wall plane at the tower's wall top (14.0 m) and whose slopes fall across the tower's chord to the eave on the wall line, run in until its ridge is buried in the hip's slope; its end stands 0.05 m past the wall plane inside the tower's ring. The near stack moves from 1.5 m clear of the tower to its roof-side shoulder (u 14.8, v 0.75), and the tower is widened from 2.6 to 3.1 m across. K01 learns one additive thing for it, byte-identical for every other house (the k01 emit tool --check): a round tower on a side wall, its top a metre or more over the eave, may carry `saddle: true`. **What is read, not invented.** That the roof runs up into the tower with no sky between them and the stack stands tight against the tower (the 1912, 1913 and 1919 plates; the 1981 and 2004 photographs); the tower's width (the three plates' edges through their solved cameras). **What is invented.** The saddle's pitch and plan, which follow from the tower's chord, its top and the eave: no picture shows the tower's back. That the saddle is a straight gable and not a curved cricket or a conical hood."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "any picture of the house from the rear or from above."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3882"
+      ]
+    },
+    {
+      "id": "L-1871-outer-street-trees-3885",
+      "title": "The 1871 house streets beyond the business district planted with street trees, and the downtown fronts outside the stops given their name boards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29 (thread \"List missing 1871 landmarks and features\"), approved filling the gaps found against Theodore R. Davis's bird's-eye view of the city before the fire (Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire, Harper's Weekly 1871 pp. 984-985) and Ruger's 1868 view (A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…). Two of them are filled here."
+        },
+        {
+          "label": "Trees",
+          "text": "the views draw the North and West Sides as streets lined with dense trees, and the model planted its street trees only on the core polygon's house streets (6,693, beside 3,543 sparse context trees, for 1,126 km of street). the lay 1871 street furniture tool now plants the house streets beyond the core's planting (outside the core polygon, and the core's own faces its rule passed over: beyond its reach, or with no house within 30 m of the face's middle, where the nearest house within 80 m names the district) by the core's own rule (one file a side about 30 ft apart, a box 0.55 m in from the kerb, clear of the corners, of every house's door, gate and steps, and of the board crossings; the tree check refuses a trunk on any of them, as the 1904 street-trees-off-paving ruling asks), with the river districts' faces of small frame buildings and frame sheds a little more thinly (about a third of the places empty, and the trees there running more to the cottonwood; the owner, the same day, on the blocks across the South Branch from the lumber district: \"again strange to me there are no trees or foliage here\"), and a tree in the yard behind about half the free-standing houses there (the owner, on an aerial past the forks: \"this area out here seems oddly regular and devoid of foliage\"; the views draw the yards in trees too), on the side away from the street, clear of every house and street; and, the owner the same day, \"make sure there is some correct tree variation as you plant so it does not look oddly uniform\", mixed in kind, size and spacing: 86,413 trees in all, 10,423 of them in yards (41,884 elms, 25,426 soft maples, 19,103 cottonwoods), packed in the 1871 street trees data outer trees."
+        },
+        {
+          "label": "Signs",
+          "text": "the 732 firms Edwards' 1871 directory lists on the downtown block faces were lettered only inside the nine stops' detail rings. Every shop front of the business district outside the rings now carries one flat name board over its storefront: the firm whose listed number falls on it (matched with the rings' fronts in one pass, so a firm is lettered once), else a trade the street's classified listings carry."
+        },
+        {
+          "label": "What is read",
+          "text": "that the North Side and the West Side's house streets were planted and the business district was not (both views); every firm's name, trade and number (as “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every outer tree's place, size and kind: about half drawn as the American elm the core's street trees are, three in ten as the soft (silver) maple and two in ten as the cottonwood, two quick-growing native kinds chosen as likely street trees of the time (a reconstruction; no source here names or counts the city's street trees by kind), a quarter of the faces planted in one kind and the rest mixed tree by tree; the spacing along a face spread by up to half a gap and each trunk moved up to 3 m along the walk, so no two faces repeat; sizes spread over a third of a mature tree's height; and the share of places left empty, by how long a district had been built up: about three in ten on the North, West and South Sides' house streets, nearly half in the mixed neighbourhoods and six in ten in the outer settlement, with a quarter of the trees young (four in ten in the outer settlement). Streets with no houses on them are left unplanted. Which houses have a yard tree, where in the yard it stands, and that the river districts' small frame buildings and sheds had any at all. Every far board's form (one line on a framed board, its colours and face), size and height on a generated front; which front a firm stands on is inferred, as in “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”."
+        },
+        {
+          "label": "How it is drawn",
+          "text": "far off, each kind's outer trees are its own far and distant crowns, instanced (the walkthrough's street canopy code, one set per kind), and past a kilometre or so a crown's mass of eight faces in its own colour, out to a reach set by the Sharpness; the nearest few are handed to the grown wood, so a tree a visitor walks under is a grown tree of its own kind, on a card that names the kind it is drawn as. The far boards are one atlas page at a coarser lettering than the stops' signs, drawn within a few hundred metres of the eye. Both burn on the fire clock (the trees bare, the boards gone) and the trees keep every Season."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a survey or photograph of a particular street's planting; a lot-by-lot source for the business blocks' numbers (as “The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms”)."
+        },
+        {
+          "label": "Review",
+          "text": "the lay 1871 street furniture tool, the 1871 street trees data, the walkthrough's street canopy code, the walkthrough's street trees code, the walkthrough's tree instances code, the walkthrough's city signs 1871 code, the walkthrough's city fronts code, the walkthrough's city context code."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3885)."
+        }
+      ],
+      "work_refs": [
+        "T-3885"
       ]
     },
     {
