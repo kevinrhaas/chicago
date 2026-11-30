@@ -1487,6 +1487,17 @@ step "the 1871 house numbers are each building's own record's reading, on its fr
 selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
   python3 tools/place_1871_house_numbers.py --self-test
 
+# T-3906. ...and the street names on the corner lamps of both years: the city put them on the lamps
+# (the 1865 ordinance, the 1871 Board of Public Works report, the 1881 and 1905 codes), so every corner
+# lamp whose own street the data can tell carries its two names; the file is what the tool writes, and
+# the bands read left to right on the right panes.
+step "the street names on the 1871 and 1904 corner lamps are what the tool letters (T-3906)" \
+  python3 tools/lay_street_signs.py --check
+selftest "the street-sign check refuses a mid-block lamp lettered, a lamp lettered twice, one name both ways, a lower-case sign, an unknown source and most corners unlettered (T-3906)" \
+  python3 tools/lay_street_signs.py --self-test
+step "the street names read left to right on the panes facing the cross street, in one atlas (T-3906)" \
+  node tools/test_street_signs.mjs
+
 # T-3488. ...and the back and side yards behind them: a back door and its steps on each house's
 # rear wall, a paved terrace at their foot, walks to the coach house, the alley and the front, drying
 # yards, kitchen gardens and side-lawn planting. Nothing it lays may stand in a building, a fence or a

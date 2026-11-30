@@ -4451,6 +4451,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_street_signs.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_town_riders.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7375,6 +7379,10 @@
       "wrote_ignored": []
     },
     "tools/test_street_paving_order.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_signs.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
