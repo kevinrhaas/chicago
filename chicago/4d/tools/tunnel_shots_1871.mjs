@@ -102,7 +102,13 @@ const STANDS = [
     return out;
   }),
   // The Man at the Crib, by the house door, from the deck.
-  ((k) => k && stand('crib-keeper', walk.house.frame.world(-walk.house.d / 2 - 4.6, -1.2), bearingOf(lt.frame) + 8, -4, { y: doc.crib.top_y, people: true }))(walk.keeperInstance()),
+  ((k) => {
+    if (!k) return null;
+    // Looking at him, the house beside him.
+    const eye = walk.house.frame.world(-walk.house.d / 2 - 4.9, -3.2), p = k.placement;
+    const yaw = (Math.atan2(p.local_e - eye[0], p.local_n - eye[1]) * 180) / Math.PI + 12;
+    return stand('crib-keeper', eye, (yaw + 360) % 360, -3, { y: doc.crib.top_y, people: true });
+  })(walk.keeperInstance()),
   // The hotel baggage wagon coming down LaSalle Street's south approach into the arches (its
   // round put there for the picture: `team`).
   stand('team-lasalle-cut', at(lasalle, lasalle.p0 - 12, 2.4), bearingOf(lasalle.f, -1) - 6, -5, { y: walk.floorAt(...at(lasalle, lasalle.p0 - 12, 2.4), 0), team: lasalle.p0 - 34 }),
@@ -223,9 +229,12 @@ for (const vp of WANT_VP) {
     if (t.people) {
       // A figure is only placed in range and dressed over some frames (held, nobody is updated).
       await page.evaluate(() => window.__chicago4d.setAnimationHold?.(false));
-      for (let i = 0; i < 20; i++) {
-        await page.evaluate(() => { const a = window.__chicago4d; for (let j = 0; j < 4; j++) a.step?.(); });
+      // Until every figure in range has its body (its cloth is worked in turn), up to 3 minutes.
+      for (let i = 0; i < 360; i++) {
+        const dressed = await page.evaluate(() => { const a = window.__chicago4d; for (let j = 0; j < 4; j++) a.step?.();
+          return (a.humans?.actors ?? []).every((x) => !x.inRange || !!x.body); });
         await page.waitForTimeout(500);
+        if (dressed && i >= 8) break;
       }
       await page.evaluate(() => window.__chicago4d.setAnimationHold?.(true));
     }
