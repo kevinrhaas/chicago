@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3438, ts: '2026-11-30T23:47:36.253Z', date: 'Nov 30, 2026, 5:47 PM CT', title: 'Console: Live, Dev or Both', kind: 'feature',
+    items: [
+      'A switch at the top of the console shows the live site\'s numbers, the dev preview\'s, or both.',
+      'Each visit now records which site it came from.',
+    ] },
   { v: 3437, ts: '2026-11-30T22:36:40.133Z', date: 'Nov 30, 2026, 4:36 PM CT', title: 'Cloud play has a second cloud to draw on', kind: 'improvement',
     items: [
       'When no Google graphics machine is free near Chicago, play starts on one in Ohio instead.',
