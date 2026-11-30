@@ -7206,10 +7206,13 @@ async function boot() {
     chip.setAttribute('aria-label', t('timenav.chipLabel', { day: spoken, time: `${c.time} ${c.ampm}` }, `${spoken}, ${c.time} ${c.ampm}. Open the time navigator`));
   }
   void import('./strings/time-nav.js').then(() => { chipPaintKey = ''; paintChipClock(); }).catch(() => {});
+  const sheetOverTime = () => /^(half|full)$/.test(document.documentElement.dataset.sheet ?? '');
   api.timeNav = {
-    async open(o) { (await timeNavPanel())?.open(o); },
+    async open(o) { const v = await timeNavPanel(); if (sheetOverTime()) navigatorUi?.dock(); v?.open(o); },
     async close(o) { timeNavView?.close(o); },
-    async toggle(o) { const v = await timeNavPanel(); v?.toggle(o); },
+    // On a phone the Navigator's sheet, up at half or full, covers the window: the chip or T puts
+    // the sheet down and shows the window, rather than toggling it unseen.
+    async toggle(o) { const v = await timeNavPanel(); if (!v) return; if (sheetOverTime()) { navigatorUi?.dock(); v.open(o); } else v.toggle(o); },
     get isOpen() { return !!timeNavView?.isOpen; },
     get mode() { return timeNavCtx.mode(); },
     /** The town clock: { minute, rate } (rate 0 is held). */

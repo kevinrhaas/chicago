@@ -90,6 +90,8 @@ ok(/@media \(max-width: 560px\)[\s\S]*\.time-nav\.tn-dock \{ left: 16px; right: 
 ok(/html\[data-sheet="half"\] \.time-nav\.tn-dock, html\[data-sheet="full"\] \.time-nav\.tn-dock \{ visibility: hidden; \}/.test(css), 'and steps aside for the Navigator\'s sheet');
 ok(/\.time-nav \.tn-slot \.fire-clock-head, \.time-nav \.tn-slot \.fire-clock-when, \.time-nav \.tn-slot \.fire-clock-controls/.test(css), 'a hosted fire bar shows its places, not a second clock');
 ok(/mountFireClockBar\(await timeNavHost\(\), \{/.test(main) && /mountAfterFireBar\(await timeNavHost\(\), \{/.test(main), 'the fire roams\' bars live inside the window');
+ok(/if \(sheetOverTime\(\)\) \{ navigatorUi\?\.dock\(\); v\.open\(o\); \}/.test(main), 'on a phone the chip puts the Navigator sheet down and shows the window');
+ok(/note: \(m, r\) => fireRoam\.view\?\.burnThroughText/.test(main), 'the window shows the fire bar\'s burn-through words');
 ok(/@media \(min-width: 901px\) \{\n  html #jaunt-panel \{ top: auto; left: auto; right: 16px;/.test(read('renderers/web/css/jaunt.css')), 'a jaunt\'s panel stands at the bottom right on a wide screen');
 ok(/host: \(\) => \{\n\s*const panel = document\.getElementById\('jaunt-panel'\);/.test(main), 'in a jaunt the window sits inside the jaunt\'s panel');
 for (const skinVar of ['--panel', '--ink', '--accent', '--edge', '--screen']) ok(css.includes(`var(${skinVar}`), `the panel wears the machine's ${skinVar}`);
