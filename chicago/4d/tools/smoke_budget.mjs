@@ -334,6 +334,8 @@ const COVERAGE = [
   ['renderers/web/js/boats.js', [2], 'the boats on the river (T-0063)'],
   ['renderers/web/js/vessels.js', [2], 'the vessels on the river and the lake, their crews and circuits (T-3612)'],
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
+  ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
+  ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
   ['data/frontage/', [2], 'the frontage records'],

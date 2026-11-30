@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3381, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Cloud play asks first', kind: 'feature',
+    items: [
+      'Play from the cloud first says it costs the Polecat team money, and shows how this computer did.',
+      'A computer that runs the town well is told so and asked once more.',
+      'Play here now says how the town runs on this computer. In English and Spanish.',
+    ] },
+  { v: 3380, ts: '2026-11-29T23:25:47.579Z', date: 'Nov 29, 2026, 5:25 PM CT', title: 'Overheard street talk in 1904 is quieter', kind: 'polish',
+    items: [
+      'Conversations are about a quarter quieter and plain only as you pass them on the walk.',
+      'From the roadway they are a faint murmur, and across the street you no longer hear them.',
+    ] },
   { v: 3379, ts: '2026-11-29T20:50:54.437Z', date: 'Nov 29, 2026, 2:50 PM CT', title: 'Rail yards, docks and beach are working ground', kind: 'improvement',
     items: [
       'Depot grounds, lumber yards, docks and railway lines lie on cinders, planks and coal with tracks, not lawn.',
