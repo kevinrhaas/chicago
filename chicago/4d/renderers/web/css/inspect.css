@@ -77,6 +77,13 @@
   border: 0; border-radius: var(--r-control, 4px); background: transparent; color: var(--ink-dim); cursor: pointer; }
 .insp-back:hover { color: var(--ink); }
 .insp-back:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: -2px; }
+/* Kevin, 2026-11-30 (iPhone: "i can't swipe to exit"): a card the visitor walked into carries
+   its own close key at the bar's far end, beside the pull-down that also puts it away. At a
+   phone's width only: the desktop keeps its walked-into card as it was. */
+.insp-walkup-close { flex: 0 0 auto; display: inline-grid; place-items: center; width: 44px; min-height: 48px; margin-right: -6px;
+  border: 0; border-radius: var(--r-control, 4px); background: transparent; color: var(--ink); cursor: pointer; }
+.insp-walkup-close:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: -2px; }
+@media (min-width: 621px) { .insp-walkup-close { display: none; } }
 .insp-tabs { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; gap: 0; margin: 0;
   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .insp-tabs::-webkit-scrollbar { display: none; }

@@ -458,6 +458,8 @@ step "Browser magnification preserves viewport size and independent movement and
   node tools/test_viewport_accessibility.mjs
 step "A lifted thumb always stops the phone's stick, even when the browser loses its pointer end, and a new thumb clears a latched stick (T-3899)" \
   node tools/test_touch_release.mjs
+step "A person card the visitor walks into never covers a screen they opened, and on a phone a pull down or its close key puts it away (T-3553, Kevin 2026-11-30)" \
+  node tools/test_walkup_card.mjs
 step "Focused menus own arrows and Space while world controls and card closing remain available (T-3658)" \
   node tools/test_keyboard_ownership.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
