@@ -636,7 +636,7 @@ STOPS = [
               "truck of ready-made clothing is emptied in an instant; the men charged with murder go out in handcuffs. Now the "
               "tower is alight. Schaffer and his relief, Dennis Denene, set the great bell ringing, and run for the stairs. It "
               "weighs 10,849 pounds, and it is still ringing.",
-         caption="Released prisoners, bareheaded, run out of the square and up Clark Street to a truck of ready-made clothing at the Randolph Street corner, empty it and scatter with the clothes; men watch the tower from Clark Street, a runaway team tears along Washington Street, and a wagon goes by with its load alight.",
+         caption="Bareheaded prisoners run up Clark Street and empty a truck of ready-made clothing; men watch the tower, a runaway team tears along Washington Street, and a wagon goes by with its load alight.",
          cast=lambda: crowd('fire_court_house', [(10, -9, 'm'), (12, -3, 'm'), (9, 4, 'm'), (11, 9, 'w')],
                             [(70, -10, -6, -24, 1, 'run', 'm'), (68, 8, -8, 20, 2, 'flee', 'm'), (72, 2, -10, -4, 4, 'run', 'm'), (66, -4, -12, 8, 6, 'hurry', 'w')], 3)
          + prisoners()[0],
