@@ -1834,6 +1834,12 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     // External depictions remain addressable for People/Find, but their vehicle
     // alone advances, places and chooses the LOD of the seated body.
     external(personId) { return withheld.get(personId)?.externalActor ?? null; },
+    /**
+     * T-3553 (owner, 2026-11-30, 1729 Prairie: Henry Windish drawn in shards by the steps, and
+     * still there after the others walked away): true while `personId` is handed to a vehicle
+     * (withhold), a coachman on his box. Their day's place out of doors is not theirs then.
+     */
+    transferred(personId) { return !!personId && withheld.has(personId); },
 
     /**
      * T-3553: the drawn figures about (e, n) whose bodies reach the heights y0..y1, as

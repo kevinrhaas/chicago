@@ -81,7 +81,15 @@ for (let s = 0; s <= SECONDS; s++) {
         shown: x.root?.visible ?? null, state: x.state ?? null, space: [+(x.spaceE ?? 0).toFixed(2), +(x.spaceN ?? 0).toFixed(2)] });
     }
     const crowd = (a.crowd?.sample?.(120) ?? []).filter((p) => p.d < 30 && (p.wm > 0 || p.wf > 0));
-    return { frames: window.__frames, minute: a.timeNav?.town?.minute ?? null, actors, crowd, cloth: a.humans.assets?.cloth ?? null };
+    // Who each near crowd drawing is for: handed to a vehicle (a driver on his box), and where.
+    for (const p of crowd) {
+      const ext = a.humans.external?.(p.key);
+      p.transferred = a.humans.transferred?.(p.key) ?? null;
+      p.driver = ext ? { id: ext.id, e: +ext.e?.toFixed?.(1), n: +ext.n?.toFixed?.(1) } : null;
+    }
+    return { frames: window.__frames, minute: a.timeNav?.town?.minute ?? null, actors, crowd, cloth: a.humans.assets?.cloth ?? null,
+      problems: (a.problems ?? []).slice?.(-8) ?? null,
+      drivers: a.humans.actors.filter((x) => x.personId && a.humans.external?.(x.personId) === x).map((x) => ({ person: x.personId, e: +x.e.toFixed(1), n: +x.n.toFixed(1) })) };
   }, at);
   r.t = +((Date.now() - t0) / 1000).toFixed(1);
   rows.push(r);
@@ -91,7 +99,7 @@ for (let s = 0; s <= SECONDS; s++) {
 // Crowd drawings within 12 m that are not a figure waiting for its body: what the owner saw.
 const last = rows.at(-1);
 const suspects = last.crowd.filter((p) => p.d < 12 && p.wm > 0.5);
-const report = { boot, seconds: SECONDS, fps: +(last.frames / last.t).toFixed(1), errors, suspects, last, rows };
+const report = { boot, seconds: SECONDS, fps: +(last.frames / last.t).toFixed(1), errors, suspects, drivers: last.drivers, last, rows };
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify({ ...report, rows: undefined, last: undefined }));
 await browser.close();
