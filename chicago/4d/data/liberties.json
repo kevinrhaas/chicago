@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1319,
+  "count": 1320,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -85352,6 +85352,32 @@
       ],
       "work_refs": [
         "T-3895"
+      ]
+    },
+    {
+      "id": "L-sky-clouds-3900",
+      "title": "Clouds in every sky: a season's typical cloud, never a record of that day's",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30: *\"We don't have clouds in the sky, I don't want to blow things up and make it look bad and jumpy and don't want them yet unless you can make them cinematic photographic match and still play ok on low power pcs\"*, and *\"They will need to look perfect at all times of day and all seasons\"*. Every year's sky carries a field of cloud drawn from the season of the date in force (the scene's own, or the one the Season setting or a jaunt chose): in summer fair-weather cumulus with flat bases near 1.5 km and tops to 3 km over about a third of the sky; in spring and fall a little more of the sky, lower, broken cumulus; in winter flatter stratocumulus near 1.2–2 km over half of it. They drift slowly with a wind from the west-south-west to west-north-west. The same field comes back on every visit to a year. They are lit by the town's own sun (its noon colour warming toward the low sun under 14°, as the street's key light does), a cloud seeing the sun a degree or so after the street has lost it, and by the sky's own light. The sun is always kept clear of them: the town is drawn in full sun with its shadows, so no cloud is ever drawn across the disc, and the street's lighting and haze are exactly what they were without them (the environment bake and the horizon sample read the clear sky). **What is read, not invented.** Nothing of any particular day: no weather record of the scene dates (14 August 1812, 1 July 1835, 8 October 1871, 1 July 1904) is drawn on. The kinds of cloud are the general climatology of the Chicago area by season (summer afternoons' fair-weather cumulus, winter's low stratocumulus decks); the heights are the usual condensation levels of such clouds, kept above the 900 m a visitor can fly to. **What is reconstructed.** The whole field: where each cloud stands, its size and shape, how much of the sky is covered, the wind's direction and speed, and that the sun is clear."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a weather observation for a scene's own day and hour (an observer's journal, a newspaper's weather column, a photograph of that day's sky) would set that day's cover and kind; for 8 October 1871 the accounts of the fire's smoke and the drought's clear dry air."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3900"
       ]
     },
     {

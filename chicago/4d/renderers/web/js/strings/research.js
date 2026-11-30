@@ -11,6 +11,9 @@ export default register('research', {
   'architecture.line': 'Building kits',
   architecture: 'Architecture site',
   'architecture.note': 'The building kits, their parts and every building built on them, in 3D.',
+  // T-3900 (the owner, 2026-11-30: clouds on by default, "an expert option for me to turn them off").
+  clouds: 'Clouds in the sky',
+  'clouds.note': 'On by default. Off leaves a clear sky at every hour.',
   badge: 'RESEARCHER',
   // A link to the record of how something was worked out, as an external source would be
   // linked (owner, 2026-10-18): plain words, never a number.

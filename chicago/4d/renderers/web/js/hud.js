@@ -652,6 +652,25 @@ export function createHud({
     row.append(span, box);
     group.append(row);
   }
+  // T-3900: Clouds in the sky, on unless switched off, under Expert research (the owner,
+  // 2026-11-30: "try them on as a default and include an expert option for me to turn them
+  // off"). Built here for the 64 KiB door floor, like the rows above.
+  function cloudsRow() {
+    const after = $('s-researcher-note');
+    if (!after || $('s-clouds')) return;
+    const row = document.createElement('label');
+    row.className = 'field row check-field';
+    row.id = 'row-clouds';
+    const span = document.createElement('span');
+    span.textContent = str('research.clouds');
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.id = 's-clouds';
+    const note = document.createElement('p');
+    note.className = 'legend-note';
+    note.textContent = str('research.clouds.note');
+    row.append(span, box);
+    after.after(row, note);
+  }
   function wireToggle(id, key) {
     const el = $(id);
     if (!el) return;
@@ -737,6 +756,8 @@ export function createHud({
   wireToggle('s-name-cards', 'nameCards');
   bugKeyRow();
   wireToggle('s-bug-key', 'bugKey');
+  cloudsRow();
+  wireToggle('s-clouds', 'clouds');
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
