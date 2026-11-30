@@ -5,10 +5,11 @@
   font:500 12px/1.42 var(--font-mono,ui-monospace,monospace);letter-spacing:.08em;animation:cboot-in .7s cubic-bezier(.2,.8,.25,1) both}
 /* T-3889: the cloud machine's start-up comes up out of the launch page's time portal (the veil under
    it, walk/css/time-portal.css) and, when the stream is ready, falls back into it before the page
-   goes, so launch, cloud launch and the stream hand over without a cut. */
-@keyframes cboot-in{from{opacity:0;transform:scale(1.08);filter:blur(8px)}}
+   goes, so launch, cloud launch and the stream hand over without a cut. Opacity and scale only: a
+   blur over the whole screen and its live tunnel would cost the start-up's own frames. */
+@keyframes cboot-in{from{opacity:0;transform:scale(1.08)}}
 .cboot.is-leaving{animation:cboot-out .7s cubic-bezier(.5,0,.75,0) forwards}
-@keyframes cboot-out{to{opacity:0;transform:scale(.92);filter:blur(10px)}}
+@keyframes cboot-out{to{opacity:0;transform:scale(.92)}}
 .cboot-tunnel{position:absolute;inset:0;width:100%;height:100%;display:block;filter:saturate(1.15)}
 /* Scanlines and a vignette over the tunnel, as on a tube. */
 .cboot-veil{position:absolute;inset:0;pointer-events:none;
