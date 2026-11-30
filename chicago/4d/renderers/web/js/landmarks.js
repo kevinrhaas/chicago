@@ -158,16 +158,44 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   // so a yard frays into the streets round it instead of ending on a ruled line (Kevin
   // 2026-11-29: the lumber district's sharp end). Edges in the water do not fade.
   let feather = 0; let fadeEdges = [];
-  const edgeDist = (e, n) => {
+  const segDist = (e, n, a, b) => {
+    const ve = b[0] - a[0]; const vn = b[1] - a[1]; const l2 = ve * ve + vn * vn;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((e - a[0]) * ve + (n - a[1]) * vn) / l2)) : 0;
+    return Math.hypot(e - a[0] - ve * t, n - a[1] - vn * t);
+  };
+  // Distance to the nearest fading edge, exact when it is under `within` (callers only ask
+  // whether a point is inside a band, so a farther answer only has to be >= within). The
+  // edges sit in a grid of cells, so a point looks only at the edges near it: walking every
+  // edge for every vertex froze a weak PC's 1904 load for 15-17 s on the stock yards' halo.
+  let edgeGrid = null; let cellM = 1;
+  const indexEdges = () => {
+    edgeGrid = new Map();
+    cellM = Math.max(8, feather);
+    fadeEdges.forEach(([a, b], idx) => {
+      const i0 = Math.floor(Math.min(a[0], b[0]) / cellM); const i1 = Math.floor(Math.max(a[0], b[0]) / cellM);
+      const j0 = Math.floor(Math.min(a[1], b[1]) / cellM); const j1 = Math.floor(Math.max(a[1], b[1]) / cellM);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const key = i * 1048576 + j; let cell = edgeGrid.get(key);
+        if (!cell) edgeGrid.set(key, cell = []);
+        cell.push(idx);
+      }
+    });
+  };
+  const edgeDist = (e, n, within = Infinity) => {
+    const r = Math.ceil(within / cellM);
     let d = Infinity;
-    for (const [a, b] of fadeEdges) {
-      const ve = b[0] - a[0]; const vn = b[1] - a[1]; const l2 = ve * ve + vn * vn;
-      const t = l2 > 0 ? Math.max(0, Math.min(1, ((e - a[0]) * ve + (n - a[1]) * vn) / l2)) : 0;
-      d = Math.min(d, Math.hypot(e - a[0] - ve * t, n - a[1] - vn * t));
+    if (!edgeGrid || !(r < Infinity) || (2 * r + 1) * (2 * r + 1) > fadeEdges.length) {
+      for (const [a, b] of fadeEdges) d = Math.min(d, segDist(e, n, a, b));
+      return d;
+    }
+    const ci = Math.floor(e / cellM); const cj = Math.floor(n / cellM);
+    for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) {
+      const cell = edgeGrid.get(i * 1048576 + j);
+      if (cell) for (const idx of cell) { const [a, b] = fadeEdges[idx]; d = Math.min(d, segDist(e, n, a, b)); }
     }
     return d;
   };
-  const fadeAt = (e, n) => (feather > 0 ? Math.max(0, Math.min(1, edgeDist(e, n) / feather)) : 1);
+  const fadeAt = (e, n) => (feather > 0 ? Math.max(0, Math.min(1, edgeDist(e, n, feather) / feather)) : 1);
   let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
   const emit = (a, b, c, rgb, jit) => {
     for (const [e, n] of [a, b, c]) {
@@ -189,7 +217,8 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     const mixed = !(wa === wb && wb === wc && wc === wm);
     const bend = Math.abs(h(m[0], m[1]) - (h(a[0], a[1]) + h(b[0], b[1]) + h(c[0], c[1])) / 3) > GROUND_BEND_M;
     // inside a feathered band the triangles are cut to a third of its width, so the fade is a ramp
-    const fraying = feather > 0 && L > feather / 3 && Math.min(edgeDist(...a), edgeDist(...b), edgeDist(...c), edgeDist(...m)) < feather + L / 2;
+    const near = feather + L / 2;
+    const fraying = feather > 0 && L > feather / 3 && Math.min(edgeDist(a[0], a[1], near), edgeDist(b[0], b[1], near), edgeDist(c[0], c[1], near), edgeDist(m[0], m[1], near)) < near;
     if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M) || fraying)) {
       // halve along the longest edge
       if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
@@ -225,6 +254,7 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       const seams = new Set(poly.seams ?? []);
       fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
         .filter(([a, b, i]) => !seams.has(i) && !wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)).map(([a, b]) => [a, b]) : [];
+      indexEdges();
       const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
       for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
         // wound counter-clockwise in (e, n), which seen from above is the face looking up
