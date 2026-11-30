@@ -4364,18 +4364,18 @@
    ],
    "at": {
     "local": [
-     -826,
-     -4090
+     -969,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Joy's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Joy's Canal, its east bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
-    "w": 56,
-    "d": 120,
-    "rows": 4,
-    "cols": 9
+    "w": 40,
+    "d": 100,
+    "rows": 3,
+    "cols": 8
    },
    "sources": [
     {
@@ -4385,6 +4385,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4400,18 +4404,18 @@
    ],
    "at": {
     "local": [
-     -1002,
-     -4130
+     -1059,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Joy's Canal, its west bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Joy's Canal, its west bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4421,6 +4425,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4436,18 +4444,18 @@
    ],
    "at": {
     "local": [
-     -1202,
-     -4130
+     -1251,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Mason's Canal, its west bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Mason's Canal, its west bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4457,6 +4465,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4472,18 +4484,18 @@
    ],
    "at": {
     "local": [
-     -1458,
-     -4138
+     -1452,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Allen's Canal, its west bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Allen's Canal, its west bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4493,6 +4505,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4508,18 +4524,18 @@
    ],
    "at": {
     "local": [
-     -1602,
-     -4138
+     -1594,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Throop's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Throop's Canal, its east bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4529,6 +4545,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4544,18 +4564,18 @@
    ],
    "at": {
     "local": [
-     -1802,
-     -4250
+     -1690,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Throop's Canal, its west bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Throop's Canal, its west bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
-    "w": 56,
-    "d": 120,
+    "w": 52,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4565,6 +4585,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4580,18 +4604,18 @@
    ],
    "at": {
     "local": [
-     -1002,
-     -4074
+     -1777,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Sampson's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Sampson's Canal, its east bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4601,6 +4625,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4616,18 +4644,18 @@
    ],
    "at": {
     "local": [
-     -1202,
-     -4074
+     -1875,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Sampson's Canal, its west bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Sampson's Canal, its west bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4637,6 +4665,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4652,18 +4684,18 @@
    ],
    "at": {
     "local": [
-     -1458,
-     -4082
+     -1986,
+     -4107.5
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Stetson's Canal, its east bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Stetson's Canal, its east bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4673,6 +4705,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -4688,18 +4724,18 @@
    ],
    "at": {
     "local": [
-     -826,
-     -3994
+     -2084,
+     -4116
     ],
-    "bearing": 90.0,
-    "basis": "in a block of the lumber district clear of the plan's streets and the river"
+    "bearing": 0.0,
+    "basis": "along Stetson's Canal, its west bank, its piles in rows beside the slip, in the block between two of the plan's cross streets (T-3880); the yard's spot and size are this project's"
    },
-   "where": "the lumber district, the north bank of the South Branch between Halsted and Reuben streets",
+   "where": "the lumber district, on Stetson's Canal, its west bank (Mitchell 1870), north of the South Branch between Halsted and Reuben streets",
    "form": {
     "w": 56,
-    "d": 120,
+    "d": 100,
     "rows": 4,
-    "cols": 9
+    "cols": 8
    },
    "sources": [
     {
@@ -4709,6 +4745,10 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: 'the region now known as the lumber district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the lumber district west of Halsted: Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals drawn and named, opening off the South Branch's north bank"
     }
    ],
    "grade": "documented",
@@ -7495,11 +7535,11 @@
    ],
    "where": "the north bank of the South Branch from Halsted Street to Reuben Street",
    "surface": "lumber yards' ground between the piles",
-   "says": "The lumber district: the South Branch Dock Company's slips and yards on the north bank of the South Branch between Halsted and Reuben streets, where the lake schooners unloaded the pine. Drawn as yard ground with the piles in rows.",
+   "says": "The lumber district: the South Branch Dock Company's slips and yards on the north bank of the South Branch between Halsted and Reuben streets, where the lake schooners unloaded the pine. Six slips are cut into the bank as Mitchell's 1870 map draws and names them, Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals; the yards' piles stand in rows along their banks.",
    "grade": "documented",
    "position_grade": "inferred",
    "surface_grade": "reconstructed",
-   "placed_by": "the 1870 plan's South Branch from Halsted Street to Reuben Street, north to a block beyond Twenty-second Street; its edge frays over about 130 m into the lots round it, a district of yards and workers' cottages on trodden ground",
+   "placed_by": "the 1870 plan's South Branch from Halsted Street to Reuben Street, north past the heads of the slips on Mitchell's 1870 map; its edge frays over about 130 m into the lots round it, a district of yards and workers' cottages on trodden ground",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
@@ -7508,9 +7548,13 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 582: the South Branch Dock Company 'purchased large tracts of land in the region now known as the lumber district, and, by making slips and docking the property, made a valuable and remunerative district'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "west of Halsted on the South Branch's north bank: six slips drawn and named, Stetson's, Sampson's, Throop's, Allen's, Mason's and Joy's canals"
     }
    ],
-   "note": "The slips themselves are not cut into the plan's bank; how far north the yards ran, and the piles' rows, are this project's.",
+   "note": "The slips are cut into the 1871 terrain from the map's centrelines (data/context/1871/plan.json `slips`, T-3880), each 20 m wide (L-lumber-slips-3880). How far north the yards ran, and the piles' rows, are this project's.",
    "feather_m": 130,
    "lanes": true,
    "alleys_m": 5

@@ -1135,6 +1135,25 @@ def ic_fill_1904_polys(rail_doc, step_m, kind, n_min=-1e9):
     return out
 
 
+def in_slip(pts, slips, bank_m=10.0):
+    """T-3880: the name of the lumber-district slip whose water or bank (the terrain's 10 m
+    transition) a footprint reaches, or None. The footprint's edges are walked every 2 m."""
+    ring = [q[:2] for q in pts]
+    samples = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        k = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2))
+        samples += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+    for sl in slips:
+        reach = sl["width_m"] / 2 + bank_m
+        for a, b in zip(sl["points"], sl["points"][1:]):
+            L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1
+            for e, n in samples + ([] if not ring else [(sum(q[0] for q in ring) / len(ring), sum(q[1] for q in ring) / len(ring))]):
+                t = max(0, min(1, ((e - a[0]) * (b[0] - a[0]) + (n - a[1]) * (b[1] - a[1])) / L2))
+                if math.hypot(e - a[0] - t * (b[0] - a[0]), n - a[1] - t * (b[1] - a[1])) < reach:
+                    return sl["name"]
+    return None
+
+
 def ragged(pts, step, amp, seed):
     """An outline made ragged: each edge cut every `step` metres and its points pushed in or out
     by up to `amp` (two slow swells and a little scatter), so a yard's edge wanders into the
@@ -1226,7 +1245,42 @@ def ground_lanes(plan, polys, alleys):
                 p1 = [e1, (n_at(a1, b1, e1) + n_at(a2, b2, e1)) / 2]
                 for r in clip_run(p0, p1, clip):
                     lanes.append([*r[0], *r[1], alleys])
+    lanes = [piece for x in lanes for piece in lane_off_slips(x)]
     return [[round(v, 1) for v in x] for x in lanes if math.hypot(x[2] - x[0], x[3] - x[1]) > 3]
+
+
+def lane_off_slips(lane, bank_m=10.0):
+    """T-3880: a lane [e0, n0, e1, n1, w] cut where it would cross a slip of the lumber district
+    or its bank (the terrain's 10 m fall to the water), with room for the lane's trodden verge
+    either side, so a way stops at the slip's edge as the blocks' alleys did and no lane is
+    laid over the water. Sampled every metre along the lane."""
+    e0, n0, e1, n1, w = lane
+    L = math.hypot(e1 - e0, n1 - n0)
+    k = max(1, int(L))
+    def dry(t):
+        e, n = e0 + (e1 - e0) * t, n0 + (n1 - n0) * t
+        for sl in SLIPS:
+            reach = sl["width_m"] / 2 + bank_m + w / 2 + 6
+            for a, b in zip(sl["points"], sl["points"][1:]):
+                L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1
+                u = max(0, min(1, ((e - a[0]) * (b[0] - a[0]) + (n - a[1]) * (b[1] - a[1])) / L2))
+                if math.hypot(e - a[0] - u * (b[0] - a[0]), n - a[1] - u * (b[1] - a[1])) < reach:
+                    return False
+        return True
+    out, start = [], None
+    for i in range(k + 1):
+        t = i / k
+        if dry(t):
+            start = t if start is None else start
+            last = t
+        elif start is not None:
+            out.append((start, last)); start = None
+    if start is not None:
+        out.append((start, last))
+    return [[e0 + (e1 - e0) * a, n0 + (n1 - n0) * a, e0 + (e1 - e0) * b, n0 + (n1 - n0) * b, w] for a, b in out]
+
+
+SLIPS = load(ROOT / "data/context/1871/plan.json").get("slips", [])
 
 
 def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
@@ -1341,6 +1395,7 @@ def build(check=False):
     g04 = Grid1904(load(ROOT / "data/context/1904.json"))
     rail04 = load(ROOT / "data/railway/1904_context.json")
     src_ids = {p.stem for p in (ROOT / "data/sources").glob("*.json")}
+    slips = load(ROOT / "data/context/1871/plan.json").get("slips", [])
     problems = []
     outs = {}
     beyond_h = {"1871": load(ROOT / "data/context/1871.json")["surface_heights_m"]["ground"],
@@ -1365,6 +1420,9 @@ def build(check=False):
                 hit = None if "river" in L["at"] else plan.on_carriageway(p["pts"])
                 if hit:
                     problems.append(f"{L['id']} (1871): stands on a carriageway at {p['e']:.0f},{p['n']:.0f} ({hit})")
+                wet = in_slip(p["pts"], slips)
+                if wet and L["kind"] != "pier":
+                    problems.append(f"{L['id']} (1871): stands in {wet} or on its bank at {p['e']:.0f},{p['n']:.0f}")
             elif L.get("beyond_context"):
                 # T-3874: past the 1904 context's last street, on the scene's own lines carried
                 # south at their pitch (the record's `placed_by` says how); no street to clear
