@@ -21,8 +21,8 @@ const { dressSkin, domeCornea, SKIN } = await import(new URL('renderers/web/js/h
 
 // A synthetic head on the contract's bones: a cap (the top of a sphere) and a skin (all of
 // it), both quantised as the exports are, the unit folded into the inverse bind matrices.
-const C = new THREE.Vector3(0, 1.66, .02), FACE = new THREE.Vector3(0, 1.62, .06), R_HEAD = .095, UNIT = .9;
-function figure() {
+const C = new THREE.Vector3(0, 1.66, .02), FACE = new THREE.Vector3(0, 1.62, .06), R_HEAD = .095, UNIT = .9, UNIT_DEFAULT = UNIT;
+function figure(UNIT = UNIT_DEFAULT) {
   const root = new THREE.Group(); root.position.set(30, 1, -12);
   const names = ['root', 'head', 'jaw', 'eye_l', 'eye_r'];
   const at = { root: [0, 0, 0], head: [0, 1.6, .03], jaw: [0, 1.61, .045], eye_l: [.03, 1.64, .114], eye_r: [-.03, 1.64, .114] };
@@ -136,6 +136,28 @@ function figure() {
   while(!r.done){r=steps.next();slices++;}assert(slices>2,'the cap repair is divided across native build slices');
   assert.equal(fitChildHairCap(figure().root,{...photo,population:'adult'}),null);
   let disposed=false;fitted.addEventListener('dispose',()=>disposed=true);source.dispose();assert(disposed,'source disposal releases the fitted cap');
+}
+
+// T-3901: exports store positions as normalized Int16 on the body's own box, and three.js
+// wraps a write past the box's edge to the far side. A child's crown that sits at the top of
+// that box and is lifted clear of the skull must stay a lift, not drop to the feet as a
+// line from the head to the ground (John H. Hamline jr., child_boy_1904 lod 2-3).
+{
+  const U = 1.7535;   // the crown of the shrunk cap (1.7531 m) at the very top of the stored box
+  const f = figure(U);
+  f.skin.geometry.translate(0, .04 / U, -.04 / U);
+  const a = f.cap.geometry.attributes.position, v = new THREE.Vector3(), q = new Int16Array(a.count * 3);
+  for (let i = 0; i < a.count; i++) {
+    v.fromBufferAttribute(a, i).multiplyScalar(U).sub(C).multiplyScalar(.98).add(C).multiplyScalar(1 / U);
+    for (const [c, x] of [v.x, v.y, v.z].entries()) { assert(Math.abs(x) <= 1); q[3 * i + c] = Math.round(x * 32767); }
+  }
+  f.cap.geometry.setAttribute('position', new THREE.BufferAttribute(q, 3, true));
+  assert(fitChildHairCap(f.root, { id: 'child-cap-int16', population: 'child', sex: 'male' }));
+  const s = metricSurface(f.cap, f.root);
+  let low = Infinity, high = -Infinity;
+  for (const i of new Set(s.index)) { low = Math.min(low, s.P[3 * i + 1]); high = Math.max(high, s.P[3 * i + 1]); }
+  assert(low > C.y, `no fitted point leaves the head (lowest ${low.toFixed(3)} m): a wrapped Int16 drops to the feet`);
+  assert(high > 1.7535, 'the crown is lifted past the top of the stored box');
 }
 
 // 1. The cards lie over the cap, a few millimetres off it, and are skinned exactly as the cap.
