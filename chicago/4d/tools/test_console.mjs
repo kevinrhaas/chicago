@@ -68,6 +68,29 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(probe.detail === 'a Spot GPU was free 6 of 8 hours tried', `the probe's tally in words (${probe.detail})`);
 }
 
+// ---- Live / Dev / Both (the owner, 2026-11-30) ------------------------------------------------
+{
+  const raw = {
+    visitors: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+    visits: [{ uid: 'a', site: 'live' }, { uid: 'b', site: 'dev' }, { uid: 'a', site: 'dev' }, { uid: 'x' }],
+    bugs: [{ site: 'live' }, { site: 'dev' }, { site: 'local' }, {}],
+    sessions: { totals: { dollars: 9 }, rows: [{ site: 'live' }, { site: 'dev' }, { site: '' }] },
+  };
+  const live = v.scopeToSite(raw, 'live'); const dev = v.scopeToSite(raw, 'dev'); const both = v.scopeToSite(raw, 'both');
+  ok(live.visits.length === 2 && dev.visits.length === 2 && both.visits === raw.visits, 'visits split by site; one with no site counts as live');
+  ok(live.visitors.map((p) => p.id).join() === 'a,c' && dev.visitors.map((p) => p.id).join() === 'a,b', 'a person is on each site they entered; one with no recent visit counts as live');
+  ok(live.bugs.length === 2 && dev.bugs.length === 1 && both.bugs.length === 4, 'reports split; local ones only under Both');
+  ok(live.sessions.rows.length === 2 && dev.sessions.rows.length === 2 && live.sessions.totals.dollars === 9, 'cloud sessions split (unknown ones on both) but the spend stays whole');
+  ok(v.scopeToSite({ visits: null, bugs: null }, 'dev').visits === null && v.scopeToSite({}, 'live').visitors === null, 'a list this account cannot read stays null');
+  ok(v.EXPORTS.visits.includes('site') && v.EXPORTS.sessions.includes('site'), 'exports carry the site');
+  const store = await import('../renderers/web/js/visitor-store.js');
+  ok(store.siteOf('dev.chicago.polecat.live') === 'dev' && store.siteOf('chicago.polecat.live') === 'live' && store.siteOf('localhost') === 'local', 'a visit records its site from the host');
+  const w = store.entryWrites({ projectId: 'p', uid: 'u', email: '', method: 'google', year: '1904', device: 'x', visitId: 'v', site: 'dev' });
+  ok(w.every[1].update.fields.site.stringValue === 'dev', 'the visit row carries it');
+  const js = fs.readFileSync(path.join(WEB, 'js/console.js'), 'utf8');
+  ok(/right: \[siteSwitch, /.test(js) && /chicago4d\.console\.site/.test(js) && /return SITES\.some\(\(\[k\]\) => k === v\) \? v : 'live'/.test(js), 'the switch sits in the top bar, remembered, Live by default');
+}
+
 // ---- the page and its frame --------------------------------------------------------------
 {
   const html = fs.readFileSync(path.join(WEB, 'visitors.html'), 'utf8');

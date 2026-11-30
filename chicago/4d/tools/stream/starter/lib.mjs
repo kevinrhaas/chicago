@@ -257,7 +257,7 @@ export function sessionRows(ledger, now = Date.now()) {
     const ready = s.ready ? Date.parse(s.ready) : NaN;
     return {
       name, uid: s.uid || '', year: s.year || '', gpu: s.gpu || 'l4', spot: s.spot !== false, zone: s.zone || '',
-      by: s.by || '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
+      by: s.by || '', site: s.site === 'dev' || s.site === 'live' ? s.site : '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
       ended: s.end ? (ENDINGS.includes(s.ended) ? s.ended : '') : '',
       waitSeconds: Number.isFinite(ready) && ready >= start ? Math.round((ready - start) / 1000) : null,
       connectedMinutes: Number.isFinite(s.connected) ? s.connected : null,
