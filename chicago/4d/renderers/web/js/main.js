@@ -4427,7 +4427,7 @@ async function boot() {
   // runs on a tap.
   // T-2663: what the Field Check reads — how often a building's record opened, and (T-2954)
   // how often each Navigator app opened.
-  const tourCounts = { opens: 0, acts: 0, apps: {} };
+  const tourCounts = { opens: 0, acts: 0, gotos: 0, apps: {} };
   /** T-3642: the Interact key used (the smoke fires it too, where nothing may be in reach). */
   const tourInteracted = () => { tourCounts.acts++; };
   api.tourInteracted = tourInteracted;
@@ -8987,7 +8987,7 @@ async function boot() {
   // Ten steps (js/tour.js, T-3642), each completing on its real action, read here every quarter
   // second while it runs; replayed from the section Guide opens (#tour-start); a reload
   // mid-tour resumes at the same step once the visitor is back in the town.
-  let tourTimer = null, tourApp = null;
+  let tourTimer = null, tourApp = null, tourGoto = false;
   // T-2954: each Navigator app opened, counted as it opens (Move and Settings are steps).
   let navOpenWas = null;
   navigatorUi?.onChange?.(({ app, level }) => {
@@ -9003,8 +9003,12 @@ async function boot() {
       if (app === 'inspect' && tourApp !== 'inspect') tourCounts.opens++;
       tourApp = app;
       const level = navigatorUi?.level ?? 0;
+      // T-3897: Go to opened (Home's choice, or the segment's tab in Jaunts) is the Go to step.
+      const onGoto = app === 'jaunts' && level > 0 && api.jauntsApp?.current === 'goto';
+      if (onGoto && !tourGoto) tourCounts.gotos++;
+      tourGoto = onGoto;
       return { yawDeg: walker.bearingDeg, e: walker.state.e, n: walker.state.n, opens: tourCounts.opens,
-        acts: tourCounts.acts, apps: { ...tourCounts.apps }, touch: backends.name === 'touch', level, app,
+        acts: tourCounts.acts, gotos: tourCounts.gotos, apps: { ...tourCounts.apps }, touch: backends.name === 'touch', level, app,
         selected: !!popup.openId || (app === 'inspect' && level > 0), card: !!popup.openId,
         scene: loaded.scene?.id ?? YEAR, front: navigatorUi?.snapshot?.()?.front?.name ?? null,
         bugKey: !!api.bugKey && !api.bugKey.key.hidden };
