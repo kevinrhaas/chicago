@@ -116,13 +116,13 @@ Río arriba por el brazo sur, poco antes del atardecer, once hombres armados se 
 == note 0 @831270e8
 Tres millas río arriba hasta Lee's Place: este tramo va Al instante.
 
-== leg 1 @cef02dc7
-Las dos canoas tocan tierra bajo los almiares, en la orilla opuesta.
+== leg 1 @ec56a8f1
+Las dos canoas alcanzan la orilla opuesta, ocultas bajo los almiares.
 
 == note 1 @f5941b8a
 Al otro lado del río, hasta los almiares: este tramo va Al instante.
 
-== leg 2 @12ce59a0
+== leg 2 @086b00da
 El soldado y el niño huyen desesperadamente río abajo en el crepúsculo que se cierra.
 
 == note 2 @75cecccb
@@ -173,8 +173,8 @@ A los prisioneros los escoltan de vuelta hacia el fuerte, y a los Kinzie los dev
 == note 12 @8447c850
 Dos millas y media de vuelta al norte, al otro lado del río: este tramo va Al instante.
 
-== leg 13 @a7fdfe76
-Amanece sobre el río, con los Kinzie confinados en su residencia bajo una guardia protectora.
+== leg 13 @f5f4a931
+La mañana ilumina el río; los Kinzie permanecen confinados en su residencia bajo una guardia protectora.
 
 == note 13 @f2d50d26
 De vuelta al otro lado del río, hasta el fuerte: este tramo va Al instante.
@@ -188,8 +188,8 @@ De vuelta al otro lado del río, hasta la casa de los Kinzie: este tramo va Al i
 == leg 15 @25f1602c
 Varias puertas hacia el oeste por la orilla, hasta la casa de Antoine Ouilmette, hacia donde se dirigen los que buscan.
 
-== ending burning @ec277c20
-Sigue siendo 16 de agosto de 1812, y el fuerte que viste encender arde hasta los cimientos. El informe de Heald concluye el relato ahí: 'prendieron fuego al fuerte y dejaron el lugar, llevándose a los prisioneros.' Solo el polvorín de ladrillo 'fue el único que resistió el fuego'. Al tercer día después de la batalla subieron a los Kinzie a un bote rumbo a St. Joseph, adonde también llevaron a Heald y a su esposa, y a los prisioneros dispersos los retuvieron en las aldeas 'hasta la primavera siguiente, cuando fueron, en su mayoría, llevados a Detroit y rescatados'. El ejército regresó en 1816 y construyó el segundo fuerte Dearborn exactamente en el mismo terreno. La advertencia de Quaife sobre Wau-Bun, las memorias de la familia que moldearon esta narración durante un siglo: sus relatos le hacen a Heald 'una grave injusticia'.
+== ending burning @25a40ab0
+Sigue siendo 16 de agosto de 1812, y el fuerte que viste encender arde hasta los cimientos. El informe de Heald concluye el relato ahí: 'prendieron fuego al fuerte y dejaron el lugar, llevándose a los prisioneros.' Solo el polvorín de ladrillo 'fue el único que resistió el fuego'. Al tercer día después de la batalla subieron a los Kinzie a un bote rumbo a St. Joseph, adonde también llevaron a Heald y a su esposa, y a los prisioneros dispersos los retuvieron en las aldeas 'hasta la primavera siguiente, cuando fueron, en su mayoría, llevados a Detroit y rescatados'. El ejército regresó en 1816 y construyó el segundo fuerte Dearborn exactamente en el mismo terreno.
 
 == keepsake title @7080118a
 Informe del capitán Heald, Pittsburg, 23 de octubre de 1812

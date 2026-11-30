@@ -61,7 +61,7 @@ assert.equal(selectedRiver.delivery.sha256,'6831b7ad102ec023194c4040776c5245b6cb
 assert.equal(heldRiver.runtime_enabled,false,'owner-rejected busy recording remains held under its own library id');
 assert.equal(heldRiver.delivery.sha256,'a63798768beaff4eba54e79293c89b81e9940d87d8742b45b0ac93130610bd5a');
 assert.notEqual(selectedRiver.url,heldRiver.url);
-const param = () => ({ value:0, setTargetAtTime(v) { this.value = v; } });
+const param = () => ({ value:0, setTargetAtTime(v) { this.value = v; }, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime(v) { this.value = v; }, cancelScheduledValues() {} });
 function context() {
   const sources = [];
   const node = () => ({ connect() {}, disconnect() {}, gain:param() });
@@ -344,70 +344,97 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   for(const [id,p] of Object.entries(score))for(const c of [p.opening,p.bed,p.closing,...Object.values(p.stops??{})]){
     const a=cues.find(x=>x.id===c);assert.ok(a,`${id}: ${c} catalogued`);}
   const battle=(phase,stop,extra={})=>scoreCueFor(catalog,{id:'battle-of-fort-dearborn',phase,stop,...extra},extra.played);
-  assert.equal(battle('opening','the-fort').asset.id,'score-battle-1-buildup','the battle opens on its build, no fanfare');
+  // The owner, 2026-11-30: every jaunt opens on an era overture's head (the fixed fanfare) and
+  // closes, after its last words, on that overture's finale (the tragedies on Remembrance).
+  assert.equal(battle('opening','the-fort').asset.id,'score-overture-1812','the battle opens on the 1812 overture');
+  assert.equal(battle('opening','the-fort').asset.score_statement,true,'an opening statement');
+  assert.equal(battle('opening','the-fort',{played:new Set(['score-overture-1812'])}).asset.id,'score-battle-1-buildup','then its own build');
   assert.equal(battle('atStop','council').asset.id,'score-battle-1-buildup');
   assert.equal(battle('travelling','river-mouth').asset.id,'score-battle-2-march','setting out for a stop takes up its cue');
   assert.equal(battle('atStop','the-bank').asset.id,'score-battle-3-fight');
   assert.equal(battle('detail','ouilmette').asset.id,'score-battle-4-aftermath');
-  assert.equal(battle('closing','ouilmette').asset.id,'score-theme-remembrance');
+  assert.equal(battle('closing','ouilmette').asset.id,'score-battle-4-aftermath','the closing statement waits under the bed while the last words are spoken');
+  assert.equal(battle('outcome','ouilmette').asset.id,'score-theme-remembrance','and swells in on Outing complete');
   assert.deepEqual(battle('outcome','ouilmette',{played:new Set(['score-theme-remembrance'])}),{quiet:true},'after the closing cue the music rests');
-  assert.equal(battle('atStop','the-bank').loop,true);assert.equal(battle('closing','ouilmette').loop,false);
+  assert.equal(battle('atStop','the-bank').loop,true);assert.equal(battle('outcome','ouilmette').loop,false);
+  for(const a of cues.filter(a=>a.score_statement))assert.ok(['opening','closing'].includes(a.score_role)&&a.duration_s<=60,`${a.id}: a statement is an opening or closing, a minute at most`);
   // T-3811 (owner, 2026-11-27: "These are all fine"): 1871 has its own score, the fire in three
   // movements; only Remembrance is borrowed, and never the 1812 fort's cues.
   const fire=(id,phase,stop)=>scoreCueFor(catalog,{id,phase,stop,version_of:id.replace(/-(grades-[0-9-]+|adults)$/,'')})?.asset.id;
-  assert.equal(fire('the-great-fire','opening','oleary-barn'),'score-fire-1-rising','the fire opens on its rising, no fanfare');
+  assert.equal(fire('the-great-fire','opening','oleary-barn'),'score-overture-1871','the fire opens on the 1871 overture');
+  assert.equal(scoreCueFor(catalog,{id:'the-great-fire',phase:'opening',stop:'oleary-barn'},new Set(['score-overture-1871'])).asset.id,'score-fire-1-rising','then its rising');
   assert.equal(fire('the-great-fire-grades-3-5','atStop','court-house'),'score-fire-2-inferno','the business district burns under the inferno');
   assert.equal(fire('the-great-fire','atStop','old-cemetery'),'score-fire-3-ruins','the last refuges under the ruins');
-  assert.equal(fire('the-great-fire','closing','old-cemetery'),'score-theme-remembrance');
+  assert.equal(fire('the-great-fire','outcome','old-cemetery'),'score-theme-remembrance');
   assert.equal(fire('the-last-sunday','atStop','lake-street'),'score-bed-1871-city');
   assert.equal(fire('the-last-sunday-adults','atStop','dekoven'),'score-fire-1-rising','dusk at the barn turns to the fire');
-  assert.equal(fire('who-started-the-fire','opening','dekoven'),'score-jaunt-opening-1871');
+  assert.equal(fire('who-started-the-fire','opening','dekoven'),'score-overture-1871');
+  assert.equal(fire('who-started-the-fire','outcome','dekoven'),'score-finale-1871');
   for(const id of ['the-great-fire','who-started-the-fire','the-last-sunday','a-message-for-the-opera-house'])
     for(const c of Object.values(score[id]).flatMap(v=>typeof v==='string'?[v]:Object.values(v)))assert.ok(!/1812|battle|1904/.test(c),`${id}: ${c} is another era's music`);
   const g=(phase,played)=>scoreCueFor(catalog,{id:'glessner-household-tour-grades-3-5',phase,stop:null},played);
-  assert.equal(g('opening').asset.id,'score-jaunt-opening-1904','a grade version opens on the theme');
-  assert.equal(g('opening',new Set(['score-jaunt-opening-1904'])).asset.id,'score-bed-1904-household','a flight longer than the opening goes on into the bed');
+  assert.equal(g('opening').asset.id,'score-overture-1904','a grade version opens on the overture');
+  assert.equal(g('opening',new Set(['score-overture-1904'])).asset.id,'score-bed-1904-household','a flight longer than the opening goes on into the bed');
+  assert.equal(g('outcome').asset.id,'score-finale-1904','and closes on its finale');
   assert.equal(scoreCueFor(catalog,{id:'some-new-band-of-it',version_of:'killing-of-jean-lalime',phase:'atStop'}).asset.id,'score-bed-1812-mystery','an unlisted version takes its jaunt\'s plan');
   assert.equal(scoreCueFor(catalog,{id:'no-such-jaunt',phase:'atStop'}),null,'a jaunt with no score keeps the era playlist');
   assert.equal(scoreCueFor(catalog,{id:'a-decent-coat',phase:'atStop'}).asset.id,'score-bed-1835-town','T-3811: 1835 has its own town bed');
   assert.equal(scoreCueFor(catalog,{id:'over-the-draw',phase:'atStop'}).asset.id,'score-bed-1835-river');
-  assert.equal(scoreCueFor(catalog,{id:'mend-the-harness',phase:'opening'}).asset.id,'score-jaunt-opening-1835');
+  assert.equal(scoreCueFor(catalog,{id:'mend-the-harness',phase:'opening'}).asset.id,'score-overture-1835');
   assert.equal(scoreCueFor(catalog,{id:'scandal-at-1612',phase:'atStop'}).asset.id,'score-bed-1904-scandal','the scandal jaunts have their own bed');
   assert.equal(scoreCueFor(catalog,null),null);
-  // The engine: one gesture-unlocked element plays the playlist and the score; a cue change dips
-  // the fader and starts the next one; a closing cue is never cut; then the playlist returns.
+  // The engine: one gesture-unlocked element plays the playlist and the beds; a cue change dips
+  // the fader and starts the next one. A statement plays from a buffer beside it: the element
+  // fades slowly away under it, an opening hands over to the bed rising under its last seconds,
+  // a closing is never cut; then the playlist returns.
   const ctx=context(),media=mediaFactory(),queued=[];let connects=0;
   const original=ctx.createMediaElementSource;ctx.createMediaElementSource=()=>{connects++;return original();};
   const engine=createRecordedAudio({ctx,ambience:ctx.createGain(),music:ctx.createGain(),media:()=>media.make(),now:()=>0,random:()=>0,
-    later:fn=>queued.push(fn),fetcher:async()=>({ok:true,json:async()=>catalog})});
+    later:(fn,ms)=>queued.push(fn),fetcher:async()=>({ok:true,json:async()=>catalog,arrayBuffer:async()=>new ArrayBuffer(8)})});
   const run=()=>{while(queued.length)queued.shift()();};
   let jaunt=null;const sync=()=>engine.sync({active:true,ambienceOn:false,musicOn:true,year:'1812',jaunt});
   sync();await flush();
   assert(engine.state.track.includes('Frontier'),'no jaunt: the 1812 playlist');assert.equal(engine.state.score,null);
   const element=media.made.at(-1);
   jaunt={id:'battle-of-fort-dearborn',phase:'opening',stop:'the-fort',session:1};sync();
-  assert(engine.state.track.includes('Frontier'),'the playlist is dipped, not cut');assert.equal(queued.length,1);
-  sync();assert.equal(queued.length,1,'one change in flight at a time');
-  run();assert.equal(engine.state.score,'score-battle-1-buildup');assert(engine.state.playing);
-  jaunt={...jaunt,phase:'atStop'};sync();assert.equal(queued.length,0,'the same cue goes on through the stop');
+  assert(engine.state.track.includes('Frontier'),'the playlist fades, not cut');assert.equal(engine.state.statement,'score-overture-1812');
+  sync();await flush();
+  const overture=ctx.sources.at(-1);assert(overture.started&&engine.state.statementSounding,'the overture sounds from its buffer');
+  assert.equal(queued.length,2,'one fade in flight, and the hand-over to come');
+  queued.shift()();assert(!engine.state.playing,'the playlist has faded away under the overture');
+  jaunt={...jaunt,phase:'atStop'};sync();assert.equal(engine.state.statement,'score-overture-1812','the first stop does not cut the overture');
+  assert(!engine.state.playing,'and the bed waits for its last seconds');
+  queued.shift()();assert.equal(engine.state.score,'score-battle-1-buildup','the bed rises under the overture\'s last seconds');
+  assert(engine.state.playing&&element.loop);assert.equal(engine.state.statement,'score-overture-1812','both sound together');
+  overture.onended();assert.equal(engine.state.statement,null);assert.equal(engine.state.score,'score-battle-1-buildup','the bed goes on');
+  assert.equal(queued.length,0,'nothing to change when the overture ends');
   jaunt={...jaunt,phase:'travelling',stop:'river-mouth'};sync();run();
   assert.equal(engine.state.score,'score-battle-2-march');assert.equal(element.loop,true,'a bed loops');
   jaunt={...jaunt,phase:'atStop',stop:'the-bank'};sync();run();assert.equal(engine.state.score,'score-battle-3-fight');
   jaunt={...jaunt,phase:'closing',stop:'ouilmette'};sync();run();
-  assert.equal(engine.state.score,'score-theme-remembrance');assert.equal(element.loop,false,'a closing plays once');
-  jaunt=null;sync();assert.equal(queued.length,0,'closing the card never cuts the closing cue');
-  assert.equal(engine.state.score,'score-theme-remembrance');
-  element.paused=true;element.onended();await flush();
+  assert.equal(engine.state.score,'score-battle-4-aftermath','the last words are spoken over the bed');assert.equal(engine.state.statement,null);
+  jaunt={...jaunt,phase:'outcome'};sync();await flush();
+  const remembrance=ctx.sources.at(-1);
+  assert.equal(engine.state.statement,'score-theme-remembrance');assert(remembrance.started,'Remembrance swells in on Outing complete');
+  assert(engine.state.playing,'with the bed still fading under it');run();assert(!engine.state.playing,'then the bed is gone');
+  jaunt=null;sync();assert(!remembrance.stopped,'closing the card never cuts the closing cue');assert(!engine.state.playing,'nor brings the playlist over it');
+  remembrance.onended();await flush();
   assert(engine.state.track.includes('Frontier')&&engine.state.playing,'then the era playlist comes back');
   assert.equal(media.made.length,1,'one element throughout');assert.equal(connects,1,'one media graph node throughout');
   // A finished closing rests until the jaunt is over, and a new outing hears its cues again.
   jaunt={id:'killing-of-jean-lalime',phase:'closing',stop:null,session:2};sync();run();
-  assert.equal(engine.state.score,'score-jaunt-closing-1812');
-  element.paused=true;element.onended();await flush();
-  assert(!engine.state.playing,'the music rests over Outing complete');
-  jaunt={...jaunt,session:3,phase:'opening'};sync();assert.equal(engine.state.score,'score-jaunt-opening-1812','a rested player starts the next cue at once');
-  element.paused=true;element.onended();await flush();
-  assert.equal(engine.state.score,'score-bed-1812-mystery','an opening that ends before the flight does goes on into the bed');
+  assert.equal(engine.state.score,'score-bed-1812-mystery');
+  jaunt={...jaunt,phase:'outcome'};sync();await flush();run();
+  assert.equal(engine.state.statement,'score-finale-1812');ctx.sources.at(-1).onended();
+  assert(!engine.state.playing,'the music rests over Outing complete');assert.equal(engine.state.statement,null);
+  jaunt={...jaunt,session:3,phase:'opening'};sync();await flush();assert.equal(engine.state.statement,'score-overture-1812','a new outing opens again');
+  jaunt=null;sync();assert.equal(engine.state.statement,null,'an opening ends with its outing');assert(ctx.sources.at(-1).stopped);
+  run();
+  // A statement that cannot be decoded plays on the element instead, as cues always have.
+  ctx.decodeAudioData=async()=>{throw Error('cannot decode');};
+  jaunt={id:'killing-of-jean-lalime',phase:'opening',stop:null,session:4};sync();await flush();run();
+  assert.equal(engine.state.statement,null);assert.equal(engine.state.score,'score-overture-1812','the overture streams instead');
+  assert.equal(element.loop,false);
   engine.dispose();run();
 }
 {

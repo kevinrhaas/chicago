@@ -5581,7 +5581,8 @@
           "bytes": 810595,
           "sha256": "5d99b244393b00ee56dd71f900de5ff38b1d906bb2e54091b6c4cbfc7d5a24ae"
         }
-      }
+      },
+      "score_statement": true
     },
     {
       "id": "score-jaunt-opening-1904",
@@ -6390,6 +6391,282 @@
         "aac": {
           "bytes": 755954,
           "sha256": "a00a38b07dc3d4375602109b0aade63b29c731df2cbaab8cb106663b263d33b4"
+        }
+      }
+    },
+    {
+      "id": "score-overture-1812",
+      "kind": "music",
+      "era": "1812",
+      "title": "Overture, 1812",
+      "playlist": false,
+      "score_role": "opening",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "end_s": 23.0,
+        "fade_out_s": 6.0
+      },
+      "duration_s": 21.803,
+      "original": "assets/audio/originals/score-v1/10-overture-1812.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "66684f263faa94eb93d32938d96062f4d050bec20162dc29bc30216046905655"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -0.90 dB from -18.1 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; only its first 23.0 s kept, faded out over the last 6.0 s; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-overture-1812.ogg",
+      "aac": "score/score-overture-1812.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 202301,
+          "sha256": "46937bcdf2ba0db6b183a1c7f2b6e716a90ac219bf99a2d5529c6216885e0e13"
+        },
+        "aac": {
+          "bytes": 310444,
+          "sha256": "c030f5b139a0ec86d994a44c74ccb77f72f6c577f67128e7b5fe34d04e83f6fa"
+        }
+      }
+    },
+    {
+      "id": "score-overture-1835",
+      "kind": "music",
+      "era": "1835",
+      "title": "Overture, 1835",
+      "playlist": false,
+      "score_role": "opening",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "end_s": 23.0,
+        "fade_out_s": 6.0
+      },
+      "duration_s": 21.803,
+      "original": "assets/audio/originals/score-v1/10-overture-1835.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "1e548eb2c2161e4344d351fc0c603ef2cbe05b0cd792e5202b29b9a614b7f574"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -1.40 dB from -17.6 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; only its first 23.0 s kept, faded out over the last 6.0 s; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-overture-1835.ogg",
+      "aac": "score/score-overture-1835.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 198640,
+          "sha256": "c0a59fdc191130f983d9842bf567793e75e5cd1c1fed5165c2c8642cd4505202"
+        },
+        "aac": {
+          "bytes": 310741,
+          "sha256": "eb709d1be8d4123606ce37af220efa2c0cd0d8b1f6c8b8cda1d6f44720855230"
+        }
+      }
+    },
+    {
+      "id": "score-overture-1871",
+      "kind": "music",
+      "era": "1871",
+      "title": "Overture, 1871",
+      "playlist": false,
+      "score_role": "opening",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "end_s": 23.0,
+        "fade_out_s": 6.0
+      },
+      "duration_s": 21.805,
+      "original": "assets/audio/originals/score-v1/10-overture-1871.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "393eefbb4b64d1504237d1bb91eaec20d312156a9cf78d53f12e370082f38d8d"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -0.60 dB from -18.4 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; only its first 23.0 s kept, faded out over the last 6.0 s; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-overture-1871.ogg",
+      "aac": "score/score-overture-1871.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 196304,
+          "sha256": "dd53d680a21b3bae1dd8fbd6c1e14d44e9bf49811bef346525af0000c430327d"
+        },
+        "aac": {
+          "bytes": 310372,
+          "sha256": "b96de02dc90682d3847d4378a765e8e7b6eecc1804a0d7c8218e7961eaf0b859"
+        }
+      }
+    },
+    {
+      "id": "score-overture-1904",
+      "kind": "music",
+      "era": "1904",
+      "title": "Overture, 1904",
+      "playlist": false,
+      "score_role": "opening",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "end_s": 23.0,
+        "fade_out_s": 6.0
+      },
+      "duration_s": 21.803,
+      "original": "assets/audio/originals/score-v1/10-overture-1904.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "06a029258bf24c6d5a0641a6d2145ff445df3d104fbf9e78f0c7bd49238a2c91"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -0.90 dB from -18.1 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; only its first 23.0 s kept, faded out over the last 6.0 s; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-overture-1904.ogg",
+      "aac": "score/score-overture-1904.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 199384,
+          "sha256": "042676ca4d737dc8817b4211c814ac0148005de6a74184c3aae856c9c6f47127"
+        },
+        "aac": {
+          "bytes": 310431,
+          "sha256": "979bf3cb6e48ddb46d42fda3b29dfda68441603c20fe3df7ddb5a74b78dd2cdf"
+        }
+      }
+    },
+    {
+      "id": "score-finale-1812",
+      "kind": "music",
+      "era": "1812",
+      "title": "Finale, 1812",
+      "playlist": false,
+      "score_role": "closing",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "start_s": 17.0
+      },
+      "duration_s": 40.711,
+      "original": "assets/audio/originals/score-v1/10-overture-1812.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "66684f263faa94eb93d32938d96062f4d050bec20162dc29bc30216046905655"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -3.00 dB from -16.0 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; from 17.0 s of the original on, faded in over 30 ms; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-finale-1812.ogg",
+      "aac": "score/score-finale-1812.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 424200,
+          "sha256": "d2a2fcabc09c6fc81d231eacea1f794df88aca1520575ecf1011cf504c74705c"
+        },
+        "aac": {
+          "bytes": 579433,
+          "sha256": "978f33435b8e83f08f279bd8ad504788d4649db8e31159b7b2a524638b5ccfa0"
+        }
+      }
+    },
+    {
+      "id": "score-finale-1835",
+      "kind": "music",
+      "era": "1835",
+      "title": "Finale, 1835",
+      "playlist": false,
+      "score_role": "closing",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "start_s": 17.0
+      },
+      "duration_s": 40.565,
+      "original": "assets/audio/originals/score-v1/10-overture-1835.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "1e548eb2c2161e4344d351fc0c603ef2cbe05b0cd792e5202b29b9a614b7f574"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -3.80 dB from -15.2 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; from 17.0 s of the original on, faded in over 30 ms; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-finale-1835.ogg",
+      "aac": "score/score-finale-1835.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 389556,
+          "sha256": "03d1ebdde46c0b8b7338b3533d723d4cbf17f7b2cf501bd8b51854162c8721a8"
+        },
+        "aac": {
+          "bytes": 577322,
+          "sha256": "8a6e1927031ae43bca7699bdbd4be06b55bcc11da89285f94291fa65343980ea"
+        }
+      }
+    },
+    {
+      "id": "score-finale-1871",
+      "kind": "music",
+      "era": "1871",
+      "title": "Finale, 1871",
+      "playlist": false,
+      "score_role": "closing",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "start_s": 17.0
+      },
+      "duration_s": 40.575,
+      "original": "assets/audio/originals/score-v1/10-overture-1871.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "393eefbb4b64d1504237d1bb91eaec20d312156a9cf78d53f12e370082f38d8d"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -2.90 dB from -16.1 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; from 17.0 s of the original on, faded in over 30 ms; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-finale-1871.ogg",
+      "aac": "score/score-finale-1871.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 386355,
+          "sha256": "4cef4da1c2396ddec1a482b5b20f02ca807b147505a2553e88eecae777b2d132"
+        },
+        "aac": {
+          "bytes": 577628,
+          "sha256": "97ab02e6d493214d9907742598781eb4ed45d193cefe6269b41754e3ba7a831b"
+        }
+      }
+    },
+    {
+      "id": "score-finale-1904",
+      "kind": "music",
+      "era": "1904",
+      "title": "Finale, 1904",
+      "playlist": false,
+      "score_role": "closing",
+      "loop": false,
+      "score_statement": true,
+      "cut": {
+        "start_s": 17.0
+      },
+      "duration_s": 40.681,
+      "original": "assets/audio/originals/score-v1/10-overture-1904.mp3",
+      "original_integrity": {
+        "bytes": 1447178,
+        "sha256": "06a029258bf24c6d5a0641a6d2145ff445df3d104fbf9e78f0c7bd49238a2c91"
+      },
+      "provenance": "Cut from score set v1's era overture, generated for the app through fal (ElevenLabs Music) and selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage fanfare cut from the owner's own recording, never regenerated. Put under the jaunts' openings and closings at the owner's request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "rights": "Generated on the owner's fal account for use in the app, 2026-11-20; owner authorized use and distribution in the app. No open asset licence asserted.",
+      "processing": "MP3 decoded to 48 kHz stereo; static gain -3.30 dB from -15.7 to -19 LUFS integrated; trailing silence trimmed to 0.4 s with 250 ms fade; from 17.0 s of the original on, faded in over 30 ms; Opus 64k VBR, AAC-LC 112k fallback. No compression, limiting or EQ.",
+      "opus": "score/score-finale-1904.ogg",
+      "aac": "score/score-finale-1904.m4a",
+      "delivery": {
+        "opus": {
+          "bytes": 413526,
+          "sha256": "7b681325b260743f963657b79475227e841da68f29d4e245e343aa98492002dc"
+        },
+        "aac": {
+          "bytes": 579282,
+          "sha256": "b8fc5f6060403094c9e2caeec6ca533e9100c243a99407d3f4b799256e5bffbb"
         }
       }
     },
@@ -9811,7 +10088,7 @@
     "source": "data/music/jaunts.json",
     "jaunts": {
       "battle-of-fort-dearborn": {
-        "opening": "score-battle-1-buildup",
+        "opening": "score-overture-1812",
         "bed": "score-battle-1-buildup",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -9825,7 +10102,7 @@
         }
       },
       "battle-of-fort-dearborn-adults": {
-        "opening": "score-battle-1-buildup",
+        "opening": "score-overture-1812",
         "bed": "score-battle-1-buildup",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -9839,7 +10116,7 @@
         }
       },
       "battle-of-fort-dearborn-grades-11-12": {
-        "opening": "score-battle-1-buildup",
+        "opening": "score-overture-1812",
         "bed": "score-battle-1-buildup",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -9853,7 +10130,7 @@
         }
       },
       "battle-of-fort-dearborn-grades-3-5": {
-        "opening": "score-battle-1-buildup",
+        "opening": "score-overture-1812",
         "bed": "score-battle-1-buildup",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -9867,7 +10144,7 @@
         }
       },
       "battle-of-fort-dearborn-grades-9-10": {
-        "opening": "score-battle-1-buildup",
+        "opening": "score-overture-1812",
         "bed": "score-battle-1-buildup",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -9881,532 +10158,532 @@
         }
       },
       "first-fort-dearborn-tour": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "first-fort-dearborn-tour-adults": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "first-fort-dearborn-tour-grades-11-12": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "first-fort-dearborn-tour-grades-3-5": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "first-fort-dearborn-tour-grades-9-10": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "killing-of-jean-lalime": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-mystery",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "killing-of-jean-lalime-adults": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-mystery",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "killing-of-jean-lalime-grades-11-12": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-mystery",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "killing-of-jean-lalime-grades-3-5": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-mystery",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "killing-of-jean-lalime-grades-9-10": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-mystery",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "prairie-avenue-orientation": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-avenue-orientation-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-avenue-orientation-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-avenue-orientation-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-avenue-orientation-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "glessner-household-tour": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-household",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "glessner-household-tour-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-household",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "glessner-household-tour-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-household",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "glessner-household-tour-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-household",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "glessner-household-tour-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-household",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-famous-names": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-famous-names-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-famous-names-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-famous-names-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-famous-names-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-notable-women": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-notable-women-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-notable-women-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-notable-women-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-notable-women-grades-6-8": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-people",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "field-and-mrs-caton": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "field-and-mrs-caton-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "field-and-mrs-caton-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "field-and-mrs-caton-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "field-and-mrs-caton-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "frances-glessner-lee": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "frances-glessner-lee-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "frances-glessner-lee-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "frances-glessner-lee-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "frances-glessner-lee-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "monday-reading-class": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "monday-reading-class-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "monday-reading-class-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "monday-reading-class-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "monday-reading-class-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "one-year-and-a-day": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "one-year-and-a-day-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "one-year-and-a-day-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "one-year-and-a-day-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "one-year-and-a-day-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "pullmans-other-son": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "pullmans-other-son-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "pullmans-other-son-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "pullmans-other-son-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "pullmans-other-son-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-pullman-twins": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-pullman-twins-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-pullman-twins-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-pullman-twins-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-pullman-twins-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-walk-to-the-lake": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-walk-to-the-lake-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-walk-to-the-lake-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-walk-to-the-lake-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-walk-to-the-lake-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-stories",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "scandal-at-1612": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "scandal-at-1612-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "scandal-at-1612-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "scandal-at-1612-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "scandal-at-1612-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "sisters-of-the-levee": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "sisters-of-the-levee-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "sisters-of-the-levee-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "sisters-of-the-levee-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "sisters-of-the-levee-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-scandal",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-architects": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-architects-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-architects-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-architects-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-architects-grades-6-8": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-italianate": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-italianate-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-italianate-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-italianate-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-italianate-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-romanesque": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-romanesque-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-romanesque-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-romanesque-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-romanesque-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-second-empire": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-second-empire-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-second-empire-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-second-empire-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-style-second-empire-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-ghosts-at-night": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-ghosts",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-ghosts-at-night-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-ghosts",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-ghosts-at-night-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-ghosts",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-ghosts-at-night-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-ghosts",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-ghosts-at-night-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-ghosts",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "bronze-at-eighteenth": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-bronze",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "bronze-at-eighteenth-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-bronze",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "bronze-at-eighteenth-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-bronze",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "bronze-at-eighteenth-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-bronze",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "bronze-at-eighteenth-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-bronze",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "the-great-fire": {
-        "opening": "score-fire-1-rising",
+        "opening": "score-overture-1871",
         "bed": "score-fire-1-rising",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10422,7 +10699,7 @@
         }
       },
       "the-great-fire-adults": {
-        "opening": "score-fire-1-rising",
+        "opening": "score-overture-1871",
         "bed": "score-fire-1-rising",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10438,7 +10715,7 @@
         }
       },
       "the-great-fire-grades-11-12": {
-        "opening": "score-fire-1-rising",
+        "opening": "score-overture-1871",
         "bed": "score-fire-1-rising",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10454,7 +10731,7 @@
         }
       },
       "the-great-fire-grades-3-5": {
-        "opening": "score-fire-1-rising",
+        "opening": "score-overture-1871",
         "bed": "score-fire-1-rising",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10470,7 +10747,7 @@
         }
       },
       "the-great-fire-grades-9-10": {
-        "opening": "score-fire-1-rising",
+        "opening": "score-overture-1871",
         "bed": "score-fire-1-rising",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10486,32 +10763,32 @@
         }
       },
       "who-started-the-fire": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-inquiry",
-        "closing": "score-jaunt-closing-1871"
+        "closing": "score-finale-1871"
       },
       "who-started-the-fire-adults": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-inquiry",
-        "closing": "score-jaunt-closing-1871"
+        "closing": "score-finale-1871"
       },
       "who-started-the-fire-grades-11-12": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-inquiry",
-        "closing": "score-jaunt-closing-1871"
+        "closing": "score-finale-1871"
       },
       "who-started-the-fire-grades-3-5": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-inquiry",
-        "closing": "score-jaunt-closing-1871"
+        "closing": "score-finale-1871"
       },
       "who-started-the-fire-grades-9-10": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-inquiry",
-        "closing": "score-jaunt-closing-1871"
+        "closing": "score-finale-1871"
       },
       "the-last-sunday": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10520,7 +10797,7 @@
         }
       },
       "the-last-sunday-adults": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10529,7 +10806,7 @@
         }
       },
       "the-last-sunday-grades-11-12": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10538,7 +10815,7 @@
         }
       },
       "the-last-sunday-grades-3-5": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10547,7 +10824,7 @@
         }
       },
       "the-last-sunday-grades-9-10": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
         "closing": "score-theme-remembrance",
         "stops": {
@@ -10556,874 +10833,874 @@
         }
       },
       "a-message-for-the-opera-house": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
-        "closing": "score-jaunt-closing-1871",
+        "closing": "score-finale-1871",
         "stops": {
           "saturday-ruins": "score-fire-3-ruins"
         }
       },
       "a-message-for-the-opera-house-adults": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
-        "closing": "score-jaunt-closing-1871",
+        "closing": "score-finale-1871",
         "stops": {
           "saturday-ruins": "score-fire-3-ruins"
         }
       },
       "a-message-for-the-opera-house-grades-11-12": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
-        "closing": "score-jaunt-closing-1871",
+        "closing": "score-finale-1871",
         "stops": {
           "saturday-ruins": "score-fire-3-ruins"
         }
       },
       "a-message-for-the-opera-house-grades-3-5": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
-        "closing": "score-jaunt-closing-1871",
+        "closing": "score-finale-1871",
         "stops": {
           "saturday-ruins": "score-fire-3-ruins"
         }
       },
       "a-message-for-the-opera-house-grades-9-10": {
-        "opening": "score-jaunt-opening-1871",
+        "opening": "score-overture-1871",
         "bed": "score-bed-1871-city",
-        "closing": "score-jaunt-closing-1871",
+        "closing": "score-finale-1871",
         "stops": {
           "saturday-ruins": "score-fire-3-ruins"
         }
       },
       "errands-before-the-march": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "errands-before-the-march-adults": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "errands-before-the-march-grades-11-12": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "errands-before-the-march-grades-3-5": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "errands-before-the-march-grades-9-10": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "water-for-the-garrison": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "water-for-the-garrison-adults": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "water-for-the-garrison-grades-11-12": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "water-for-the-garrison-grades-3-5": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "water-for-the-garrison-grades-9-10": {
-        "opening": "score-jaunt-opening-1812",
+        "opening": "score-overture-1812",
         "bed": "score-bed-1812-fort",
-        "closing": "score-jaunt-closing-1812"
+        "closing": "score-finale-1812"
       },
       "ice-for-prairie-avenue": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "ice-for-prairie-avenue-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "ice-for-prairie-avenue-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "ice-for-prairie-avenue-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "ice-for-prairie-avenue-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "flowers-for-prairie-avenue": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "flowers-for-prairie-avenue-adults": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "flowers-for-prairie-avenue-grades-11-12": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "flowers-for-prairie-avenue-grades-3-5": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "flowers-for-prairie-avenue-grades-9-10": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-places",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "prairie-built-so-far": {
-        "opening": "score-jaunt-opening-1904",
+        "opening": "score-overture-1904",
         "bed": "score-bed-1904-architecture",
-        "closing": "score-jaunt-closing-1904"
+        "closing": "score-finale-1904"
       },
       "a-decent-coat": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-decent-coat-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-decent-coat-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-decent-coat-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-decent-coat-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "bed-for-the-night": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "bed-for-the-night-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "bed-for-the-night-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "bed-for-the-night-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "bed-for-the-night-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "calling-on-neighbors": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "calling-on-neighbors-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "calling-on-neighbors-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "calling-on-neighbors-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "calling-on-neighbors-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "gossip-or-notice": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "gossip-or-notice-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "gossip-or-notice-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "gossip-or-notice-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "gossip-or-notice-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "household-provisions": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "household-provisions-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "household-provisions-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "household-provisions-grades-6-8": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "household-provisions-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "inspect-a-lot": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "inspect-a-lot-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "inspect-a-lot-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "inspect-a-lot-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "inspect-a-lot-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "letter-home": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "letter-home-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "letter-home-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "letter-home-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "letter-home-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "new-in-chicago": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "new-in-chicago-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "new-in-chicago-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "new-in-chicago-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "new-in-chicago-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "news-before-breakfast": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "news-before-breakfast-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "news-before-breakfast-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "news-before-breakfast-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "news-before-breakfast-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "notable-women-1835": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "notable-women-1835-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "notable-women-1835-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "notable-women-1835-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "notable-women-1835-grades-6-8": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "outfit-for-the-west": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "outfit-for-the-west-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "outfit-for-the-west-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "outfit-for-the-west-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "outfit-for-the-west-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "schoolday-errand": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "schoolday-errand-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "schoolday-errand-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "schoolday-errand-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "schoolday-errand-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "shopping-south-water": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "shopping-south-water-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "shopping-south-water-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "shopping-south-water-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "shopping-south-water-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "soap-and-candles": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "soap-and-candles-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "soap-and-candles-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "soap-and-candles-grades-6-8": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "soap-and-candles-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "sunday-circuit": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "sunday-circuit-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "sunday-circuit-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "sunday-circuit-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "sunday-circuit-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "an-evening-stroll": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "an-evening-stroll-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "an-evening-stroll-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "an-evening-stroll-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "an-evening-stroll-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "from-prairie-to-town": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "from-prairie-to-town-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "from-prairie-to-town-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "from-prairie-to-town-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "from-prairie-to-town-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "fort-dearborn-errand": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "fort-dearborn-errand-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "fort-dearborn-errand-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "fort-dearborn-errand-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "fort-dearborn-errand-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-town",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-parcel-across-the-river": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-parcel-across-the-river-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-parcel-across-the-river-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-parcel-across-the-river-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "a-parcel-across-the-river-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "across-wolf-point": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "across-wolf-point-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "across-wolf-point-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "across-wolf-point-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "across-wolf-point-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "along-the-harbor": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "along-the-harbor-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "along-the-harbor-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "along-the-harbor-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "along-the-harbor-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "freight-for-the-store": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "freight-for-the-store-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "freight-for-the-store-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "freight-for-the-store-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "freight-for-the-store-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "over-the-draw": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "over-the-draw-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "over-the-draw-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "over-the-draw-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "over-the-draw-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "work-on-waterfront": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "work-on-waterfront-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "work-on-waterfront-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "work-on-waterfront-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "work-on-waterfront-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-river",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "apprentice-at-the-democrat": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "apprentice-at-the-democrat-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "apprentice-at-the-democrat-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "apprentice-at-the-democrat-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "apprentice-at-the-democrat-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "boots-and-leather": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "boots-and-leather-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "boots-and-leather-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "boots-and-leather-grades-6-8": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "boots-and-leather-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "materials-for-a-roof": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "materials-for-a-roof-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "materials-for-a-roof-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "materials-for-a-roof-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "materials-for-a-roof-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "mend-the-harness": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "mend-the-harness-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "mend-the-harness-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "mend-the-harness-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "mend-the-harness-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "taverns-of-chicago": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "taverns-of-chicago-adults": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "taverns-of-chicago-grades-11-12": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "taverns-of-chicago-grades-3-5": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       },
       "taverns-of-chicago-grades-9-10": {
-        "opening": "score-jaunt-opening-1835",
+        "opening": "score-overture-1835",
         "bed": "score-bed-1835-trades",
-        "closing": "score-jaunt-closing-1835"
+        "closing": "score-finale-1835"
       }
     }
   },

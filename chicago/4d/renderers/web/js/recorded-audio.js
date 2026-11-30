@@ -41,7 +41,10 @@ export function musicFor(catalog, year) {
  * flight to the first stop, then loops its bed, or the cue its current stop names (the
  * battle's four movements); its closing cue plays once over the closing scene and the
  * Outing complete card, then the music rests until the jaunt is over. `played` holds the
- * one-shot cues already heard in this outing. null: no score, the era's playlist plays. */
+ * one-shot cues already heard in this outing. null: no score, the era's playlist plays.
+ * The owner, 2026-11-30 ("music coming in and then fading out towards the end"): a closing
+ * that is a statement (`score_statement`, an era overture's finale) waits under the bed while
+ * the closing scene's last words are spoken and swells in on Outing complete. */
 export function scoreCueFor(catalog, jaunt, played = new Set()) {
   const score = catalog?.jaunt_score; if (!score || !jaunt?.id) return null;
   const plan = score.jaunts?.[jaunt.id] ?? (jaunt.version_of ? score.jaunts?.[jaunt.version_of] : null);
@@ -54,6 +57,7 @@ export function scoreCueFor(catalog, jaunt, played = new Set()) {
   }
   if (['closing', 'outcome'].includes(jaunt.phase)) {
     const a = asset(plan.closing);
+    if (a?.score_statement && jaunt.phase === 'closing' && !played.has(a.id)) return bed();
     return a && !played.has(a.id) ? { asset: a, loop: false, role: 'closing' } : { quiet: true };
   }
   return bed();
@@ -139,6 +143,11 @@ export function waterKind(wet, terrain, zone) {
   return null; // Unknown water remains quiet until classified, never generic surf.
 }
 
+/** The owner, 2026-11-30: an opening or closing statement and the bed overlap for `xfade_s`; a
+ *  closing swells in over `rise_s`; a decoded statement may hold at most `max_bytes`
+ *  (a minute of 48 kHz stereo is 23 MB), else it streams on the element as before. */
+export const STATEMENT = Object.freeze({ xfade_s: 6, rise_s: 3, max_bytes: 24 * 1024 * 1024 });
+
 export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}),
   fetcher = globalThis.fetch?.bind(globalThis), media = () => new Audio(),
   base = AUDIO_BASE, onStatus = () => {}, now = () => Date.now(), random = Math.random,
@@ -155,6 +164,14 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   // the fader it plays through (a cue change dips it rather than cutting), and the jaunt.
   let current = null, fader = null, switching = false, attemptId = 0;
   let jaunt = null, session = null, played = new Set(), roam = null;
+  // The owner, 2026-11-30: "opening and closing music that is more engaging and cross fades into
+  // background jaunt music". A statement (an opening or closing cue marked score_statement: an era
+  // overture's head or finale, Remembrance) plays from a decoded buffer on the music bus beside
+  // the streamed element, so the two truly overlap: the bed rises under an opening's last
+  // STATEMENT.xfade_s, and fades out as a closing swells in. Only one at a time; it is freed when
+  // it ends. A statement that cannot be had (too big, undecodable) plays on the element instead.
+  let statement = null, opusOk = null;
+  const unbuffered = new Set();
   const habitat = createHabitatAudio({ ctx, output: ambience, catalog: () => catalog, environment,
     fetcher, base, now, decodeAudio: decode, onError: message => report(message) });
   const transport = createTransportAudio({ ctx, output: effects, catalog: () => catalog, environment,
@@ -166,13 +183,61 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
   function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes,
-    track: track?.title ?? null, playing: !!player && !player.paused, score: current?.kind === 'cue' ? current.asset.id : null, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
+    track: track?.title ?? null, playing: !!player && !player.paused, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
   function fade(param, value) { param.setTargetAtTime(value, ctx.currentTime, 0.3); }
   function stopVoice(id) {
     const v = voices.get(id); if (!v) return;
     voices.delete(id); fade(v.gain.gain, 0);
     v.source.onended = () => { v.source.disconnect(); v.gain.disconnect(); v.pan?.disconnect(); };
     v.source.stop(ctx.currentTime + 1.5);
+  }
+  function statementUrl(asset) {
+    // Asked of the music element, or a bare one (never the factory's: one element plays the music).
+    if (opusOk == null) { try { opusOk = !!(player ?? new globalThis.Audio()).canPlayType?.('audio/ogg; codecs="opus"'); } catch { opusOk = false; } }
+    return new URL(opusOk ? asset.opus : asset.aac, base);
+  }
+  /** Start a statement (idempotent for the one already under way). */
+  function beginStatement(asset, role) {
+    if (statement?.asset.id === asset.id) return;
+    stopStatement(1.5);
+    const own = generation, s = statement = { asset, role, session, source: null, gain: null, handed: false };
+    controller ??= new AbortController();
+    (async () => {
+      const r = await fetcher(statementUrl(asset), { signal: controller.signal });
+      if (!r.ok) throw Error(`HTTP ${r.status}`);
+      const bytes = await r.arrayBuffer();
+      if (disposed || own !== generation || statement !== s) return null;
+      const buffer = await decode(bytes);
+      if (buffer.length * buffer.numberOfChannels * 4 > STATEMENT.max_bytes) throw Error('statement exceeds its audio memory budget');
+      return buffer;
+    })().then(buffer => {
+      if (!buffer || disposed || own !== generation || statement !== s || !musicOn) return;
+      const source = ctx.createBufferSource(), gain = ctx.createGain(), at = ctx.currentTime;
+      source.buffer = buffer; source.connect(gain); gain.connect(music);
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(1, at + (role === 'closing' ? STATEMENT.rise_s : .05));
+      s.source = source; s.gain = gain;
+      source.onended = () => {
+        source.disconnect(); gain.disconnect();
+        if (statement !== s) return;
+        statement = null; played.add(asset.id); steer();
+      };
+      source.start(at);
+      // An opening hands over to the bed for its last seconds, where its own fade lies.
+      if (role === 'opening') later(() => { if (statement === s) { s.handed = true; steer(); } }, Math.max(0, buffer.duration - STATEMENT.xfade_s) * 1000);
+      report(); steer();
+    }).catch(e => {
+      if (e?.name === 'AbortError' || statement !== s) return;
+      statement = null; unbuffered.add(asset.id); report(`${asset.id}: ${e.message}`); steer();
+    });
+  }
+  function stopStatement(fade_s = .5) {
+    const s = statement; statement = null;
+    if (!s?.source) return;
+    const at = ctx.currentTime;
+    s.gain.gain.cancelScheduledValues(at); s.gain.gain.setTargetAtTime(0, at, fade_s / 4);
+    s.source.onended = () => { s.source.disconnect(); s.gain.disconnect(); };
+    try { s.source.stop(at + fade_s); } catch { /* already stopped */ }
   }
   function stopMusic() {
     if (player) { player.pause(); player.onended = null; player.onerror = null; player.removeAttribute('src'); player.load(); }
@@ -185,6 +250,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     loads.clear(); targets.clear(); failed.clear(); buffers.clear();
     decoder = null;
     for (const id of [...voices.keys()]) stopVoice(id);
+    stopStatement(.3); unbuffered.clear();
     stopMusic(); trackIndex = 0; order = null; musicFailed = false;
   }
   async function readCatalog() {
@@ -303,9 +369,14 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     };
   }
   function wanted() {
-    const cue = scoreCueFor(catalog, jaunt, played);
+    // A statement sounding keeps the element quiet under it, but for an opening's last seconds,
+    // when the bed comes up beneath it (heard: the plan moves on past it).
+    if (statement && !statement.handed) return { kind: 'quiet', under: statement.role };
+    const heard = statement?.handed ? new Set([...played, statement.asset.id]) : played;
+    const cue = scoreCueFor(catalog, jaunt, heard);
     if (cue?.quiet) return { kind: 'quiet' };
-    if (cue) return { kind: 'cue', asset: cue.asset, loop: cue.loop, role: cue.role };
+    if (cue?.asset.score_statement && !unbuffered.has(cue.asset.id)) return { kind: 'quiet', under: cue.role };
+    if (cue) return { kind: 'cue', asset: cue.asset, loop: cue.loop, role: cue.role, rise: !!statement?.handed };
     // T-3865: no jaunt cue: the roam's own bed, where the year gives its roams one.
     const bed = jaunt ? null : roamCueFor(catalog, year, roam);
     if (bed) return { kind: 'cue', asset: bed.asset, loop: true, role: 'roam' };
@@ -315,6 +386,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     current = want;
     if (want.kind === 'quiet') { if (player && !player.paused) player.pause(); report(); return; }
     ensurePlayer();
+    if (want.rise) { fader.gain.cancelScheduledValues(ctx.currentTime); fader.gain.setValueAtTime(0, ctx.currentTime); fader.gain.setTargetAtTime(1, ctx.currentTime, STATEMENT.xfade_s / 4); }
     if (want.kind === 'cue') { begin(want.asset, want.loop); return; }
     const list = musicFor(catalog, year), shuffle = (catalog.music_shuffle_eras ?? []).includes(String(year));
     if (order?.length !== list.length) { order = playlistOrder(list.length, shuffle, random); trackIndex = 0; }
@@ -324,7 +396,14 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
    * a second and starts the next one rising, never a cut; a closing cue is never cut short, so
    * its cadence lands even when the visitor closes the card. */
   function steer() {
-    if (disposed || !musicOn || !catalog || musicFailed || switching) return;
+    if (disposed || !musicOn || !catalog) return;
+    // A statement the jaunt wants now begins (an opening at the start, a closing on Outing
+    // complete); an opening still sounding ends with its outing, a closing never is cut.
+    const cue = scoreCueFor(catalog, jaunt, played);
+    if (cue?.asset?.score_statement && !unbuffered.has(cue.asset.id) && !played.has(cue.asset.id)
+      && !(statement?.role === 'closing')) beginStatement(cue.asset, cue.role);
+    else if (statement?.role === 'opening' && statement.session !== session) stopStatement(2);
+    if (musicFailed || switching) return;
     const want = wanted();
     if (current && current.kind === want.kind && (want.kind !== 'cue' || current.asset.id === want.asset.id)) return;
     if (!player) { if (want.kind !== 'quiet') start(want); return; }
@@ -333,7 +412,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     if (!sounding) { start(want); return; }
     switching = true;
     const own = generation, element = player;
-    fader.gain.setTargetAtTime(0, ctx.currentTime, .3);
+    // Under a statement the bed goes slowly, a crossfade rather than a dip.
+    const slow = want.kind === 'quiet' && want.under;
+    fader.gain.setTargetAtTime(0, ctx.currentTime, slow ? STATEMENT.xfade_s / 4 : .3);
     later(() => {
       if (disposed || own !== generation || player !== element) return;
       switching = false;
@@ -341,7 +422,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       const next = wanted();
       if (current && current.kind === next.kind && (next.kind !== 'cue' || current.asset.id === next.asset.id)) return;
       start(next);
-    }, 1200);
+    }, slow ? STATEMENT.xfade_s * 1000 : 1200);
   }
   function playMusic() { steer(); }
   function update() {
@@ -405,7 +486,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       if (!effectsOn) work.reset();
       fade(music.gain, Math.min(1, Math.max(0, level)) ** 2 * .5 * duck);
       if (!enabled) { targets.clear(); for (const id of [...voices.keys()]) stopVoice(id); }
-      if (!musicOn) { stopMusic(); musicFailed = false; }
+      if (!musicOn) { stopMusic(); stopStatement(.3); musicFailed = false; }
       update();
     },
     update,
