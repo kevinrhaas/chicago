@@ -122,8 +122,14 @@ export const DRAW_M_BY_TIER = Object.freeze({ full: DRAW_M, balanced: DRAW_M, li
  * metres past its drawing range a figure already drawn keeps being drawn.
  */
 export const DRAW_HYST_M = 6;
-/** T-3463: and the `light` tier gives LOD2 (its 1024 px dress sheet) way to LOD3 sooner. */
-export const LOD_BANDS_BY_TIER = Object.freeze({ light: Object.freeze([8, 20, 25]) });
+/**
+ * T-3463: and the `light` tier gives LOD2 (its 1024 px dress sheet) way to LOD3 sooner.
+ * T-3553 (owner, 2026-11-29, a MacBook on the 1800 block of Prairie: "people still appear to be
+ * blocky in 1904"): the `full` tier, a strong computer's, keeps each finer level farther out,
+ * so a person across the walk is their finest figure and one across the street their next.
+ * Balanced (a weak computer's) and light (a phone's) keep their bands.
+ */
+export const LOD_BANDS_BY_TIER = Object.freeze({ full: Object.freeze([12, 30, 60]), light: Object.freeze([8, 20, 25]) });
 /**
  * T-3553 (owner, 2026-11-14, walking into a man at Prairie and 18th: "you should not see
  * inside people's heads and bodies"). A drawn figure is solid to the walker: a standing disc
