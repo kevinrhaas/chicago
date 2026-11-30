@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3399, ts: '2026-11-30T09:05:21.875Z', date: 'Nov 30, 2026, 3:05 AM CT', title: 'The phone\'s walking stick always stops when you let go', kind: 'fix',
+    items: [
+      'A lifted thumb stops the walk even when the phone loses the lift.',
+      'Touching the stick again always takes it back, so it can never stay stuck at full speed.',
+    ] },
+  { v: 3398, ts: '2026-11-30T09:05:21.875Z', date: 'Nov 30, 2026, 3:05 AM CT', title: 'The 1871 river\'s docks run along both banks', kind: 'improvement',
+    items: [
+      'The docks join the quays to the buildings behind them, and their edges fray instead of ending on a ruled line.',
+      'The bank below is dirty and darkens to the water.',
+      'Coal, cord wood and lumber lie in heaps along the docks.',
+    ] },
   { v: 3397, ts: '2026-11-30T06:18:00.938Z', date: 'Nov 30, 2026, 12:18 AM CT', title: 'A lighter first visit: portraits load only what is drawn', kind: 'fix',
     items: [
       'The first visit skips the residents\' portrait records and loads only what the street draws; a person\'s card still opens the full record.',

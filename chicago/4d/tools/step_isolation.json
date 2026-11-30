@@ -7486,6 +7486,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_touch_release.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_tour.mjs": {
       "wrote": [],
       "wrote_ignored": []
