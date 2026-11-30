@@ -128,6 +128,18 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
     ok(s && !s.indoors && !s.away, `${o.person} is out by their own day`);
   }
   ok(layer.outdoors(v, 300, 5).length === 5, 'a limit keeps the nearest only');
+  // T-3553 (owner, 2026-11-30, 1729 Prairie: Henry Windish, the Pullmans' coachman, drawn in
+  // shards by the steps for as long as one stood there): one handed to a vehicle (on its box) is
+  // not listed at their day's place, where the hand-over could never build them.
+  {
+    const driver = out[0].person;
+    const boxed = days.createHumanDays({ humans: { ...humansStub, transferred: (id) => id === driver }, hour: () => 12.5,
+      date: () => '1835-07-01', inside: town, doors: { structures: [] }, spawn: () => { throw new Error('humans: already stands in this scene'); } });
+    const listed = boxed.outdoors(v, 300, 5000);
+    ok(!listed.some((o) => o.person === driver) && listed.length === out.length - 1, 'a driver on his box is not also out at his day\'s place');
+    ok(boxed.materialize(driver, out[0].at) === null, 'and is never asked to be built there');
+    boxed.dispose?.();
+  }
 
   // The hand-over (owner, 2026-11-17: far people "dissolve like ghosts and i cant get to them"):
   // someone the crowd draws is built where it draws them, leaves the crowd's list, at most
