@@ -5002,8 +5002,10 @@ step "1869 harbor relative traces retain their verified raster and unregistered 
 step "1871 portable period kit is reproducible" \
   python3 generators/city_context_emit.py --check
 
+# T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
+# that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
 step "1871 city, infrastructure and terrain are reproducible" \
-  python3 generators/city_1871_emit.py --check
+  bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the

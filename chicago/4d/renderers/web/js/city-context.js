@@ -403,6 +403,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     return list;
   };
+  // T-3896: every house's outline, for the minimap and the Map app.
+  out.mapFootprints = () => {
+    const list=[];
+    for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
+    return list;
+  };
   out.footprintsNear = (e,n) => collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? [];
   // T-3691 (the owner, 2026-11-21, on The Last Sunday: "we ran into a wall ... the default walk
   // should follow sidewalks etc"): the route planner is handed what the walker meets here, the
