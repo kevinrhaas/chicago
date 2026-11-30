@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 3420, ts: '2026-11-30T17:10:06.456Z', date: 'Nov 30, 2026, 11:10 AM CT', title: '1871 loads without a long pause for its map', kind: 'fix',
+    items: [
+      '1871\'s map draws its streets and houses in moments, so arriving no longer stops for seconds on everyday computers.',
+    ] },
+  { v: 3419, ts: '2026-11-30T16:32:30.568Z', date: 'Nov 30, 2026, 10:32 AM CT', title: '1904 loads without a long pause on slower computers', kind: 'fix',
+    items: [
+      'The stock yards and lumber district ground is laid out faster, so arriving no longer stops for seconds on everyday computers.',
+    ] },
   { v: 3418, ts: '2026-11-30T15:23:27.111Z', date: 'Nov 30, 2026, 9:23 AM CT', title: 'Street names on the corner gas lamps, 1871 and 1904', kind: 'feature',
     items: [
       'Every corner lamp\'s glass carries its two streets\' names, as the city\'s ordinances had them painted.',
