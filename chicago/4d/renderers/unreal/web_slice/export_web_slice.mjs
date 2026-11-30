@@ -324,7 +324,14 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
         const a0 = (idx ? idx[t] : t) - v0, a1 = (idx ? idx[t + 1] : t + 1) - v0, a2 = (idx ? idx[t + 2] : t + 2) - v0;
         if (a0 < 0 || a1 < 0 || a2 < 0 || a0 >= n || a1 >= n || a2 >= n) continue;
         const cx = (P[a0 * 3] + P[a1 * 3] + P[a2 * 3]) / 3, cz = (P[a0 * 3 + 2] + P[a1 * 3 + 2] + P[a2 * 3 + 2]) / 3;
-        if (!inside(cx, cz)) continue;
+        if (!inside(cx, cz)) {
+          // A big triangle (water, the thin ground strip) can reach into the slice with
+          // its centre outside it: keep any triangle whose box overlaps the slice.
+          const tx0 = Math.min(P[a0 * 3], P[a1 * 3], P[a2 * 3]), tx1 = Math.max(P[a0 * 3], P[a1 * 3], P[a2 * 3]);
+          const tz0 = Math.min(P[a0 * 3 + 2], P[a1 * 3 + 2], P[a2 * 3 + 2]), tz1 = Math.max(P[a0 * 3 + 2], P[a1 * 3 + 2], P[a2 * 3 + 2]);
+          if (tx1 - tx0 < 20 && tz1 - tz0 < 20) continue;
+          if (tx1 < x0 || tx0 > x1 || tz1 < z0 || tz0 > z1) continue;
+        }
         for (const q of [a0, a1, a2]) { if (remap[q] < 0) remap[q] = used++; keep.push(remap[q]); }
       }
       if (!keep.length) continue;
@@ -423,7 +430,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
       if (!o.isSkinnedMesh && !box.intersectsBox(sliceBox)) return;
       if (o.isSkinnedMesh) { o.skeleton?.update(); notes.skinnedBaked++; }
       const baked = bake(o, o.matrixWorld, o.material, null);
-      if (DEBUG_LAYER === layer) (notes.debug = notes.debug || []).push({ name: o.name, verts: o.geometry.attributes.position.count, chunks: baked.length, tris: baked.reduce((s, c) => s + c.geometry.index.count / 3, 0), mats: [].concat(o.material).map((m) => m.type + ':' + (m.visible !== false)).join(',') });
+      if ((DEBUG_LAYER === layer || (DEBUG_LAYER === 'ALL' && !baked.length)) && box.intersectsBox(sliceBox)) (notes.debug = notes.debug || []).push({ layer, ...({ name: o.name, verts: o.geometry.attributes.position.count, chunks: baked.length, tris: baked.reduce((s, c) => s + c.geometry.index.count / 3, 0), mats: [].concat(o.material).map((m) => m.type + ':' + (m.visible !== false)).join(','), posType: o.geometry.attributes.position.array?.constructor?.name, itemSize: o.geometry.attributes.position.itemSize, boxes: !!o.geometry.userData?.positionBoxes }) });
       add(layer, baked, o.name || layer);
     });
   }
@@ -518,6 +525,10 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     // with the 1904 roadway cut out of it) and a coarse base under and beyond them,
     // holed by its shader where the tiles stand. Keep both, each with its own bake,
     // and drop the base wherever a near tile covers it so the two never overlap.
+    // Water rides in the terrain group but is not ground: it keeps its own material.
+    const water = L.chunks.filter((c) => /water/i.test(c.name || ''));
+    for (const c of water) c.material.name = 'water_surface';
+    L.chunks = L.chunks.filter((c) => !water.includes(c));
     const tri = new THREE.Triangle(), byMat = new Map();
     for (const c of L.chunks) {
       const g = c.geometry, p = g.attributes.position, ix = g.index.array, n = ix.length / 3, step = Math.max(1, Math.floor(n / 2000));
@@ -565,7 +576,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     }
     const baseKept = base.filter((c) => c.geometry.index.count > 0);
     if (baseKept.length) await bakeSet('terrain', top, baseKept, new Set(ranked.slice(1).map(([, e]) => e.src)), 2048, 'terrain_base');
-    L.chunks = [...fine, ...baseKept];
+    L.chunks = [...fine, ...baseKept, ...water];
   }
   if (pageRenderer) {
     // Ground-hugging layers whose colour is shader work: the ground, the earth

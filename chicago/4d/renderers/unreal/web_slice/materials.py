@@ -292,6 +292,28 @@ def set_pbr(mi, prefix, role):
     MEL.set_material_instance_vector_parameter_value(mi, prefix + 'Mean', unreal.LinearColor(*p['mean'], 1.0))
 
 
+def make_water_master():
+    """Open water: the web's colour, near-mirror roughness, so Lumen reflects the sky."""
+    path = f'{MASTER_DIR}/M_WebSlice_Water'
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        return unreal.load_asset(path)
+    m = tools.create_asset('M_WebSlice_Water', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided', True)
+    fac = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -600, 0)
+    fac.set_editor_property('parameter_name', 'BaseColorFactor'); fac.set_editor_property('default_value', unreal.LinearColor(0.05, 0.12, 0.15, 1))
+    MEL.connect_material_property(fac, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    r = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -600, 200); r.set_editor_property('r', 0.06)
+    MEL.connect_material_property(r, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    sp = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -600, 300); sp.set_editor_property('r', 0.5)
+    MEL.connect_material_property(sp, '', unreal.MaterialProperty.MP_SPECULAR)
+    MEL.recompile_material(m)
+    unreal.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
+water_master = make_water_master()
+
+
 def is_lawn(name):
     n = name.lower()
     return any(w in n for w in ('grass', 'lawn', 'sward', 'turf', 'dooryard_green', 'parkway'))
@@ -311,6 +333,12 @@ for path in [p for root in roots for p in unreal.EditorAssetLibrary.list_assets(
         MEL.update_material_instance(o)
         unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
         done['Ground'] = done.get('Ground', 0) + 1
+    elif isinstance(o, unreal.MaterialInstanceConstant) and o.get_name().startswith('water_surface'):
+        o.modify()
+        MEL.set_material_instance_parent(o, water_master)
+        MEL.update_material_instance(o)
+        unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
+        done['Water'] = done.get('Water', 0) + 1
     elif isinstance(o, unreal.MaterialInstanceConstant) and grass_master and is_lawn(o.get_name()):
         o.modify()
         MEL.set_material_instance_parent(o, grass_master)
