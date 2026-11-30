@@ -135,63 +135,185 @@ def reparent(mi):
 
 
 
+def _import_tex(src, dest_dir, kind):
+    """Import one committed PBR map once; kind 'color' | 'normal' | 'mask'."""
+    name = Path(src).stem
+    path = f'{dest_dir}/{name}'
+    if not unreal.EditorAssetLibrary.does_asset_exist(path):
+        t = unreal.AssetImportTask()
+        t.filename = src; t.destination_path = dest_dir; t.automated = True; t.save = True; t.replace_existing = True
+        tools.import_asset_tasks([t])
+    tex = unreal.load_asset(path)
+    if kind == 'normal':
+        tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
+        tex.set_editor_property('srgb', False)
+    elif kind == 'mask':   # sampled as LinearColor, matching the default T_White_Linear
+        tex.set_editor_property('srgb', False)
+    unreal.EditorAssetLibrary.save_loaded_asset(tex, only_if_is_dirty=False)
+    return tex
+
+
+def _world_uv(m, span_param, default_cm, x, y):
+    wp = MEL.create_material_expression(m, unreal.MaterialExpressionWorldPosition, x - 400, y)
+    xy = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, x - 250, y)
+    for c, v in (('r', True), ('g', True), ('b', False), ('a', False)):
+        xy.set_editor_property(c, v)
+    MEL.connect_material_expressions(wp, '', xy, '')
+    span = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, x - 250, y + 100)
+    span.set_editor_property('parameter_name', span_param); span.set_editor_property('default_value', default_cm)
+    uv = MEL.create_material_expression(m, unreal.MaterialExpressionDivide, x - 100, y)
+    MEL.connect_material_expressions(xy, '', uv, 'A'); MEL.connect_material_expressions(span, '', uv, 'B')
+    return uv
+
+
+def _pbr_set(m, prefix, default_span_cm, y):
+    """World-space sampled basecolour, normal and ORM of one committed PBR set."""
+    uv = _world_uv(m, prefix + 'SpanCm', default_span_cm, -1500, y)
+    bc = _tex(m, prefix + 'BaseColor', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, uv, -1200, y)
+    nm = _tex(m, prefix + 'Normal', FLAT_N, unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, uv, -1200, y + 200)
+    orm = _tex(m, prefix + 'ORM', WHITE_LIN, unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, uv, -1200, y + 400)
+    mean = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -1200, y + 600)
+    mean.set_editor_property('parameter_name', prefix + 'Mean'); mean.set_editor_property('default_value', unreal.LinearColor(0.2, 0.2, 0.2, 1))
+    return bc, nm, orm, mean
+
+
+def _mul(m, a, ao, b, bo, x, y):
+    e = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, x, y)
+    MEL.connect_material_expressions(a, ao, e, 'A'); MEL.connect_material_expressions(b, bo, e, 'B')
+    return e
+
+
+def _div(m, a, ao, b, bo, x, y):
+    e = MEL.create_material_expression(m, unreal.MaterialExpressionDivide, x, y)
+    MEL.connect_material_expressions(a, ao, e, 'A'); MEL.connect_material_expressions(b, bo, e, 'B')
+    return e
+
+
+def _lerp(m, a, ao, b, bo, alpha, x, y):
+    e = MEL.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, x, y)
+    MEL.connect_material_expressions(a, ao, e, 'A'); MEL.connect_material_expressions(b, bo, e, 'B')
+    MEL.connect_material_expressions(alpha, '', e, 'Alpha')
+    return e
+
+
 def make_ground_master():
-    """Baked ground colour (UV0) times the web's 11 m colour tile, laid in world space
-    and divided by its own mean, so the bake keeps the colour and the tile adds grain."""
+    """The web's baked ground colour, carried by real surfaces: the project's own grass
+    and earth PBR sets laid in world space and tinted so their mean is the bake's colour.
+    Where the bake is green the grass set shows, where it is bare the earth set; the
+    bake keeps the colour at a few metres and the sets give grain, relief and roughness."""
     path = f'{MASTER_DIR}/M_WebSlice_Ground'
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         return unreal.load_asset(path)
     m = tools.create_asset('M_WebSlice_Ground', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
     m.set_editor_property('opacity_mask_clip_value', 0.5)
-    tc = MEL.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -1200, 0)
-    base = _tex(m, 'BaseColorTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, tc, -900, 0)
-    wp = MEL.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -1500, 300)
-    xy = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -1300, 300)
-    xy.set_editor_property('r', True); xy.set_editor_property('g', True)
-    xy.set_editor_property('b', False); xy.set_editor_property('a', False)
-    MEL.connect_material_expressions(wp, '', xy, '')
-    tile = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -1300, 420)
-    tile.set_editor_property('parameter_name', 'DetailTileCm'); tile.set_editor_property('default_value', 1100.0)
-    duv = MEL.create_material_expression(m, unreal.MaterialExpressionDivide, -1100, 300)
-    MEL.connect_material_expressions(xy, '', duv, 'A'); MEL.connect_material_expressions(tile, '', duv, 'B')
-    det = _tex(m, 'DetailTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, duv, -900, 300)
-    mean = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -900, 520)
-    mean.set_editor_property('parameter_name', 'DetailMean'); mean.set_editor_property('default_value', unreal.LinearColor(1, 1, 1, 1))
-    ratio = MEL.create_material_expression(m, unreal.MaterialExpressionDivide, -600, 300)
-    MEL.connect_material_expressions(det, 'RGB', ratio, 'A'); MEL.connect_material_expressions(mean, '', ratio, 'B')
-    out = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -350, 100)
-    MEL.connect_material_expressions(base, 'RGB', out, 'A'); MEL.connect_material_expressions(ratio, '', out, 'B')
-    MEL.connect_material_property(out, '', unreal.MaterialProperty.MP_BASE_COLOR)
-    MEL.connect_material_property(base, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
-    rough = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -350, 300)
-    rough.set_editor_property('r', 0.95)
+    tc = MEL.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -1500, -400)
+    bake = _tex(m, 'BaseColorTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, tc, -1200, -400)
+    gbc, gn, gorm, gmean = _pbr_set(m, 'Grass', 300.0, 0)
+    ebc, en, eorm, emean = _pbr_set(m, 'Earth', 300.0, 800)
+    # Greenness of the bake: G above the mean of R and B, scaled to 0..1.
+    r = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -900, -600)
+    for c, v in (('r', True), ('g', False), ('b', False), ('a', False)):
+        r.set_editor_property(c, v)
+    g = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -900, -500)
+    for c, v in (('r', False), ('g', True), ('b', False), ('a', False)):
+        g.set_editor_property(c, v)
+    b = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -900, -400)
+    for c, v in (('r', False), ('g', False), ('b', True), ('a', False)):
+        b.set_editor_property(c, v)
+    for e in (r, g, b):
+        MEL.connect_material_expressions(bake, 'RGB', e, '')
+    rb = MEL.create_material_expression(m, unreal.MaterialExpressionAdd, -750, -500)
+    MEL.connect_material_expressions(r, '', rb, 'A'); MEL.connect_material_expressions(b, '', rb, 'B')
+    half = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -750, -400); half.set_editor_property('r', 0.5)
+    rbh = _mul(m, rb, '', half, '', -650, -500)
+    diff = MEL.create_material_expression(m, unreal.MaterialExpressionSubtract, -550, -500)
+    MEL.connect_material_expressions(g, '', diff, 'A'); MEL.connect_material_expressions(rbh, '', diff, 'B')
+    gain = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -550, -400)
+    gain.set_editor_property('parameter_name', 'GreenGain'); gain.set_editor_property('default_value', 25.0)
+    gw = _mul(m, diff, '', gain, '', -450, -500)
+    sat = MEL.create_material_expression(m, unreal.MaterialExpressionSaturate, -350, -500)
+    MEL.connect_material_expressions(gw, '', sat, '')
+    # Each set tinted so its mean becomes the bake's colour.
+    gtint = _div(m, bake, 'RGB', gmean, '', -700, 0)
+    etint = _div(m, bake, 'RGB', emean, '', -700, 800)
+    gcol = _mul(m, gbc, 'RGB', gtint, '', -500, 0)
+    ecol = _mul(m, ebc, 'RGB', etint, '', -500, 800)
+    col = _lerp(m, ecol, '', gcol, '', sat, -250, 300)
+    MEL.connect_material_property(col, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    nrm = _lerp(m, en, 'RGB', gn, 'RGB', sat, -250, 500)
+    MEL.connect_material_property(nrm, '', unreal.MaterialProperty.MP_NORMAL)
+    rough = _lerp(m, eorm, 'G', gorm, 'G', sat, -250, 700)
     MEL.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    ao = _lerp(m, eorm, 'R', gorm, 'R', sat, -250, 900)
+    MEL.connect_material_property(ao, '', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+    MEL.connect_material_property(bake, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
     MEL.recompile_material(m)
     unreal.EditorAssetLibrary.save_loaded_asset(m)
     return m
 
 
-stamp = json.loads((Path(os.environ['SLICE_DIR']) / 'export.json').read_text())
-gd = stamp.get('ground_detail')
-detail_paths = unreal.EditorAssetLibrary.list_assets(f'/Game/WebSlice/{year}/ground_detail', recursive=True, include_folder=False) \
-    if unreal.EditorAssetLibrary.does_directory_exist(f'/Game/WebSlice/{year}/ground_detail') else []
-detail = next((t for t in (unreal.load_asset(p) for p in detail_paths) if isinstance(t, unreal.Texture2D)), None)
-ground_master = make_ground_master() if detail else None
+def make_grass_master():
+    """Lawns and parkways: the committed grass set in world space, at its own colour."""
+    path = f'{MASTER_DIR}/M_WebSlice_Grass'
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        return unreal.load_asset(path)
+    m = tools.create_asset('M_WebSlice_Grass', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided', True)
+    gbc, gn, gorm, gmean = _pbr_set(m, 'Grass', 300.0, 0)
+    MEL.connect_material_property(gbc, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(gn, 'RGB', unreal.MaterialProperty.MP_NORMAL)
+    MEL.connect_material_property(gorm, 'G', unreal.MaterialProperty.MP_ROUGHNESS)
+    MEL.connect_material_property(gorm, 'R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+    MEL.recompile_material(m)
+    unreal.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
+pbr_file = Path(os.environ['SLICE_DIR']) / 'ground_pbr.json'
+pbr = json.loads(pbr_file.read_text()) if pbr_file.exists() else None
+PBR = {}
+if pbr:
+    for role, spec in pbr.items():
+        d = f"/Game/WebSlice/PBR/{spec['id']}"
+        PBR[role] = {'bc': _import_tex(spec['basecolor'], d, 'color'), 'n': _import_tex(spec['normal'], d, 'normal'),
+                     'orm': _import_tex(spec['orm'], d, 'mask'), 'span_cm': spec['span_m'] * 100, 'mean': spec['mean_linear']}
+ground_master = make_ground_master() if pbr else None
+grass_master = make_grass_master() if pbr else None
+
+
+def set_pbr(mi, prefix, role):
+    p = PBR[role]
+    MEL.set_material_instance_texture_parameter_value(mi, prefix + 'BaseColor', p['bc'])
+    MEL.set_material_instance_texture_parameter_value(mi, prefix + 'Normal', p['n'])
+    MEL.set_material_instance_texture_parameter_value(mi, prefix + 'ORM', p['orm'])
+    MEL.set_material_instance_scalar_parameter_value(mi, prefix + 'SpanCm', p['span_cm'])
+    MEL.set_material_instance_vector_parameter_value(mi, prefix + 'Mean', unreal.LinearColor(*p['mean'], 1.0))
+
+
+def is_lawn(name):
+    n = name.lower()
+    return any(w in n for w in ('grass', 'lawn', 'sward', 'turf', 'dooryard_green', 'parkway'))
+
 
 done = {}
 roots = [f'/Game/WebSlice/{year}'] + (['/Game/WebSlice/Masters'] if unreal.EditorAssetLibrary.does_directory_exist('/Game/WebSlice/Masters') else [])
 for path in [p for root in roots for p in unreal.EditorAssetLibrary.list_assets(root, recursive=True, include_folder=False)]:
     o = unreal.load_asset(path)
-    if isinstance(o, unreal.MaterialInstanceConstant) and ground_master and o.get_name().startswith('terrain') and 'baked_from_above' in o.get_name():
+    if isinstance(o, unreal.MaterialInstanceConstant) and ground_master and 'baked_from_above' in o.get_name():
         o.modify()
         MEL.set_material_instance_parent(o, ground_master)
-        MEL.set_material_instance_texture_parameter_value(o, 'DetailTexture', detail)
-        MEL.set_material_instance_vector_parameter_value(o, 'DetailMean', unreal.LinearColor(*gd['mean_linear'], 1.0))
-        MEL.set_material_instance_scalar_parameter_value(o, 'DetailTileCm', gd['tile_m'] * 100)
+        set_pbr(o, 'Grass', 'grass'); set_pbr(o, 'Earth', 'earth')
         MEL.update_material_instance(o)
         unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
         done['Ground'] = done.get('Ground', 0) + 1
+    elif isinstance(o, unreal.MaterialInstanceConstant) and grass_master and is_lawn(o.get_name()):
+        o.modify()
+        MEL.set_material_instance_parent(o, grass_master)
+        set_pbr(o, 'Grass', 'grass')
+        MEL.update_material_instance(o)
+        unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
+        done['Lawn'] = done.get('Lawn', 0) + 1
     elif isinstance(o, unreal.MaterialInstanceConstant):
         kind = reparent(o)
         done[kind] = done.get(kind, 0) + 1
