@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3397, ts: '2026-11-30T06:18:00.938Z', date: 'Nov 30, 2026, 12:18 AM CT', title: 'A lighter first visit: portraits load only what is drawn', kind: 'fix',
+    items: [
+      'The first visit skips the residents\' portrait records and loads only what the street draws; a person\'s card still opens the full record.',
+    ] },
   { v: 3396, ts: '2026-11-30T05:47:57.281Z', date: 'Nov 29, 2026, 11:47 PM CT', title: 'Burnt buildings in 1871 now come down in pieces', kind: 'feature',
     items: [
       'Roofs fall in, walls topple section by section and chimneys stand, then drop, with dust and sparks.',
