@@ -17,6 +17,8 @@
  *                                              remembers on/off, no sideways scroll on the phone; cloud
  *                                              play asks first (T-3884): the cost sheet, and a second ask
  *                                              when this computer plays well
+ *                                              A site link /4d/#<year> arrives with that year chosen (T-3912);
+ *                                              no public site page links straight into a year
  *   node tools/test_launch_page.mjs --browser --shots DIR
  *                                              also saves the cloud sheets at 1280x800 and 390x780
  *
@@ -162,6 +164,34 @@ const js = fs.readFileSync(path.join(PORTAL, 'launch.js'), 'utf8');
 check(js.includes("record: false"), 'the launch page sign-in must not record a year visit');
 check(/MUSIC_KEY = 'chicago4d\.launch\.music'/.test(js), 'the music key changed');
 check(js.includes("'chicago4d.settings'") && js.includes("'chicago.lang'"), 'Settings no longer write the town\'s own keys');
+// T-3912 (owner, 2026-11-30: "everyone should go through the launcher"): no page of the public
+// site links a visitor straight into a year; its year links are /4d/#<year>, which the launch page
+// opens with that year chosen. Deep links that carry a place or a build (?anchor=, ?structure=…)
+// stay: the launch page cannot hand those on, and they are the Technicians and Extend pages'
+// demonstrations of the address; so do the Technicians "Links" reference's own "Try" examples.
+check(js.includes('location.hash') && /choose\(asked, \{ now: true \}\)/.test(js), 'the launch page no longer opens the year a site link asked for (#<year>)');
+{
+  const SITE = path.resolve(APP, '../../site');
+  const pages = [];
+  const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (!(dir === SITE && e.name === '4d')) walk(p); } else if (e.name.endsWith('.html')) pages.push(p);
+  } };
+  if (fs.existsSync(SITE)) walk(SITE);
+  const straight = [];
+  let toLauncher = 0;
+  for (const p of pages) {
+    let html = fs.readFileSync(p, 'utf8');
+    if (p.endsWith(path.join('technicians', 'index.html'))) html = html.replace(/<p class="ex"><span>Try<\/span>.*?<\/p>/gs, '');
+    for (const m of html.matchAll(/href="([^"]*)"/g)) {
+      if (/(^|\/)4d\/(dev\/)?\d{4}\/$/.test(m[1])) straight.push(`${path.relative(SITE, p)} → ${m[1]}`);
+      if (/(^|\/)4d\/#\d{4}$/.test(m[1])) toLauncher++;
+    }
+  }
+  check(!straight.length, `the public site links straight into a year, not through the launch page: ${straight.slice(0, 6).join(' · ')}`);
+  if (pages.length) check(toLauncher >= 4, `only ${toLauncher} site links reach a year through the launch page`);
+  console.log(`PASS public site: ${pages.length} pages, ${toLauncher} year links all go through the launch page (#<year>), none straight into a year`);
+}
 console.log(`PASS launch page: ${tiles.length} year tiles with stills and their own Play here and cloud ways in, tools, check, dialogs, classic console linked`);
 
 // ---- In a browser ------------------------------------------------------------------------
@@ -279,6 +309,38 @@ if (process.argv.includes('--browser')) {
       check(!errors.length, `${name}: page errors: ${errors.join(' | ')}`);
       console.log(`PASS launch page in the browser, ${name}: check ${read.phase.toLowerCase()} (${read.verdict}), select opens the year's ways in, then launch, settings, music, account`);
       await ctx.close();
+    }
+    // T-3912: a site link (/4d/#1904) arrives with that year chosen and its ways in open, nothing
+    // launched, and the hash gone from the address.
+    for (const [name, viewport, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 780 }, true]]) {
+      const c = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block' });
+      const page = await c.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${base}#1904`);
+      await page.waitForTimeout(800);
+      const got = await page.evaluate(() => ({ year: document.getElementById('hero-year').textContent,
+        selected: [...document.querySelectorAll('.year-tile.is-selected')].map((t) => t.dataset.year).join(),
+        open: [...document.querySelectorAll('.year-tile')].filter((t) => getComputedStyle(t.querySelector('.tile-depart')).visibility === 'visible').map((t) => t.dataset.year).join(),
+        still: document.querySelector('.backdrop-still.is-on')?.getAttribute('src') || '', veil: !document.getElementById('launching').hidden }));
+      check(got.year === '1904' && got.selected === '1904' && got.open === '1904' && !got.veil, `${name}: /4d/#1904 opened ${JSON.stringify(got)}`);
+      check(got.still.endsWith('/1904.webp'), `${name}: /4d/#1904 shows the still ${got.still}`);
+      check(page.url() === base, `${name}: the address kept the year (${page.url()})`);
+      await page.goto('about:blank');
+      await page.goto(`${base}#1999`);
+      await page.waitForTimeout(300);
+      check(await page.evaluate(() => document.querySelectorAll('.year-tile.is-selected').length) === 0, `${name}: an unknown #year chose a tile`);
+      check(!errors.length, `${name} #year: page errors: ${errors.join(' | ')}`);
+      if (process.argv.includes('--shots')) {
+        const dir = process.argv[process.argv.indexOf('--shots') + 1];
+        fs.mkdirSync(dir, { recursive: true });
+        await page.goto('about:blank');
+        await page.goto(`${base}#1904`);
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: path.join(dir, `site-link-1904-${name}.png`) });
+      }
+      console.log(`PASS launch page in the browser, ${name}: a site link /4d/#1904 arrives with 1904 chosen, its ways in open, nothing launched, the hash dropped`);
+      await c.close();
     }
     // A player with cloud play (sign-in and rights stood in for): every year offers Play from the cloud.
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
