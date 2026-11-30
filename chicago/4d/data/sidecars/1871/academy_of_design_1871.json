@@ -1,0 +1,464 @@
+{
+  "id": "academy_of_design_1871",
+  "phase": "academy_1870_1871",
+  "name": "The Chicago Academy of Design, Adams Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/academy_of_design_1871__academy_1870_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_academy_of_design_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1870-03-22",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Opened 22 March 1870; burned 9 October 1871."
+  },
+  "change_note": "Built T-3920 (2026-11-30): the Academy of Design stands in the 1871 scene on the landmark_1871 archetype.",
+  "placement": {
+    "local_e": 787.4,
+    "local_n": -844.9,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the south building line of Adams Street at Nos. 66 and 68 (Edwards 1871), on the even side, which on the other streets crossing State and Dearborn here is the south, with the numbers spaced as Madison Street's between State (56) and Dearborn (90); which side and how far along are inferred. Its 75-foot depth fills the lot to the Palmer House's north wall, a few tenths of a metre clear of it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 787.4 N -844.9.",
+    "symbolic_location": "South side of Adams Street between State and Dearborn Streets, Nos. 66 and 68.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.38,
+        0
+      ],
+      [
+        24.38,
+        22.86
+      ],
+      [
+        0,
+        22.86
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Eighty feet front and seventy-five deep (Andreas vol. 2, p. 558)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "tint": {
+          "marble_wall": [
+            0.98,
+            0.96,
+            0.92
+          ]
+        },
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Burned after daylight on 9 October at nearly the same time as the Palmer House (Andreas vol. 2, p. 739); that its front stood is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "the Academy building",
+            "box": [
+              0,
+              0,
+              24.38,
+              22.86
+            ],
+            "storeys": [
+              6.0,
+              4.75,
+              4.65,
+              4.55,
+              4.45
+            ],
+            "wall": "limestone_pale",
+            "belts": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "balustrade": {
+              "h": 1.0,
+              "kind": "stone"
+            },
+            "urns": {
+              "every": 4.0,
+              "h": 1.1
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.68,
+                    3.95,
+                    6.37,
+                    9.6,
+                    12.19,
+                    14.6,
+                    17.8,
+                    19.87,
+                    22.1
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.45,
+                    "h": 4.9,
+                    "sill": 0.2,
+                    "hood": "none",
+                    "bays": {
+                      "n": 13,
+                      "margin": 0.95
+                    }
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "segment"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "segment"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "segment"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.25,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3,
+                      5
+                    ],
+                    "storeys": [
+                      1,
+                      2,
+                      3
+                    ],
+                    "kind": "round",
+                    "w": 1.3,
+                    "h": 2.8,
+                    "sill": 0.8,
+                    "hood": "pediment"
+                  },
+                  {
+                    "bays": [
+                      4
+                    ],
+                    "storeys": [
+                      1,
+                      2,
+                      3
+                    ],
+                    "kind": "pair_round",
+                    "w": 2.0,
+                    "h": 2.9,
+                    "sill": 0.8,
+                    "hood": "pediment"
+                  },
+                  {
+                    "bays": [
+                      3,
+                      4,
+                      5
+                    ],
+                    "storeys": [
+                      4
+                    ],
+                    "kind": "round",
+                    "w": 1.25,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.45,
+                    "w": 0.9,
+                    "proj": 0.18,
+                    "from": 1
+                  },
+                  {
+                    "s": 23.93,
+                    "w": 0.9,
+                    "proj": 0.18,
+                    "from": 1
+                  },
+                  {
+                    "s": 7.8,
+                    "w": 0.7,
+                    "proj": 0.15,
+                    "from": 1
+                  },
+                  {
+                    "s": 16.4,
+                    "w": 0.7,
+                    "proj": 0.15,
+                    "from": 1
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "S": "blank"
+            },
+            "confidence": "attested",
+            "note": "The marble front on Adams Street as Andreas's engraving shows it: an iron shop front of thirteen openings on the ground storey, then four storeys of nine windows in three groups of three between rusticated pilasters, the outer groups' windows under radiating heads, the middle group's under carved crowns with a double arch in the middle, round arches in the top storey; a balustrade with urns on the cornice. Heights through the engraving's camera."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "N",
+            "s": 12.19,
+            "w": 7.6,
+            "h": 2.4,
+            "kind": "segment",
+            "depth": 0.6,
+            "z": 25.2,
+            "confidence": "attested"
+          }
+        ],
+        "towers": [
+          {
+            "name": "the figure over the crest",
+            "at": [
+              12.19,
+              22.36
+            ],
+            "z0": 27.6,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.9,
+                "h": 2.4,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 0.5,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The statue on the crest over the front's middle, drawn as a pedestal and figure block."
+          },
+          {
+            "name": "the east corner figure",
+            "at": [
+              23.88,
+              22.36
+            ],
+            "z0": 26.2,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 0.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "A statue at the east corner of the parapet, drawn as a block."
+          },
+          {
+            "name": "the west corner figure",
+            "at": [
+              0.5,
+              22.36
+            ],
+            "z0": 26.2,
+            "plan": "square",
+            "wall": "limestone_pale",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 2.2,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 0.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "A statue at the west corner of the parapet, drawn as a block."
+          }
+        ],
+        "note": "The Chicago Academy of Design's building at 66 and 68 Adams Street, read off Andreas's engraving (vol. 2, p. 558; camera solved, data/reference_views/academy_of_design_1871/) against its stated 80-foot front, of Cleveland stone; opened 22 March 1870. The crest over the middle carries 'CHICAGO 1867 ACADEMY OF DESIGN' in the engraving, not lettered here."
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_academy_of_design_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The front from Andreas's engraving; its size and stone from his text."
+    },
+    "wall_material": {
+      "value": "Cleveland stone (marble front)",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "'The material used in its construction was Cleveland stone'; 'a new and beautiful marble-front building' (Andreas vol. 2, p. 558).",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "library_and_museum",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "An art academy with galleries, school rooms and stores, built for the Academy by Jonathan Clark: stores on the ground storey, two galleries, a hall and lecture room, school rooms and sixteen studios above (Andreas vol. 2, p. 558); 'Chicago Academy of Design, 66 Adams' (Edwards 1871)."
+    },
+    "built": {
+      "value": 1870,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Opened 22 March 1870 (Andreas vol. 2, p. 558)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_academy_of_design_plate",
+      "citation": "Wood engraving 'Academy of Design' (signed Blomgren Bros.) in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 558.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the front: storeys, bays, window heads, pilasters, shop front, balustrade, crest and statues",
+        "heights, through its solved camera against the 80-foot front Andreas gives"
+      ],
+      "what_it_does_not_supply": [
+        "the sides or back",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE CHICAGO ACADEMY OF DESIGN, built by T-3920 for the 1871 scene: the 'new and beautiful marble-front building on Adams Street, between State and Dearborn' that Jonathan Clark built for the Academy, 80 feet front by 75 deep, of Cleveland stone, stores below and four floors of galleries, school rooms and studios above, opened 22 March 1870 (Andreas vol. 2, p. 558), at 66 and 68 Adams (Edwards 1871). Built to Andreas's engraving of it (p. 558).",
+  "research_doc": "",
+  "review_required": false
+}

@@ -1,3 +1,20 @@
+## T-3918, T-3919, T-3920 — 1871 downtown from the owner's shared pictures (30 November 2026)
+
+The owner, 2026-11-30, shared a list of ten buildings lost in the fire with a picture of each and chose to
+rebuild from them. Every shared picture was traced to its original (none is AI-made; the CHM, blog and
+Pinterest copies were read only). T-3918: Field, Leiter & Co. rebuilt to the C. R. Clark album's photograph,
+the Palmer House re-read from P. B. Greene's No. 142, and the Second Presbyterian Church built from its Clark
+photograph and the 1866 Jevne & Almini plate (cameras solved; the corner's generic church massing withdrawn).
+T-3919: the Tremont House's and Crosby's name boards, iron balconies and flags from the 1866 plates and the
+1871 directory. T-3920: five buildings the scene lacked: McVicker's Theatre and the Academy of Design built to
+Andreas's engravings (cameras solved, both `matches`), the unopened Grand Pacific over its whole block from
+Andreas's text and the Clark album's three photographs of its ruins, and Farwell Hall and the Illinois Central
+Land Department placed from the directory with their forms reconstructed. The generator gained a face `span`,
+smooth pilasters and a mansard balustrade; the sign painter a per-board `margin_m`. Liberties
+`L-1871-greene-clark-refinements-3918`, `L-1871-signs-balconies-3919`, `L-1871-missing-five-3920`.
+Unverified: no picture of Farwell Hall, the Land Department standing or the Grand Pacific finished was found;
+the Grand Pacific's ruins were not solved as cameras.
+
 ## T-3895 — The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys (29 November 2026)
 
 The owner, 2026-11-29: "alleys and front yards and fences and gardens and furniture all over the city is

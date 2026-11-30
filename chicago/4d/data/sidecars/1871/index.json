@@ -103,6 +103,12 @@
   "streets": [],
   "structures": [
     {
+      "id": "academy_of_design_1871",
+      "name": "The Chicago Academy of Design, Adams Street",
+      "sidecar": "sidecars/1871/academy_of_design_1871.json",
+      "asset": "gltf/academy_of_design_1871__academy_1870_1871.glb"
+    },
+    {
       "id": "batehams_match_factory_1871",
       "name": "The match factory behind Bateham's mills",
       "sidecar": "sidecars/1871/batehams_match_factory_1871.json",
@@ -235,6 +241,12 @@
       "asset": "gltf/drake_block_1871__block_1871.glb"
     },
     {
+      "id": "farwell_hall_1871",
+      "name": "Farwell Hall, Madison Street",
+      "sidecar": "sidecars/1871/farwell_hall_1871.json",
+      "asset": "gltf/farwell_hall_1871__hall_1869_1871.glb"
+    },
+    {
       "id": "field_leiter_1871",
       "name": "Field, Leiter & Co., State and Washington Streets",
       "sidecar": "sidecars/1871/field_leiter_1871.json",
@@ -253,16 +265,34 @@
       "asset": "gltf/forbes_cottage_1871__cottage_1871.glb"
     },
     {
+      "id": "grand_pacific_hotel_1871",
+      "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets",
+      "sidecar": "sidecars/1871/grand_pacific_hotel_1871.json",
+      "asset": "gltf/grand_pacific_hotel_1871__hotel_shell_1871.glb"
+    },
+    {
       "id": "huntoon_house_1871",
       "name": "The Huntoon Place, Harrison and Clinton Streets",
       "sidecar": "sidecars/1871/huntoon_house_1871.json",
       "asset": "gltf/huntoon_house_1871__house_1838_1871.glb"
     },
     {
+      "id": "illinois_central_land_department_1871",
+      "name": "The Illinois Central Land Department, Michigan Avenue",
+      "sidecar": "sidecars/1871/illinois_central_land_department_1871.json",
+      "asset": "gltf/illinois_central_land_department_1871__office_1871.glb"
+    },
+    {
       "id": "lake_shore_sands_1871",
       "name": "The lake shore sands",
       "sidecar": "sidecars/1871/lake_shore_sands_1871.json",
       "asset": "gltf/lake_shore_sands_1871__shore_1860_1871.glb"
+    },
+    {
+      "id": "mcvickers_theatre_1871",
+      "name": "McVicker's Theatre, Madison Street",
+      "sidecar": "sidecars/1871/mcvickers_theatre_1871.json",
+      "asset": "gltf/mcvickers_theatre_1871__theatre_1857_1871.glb"
     },
     {
       "id": "merchants_insurance_building_1871",
@@ -335,6 +365,12 @@
       "name": "Rush Medical College",
       "sidecar": "sidecars/1871/rush_medical_college_1871.json",
       "asset": "gltf/rush_medical_college_1871__college_1867_1871.glb"
+    },
+    {
+      "id": "second_presbyterian_church_1871",
+      "name": "Second Presbyterian Church, Wabash Avenue and Washington Street",
+      "sidecar": "sidecars/1871/second_presbyterian_church_1871.json",
+      "asset": "gltf/second_presbyterian_church_1871__church_1851_1871.glb"
     },
     {
       "id": "sherman_house_1871",

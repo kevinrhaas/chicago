@@ -1,0 +1,643 @@
+{
+  "id": "mcvickers_theatre_1871",
+  "phase": "theatre_1857_1871",
+  "name": "McVicker's Theatre, Madison Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/mcvickers_theatre_1871__theatre_1857_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1857-11-05",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Opened 5 November 1857; burned 9 October 1871 (Andreas vol. 2)."
+  },
+  "change_note": "Built T-3920 (2026-11-30): McVicker's Theatre stands in the 1871 scene on the landmark_1871 archetype, replacing the restyled street fronts at its place.",
+  "placement": {
+    "local_e": 752.5,
+    "local_n": -596.0,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the south building line of Madison Street at Nos. 82 and 84 (Edwards 1871). Those numbers, spaced evenly between State (56) and Dearborn (90), fall on the Tribune building's lot, so the theatre is set on the next lots east of the Tribune, where the street fronts that stood for it (T-3804) were placed. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 752.5 N -596.0.",
+    "symbolic_location": "South side of Madison Street between Dearborn and State Streets, east of the Tribune building.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.0,
+        0
+      ],
+      [
+        24.0,
+        55.0
+      ],
+      [
+        0,
+        55.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "The front's 24 m (eight bays) and the front building's 12 m depth read off the engraving through its camera; the theatre's 55 m depth to the alley is reconstructed (Andreas gives the stage as 80 by 53 feet)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "sheet": "mcvickers_theatre_1871",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Burned in the fire six weeks after its reopening (Andreas vol. 2, p. 599)."
+        },
+        "blocks": [
+          {
+            "name": "the front building",
+            "box": [
+              0,
+              43.0,
+              24.0,
+              55.0
+            ],
+            "storeys": [
+              4.6,
+              4.4,
+              4.3,
+              4.25
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.75
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.5,
+                    4.5,
+                    7.5,
+                    10.5,
+                    13.5,
+                    16.5,
+                    19.5,
+                    22.5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.2,
+                    "h": 3.5,
+                    "sill": 0.15,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.6,
+                        4.6,
+                        7.6,
+                        12.0,
+                        16.4,
+                        19.4,
+                        22.4
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.35,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 2.6,
+                    "h": 4.0,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    2.0,
+                    6.0,
+                    10.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.35,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    2.0,
+                    6.0,
+                    10.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.5,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.15,
+                    "h": 2.35,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "S": "none"
+            },
+            "confidence": "attested",
+            "note": "The four-storey brick front on Madison Street, eight bays of tall windows under ornate crowns, the arched entrance in the middle of the ground storey behind its iron colonnade, the theatre's name along the east side under the cornice, as Andreas's engraving shows it; heights through its camera (the cornice 17.6 m)."
+          },
+          {
+            "name": "the auditorium and stage house",
+            "box": [
+              0,
+              0,
+              24.0,
+              43.0
+            ],
+            "storeys": [
+              5.0,
+              5.0,
+              5.1
+            ],
+            "wall": "brick_red",
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.0,
+              "eave": 0.3,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    4.0,
+                    10.5,
+                    17.0,
+                    23.5,
+                    30.0,
+                    36.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 1.2,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 1.2,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    4.0,
+                    10.5,
+                    17.0,
+                    23.5,
+                    30.0,
+                    36.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 1.2,
+                    "hood": "cornice"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "S": "blank",
+              "N": "none"
+            },
+            "confidence": "attested",
+            "note": "The long brick house of the auditorium and stage behind the front, a little lower, its side wall rising over the low building next door with a row of windows and chimneys along its eaves, as the engraving shows it; its wall 15.1 m through the camera. Its far end and its west side are not pictured."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the belvedere",
+            "at": [
+              11.0,
+              47.0
+            ],
+            "z0": 17.6,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 9.0,
+                "h": 4.2,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.8,
+                  "h": 1.9,
+                  "sill": 0.9,
+                  "count": 4
+                },
+                "cornice_proj": 0.7
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "note": "The belvedere over the middle of the front, with its small arched lights and its own bracketed cornice, as the engraving shows it."
+          }
+        ],
+        "porches": [
+          {
+            "block": 0,
+            "face": "N",
+            "s0": 0.3,
+            "s1": 23.7,
+            "h": 4.4,
+            "depth": 2.4,
+            "columns": 9,
+            "balcony": true,
+            "confidence": "attested",
+            "note": "The iron colonnade along the ground storey carrying a balcony at the first floor, as the engraving shows it."
+          }
+        ],
+        "flagpoles": [
+          {
+            "at": [
+              12.5,
+              48.5,
+              22.1
+            ],
+            "h": 8.0,
+            "flag": [
+              3.6,
+              2.0
+            ],
+            "board": "flag",
+            "toward": [
+              -0.9,
+              0.44
+            ]
+          },
+          {
+            "at": [
+              20.5,
+              46.0,
+              17.6
+            ],
+            "h": 6.0
+          },
+          {
+            "at": [
+              3.5,
+              52.0,
+              17.6
+            ],
+            "h": 5.0
+          }
+        ],
+        "lettered": [
+          {
+            "board": "mcvickers",
+            "line": [
+              [
+                24.0,
+                43.4
+              ],
+              [
+                24.0,
+                54.6
+              ]
+            ],
+            "z": [
+              15.3,
+              16.3
+            ],
+            "d": 0.06,
+            "confidence": "attested",
+            "note": "McVICKER'S THEATRE lettered along the east side under the cornice, as the engraving letters it."
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              11.6,
+              54.0,
+              12.4,
+              54.6
+            ],
+            "z": [
+              17.7,
+              18.3
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "note": "The pedestal of the eagle over the front, as the engraving shows it."
+          },
+          {
+            "box": [
+              11.7,
+              54.05,
+              12.3,
+              54.55
+            ],
+            "z": [
+              18.3,
+              19.4
+            ],
+            "material": "iron",
+            "confidence": "reconstructed",
+            "note": "The eagle itself, a dark cast figure drawn as a block."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              23.2,
+              6.0
+            ],
+            "z0": 15.1,
+            "h": 2.0,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested"
+          },
+          {
+            "at": [
+              23.2,
+              13.0
+            ],
+            "z0": 15.1,
+            "h": 2.0,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested"
+          },
+          {
+            "at": [
+              23.2,
+              20.0
+            ],
+            "z0": 15.1,
+            "h": 2.0,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested"
+          },
+          {
+            "at": [
+              23.2,
+              27.0
+            ],
+            "z0": 15.1,
+            "h": 2.0,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested"
+          },
+          {
+            "at": [
+              23.2,
+              34.0
+            ],
+            "z0": 15.1,
+            "h": 2.0,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested"
+          }
+        ],
+        "note": "The theatre read off Andreas's engraving of it (vol. 2, p. 598; camera solved, data/reference_views/mcvickers_theatre_1871/), the same view as Jevne and Almini's 1866 lithograph. The 1871 remodelling kept 'nothing but the walls of the old theater', so the walls and front are taken as pictured; whether the colonnade and belvedere survived it is reconstructed."
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_mcvickers_theatre_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The front, belvedere, colonnade and the auditorium's east side from Andreas's engraving; heights through its camera."
+    },
+    "wall_material": {
+      "value": "Brick",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_mcvickers_theatre_plate"
+      ],
+      "note": "Drawn in coursed brick with stone trim in the engraving.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "opera_house",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "A theatre: 'McVicker's Theatre, s.s. Madison, bet. Dearborn and State' (Edwards 1871); Andreas vol. 2, pp. 597-599."
+    },
+    "built": {
+      "value": 1857,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Built in 1857 and opened on 5 November; remodelled in 1871 so that 'nothing but the walls of the old theater remained', reopened 29 August 1871 (Andreas vol. 2, pp. 598-599)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_mcvickers_theatre_plate",
+      "citation": "Wood engraving 'McVicker's Theater' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 598.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the theatre's front: storeys, window hoods, lettered cornice, belvedere, ground-storey colonnade and balcony",
+        "that it stood among brick blocks and frame shops on Madison Street"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes or the front's width",
+        "the front after the 1871 remodelling",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "McVICKER'S THEATRE, built by T-3920 for the 1871 scene: J. H. McVicker's theatre of 1857 on the south side of Madison Street between Dearborn and State, at Nos. 82 and 84 (Edwards 1871), rebuilt inside its old walls in the summer of 1871 and reopened on 29 August, six weeks before the fire (Andreas vol. 2, pp. 597-599). Built to Andreas's engraving of it (p. 598), drawn from the same spot as Jevne and Almini's 1866 plate. It replaces the restyled street fronts that stood for it (T-3804).",
+  "research_doc": "",
+  "review_required": false
+}
