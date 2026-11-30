@@ -531,6 +531,64 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(p.state.playing, null, 'heard away from its stop, no closing line follows');
 }
 
+// ---- T-3922: an iPhone back from another app -----------------------------------------------
+// The owner, 2026-11-30: "if I move to an app and back the audio ends … I can click listen and it
+// still does not work". Out of sight the voice is held where it was and goes on on return; a
+// voice the system paused offers Resume; Listen on a silent voice revives it rather than stopping
+// it; a new context (gesture-gate.js renew) moves the voice to a new element at the same moment.
+{
+  const k = await textKey(narrationScripts(jaunt)[1].text);
+  const index = { version: 1, clips: { [k]: { text_sha256: k, file: 'narration/a.mp3' } } };
+  class FakeAudio extends EventTarget { constructor() { super(); this.src = ''; this.paused = true; this.ended = false; this.currentTime = 0; this.readyState = 4; this.plays = 0; this.refuse = false; }
+    play() { if (this.refuse) { const e = Error('no'); e.name = 'NotAllowedError'; return Promise.reject(e); } this.paused = false; this.plays++; return Promise.resolve(); }
+    pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
+    removeAttribute(n) { if (n === 'src') this.src = ''; } load() {} }
+  const doc = new EventTarget(); doc.hidden = false; doc.visibilityState = 'visible';
+  const show = (hidden) => { doc.hidden = hidden; doc.visibilityState = hidden ? 'hidden' : 'visible'; doc.dispatchEvent(new Event('visibilitychange')); };
+  const els = [], bound = new Map();
+  const context = () => ({ state: 'running', createMediaElementSource(e) {
+    assert.ok(!bound.has(e) || bound.get(e) === this, 'a media element is never bound to a second context');
+    bound.set(e, this); return { connect() {}, disconnect() {} }; } });
+  let ctx = context(), wakes = 0;
+  const n = createNarration({ fetcher: async () => new Response(JSON.stringify(index)), location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+    media: () => { const e = new FakeAudio(); els.push(e); return e; }, doc,
+    speech: () => ({ ctx, bus: 'bus', audible: !doc.hidden }), wake: () => { wakes++; } });
+  await n.prepare(jaunt);
+  n.at(jaunt, 'stop', 'john');
+  const first = els.at(-1); first.currentTime = 31;
+  assert.ok(n.state.sounding, 'the stop speaks');
+  // Another app: held where it was, not ended.
+  show(true); first.dispatchEvent(new Event('timeupdate'));
+  assert.equal(n.state.playing, `${jaunt.id}:stop:john`, 'leaving the page holds the voice'); assert.ok(n.state.held); assert.ok(first.paused);
+  show(false);
+  assert.ok(!n.state.held && n.state.sounding, 'back on the page it goes on'); assert.equal(first.currentTime, 31, 'from where it was');
+  // A call: the system pauses it while the page shows; the panel offers Resume.
+  first.pause(); assert.ok(n.paused, 'a pause the system made is shown as paused');
+  assert.ok(n.resume() && n.state.sounding, 'and Resume brings it back');
+  // iOS left the context stuck and the tap made a new one: Listen revives the voice on a new
+  // element at the same moment, rather than stopping it.
+  first.currentTime = 40; ctx.state = 'interrupted';
+  assert.ok(!n.state.sounding, 'a voice on a stopped context is not being heard');
+  ctx = context();
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), true, 'Listen on a silent voice revives it');
+  const second = els.at(-1);
+  assert.notEqual(second, first, 'a new element for the new context'); assert.equal(second.src, 'https://media.test/narration/a.mp3');
+  assert.equal(second.currentTime, 40, 'at the same moment in the clip'); assert.ok(n.state.sounding); assert.equal(wakes, 1);
+  first.dispatchEvent(new Event('ended')); assert.ok(n.state.sounding, 'the old element says nothing more');
+  // Listen on a voice being heard still stops it.
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), false); assert.equal(n.state.playing, null);
+  // A new context with nothing speaking: renew() primes a new element for the next voice.
+  ctx = context(); n.renew(); assert.notEqual(els.at(-1), second, 'renew primes a new element'); assert.ok(n.state.primed);
+  // A revive the browser refuses leaves the voice paused, for Listen or Resume to try again.
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), true); const third = els.at(-1); assert.ok(n.state.sounding, 'Listen starts it');
+  show(true); third.refuse = true; show(false); await new Promise(r => setTimeout(r));
+  assert.ok(n.paused, 'a refused play on return leaves it paused'); assert.match(n.state.error, /Tap Listen/);
+  third.refuse = false; assert.equal(await n.toggle(jaunt, 'stop', 'john'), true); assert.ok(n.state.sounding, 'and Listen brings it back');
+  // Muted while away (the Navigator's mute): the voice ends on return, as it would have.
+  show(true); const audibleNow = n.state; assert.ok(audibleNow.held);
+  n.stop(); show(false); assert.equal(n.state.playing, null);
+}
+
 // ---- T-3812: street talk -----------------------------------------------------------------
 {
   const ST = await import('../renderers/web/js/street-talk.js');
