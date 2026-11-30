@@ -59,7 +59,10 @@ FACE_COS = H.FACE_COS
 FRONT_REACH_M = 30.0
 LEAF_FIG_M = H.LEAF_FIG_M
 NUMBER_RE = re.compile(r"\s*(\d{1,4})\s+((?:[NSEW]\.\s+)?[A-Z][A-Za-z.' ]*?(?:Street|Avenue|Place|Court))\b")
-HANDS = {k: H.HANDS[k] for k in ("white_roman", "white_block")}
+# The owner, 2026-11-29: "the house numbers stand out...too much". Paint on a working family's door
+# in 1871 is weathered, not fresh enamel: the 1904 hands' white, dulled to a worn off-white.
+WORN_FILL = {"white_roman": "#a39d90", "white_block": "#9c978b"}
+HANDS = {k: {**H.HANDS[k], "fill": WORN_FILL[k]} for k in ("white_roman", "white_block")}
 
 
 def hand_of(sid: str) -> str:
@@ -200,7 +203,7 @@ def build() -> dict:
                         "known only by name and corner, and every unnamed context front, shows none."),
         "form_rule": ("Painted figures on the front door's top rail, about 4 in high (on the transom where a door has "
                       "one): no picture of these fronts with their numbers is read, so the form is reconstructed."),
-        "hand_rule": "White paint, a Roman or a block letter, dealt per house by a stable hash of its id.",
+        "hand_rule": "Weathered white paint, a Roman or a block letter, dealt per house by a stable hash of its id.",
         "hands": HANDS,
         "summary": {"numbers": len(found), "forms": forms,
                     "hands": {h: sum(1 for f in found if f["hand"] == h) for h in sorted(HANDS)},

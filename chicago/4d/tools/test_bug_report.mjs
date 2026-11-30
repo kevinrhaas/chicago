@@ -195,6 +195,6 @@ const html = read('renderers/web/index.html');
 assert(/class="instrument-keys"/.test(html), 'the key hangs in the compass row’s keys');
 assert(!/bug-key/.test(html), 'built by script, so the year doors stay under the copy floor');
 const css = read('renderers/web/css/walk.css');
-assert(/\.bug-key \{[^}]*width: 24px; height: 24px/.test(css), 'the smallest key on the row');
+assert(/\.bug-key \{[^}]*width: 28px; height: 28px/.test(css), 'the fly key\'s size, like the others in the row (owner, 2026-11-29)');
 
 console.log(`test_bug_report: ${BUG_FIELDS.length} fields as the rule allows, live hosts only, crash filed once, ${AUTO_PER_PAGE} automatic a page, ${MAIL_PER_DAY} emails a day, key on by default`);
