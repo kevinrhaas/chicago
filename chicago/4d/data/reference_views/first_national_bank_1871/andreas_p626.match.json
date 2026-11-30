@@ -1,0 +1,29 @@
+{
+ "structure_id": "first_national_bank_1871",
+ "view": "andreas_p626",
+ "glb": "assets/gltf/first_national_bank_1871__bank_1868_1871.glb",
+ "glb_sha256": "2d074c22caf146e7f191ab9cfe025ffa324900c39158652fa1a246167e6ef93e",
+ "camera_sha256": "c7962d4c05a1b5267fd87fe4da2e27872015e7ae7fa7b22bc905fa5a48f999ed",
+ "photo_sha256": "f46ac71b85062bc84c5bc7cfc0ea4a3af91b8bd965876d3671dd7fa8f1a9c7f8",
+ "side_by_side": "docs/RESEARCH/photo-match/first_national_bank_1871/andreas_p626-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Five storeys over a basement, the tall round-arched banking-room windows, four bays on State Street at left and six on Washington Street at right, the cut-off corner with its arched door, the bracketed cornice, where the engraving shows them",
+   "status": "fixed"
+  },
+  {
+   "what": "The crest over the cut corner is a lettered triangular pediment in the engraving; it is drawn as a low hipped attic with a round window",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The steps up to the corner door, the lettered signs ('FIRST NATIONAL BANK', the engraver's sign on the crest) and the window pediments' carving are not drawn",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The neighbouring fronts on both streets are the scene's generic stand-ins, not part of this building",
+   "status": "not shown"
+  }
+ ],
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
