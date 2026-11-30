@@ -189,8 +189,26 @@ export function gradeAt(el) {
   // height. Never below 1 (the night's own fill is the night sky's), exactly 1 from 14° up.
   const envBoost = el >= 14 ? 1
     : Math.min(ENV_BOOST_MAX, Math.max(1, (skyModelSun(14) / Math.max(skyModelSun(el), 0.02)) * fillK));
-  return { sunK, warm, nightK, fillK, adapt, glow, night, dusk, envBoost };
+  // T-3921: the sky away from a low sun. The model draws it from one scattering of
+  // the sun's light only; at a low sun that collapses (its sunIntensity to the 1.5
+  // power, its phase halving the anti-sun side) and the sky opposite an 18:30 July sun
+  // reads navy to near-black, where a real evening sky there is pale blue over a
+  // pinkish band. skyFloor is the share of the sky's many-times-scattered light put
+  // back (world.js chiFloor): 0 from 45° up, whole from 20° down to the sun's
+  // setting, gone by 4° under, where the twilight terms carry the sky.
+  const skyFloor = (1 - smoothstep(20, 45, el)) * smoothstep(-4, 2, el);
+  // How far the sky model's own sunset term reads the sun's air path rather than the
+  // view's (world.js lowSunSky): 0 from 14° up, whole by 6°.
+  const lowSunSky = 1 - smoothstep(6, 14, el);
+  return { sunK, warm, nightK, fillK, adapt, glow, night, dusk, envBoost, skyFloor, lowSunSky };
 }
+/** The sky's many-times-scattered light at full share (T-3921), in the sky's own
+ *  exposed units, linear: the horizon and the zenith opposite the sun. Chosen so the
+ *  sky opposite an 18:40 July sun draws about sRGB (95,120,155) 15° up and
+ *  (130,140,160) on the horizon, as a clear evening sky there reads. A liberty of the
+ *  sky's shape (L-sky-low-sun-3921), not a measurement. */
+export const SKY_FLOOR_HORIZON = [0.13, 0.17, 0.27];
+export const SKY_FLOOR_ZENITH = [0.035, 0.07, 0.17];
 
 /** How much the dark-adapted eye adds at full night: about 1.6 stops. */
 export const NIGHT_ADAPT = 3.0;

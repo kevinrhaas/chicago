@@ -36,6 +36,9 @@ import { gradeAt, LOW_SUN_COLOR } from './time-of-day.js';
 
 const EARTH_R = 6371000;
 const DEG = Math.PI / 180;
+// T-3921: how much of the sun a cloud's shadow takes at most (the rest is the light
+// scattered forward through and round it).
+const SHADE_K = 0.8;
 const R_GLSL = EARTH_R.toFixed(1);
 // The noon sun on a cloud in the dome's units per unit of exposure: the disc's radiance
 // in Sky.js (vSunE * 19000 * Fex * 0.04) over its 6.8e-5 sr at a 60° sun, which is
@@ -285,6 +288,34 @@ const MARCH_FS = /* glsl */`
     gl_FragColor = vec4(L, T + skyK);
   }`;
 
+// T-3921: the clouds' shadow on the town. One texel = one sun ray crossing the layer's
+// middle at (x, z): the light through the cloud it meets, from the same field, with the
+// same clear gap round the eye's own sun. The march's own functions; a coarser read
+// (no erosion), since a cloud's shadow on the ground is soft by tens of metres.
+const SHADOW_FS = MARCH_FS.slice(0, MARCH_FS.indexOf('  void main() {')) + /* glsl */`
+  uniform vec2 uShadeC;         // the texture's centre at the layer's middle
+  uniform float uShadeHalf;     // half its side, m
+  uniform float uMid;
+  void main() {
+    vec2 xz = uShadeC + (vUv - 0.5) * 2.0 * uShadeHalf;
+    vec3 d = uSunDir;
+    float dy = max(d.y, 0.06);
+    // From the layer's base to its top along the sun's line, through this point.
+    vec3 p0 = vec3(xz.x, uMid, xz.y) - d * ((uMid - uBase) / dy);
+    float len = (uTop - uBase) / dy;
+    float ds = len / 10.0;
+    float tau = 0.0;
+    for (int i = 0; i < 10; i++) {
+      vec3 p = p0 + d * (ds * (float(i) + 0.5));
+      tau += density(p, false) * ds;
+    }
+    // Fades to no shadow at the texture's edge, so its square never shows.
+    vec2 e = abs(vUv - 0.5) * 2.0;
+    float edge = 1.0 - smoothstep(0.8, 1.0, max(e.x, e.y));
+    float T = mix(1.0, exp(-tau * 0.6), edge);
+    gl_FragColor = vec4(T, T, T, 1.0);
+  }`;
+
 // What the sky shader adds. `direction` is the sky's own view ray.
 export const SKY_UNIFORMS_GLSL = /* glsl */`
   uniform sampler2D uCloudA;
@@ -302,6 +333,10 @@ export const SKY_UNIFORMS_GLSL = /* glsl */`
   uniform float uCloudDetail;
   uniform vec4 uCloudTexel;     // 1/w, 1/h, w, h of the sky picture
   uniform float uCloudCubic;    // 1: a cubic B-spline look-up (a smaller picture)
+  uniform vec3 uCloudFire;      // T-3921: a fire under the clouds: x, z, strength
+  // The fire's light on a cloud base straight over its heat at full strength, in the
+  // sky's exposed units: about the burning district's own sky glow (city-fire.js).
+  const float CHI_FIRE_K = 0.45;
   ${PANO_GLSL}
   vec4 chiCubicW(float v) {
     vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - v;
@@ -349,6 +384,14 @@ export const SKY_COMPOSITE_GLSL = /* glsl */`
 					float chiO2 = clamp( ( chiO - chiK ) / max( 1.0 - chiK, 1e-3 ), 0.0, 1.0 );
 					chiC = vec4( chiC.rgb * ( chiO > 1e-4 ? chiO2 / chiO : 0.0 ), 1.0 - chiO2 );
 				}
+				// T-3921: a burning city lights the clouds over it from below, orange, falling
+				// off over a few kilometres from the heat's centre (city-fire.js skyFire).
+				if ( uCloudFire.z > 0.0 && chiT > 0.0 ) {
+					vec3 chiF = cameraPosition + direction * chiT;
+					float chiR = distance( chiF.xz, uCloudFire.xy );
+					float chiLit = uCloudFire.z * ( exp( -chiR * chiR / 4.5e6 ) * 0.8 + exp( -chiR / 5000.0 ) * 0.2 );
+					chiC.rgb += vec3( 1.0, 0.36, 0.09 ) * ( CHI_FIRE_K * chiLit * ( 1.0 - chiC.a ) );
+				}
 				// And whatever drifts toward the disc between two pictures thins away
 				// within two degrees of it: the town is in full sun, so the sun is clear.
 				float chiNear = smoothstep( 0.99920, 0.99985, dot( direction, vSunDirection ) );
@@ -357,9 +400,101 @@ export const SKY_COMPOSITE_GLSL = /* glsl */`
 				chiOut = chiOut * chiC.a + chiC.rgb * uCloudGain;
 			}`;
 
-/** The sky uniforms the composite reads; added to the Sky material before it compiles. */
+// --- T-3921: the clouds' shadows in every lit material ------------------------------
+// The town's lit materials (three's standard, physical, lambert, phong and toon) all read
+// these through their ShaderLib uniforms. three clones a material's ShaderLib uniforms
+// when it compiles; these objects return themselves from clone(), so every material holds
+// the very objects the clouds update. A material without them (a ShaderMaterial of its
+// own) reads chiShadeP.w as 0 and is never shaded.
+function shared(v) { v.clone = () => v; return v; }
+// Two fixed textures (a uniform's holder is copied per material, its value is not), and
+// which of them shows is a weight: 0 the first, 1 the second, between them a cross-fade.
+const SHADE = {
+  chiShade0: { value: null },
+  chiShade1: { value: null },
+  chiShadeXf: { value: shared(new THREE.Vector4()) },      // centres of 0 and 1, x z x z
+  chiShadeShift: { value: shared(new THREE.Vector4()) },   // the drift since each, x z x z
+  chiShadeSun: { value: shared(new THREE.Vector4(0, 1, 0, 2000)) }, // sun dir, layer middle
+  chiShadeP: { value: shared(new THREE.Vector4(0, 0, 0, 0)) },      // 1/side, weight of 1, strength, on
+};
+const SHADE_PARS = /* glsl */`
+uniform sampler2D chiShade0;
+uniform sampler2D chiShade1;
+uniform vec4 chiShadeXf;
+uniform vec4 chiShadeShift;
+uniform vec4 chiShadeSun;
+uniform vec4 chiShadeP;
+// The sun's light left at a lit point after the clouds (1: none taken). Only the light
+// that IS the sun is shaded: the night key and the fire's glow are other directions.
+float chiCloudShade(vec3 dirView, vec3 posView) {
+  if (chiShadeP.w < 0.5) return 1.0;
+  mat3 chiVT = transpose(mat3(viewMatrix));
+  vec3 chiD = chiVT * dirView;
+  if (dot(chiD, chiShadeSun.xyz) < 0.995) return 1.0;
+  vec3 chiP = cameraPosition + chiVT * posView;
+  vec2 chiX = chiP.xz + chiD.xz * ((chiShadeSun.w - chiP.y) / max(chiD.y, 0.06));
+  float chiS0 = chiShadeP.y < 1.0 ? texture2D(chiShade0, (chiX - chiShadeShift.xy - chiShadeXf.xy) * chiShadeP.x + 0.5).r : 1.0;
+  float chiS1 = chiShadeP.y > 0.0 ? texture2D(chiShade1, (chiX - chiShadeShift.zw - chiShadeXf.zw) * chiShadeP.x + 0.5).r : 1.0;
+  float chiS = mix(chiS0, chiS1, chiShadeP.y);
+  return mix(1.0, chiS, chiShadeP.z);
+}
+`;
+let shadeInstalled = false;
+/** Put the shade into three's lit materials. Once, before any of them compiles. */
+export function installCloudShade(problems = []) {
+  if (shadeInstalled) return SHADE;
+  shadeInstalled = true;
+  const pars = THREE.ShaderChunk.lights_pars_begin;
+  const begin = THREE.ShaderChunk.lights_fragment_begin;
+  const mark = 'getDirectionalLightInfo( directionalLight, directLight );';
+  if (!begin.includes(mark)) {
+    problems.push('sky-clouds: three\'s directional light chunk moved; clouds cast no shadows');
+    return SHADE;
+  }
+  THREE.ShaderChunk.lights_pars_begin = pars + SHADE_PARS;
+  THREE.ShaderChunk.lights_fragment_begin = begin.replace(mark,
+    mark + '\n\t\tdirectLight.color *= chiCloudShade( directLight.direction, geometryPosition );');
+  for (const k of ['standard', 'physical', 'lambert', 'phong', 'toon']) {
+    if (THREE.ShaderLib[k]) Object.assign(THREE.ShaderLib[k].uniforms, SHADE);
+  }
+  return SHADE;
+}
+
+/**
+ * T-3921: the clouds in the water. The river and lake mirror the sky toward grazing
+ * angles (terrain.js waterMaterial); this looks the reflected ray up in the same sky
+ * picture the sky draws (no erosion, no new march: two taps at most). Returns the
+ * clouds' light and the transmittance, as the sky composite has them.
+ */
+export const WATER_CLOUD_GLSL = /* glsl */`
+  uniform sampler2D uCloudA;
+  uniform sampler2D uCloudB;
+  uniform vec3 uCloudEyeA;
+  uniform vec3 uCloudEyeB;
+  uniform vec2 uCloudShiftA;
+  uniform vec2 uCloudShiftB;
+  uniform float uCloudMix;
+  uniform float uCloudOn;
+  uniform float uCloudGain;
+  uniform float uCloudMid;
+  ${PANO_GLSL}
+  vec4 chiCloudRefl(vec3 d) {
+    float t = chiShell(cameraPosition, d, uCloudMid);
+    if (uCloudOn <= 0.0 || t < 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    vec3 x = cameraPosition + d * t;
+    vec4 c = texture2D(uCloudA, chiPanoUV(normalize(vec3(x.x - uCloudShiftA.x, x.y, x.z - uCloudShiftA.y) - uCloudEyeA)));
+    if (uCloudMix > 0.0) c = mix(c, texture2D(uCloudB, chiPanoUV(normalize(vec3(x.x - uCloudShiftB.x, x.y, x.z - uCloudShiftB.y) - uCloudEyeB))), uCloudMix);
+    return mix(vec4(0.0, 0.0, 0.0, 1.0), c, uCloudOn);
+  }`;
+
+// One set per page, so the water (terrain.js) reads the very uniforms the sky does.
+let SHARED_UNIFORMS = null;
+
+/** The sky uniforms the composite reads; added to the Sky material before it compiles.
+ *  The same objects every call (the water's reflection shares them, T-3921). */
 export function cloudSkyUniforms() {
-  return {
+  if (SHARED_UNIFORMS) return SHARED_UNIFORMS;
+  SHARED_UNIFORMS = {
     uCloudA: { value: null },
     uCloudB: { value: null },
     uCloudEyeA: { value: new THREE.Vector3() },
@@ -375,7 +510,9 @@ export function cloudSkyUniforms() {
     uCloudDetail: { value: 0.3 },
     uCloudTexel: { value: new THREE.Vector4(1, 1, 1, 1) },
     uCloudCubic: { value: 0 },
+    uCloudFire: { value: new THREE.Vector3() },
   };
+  return SHARED_UNIFORMS;
 }
 
 /** Meteorological season of a 'YYYY-MM-DD'. */
@@ -406,8 +543,8 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     return null;
   }
   const quality = lowSpec
-    ? { w: 1024, h: 384, noise: 64, steps: 44, rows: 24, cubic: true }
-    : { w: 2048, h: 640, noise: 128, steps: 64, rows: 32, cubic: false };
+    ? { w: 1024, h: 384, noise: 64, steps: 44, rows: 24, cubic: true, shade: 192, shadeHalf: 3000 }
+    : { w: 2048, h: 640, noise: 128, steps: 64, rows: 32, cubic: false, shade: 384, shadeHalf: 4000 };
 
   // --- the noise volume -----------------------------------------------------------
   const N = quality.noise;
@@ -473,6 +610,38 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
   const marchScene = new THREE.Scene();
   marchScene.add(marchQuad);
 
+  // --- T-3921: the shadow textures, one per picture --------------------------------
+  const shadeOpts = {
+    type: THREE.UnsignedByteType, format: THREE.RGBAFormat, depthBuffer: false,
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+    wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping, generateMipmaps: false,
+  };
+  const shades = [0, 1].map(() => {
+    const rt = new THREE.WebGLRenderTarget(quality.shade, quality.shade, shadeOpts);
+    // Bound by every lit material through a cloned uniform (installCloudShade): this
+    // texture is its own clone, and is not flagged as a target's, which three's clone
+    // would refuse. It is drawn into on the GPU only: version 0 keeps three from ever
+    // trying to upload it (the target's own clone of its texture left it at 1).
+    rt.texture.isRenderTargetTexture = false;
+    rt.texture.version = 0;
+    rt.texture.clone = () => rt.texture;
+    return rt;
+  });
+  const shade = installCloudShade(problems);
+  shade.chiShade0.value = shades[0].texture;
+  shade.chiShade1.value = shades[1].texture;
+  const shadeC = [new THREE.Vector2(), new THREE.Vector2()];
+  const shadeMat = new THREE.ShaderMaterial({
+    name: 'sky_clouds_shade', vertexShader: FULLSCREEN_VS, fragmentShader: SHADOW_FS,
+    depthTest: false, depthWrite: false,
+    uniforms: { ...marchMat.uniforms, uShadeC: { value: new THREE.Vector2() },
+      uShadeHalf: { value: quality.shadeHalf }, uMid: { value: 2000 } },
+  });
+  const shadeQuad = new THREE.Mesh(quadGeo, shadeMat);
+  shadeQuad.frustumCulled = false;
+  const shadeScene = new THREE.Scene();
+  shadeScene.add(shadeQuad);
+
   U.uCloudA.value = panos[0].texture;
   U.uCloudB.value = panos[1].texture;
   U.uCloudNoise.value = nt;
@@ -481,6 +650,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
 
   // --- state ----------------------------------------------------------------------
   let enabled = true;
+  let shadowsOn = true;
   let front = 0;              // the pano shown as A
   let regime = CLOUD_REGIMES.summer;
   let wind = new THREE.Vector2(...regime.wind);
@@ -508,8 +678,11 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
   function bakeSkyCube() {
     const on = U.uCloudOn.value;
     const disc = U.showSunDisc.value;
+    // At the calibrated exposure, never through the brightness aid's hold.
+    const exp = U.skyExposure?.value;
     U.uCloudOn.value = 0;
     U.showSunDisc.value = 0;
+    if (exp !== undefined) U.skyExposure.value = sun.exposure;
     const parent = sky.parent;
     cubeScene.add(sky);
     cubeCam.position.set(0, 0, 0);
@@ -517,6 +690,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     if (parent) parent.add(sky); else cubeScene.remove(sky);
     U.showSunDisc.value = disc;
     U.uCloudOn.value = on;
+    if (exp !== undefined) U.skyExposure.value = exp;
   }
 
   function lightUniforms(eye) {
@@ -563,11 +737,47 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     renderer.autoClear = prevAuto;
   }
 
+  /** T-3921: a picture's shadow on the town, `rows` of it from `row0`, for the eye and
+   *  moment that picture is marched for (the same field, the same clear gap). Centred
+   *  where the eye's own sun line crosses the layer, on a whole texel, so it never swims. */
+  function shadeRows(target, eye, fieldClock, row0, rows) {
+    const m = marchMat.uniforms;
+    m.uEye.value.copy(eye);
+    m.uField.value.copy(wind).multiplyScalar(-fieldClock);
+    lightUniforms(eye);
+    const mid = U.uCloudMid.value;
+    if (row0 === 0) {
+      const texel = (2 * quality.shadeHalf) / quality.shade;
+      const hx = m.uHoleXZ.value;
+      shadeC[target].set(Math.round(hx.x / texel) * texel, Math.round(hx.y / texel) * texel);
+    }
+    shadeMat.uniforms.uShadeC.value.copy(shadeC[target]);
+    shadeMat.uniforms.uMid.value = mid;
+    const rt = shades[target];
+    const prev = renderer.getRenderTarget();
+    const prevAuto = renderer.autoClear;
+    renderer.autoClear = false;
+    rt.scissor.set(0, row0, quality.shade, rows);
+    rt.scissorTest = true;
+    renderer.setRenderTarget(rt);
+    renderer.render(shadeScene, quadCam);
+    rt.scissorTest = false;
+    renderer.setRenderTarget(prev);
+    renderer.autoClear = prevAuto;
+  }
+  /** The shadow's rows that go with a slice of the picture's, so both finish together. */
+  const shadeRowsFor = (row0, rows) => {
+    const a = Math.floor((row0 / quality.h) * quality.shade);
+    const b = Math.floor(((row0 + rows) / quality.h) * quality.shade);
+    return [a, b - a];
+  };
+
   /** The whole picture, now, into the front pano. */
   function buildNow(eye) {
     const t = performance.now();
     bakeSkyCube();
     marchRows(front, eye, clock, 0, quality.h);
+    shadeRows(front, eye, clock, 0, quality.shade);
     shown.eye.copy(eye); shown.clock = clock; shown.valid = true;
     building.active = false; fade = 0;
     stats.syncBuilds++; stats.builds++;
@@ -591,11 +801,30 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     U.uCloudMix.value = fade > 0 ? fade * fade * (3 - 2 * fade) : 0;
     U.uCloudField.value.copy(wind).multiplyScalar(-clock);
     U.uCloudOn.value = enabled && shown.valid ? 1 : 0;
+    // The shadows: the shown picture's and the one fading in, drifting with the field.
+    const k = 1 - front;           // the texture being built / faded in
+    const w = U.uCloudMix.value;   // its share
+    const shA = wind.x * (clock - shown.clock), shZ = wind.y * (clock - shown.clock);
+    const sbA = wind.x * (clock - building.clock), sbZ = wind.y * (clock - building.clock);
+    const xf = shade.chiShadeXf.value, sh = shade.chiShadeShift.value;
+    xf.set(shadeC[0].x, shadeC[0].y, shadeC[1].x, shadeC[1].y);
+    if (front === 0) sh.set(shA, shZ, sbA, sbZ); else sh.set(sbA, sbZ, shA, shZ);
+    const el = sun.elevDeg;
+    const d = sun.dir;
+    const len = Math.hypot(d.x, d.y, d.z) || 1;
+    shade.chiShadeSun.value.set(d.x / len, d.y / len, d.z / len, U.uCloudMid.value);
+    // Soft by a low sun (its long shadows smear and its light is weak), gone by 4°.
+    const strength = SHADE_K * smoothstep(4, 12, el);
+    shade.chiShadeP.value.set(1 / (2 * quality.shadeHalf), k === 1 ? w : 1 - w, strength,
+      enabled && shadowsOn && shown.valid && strength > 0 ? 1 : 0);
   }
 
   return {
     get enabled() { return enabled; },
-    set enabled(v) { enabled = !!v; U.uCloudOn.value = enabled && shown.valid ? 1 : 0; },
+    set enabled(v) {
+      enabled = !!v; U.uCloudOn.value = enabled && shown.valid ? 1 : 0;
+      if (!enabled) shade.chiShadeP.value.w = 0;
+    },
     stats,
     quality,
     get regime() { return regime; },
@@ -604,6 +833,14 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     },
     /** Tuning knobs, for the harness. */
     uniforms: marchMat.uniforms,
+    /** T-3921: a fire under the clouds ({ x, z, k } in world metres, k 0..1), or null. */
+    setFire(f) {
+      const u = U.uCloudFire.value;
+      if (f && f.k > 0) u.set(f.x, f.z, f.k); else if (u.z !== 0) u.set(0, 0, 0);
+    },
+    /** T-3921: the shadows on the town alone (the cost harness's `cloudShade`). */
+    get shadows() { return shadowsOn; },
+    set shadows(v) { shadowsOn = !!v; if (!shadowsOn) shade.chiShadeP.value.w = 0; },
     /**
      * The sun moved (an hour or a season). The next update marches a whole new
      * picture at once, as the PMREM bake relights the town at once.
@@ -667,7 +904,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
      * @param {number} [gain] the sky's brightness-aid hold
      */
     update(camera, dt = 0, gain = 1) {
-      if (!enabled) { U.uCloudOn.value = 0; return; }
+      if (!enabled) { U.uCloudOn.value = 0; shade.chiShadeP.value.w = 0; return; }
       const eye = camera.getWorldPosition(_eye);
       clock += Math.max(0, Math.min(dt, 0.25));
       U.uCloudGain.value = gain;
@@ -683,6 +920,8 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
       if (building.active) {
         const rows = Math.min(quality.rows, quality.h - building.row);
         marchRows(building.target, building.eye, building.clock, building.row, rows);
+        const [s0, sn] = shadeRowsFor(building.row, rows);
+        if (sn > 0) shadeRows(building.target, building.eye, building.clock, s0, sn);
         building.row += rows;
         stats.slices++;
         if (building.row >= quality.h) { building.active = false; fade = 1e-4; }
@@ -700,6 +939,7 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     },
     dispose() {
       noiseRT.dispose(); cubeRT.dispose(); panos.forEach((p) => p.dispose());
+      shade.chiShadeP.value.w = 0; shades.forEach((r) => r.dispose()); shadeMat.dispose();
       noiseMat.dispose(); marchMat.dispose(); quadGeo.dispose();
     },
   };
