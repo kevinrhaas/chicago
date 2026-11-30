@@ -136,7 +136,8 @@ const R = 'projects/p/databases/(default)/documents';
   const id = inviteId();
   assert.ok(INVITE_ID_RE.test(id));
   const w = inviteWrite(R, { id, email: 'Ann@School.org', by: 'o@x.org', site: 'dev' });
-  const rule = doc.slice(doc.indexOf('match /invites/{id}'), doc.indexOf('match /launch/{doc}'));
+  // The invites block alone (console phase 2 puts its own blocks between it and launch/{doc}).
+  const rule = doc.slice(doc.indexOf('match /invites/{id}'), doc.indexOf('\n    }\n', doc.indexOf('match /invites/{id}')));
   const listed = /hasOnly\(\[([^\]]*)\]\)/.exec(rule)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1)).sort();
   assert.deepEqual([...Object.keys(w.update.fields), ...w.updateTransforms.map((t) => t.fieldPath)].sort(), listed, 'an invitation sends exactly its rule\'s fields');
   assert.equal(w.update.fields.email.stringValue, 'ann@school.org', 'by the address in lower case, as access/<email> is named');

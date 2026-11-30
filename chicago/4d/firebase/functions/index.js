@@ -163,3 +163,22 @@ export const chicagoForget = onDocumentDeleted({ region: 'us-central1', retry: f
   await batch.commit();
   logger.info('invitations forgotten', { rows: rows.length });
 });
+
+// Console phase 2 (Control): a block that disables the account, erasing one person's data
+// everywhere, and the daily retention sweep (control.js; no mail, no secret).
+export { chicagoBlock, chicagoErase, chicagoRetention } from './control.js';
+
+// Console phase 4 (Archive and reports): the owner's weekly report, Mondays 08:00 Central,
+// through the same Resend helper as every email above (report.js reads the week and says it).
+// Its cloud play line reads the starter's ledger when this function's service account may
+// read that bucket (docs/SIGN-IN.md § The console); otherwise it points at the console.
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { getStorage } from 'firebase-admin/storage';
+import { sendWeeklyReport, LEDGER_BUCKET } from './report.js';
+export const chicagoWeeklyReport = onSchedule({ region: 'us-central1', secrets: [RESEND_API_KEY], schedule: 'every monday 08:00', timeZone: 'America/Chicago', retryCount: 0, maxInstances: 1, memory: '256MiB', timeoutSeconds: 120 }, async () => {
+  const readLedger = async (month) => {
+    try { return JSON.parse((await getStorage().bucket(LEDGER_BUCKET).file(`hours/${month}.json`).download())[0].toString('utf8')); }
+    catch (err) { if (err.code === 404) return { sessions: {} }; throw err; }   // no session that month yet
+  };
+  await sendWeeklyReport({ db, send, logger, readLedger });
+});

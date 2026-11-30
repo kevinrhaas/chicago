@@ -5946,6 +5946,18 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_console_archive.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_console_control.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_console_costs.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crash_guard.mjs": {
       "wrote": [],
       "wrote_ignored": []

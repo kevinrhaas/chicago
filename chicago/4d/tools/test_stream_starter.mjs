@@ -210,7 +210,7 @@ ok(/SELKIES_ENABLE_CLIPBOARD=false\|locked/.test(session) && /SELKIES_UI_SHOW_SI
 ok(/@ok header_regexp session Cookie chicago_stream=\$TOKEN/.test(session) && /respond "This cloud machine belongs to another session\." 403/.test(session), 'the stream answers only the session cookie');
 ok(/-p 127\.0\.0\.1:3000:3000/.test(session), 'the streamer listens only behind Caddy');
 ok(/\[\[ "\$TOKEN" =~ \^\[0-9a-f\]\{32,\}\$ \]\]/.test(session), 'the token is checked before it goes into the Caddyfile');
-ok(/"\$idle" -ge 600/.test(session), 'ten idle minutes end a session');
+ok(/"\$idle" -ge "\$IDLE"/.test(session) && /\|\| IDLE=600\n/.test(session) && /-ge 300 \] && \[ "\$IDLE" -le 1800 \]/.test(session), 'ten idle minutes end a session, or the five to thirty the console set');
 const server = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
 ok(/'POST \/probe'[\s\S]*BUDGET_SECRET/.test(server) && /scheduler jobs create http chicago-stream-probe/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'the probe answers only the scheduler, which setup.sh makes');
 ok(/BUDGET_SECRET/.test(server) && /costAmount\) >= Number\(note\.budgetAmount\)/.test(server), 'the budget push stops machines at 100 %');

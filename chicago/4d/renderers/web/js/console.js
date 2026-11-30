@@ -25,7 +25,9 @@ import archive from './console-archive.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { configured, signedInUser } from './sign-in.js';
 import { listVisitors, listVisits, listMessages, listBugs, getBug } from './visitor-store.js';
-import { listPeople, listWaitlist, cloudState, setCloudState, grant, letIn, leaveWaitlist, inviteStatus, emailOk, emailId, RIGHT_WORD } from './launch-rights.js';
+import { listPeople, listWaitlist, cloudState, setCloudState, grant, letIn, leaveWaitlist, inviteStatus, emailOk, emailId, RIGHT_WORD, RIGHTS } from './launch-rights.js';
+// Phase 2: every change below also writes the audit log (best effort, never blocks the change).
+import { audit } from './console-audit.js';
 import {
   DAY, when, tally, byDay, methodLabel, mergePeople, filterPeople, overview, toCsv, EXPORTS, saveFile, stamp,
   healthTargets, checkAll, ENDED_WORDS, minutes, dollars, monthChoices, sessionWho, fetchSessions, stopSession,
@@ -67,7 +69,8 @@ const SECTIONS = [
 ];
 // Each later phase is a module of its own (console-control.js, console-costs.js,
 // console-archive.js): { sections: [{ key, label, icon, after }], views: { key(ctx) },
-// subs: { key }, load?(ctx), demo?(ctx), personExtras?(ctx, p), attention?(ctx) }. A section
+// subs: { key }, load?(ctx), demo?(ctx), personExtras?(ctx, p), attention?(ctx), tiles?(ctx)
+// (Overview stat tiles after phase 1's) }. A section
 // goes in the rail after the key it names.
 const PHASES = [control, costs, archive];
 for (const ph of PHASES) for (const sec of ph.sections || []) {
@@ -143,13 +146,14 @@ const VIEWS = {
   overview() {
     const o = overview(S);
     const go = (k, q) => () => nav(k, q);
-    const tiles = el('div', { class: 'grid stats' }, [
+    const tiles = el('div', { class: 'grid stats ov' }, [
       stat({ k: 'People', v: o.people ?? '—', d: o.people == null ? 'owner only' : `${o.newWeek} new this week`, go: go('people') }),
       stat({ k: 'In today', v: o.today ?? '—', d: o.entriesMonth == null ? '' : `${o.week} this week · ${o.month} in 30 days`, go: go('people') }),
       stat({ k: 'Cloud spend', v: o.cloud ? dollars(o.cloud.dollars) : '—', d: o.cloud ? `of $${o.cloud.cap} this month · ${o.cloud.live} live` : 'starter not read', go: go('cloud'), meter: o.cloud ? o.cloud.dollars / o.cloud.cap : null, tone: o.cloud?.stopped ? 'tone-bad' : o.cloud && o.cloud.dollars / o.cloud.cap > 0.75 ? 'tone-warn' : '' }),
       stat({ k: 'Waitlist', v: o.waiting ?? '—', d: 'asked for cloud play', go: go('people', 'waiting'), tone: o.waiting ? 'tone-warn' : '' }),
       stat({ k: 'Reports this week', v: o.bugsWeek ?? '—', d: o.bugsWeek == null ? 'owner only' : `${o.crashesWeek} crash${o.crashesWeek === 1 ? '' : 'es'} · ${o.messagesWeek ?? 0} message${o.messagesWeek === 1 ? '' : 's'}`, go: go('inbox'), tone: o.crashesWeek ? 'tone-bad' : '' }),
       stat({ k: 'Health', v: o.health ? `${o.health.ok}/${o.health.of}` : '…', d: o.health ? (o.health.bad.length ? `down: ${o.health.bad.join(', ')}` : o.health.ok < o.health.of ? `${o.health.of - o.health.ok} slow, none down` : 'every service answered') : 'checking', go: go('health'), tone: o.health?.bad.length ? 'tone-bad' : '' }),
+      ...PHASES.flatMap(ph => ph.tiles?.(ctx) || []),
     ]);
     const attn = [];
     if (o.cloud?.stopped) attn.push(['bad', 'Cloud play is stopped: the month’s spending limit was reached.', 'cloud']);
@@ -383,20 +387,19 @@ function personPanel(p) {
 }
 
 function rightsForm(p) {
-  const box = (r) => { const b = el('input', { type: 'checkbox', id: `pr-${r}` }); b.checked = p.rights.includes(r); return [b, el('label', { for: `pr-${r}`, class: 'check' }, [b, document.createTextNode(r === 'cloud' ? ' Cloud play' : ' Admin')])]; };
-  const [cloud, cloudL] = box('cloud');
-  const [admin, adminL] = box('admin');
+  const box = (r) => { const b = el('input', { type: 'checkbox', id: `pr-${r}` }); b.checked = p.rights.includes(r); return [b, el('label', { for: `pr-${r}`, class: 'check' }, [b, document.createTextNode(` ${RIGHT_WORD[r][0].toUpperCase()}${RIGHT_WORD[r].slice(1)}`)])]; };
+  const boxes = RIGHTS.map(box);
   const note = el('input', { class: 'input', type: 'text', maxlength: '200', placeholder: 'Note, e.g. tester or teacher', value: p.note || '', 'aria-label': 'Note' });
   const mail = el('input', { type: 'checkbox', id: 'pr-mail' });
-  const row = el('div', { class: 'checks' }, [cloudL, adminL, MAIL_ON ? el('label', { for: 'pr-mail', class: 'check' }, [mail, document.createTextNode(' Email them an invitation')]) : null].filter(Boolean));
+  const row = el('div', { class: 'checks' }, [...boxes.map(([, l]) => l), MAIL_ON ? el('label', { for: 'pr-mail', class: 'check' }, [mail, document.createTextNode(' Email them an invitation')]) : null].filter(Boolean));
   const save = btn('Save rights', { kind: 'primary' });
   save.onclick = async () => {
-    const rights = [cloud.checked && 'cloud', admin.checked && 'admin'].filter(Boolean);
+    const rights = RIGHTS.filter((r, i) => boxes[i][0].checked);
     const removing = p.rights.filter(r => !rights.includes(r));
     if (removing.length && !(await confirmDialog({ title: `Take away ${removing.map(r => RIGHT_WORD[r]).join(' and ')}?`, message: `${p.email} will no longer have ${removing.map(r => RIGHT_WORD[r]).join(' or ')}. You can give it back later.`, okText: 'Take it away', danger: true }))) return;
     await saveRights({ email: p.email, rights, note: note.value, invite: MAIL_ON && mail.checked && rights.length });
   };
-  return el('section', { class: 'panel-sec' }, [h('h3', null, 'Rights'), row, note, el('div', { class: 'row-btns' }, [save]), h('p', 'note', 'Only the owner can give or take away admin.')]);
+  return el('section', { class: 'panel-sec' }, [h('h3', null, 'Rights'), row, note, el('div', { class: 'row-btns' }, [save]), h('p', 'note', 'Only the owner can give or take away admin. Support reads people and reports and can block; a viewer reads the console and changes nothing.')]);
 }
 
 async function saveRights({ email, rights, note, invite }) {
@@ -404,6 +407,7 @@ async function saveRights({ email, rights, note, invite }) {
   const out = await grant({ projectId: S.projectId, account: S.account, email, rights, note, invite: invite ? { site: siteHere() } : null });
   if (!out.ok) { toast('Not saved', { kind: 'error', body: out.why === 'refused' ? 'The rules refused it (only the owner grants admin).' : out.why }); return false; }
   toast('Saved', { body: rights.length ? `${email}: ${rights.map(r => RIGHT_WORD[r]).join(' and ')}.` : `${email} has no rights now.` });
+  void audit('grant', email, rights.length ? rights.join(', ') : 'no rights');
   if (out.invite) void inviteStatus({ projectId: S.projectId, account: S.account, id: out.invite }).then(st => toast(st.status === 'sent' ? 'Invitation sent' : st.status === 'failed' ? 'Invitation failed' : 'Invitation queued', { body: st.error || email }));
   await refresh();
   return true;
@@ -411,20 +415,19 @@ async function saveRights({ email, rights, note, invite }) {
 
 function addPerson() {
   const email = el('input', { class: 'input', type: 'email', placeholder: 'name@example.com', autocomplete: 'off', 'aria-label': 'Email address' });
-  const cloud = el('input', { type: 'checkbox', checked: '' });
-  const admin = el('input', { type: 'checkbox' });
+  const boxes = RIGHTS.map(r => el('input', { type: 'checkbox', checked: r === 'cloud' ? '' : null }));
   const mail = el('input', { type: 'checkbox', checked: '' });
   const note = el('input', { class: 'input', type: 'text', maxlength: '200', placeholder: 'Note (optional), e.g. tester or teacher', 'aria-label': 'Note' });
   const msg = el('p', { class: 'note', role: 'status' });
   const body = el('div', { class: 'add-person' }, [h('p', 'muted', 'Add someone by the address they sign in with. Their rights wait for them the first time they sign in.'), email,
-    el('div', { class: 'checks' }, [el('label', { class: 'check' }, [cloud, document.createTextNode(' Cloud play')]), el('label', { class: 'check' }, [admin, document.createTextNode(' Admin')]),
+    el('div', { class: 'checks' }, [...RIGHTS.map((r, i) => el('label', { class: 'check' }, [boxes[i], document.createTextNode(` ${RIGHT_WORD[r][0].toUpperCase()}${RIGHT_WORD[r].slice(1)}`)])),
       MAIL_ON ? el('label', { class: 'check' }, [mail, document.createTextNode(' Email them an invitation')]) : null].filter(Boolean)), note, msg]);
   const go = btn('Add', { kind: 'primary' });
   const { hide } = modal({ title: 'Add a person', body, foot: [btn('Cancel', { onclick: () => hide() }), go] });
   go.onclick = async () => {
     if (!emailOk(email.value)) { msg.textContent = 'That is not an email address.'; email.focus(); return; }
-    const rights = [cloud.checked && 'cloud', admin.checked && 'admin'].filter(Boolean);
-    if (!rights.length) { msg.textContent = 'Pick cloud play, admin or both.'; return; }
+    const rights = RIGHTS.filter((r, i) => boxes[i].checked);
+    if (!rights.length) { msg.textContent = 'Pick at least one right.'; return; }
     go.disabled = true;
     if (await saveRights({ email: emailId(email.value), rights, note: note.value, invite: MAIL_ON && mail.checked })) hide(); else go.disabled = false;
   };
@@ -436,14 +439,14 @@ async function letPersonIn(p) {
   if (DEMO) { toast('Let in (sample data)', { body: p.email }); return; }
   const out = await letIn({ projectId: S.projectId, account: S.account, email: p.email, invite: MAIL_ON ? { site: siteHere() } : null });
   toast(out.ok ? `${p.email} has cloud play now` : 'Not done', { kind: out.ok ? 'info' : 'error', body: out.ok ? '' : out.why });
-  if (out.ok) await refresh();
+  if (out.ok) { void audit('let-in', p.email, 'cloud play'); await refresh(); }
 }
 async function dropWaiting(p) {
   if (!(await confirmDialog({ title: `Remove ${p.email} from the waitlist?`, message: 'They are not told. They can ask again from the launch page.', okText: 'Remove', danger: true }))) return;
   if (DEMO) { toast('Removed (sample data)', { body: p.email }); return; }
   const out = await leaveWaitlist({ projectId: S.projectId, account: S.account, email: p.email });
   toast(out.ok ? `${p.email} is off the waitlist` : 'Not done', { kind: out.ok ? 'info' : 'error', body: out.ok ? '' : out.why });
-  if (out.ok) await refresh();
+  if (out.ok) { void audit('waitlist-remove', p.email); await refresh(); }
 }
 
 // ---- cloud: changes -----------------------------------------------------------------------
@@ -452,6 +455,7 @@ async function endSession(x, who) {
   if (DEMO) { toast('Ended (sample data)'); return; }
   const done = await stopSession({ base: S.base, idToken: await token(), name: x.name });
   toast(done ? 'Session ended' : 'The starter did not end it', { kind: done ? 'info' : 'error' });
+  if (done) void audit('stop', who, `${x.year} · ${x.name}`);
   if (done) { await loadSessions(S.month); render(); }
 }
 async function resume() {
@@ -459,6 +463,7 @@ async function resume() {
   if (DEMO) { toast('Resumed (sample data)'); return; }
   const done = await resumeStarter({ base: S.base, idToken: await token() });
   toast(done ? 'Cloud play resumed' : 'The starter refused', { kind: done ? 'info' : 'error' });
+  if (done) void audit('resume', 'cloud play', 'after a budget stop');
   if (done) { await loadSessions(S.month); render(); }
 }
 async function toggleCloud(ready) {
@@ -466,7 +471,7 @@ async function toggleCloud(ready) {
   if (DEMO) { S.cloud = { ...S.cloud, ready }; render(); return; }
   const out = await setCloudState({ projectId: S.projectId, account: S.account, ready });
   toast(out.ok ? (ready ? 'Cloud play is open' : 'Cloud play is closed') : 'Not changed', { kind: out.ok ? 'info' : 'error', body: out.ok ? '' : out.why });
-  if (out.ok) { S.cloud = { ...S.cloud, ready }; render(); }
+  if (out.ok) { void audit(ready ? 'cloud-open' : 'cloud-close', 'cloud play'); S.cloud = { ...S.cloud, ready }; render(); }
 }
 
 // ---- export -------------------------------------------------------------------------------

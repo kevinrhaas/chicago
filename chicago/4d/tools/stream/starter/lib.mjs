@@ -128,7 +128,22 @@ export async function rightsOf({ token, email, projectId = FIREBASE_PROJECT, fet
   const admin = probe.ok;
   const had = mine.ok ? ((await mine.json()).fields?.rights?.arrayValue?.values ?? []).map((v) => v.stringValue) : [];
   const open = cloud.ok ? (await cloud.json()).fields?.ready?.booleanValue === true : false;
-  return { admin, cloud: admin || had.includes('cloud'), open };
+  // Console phase 2: a blocked address starts nothing (/start answers 403 'blocked').
+  const blocked = await blockedOf({ token, email, projectId, fetchFn });
+  return { admin, cloud: admin || had.includes('cloud'), open, ...(blocked ? { blocked: true } : {}) };
+}
+/** Console phase 2 (Control): does blocks/<email> stand? Read as the player (the rules let a verified
+ * address read its own row); a row whose `until` has passed no longer stands. Any failure: not blocked. */
+export const blockStands = (fields, now = Date.now()) => {
+  if (!fields) return false;
+  const until = Date.parse(fields.until?.timestampValue || '') || 0;
+  return !until || until > now;
+};
+export async function blockedOf({ token, email, projectId = FIREBASE_PROJECT, fetchFn = fetch, now = Date.now() }) {
+  try {
+    const res = await fetchFn(`${FS(projectId)}/blocks/${encodeURIComponent(emailId(email))}`, { headers: { Authorization: `Bearer ${token}` } });
+    return res.ok ? blockStands((await res.json()).fields || {}, now) : false;
+  } catch { return false; }
 }
 
 // ---- Google Cloud, as the starter's own service account ----------------------------------
@@ -298,15 +313,18 @@ export async function signInPass(g, { sa, uid, now }) {
 }
 
 /** The instance the starter asks for. */
-export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '', play = '' }) {
+export function machineBody({ project, zone, name, year, token, player, spot = true, machineSA, site, gpu = GPUS[0], pass = '', starter = '', play = '', maxSeconds = MAX_RUN_SECONDS, idleSeconds = 0 }) {
+  // Console phase 3: the console's settings may shorten the run (one to two hours) and set the
+  // idle minutes; out of range, the defaults.
+  const run = String(maxSeconds >= 3600 && maxSeconds <= MAX_RUN_SECONDS ? Math.round(maxSeconds) : MAX_RUN_SECONDS);
   return {
     name,
     machineType: `zones/${zone}/machineTypes/${gpu.machineType}`,
     ...(gpu.accelerator ? { guestAccelerators: [{ acceleratorType: `zones/${zone}/acceleratorTypes/${gpu.accelerator}`, acceleratorCount: 1 }] } : {}),
     labels: { app: 'chicago-stream', player, year: String(year), gpu: gpu.gpu },
     scheduling: spot
-      ? { provisioningModel: 'SPOT', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: String(MAX_RUN_SECONDS) }, onHostMaintenance: 'TERMINATE', automaticRestart: false }
-      : { provisioningModel: 'STANDARD', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: String(MAX_RUN_SECONDS) }, onHostMaintenance: 'TERMINATE', automaticRestart: false },
+      ? { provisioningModel: 'SPOT', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: run }, onHostMaintenance: 'TERMINATE', automaticRestart: false }
+      : { provisioningModel: 'STANDARD', instanceTerminationAction: 'DELETE', maxRunDuration: { seconds: run }, onHostMaintenance: 'TERMINATE', automaticRestart: false },
     disks: [{ boot: true, autoDelete: true, initializeParams: { sourceImage: `projects/${project}/global/images/family/${IMAGE_FAMILY}`, diskSizeGb: '50', diskType: `zones/${zone}/diskTypes/pd-balanced` } }],
     networkInterfaces: [{ network: 'global/networks/default', accessConfigs: [{ type: 'ONE_TO_ONE_NAT', name: 'External NAT', networkTier: 'STANDARD' }] }],
     tags: { items: ['chicago-stream'] },
@@ -319,6 +337,8 @@ export function machineBody({ project, zone, name, year, token, player, spot = t
       ...(starter ? [{ key: 'starter-url', value: starter }] : []),
       // The clean address the starter is naming this machine by, when it has a play zone.
       ...(play ? [{ key: 'play-host', value: play }] : []),
+      // How long with nobody connected ends it (machine/session.sh; ten minutes without it).
+      ...(idleSeconds >= 300 && idleSeconds <= 1800 ? [{ key: 'idle-seconds', value: String(Math.round(idleSeconds)) }] : []),
     ] },
     serviceAccounts: machineSA ? [{ email: machineSA, scopes: ['https://www.googleapis.com/auth/cloud-platform'] }] : [],
   };
@@ -405,13 +425,13 @@ export function probeSummary(log) {
 }
 /** Start a machine: Spot in each L4 zone in turn, then in each T4 zone; on demand (the same order)
  * only for an admin when Spot is refused everywhere. → { ok, zone, name, spot, gpu } or { ok: false, why } */
-export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', play = '', wait = sleep }) {
+export async function startMachine(g, { year, player, machineSA, admin, site, gpus = GPUS, pass = '', starter = '', play = '', maxSeconds, idleSeconds, wait = sleep }) {
   const token = crypto.randomBytes(24).toString('hex');
   const name = `stream-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
   let last = 'no zone';
   for (const spot of admin ? [true, false] : [true]) {
     for (const gpu of gpus) for (const zone of gpu.zones) {
-      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter, play }));
+      const r = await g.insert(zone, machineBody({ project: g.project, zone, name, year, token, player, spot, machineSA, site, gpu, pass, starter, play, maxSeconds, idleSeconds }));
       if (!r.ok) { last = r.body?.error?.message || `insert ${r.status}`; if (/GPUS_ALL_REGIONS/.test(last)) return { ok: false, why: 'quota', detail: last }; continue; }
       // The insert is accepted at once; capacity is known only when its operation ends.
       let op = r.body;

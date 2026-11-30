@@ -16,11 +16,14 @@
  *   POST /probe?secret=…       Cloud Scheduler, hourly for a week: is a GPU machine to be had?
  *   GET  /probe                that week's tally (no names, no addresses)
  *   GET  /health
+ *   GET  /admin/machines, POST /admin/stop-all, GET /admin/ledgers, GET|POST /admin/settings
+ *                              the console's Cost and keys page, admins only (admin.mjs)
  *
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
 import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf } from './lib.mjs';
+import { adminRoutes, settingsReader, defaultsFrom, withCap, SETTINGS_PATH } from './admin.mjs';
 
 const env = process.env;
 const PROJECT = env.GOOGLE_CLOUD_PROJECT || env.PROJECT || 'chicago-stream';
@@ -38,6 +41,11 @@ const ORIGINS = (env.ALLOWED_ORIGINS || 'https://chicago.polecat.live,https://de
 const PLAY_ZONE = env.PLAY_ZONE || '';
 const PLAY_DOMAIN = PLAY_ZONE ? (env.PLAY_DOMAIN || 'play.chicago.polecat.live') : '';
 const g = google({ project: PROJECT });
+// Console phase 3: the console's settings (settings.json in the ledger bucket) over the
+// environment's, read at most once a minute; and the clouds the console lists. The AWS client
+// (PR 2492) adds itself to `providers`.
+const settings = settingsReader(g, BUCKET, defaultsFrom(env));
+const providers = [{ cloud: 'google', list: () => g.machines(), remove: (m) => g.remove(m.zone, m.name) }];
 
 const send = (res, origin, status, body) => {
   const h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin' };
@@ -106,6 +114,7 @@ const routes = {
   'GET /health': async () => [200, { ok: true }],
   'POST /start': async (req) => {
     const p = await player(req);
+    if (p.blocked) return [403, { ok: false, why: 'blocked', message: 'This account cannot start a cloud machine.' }];
     if (!p.cloud) return [403, { ok: false, why: 'no cloud play' }];
     if (!p.open && !p.admin) return [409, { ok: false, why: 'closed' }];
     const body = await readBody(req);
@@ -113,16 +122,18 @@ const routes = {
     const { data } = await g.ledger(BUCKET, monthKey());
     if (data.stopped) return [503, { ok: false, why: 'budget', message: 'Cloud play has stopped for this month: the spending limit was reached.' }];
     const used = usage(data);
-    // A new session may run two hours: start one only if that still fits under the cap.
-    if (used.dollars + 2 * HOUR_COST.spot > SPEND_CAP) return [503, { ok: false, why: 'hours', message: `This month's cloud hours are used ($${used.dollars.toFixed(0)} of $${SPEND_CAP}).` }];
+    // The console's settings (cap, machines, GPUs, hours, idle minutes) over the defaults.
+    const set = await settings.get();
+    // A new session may run its full length: start one only if that still fits under the cap.
+    if (used.dollars + (set.maxSeconds / 3600) * HOUR_COST.spot > set.spendCap) return [503, { ok: false, why: 'hours', message: `This month's cloud hours are used ($${used.dollars.toFixed(0)} of $${set.spendCap}).` }];
     const live = await sweep();
     const mine = live.find((m) => m.labels.player === p.label);
     if (mine) return [200, { ok: true, already: true, ...(await describe(mine)) }];
-    if (live.length >= MAX_MACHINES) return [429, { ok: false, why: 'busy', message: `All ${MAX_MACHINES} cloud machine${MAX_MACHINES === 1 ? ' is' : 's are'} in use. Try again in a few minutes.` }];
+    if (live.length >= set.maxMachines) return [429, { ok: false, why: 'busy', message: `All ${set.maxMachines} cloud machine${set.maxMachines === 1 ? ' is' : 's are'} in use. Try again in a few minutes.` }];
     const t0 = Date.now();
     // A pass that cannot be made only means signing in once more, inside the stream.
     const pass = await signInPass(g, { sa: FIREBASE_SA, uid: p.uid }).catch(() => '');
-    const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host), play: playHost(year, PLAY_DOMAIN) });
+    const out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site: siteFor(req.headers.origin, SITE), gpus: set.gpuList, maxSeconds: set.maxSeconds, idleSeconds: set.idleSeconds, pass, starter: starterURL(req.headers.host), play: playHost(year, PLAY_DOMAIN) });
     if (!out.ok) return [503, { ok: false, why: out.why, message: out.why === 'quota' ? 'Google has not given this project the graphics capacity yet.' : 'Google has no free graphics machine anywhere near Chicago just now. Try again later.' }];
     // Its address is usually known once the insert is done: name it now, so the record is there
     // well before the machine has booted and asks for its certificate.
@@ -174,7 +185,7 @@ const routes = {
     // This month's open sessions whose machine is gone are closed first, so "live" is live.
     if (month === monthKey()) await sweep();
     const { data } = await g.ledger(BUCKET, month);
-    return [200, { ok: true, ...sessionsReport(data) }];
+    return [200, { ok: true, ...withCap(sessionsReport(data), await settings.get()) }];
   },
   'POST /budget': async (req, url) => {
     if (!env.BUDGET_SECRET || url.searchParams.get('secret') !== env.BUDGET_SECRET) return [403, { ok: false }];
@@ -221,6 +232,13 @@ const routes = {
     return [200, { ok: true }];
   },
 };
+// Console phase 3: the Cost and keys page's calls (admin.mjs), each answering admins only.
+Object.assign(routes, adminRoutes({
+  player, readBody, providers, describe, unname, withLedger, settings,
+  ledger: (month) => g.ledger(BUCKET, month),
+  readSettings: () => g.object(BUCKET, SETTINGS_PATH, {}),
+  saveSettings: (generation, data) => g.saveObject(BUCKET, SETTINGS_PATH, generation, data),
+}));
 
 http.createServer(async (req, res) => {
   const origin = req.headers.origin || '';

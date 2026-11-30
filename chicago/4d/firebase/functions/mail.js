@@ -71,7 +71,7 @@ const textOf = ({ heading, lines = [], facts = [], quote = '', link = '', foot =
   foot,
 ].join('\n');
 
-function mail({ to, subject, reply, ...body }) {
+export function mail({ to, subject, reply, ...body }) {
   return { to, subject, text: textOf(body), html: page(body), ...replyTo(reply) };
 }
 

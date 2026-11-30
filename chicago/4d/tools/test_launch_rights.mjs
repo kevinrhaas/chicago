@@ -20,7 +20,7 @@ import * as rightsMod from '../renderers/web/js/launch-rights.js';
 
 const { RIGHTS, emailId, emailOk, cleanRights, grantWrite, waitlistWrite, myRights, cloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist } = rightsMod;
 
-assert.deepEqual(RIGHTS, ['cloud', 'admin']);
+assert.deepEqual(RIGHTS, ['cloud', 'admin', 'support', 'viewer'], 'console phase 2 adds support and viewer');
 assert.equal(emailId('  Kid.Name@School.ORG '), 'kid.name@school.org');
 assert.ok(emailOk('a@b.co') && !emailOk('a@b') && !emailOk('a/b@c.d') && !emailOk(''));
 assert.deepEqual(cleanRights(['admin', 'x', 'cloud', 'cloud']), ['cloud', 'admin'], 'only known rights, once each, in order');
@@ -41,7 +41,7 @@ assert.deepEqual(w.updateTransforms, [{ fieldPath: 'at', setToServerValue: 'REQU
 const ww = waitlistWrite('r', { email: 'Ann@X.org', name: 'Ann', year: '1904', check: 'Playable at Light detail' });
 assert.deepEqual([...Object.keys(ww.update.fields), 'at'].sort(), listAfter(rules, 'match /waitlist/{email}'), 'a waitlist row sends exactly its rule\'s fields');
 assert.deepEqual(ww.currentDocument, { exists: false }, 'and is made new, never over another');
-assert.ok(/d\.rights\.hasOnly\(\['cloud', 'admin'\]\)/.test(rules), 'the rules admit cloud and admin only');
+assert.ok(/d\.rights\.size\(\) <= 4\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer'\]\)/.test(rules), 'the rules admit cloud, admin, support and viewer only');
 assert.ok(/allow list: if isAdmin\(\);/.test(rules), 'only an admin lists people');
 assert.ok(/allow get: if \(verified\(\) && myEmail\(\) == email\) \|\| isAdmin\(\);/.test(rules), 'a player reads their own row only');
 assert.equal((rules.match(/isOwner\(\) \|\| /g) || []).length, 3, 'admin is given, changed and taken away by the owner only');

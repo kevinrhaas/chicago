@@ -58,6 +58,7 @@ body.ps-shell{background:var(--bg)}
 .card.dim{opacity:.6}
 .grid{display:grid;gap:14px}
 .stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stats.ov{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stat{position:relative;overflow:hidden;padding:14px 16px}
 .stat .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
 .stat .v{font-size:28px;font-weight:720;margin:6px 0 2px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
@@ -185,7 +186,7 @@ body.ps-shell{background:var(--bg)}
 /* phones (390 px): one column, the quieter columns hidden */
 @media (max-width:720px){
   .view-in{padding:0 0 40px;gap:12px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats,.stats.ov{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat .v{font-size:23px}
   .card{padding:14px}
   .grid-table .hide-sm{display:none}
@@ -198,3 +199,134 @@ body.ps-shell{background:var(--bg)}
   .col small{font-size:9px}
   .cols{gap:2px}
 }
+
+/* ---- phase 3: cost and keys (js/console-costs.js) ---------------------------------------- */
+.cc-two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.cc-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:0 12px;margin-top:10px}
+.cc-form .field{margin-bottom:10px;min-width:0}
+.cc-form .input{width:100%;font-size:16px}
+.cc-cap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.cc-cap span{flex:1 1 240px}
+.cc-bad{color:var(--danger)}
+.cc-total{font-weight:650}
+.cc-stage{white-space:nowrap}
+.grid-table td.cc-where{white-space:normal;min-width:180px;max-width:320px;color:var(--text-2);font-size:12.5px}
+.chip.cc-exp.e-ok{color:var(--success)}
+.chip.cc-exp.e-soon{background:color-mix(in srgb,var(--warning) 20%,var(--surface-2));color:var(--warning)}
+.chip.cc-exp.e-past{background:color-mix(in srgb,var(--danger) 20%,var(--surface-2));color:var(--danger)}
+.chip.cc-exp.e-none{background:transparent;border:1px dashed var(--border);color:var(--text-3)}
+.chip.cc-prov{background:color-mix(in srgb,var(--brand) 18%,var(--surface-2));color:var(--brand-2)}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.card .cc-h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);margin:14px 0 8px}
+.card .cc-h3:first-child{margin-top:0}
+.cc-hosts{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;overflow-wrap:anywhere}
+.cc-cols{height:130px;margin-bottom:12px}
+#cc-machines,#cc-spend,#cc-bill,#cc-keys{scroll-margin-top:12px}
+@media (max-width:720px){
+  .cc-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-table td.cc-where{min-width:0}
+  .grid-table td.cc-stage{white-space:normal;min-width:84px}
+}
+
+/* ---- phase 2: Control (js/console-control.js) -------------------------------------------- */
+.chip.r-support{background:color-mix(in srgb,var(--success) 16%,var(--surface-2));color:var(--success)}
+.chip.r-viewer{background:color-mix(in srgb,var(--text-3) 22%,var(--surface-2));color:var(--text-2)}
+.ctl-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.pill.warn b{color:var(--danger)}
+.ctl-form{display:grid;gap:12px;max-width:560px}
+.ctl-form.two{grid-template-columns:repeat(2,minmax(0,220px));max-width:none}
+.ctl-field{display:grid;gap:5px;font-size:13px;min-width:0}
+.ctl-field > span:first-child{color:var(--text-2)}
+.ctl-field .input{width:100%;font-size:16px}
+.days-row{display:flex;align-items:center;gap:8px}
+.ctl-field .input.days{width:110px}
+.ctl-blocked{color:var(--danger);font-weight:600}
+.grid-table td.wrap{white-space:normal;min-width:180px;overflow-wrap:anywhere}
+@media (max-width:720px){
+  .ctl-form.two{grid-template-columns:minmax(0,1fr)}
+  .ctl-audit select.input{flex:1 1 140px;min-width:0}
+}
+
+/* ---- phase 4: archive and reports (js/console-archive.js) -------------------------------- */
+/* One hue, brass: a sequential ramp (counts, shares) light to dark on the surface, so it turns
+   over by itself in the dark theme, and an ordinal ramp for the funnel's steps. */
+[data-palette="chicago"]{
+  --p4-s1:color-mix(in srgb,var(--brand) 16%,var(--surface-2)); --p4-s2:color-mix(in srgb,var(--brand) 34%,var(--surface-2));
+  --p4-s3:color-mix(in srgb,var(--brand) 52%,var(--surface-2)); --p4-s4:color-mix(in srgb,var(--brand) 74%,var(--surface-2));
+  --p4-s5:var(--brand);
+  --p4-o1:var(--brand); --p4-o2:color-mix(in srgb,var(--brand) 88%,var(--surface));
+  --p4-o3:color-mix(in srgb,var(--brand) 76%,var(--surface)); --p4-o4:color-mix(in srgb,var(--brand) 64%,var(--surface));
+  --p4-o5:color-mix(in srgb,var(--brand) 54%,var(--surface));
+}
+.chip.p4-nightly{color:var(--text-2)}
+.chip.p4-monthly{background:color-mix(in srgb,var(--brand) 20%,var(--surface-2));color:var(--brand-2)}
+.chip.p4-added{background:color-mix(in srgb,var(--success) 16%,var(--surface-2));color:var(--success)}
+.chip.p4-changed{background:color-mix(in srgb,var(--info) 16%,var(--surface-2));color:var(--info)}
+.chip.p4-unchanged{color:var(--text-2)}
+.chip.p4-refused{background:color-mix(in srgb,var(--danger) 14%,var(--surface-2));color:var(--danger)}
+.grid-table tr.p4-gone{opacity:.55}
+.grid-table tr.p4-refused td{color:var(--text-2)}
+.grid-table td .p4-why{white-space:normal}
+.p4-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.p4-file:focus-visible + label{box-shadow:var(--ring)}
+.p4-file:disabled + label{opacity:.5;pointer-events:none}
+.p4-h3{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2)}
+.p4-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}
+.p4-summary b{margin-right:6px;overflow-wrap:anywhere}
+.p4-error{margin:10px 0 0;color:var(--danger);overflow-wrap:anywhere}
+.p4-progress{display:grid;gap:6px;margin-top:12px;font-size:13px}
+.p4-progress .meter{margin-top:0}
+.p4-progress .meter i{width:0;transition:width .2s}
+.p4-copy{width:100%;font:12.5px/1.5 var(--mono)}
+.p4-report{font-size:14px}
+/* cohorts */
+.p4-cohort{border-collapse:separate;border-spacing:2px;font-size:12.5px;width:100%}
+.p4-cohort th{font-size:11px;font-weight:600;color:var(--text-2);text-align:left;padding:4px 6px;white-space:nowrap}
+.p4-cohort th.num,.p4-cohort td.num{text-align:right;font-variant-numeric:tabular-nums}
+.p4-cohort th.p4-span{text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.p4-cohort tbody th{font-size:12.5px;color:var(--text);font-weight:600}
+.p4-cohort td{padding:6px 8px;border-radius:4px}
+.p4-cohort td.p4-cell{min-width:44px}
+.p4-cohort td.p4-ink{color:var(--on-brand)}
+.p4-cohort td.p4-future{background:transparent}
+/* funnel: thin bars from one baseline, rounded at the data end, the drop-off between */
+.p4-funnel{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.p4-step{display:grid;grid-template-columns:minmax(140px,240px) 1fr 44px;gap:12px;align-items:center;font-size:13.5px}
+.p4-step .lbl{overflow-wrap:anywhere}
+.p4-step .track{display:block;height:14px}
+.p4-step i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0}
+.p4-step b{text-align:right;font-variant-numeric:tabular-nums}
+.p4-step:hover i{filter:brightness(1.12)}
+.p4-drop{font-size:12px;color:var(--text-2);padding:0 0 2px 10px;margin-left:4px;border-left:1px solid var(--border)}
+/* heatmap: weekday rows, hour columns, a 2 px surface gap between cells */
+.p4-heat-scroll{overflow-x:auto}
+.p4-heat{display:grid;grid-template-columns:34px repeat(24,minmax(7px,1fr));gap:2px;min-width:250px;font-size:10.5px;color:var(--text-2)}
+.p4-hr{white-space:nowrap;overflow:visible;height:14px}
+.p4-day{line-height:18px}
+.p4-hcell{height:18px;border-radius:3px}
+.p4-hcell:hover{outline:1px solid var(--text-2)}
+.p4-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:12px;font-size:12px}
+.p4-legend i{display:inline-block;width:16px;height:12px;border-radius:3px}
+.p4-legend .p4-legend-note{margin-left:12px}
+@media (max-width:720px){
+  .p4-step{grid-template-columns:minmax(0,1fr) 36px;row-gap:4px}
+  .p4-step .lbl{grid-column:1/-1}
+  .p4-step .track{grid-column:1}
+  .p4-cohort td{padding:5px 4px}
+  .p4-cohort td.p4-cell{min-width:34px}
+  .p4-heat{grid-template-columns:28px repeat(24,minmax(0,1fr));gap:1px}
+  .p4-hcell{height:16px;border-radius:2px}
+  .p4-legend .p4-legend-note{margin-left:0;flex-basis:100%}
+}
+.p4-cohort td.p4-cell{white-space:nowrap}
+.p4-checks .bars li{grid-template-columns:minmax(120px,180px) 1fr 32px}
+.p4-checks .bars .lbl{white-space:normal;line-height:1.25}
+.card > .table-wrap + .btn{margin-top:10px}
+.card > .grid.stats + .table-wrap{margin-top:12px}
+@media (max-width:720px){
+  .p4-cohort{font-size:11.5px}
+  .p4-cohort td.p4-cell{min-width:0;padding:5px 3px}
+  .p4-checks .bars li{grid-template-columns:minmax(0,1fr) 1fr 28px}
+}
+.p4-progress[hidden]{display:none}
+.card .p4-h3{margin:20px 0 8px}
