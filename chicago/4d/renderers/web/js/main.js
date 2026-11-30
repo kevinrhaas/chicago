@@ -5915,14 +5915,19 @@ async function boot() {
    * spot; a computer sees nothing new.
    */
   const windowKey = document.getElementById('btn-window');
+  // Recenter, beside it while the window is open: the compass and the GPS taken afresh.
+  const recenterKey = document.getElementById('btn-window-recenter');
   const windowMode = createWindowMode({
     THREE, walker, intent, backends, datum: loaded.datum, surface: canvas,
     fallback: () => (gateOpen ? null : (coarse ? touch : pointerlock)),
     inBounds: (e, n) => terrain.inBounds(e, n),
     say: (line) => hud.say(line),
     search: location.search,
+    // The GPS glide walks at a person's pace whatever the Walk pace slider says (window.js).
+    walkSpeed: () => WALK.speed,
     onChange: (on) => {
       windowKey?.setAttribute('aria-pressed', String(on));
+      if (recenterKey) recenterKey.hidden = !on;
       blackbox.log(on ? 'window' : 'window-end');
       if (on) { travel.stop('input'); hud.setFly(false, { announce: false }); offerOnsite(); }
       else { onsite?.end(); hud.say('Window closed'); }
@@ -5972,6 +5977,7 @@ async function boot() {
     if (xrMode.presenting) return;
     windowMode.start();
   });
+  recenterKey?.addEventListener('click', () => windowMode.recenter());
 
   canvas.addEventListener('click', (ev) => {
     if (backends.active !== pointerlock || gateOpen) return;
