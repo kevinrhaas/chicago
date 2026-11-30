@@ -199,7 +199,7 @@ const now = Date.parse('2026-11-30T14:00:00Z');   // a Monday, 8 AM Central
   const js = read('../renderers/web/js/console-archive.js');
   const run = js.slice(js.indexOf('async function runImport('), js.indexOf('\n}\n', js.indexOf('async function runImport(')));
   ok(run.indexOf('confirmDialog(') > 0 && run.indexOf('confirmDialog(') < run.indexOf('grant('), 'Import asks first, naming the counts, before the first grant');
-  ok(/title: `Import \$\{todo\.length\}/.test(run) && /\$\{p\.added\} added and \$\{p\.changed\} changed/.test(run), 'the question names how many');
+  ok(/title: `Import \$\{todo\.length\}/.test(run) && /\$\{p\.added\} added and \$\{changedOf\(p\)\} changed/.test(run), 'the question names how many');
   ok(!/revoke\(|delete:|rights: \[\]|leaveWaitlist|DELETE/.test(js), 'the page never deletes and never takes a right away');
   ok(!/invite:/.test(run), 'an import sends no invitation email');
   ok(!/apiKey|private_?key|FIREBASE_BACKUP_KEY|RESEND_|\.secret\b|BUDGET_SECRET|passphrase\s*[:=]/i.test(js + read('../renderers/web/js/console-report.js')), 'the console reads no key or secret (the backup passphrase stays with the owner)');

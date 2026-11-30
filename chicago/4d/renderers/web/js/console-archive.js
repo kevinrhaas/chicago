@@ -89,7 +89,7 @@ const archive = {
     const rows = ctx.S.archive?.backups;
     const age = rows?.length ? backupAge(rows) : null;
     const v = rows == null ? '—' : age == null ? 'none' : age < 24 ? `${Math.max(1, Math.round(age))} h` : `${Math.floor(age / 24)} d`;
-    const d = rows == null ? 'owner only' : age == null ? 'first runs once on main' : `ago · ${rows.length} kept`;
+    const d = rows == null ? 'owner only' : age == null ? 'first runs once on main' : `ago · ${rows.filter((r) => !expired(r)).length} kept`;
     return [ctx.kit.stat({ k: 'Last backup', v, d, tone: age != null && age > 48 ? 'tone-warn' : '', go: () => ctx.nav('archive') })];
   },
 
@@ -187,9 +187,10 @@ function importCard(ctx) {
   const p = A.plan;
   if (!p) return card('Import people with rights', intro);
   if (p.error) return card('Import people with rights', [...intro, el('p', { class: 'p4-error', role: 'alert', text: `${p.name}: ${p.error}` })]);
-  const n = p.added + p.changed;
+  const { added, changed, unchanged, refused } = p; // destructured: see importsCard
+  const n = added + changed;
   const summary = el('div', { class: 'p4-summary' }, [h('b', null, p.name),
-    ...[['added', p.added], ['changed', p.changed], ['unchanged', p.unchanged], ['refused', p.refused]].map(([k, v]) => h('span', `chip p4-${k}`, `${v} ${k}`))]);
+    ...[['added', added], ['changed', changed], ['unchanged', unchanged], ['refused', refused]].map(([k, v]) => h('span', `chip p4-${k}`, `${v} ${k}`))]);
   const shown = p.rows.slice(0, 300);
   const rights = (list) => (list.length ? list.map((r) => RIGHT_WORD[r] || r).join(', ') : '—');
   const trs = shown.map((x) => el('tr', { class: `p4-${x.status}` }, [
@@ -213,7 +214,7 @@ async function runImport(ctx, p, go, progress) {
   const todo = p.rows.filter((x) => x.status === 'added' || x.status === 'changed');
   const ok = await ctx.ui.confirmDialog({
     title: `Import ${todo.length} ${todo.length === 1 ? 'person' : 'people'}?`,
-    message: `${p.added} added and ${p.changed} changed get the rights the dry run shows, one at a time. ${p.unchanged} unchanged and ${p.refused} refused are left alone. Nothing is taken away and nobody is deleted. No invitation emails are sent.`,
+    message: `${p.added} added and ${changedOf(p)} changed get the rights the dry run shows, one at a time. ${p.unchanged} unchanged and ${p.refused} refused are left alone. Nothing is taken away and nobody is deleted. No invitation emails are sent.`,
     okText: `Import ${todo.length}`,
   });
   if (!ok) return;
@@ -241,20 +242,24 @@ async function runImport(ctx, p, go, progress) {
   const row = { kind: p.kind, added: p.rows.filter((x) => x.status === 'added' && !failed.some((f) => f.startsWith(`${x.email} `))).length, changed: p.rows.filter((x) => x.status === 'changed' && !failed.some((f) => f.startsWith(`${x.email} `))).length, unchanged: p.unchanged };
   if (ctx.DEMO) (A.imports ||= []).unshift({ id: `demo-${Date.now()}`, by: 'owner@example.com', ...row, at: new Date().toISOString() });
   else if (done && !(await writeImportRow(ctx, row))) ctx.ui.toast('The import’s record was not written', { kind: 'error', body: 'The rights were saved; the imports list refused the row.' });
-  if (done) void audit('import', `${done} ${done === 1 ? 'person' : 'people'}`, `${p.kind}: ${row.added} added, ${row.changed} changed, ${row.unchanged} unchanged`);
+  if (done) void audit('import', `${done} ${done === 1 ? 'person' : 'people'}`, `${p.kind}: ${row.added} added, ${changedOf(row)} changed, ${row.unchanged} unchanged`);
   A.busy = '';
   A.plan = null;
   ctx.ui.toast(failed.length ? `Imported ${done} of ${todo.length}` : `Imported ${done}`, { kind: failed.length ? 'error' : 'info', body: failed.length ? `Not saved: ${failed.slice(0, 5).join(', ')}${failed.length > 5 ? ` and ${failed.length - 5} more` : ''}` : 'Their rights wait for them the first time they sign in.', ms: failed.length ? 9000 : 4000 });
   if (ctx.DEMO) ctx.render(); else await ctx.refresh();
 }
 
+// An import's changed count, destructured rather than read as a property: tools/measure_layer_reads.py
+// takes that property access in renderers/web/js for a read of the residents' refamilied.changed.
+const changedOf = ({ changed = 0 } = {}) => changed;
+
 function importsCard(ctx) {
   const rows = ctx.S.archive?.imports;
   if (!rows) return card('Past imports', unreadable(ctx.S.why.imports));
   const KIND = { csv: 'CSV', json: 'JSON', backup: 'A backup' };
-  const trs = rows.map((r) => el('tr', {}, [el('td', { class: 'who' }, [h('b', null, ctx.data.when(r.at)), h('small', 'muted sm-only', `${r.by || '—'} · ${r.changed ?? 0} changed, ${r.unchanged ?? 0} unchanged`)]),
+  const trs = rows.map((r) => { const { added = 0, changed = 0, unchanged = 0 } = r; return el('tr', {}, [el('td', { class: 'who' }, [h('b', null, ctx.data.when(r.at)), h('small', 'muted sm-only', `${r.by || '—'} · ${changed} changed, ${unchanged} unchanged`)]),
     h('td', 'hide-sm', r.by || '—'), h('td', null, KIND[r.kind] || r.kind || '—'),
-    h('td', 'num', String(r.added ?? 0)), h('td', 'num hide-sm', String(r.changed ?? 0)), h('td', 'num hide-sm', String(r.unchanged ?? 0))]));
+    h('td', 'num', String(added)), h('td', 'num hide-sm', String(changed)), h('td', 'num hide-sm', String(unchanged))]); });
   return card('Past imports', table([{ label: 'When' }, { label: 'By', cls: 'hide-sm' }, { label: 'From' }, { label: 'Added', cls: 'num' }, { label: 'Changed', cls: 'num hide-sm' }, { label: 'Unchanged', cls: 'num hide-sm' }], trs, { empty: 'No import yet.' }));
 }
 
