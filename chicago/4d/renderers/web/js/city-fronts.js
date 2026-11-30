@@ -182,6 +182,29 @@ export function shopFrames({ rows, rings, detail = 'full', value }) {
 }
 
 /**
+ * T-3885: the shop fronts OUTSIDE the rings at this tier, in the districts named, for the city's
+ * own far signs (city-signs-1871.js planFasciae): the same frame shopFrames gives, by
+ * FAR_CELL_M cell. A front the rings build is never one of these.
+ */
+export function farShopFrames({ rows, rings, detail = 'full', value, districts = ['central_business'], cellM = 250 }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const out = [];
+  for (const r of rows) {
+    if (r.isTree || !districts.includes(r.district)) continue;
+    const t = r.t;
+    if (t.vegetation || !(t.shop || value(r.row, 'row', null) === 'attached')) continue;
+    let near = Infinity;
+    for (const ring of rings.rings ?? []) near = Math.min(near, ringDistance(ring, r.e, r.n));
+    if (near <= radius) continue;
+    const d = shopDims(r), c = r.cos, s = r.sin;
+    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: false,
+      bandH: 0, upperH: 0, out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM) });
+  }
+  return out;
+}
+
+/**
  * Build the detail cells. `rows` are city-context placements ({e, n, w, d, h,
  * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
  * maps its material names to the loaded kit materials.
