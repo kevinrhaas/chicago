@@ -1,9 +1,0 @@
-{
-  "title": "Great Fire clock: play, pause and what burns near you",
-  "kind": "fix",
-  "items": [
-    "The fire clock has play and pause signs, quarter-hour steps beside the time, and how soon the fire burns through the city.",
-    "The fire line names burning goods heaps and the burnt district nearby; heap scorch no longer shows as white blotches at night.",
-    "House numbers burn with their houses and no longer glow on dark doors at night."
-  ]
-}
