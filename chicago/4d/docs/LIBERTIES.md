@@ -48485,3 +48485,14 @@ a conical hood.
 **Ticket:** T-3918.
 **Review:** `node tools/photo_match.mjs data/reference_views/second_presbyterian_church_1871/newberry_clark_prefire.json` (and the Field & Leiter and Palmer House views), `python3 tools/build_landmarks.py --check`.
 **Recorded:** 2026-11-30 (T-3918).
+
+### L-1871-signs-balconies-3919 — The Tremont House's and Crosby's Opera House's name boards, balconies and flags
+
+**Decision:** the owner, 2026-11-30, choosing from the 1871 pictures he shared: add the Tremont's and Crosby's signs, balconies and roof furniture (T-3919).
+**What is attested:** the firms: Edward Emerson (hats and caps, 85 Lake) and J. Beers (clothing, 89 Lake) on the Tremont's Lake Street front; J. Bauer & Co. (music, 69 Washington), Root & Cady (67 Washington), W. W. Kimball (pianos) and the Art Gallery at Crosby's (Edwards' 1871 directory). The boards' words and places: Jevne and Almini's 1866 lithographs (`jevne_almini_1866_tremont_house_plate`, `jevne_almini_1866_crosbys_opera_house_plate`), Carbutt's stereograph of Crosby's (Bauer, Root & Cady, the name panel) and the Clark album's photograph (the Art Gallery board). The Tremont's iron balconies along Lake Street, and a flag on each staff, from the lithographs.
+**What is inferred:** that the 1866 boards of firms still at those numbers in 1871 still hung there; the balconies' heights at the second and third floors.
+**What is reconstructed:** the boards' letter faces, colours and exact lengths; the Kimball board's word PIANOS (the directory's trade); the MICHIGAN CENTRAL R.R. board, which is the 1866 picture's and is not checked for 1871; the balconies' depth (0.9 m) and the Art Gallery board's bracket. The flags are the 37-star flag of 1867-1877, flying, where both stereographs caught the staffs bare.
+**How to resolve:** a legible photograph of either front from 1870-71.
+**Ticket:** T-3919.
+**Review:** `python3 tools/paint_landmark_sheets.py tremont_house_1871 crosbys_opera_house_1871`, then `node tools/photo_match.mjs` on `data/reference_views/tremont_house_1871/carbutt_55.json` and `crosbys_opera_house_1871/carbutt_139.json`.
+**Recorded:** 2026-11-30 (T-3919).

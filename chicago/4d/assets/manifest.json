@@ -453,9 +453,9 @@
     "crosbys_opera_house_1871__opera_house_1865_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1286752,
+      "bytes": 1362732,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f12a18133cfa315a2d7aa141de24539dbaa67407edbbba3f79021ff0cc97a9ea",
+      "inputs_sha256": "f5d164a8bde65e453afde9722cedde5be4cf68df26417da358d9632918dd03cb",
       "kind": "generated",
       "phase_id": "opera_house_1865_1871",
       "structure_id": "crosbys_opera_house_1871"
@@ -10710,9 +10710,9 @@
     "tremont_house_1871__hotel_1850_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1492184,
+      "bytes": 1649848,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "d685d0f689c835e5bdde7591508ef0882415ff4d98f3d8dc0ed2a459b7195dde",
+      "inputs_sha256": "ce1145f3c2d433136a3a5e54e508b76d0f0b7246fbc321fc5ec45c6824c4a9e7",
       "kind": "generated",
       "phase_id": "hotel_1850_1871",
       "structure_id": "tremont_house_1871"

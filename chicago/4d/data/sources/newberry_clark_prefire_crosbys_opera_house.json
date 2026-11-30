@@ -1,0 +1,25 @@
+{
+  "id": "newberry_clark_prefire_crosbys_opera_house",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Crosbys Opera House', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 94; digital item NL111HJQ.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "1865-1869 (the Newberry gives 1860-1869; the house opened in 1865)",
+  "describes_date": "1865-1871",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifier NL111HJQ; file name 998222728805867_mms_clark_bx_1_fl_094.tif). Not committed.",
+  "locator": "The whole print: the opera house's Washington Street front from the east, receding to the left: the arched entrance, the shops' name boards, the round-arched storeys, the dormered mansard, and a board lettered ART GALLERY hung out from the front over the entrance at the top storey.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made before 1872 and mounted in the album; the Newberry's rights statement for the digital item is 'No Copyright - United States'.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3919) through the Newberry's search API at 1861 x 2000 px. Not solved as a camera: it is read for the Art Gallery's hanging board.",
+  "note": "A second photograph of the front; it agrees with Carbutt's stereograph and adds the Art Gallery's board, which the 1871 directory places in the house ('Art Gallery, Crosby Opera House').",
+  "what_it_supplies": [
+    "the ART GALLERY board hung out over the entrance",
+    "a second view of the front's shop boards and mansard"
+  ],
+  "what_it_does_not_supply": [
+    "measured heights (no camera solved)",
+    "colour"
+  ]
+}
