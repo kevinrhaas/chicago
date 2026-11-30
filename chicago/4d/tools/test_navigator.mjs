@@ -259,7 +259,8 @@ function miniDom() {
     if (id) el.id = id;
     return el;
   };
-  const docEl = { dataset: {} };
+  // T-3897: the root's attributes, so Expert mode (data-researcher-mode) can be turned on.
+  const docEl = { dataset: {}, attrs: new Set(), hasAttribute(n) { return this.attrs.has(n); } };
   const body = make('body');
   const doc = {
     documentElement: docEl, body,
@@ -592,7 +593,9 @@ for (const phone of [true, false]) {
   assert.equal(dom.byId.get('nav-home').focused, 1, `${label}: focus moves into Home on open`);
   // 1904 has no people records and nothing within 40 m of the reticle yet: no People, no Inspect.
   // T-3629: Move and Jump are registered but left the rail (Home's tiles and the year chip).
-  assert.deepEqual(nav.apps, ['home', 'jaunts', 'map', 'confidence', 'guide', 'settings'], `${label}: the usual six`);
+  // T-3897: the simple Navigator (Expert mode off, the default) has no Confidence icon.
+  assert.deepEqual(nav.apps, ['home', 'jaunts', 'map', 'guide', 'settings'], `${label}: the simple five`);
+  assert(nav.has('confidence'), `${label}: Confidence is registered, for Expert mode`);
   assert(nav.has('move') && nav.has('jump'), `${label}: Move and Jump still open by code and link`);
   const s = nav.snapshot();
   assert.match(s.where, /Prairie Avenue & East Eighteenth Street/, s.where);
@@ -603,10 +606,13 @@ for (const phone of [true, false]) {
   assert.equal(s.move, 'Walking');
   assert.equal(s.confidence, 'Off');
 
-  // Walk up to it: the probe's 40 m answer brings Inspect onto the rail (QA-07 in the device).
+  // Walk up to it: the probe's 40 m answer brings Inspect onto the rail (QA-07 in the device)
+  // — in Expert mode (T-3897), which brings Confidence back too. The rest runs in Expert mode.
+  dom.doc.documentElement.attrs.add('data-researcher-mode');
   hit = { ...hit, distance: 18.3 }; pose = { ...pose, e: pose.e - 1 };
   t = 600; target.tick(t);
   assert.deepEqual(nav.apps.slice(0, 3), ['home', 'jaunts', 'inspect'], `${label}: 18 m away, Inspect slides in under Jaunts`);
+  assert(nav.apps.includes('confidence'), `${label}: Expert mode puts Confidence back on the rail`);
 
   // A Jaunt in progress, read within the half second.
   nav.refresh();
@@ -912,6 +918,7 @@ for (const phone of [true, false]) {
 {
   assert.equal(DWELL_MS, 400); assert.equal(TAG_WITHIN_M, 40);
   const glessner = { id: 'glessner_house', record: { id: 'glessner_house', sidecar: { name: 'Glessner House' } }, distance: 11.6 };
+  const other0 = () => ({ id: 'keith_house', record: { sidecar: { name: 'Keith House' } }, distance: 20 });
   assert.equal(tagWords(glessner), 'Glessner House · 38 ft');
   assert.equal(tagWords({ id: 'keith_house_1808_prairie', record: {}, distance: 20 }).includes('_'), false, 'no snake_case in the tag');
   let clock = 0;
@@ -936,6 +943,23 @@ for (const phone of [true, false]) {
   assert.equal(keyEl.hidden, false, 'and the quick column offers Inspect');
   tagEl.click(); keyEl.click();
   assert.deepEqual(opened, ['glessner_house', 'glessner_house'], 'a tap on the tag or the key opens Inspect on it');
+  // T-3897: the key names what it opens, for the simple Navigator (css/skins.css shows the name
+  // in place of the word Inspect, and puts the tag away); one name span, renamed as you look.
+  {
+    const kids = [];
+    const kbd = { className: 'ik-kbd' };
+    const key = { hidden: true, setAttribute() {}, addEventListener() {},
+      ownerDocument: { createElement: () => ({ className: '', textContent: '' }) },
+      querySelector: (sel) => (sel === '.ik-name' ? kids.find((k) => k.className === 'ik-name') ?? null : sel === '.ik-kbd' ? kbd : null),
+      insertBefore(n, before) { kids.push(n); this.before = before; } };
+    let say = null, last = null;
+    const hearIt = (t) => { last = t; say(t); };
+    createTargetTag({ target: { on: (fn) => { say = fn; return () => {}; }, current: () => last }, keyEl: key, wait: (fn) => { fn(); return 0; }, cancel() {} });
+    hearIt(glessner);
+    assert.deepEqual([key.hidden, kids.length, kids[0]?.textContent, key.before], [false, 1, 'Glessner House', kbd], 'the key names the building, before its E');
+    hearIt({ ...other0(), distance: 12 });
+    assert.deepEqual([kids.length, kids[0].textContent], [1, 'Keith House'], 'and renames the one span');
+  }
   // A glance away hides it at once; a glance past a building shows nothing.
   now = null; hear(null);
   assert.equal(tagEl.hidden, true); assert.equal(keyEl.hidden, true);

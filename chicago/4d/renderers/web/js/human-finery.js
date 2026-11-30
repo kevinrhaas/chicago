@@ -14,7 +14,7 @@
  * GLB: a dress record's `finery` names, for a garment (its material's name, or one piece by its
  * mesh name as `dressCloth`'s `pieces` do):
  *
- *   pattern  { kind: stripe|check|dot|sprig|damask|plaid|pinstripe, rgb, repeat_m, contrast }
+ *   pattern  { kind: stripe|check|dot|sprig|damask|plaid|pinstripe|herringbone|windowpane, rgb, repeat_m, contrast }
  *   trims    [ { kind: ribbon|lace|braid|tucks|jet|flounce|embroidery, from: hem|top|cuff, at_m,
  *                width_m, rgb, rows } ]   (at most four; `at_m` is the trim's centre from that
  *                edge of the garment, so a hem band follows any hem, long or short; a `top`
@@ -34,7 +34,7 @@
 import * as THREE from 'three';
 import { restMatrix } from './human-skin.js';
 
-export const PATTERNS = Object.freeze({ stripe: 1, check: 2, dot: 3, sprig: 4, damask: 5, plaid: 6, pinstripe: 7 });
+export const PATTERNS = Object.freeze({ stripe: 1, check: 2, dot: 3, sprig: 4, damask: 5, plaid: 6, pinstripe: 7, herringbone: 8, windowpane: 9 });
 export const TRIMS = Object.freeze({ ribbon: 1, lace: 2, braid: 3, tucks: 4, jet: 5, flounce: 6, embroidery: 7 });
 
 const clamp = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);

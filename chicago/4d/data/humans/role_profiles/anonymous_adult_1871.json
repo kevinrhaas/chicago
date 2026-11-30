@@ -1,0 +1,32 @@
+{
+  "id": "anonymous_adult_1871",
+  "identity_kind": "anonymous",
+  "label": "Anonymous adult \u2014 1871 role study",
+  "age_group": "adult",
+  "roles": [
+    "standing",
+    "walking",
+    "driver",
+    "rider"
+  ],
+  "period": {
+    "earliest_year": 1871,
+    "latest_year": 1871
+  },
+  "eligible_assets": [
+    {
+      "asset_id": "mahoney_patrick_1835",
+      "period": {
+        "earliest_year": 1871,
+        "latest_year": 1871
+      },
+      "wardrobe_basis": "The working man's body the 1871 city's labourers are dressed on (tools/town_people_1871.py: shirt, vest, trousers and a cap or soft hat, L-wardrobe-1871), worn by the keeper of the water crib two miles out in the lake (T-3887, L-1871-tunnels-crib-3887) in a town workman's colours (`dress_of`). No record names him or describes his clothes; the cut, colours and fit stay reconstructed."
+    }
+  ],
+  "provenance": {
+    "grade": "reconstructed",
+    "basis": "Fallback only: prefer existing attested, inferred or reconstructed people as model references. Owner requested anonymous adult role figures. This 1871 profile identifies no resident, ancestry, likeness or attested individual. One wardrobe/body asset is accepted (T-3887): the 1871 workman's dress, for the Man at the Crib, whom Colbert and Chamberlin (p. 351) describe and no record names; any other asset is refused until it is registered here with its own basis.",
+    "liberty": "L418"
+  },
+  "fallback_only": true
+}

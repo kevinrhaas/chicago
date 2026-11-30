@@ -1,0 +1,25 @@
+{
+  "id": "edwards_chicago_census_report_1871",
+  "type": "book",
+  "citation": "Edwards, Richard. Edwards' Chicago Census Report and Statistical Review, embracing a complete directory of the city. Chicago: Richard Edwards, 1871.",
+  "author": "Richard Edwards",
+  "date": "1871",
+  "describes_date": "1871",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/chicagocensusrep01edwa",
+  "archived_url": "https://archive.org/download/chicagocensusrep01edwa/chicagocensusrep01edwa_djvu.txt",
+  "locator": "The whole directory, searched for 'Clinton' and 'Mather' with 'drug', 'druggist', 'apothecary' and 'chemist'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1871; public domain in the United States by age.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3870) in the Internet Archive's OCR text; the page images were not opened.",
+  "note": "A second 1871 directory, searched for a druggist at or near Clinton and Mather Streets to letter the drug store there (T-3846's landmark record); none is listed, as none is in Edwards' annual directory of 1871. The store stays unlettered.",
+  "what_it_supplies": [
+    "a negative: no druggist listed at Clinton and Mather Streets in 1871"
+  ],
+  "what_it_does_not_supply": [
+    "the names of the store's keeper or of the row houses' occupants at Clinton and Mather"
+  ]
+}

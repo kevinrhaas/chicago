@@ -1,8 +1,9 @@
 /**
  * fire-clock-view.js — the Great Fire's clock bar over the town in free roam (T-3816).
  *
- * The fire time as a clock (weekday, date, hour), Run / Hold, slower and faster (real time up to
- * a quarter hour a second), back and on a quarter hour, a slider over the whole night, the
+ * The fire time as a clock (weekday, date, hour) with back and on a quarter hour beside it, play /
+ * pause, slower and faster (real time up to a quarter hour a second) and how long the fire takes
+ * to burn through the city at that speed, a slider over the whole night, the
  * moments of the Great Fire jaunt to jump to (an hour and its place), Go to the barn, Go to the
  * fire's edge, a line saying where the visitor stands against the fire, and Leave, which puts
  * the fire out and gives back the scene's own hour. It draws nothing itself: `clock` runs the
@@ -11,7 +12,7 @@
  */
 import { t } from './strings/index.js';
 import './strings/fire-clock.js';
-import { RATES, DEFAULT_RATE, MOMENTS, CLOCK_FROM, CLOCK_TO, clockParts, stepRate, clampMinute } from './fire-clock.js';
+import { RATES, DEFAULT_RATE, MOMENTS, CLOCK_FROM, CLOCK_TO, clockParts, stepRate, clampMinute, burnThroughSeconds } from './fire-clock.js';
 import { minutesOf } from './fire-map.js';
 import { formatDistance, normalUnitSystem } from './units.js';
 
@@ -33,6 +34,48 @@ export function nearText(metres, units = 'imperial') {
   return formatDistance(m, units);
 }
 
+/** Real seconds as words, rounded to read as an estimate: "40 seconds", "3 minutes", "26 hours". */
+export function spanText(seconds) {
+  if (seconds < 90) return t('fireclock.secs', { n: Math.max(5, Math.round(seconds / 5) * 5) });
+  const m = seconds / 60;
+  if (m < 90) return Math.round(m) <= 1 ? t('fireclock.minOne') : t('fireclock.mins', { n: Math.round(m) });
+  const h = Math.round(m / 60);
+  return h <= 1 ? t('fireclock.hourOne') : t('fireclock.hours', { n: h });
+}
+
+/** The line under the speed: how long the fire takes to burn through the city at it. */
+export function burnThroughText(minute, rate) {
+  const s = burnThroughSeconds(minute, rate);
+  return s === null ? t('fireclock.burnedThrough') : t('fireclock.burnThrough', { t: spanText(s) });
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/**
+ * The owner, 2026-11-29 ("i think u was confused by the run hold button, like pause play is more
+ * intuitive"): the button shows the clock's state as the usual play and pause signs, with its words
+ * for a screen reader. Exported for the day clock after the fire (after-fire-view.js) to share.
+ */
+export function setPlayIcon(b, running, { play, pause }) {
+  const doc = b.ownerDocument;
+  let svg = b.querySelector('svg');
+  if (!svg) {
+    svg = doc.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '22'); svg.setAttribute('height', '22');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    svg.append(doc.createElementNS(SVG_NS, 'path'));
+    b.textContent = ''; b.append(svg);
+  }
+  const shape = running ? 'pause' : 'play';
+  if (b.dataset.shape !== shape) {
+    svg.firstChild.setAttribute('d', running ? 'M6 4h4.5v16H6zM13.5 4H18v16h-4.5z' : 'M7 4.5v15l12.5-7.5z');
+    svg.firstChild.setAttribute('fill', 'currentColor');
+    b.dataset.shape = shape;
+  }
+  const words = running ? pause : play;
+  b.setAttribute('aria-label', words); b.title = words;
+  b.setAttribute('aria-pressed', running ? 'true' : 'false');
+}
+
 export function standingText(s, units = 'imperial') {
   switch (s?.kind) {
     case 'before': return t('fireclock.before', { n: s.minutes });
@@ -41,6 +84,9 @@ export function standingText(s, units = 'imperial') {
     case 'front': return t('fireclock.front');
     case 'close': return t('fireclock.close', { d: nearText(s.metres, units) });
     case 'burnt': return t('fireclock.burnt');
+    case 'goodsBeside': return t('fireclock.goodsBeside');
+    case 'goods': return t('fireclock.goods', { d: nearText(s.metres, units) });
+    case 'burntNear': return t('fireclock.burntNear', { d: nearText(s.metres, units) });
     case 'out': return t('fireclock.out');
     default: return t('fireclock.safe');
   }
@@ -80,12 +126,18 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
   const titles = make('div', 'fire-clock-titles');
   const h = make('h2', null, t('fireclock.title')); h.tabIndex = -1;
   const time = make('output', 'fire-clock-time');
-  titles.append(h, time);
+  // The owner, 2026-11-29: "the plus minus changes the time ... they seem like they should be near
+  // the time": back and on a quarter hour sit either side of it.
+  const back = button('fire-clock-step', '−¼h', () => jump(-STEP_MIN), t('fireclock.back'));
+  const on = button('fire-clock-step', '+¼h', () => jump(STEP_MIN), t('fireclock.ahead'));
+  const when = make('div', 'fire-clock-when');
+  when.append(back, time, on);
+  titles.append(h);
   const leave = button('fire-clock-leave', t('fireclock.leaveShort'), () => close(), t('fireclock.leave'));
   // The owner, 2026-11-28: "make that great fire controller collapsible": folded, the bar is its
   // clock and Run / Hold on one line; the choice is kept for the next time (this browser only).
   const fold = button('fire-clock-fold', '', () => setFolded(root.dataset.folded !== 'yes'));
-  const quickPlay = button('fire-clock-play fire-clock-quick', t('fireclock.play'), () => (clock.rate() > 0 ? hold() : run()));
+  const quickPlay = button('fire-clock-play fire-clock-quick', '', () => (clock.rate() > 0 ? hold() : run()));
   const ends = make('div', 'fire-clock-ends');
   ends.append(quickPlay, fold, leave);
   head.append(titles, ends);
@@ -94,13 +146,12 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
   line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite');
 
   const controls = make('div', 'fire-clock-controls');
-  const back = button('fire-clock-step', '−¼h', () => jump(-STEP_MIN), t('fireclock.back'));
-  const play = button('fire-clock-play', t('fireclock.play'), () => (clock.rate() > 0 ? hold() : run()));
-  const on = button('fire-clock-step', '+¼h', () => jump(STEP_MIN), t('fireclock.ahead'));
+  const play = button('fire-clock-play', '', () => (clock.rate() > 0 ? hold() : run()));
   const slower = button('fire-clock-step', '«', () => setSpeed(stepRate(speed, -1)), t('fireclock.slower'));
   const speedOut = make('output', 'fire-clock-speed');
   const faster = button('fire-clock-step', '»', () => setSpeed(stepRate(speed, 1)), t('fireclock.faster'));
-  controls.append(back, play, on, slower, speedOut, faster);
+  controls.append(play, slower, speedOut, faster);
+  const through = make('p', 'fire-clock-through');
 
   const slider = make('input', 'fire-clock-slider');
   slider.type = 'range'; slider.min = String(lo); slider.max = String(hi); slider.step = '1';
@@ -125,9 +176,9 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
 
   const body = make('div', 'fire-clock-body');
   body.id = `fire-clock-body-${Math.floor(Math.random() * 1e9)}`;
-  body.append(line, controls, slider, places, moments);
+  body.append(line, controls, through, slider, places, moments);
   fold.setAttribute('aria-controls', body.id);
-  root.append(head, body);
+  root.append(head, when, body);
   host.append(root);
   function setFolded(on, { keep = true } = {}) {
     root.dataset.folded = on ? 'yes' : 'no';
@@ -153,11 +204,10 @@ export function mountFireClockBar(host, { clock, go, standingNow = () => ({ kind
     if (m >= hi && clock.rate() > 0) clock.setRate(0);
     if (!dragging) { slider.value = String(Math.round(m)); time.textContent = clockText(m); }
     const running = clock.rate() > 0;
-    for (const b of [play, quickPlay]) {
-      b.textContent = running ? t('fireclock.pause') : t('fireclock.play');
-      b.setAttribute('aria-pressed', running ? 'true' : 'false');
-    }
+    for (const b of [play, quickPlay]) setPlayIcon(b, running, { play: t('fireclock.play'), pause: t('fireclock.pause') });
     speedOut.textContent = t(`fireclock.rate${speed}`);
+    const thr = burnThroughText(m, speed);
+    if (through.textContent !== thr) through.textContent = thr;
     slower.disabled = speed === RATES[0]; faster.disabled = speed === RATES[RATES.length - 1];
     if (Date.now() > shownEdgeUntil) {
       const words = standingText(standingNow(), units());

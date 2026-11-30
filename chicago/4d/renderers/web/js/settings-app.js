@@ -27,6 +27,7 @@
  * (hud.js `store`, which swallows a refused storage), so nothing here persists on its own.
  * Light or dark keeps its own key, `chicago4d.theme`, which js/skin.js reads before paint.
  */
+import { EXPERT_ATTR, expertOn, expertHidden } from './researcher.js'; // T-3897
 import { readingChoice, LEVEL_IDS, levelLabel } from './reading-level.js';
 import { t as str } from './strings/index.js';
 import './strings/settings.js';
@@ -101,6 +102,9 @@ export function lookSpeedReadout(value) {
  * `data-set-pane`; `whatsnew` is the HUD's own What's new section, and Research is last.
  */
 export const SETTINGS_TABS = Object.freeze(['display', 'you', 'show', 'look', 'graphics', 'sound', 'about', 'whatsnew', 'research']);
+/** T-3897: the tabs only Expert mode shows (js/researcher.js). The simple card is Display,
+ * You, Graphics, Sound, About and Expert, the switch itself, which is always there. */
+export const EXPERT_SETTINGS_TABS = Object.freeze(['show', 'look', 'whatsnew']);
 /** The HUD sections the bar stands over. */
 export const SETTINGS_SECTIONS = Object.freeze(['settings', 'whatsnew']);
 /** Each tab's glyph: single-colour line icons in currentColor, 24-unit box (as Inspect's). */
@@ -135,6 +139,7 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
       b.id = `set-tab-${key}`;
       b.dataset.setTab = key;
       b.setAttribute('role', 'tab');
+      if (EXPERT_SETTINGS_TABS.includes(key)) b.setAttribute(EXPERT_ATTR, '');
       b.innerHTML = `<svg class="set-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SET_TAB_ICON[key]}</svg>`;
       const label = doc.createElement('span');
       label.className = 'set-tab-label';
@@ -163,6 +168,8 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
   }
   const paint = (now = section()) => {
     const shown = SETTINGS_SECTIONS.includes(now);
+    // T-3897: a tab Expert mode holds is left for Display when the mode goes off.
+    if (EXPERT_SETTINGS_TABS.includes(pane) && !expertOn(doc)) pane = SETTINGS_TABS[0];
     bar.hidden = !shown;
     const sel = now === 'whatsnew' ? 'whatsnew' : pane;
     for (const b of buttons()) {
@@ -200,7 +207,7 @@ export function wireSettingsTabs({ doc = globalThis.document, selectSection = ()
     // T-3671: Home and End go to the row's ends, as in every tab row (WAI-ARIA tabs).
     const step = { ArrowRight: 1, ArrowLeft: -1, Home: 0, End: 0 }[e.key];
     if (step == null || e.altKey || e.ctrlKey || e.metaKey) return;
-    const list = buttons().filter((b) => !b.hidden);
+    const list = buttons().filter((b) => !b.hidden && !expertHidden(b, doc));
     const i = list.indexOf(doc.activeElement);
     if (i < 0) return;
     e.preventDefault();

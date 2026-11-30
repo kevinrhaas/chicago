@@ -161,50 +161,12 @@ function shopDims(r) {
 export const cellKeyOf = (e, n, cellM = 100) => `${Math.floor(e / cellM)},${Math.floor(n / cellM)}`;
 
 /**
- * T-3803: the shop fronts the rings build at this tier, as the sign planner wants
- * them — the front's centre and outward direction in local e/n, its size, and the
- * heights of the bands its signs can take.
+ * T-3843: what stands against a front's sides. Every placement near the rings, and the
+ * scene's own structures (`blockers`), by 16 m cell: `coverAt` is the top of the tallest
+ * placement over a point, Infinity on a structure, -Infinity on open ground. (T-3870: shared
+ * by the fronts and by the sign planner, which letters the party walls they leave bare.)
  */
-export function shopFrames({ rows, rings, detail = 'full', value }) {
-  const radius = rings.radius_m?.[detail] ?? 200;
-  const out = [];
-  for (const r of rows) {
-    const k = ringKind(r, rings, radius, value);
-    if (!k?.shop) continue;
-    const d = shopDims(r), c = r.cos, s = r.sin;
-    // The front's centre: local x = 0, z = -d/2 (P() below), and OUT = (-s, c) in e/n.
-    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
-    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: d.awning,
-      bandH: d.storeys > 1 ? d.sh * .2 - .2 : 0, upperH: d.storeys > 2 ? d.sh * .48 - .35 : 0,
-      out: [-s, c], centre, focus: k.near < 70, near: k.near, cell: cellKeyOf(r.e, r.n) });
-  }
-  return out;
-}
-
-/**
- * Build the detail cells. `rows` are city-context placements ({e, n, w, d, h,
- * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
- * maps its material names to the loaded kit materials.
- */
-export function buildFronts({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [] }) {
-  const radius = rings.radius_m?.[detail] ?? 200;
-  const cellM = 100;
-  const cells = new Map();
-  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0 };
-  const atlasCells = fronts.atlas_cells ?? 4;
-  const inset = 1.5 / 1024;
-  const cellUv = (name, top = 0, bottom = 1) => {
-    const [col, row] = fronts.cells[name];
-    return [(col + inset * atlasCells) / atlasCells, (row + top + inset * atlasCells) / atlasCells,
-      (col + 1 - inset * atlasCells) / atlasCells, (row + bottom - inset * atlasCells) / atlasCells];
-  };
-  const match = name => fronts.materials[name]?.match ?? [1, 1, 1];
-  // T-3804: the light tier keeps every form and spends fewer triangles on the iron and dormers.
-  const lite = detail === 'light';
-  const tint = [1, 1, 1];
-  // T-3843: what stands against a front's sides. Every placement near the rings, and the
-  // scene's own structures (`blockers`), by 16 m cell: `coverAt` is the top of the tallest
-  // placement over a point, Infinity on a structure, -Infinity on open ground.
+export function coverIndex(rows, rings, radius, blockers = []) {
   const CM = 16, near = new Map();
   const index = (item, pts) => {
     const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
@@ -219,7 +181,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
   const ringNear = (e, n) => { let b = Infinity; for (const ring of rings.rings ?? []) b = Math.min(b, ringDistance(ring, e, n)); return b; };
   for (const q of rows) if (!q.isTree && q.pts && ringNear(q.e, q.n) < radius + 40) index({ q, pts: q.pts }, q.pts);
   for (const f of blockers) if (f.pts?.length >= 3 && ringNear(f.pts[0][0], f.pts[0][1]) < radius + 150) index({ q: null, pts: f.pts }, f.pts);
-  const coverAt = (e, n, self) => {
+  return (e, n, self) => {
     let top = -Infinity;
     for (const it of near.get(`${Math.floor(e / CM)},${Math.floor(n / CM)}`) ?? []) {
       if (it.q === self || !insidePts(e, n, it.pts)) continue;
@@ -228,6 +190,137 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     }
     return top;
   };
+}
+
+/**
+ * T-3843: a front's two sides as the side walls build them: for each side not wholly covered,
+ * whether it stands open (on a street or an alley) or is a party wall, and its runs of one
+ * cover height from the front's wall plane back ({ a0, a1, y0 }: bare from y0 up to the eave).
+ * `O` is how far the front stands out of the stand-in.
+ */
+export function sideRuns(r, coverAt, O) {
+  const { w, d, h, base } = r, c = r.cos, s = r.sin;
+  const out = [];
+  for (const sx of [1, -1]) {
+    const nSeg = Math.max(2, Math.ceil(d / 3.2)), seg = d / nSeg;
+    const sidePoint = (x, z) => [r.e + c * x + s * z, r.n + s * x - c * z];
+    const cover = [];
+    for (let i = 0; i < nSeg; i++) {
+      const [pe, pn] = sidePoint(sx * (w / 2 + .45), -d / 2 + (i + .5) * seg);
+      const top = coverAt(pe, pn, r);
+      // A landmark against the side is its own wall; a placement's top is its eave.
+      cover.push(top === Infinity ? Infinity : Math.max(0, Math.min(h, top - base)));
+    }
+    if (cover.every(y => y > h - .4)) continue;
+    // Open onto a street or an alley: nothing within 7 m of the side's front end.
+    const open = cover[0] === 0 && [3, 7].every(x => {
+      const [pe, pn] = sidePoint(sx * (w / 2 + x), -d / 2 + 1.2);
+      return coverAt(pe, pn, r) === -Infinity;
+    });
+    // Runs of segments with one cover height (the first runs from the front's wall plane).
+    const runs = [];
+    for (let i = 0; i < nSeg; i++) {
+      const y0 = cover[i] === Infinity ? h : Math.round(cover[i] / .25) * .25;
+      const a0 = i === 0 ? 0 : O + i * seg, a1 = O + (i + 1) * seg;
+      if (runs.length && runs[runs.length - 1].y0 === y0) runs[runs.length - 1].a1 = a1;
+      else runs.push({ a0, a1, y0 });
+    }
+    out.push({ sx, open, runs, sidePoint });
+  }
+  return out;
+}
+
+/**
+ * T-3870: the painted advertisement a bare party wall carries (Carbutt's "Lake street, East
+ * from Clark": "... & Co. / CAPS & FURS / 118" on a whitewashed ground high on the wall above
+ * a lower neighbour): the run with the most bare wall, the board's size in metres, its centre
+ * along the run and its top. Null when no run is big enough to letter.
+ */
+export function partyWallAd(r, sides) {
+  let best = null;
+  for (const side of sides) {
+    if (side.open) continue;
+    for (const run of side.runs) {
+      const len = run.a1 - run.a0, rise = r.h - run.y0 - .6; // clear of the coping
+      if (len < 5.5 || rise < 3) continue;
+      const wM = Math.min(len - 1.4, 15), hM = Math.min(rise - .3, wM * .46, 5.5);
+      if (wM < 4 || hM < 2.4) continue;
+      if (!best || wM * hM > best.wM * best.hM) best = { sx: side.sx, ac: (run.a0 + run.a1) / 2, top: r.h - .6, wM, hM };
+    }
+  }
+  return best;
+}
+
+/**
+ * T-3803: the shop fronts the rings build at this tier, as the sign planner wants
+ * them — the front's centre and outward direction in local e/n, its size, and the
+ * heights of the bands its signs can take.
+ */
+export function shopFrames({ rows, rings, detail = 'full', value, blockers = null }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const out = [];
+  // T-3870: the bare party walls near the stops, for their painted advertisements.
+  const coverAt = blockers ? coverIndex(rows, rings, radius, blockers) : null;
+  for (const r of rows) {
+    const k = ringKind(r, rings, radius, value);
+    if (!k?.shop) continue;
+    const d = shopDims(r), c = r.cos, s = r.sin;
+    // The front's centre: local x = 0, z = -d/2 (P() below), and OUT = (-s, c) in e/n.
+    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: d.awning,
+      bandH: d.storeys > 1 ? d.sh * .2 - .2 : 0, upperH: d.storeys > 2 ? d.sh * .48 - .35 : 0,
+      out: [-s, c], centre, focus: k.near < 70, near: k.near, cell: cellKeyOf(r.e, r.n),
+      wallAd: coverAt && k.near < 45 ? partyWallAd(r, sideRuns(r, coverAt, .16)) : null });
+  }
+  return out;
+}
+
+/**
+ * T-3885: the shop fronts OUTSIDE the rings at this tier, in the districts named, for the city's
+ * own far signs (city-signs-1871.js planFasciae): the same frame shopFrames gives, by
+ * FAR_CELL_M cell. A front the rings build is never one of these.
+ */
+export function farShopFrames({ rows, rings, detail = 'full', value, districts = ['central_business'], cellM = 250 }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const out = [];
+  for (const r of rows) {
+    if (r.isTree || !districts.includes(r.district)) continue;
+    const t = r.t;
+    if (t.vegetation || !(t.shop || value(r.row, 'row', null) === 'attached')) continue;
+    let near = Infinity;
+    for (const ring of rings.rings ?? []) near = Math.min(near, ringDistance(ring, r.e, r.n));
+    if (near <= radius) continue;
+    const d = shopDims(r), c = r.cos, s = r.sin;
+    const centre = [r.e + s * (-r.d / 2), r.n - c * (-r.d / 2)];
+    out.push({ r, w: r.w, h: r.h, gf: d.gf, storeys: d.storeys, bays: d.bays, bw: d.bw, awning: false,
+      bandH: 0, upperH: 0, out: [-s, c], centre, focus: false, near, far: true, cell: cellKeyOf(r.e, r.n, cellM) });
+  }
+  return out;
+}
+
+/**
+ * Build the detail cells. `rows` are city-context placements ({e, n, w, d, h,
+ * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
+ * maps its material names to the loaded kit materials.
+ */
+export function buildFronts({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [] }) {
+  const radius = rings.radius_m?.[detail] ?? 200;
+  const cellM = 100;
+  const cells = new Map();
+  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0 };
+  const atlasCells = fronts.atlas_cells ?? 4;
+  const inset = 1.5 / 1024;
+  const cellUv = (name, top = 0, bottom = 1) => {
+    const [col, row] = fronts.cells[name];
+    return [(col + inset * atlasCells) / atlasCells, (row + top + inset * atlasCells) / atlasCells,
+      (col + 1 - inset * atlasCells) / atlasCells, (row + bottom - inset * atlasCells) / atlasCells];
+  };
+  const match = name => fronts.materials[name]?.match ?? [1, 1, 1];
+  // T-3804: the light tier keeps every form and spends fewer triangles on the iron and dormers.
+  const lite = detail === 'light';
+  const tint = [1, 1, 1];
+  // T-3843: what stands against a front's sides (coverIndex).
+  const coverAt = coverIndex(rows, rings, radius, blockers);
 
   for (const r of rows) {
     const k = ringKind(r, rings, radius, value);
@@ -618,22 +711,8 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // taller fronts above their neighbours. What stands against each side is read from the
       // placements themselves (`coverAt`), never assumed.
       const sideRise = heavy ? .62 : .42, sideStep = thin ? Infinity : (heavy ? .95 : .72) * (lite ? 2 : 1);
-      for (const sx of [1, -1]) {
-        const nSeg = Math.max(2, Math.ceil(d / 3.2)), seg = d / nSeg;
-        const sidePoint = (x, z) => [r.e + c * x + s * z, r.n + s * x - c * z];
-        const cover = [];
-        for (let i = 0; i < nSeg; i++) {
-          const [pe, pn] = sidePoint(sx * (w / 2 + .45), -d / 2 + (i + .5) * seg);
-          const top = coverAt(pe, pn, r);
-          // A landmark against the side is its own wall; a placement's top is its eave.
-          cover.push(top === Infinity ? Infinity : Math.max(0, Math.min(h, top - base)));
-        }
-        if (cover.every(y => y > h - .4)) continue;
-        // Open onto a street or an alley: nothing within 7 m of the side's front end.
-        const open = cover[0] === 0 && [3, 7].every(x => {
-          const [pe, pn] = sidePoint(sx * (w / 2 + x), -d / 2 + 1.2);
-          return coverAt(pe, pn, r) === -Infinity;
-        });
+      const sides = sideRuns(r, coverAt, O), wallAd = plan?.signs.some(sg => sg.kind === 'wall') ? partyWallAd(r, sides) : null;
+      for (const { sx, open, runs, sidePoint } of sides) {
         if (open) census.cornerSides++; else census.partySides++;
         // The side's frame: a runs back from the front's wall plane, o out of the side.
         const A = [s, -c], N = [sx * c, sx * s];
@@ -642,14 +721,6 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         // recessed as the front's are; a party wall is a facing just off the stand-in's.
         const os = open ? O : .03;
         const L = d + O;
-        // Runs of segments with one cover height (the first runs from the front's wall plane).
-        const runs = [];
-        for (let i = 0; i < nSeg; i++) {
-          const y0 = cover[i] === Infinity ? h : Math.round(cover[i] / .25) * .25;
-          const a0 = i === 0 ? 0 : O + i * seg, a1 = O + (i + 1) * seg;
-          if (runs.length && runs[runs.length - 1].y0 === y0) runs[runs.length - 1].a1 = a1;
-          else runs.push({ a0, a1, y0 });
-        }
         const brick = [1, 1, 1];
         if (open) [wall, span, wallColor] = frontWall;
         else {
@@ -678,6 +749,19 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
             if (k > 1) box('trim', 0, len, y0 - .1, y0 + .08, os, os + .07, trimColor, 'ftb');
           }
           if (storeys === 1) wallQuad(0, len, gf, h, os);
+        }
+        // T-3870: the advertisement painted on the bare party wall (city-signs-1871.js). The
+        // far side's frame runs right to left as one faces the wall; the board is set in a frame
+        // that reads left to right from outside, as the front's does.
+        const ad = !open && wallAd?.sx === sx ? wallAd : null, adSign = ad ? signOf('wall') : null;
+        if (adSign) {
+          if (sx > 0) useFrame(fe + A[0] * L, fn + A[1] * L, [-A[0], -A[1]], N, L);
+          else useFrame(fe, fn, A, N, L); // the runs above left the frame at the last run's start
+          const ac = sx > 0 ? L - ad.ac : ad.ac;
+          sign(adSign, ac - ad.wM / 2, ac + ad.wM / 2, ad.top - ad.hM, ad.top, os + .015);
+          census.wallAds++;
+          const at = P(ac, ad.top - ad.hM / 2, os);
+          (census.wallAdAt ??= []).push([adSign.firm, +at[0].toFixed(1), +(-at[2]).toFixed(1), +at[1].toFixed(1), [+N[0].toFixed(2), +N[1].toFixed(2)]]);
         }
         // Back to the front's line for what returns round the corner.
         useFrame(fe, fn, A, N, L);

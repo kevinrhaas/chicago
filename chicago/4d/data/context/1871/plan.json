@@ -6098,50 +6098,6 @@
       "raster_reading_note": "Freshly read visible approach, included so the documented bridge joins an actual mapped road rather than an invented connector."
     },
     {
-      "id": "sedgwick_street_north",
-      "name": "Sedgwick Street",
-      "points": [
-        [
-          -28.5,
-          1894.77
-        ],
-        [
-          -30.41,
-          2305.03
-        ],
-        [
-          -32.35,
-          2719.38
-        ]
-      ],
-      "width_m": 20,
-      "walk_m": 2.5,
-      "surface": "packed_earth",
-      "source_pixels": [
-        [
-          1201.6,
-          895.0
-        ],
-        [
-          1201.6,
-          795.0
-        ],
-        [
-          1201.6,
-          694.0
-        ]
-      ],
-      "sources": [
-        "mitchell_1870_chicago_map",
-        "edwards_chicago_directory_1871"
-      ],
-      "grade": "reconstructed",
-      "liberties": "Named alignment generalized from Mitchell 1870 where within its coverage. Road width, continuous walks and exact pavement are bounded reconstruction; reported citywide paving does not establish this particular block.",
-      "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "T-3868: read on the 1870 raster at three times its scale, the printed street opening labelled 'Sedgwick' from Division Street (the Franklin School at its corner) north to North Avenue, with the North Chicago company's horse railway drawn along it (the double dotted line) from Division to North Avenue. Edwards' 1871 street list: 'SEDGWICK, fr. Erie n. to Crane & Wesson's park, and fr. Division n. to city limits'. Carried here from Division to North Avenue only, the stretch the railway ran; the map draws the street on north to the limits, which this plan leaves to its lattice. Read as a generalized printed centreline, not a survey. No held-out control target is used.",
-      "overlay": "T-3868"
-    },
-    {
       "id": "cottage_grove_avenue",
       "name": "Cottage Grove Avenue",
       "points": [

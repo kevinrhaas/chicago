@@ -45,8 +45,7 @@ on one track with turnouts); Randolph and Madison double, every terminal stub an
 turnouts on the single lines, the gauge (4 ft 8 1/2 in) and the strap rail's look are
 RECONSTRUCTED (docs/LIBERTIES.md L-1871-horse-railways-3806). The North Chicago cars cross the
 Clark Street bridge to Lake Street on Edwards' "for Lake" (INFERRED). Where the context city's plan
-does not carry a street a line ran on (Cottage Grove Avenue, the Little Fort road, Sedgwick north
-of Division, Robey and Wood), the track stops where the plan's street does, and the file says so.
+does not carry a street a line ran on (the Little Fort road, Robey and Wood), the track stops where the plan's street does, and the file says so.
 
 THE SINGLE LINES' CARS (T-3844). The owner, 2026-11-28, of T-3806's leftovers: "Go ahead and fix those
 then". Each single-track section Edwards gives a service for runs its own cars, at his headway, as a shuttle
@@ -57,7 +56,7 @@ every half headway's run: Andreas' "single track, with turnouts at street crossi
 own right through a turnout. The Cottage Grove and Douglas place cars run on Twenty-second Street, as far as
 the plan carries it. Through-running to State and Randolph, and the run on Cottage Grove Avenue and on
 Sedgwick Street north of Division (neither of which the plan draws on its own line), are not drawn
-(`not_laid`, docs/LIBERTIES.md L-1871-horse-railways-3844).
+(`not_laid`, docs/LIBERTIES.md L-1871-horse-railways-3844). T-3868 lays both, on Mitchell's 1870 reading.
 
 WHAT IT READS. data/context/1871.json: the streets' centrelines by name (the plan the city is
 drawn on) and the bridge decks' axes. Writes the track centrelines (`rails`) the renderer draws as
@@ -227,11 +226,11 @@ LINES = [
                  "basis": "Edwards' 1871 timetable: cars 'for Chicago av. every fifteen minutes'. Drawn from Clark Street west (T-3844)."}},
     {"id": "larrabee_street", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
      "name": "Larrabee Street line, north from Chicago Avenue",
-     "legs": [(["Larrabee Street"], "Chicago Avenue", "end:n")],
+     "legs": [(["Larrabee Street"], "Chicago Avenue", "Center Street")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS, COLBERT],
-     "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The plan carries Larrabee only to Division Street, where the track stops.",
+     "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The track runs to Center Street (T-3896 carries the plan's Larrabee Street north of Division).",
      "service": {"headway_s": 720, "board": "LARRABEE ST.", "single": True,
-                 "basis": "Edwards' 1871 timetable: cars leave 'corner Larrabee and Center ... every twelve minutes'. The plan carries Larrabee Street from Chicago Avenue to Division Street only, and the cars are drawn there (T-3844)."}},
+                 "basis": "Edwards' 1871 timetable: cars leave 'corner Larrabee and Center ... every twelve minutes'. Drawn from Chicago Avenue to Center Street (T-3844, T-3896)."}},
     {"id": "sedgwick_street", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
      "name": "Sedgwick Street line, Division Street to North Avenue",
      "legs": [(["Sedgwick Street"], "Division Street", "North Avenue")],

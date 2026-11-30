@@ -64,6 +64,38 @@
   "timber_pier": {
    "hex": "#6e5c48",
    "burns_as": "masonry"
+  },
+  "timber_pen": {
+   "hex": "#8a7a63",
+   "burns_as": "frame"
+  },
+  "timber_pen_dark": {
+   "hex": "#5f5546",
+   "burns_as": "frame"
+  },
+  "roof_weathered": {
+   "hex": "#6b6459",
+   "burns_as": "frame"
+  },
+  "stock_red": {
+   "hex": "#6a3b26",
+   "burns_as": "frame"
+  },
+  "stock_brown": {
+   "hex": "#4a3426",
+   "burns_as": "frame"
+  },
+  "stock_black": {
+   "hex": "#2a2522",
+   "burns_as": "frame"
+  },
+  "stock_roan": {
+   "hex": "#8a6a52",
+   "burns_as": "frame"
+  },
+  "stock_white": {
+   "hex": "#bdb3a0",
+   "burns_as": "frame"
   }
  },
  "landmarks": [
@@ -2920,20 +2952,20 @@
       ],
       "w": 18,
       "d": 52,
-      "h": 15,
+      "h": 13.6,
       "mat": "stone_grey",
       "storeys": 3,
       "bays": 13,
-      "parapet": 1.2
+      "parapet": 1.9
      }
     ],
     "tower": {
      "at": [
       3.8,
-      -21.5
+      21.5
      ],
      "s": 11,
-     "h": 25,
+     "h": 24.4,
      "mat": "stone_grey",
      "battlement": true,
      "stages": [
@@ -2944,20 +2976,20 @@
     },
     "turrets": [
      [
-      -7.6,
-      24.6,
-      2.6,
-      18.5
+      9.4,
+      -24.8,
+      2.4,
+      17.6
      ],
      [
-      7.6,
-      24.6,
-      2.6,
-      18.5
+      -9.1,
+      -24.8,
+      2.4,
+      17.6
      ]
     ]
    },
-   "form_note": "Three storeys of rock-faced stone under a crenellated parapet, a long front of about thirteen bays, and a square tower of five stages with a battlemented top, as C. R. Clark's pre-fire photograph shows it; its length and heights are read from the print by eye.",
+   "form_note": "Three storeys of rock-faced stone in courses under a corbel table and a crenellated parapet: a long front of round-headed windows between pilaster strips, arched doors and carriage arches at the ground, an end pavilion flanked by turrets, and a square tower of four stages with an oculus on each face and a machicolated battlement, as C. R. Clark's pre-fire photograph shows it; its lengths and heights are read from the print by eye.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2983,7 +3015,1021 @@
    "grade": "documented",
    "position_grade": "inferred",
    "form_grade": "inferred",
-   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither."
+   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither. The print's long front runs away to the left of the tower with a lower roof behind the tower's right-hand side, so with the long front on Canal Street the tower stands at its south end, beside the passenger shed, and the turreted pavilion at Madison Street.",
+   "dress": {
+    "says": "Built to C. R. Clark's photograph: rock-faced stone laid in courses, its round-headed windows, arched doors, string course, corbel table and battlements as the print shows them; the faces the print does not show repeat the ones it does.",
+    "liberty": "L-union-depot-dress-3879",
+    "stone": "limestone_lemont",
+    "trim": "dressed_trim",
+    "stone_tint": [
+     0.76,
+     0.72,
+     0.64
+    ],
+    "trim_tint": [
+     0.8,
+     0.76,
+     0.68
+    ],
+    "sash": [
+     0.4,
+     0.36,
+     0.3
+    ],
+    "frame": [
+     0.34,
+     0.31,
+     0.26
+    ],
+    "course_m": [
+     0.26,
+     0.46
+    ],
+    "block_m": [
+     0.5,
+     1.25
+    ],
+    "masses": [
+     {
+      "id": "main",
+      "x": [
+       -9,
+       9
+      ],
+      "z": [
+       -19,
+       26
+      ],
+      "top": 13.6,
+      "roof": 14.0,
+      "plinth": 0.85,
+      "string_courses": [
+       5.15
+      ],
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 5.15,
+        "sill": 1.1,
+        "crown": 4.45,
+        "light_w": 1.3,
+        "door_w": 1.7,
+        "door_crown": 4.55,
+        "door_h": 3.3,
+        "arch_w": 3.4,
+        "arch_crown": 4.7
+       },
+       {
+        "y0": 5.43,
+        "y1": 9.6,
+        "sill": 5.9,
+        "crown": 9.25,
+        "light_w": 1.35,
+        "group_w": 0.88,
+        "group_crown": 9.1,
+        "mullion": 0.3,
+        "head": 9.2
+       },
+       {
+        "y0": 9.6,
+        "y1": 13.6,
+        "sill": 10.05,
+        "crown": 12.95,
+        "light_w": 1.25,
+        "group_w": 0.8,
+        "group_crown": 12.8,
+        "mullion": 0.3,
+        "head": 12.9
+       }
+      ],
+      "parapet": {
+       "y0": 13.6,
+       "corbel": 0.55,
+       "out": 0.3,
+       "h": 1.15,
+       "merlon": 1.15,
+       "crenel": 0.62,
+       "crenel_h": 0.48,
+       "pitch": 0.75
+      },
+      "sides": [
+       "+x",
+       "-x",
+       "+z"
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "from": 0,
+        "to": 35,
+        "bays": [
+         {
+          "pier": 0.9,
+          "cap": 1.1
+         },
+         {
+          "w": 3.3,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.3,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "df",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "df",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "pier": 0.9,
+          "cap": 1.1
+         },
+         {
+          "w": 5.6,
+          "s": [
+           "d",
+           "f3",
+           "w2"
+          ]
+         },
+         {
+          "w": 5.6,
+          "s": [
+           "d",
+           "f3",
+           "w2"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "from": 0,
+        "to": 45,
+        "bays": [
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "from": 10.7,
+        "to": 18,
+        "bays": [
+         {
+          "w": 3.65,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.65,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "north_pavilion",
+      "x": [
+       -9.3,
+       9.6
+      ],
+      "z": [
+       -26,
+       -19
+      ],
+      "top": 14.3,
+      "roof": 14.7,
+      "plinth": 0.85,
+      "string_courses": [
+       5.15
+      ],
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 5.15,
+        "sill": 1.1,
+        "crown": 4.45,
+        "light_w": 1.3,
+        "door_w": 1.7,
+        "door_crown": 4.55,
+        "door_h": 3.3,
+        "arch_w": 3.4,
+        "arch_crown": 4.7
+       },
+       {
+        "y0": 5.43,
+        "y1": 9.6,
+        "sill": 5.9,
+        "crown": 9.25,
+        "light_w": 1.35,
+        "group_w": 0.88,
+        "group_crown": 9.1,
+        "mullion": 0.3,
+        "head": 9.2
+       },
+       {
+        "y0": 9.6,
+        "y1": 13.6,
+        "sill": 10.05,
+        "crown": 12.95,
+        "light_w": 1.25,
+        "group_w": 0.8,
+        "group_crown": 12.8,
+        "mullion": 0.3,
+        "head": 12.9
+       }
+      ],
+      "parapet": {
+       "y0": 14.3,
+       "corbel": 0.55,
+       "out": 0.3,
+       "h": 1.15,
+       "merlon": 1.15,
+       "crenel": 0.62,
+       "crenel_h": 0.48,
+       "pitch": 0.75
+      },
+      "sides": [
+       "+x",
+       "-x",
+       "-z"
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 7,
+          "s": [
+           "c",
+           "w3",
+           "w3"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 7,
+          "s": [
+           "c",
+           "w3",
+           "w3"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 5.3,
+          "s": [
+           "c",
+           "w3",
+           "w3"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tower",
+      "x": [
+       -1.7,
+       9.3
+      ],
+      "z": [
+       16,
+       27
+      ],
+      "top": 21.8,
+      "roof": 22.7,
+      "plinth": 0.85,
+      "string_courses": [
+       5.15,
+       13.6
+      ],
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 5.15,
+        "sill": 1.1,
+        "crown": 4.45,
+        "light_w": 1.3,
+        "door_w": 1.7,
+        "door_crown": 4.55,
+        "door_h": 3.3,
+        "arch_w": 3.4,
+        "arch_crown": 4.7
+       },
+       {
+        "y0": 5.43,
+        "y1": 9.6,
+        "sill": 5.9,
+        "crown": 9.25,
+        "light_w": 1.35,
+        "group_w": 0.88,
+        "group_crown": 9.1,
+        "mullion": 0.3,
+        "head": 9.2
+       },
+       {
+        "y0": 9.6,
+        "y1": 13.6,
+        "sill": 10.05,
+        "crown": 12.95,
+        "light_w": 1.25,
+        "group_w": 0.8,
+        "group_crown": 12.8,
+        "mullion": 0.3,
+        "head": 12.9
+       },
+       {
+        "y0": 13.6,
+        "y1": 21.8,
+        "oculus": 18.0,
+        "oculus_r": 0.75
+       }
+      ],
+      "parapet": {
+       "y0": 21.8,
+       "corbel": 0.75,
+       "out": 0.5,
+       "h": 1.4,
+       "merlon": 1.0,
+       "crenel": 0.6,
+       "crenel_h": 0.55,
+       "pitch": 0.72
+      },
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "d",
+           "w2",
+           "w",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "d",
+           "w2",
+           "w",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       },
+       {
+        "side": "-x",
+        "y0": 13.6,
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "-",
+           "-",
+           "-",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       },
+       {
+        "side": "-z",
+        "y0": 13.6,
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "-",
+           "-",
+           "-",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turret_nw",
+      "x": [
+       8.2,
+       10.6
+      ],
+      "z": [
+       -26.0,
+       -23.6
+      ],
+      "y0": 0,
+      "top": 16.0,
+      "roof": 16.6,
+      "parapet": {
+       "y0": 16.0,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 17.6,
+        "sill": 13.000000000000002
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turret_pavilion",
+      "x": [
+       8.4,
+       10.6
+      ],
+      "z": [
+       -20.4,
+       -18.2
+      ],
+      "y0": 0,
+      "top": 17.4,
+      "roof": 18.0,
+      "parapet": {
+       "y0": 17.4,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 19.0,
+        "sill": 14.4
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turret_ne",
+      "x": [
+       -10.3,
+       -7.9
+      ],
+      "z": [
+       -26.0,
+       -23.6
+      ],
+      "y0": 0,
+      "top": 16.0,
+      "roof": 16.6,
+      "parapet": {
+       "y0": 16.0,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 17.6,
+        "sill": 13.000000000000002
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bartizan_se",
+      "x": [
+       -9.3,
+       -7.3
+      ],
+      "z": [
+       24.3,
+       26.3
+      ],
+      "y0": 11.6,
+      "top": 14.6,
+      "roof": 15.2,
+      "parapet": {
+       "y0": 14.6,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 16.2,
+        "sill": 11.6
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ],
+      "corbelled_from": 11.6
+     }
+    ],
+    "yard": [
+     {
+      "kind": "barrel",
+      "at": [
+       12.6,
+       21.5
+      ],
+      "n": 4,
+      "row": 0.62
+     },
+     {
+      "kind": "barrel",
+      "at": [
+       13.3,
+       22.9
+      ],
+      "n": 3,
+      "row": 0.62
+     },
+     {
+      "kind": "barrel",
+      "at": [
+       12.0,
+       9.0
+      ],
+      "n": 2,
+      "row": 0.62
+     },
+     {
+      "kind": "packing_case",
+      "at": [
+       12.3,
+       17.6
+      ],
+      "n": 2,
+      "row": 0.95
+     },
+     {
+      "kind": "crate",
+      "at": [
+       13.4,
+       18.9
+      ],
+      "n": 2,
+      "row": 0.8,
+      "rot": 10
+     },
+     {
+      "kind": "crate",
+      "at": [
+       12.4,
+       3.5
+      ],
+      "n": 1
+     },
+     {
+      "kind": "pole",
+      "at": [
+       11.2,
+       28.4
+      ],
+      "h": 12.6,
+      "arms": 8,
+      "arm": 2.1,
+      "pins": 6
+     }
+    ]
+   }
   },
   {
    "id": "union_depot_train_shed_1871",
@@ -2994,17 +4040,17 @@
    ],
    "at": {
     "local": [
-     -123.33,
-     -636.1
+     -114.38,
+     -642.92
     ],
     "bearing": 179.16,
-    "basis": "behind the Canal Street front south of the depot, to Monroe Street, the tracks running in from the south"
+    "basis": "behind the depot, south of it and set back from Canal Street, to Monroe Street, the tracks running in from the south"
    },
    "where": "the east side of Canal Street, the depot to Monroe Street",
    "form": {
     "w": 24,
-    "d": 64.8,
-    "eave": 9,
+    "d": 50.8,
+    "eave": 8,
     "rise": 6,
     "mat": "timber_grey",
     "lantern": true,
@@ -3095,6 +4141,81 @@
    "position_grade": "documented",
    "form_grade": "reconstructed",
    "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
+   "id": "panhandle_kinzie_depot_1871",
+   "name": "The Kinzie Street depot",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -189.5,
+     226.5
+    ],
+    "bearing": 152.6,
+    "basis": "at the south-west corner of Kinzie and Canal Streets, beside the North-Western's line as the 1870 plan draws it"
+   },
+   "where": "Kinzie Street at Canal, the West Side",
+   "form": {
+    "w": 12,
+    "d": 40,
+    "eave": 6,
+    "rise": 3.5,
+    "mat": "timber_grey",
+    "lantern": true
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "p. 720, the general directory: 'Pittsburgh, Cincinnati & St. Louis Railway, ticket and freight office 95 Randolph, passenger depot Kinzie, cor. Canal, freight depot Kinzie, bet. Union and Halsted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 157: in 1871 the Pittsburgh, Cincinnati & St. Louis operated the Columbus, Chicago & Indiana Central; The Burning of Chicago, p. 753: the North-Western's train 'stopped at the junction of Canal and Kinzie streets ... instead of crossing the North Branch as usual'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "note": "Which corner of Kinzie and Canal, and the depot's size and frame walls, are this project's."
+  },
+  {
+   "id": "panhandle_freight_kinzie_1871",
+   "name": "The Pittsburgh, Cincinnati & St. Louis freight depot",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "ew": "Kinzie",
+    "between_ns": [
+     "Union",
+     "Halsted"
+    ],
+    "side": "n",
+    "division": "w",
+    "bearing": 90.0
+   },
+   "where": "Kinzie Street between Union and Halsted, the West Side",
+   "form": {
+    "w": 18,
+    "d": 110,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "p. 720, the general directory: the Pittsburgh, Cincinnati & St. Louis Railway's 'freight depot Kinzie, bet. Union and Halsted'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "note": "The north side of Kinzie Street and the house's size are this project's."
   },
   {
    "id": "north_pier_1871",
@@ -3593,6 +4714,1146 @@
    "grade": "documented",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed"
+  },
+  {
+   "id": "union_stock_yards_pens_1871",
+   "name": "The Union Stock Yards",
+   "kind": "pens",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -1109.5,
+     -7457.5
+    ],
+    "bearing": 0.0,
+    "basis": "on the north half of Section 5 (Andreas), south of Egan Avenue, the city limit, and west of Halsted Street's line carried south of it, on the 1870 plan's own lines"
+   },
+   "beyond_context": true,
+   "where": "on Halsted Street in the Town of Lake, just south of the city limit at Egan Avenue (Thirty-ninth Street)",
+   "form": {
+    "w": 715,
+    "d": 565,
+    "block": [
+     76,
+     46
+    ],
+    "alley": 8,
+    "avenue": {
+     "z": 20,
+     "w": 20
+    },
+    "pen": [
+     12,
+     12
+    ],
+    "fence_h": 1.6,
+    "fence_t": 0.3,
+    "covered": [
+     [
+      0,
+      0,
+      3,
+      4
+     ],
+     [
+      0,
+      5,
+      1,
+      8
+     ]
+    ],
+    "buildings": [
+     [
+      0,
+      62,
+      44,
+      22,
+      8,
+      "brick"
+     ]
+    ],
+    "platforms": [
+     [
+      0,
+      278.5,
+      690,
+      3.5,
+      1.2
+     ]
+    ],
+    "stock_share": 0.45
+   },
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "The Union Stock-Yards, p. 334: 'The site chosen for the location of the Yards was at Halsted Street, in the Town of Lake, and three hundred and twenty acres, being the north half of Section 5, Township 38 N., Range 14 E., were purchased from Hon. John Wentworth ... The yards were laid out as a rectangular figure, with streets and alleys crossing one another at right angles. About one hundred and twenty acres were covered with pens when the yards were opened ... The pens were all originally planked'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "ch. XXXI, pp. 166-167: 'ground was broken on the present site on Halstead Street, near the city limits south ... the Hough House adjacent was erected as the head-quarters, and a bank was opened'; 'area of ground, 345 acres; number of acres in pens, 100; acres used for hotel and other buildings, 45 ... 7 miles of streets and alleys ... 2300 gates, 1500 open pens, 800 covered pens'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "ch. XXXII, p. 176: 'Near the middle of the southern limit of the city was the great Union Stock Yards, a town in itself'; and p. 122, the artesian well that 'supplies the Union Stock Yards, on Halstead Street, near the southern limits of the city'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The Exchange Building is situated nearly in the center of the Yards, and is of plain construction. Three wings have since been added to the original building'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A hundred acres of planked pens in blocks between gravel and cinder alleys, about 2,300 pens, a third of them under sheds (Colbert and Chamberlin's 800 covered of 2,300), the main avenue running in from Halsted Street, the Exchange near the middle, and the railways' unloading platform along the north side. Which blocks are covered, the blocks' size and the platform's place are this project's",
+   "note": "The pens are drawn in the half-section's north-east corner against Halsted Street, a hundred acres of its three hundred and twenty; the rest of the half-section is left as the open marsh Andreas describes.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "hough_house_1871",
+   "name": "The Hough House",
+   "kind": "building",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -737.0,
+     -7395.0
+    ],
+    "bearing": 0.0,
+    "basis": "on the west side of Halsted Street's line carried south, beside the Yards' main avenue"
+   },
+   "beyond_context": true,
+   "where": "on Halsted Street at the entrance to the Union Stock Yards",
+   "form": {
+    "blocks": [
+     [
+      0,
+      0,
+      14,
+      60,
+      14
+     ]
+    ],
+    "mat": "brick",
+    "rise": 3.0
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "ch. XXXI, pp. 166-167: 'ground was broken on the present site on Halstead Street, near the city limits south ... the Hough House adjacent was erected as the head-quarters, and a bank was opened'; 'area of ground, 345 acres; number of acres in pens, 100; acres used for hotel and other buildings, 45 ... 7 miles of streets and alleys ... 2300 gates, 1500 open pens, 800 covered pens'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The Transit House, formerly known as the Hough House, is owned by the company ... It is situated on Halsted Street, near the entrance to the Yards'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "The Yards' hotel and head-quarters, drawn as a plain brick block of four storeys; its size is this project's",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "morris_slaughter_house_1871",
+   "name": "The Morris slaughter-house",
+   "kind": "works",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -1560.0,
+     -7840.0
+    ],
+    "bearing": 0.0,
+    "basis": "just south-west of the pens drawn for the Yards, on open ground"
+   },
+   "beyond_context": true,
+   "where": "just south-west of the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      18,
+      50,
+      10
+     ],
+     [
+      -16,
+      -14,
+      12,
+      20,
+      7
+     ]
+    ],
+    "stacks": [
+     [
+      12,
+      18,
+      24,
+      1.8
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The Morris slaughter-house, situated just southwest of the Yards, was discovered to be in flames some days after October 8 ... the progress of the flames was arrested before much damage was done'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A slaughter-house's killing floor and its engine stack, at common sizes; not a model of it",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "union_stock_yards_pens_1904",
+   "name": "The Union Stock Yards",
+   "kind": "pens",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -1235.0,
+     -7995.0
+    ],
+    "bearing": 0.0,
+    "basis": "on the 1904 context's own Halsted Street line and its street pitch (202.7 m to a numbered street) carried south past its last street, Thirty-sixth Street"
+   },
+   "beyond_context": true,
+   "where": "Halsted Street to Ashland Avenue, Fortieth Street to Forty-seventh, in the Town of Lake",
+   "form": {
+    "w": 930,
+    "d": 1320,
+    "block": [
+     90,
+     50
+    ],
+    "alley": 9,
+    "avenue": {
+     "z": 450,
+     "w": 24
+    },
+    "pen": [
+     12,
+     12
+    ],
+    "fence_h": 1.6,
+    "fence_t": 0.3,
+    "covered": [
+     [
+      0,
+      0,
+      3,
+      17
+     ]
+    ],
+    "buildings": [
+     [
+      330,
+      500,
+      60,
+      30,
+      9,
+      "brick"
+     ]
+    ],
+    "platforms": [
+     [
+      0,
+      655.5,
+      900,
+      3.5,
+      1.2
+     ],
+     [
+      -460.5,
+      -100,
+      3.5,
+      1080,
+      1.2
+     ]
+    ],
+    "stock_share": 0.32
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "pp. 170-171: the main entrance 'at the intersection of Exchange and Dexter Park avenues' through 'a limestone arch'; the yards 'divided into four divisions ... each being arranged in blocks'; 'twenty miles of streets ... and eighty-seven miles of railway-tracks'; 'Proceeding westward you reach a low rambling brick building ... This is the Stock Exchange'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "The Union Stock-Yards, p. 334: the yards 'laid out as a rectangular figure, with streets and alleys crossing one another at right angles'; 'the present acreage of the pens two hundred and eighty', 'two thousand six hundred' cattle pens and 'one thousand six hundred' hog and sheep pens; 'The pens were all originally planked' (of 1885)"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The Exchange Building is situated nearly in the center of the Yards, and is of plain construction'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Pens in blocks between alleys, the hog and sheep houses (about two pens in five) under long sheds, the main avenue running in from the gate on Halsted Street, the Exchange west of the gate, the railways' platforms on the north and west sides. Which blocks are covered, the blocks' size and the platforms' places are this project's",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "transit_house_1904",
+   "name": "The Transit House",
+   "kind": "building",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -690.0,
+     -7480.0
+    ],
+    "bearing": 0.0,
+    "basis": "on the west side of the 1904 context's Halsted Street line carried south, north of the Yards' main avenue"
+   },
+   "beyond_context": true,
+   "where": "on Halsted Street near the entrance to the Union Stock Yards",
+   "form": {
+    "blocks": [
+     [
+      0,
+      0,
+      14,
+      60,
+      14
+     ]
+    ],
+    "mat": "brick",
+    "rise": 3.0
+   },
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The Transit House, formerly known as the Hough House ... situated on Halsted Street, near the entrance to the Yards'"
+    },
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "Hotels, the Transit House (American), Union Stock Yards"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "The Yards' hotel, drawn as a plain brick block of four storeys; its size is this project's",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "dexter_park_pavilion_1904",
+   "name": "The Exchange Pavilion, Dexter Park",
+   "kind": "building",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -720.0,
+     -7800.0
+    ],
+    "bearing": 0.0,
+    "basis": "two blocks south of the Yards' main avenue, between Halsted Street's line and the pens"
+   },
+   "beyond_context": true,
+   "where": "near Dexter Park, two blocks south of the Yards' main entrance",
+   "form": {
+    "blocks": [
+     [
+      0,
+      0,
+      56,
+      162,
+      12
+     ]
+    ],
+    "mat": "brick",
+    "rise": 6.0,
+    "dome": {
+     "y0": 12,
+     "w": 30,
+     "h": 9,
+     "d": 60,
+     "mat": "glass_dark"
+    }
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "p. 170: 'Two blocks south, near Dexter Park, are the horse and mule markets. The Exchange Pavilion, 185 x 530 feet, was erected in 1892 ... a speeding and display track ... all covered by an iron dome and skylight. The amphitheater accommodates 3,000 people'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "inferred",
+   "form_note": "185 by 530 feet as the guide gives it, under a long roof with its iron and glass dome; its height is this project's",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_1_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -1890.0,
+     -7400.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_2_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -2135.0,
+     -7400.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "armour_packing_house_1904",
+   "name": "Armour & Company's packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -1890.0,
+     -7690.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue, one block south of the main avenue"
+   },
+   "beyond_context": true,
+   "where": "one block south of the Yards' main avenue",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "p. 171: 'the street on which, one block south, are located the works of the Armour Packing Company, the largest concern of its kind in the world'; p. 172: 'Armour's Packing-house was established in 1867'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_4_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -2135.0,
+     -7690.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_5_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -1890.0,
+     -7980.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_6_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -2135.0,
+     -7980.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_7_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -1890.0,
+     -8270.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_8_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -2135.0,
+     -8270.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_9_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -1890.0,
+     -8560.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "packing_house_10_1904",
+   "name": "A packing house",
+   "kind": "works",
+   "years": [
+    "1904"
+   ],
+   "at": {
+    "local": [
+     -2135.0,
+     -8560.0
+    ],
+    "bearing": 0.0,
+    "basis": "in the packing-house district between the Yards' west tracks and Ashland Avenue; its block is this project's"
+   },
+   "beyond_context": true,
+   "where": "in the packing-house district beside the Union Stock Yards",
+   "form": {
+    "shops": [
+     [
+      0,
+      0,
+      44,
+      150,
+      24
+     ],
+     [
+      40,
+      -40,
+      30,
+      60,
+      16
+     ],
+     [
+      -36,
+      30,
+      24,
+      70,
+      12
+     ]
+    ],
+    "stacks": [
+     [
+      -12,
+      62,
+      46,
+      2.6
+     ],
+     [
+      40,
+      0,
+      38,
+      2.2
+     ]
+    ],
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards ... There are twenty-nine large packing-houses, besides several smaller establishments'"
+    }
+   ],
+   "grade": "inferred",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A packing house of five or six storeys of brick with its wing and engine stacks, at common sizes; not a model of it",
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
   }
  ],
  "ground_ticket": "T-3871",
@@ -3637,6 +5898,63 @@
    "hex": "#2e2925",
    "jitter": 0.0,
    "what": "a track: its ties and rails"
+  },
+  "pens": {
+   "hex": "#6b5c48",
+   "jitter": 0.12,
+   "what": "a pen's planked floor, trodden and fouled"
+  },
+  "yard_alley": {
+   "hex": "#655e51",
+   "jitter": 0.14,
+   "what": "a stock-yard's alleys and streets: gravel, cinders and macadam"
+  },
+  "road": {
+   "hex": "#6a5a45",
+   "jitter": 0.06,
+   "what": "a dirt road"
+  },
+  "pens_mud": {
+   "hex": "#54473a",
+   "jitter": 0.14,
+   "what": "a pen's floor trampled to mud and dung"
+  },
+  "pens_wet": {
+   "hex": "#433b32",
+   "jitter": 0.12,
+   "what": "a pen's floor wet from the watering troughs"
+  },
+  "pens_straw": {
+   "hex": "#786b4c",
+   "jitter": 0.14,
+   "what": "a pen's floor with its bedding of straw and hay"
+  },
+  "trodden": {
+   "hex": "#58523f",
+   "jitter": 0.16,
+   "what": "trodden ground at a yard's edge: worn grass, mud and cinders",
+   "fade": false
+  },
+  "packing_yard": {
+   "hex": "#45403a",
+   "jitter": 0.12,
+   "what": "a packing house's yard: cinders, mud and spilled ballast",
+   "fade": false
+  },
+  "lane": {
+   "hex": "#5c4a3a",
+   "jitter": 0.06,
+   "what": "a street or alley crossing a yard: worn dirt"
+  },
+  "rut": {
+   "hex": "#3f342b",
+   "jitter": 0.0,
+   "what": "a wheel rut in a lane"
+  },
+  "verge": {
+   "hex": "#6e5b49",
+   "jitter": 0.06,
+   "what": "the trodden frontage either side of a lane"
   }
  },
  "grounds": [
@@ -3736,7 +6054,8 @@
     }
    ],
    "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street.",
-   "feather_m": 15
+   "feather_m": 15,
+   "lanes": true
   },
   {
    "id": "ic_breakwater_1871",
@@ -3803,7 +6122,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "the plan draws the trestle and breakwater east of the lagoon"
     }
-   ]
+   ],
+   "lanes": true
   },
   {
    "id": "lake_park_fill_1871",
@@ -3878,7 +6198,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "LAKE PARK printed on the strip, the lagoon beyond it"
     }
-   ]
+   ],
+   "lanes": true
   },
   {
    "id": "the_sands_1871",
@@ -4755,7 +7076,8 @@
     }
    ],
    "note": "How far inland the sand runs (up to 95 m) is read off the 1868 view, not measured; it stops 6 m short of the houses, which stand on ordinary ground.",
-   "feather_m": 25
+   "feather_m": 25,
+   "lanes": true
   },
   {
    "id": "northwestern_wells_depot_1871",
@@ -4840,7 +7162,8 @@
     }
    ],
    "note": "The depot's and freight house's places on the ground and the tracks are this project's.",
-   "feather_m": 15
+   "feather_m": 15,
+   "lanes": true
   },
   {
    "id": "michigan_southern_yard_1871",
@@ -4927,7 +7250,8 @@
     }
    ],
    "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots.",
-   "feather_m": 20
+   "feather_m": 20,
+   "lanes": true
   },
   {
    "id": "fort_wayne_depot_yard_1871",
@@ -5187,7 +7511,9 @@
     }
    ],
    "note": "The slips themselves are not cut into the plan's bank; how far north the yards ran, and the piles' rows, are this project's.",
-   "feather_m": 130
+   "feather_m": 130,
+   "lanes": true,
+   "alleys_m": 5
   },
   {
    "id": "river_docks_1871",
@@ -5197,40 +7523,70 @@
    ],
    "kind": "dock",
    "derive": {
-    "from": "quays",
-    "inland_m": 22,
-    "mix": [
-     [
-      "dock",
-      0.4
+    "from": "river_banks",
+    "rivers": [
+     "main_stem",
+     "north_branch",
+     "south_branch",
+     "north_branch_canal"
+    ],
+    "inland_m": 60,
+    "step_m": 12,
+    "wet_m": 4,
+    "heaps": {
+     "id": "river_dock_heaps_1871",
+     "name": "Heaps on the docks",
+     "mix": [
+      [
+       "coal",
+       0.4
+      ],
+      [
+       "cordwood",
+       0.35
+      ],
+      [
+       "lumber",
+       0.25
+      ]
      ],
-     [
-      "lumber",
-      0.3
+     "every_m": [
+      45,
+      110
      ],
-     [
-      "coal",
-      0.15
+     "size_m": [
+      18,
+      9
      ],
-     [
-      "cordwood",
-      0.15
-     ]
-    ]
+     "feather_m": 3.5,
+     "lift_m": 0.035,
+     "where": "on the docks along the river and its branches",
+     "surface": "coal, cord wood and lumber piled on the docks",
+     "says": "Coal, cord wood and lumber piled on the docks, as the source has them along the river and its branches. Each heap's spot, size and goods are drawn by lot.",
+     "placed_by": "every 45 to 110 m along each bank, 5 m or more back from the water's edge, off the streets",
+     "note": "Where the docks' goods lay, and which dock held which, is not recorded; these are drawn by lot."
+    }
    },
-   "where": "behind every quay of the river and its branches",
-   "surface": "docks' planking and earth, with lumber, coal and cord wood piled on them",
-   "says": "The working bank behind the quays: lumber yards, coal docks and cord wood along the river and its branches. Which dock holds which is drawn by lot, in the mix the source names.",
+   "where": "along both banks of the river and its branches, from the water's edge inland",
+   "surface": "docks' trodden earth and planking, down a dirty bank to the water",
+   "says": "The working bank of the river and its branches: docks of trodden earth and planking from the street-end docks to the water, the bank below them bare and dirty, with lumber, coal and cord wood piled along it.",
    "grade": "documented",
    "position_grade": "reconstructed",
    "surface_grade": "reconstructed",
-   "placed_by": "22 m inland of each of the 1870 plan's quays",
+   "placed_by": "from the water's edge on the scene's ground, every 12 m along each bank, 60 m inland (less where the next channel comes first); its inland edge frays into the ground behind",
    "sources": [
     {
      "id": "colbert_chamberlin_1871_great_conflagration",
      "locator": "p. 175: 'Along the river and its branches were ranged lumber-yards, containing some three hundred million feet of lumber ... docks on which were piled one hundred and sixty tons of coal, and immense quantities of cord wood'"
+    },
+    {
+     "id": "chicago_public_works_1871",
+     "locator": "p. 114, the harbor superintendent's report (dated April 1, 1871): the river navigable for the largest class of vessels from Archer Avenue on the South Branch to Clybourn Avenue on the North Branch, and 'The docks at street ends are generally in good repair'"
     }
-   ]
+   ],
+   "feather_m": 16,
+   "wet_bank": true,
+   "note": "The bank's line is the scene's own ground, not a survey of the 1871 dock line; the ground stops where a yard the sources place (the lumber district, a depot's ground) takes over."
   },
   {
    "id": "railway_lines_1871",
@@ -5443,6 +7799,682 @@
      "locator": "the map's Grant Park fill east of the Illinois Central"
     }
    ]
+  },
+  {
+   "id": "union_stock_yards_1871",
+   "name": "The Union Stock Yards' pens and alleys",
+   "years": [
+    "1871"
+   ],
+   "kind": "pens",
+   "derive": {
+    "from": "pens",
+    "landmark": "union_stock_yards_pens_1871",
+    "kinds": {
+     "pen_mix": [
+      [
+       "pens",
+       0.32
+      ],
+      [
+       "pens_mud",
+       0.36
+      ],
+      [
+       "pens_wet",
+       0.16
+      ],
+      [
+       "pens_straw",
+       0.16
+      ]
+     ],
+     "clear": "yard_alley",
+     "halo": "trodden",
+     "margin_m": 10.0,
+     "ragged_m": 7.0,
+     "halo_m": 30.0,
+     "feather_m": 30.0
+    }
+   },
+   "beyond_context": true,
+   "where": "on Halsted Street in the Town of Lake, south of the city limit",
+   "surface": "planked pens between alleys of gravel and cinders",
+   "says": "The Union Stock Yards, opened on Christmas Day 1865: a hundred acres of planked pens in blocks, laid out at right angles with alleys and streets between them, the main avenue running in from Halsted Street. The pens' floors are drawn as planks and the alleys as gravel and cinders.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "documented",
+   "placed_by": "the pens' own blocks and alleys (the landmark union_stock_yards_pens_1871), on the north half of Section 5 against Halsted Street",
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "The Union Stock-Yards, p. 334: 'The site chosen for the location of the Yards was at Halsted Street, in the Town of Lake, and three hundred and twenty acres, being the north half of Section 5, Township 38 N., Range 14 E., were purchased from Hon. John Wentworth ... The yards were laid out as a rectangular figure, with streets and alleys crossing one another at right angles. About one hundred and twenty acres were covered with pens when the yards were opened ... The pens were all originally planked'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "ch. XXXI, pp. 166-167: 'ground was broken on the present site on Halstead Street, near the city limits south ... the Hough House adjacent was erected as the head-quarters, and a bank was opened'; 'area of ground, 345 acres; number of acres in pens, 100; acres used for hotel and other buildings, 45 ... 7 miles of streets and alleys ... 2300 gates, 1500 open pens, 800 covered pens'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 334: 'About thirty miles of alleys and streets, some macadamized and others laid with gravel and cinders, connect these pens with the loading and unloading chutes of the railroads' (of 1885; Colbert and Chamberlin give seven miles in 1871)"
+    }
+   ],
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "union_stock_yards_tracks_1871",
+   "name": "The Union Stock Yards' railway tracks",
+   "years": [
+    "1871"
+   ],
+   "kind": "cinders",
+   "outline": [
+    [
+     -1467,
+     -7100
+    ],
+    [
+     -752,
+     -7100
+    ],
+    [
+     -752,
+     -7168
+    ],
+    [
+     -1467,
+     -7168
+    ]
+   ],
+   "beyond_context": true,
+   "where": "along the north side of the Union Stock Yards' pens",
+   "surface": "cinders and ballast, the railways' unloading tracks",
+   "says": "The railways' tracks into the Union Stock Yards and the platform where the stock cars were unloaded into the pens. Nine railways took most of the company's stock and ran their cars to the Yards.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "inferred",
+   "placed_by": "along the north side of the pens drawn for the Yards; the tracks' side, count and spacing are this project's",
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 334: the stock 'taken by the nine railways chiefly interested in the stock trade'; 'Every railroad entering Chicago is connected directly with the Stock-Yards ... One thousand feet of platform are assigned to each railway, equipped with loading and unloading chutes' (of 1885)"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -1462,
+      -7134
+     ],
+     "b": [
+      -757,
+      -7134
+     ],
+     "offsets": [
+      -24,
+      -12,
+      0,
+      12,
+      24
+     ]
+    }
+   ],
+   "note": "Where the tracks join the railways' main lines is not drawn.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 5.0,
+    "step_m": 6.0
+   }
+  },
+  {
+   "id": "halsted_street_south_1871",
+   "name": "Halsted Street south of the city limit",
+   "years": [
+    "1871"
+   ],
+   "kind": "road",
+   "outline": [
+    [
+     -703.3,
+     -7090
+    ],
+    [
+     -717.3,
+     -7090
+    ],
+    [
+     -706.9,
+     -7900
+    ],
+    [
+     -692.9,
+     -7900
+    ]
+   ],
+   "beyond_context": true,
+   "where": "Halsted Street from Egan Avenue south past the Union Stock Yards",
+   "surface": "a dirt road",
+   "says": "Halsted Street carried on south of the city limit at Egan Avenue to the Union Stock Yards, the road the drovers, buyers and visitors took to the Yards.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "the 1870 plan's Halsted Street line carried straight on south of Egan Avenue at its own width (14 m)",
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "ch. XXXI, pp. 166-167: 'ground was broken on the present site on Halstead Street, near the city limits south ... the Hough House adjacent was erected as the head-quarters, and a bank was opened'; 'area of ground, 345 acres; number of acres in pens, 100; acres used for hotel and other buildings, 45 ... 7 miles of streets and alleys ... 2300 gates, 1500 open pens, 800 covered pens'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "ch. XXXII, p. 176: 'Near the middle of the southern limit of the city was the great Union Stock Yards, a town in itself'; and p. 122, the artesian well that 'supplies the Union Stock Yards, on Halstead Street, near the southern limits of the city'"
+    }
+   ],
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 1.2,
+    "step_m": 6.0
+   }
+  },
+  {
+   "id": "union_stock_yards_1904",
+   "name": "The Union Stock Yards' pens and alleys",
+   "years": [
+    "1904"
+   ],
+   "kind": "pens",
+   "derive": {
+    "from": "pens",
+    "landmark": "union_stock_yards_pens_1904",
+    "kinds": {
+     "pen_mix": [
+      [
+       "pens",
+       0.32
+      ],
+      [
+       "pens_mud",
+       0.36
+      ],
+      [
+       "pens_wet",
+       0.16
+      ],
+      [
+       "pens_straw",
+       0.16
+      ]
+     ],
+     "clear": "yard_alley",
+     "halo": "trodden",
+     "margin_m": 10.0,
+     "ragged_m": 7.0,
+     "halo_m": 30.0,
+     "feather_m": 30.0
+    }
+   },
+   "beyond_context": true,
+   "where": "Halsted Street to the packing houses, Fortieth Street to Forty-seventh",
+   "surface": "planked pens between alleys of gravel, cinders and macadam",
+   "says": "The Union Stock Yards: pens in blocks laid out at right angles, with streets and alleys between them, the main avenue running in from the gate on Halsted Street. The pens' floors are drawn as planks and the alleys as gravel and cinders.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "documented",
+   "placed_by": "the pens' own blocks and alleys (the landmark union_stock_yards_pens_1904)",
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "The Union Stock-Yards, p. 334: the yards 'laid out as a rectangular figure, with streets and alleys crossing one another at right angles'; 'the present acreage of the pens two hundred and eighty', 'two thousand six hundred' cattle pens and 'one thousand six hundred' hog and sheep pens; 'The pens were all originally planked' (of 1885)"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 334: 'About thirty miles of alleys and streets, some macadamized and others laid with gravel and cinders'"
+    }
+   ],
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874"
+  },
+  {
+   "id": "union_stock_yards_tracks_1904",
+   "name": "The Union Stock Yards' railway tracks",
+   "years": [
+    "1904"
+   ],
+   "kind": "cinders",
+   "polys": [
+    {
+     "kind": "cinders",
+     "pts": [
+      [
+       -1760,
+       -7262
+      ],
+      [
+       -770,
+       -7262
+      ],
+      [
+       -770,
+       -7330
+      ],
+      [
+       -1760,
+       -7330
+      ]
+     ]
+    },
+    {
+     "kind": "cinders",
+     "pts": [
+      [
+       -1760,
+       -7330
+      ],
+      [
+       -1700,
+       -7330
+      ],
+      [
+       -1700,
+       -8655
+      ],
+      [
+       -1760,
+       -8655
+      ]
+     ]
+    }
+   ],
+   "beyond_context": true,
+   "where": "along the north and west sides of the Union Stock Yards' pens",
+   "surface": "cinders and ballast, the railways' tracks and unloading chutes",
+   "says": "The railways' tracks into the Union Stock Yards, where every railway entering Chicago had its own platform and chutes to unload its stock cars into the pens.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "inferred",
+   "placed_by": "along the north and west sides of the pens drawn for the Yards; the tracks' sides, count and spacing are this project's",
+   "sources": [
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 334: 'Every railroad entering Chicago is connected directly with the Stock-Yards ... One thousand feet of platform are assigned to each railway, equipped with loading and unloading chutes'"
+    },
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "p. 170: 'eighty-seven miles of railway-tracks'"
+    }
+   ],
+   "tracks": [
+    {
+     "a": [
+      -1755,
+      -7296
+     ],
+     "b": [
+      -775,
+      -7296
+     ],
+     "offsets": [
+      -24,
+      -12,
+      0,
+      12,
+      24
+     ]
+    },
+    {
+     "a": [
+      -1730,
+      -8650
+     ],
+     "b": [
+      -1730,
+      -7335
+     ],
+     "offsets": [
+      -18,
+      -6,
+      6,
+      18
+     ]
+    }
+   ],
+   "note": "Where the tracks join the railways' main lines is not drawn.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 5.0,
+    "step_m": 6.0
+   }
+  },
+  {
+   "id": "packing_district_1904",
+   "name": "The packing-house district",
+   "years": [
+    "1904"
+   ],
+   "kind": "trodden",
+   "beyond_context": true,
+   "where": "west of the Union Stock Yards to Ashland Avenue",
+   "surface": "the yards, roads and tracks between the packing houses",
+   "says": "The packing houses stood beside the Union Stock Yards, which sent them their stock; the ground between them was work-yard, road and track, not grass.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "the district's west part, from the Yards' west tracks to Ashland Avenue's line, Fortieth Street to Forty-seventh",
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "p. 335: 'The slaughtering and packing-houses, which are all situated in the vicinity of the Yards'"
+    }
+   ],
+   "note": "The 1893 guide's yards carried to 1904: the district's bounds held, and the pens, sheds and tracks within them are drawn at the guide's and Andreas's sizes; changes between 1893 and 1904 are not researched here.",
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874",
+   "polys": [
+    {
+     "kind": "trodden",
+     "pts": [
+      [
+       -2290,
+       -7245
+      ],
+      [
+       -1690,
+       -7245
+      ],
+      [
+       -1690,
+       -8680
+      ],
+      [
+       -2290,
+       -8680
+      ]
+     ],
+     "feather": 40.0
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -7492.0
+      ],
+      [
+       -1824.0,
+       -7492.0
+      ],
+      [
+       -1824.0,
+       -7308.0
+      ],
+      [
+       -1952.0,
+       -7308.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -7492.0
+      ],
+      [
+       -2069.0,
+       -7492.0
+      ],
+      [
+       -2069.0,
+       -7308.0
+      ],
+      [
+       -2197.0,
+       -7308.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -7782.0
+      ],
+      [
+       -1824.0,
+       -7782.0
+      ],
+      [
+       -1824.0,
+       -7598.0
+      ],
+      [
+       -1952.0,
+       -7598.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -7782.0
+      ],
+      [
+       -2069.0,
+       -7782.0
+      ],
+      [
+       -2069.0,
+       -7598.0
+      ],
+      [
+       -2197.0,
+       -7598.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -8072.0
+      ],
+      [
+       -1824.0,
+       -8072.0
+      ],
+      [
+       -1824.0,
+       -7888.0
+      ],
+      [
+       -1952.0,
+       -7888.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -8072.0
+      ],
+      [
+       -2069.0,
+       -8072.0
+      ],
+      [
+       -2069.0,
+       -7888.0
+      ],
+      [
+       -2197.0,
+       -7888.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -8362.0
+      ],
+      [
+       -1824.0,
+       -8362.0
+      ],
+      [
+       -1824.0,
+       -8178.0
+      ],
+      [
+       -1952.0,
+       -8178.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -8362.0
+      ],
+      [
+       -2069.0,
+       -8362.0
+      ],
+      [
+       -2069.0,
+       -8178.0
+      ],
+      [
+       -2197.0,
+       -8178.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -1952.0,
+       -8652.0
+      ],
+      [
+       -1824.0,
+       -8652.0
+      ],
+      [
+       -1824.0,
+       -8468.0
+      ],
+      [
+       -1952.0,
+       -8468.0
+      ]
+     ],
+     "lift": 0.05
+    },
+    {
+     "kind": "packing_yard",
+     "pts": [
+      [
+       -2197.0,
+       -8652.0
+      ],
+      [
+       -2069.0,
+       -8652.0
+      ],
+      [
+       -2069.0,
+       -8468.0
+      ],
+      [
+       -2197.0,
+       -8468.0
+      ]
+     ],
+     "lift": 0.05
+    }
+   ],
+   "ragged": {
+    "amp_m": 9.0,
+    "step_m": 6.0
+   }
+  },
+  {
+   "id": "halsted_street_south_1904",
+   "name": "Halsted Street past the Union Stock Yards",
+   "years": [
+    "1904"
+   ],
+   "kind": "road",
+   "outline": [
+    [
+     -677.2,
+     -6535
+    ],
+    [
+     -688.8,
+     -6535
+    ],
+    [
+     -651.1,
+     -8670
+    ],
+    [
+     -639.5,
+     -8670
+    ]
+   ],
+   "beyond_context": true,
+   "where": "Halsted Street from Thirty-sixth Street south past the Union Stock Yards",
+   "surface": "the street",
+   "says": "Halsted Street, the east side of the Stock Yards district, where the gate and the Transit House stood.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "the 1904 context's Halsted Street line carried straight on south of its last street at the context's carriageway width",
+   "sources": [
+    {
+     "id": "rand_mcnally_1893_guide_chicago",
+     "locator": "The Union Stock Yards, p. 169: 'The Stock Yards and packing-house district ... is bounded on the north by Fortieth Street, south by Forty-seventh Street, east by Halsted Street, and west by Ashland Avenue. Of this area about 420 acres are covered by the pens, sheds, buildings, and railway-tracks of the Union Stock Yards'"
+    }
+   ],
+   "liberty": "L-stock-yards-3874",
+   "ticket": "T-3874",
+   "ragged": {
+    "amp_m": 1.2,
+    "step_m": 6.0
+   }
   }
  ]
 }

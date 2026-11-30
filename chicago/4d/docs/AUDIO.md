@@ -267,14 +267,15 @@ second; every voice is owned by something the scene draws:
 | Open wind | `wind-open-1871` (tbsound101, Lincolnshire farmland) | the fire night's gale and the burnt district; not before the fire |
 | Teams | `horse-harness`, `wood-wagon`, `horse-walking` | the thirteen 1871 driven teams, at 1871's season dates and the fire night |
 | River | the river loop | the 1871 river lines (`river_line` water zones) |
+| Falls (T-3891) | `wall-fall-1871`, `frame-fall-1871`, `chimney-fall-1871`, `roof-whoosh-1871` (one-shots, not loops) | `city-fire.js` `heard().falls`: each roof, wall section and chimney drawn falling (`fire-collapse.js`), within each recording's reach (300 to 700 m), at most four at once (a near fall takes a faint one's voice), pitch varied by piece |
 
 Five loops at most and 16 MiB decoded (`CITY_AUDIO_LIMITS`). Each roam's bed comes from the
 jaunts' score by `data/music/roams.json` → `catalog.roam_score` (`recorded-audio.js`
 `roamCueFor`): the city bed before the fire, the fire's rising, inferno and ruins cues by the fire
 clock, the ruins cue in the burnt district; a jaunt's own cue always wins. Levels and the bell's
 pattern are listening choices (liberty L-city-audio-1871-3865). Tests:
-`node --test tools/test_city_audio_1871.mjs`. Not yet heard: steam fire engines (T-3830), falling
-walls, salvage crews' tools.
+`node --test tools/test_city_audio_1871.mjs`. Falls: `node tools/test_fire_collapse.mjs`.
+Not yet heard: steam fire engines (T-3830), salvage crews' tools.
 
 ## Generated music trials (T-3710)
 
@@ -294,6 +295,14 @@ nothing it makes is played by the app.
   run's `music-takes` artifact with fal's receipt; hosted deliveries go to the media host as
   `media/<sha256>.<ext>` and are verified there. Clear `cues` after a run: every change to the
   file runs it again, including the merge into dev.
+- **Keeping takes (T-3889).** A session cannot download a run's artifact, so the workflow takes
+  the owner's chosen takes in itself: `make.json` `keep` (`{"run": <id>, "files": {"<take>":
+  "<original name>"}}`) reads that run's `music-takes` back and commits the files, and fal's
+  receipt as `receipts/run-<id>.json`, under `assets/audio/originals/score-v1/` on the pushed
+  branch (never main), without making anything again. Clear `keep` after.
+- **The time portal (T-3889).** The arrival's trip has five cues of its own (`portal-*`, one per
+  stretch of years, `js/transit-music.js`), encoded with the jaunts' cues as seamless loops at
+  -20 LUFS, since no voice sits over them.
 - **Plan first.** `node tools/fal_music.mjs --plan` lists every clip and its list price
   (read from each model's `https://fal.ai/models/<id>/llms.txt` on 2026-11-20; three cues on
   four models is $2.75). `--make --out DIR` refuses a run over `--max-usd` (default $5).

@@ -18,13 +18,16 @@ const {cityContextCard}=await import('../renderers/web/js/city-context.js');
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const doc=read('data/context/1871.json');
 const streetDoc=read('data/street_trees/1871.json');
-// T-3868: the four context trees standing on Sedgwick Street's and Cottage Grove Avenue's courses are left out.
-assert.equal(doc.trees.length,3539,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,6693,'the current street planting is preserved');
+// T-3896: the North Division's platted streets replant its blocks (3543 -> 3440 context trees,
+// 6693 -> 6698 street trees); every street tree outside it keeps its place, its number moved on
+// by the North Side's walks sorting in among the others (.01161/.01162 are now .01167/.01168).
+// T-3868: the two context trees standing on Cottage Grove Avenue's course are left out.
+assert.equal(doc.trees.length,3438,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,6698,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.
-for (const [id,e,n] of [['tree.01161',301.1,811.53],['tree.01162',293.27,811.44]])
+for (const [id,e,n] of [['tree.01167',301.1,811.53],['tree.01168',293.27,811.44]])
   assert(streetDoc.trees.some(t=>t.id===id&&t.e===e&&t.n===n),'reassigned valid tree IDs must not be withdrawn');
 assert(!doc.trees.some(t=>t.id==='tree1871_8387'),'the old pumping-works tree is not reintroduced');
 const row=doc.trees.find(r=>r.id==='tree1871_9715');assert(row,'the current generic context probe remains in data');

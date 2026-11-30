@@ -65,6 +65,7 @@ import { refineTrimsSteps } from './human-trim.js';
 import { layOverSteps } from './human-layover.js';
 import { tuckPitsSteps } from './human-pits.js';
 import { createCheckpoint } from './boot-phases.js';
+import { createClothPool } from './human-cloth-pool.js';
 import { dressCollars } from './human-collar.js';
 import { fitCoats } from './human-coat.js';
 import { fitSleeves } from './human-sleeve.js';
@@ -77,6 +78,7 @@ import { clothHuman } from './fabric.js';
 // T-3553 (Kevin, 2026-11-27): a recorded dress is worn over the plain clothes of its body as the
 // town wore them, each wearer in a colouring of their own (human-wear.js).
 import { wornDress } from './human-wear.js';
+import { markTies, splitLapelSilk, cutSackSkirts, wearCut } from './human-menswear.js';
 // T-3627: the adults jaunts' fight motions (human-fight.js) load with the outing, not with the
 // town; main.js hands them in with useFightMotions, and every hand reads them as it moves.
 let fightModule = null;
@@ -121,8 +123,14 @@ export const DRAW_M_BY_TIER = Object.freeze({ full: DRAW_M, balanced: DRAW_M, li
  * metres past its drawing range a figure already drawn keeps being drawn.
  */
 export const DRAW_HYST_M = 6;
-/** T-3463: and the `light` tier gives LOD2 (its 1024 px dress sheet) way to LOD3 sooner. */
-export const LOD_BANDS_BY_TIER = Object.freeze({ light: Object.freeze([8, 20, 25]) });
+/**
+ * T-3463: and the `light` tier gives LOD2 (its 1024 px dress sheet) way to LOD3 sooner.
+ * T-3553 (owner, 2026-11-29, a MacBook on the 1800 block of Prairie: "people still appear to be
+ * blocky in 1904"): the `full` tier, a strong computer's, keeps each finer level farther out,
+ * so a person across the walk is their finest figure and one across the street their next.
+ * Balanced (a weak computer's) and light (a phone's) keep their bands.
+ */
+export const LOD_BANDS_BY_TIER = Object.freeze({ full: Object.freeze([12, 30, 60]), light: Object.freeze([8, 20, 25]) });
 /**
  * T-3553 (owner, 2026-11-14, walking into a man at Prairie and 18th: "you should not see
  * inside people's heads and bodies"). A drawn figure is solid to the walker: a standing disc
@@ -210,7 +218,7 @@ function findClip(clips, want) {
 /** T-3556: the scenes whose townspeople's variation rows are a table of their own. */
 export const SCENE_PERSONS = Object.freeze(['1835', '1871']);
 
-export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoader()), fetchImpl = fetch, sceneId = null } = {}) {
+export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoader()), fetchImpl = fetch, sceneId = null, cloth = null } = {}) {
   // T-3453: every figure carries the same hair, skin and eye pictures (published once under
   // humans/web/sheets/, T-3453); decode each once and hand every figure a clone of it, as
   // the houses do (T-2464). disposeLoadedAsset closes a bitmap only when its last user goes.
@@ -227,29 +235,38 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // level's own distance (LEVEL_M); equal ranks keep the order asked. The crowd's bodies are
   // ranked by the nearest person it draws in each (crowd.js), so the stand-in of someone close
   // is not left behind a figure far off, nor the far town behind figures further still.
-  // One at a time still.
+  // One at a time on the page's thread.
+  //
+  // T-3553 (owner, 2026-11-29, a MacBook on the 1800 block of Prairie: "people still appear to
+  // be blocky in 1904"): that work was 1.2-1.4 s a close level, 6 ms a frame, one source at a
+  // time, so a street of new people stood as the crowd's coarse stand-ins for tens of seconds.
+  // With `cloth` (human-cloth-pool.js) each source is worked whole in a worker, `cloth.size`
+  // at once, still nearest first, and its result laid onto this parse; a source a worker
+  // cannot do is worked here as before.
   const LEVEL_M = [0, 8, 20, 45];
   const waiting = [];
-  let working = false;
+  let working = 0;
   const rankOf = (e) => {
     if (!e.ranks.length) return LEVEL_M[e.lod] ?? LEVEL_M[LEVEL_M.length - 1];
     let best = Infinity;
     for (const r of e.ranks) { const m = typeof r === 'function' ? r() : r; if (m < best) best = m; }
     return best;
   };
-  async function work() {
-    if (working) return;
-    working = true;
-    while (waiting.length) {
+  function work() {
+    while (waiting.length && working < Math.max(1, cloth?.size ?? 1)) {
       let k = 0, best = rankOf(waiting[0].e);
       for (let i = 1; i < waiting.length; i++) { const m = rankOf(waiting[i].e); if (m < best) { best = m; k = i; } }
       const job = waiting.splice(k, 1)[0];
-      try { job.resolve(await dress(job.gltf)); } catch (err) { job.reject(err); }
+      working++;
+      (async () => {
+        try { job.resolve(await clothed(job)); } catch (err) { job.reject(err); }
+        working--;
+        work();
+      })();
     }
-    working = false;
   }
-  function prepare(gltf, e) {
-    return new Promise((resolve, reject) => { waiting.push({ gltf, e, resolve, reject }); void work(); });
+  function prepare(gltf, e, bytes = null, base = '') {
+    return new Promise((resolve, reject) => { waiting.push({ gltf, e, bytes, base, resolve, reject }); work(); });
   }
   let decoder = null;
   let variation = null;
@@ -279,10 +296,28 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     }
     return buf;
   }
+  // A worker's work laid onto this parse, or, where it cannot be, the work done here.
+  async function clothed(job) {
+    if (job.bytes && cloth && !globalThis.CHICAGO_NO_DRAPE) {
+      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
+    }
+    return tailorMenswear(await dress(job.gltf));
+  }
+  // T-3553: after the cloth work, wherever it ran, a tie of its own colour and a sack coat's
+  // length (human-menswear.js). They add meshes, which a worker's delta cannot carry, so they run
+  // here on the page's own parse; markTies, which must come before the lapels, is a cloth pass.
+  function tailorMenswear(gltf) {
+    const root = gltf.scene;
+    splitLapelSilk(root); cutSackSkirts(root);
+    return gltf;
+  }
   async function parse(href, e) {
-    const gltf = await loader.parseAsync(await bodyBytes(href), String(new URL('.', href)));
+    const bytes = await bodyBytes(href), base = String(new URL('.', href));
+    // The worker's own copy, taken before this parse may hold views of the bytes.
+    const copy = cloth && !globalThis.CHICAGO_NO_DRAPE ? bytes.slice(0) : null;
+    const gltf = await loader.parseAsync(bytes, base);
     gltf.parser = null; // Geometry, materials and clips own the decoded resources.
-    return prepare(gltf, e);
+    return prepare(gltf, e, copy, base);
   }
   async function dress(gltf) {
     // T-3553: collars, straps and belts sit on the cloth beneath, trousers bridge the seat, a
@@ -299,7 +334,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     fitSleeves(gltf.scene);
     tailor1835(gltf.scene);
     fitRegulars(gltf.scene, { sceneId });
-    fitFrockCoat(gltf.scene);
+    markTies(gltf.scene); fitFrockCoat(gltf.scene);
     fitGown(gltf.scene);
     fitWaist(gltf.scene);
     engraveSilver(gltf.scene);
@@ -372,6 +407,8 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
       return variation;
     },
     get loaded() { return [...entries.keys()]; },
+    /** T-3553: the cloth workers' counts (sent, carried, fell back), or null without them. */
+    get cloth() { return cloth?.stats ?? null; },
   };
 }
 
@@ -1249,7 +1286,7 @@ export class HumanActor {
     // unnamed staged figure may wear a carded person's dress (`dress_of`).
     const recorded = wornDress(variation?.persons?.[this.instance.appearance?.dress_of ?? this.personId]?.dress ?? null, this);
     const dress = dressInSeason(recorded, dressSeason);
-    if (dress) looked.push(...dressCloth(scene, dress));
+    if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
     // ...and his own hair colour and cut, for the hair layer below (and any tail below a tie).
     const style = looks ? looksHairStyle(looks, hairFor(this.personId ?? null, Number(this.instance.scene) || null)) : null;
@@ -1748,7 +1785,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   // A vehicle temporarily owns a person's depiction, never a second copy in town.
   const withheld = new Map();
   let disposed = false;
-  const store = assets ?? createHumanAssets({ assetBase, sceneId });
+  const store = assets ?? createHumanAssets({ assetBase, sceneId, cloth: createClothPool({ tier }) });
   const raycaster = new THREE.Raycaster();
   const eyeProbe = new THREE.Vector3();
   const near = new Set();
@@ -1764,8 +1801,14 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   // stand stay in it (`area`: { e, n, r }, local ENU metres), going about their day; only those
   // further off are held.
   let area = null;
-  const inArea = (e, n) => !!area && Number.isFinite(e) && Number.isFinite(n) && Math.hypot(e - area.e, n - area.n) <= area.r;
-  const kept = (a) => !keep || keep.has(a.personId) || keep.has(a.id) || inArea(a.e, a.n);
+  // T-3553 (the owner, 2026-11-29: people on a jaunt "disappearing and reappearing"): a plain
+  // stop's area is OPEN (`open`), the whole town kept, so nobody vanishes for walking past a ring
+  // about the stand; and a figure drawn when a hold falls on it is never taken out of sight
+  // (`stay`): it is held only once it is indoors or out of its drawing range.
+  const inArea = (e, n) => !!area && (area.open || (Number.isFinite(e) && Number.isFinite(n) && Math.hypot(e - area.e, n - area.n) <= area.r));
+  const kept = (a) => !keep || !!a.stay || keep.has(a.personId) || keep.has(a.id) || inArea(a.e, a.n);
+  /** T-3553: whether `a` is in sight now (drawn, out of doors), so a hold falling on it lets it be. */
+  const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disposed;
   const hide = (a) => {
     a.root.visible = false;
     if (near.delete(a)) emit('leave', a);
@@ -1855,8 +1898,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     holdCrowd(ids = [], { area: about = null } = {}) {
       keep = new Set(Array.from(ids ?? [], String));
       area = about && [about.e, about.n, about.r].every(Number.isFinite) && about.r > 0
-        ? { e: about.e, n: about.n, r: about.r, structure: typeof about.structure === 'string' ? about.structure : null } : null;
+        ? { e: about.e, n: about.n, r: about.r, structure: typeof about.structure === 'string' ? about.structure : null, open: !!about.open } : null;
       for (const a of actors.values()) {
+        if (!kept(a) && !a.areaHeld && inSight(a)) a.stay = true;
         a.areaHeld = !kept(a);
         if (!a.areaHeld) { a.recheck = 0; continue; }
         hide(a);
@@ -1867,7 +1911,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     releaseCrowd() {
       if (!keep) return false;
       keep = null; area = null;
-      for (const a of actors.values()) { a.recheck = 0; a.areaHeld = false; }
+      for (const a of actors.values()) { a.recheck = 0; a.areaHeld = false; a.stay = false; }
       return true;
     },
     /** T-3495: the person ids a jaunt keeps, or null when nobody is held. */
@@ -1981,9 +2025,15 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const vn = visitor ? visitor.n : -eye.z;
       for (const a of actors.values()) {
         // T-3553: one who walks out of a stop's neighbourhood is held; one who walks in is drawn.
-        if (!kept(a)) { if (!a.areaHeld) { a.areaHeld = true; hide(a); } continue; }
+        // T-3553: one drawn as it walks out of a stop's neighbourhood walks on (`stay`) until it
+        // is indoors or out of range; only then is it held.
+        if (!kept(a)) {
+          if (!a.areaHeld && inSight(a)) a.stay = true;
+          else { if (!a.areaHeld) { a.areaHeld = true; hide(a); } continue; }
+        }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
         a.update(dt, eye, visualDt);
+        if (a.stay && keep && !inSight(a)) a.stay = false;
         const r = a.instance.interaction?.radius_m;
         if (!r || !a.inRange) continue;
         const inside = Math.hypot(a.e - ve, a.n - vn) <= r;

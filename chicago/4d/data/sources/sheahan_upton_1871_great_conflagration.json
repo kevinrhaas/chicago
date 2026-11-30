@@ -7,16 +7,18 @@
  "describes_date": "the fire of 8-10 October 1871",
  "repository": "Internet Archive, from the Cornell University Library copy",
  "url": "https://archive.org/details/cu31924028806855",
- "locator": "Title page (scan leaf 7: 'By James W. Sheahan and George P. Upton'); the count of the burnt wards from the census of 1871, scan leaf 57: 'Rendered homeless, 98,860'.",
+ "locator": "Title page (scan leaf 7: 'By James W. Sheahan and George P. Upton'); the count of the burnt wards from the census of 1871, scan leaf 57: 'Rendered homeless, 98,860'. T-3887 reads: 'Bridges and Tunnels', p. 40 (the Washington Street tunnel 'a double roadway for vehicles, and a twelve feet passage for pedestrians'; the LaSalle Street tunnel; 'These tunnels were not injured by the fire'); the lake tunnel, pp. 32-34 (five feet wide and five feet two inches high, a railway laid in it and 'cars ... drawn to the mouth by mules'; the crib 40 feet high in a circle of 98 1/2 feet, 12 feet above the water line); 'Scene in the Tunnel', p. 222 (the Washington Street tunnel, the gas gone out, the crowd bearing to the right); 'Through the Tunnel', pp. 244-245 (at two o'clock on Monday morning the crowd on Water Street rushing the tunnel, dark since the gas works blew up, laden with furniture and goods, for the North Ward).",
  "tier": 1,
  "rights_status": "public_domain",
  "rights_note": "Published 1871 in the United States; public domain.",
  "asset_use": "text_only",
  "verified": true,
- "access_notes": "Read 2026-10-16 (T-2611) through the Internet Archive's full-text search of this scan, at the leaves the locator names; the page images were not opened.",
- "note": "Two Chicago newspapermen writing within weeks of the fire, so period evidence. Its figure of 98,860 people made homeless is its own computation, ward by ward from the census of 1871; other accounts printed in the same book give larger round numbers, so the caption says about 100,000. Used for one time-stream caption on the way to 1812 and 1835 (the year 1871); nothing in any scene is built from it.",
+ "access_notes": "Read 2026-10-16 (T-2611) through the Internet Archive's full-text search of this scan, at the leaves the locator names; the page images were not opened. T-3887 (2026-11-29) read pp. 32-34, 40, 222 and 244-245 from the Internet Archive's OCR text.",
+ "note": "Two Chicago newspapermen writing within weeks of the fire, so period evidence. Its figure of 98,860 people made homeless is its own computation, ward by ward from the census of 1871; other accounts printed in the same book give larger round numbers, so the caption says about 100,000. Used for one time-stream caption on the way to 1812 and 1835 (the year 1871); nothing in any scene is built from it. Since T-3887 the 1871 tunnels' fire-night crowd and dark are drawn from its pp. 222 and 244-245.",
  "what_it_supplies": [
-  "the authors' count of the people made homeless by the fire of October 1871: 98,860"
+  "the authors' count of the people made homeless by the fire of October 1871: 98,860",
+  "the tunnels' passages and the lake tunnel's size and railway",
+  "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
  ],
  "what_it_does_not_supply": [
   "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"

@@ -163,6 +163,41 @@ console.log('PASS the stage makes its own figures, poses them, plays their beats
 }
 console.log('PASS a castmate is picked as anyone of the town is, and one standing free turns and greets the visitor');
 
+// ---- T-3553 (the owner, 2026-11-29, at the fire's edge: people "materialize and fade in and out in
+// front of me"): a stage let go as its people go: nobody shown again, those out walk on until
+// hidden, one in sight stays until out of it, then the stage is gone.
+{
+  const fig = (instance) => { const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, disposed: false, path: null,
+    root: { visible: true }, body: {}, person: null, proxy: { name: 'proxy' }, onArrive: null,
+    setState() {}, place() {}, setIndoors(v) { a.indoors = v; a.root.visible = !v; }, turnTo(h) { a.heading = h; },
+    setPosture() {}, walkPath(pts, o) { a.path = pts; a.onArrive = o?.onArrive ?? null; return true; },
+    actions: { setTalk() {} }, update() {}, dispose() { a.disposed = true; } };
+    return a; };
+  const humans = { shown: true, get: () => null, createActor: (i) => fig(i) };
+  // Looking north (the camera's forward is -z in its matrix: elements[8..10] = (0, 0, 1)).
+  const cam = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }), view: () => cam });
+  st.sync({ id: 'roam:1', stage: { cast: [
+    { extra: 'walker', dress: 'x', name: 'A man (unnamed)', at: [0, 40], beats: [{ t: 0, place: [0, 40], show: true, walk: [[0, 60]], pace: 1.5 }, { t: 20, hide: true }, { t: 30, place: [0, 40], show: true, walk: [[0, 60]] }] },
+    { extra: 'sitter', dress: 'x', name: 'A woman (unnamed)', at: [5, 20], beats: [] },
+  ] } }, { arrived: true });
+  const [walker, sitter] = st.cast;
+  st.update(1);
+  assert.ok(!walker.indoors && walker.path, 'the walker is out, walking');
+  st.drain();
+  assert.ok(st.draining && st.active, 'let go, the stage stays while its people are in sight');
+  st.update(19.5); walker.onArrive?.(); st.update(1);
+  assert.ok(walker.indoors, 'the walker goes in at the end of their walk');
+  st.update(15);
+  assert.ok(walker.indoors && !walker.disposed, 'and is not shown again');
+  assert.ok(st.active && !sitter.disposed, 'one sitting in sight stays');
+  // The visitor turns away (looking south): the sitter is out of sight, and the stage is gone.
+  cam.matrixWorld.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1];
+  st.update(0.1);
+  assert.ok(!st.active && walker.disposed && sitter.disposed, 'once nobody is in sight the stage is gone');
+}
+console.log('PASS a stage let go keeps its people until they are in or out of sight, and shows nobody again');
+
 // ---- a stage takes a town team: its wagon goes the stage's way, its riders sit in it (T-3553).
 {
   // The town's own loop, taken: 'staged' moves only by the stage, turns its wheels by the ground

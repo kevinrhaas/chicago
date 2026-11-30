@@ -10,6 +10,8 @@ export default register('afterfire', {
   fire: 'The Great Fire',
   fireSub: 'From the O\'Leary barn',
   roamTab: 'Free roam',
+  roamLine: 'Choose a roam: the city before the fire, the night it burned, or the burnt district after.',
+  now: 'Now',
   leave: 'Leave the burnt district',
   leaveShort: 'Leave',
   fold: 'Fold the day clock down',
