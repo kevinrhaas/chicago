@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
-import { buildFronts, shopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
-import { planSigns, paintSigns, tradeWords } from './city-signs-1871.js';
+import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
+import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
 
 async function json(url) {
   const response = await fetch(url, { cache: 'no-cache' });
@@ -671,6 +671,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
   let fronts=null;
+  // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
+  let farSigns=null;
   const frontNode=definition.fronts && kit.scene.getObjectByName(definition.fronts.node);
   if (rings && frontNode) {
     const byName=new Map();
@@ -691,7 +693,23 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         const directory=await json(new URL(rings.directory_fronts,new URL(doc.detail_rings,dataBase)));
         const frames=shopFrames({rows,rings,detail,value});
         const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
-        const planned=planSigns(directory,frames,detail);
+        // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.
+        const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M});
+        matchFronts(directory,[...frames,...far]);
+        const planned=planSigns(directory,frames,detail,{matched:true});
+        try {
+          const farPlanned=planFasciae(far);
+          const farCell=new Map(far.map(f=>[f.r.id,f.cell]));
+          const painted=await paintFasciae(farPlanned.plans,id=>farCell.get(id),detail,problems);
+          if (painted.textures.length) {
+            const material=new THREE.MeshStandardMaterial({map:painted.textures[0],alphaTest:.5,roughness:.85,metalness:0,name:'context-1871-far-signs'});
+            confidence?.patch(material); materials.add(material); textures.add(painted.textures[0]);
+            farSigns=buildFasciae(far,farPlanned.plans,material);
+            farSigns.plans=farPlanned.plans;
+            for (const mesh of farSigns.meshes) { geometries.add(mesh.geometry); mesh.visible=false; group.add(mesh); }
+            out.census.farSigns={...farPlanned.census,cells:farSigns.cells.length,density:painted.density,textureMiB:+(painted.bytes/1048576).toFixed(1)};
+          }
+        } catch (error) { problems.push(`1871 far signs: ${error.message}`); }
         const painted=await paintSigns(planned.plans,id=>cellOf.get(id),detail,problems);
         (painted.textures ?? []).forEach((map,k)=>{
           const material=new THREE.MeshStandardMaterial({map,alphaTest:.5,roughness:.85,metalness:0,name:`context-1871-signs-${k}`});
@@ -755,12 +773,25 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
+    // T-3885: the far boards near the eye, and none from the air.
+    if (farSigns) {
+      const showM=FAR_SHOW_M[detail] ?? FAR_SHOW_M.full;
+      let boards=0;
+      for (const cell of farSigns.cells) {
+        const show=Math.hypot(cell.e-camera.position.x,-cell.n-camera.position.z)<showM+FAR_CELL_M*.71 && camera.position.y<showM;
+        cell.mesh.visible=show;
+        if (show && frustum.intersectsObject(cell.mesh)) { activeTriangles+=cell.mesh.userData.triangles; activeMeshes++; boards+=cell.mesh.userData.boards; }
+      }
+      if (out.census.farSigns) out.census.farSigns.visible=boards;
+    }
     out.census.detailVisibleTriangles=detailTriangles; out.census.detailVisibleMeshes=detailMeshes;
     out.census.visibleTriangles=activeTriangles; out.census.visibleMeshes=activeMeshes;
     out.census.visibleBuildings=activeBuildings; out.census.nearTiles=nearTiles; out.census.farTiles=farTiles;
     out.census.visibleTrees=activeTrees;
   };
   out.treeStems=()=>treeStems;
+  /** T-3885: the far boards the fire has been through are gone (`test(e, n)`; null: all up). */
+  out.setSignsBurnt=test=>{ const gone=farSigns?.setBurnt(typeof test==='function'?test:null) ?? 0; if (out.census.farSigns) out.census.farSigns.burnt=gone; return gone; };
   // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
   out.snowKind=mesh=>snowKind(mesh);
   const raycaster=new THREE.Raycaster();
@@ -773,7 +804,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const r=hit.instanceId!=null?hit.object.userData.rows[hit.instanceId]
       :hit.object.userData.ranges.find(range=>hit.faceIndex>=range.first&&hit.faceIndex<range.first+range.count)?.row;
     if (!r) return null;
-    const record=cityContextCard(r,doc,definition,fronts?.signPlans?.get(r.id) ?? null);
+    const record=cityContextCard(r,doc,definition,fronts?.signPlans?.get(r.id) ?? farSigns?.plans?.get(r.id) ?? null);
     return {id:record.id,record,point:hit.point.clone(),distance:hit.distance};
   };
   let disposed=false;
