@@ -1868,6 +1868,10 @@ for (const [label, viewport, touch] of [
   // mirror, so it is handed to the page rather than written into each call.
   await page.addInitScript((b) => { window.__MODULE_BASE = b; }, MODULE_BASE);
   await page.addInitScript(pictureRefusalProbe); // T-3648
+  // T-3897: the simple Navigator is the default, and the parts below read every key, tab and
+  // setting it holds back, so this page runs in Expert mode. The Researcher-mode check turns
+  // it off to read the simple screen, and on again.
+  await page.addInitScript(() => { try { localStorage.setItem('chicago4d.researcher', 'on'); } catch { /* storage refused */ } });
   // Playwright's default 30 s action timeout is not an assertion, and on this
   // scene it had quietly become one. A click waits for the element to be stable
   // across animation frames and then hit-tests it, and every one of those steps
@@ -17343,6 +17347,12 @@ for (const [label, viewport, touch] of [
         innerW: innerWidth, innerH: innerHeight,
       };
     });
+    // T-3897: this page runs in Expert mode (its init script); off, it is the simple Navigator.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
+    await page.waitForTimeout(400); // the rail re-reads its apps every 250 ms
+    const simpleRail = await page.evaluate(() => ({ apps: window.__chicago4d.navigator?.apps ?? null,
+      legend: getComputedStyle(document.getElementById('conf-legend')).display,
+      strip: [...document.querySelectorAll('.nav-telemetry')].map((el) => getComputedStyle(el).display) }));
     const researchOff = await researchRead();
     // T-3563: Expert research is the Settings card's last tab (the owner: "at the end").
     await openSection('settings', 'research');
@@ -17353,17 +17363,23 @@ for (const [label, viewport, touch] of [
     const researchClick2 = await clickChrome('#s-researcher').then(() => null, (e) => page.evaluate(() => document.getElementById('s-researcher')?.click()).then(() => e.message));
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-researcher-mode'), null, { timeout: 30_000, polling: 100 }).catch(() => {});
     const researchBack = await researchRead();
-    // Never leave the mode on for the parts after this one, whatever happened above.
-    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
+    // T-3897: back to Expert mode for the parts after this one, whatever happened above.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(true));
+    const expertRail = await page.waitForFunction(() => window.__chicago4d.navigator?.apps?.includes('confidence'), null, { timeout: 30_000, polling: 100 })
+      .then(() => page.evaluate(() => window.__chicago4d.navigator.apps), () => null);
+    check(`${label}: the simple Navigator has no Confidence icon, grade legend or telemetry strip; Expert mode puts the Confidence icon back (T-3897)`,
+      Array.isArray(simpleRail.apps) && !simpleRail.apps.includes('confidence') && simpleRail.legend === 'none'
+      && simpleRail.strip.every((d) => d === 'none') && Array.isArray(expertRail) && expertRail.includes('confidence'),
+      JSON.stringify({ simpleRail, expertRail }));
     {
       const a = researchOff, b = researchOn, c = researchBack;
       const clear = (x, y) => !x || !y || x.r <= y.l || y.r <= x.l || x.b <= y.t || y.b <= x.t;
       const inView = (x) => !!x && x.l >= 0 && x.r <= b.innerW + 1 && x.t >= 0 && x.b <= b.innerH;
-      check(`${label}: Researcher mode is off by default; Settings › Research's Expert research switch shows the RESEARCHER label and the research it holds back, is remembered, and turns off again (T-2657); no "Why?" lines or essays in either mode (T-3445)`,
+      check(`${label}: Researcher mode turns off (T-3897: off by default; this page runs in Expert mode); Settings › Expert's Expert mode switch shows the EXPERT label and the research it holds back, is remembered, and turns off again (T-2657); no "Why?" lines or essays in either mode (T-3445)`,
         a.inAbout && !a.attr && a.apiOn === false && a.checked === false && a.stored === null && !a.badge
         && a.researchAll > 0 && a.researchShown === 0 && a.standShown === a.standAll && a.whys === 0 && a.hints === 0
         && !researchClick && b.attr && b.apiOn === true && b.checked === true && b.stored === 'on'
-        && b.badge && b.badgeText === 'RESEARCHER' && inView(b.badgeBox) && clear(b.badgeBox, b.year) && clear(b.badgeBox, b.instrument)
+        && b.badge && b.badgeText === 'EXPERT' && inView(b.badgeBox) && clear(b.badgeBox, b.year) && clear(b.badgeBox, b.instrument)
         && b.researchShown === b.researchAll && b.standShown === 0 && b.whys === 0 && b.hints === 0
         && !researchClick2 && !c.attr && c.apiOn === false && c.checked === false && c.stored === null && !c.badge
         && c.researchShown === 0 && c.standShown === c.standAll && c.whys === 0 && c.hints === 0,
@@ -22444,6 +22460,8 @@ for (const [label, viewport, touch] of [
       // view app: Attested's opacity to 30 % (which turns the colouring on) and Reconstructed's
       // Show off — QA-11's two choices; after the landing in the far year, walking in, both are
       // in force and the legend shows. (Part 13 takes the same two across a reload.)
+      // T-3897: the Confidence view is Expert mode's; the switch is remembered across the Jump.
+      await p14.evaluate(() => window.__chicago4d.researcher?.set(true));
       await p14.evaluate(() => window.__chicago4d.navigator.select('confidence'));
       await until(() => !!document.getElementById('cm-opacity-attested') && !!document.getElementById('cm-reconstructed'));
       const carryBefore = await p14.evaluate(() => {
@@ -22513,8 +22531,9 @@ for (const [label, viewport, touch] of [
           && JSON.stringify(carryAfter.hidden) === '["reconstructed"]' && JSON.stringify(carryAfter.hide) === '[0,0,1]'
           && carryAfter.attested === 30 && carryAfter.mode === 'tint' && carryAfter.legend && carryAfter.dots === 'tint,tint,hidden',
         JSON.stringify({ before: carryBefore, after: carryAfter }));
-      // Leave the next load as a first visit found it: Normal.
+      // Leave the next load as a first visit found it: Normal, and the simple Navigator (T-3897).
       await p14.evaluate(() => { localStorage.removeItem('chicago4d.confidence'); localStorage.removeItem('chicago4d.confidence.hidden'); });
+      await p14.evaluate(() => window.__chicago4d.researcher?.set(false));
       // <<< T-2649
     }
     // --- a shared screen: ?nav=jump opens after the landing, Back closes it (T-2621) ----
