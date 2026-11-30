@@ -274,6 +274,41 @@ jobs:
             echo "dev-preview: no 'dev' ref yet — skipping /4d/dev/"
           fi
 
+      # T-3913: serve Firebase's sign-in helper pages from this site at /__/auth/…, so
+      # Google's account chooser says "continue to chicago.polecat.live" instead of the
+      # firebaseapp.com project address, and Google/Microsoft return to the same site
+      # (Safari, iPhones). Firebase's "self-host helper code" option, fetched fresh at
+      # each deploy — the family album's step (kevinrhaas/custom). NEVER fatal: any
+      # failure removes the copy and warns, and js/sign-in.js then keeps firebaseapp.com
+      # (it uses the copy only once /__/auth/handler.js answers). docs/SIGN-IN.md.
+      - name: Copy Firebase sign-in helper pages (non-blocking, T-3913)
+        env:
+          FIREBASE_AUTH_HOST: chicago-61643.firebaseapp.com
+        run: |
+          set -uo pipefail
+          copy() {
+            mkdir -p site/__/auth site/__/firebase || return 1
+            get() {
+              code=$(curl -sSL --retry 4 --retry-delay 5 -o "$2" -w '%{http_code}' "https://$FIREBASE_AUTH_HOST/$1" || echo 000)
+              echo "$1 → $code"
+              [ "$code" = 200 ] && return 0
+              rm -f "$2"
+              [ "${3:-}" = optional ] && return 0
+              return 1
+            }
+            # handler and iframe are HTML with no extension; Pages serves x.html at /x.
+            get __/auth/handler        site/__/auth/handler.html || return 1
+            get __/auth/handler.js     site/__/auth/handler.js || return 1
+            get __/auth/experiments.js site/__/auth/experiments.js optional
+            get __/auth/iframe         site/__/auth/iframe.html || return 1
+            get __/auth/iframe.js      site/__/auth/iframe.js || return 1
+            get __/firebase/init.json  site/__/firebase/init.json optional
+            for f in site/__/auth/handler.html site/__/auth/iframe.html; do grep -qi '<script' "$f" || return 1; done
+            for f in site/__/auth/handler.js site/__/auth/iframe.js; do [ "$(wc -c < "$f")" -gt 10000 ] || return 1; done
+          }
+          if copy; then ls -l site/__/auth
+          else rm -rf site/__; echo "::warning::T-3913 sign-in helper pages not copied — sign-in keeps firebaseapp.com"; fi
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
