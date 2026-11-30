@@ -1,0 +1,27 @@
+{
+  "id": "loc_whitefield_1863_michigan_terrace",
+  "type": "illustration",
+  "citation": "Edwin Whitefield, 'Michigan Terrace, Chicago', lithograph, Chicago, 1863. Library of Congress, Prints and Photographs Division, LC-DIG-pga-08317 (item 2003677755).",
+  "author": "Edwin Whitefield",
+  "date": "1863",
+  "describes_date": "1863",
+  "repository": "Library of Congress, Prints and Photographs Division; its 1024 px reproduction committed at data/sources/assets/landmarks_1871_t3886/loc_whitefield_1863_michigan_terrace.jpg.",
+  "url": "https://www.loc.gov/item/2003677755/",
+  "locator": "The whole print: the terrace's Michigan Avenue front over Lake Park, the owners of its houses named in the margin.",
+  "tier": 2,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "LOC rights advisory: 'No known restrictions on publication.'",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Viewed 2026-11-29 (T-3886); sha256 ebf860f1ae23fae0e13fc0e70747842456ea07dab1bae3ac7f68b567f2787762.",
+  "note": "Eight years before the fire; Terrace Row's eleven houses as built, with their owners' names.",
+  "what_it_supplies": [
+    "that the terrace was eleven houses, their owners in 1863",
+    "its pale front and cornice over Lake Park"
+  ],
+  "what_it_does_not_supply": [
+    "measured sizes",
+    "its state in 1871",
+    "colour"
+  ]
+}
