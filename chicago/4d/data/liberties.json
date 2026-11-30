@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1316,
+  "count": 1317,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -84547,6 +84547,36 @@
       ],
       "work_refs": [
         "T-3860"
+      ]
+    },
+    {
+      "id": "L-stock-yards-3874",
+      "title": "The Union Stock Yards south of the 1871 and 1904 context cities",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Union Stock Yards beyond the context cities' south edge. In 1871: a hundred acres of planked pens in blocks between gravel and cinder alleys against Halsted Street, south of the city limit at Egan Avenue, a third of the blocks under long sheds, the main avenue in from Halsted Street, the Exchange near the middle, the Hough House on Halsted Street, the railways' tracks and unloading platform on the north side, the Morris slaughter-house to the south-west, and Halsted Street carried on south of the limit. In 1904: the Yards from Fortieth Street to Forty-seventh, Halsted Street to the packing houses, two pens in five under sheds, the Exchange west of the gate, the Transit House, the Exchange Pavilion at Dexter Park with its dome, tracks and platforms on the north and west sides, and ten packing houses, Armour's among them, between the Yards and Ashland Avenue. Past the terrain's grid the ground stands at the land grade the terrain's skirt carries on at. Every pen, ground and building opens a card naming its sources."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 3, pp. 334-335 (the north half of Section 5 bought from John Wentworth, the rectangular layout of streets and alleys, the planked pens, the alleys of gravel and cinders, the Exchange near the centre, the Transit House formerly the Hough House on Halsted Street near the entrance, the Morris slaughter-house just south-west of the Yards in October 1871, the platforms and chutes of every railway, twenty-nine packing houses in the vicinity); Colbert and Chamberlin, pp. 166-167 (345 acres, 100 acres in pens, 45 for the hotel and other buildings, seven miles of streets and alleys, 1,500 open and 800 covered pens, the Hough House adjacent) and pp. 122 and 176 (on Halsted Street near the city's southern limit); Rand McNally's 1893 guide, pp. 169-172 (the district's bounds, its 420 acres, the gate at Exchange and Dexter Park avenues, the Exchange west of it, the Exchange Pavilion of 185 by 530 feet under an iron dome, Armour's works one block south of the main avenue)."
+        },
+        {
+          "label": "Limits",
+          "text": "Where in the half-section the 1871 pens stand, the blocks' size, which blocks are covered, the sheds' and buildings' heights, the tracks' sides, count and spacing, the platforms' places, the packing houses' number, spots and sizes, and the Exchange's and hotel's sizes are this project's, graded `inferred` or `reconstructed` on each card. The 1904 Yards are the 1893 guide's carried forward; changes between 1893 and 1904, the stone gate, the elevated roadways, the water tower and the stock-yards slip are not drawn, nor where the Yards' tracks join the railways' main lines. Each pen's floor (planks, mud, wet ground or straw), the stock in about half the pens and their coats, the gates left open in the fences, the sheds' breaks, the ragged worn ground round the yards and the 1904 packing district, and its fraying into the grass are drawn by a seeded hand for the look of worked ground, not from any plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3874"
       ]
     },
     {
