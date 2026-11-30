@@ -2940,14 +2940,14 @@
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2101_prairie"
     },
-    "house_2101_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "house_2101_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 97952,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e664d12ebc2b2a0d7fa8732f154ecb2f34636b02ce93ac3c586ff871cc91d27a",
+      "bytes": 188464,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "eb5efab23e95aa4026dce620c1ce0233fb42909dc6c57b285fc046f28eb5d4fe",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "house_2101_prairie_coach_house"
     },
     "house_2106_calumet__draft_1904.glb": {
