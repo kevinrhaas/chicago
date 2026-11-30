@@ -14,7 +14,11 @@
  *                                              here launches, the cloud way in follows the player's rights
  *                                              (waitlist, or Play from the cloud), Settings writes the
  *                                              town's own keys, music
- *                                              remembers on/off, no sideways scroll on the phone
+ *                                              remembers on/off, no sideways scroll on the phone; cloud
+ *                                              play asks first (T-3884): the cost sheet, and a second ask
+ *                                              when this computer plays well
+ *   node tools/test_launch_page.mjs --browser --shots DIR
+ *                                              also saves the cloud sheets at 1280x800 and 390x780
  *
  * No smoke part loads the front door, so the browser half is how a change to it is driven.
  */
@@ -89,6 +93,40 @@ rows = checkRows({ signals: {} });
 assert.equal(rows.gpu, 'no 3D drawing in this browser');
 console.log('PASS launch check words: ready, lower, cloud and blocked verdicts; chosen detail; slow links; graphics, memory and connection rows');
 
+// ---- Cloud play asks first (T-3884) --------------------------------------------------------
+const ask = await import(pathToFileURL(path.join(PORTAL, 'cloud-ask.js')).href);
+const { hereNote, askModel, capable, langHere, ASK_WORDS } = ask;
+assert.deepEqual(Object.keys(ASK_WORDS.es).sort(), Object.keys(ASK_WORDS.en).sort(), 'every English line of the cloud sheet has its Spanish');
+assert.deepEqual(Object.keys(ASK_WORDS.es.note).sort(), Object.keys(ASK_WORDS.en.note).sort(), 'every Play here note has its Spanish');
+const vReady = verdictFor(strong, cloudOn), vPeak = verdictFor({ ...strong, grade: 'peak', score: 95 }, cloudOn);
+const vLower = verdictFor(weak, cloudOn), vPoor = verdictFor(poor, cloudOn), vPoorNo = verdictFor(poor, noCloud), vBlocked = verdictFor({ ...strong, webgl2: false }, cloudOn);
+assert.equal(hereNote(null), 'On your computer · checking…');
+assert.equal(hereNote(null, {}, 'en', { failed: true }), 'On your computer · not measured');
+assert.equal(hereNote(vReady, strong), 'Runs well here · Full detail');
+assert.equal(hereNote(vPeak, { ...strong, grade: 'peak' }), 'Runs at its best here · Full detail');
+assert.equal(hereNote(vLower, weak), 'Playable here · Balanced detail');
+assert.equal(hereNote(vPoor, poor), 'Will struggle here · Light detail');
+assert.equal(hereNote(vPoorNo, poor), 'Will struggle here · Light detail', 'a poor computer without cloud play is told the same');
+assert.equal(hereNote(vBlocked, {}), 'This browser cannot draw the town');
+assert.equal(hereNote(vReady, strong, 'es'), 'Funciona bien aquí · detalle Completo');
+assert.equal(hereNote(vReady, strong, 'xx'), 'Runs well here · Full detail', 'an unknown language reads English');
+assert(capable(vReady) && capable(vPeak) && !capable(vLower) && !capable(vPoor) && !capable(vBlocked) && !capable(null));
+let m = askModel({ device: null });
+assert.equal(m.status, 'Cost · not free'); assert.match(m.text, /not free|Polecat team pays/); assert.match(m.text, /sad/); assert.match(m.device, /checking/);
+m = askModel({ device: { score: 31, grade: 'Low', gpu: 'Intel UHD Graphics 630', verdict: vLower, reading: weak } });
+assert.equal(m.lead, 'cloud', 'a weak computer leads with the cloud'); assert.equal(m.device, 'This computer · 31/100 · Low · Intel UHD Graphics 630'); assert.equal(m.deviceNote, 'Playable here · Balanced detail');
+m = askModel({ device: { score: 82, grade: 'Good', gpu: 'Apple M2', verdict: vReady, reading: strong } });
+assert.equal(m.lead, 'here', 'a good computer leads with Play here');
+m = askModel({ step: 'again', device: { score: 82, grade: 'Good', gpu: 'Apple M2', verdict: vReady, reading: strong } });
+assert.equal(m.status, 'This computer is good'); assert.equal(m.device, 'This computer · 82/100 · Good · Apple M2'); assert.equal(m.deviceNote, 'Runs well here · Full detail'); assert.match(m.text, /Full detail/); assert.equal(m.sub, 'Still want the cloud?'); assert.equal(m.cloud[0], 'Yes, use the cloud');
+m = askModel({ step: 'again', lang: 'es', device: { score: 82, grade: 'Good', gpu: 'Apple M2', verdict: vReady, reading: strong } });
+assert.equal(m.status, 'Esta computadora es buena'); assert.equal(m.device, 'Esta computadora · 82/100 · Bueno · Apple M2'); assert.equal(m.sub, '¿Todavía quieres la nube?');
+assert.equal(langHere({ location: { search: '?lang=es' } }), 'es');
+assert.equal(langHere({ location: { search: '' }, localStorage: { getItem: () => 'es' } }), 'es');
+assert.equal(langHere({ location: { search: '' }, localStorage: { getItem: () => null }, navigator: { language: 'es-MX' } }), 'es');
+assert.equal(langHere({ location: { search: '' }, localStorage: { getItem: () => null }, navigator: { language: 'en-US' } }), 'en');
+console.log('PASS cloud play asks first: Play here notes for every verdict, the cost sheet, the second ask on a good computer, Spanish');
+
 // ---- The page ----------------------------------------------------------------------------
 const html = fs.readFileSync(path.join(PORTAL, 'index.html'), 'utf8');
 const tiles = [...html.matchAll(/<div class="year-tile" data-year="(\d{4})"[^>]*><a class="tile-face" href="(\d{4})\/">([^]*?)<\/a>(<div class="tile-depart"[^]*?<\/div>)<\/div>/g)].map(([all, year, href, body, depart]) => [all, href, year, body, depart]);
@@ -110,7 +148,8 @@ for (const [, href, year, body, depart] of tiles) {
 for (const f of fs.readdirSync(path.join(PORTAL, 'stills'))) check(f === 'SOURCES.md' || /^(1835|1904|1812|1871)(-800)?\.webp$/.test(f), `stills/${f} is shipped but no tile uses it`);
 check(!/year-tile is-selected/.test(html) && /<body[^>]*data-selected=""/.test(html), 'a tile starts selected; the page opens on Chicago 4D with no year chosen');
 check(!/id="play"|id="play-cloud"/.test(html), 'a separate Play or cloud button is back above the years; the tiles carry them (T-3849)');
-for (const id of ['music-toggle', 'settings-open', 'account-open', 'admin-open', 'check', 'check-meter', 'verdict-title', 'hero-verdict', 'settings', 'account', 'admin', 'launching', 's-skins', 'set-detail', 'set-lang', 'set-music', 'admin-body']) {
+for (const id of ['music-toggle', 'settings-open', 'account-open', 'admin-open', 'check', 'check-meter', 'verdict-title', 'hero-verdict', 'settings', 'account', 'admin', 'launching', 's-skins', 'set-detail', 'set-lang', 'set-music', 'admin-body',
+  'cloud-ask', 'cloud-ask-title', 'cloud-ask-status', 'cloud-ask-text', 'cloud-ask-sub', 'cloud-ask-device', 'cloud-ask-here', 'cloud-ask-go']) {
   check(html.includes(`id="${id}"`), `#${id} is missing`);
 }
 check((html.match(/<i><\/i>/g) || []).length === 20, 'the meter has twenty segments');
@@ -195,7 +234,9 @@ if (process.argv.includes('--browser')) {
       assert.deepEqual(await hero(), { year: '1835', state: 'LOCK NOMINAL', selected: 1, open: '1835' }, `${name}: selecting 1835`);
       check(page.url() === base, `${name}: the first ${phone ? 'tap' : 'click'} left the page`);
       check((await railAt()) === railBox, `${name}: choosing a year moved the tiles (${railBox} → ${await railAt()})`);
-      check(/On your computer/.test(await page.locator('.year-tile[data-year="1835"] .depart-here').textContent()), `${name}: Play here does not say it runs on this computer`);
+      const hereSays = await page.locator('.year-tile[data-year="1835"] .depart-here small').textContent();
+      const heads = Object.values(ASK_WORDS.en.note).map((w) => w.split(' · ')[0]);
+      check(heads.includes(hereSays.split(' · ')[0]) && !/checking/.test(hereSays), `${name}: Play here says "${hereSays}", not the check's recommendation`);
       if (!phone) {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(600);
@@ -252,8 +293,72 @@ if (process.argv.includes('--browser')) {
     await page.waitForFunction(() => document.getElementById('account-open').classList.contains('is-in'), null, { timeout: 20000 });
     const words = await page.evaluate(() => [...document.querySelectorAll('.depart-cloud')].map((b) => `${b.dataset.mode}:${b.querySelector('b').textContent}`));
     check(words.length === 4 && words.every((w) => w === 'play:Play from the cloud'), `with cloud play the tiles say ${words.join(' | ')}`);
+    // T-3884: Play from the cloud asks first; closing it starts nothing.
+    await page.waitForFunction(() => document.getElementById('check').dataset.state === 'done', null, { timeout: 60000 });
+    const tile1835 = page.locator('.year-tile[data-year="1835"]');
+    await tile1835.locator('.tile-face').tap({ position: { x: 30, y: 20 } });
+    await page.waitForTimeout(500);
+    await tile1835.locator('.depart-cloud').tap();
+    await page.waitForFunction(() => document.getElementById('cloud-ask').open, null, { timeout: 5000 });
+    const sheet = () => page.evaluate(() => ({ step: document.getElementById('cloud-ask').dataset.step, status: document.getElementById('cloud-ask-status').textContent,
+      text: document.getElementById('cloud-ask-text').textContent, device: document.getElementById('cloud-ask-device').textContent, veil: !document.getElementById('launching').hidden }));
+    let sh = await sheet();
+    check(sh.step === 'cost' && /COST · NOT FREE/i.test(sh.status) && /Polecat team/.test(sh.text) && /This computer · \d+\/100/.test(sh.device), `the cost sheet reads ${JSON.stringify(sh)}`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    sh = await sheet();
+    check(!(await page.evaluate(() => document.getElementById('cloud-ask').open)) && !sh.veil && page.url() === base, 'closing the cloud sheet still started something');
     check(!errors.length, `cloud player: page errors: ${errors.join(' | ')}`);
-    console.log('PASS launch page in the browser, cloud player: every year offers Play from the cloud');
+    console.log('PASS launch page in the browser, cloud player: every year offers Play from the cloud, and it asks first (the cost sheet, closing starts nothing)');
     await ctx.close();
+
+    // A good computer (its profile stood in): the sheet leads with Play here and asks once more.
+    const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '';
+    if (shots) fs.mkdirSync(shots, { recursive: true });
+    const STRONG_PROFILE = `export const CLASS_LABEL = {}; export const sharesSystemMemory = () => false;
+      export async function profileDevice() { await new Promise((r) => setTimeout(r, 400)); return { cls: 'strong', why: '', choice: { detail: 'full' }, signals: { webgl2: true, renderer: 'ANGLE Metal Renderer: Apple M5 Max', cores: 18, memoryGB: 8 } }; }
+      export function scoreProfile() { return { score: 91, grade: { id: 'peak', label: 'Peak' } }; }`;
+    for (const [label, viewport, phone, lang, strongPc] of [
+      ['desktop-strong', { width: 1280, height: 800 }, false, 'en', true], ['phone-strong', { width: 390, height: 780 }, true, 'en', true],
+      ['desktop-weak', { width: 1280, height: 800 }, false, 'en', false], ['phone-weak', { width: 390, height: 780 }, true, 'en', false],
+      ['desktop-strong-es', { width: 1280, height: 800 }, false, 'es', true]]) {
+      if (!shots && label !== 'desktop-strong') continue;
+      const c = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block', deviceScaleFactor: shots && !phone ? 2 : undefined });
+      await c.addInitScript((l) => { try { localStorage.setItem('chicago.lang', l); } catch { /* */ } }, lang);
+      await c.route('**/walk/js/sign-in.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const gateMode = () => 'on'; export const methodOf = () => 'google';
+        export async function signedInUser() { return { user: { uid: 't', email: 'player@example.com', displayName: 'Test player', isAnonymous: false, providerData: [], getIdToken: async () => 'x' }, auth: {}, authMod: { signOut: async () => {} } }; }
+        export async function signInGate() { return {}; }` }));
+      await c.route('**/walk/portal/launch-access.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export async function myRights() { return { rights: ["cloud"], waiting: false, cloudReady: true }; }' }));
+      if (strongPc) await c.route('**/walk/js/device-profile.js', (r) => r.fulfill({ contentType: 'text/javascript', body: STRONG_PROFILE }));
+      const p = await c.newPage();
+      const errs = [];
+      p.on('pageerror', (e) => errs.push(String(e)));
+      await p.goto(base);
+      await p.waitForFunction(() => document.getElementById('check').dataset.state === 'done' && document.getElementById('account-open').classList.contains('is-in'), null, { timeout: 60000 });
+      const t = p.locator('.year-tile[data-year="1904"]');
+      if (phone) await t.locator('.tile-face').tap({ position: { x: 30, y: 20 } }); else await t.locator('.tile-face').click({ position: { x: 30, y: 20 } });
+      await p.waitForTimeout(900);
+      if (shots) await p.screenshot({ path: path.join(shots, `${label}-1-tile.png`) });
+      await t.locator('.depart-cloud').click();
+      await p.waitForFunction(() => document.getElementById('cloud-ask').open, null, { timeout: 5000 });
+      await p.waitForTimeout(400);
+      if (shots) await p.screenshot({ path: path.join(shots, `${label}-2-cost.png`) });
+      const lead = await p.evaluate(() => document.querySelector('#cloud-ask .is-lead')?.id);
+      await p.locator('#cloud-ask-go').click();
+      await p.waitForTimeout(400);
+      if (strongPc) {
+        check(lead === 'cloud-ask-here', `${label}: a good computer's cost sheet leads with ${lead}`);
+        const st = await p.evaluate(() => ({ open: document.getElementById('cloud-ask').open, step: document.getElementById('cloud-ask').dataset.step, status: document.getElementById('cloud-ask-status').textContent, device: document.getElementById('cloud-ask-device').textContent }));
+        check(st.open && st.step === 'again' && (lang === 'es' ? /ES BUENA/i : /IS GOOD/i).test(st.status) && /91\/100/.test(st.device), `${label}: no second ask on a good computer (${JSON.stringify(st)})`);
+        if (shots) await p.screenshot({ path: path.join(shots, `${label}-3-again.png`) });
+        await p.locator('#cloud-ask-here').click();
+        await p.waitForURL(`${base}1904/`, { timeout: 10000 });
+      } else {
+        check(!(await p.evaluate(() => document.getElementById('cloud-ask').open)), `${label}: a weak computer was asked twice`);
+      }
+      check(!errs.length, `${label}: page errors: ${errs.join(' | ')}`);
+      await c.close();
+    }
+    console.log(`PASS launch page in the browser, cloud sheet: a good computer is told so and asked once more, Play here from the sheet plays here${shots ? `; shots in ${shots}` : ''}`);
   } finally { await browser.close(); server.close(); }
 }

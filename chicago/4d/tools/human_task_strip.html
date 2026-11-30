@@ -82,6 +82,17 @@ try {
     if (draw) render();
     return clock;
   };
+  // A walk of `m` metres along the heading over `seconds`, the work set down for it and taken up at
+  // its end (the haul's places, human-tasks.js `haul`).
+  api.walk = (m, seconds = 2) => {
+    actor.setState('walking');
+    const n = Math.max(1, Math.round(seconds * 30)), h = actor.heading * Math.PI / 180;
+    for (let i = 0; i < n; i++) { actor.e += Math.sin(h) * m / n; actor.n += Math.cos(h) * m / n; actor.place(); layer.update(1 / 30, camera, null, 1 / 30); clock += 1 / 30; }
+    actor.setState('working');
+    render();
+    return clock;
+  };
+  api.turn = (deg) => { actor.heading = (actor.heading + deg + 360) % 360; actor.place(); render(); };
   api.snap = () => renderer.domElement.toDataURL('image/jpeg', 0.88);
   api.setTask(q.get('task') ?? 'weed');
   for (let i = 0; i < 600 && !actor.body; i++) { layer.update(0, camera, null, 0); await new Promise((r) => setTimeout(r, 50)); }
