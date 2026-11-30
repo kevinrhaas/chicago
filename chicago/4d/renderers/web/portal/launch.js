@@ -116,13 +116,38 @@ if (!reduced.matches) {
   }, 9000);
 }
 backdrop = tiles[0]?.dataset.year || '';
+// T-3889 (owner, 2026-11-29: "some nice animation tile swirl spin"): the chosen tile spins away
+// and the time portal opens from where it was (walk/css/time-portal.css), the page behind it falls
+// back, and the year opens on the same portal, so the trip reads as one shot. The transfer stamp is
+// the one the Observatory's jump leaves (js/skin.js): the year knows it was arrived at, and may let
+// its sound start without another tap.
+const DEPART_MS = 820;
+function openPortal(tile) {
+  const veil = $('#launching');
+  const r = tile?.getBoundingClientRect?.();
+  if (r) { veil.style.setProperty('--tp-x', `${Math.round(r.left + r.width / 2)}px`); veil.style.setProperty('--tp-y', `${Math.round(r.top + r.height / 2)}px`); }
+  veil.classList.remove('is-closing');
+  veil.hidden = false;
+  if (!reduced.matches) { veil.classList.remove('is-opening'); void veil.offsetWidth; veil.classList.add('is-opening'); }
+}
+function closePortal() {
+  const veil = $('#launching');
+  if (veil.hidden) return;
+  if (reduced.matches) { veil.hidden = true; return; }
+  veil.classList.add('is-closing');
+  setTimeout(() => { veil.hidden = true; veil.classList.remove('is-closing', 'is-opening'); }, 450);
+}
 function launch(href, year) {
   const veil = $('#launching');
   if (!veil.hidden) return;
+  const tile = tiles.find((t) => t.dataset.year === year);
   $('#launching-year').textContent = year;
-  veil.hidden = false;
-  musicFade(0, 500);
-  setTimeout(() => location.assign(href), reduced.matches ? 0 : 650);
+  try { sessionStorage.setItem('chicago4d.transfer', String(Date.now())); } catch { /* private mode */ }
+  if (!reduced.matches && tile) { tile.classList.add('is-departing'); document.body.classList.add('is-departing'); }
+  // The tile is half-way round before the portal opens out of it.
+  setTimeout(() => openPortal(tile), reduced.matches ? 0 : 260);
+  musicFade(0, DEPART_MS);
+  setTimeout(() => location.assign(href), reduced.matches ? 0 : DEPART_MS + 180);
 }
 // A tap focuses the tile too, so a focus only chooses when it came from the keyboard
 // (:focus-visible), or the first tap would launch.
@@ -150,7 +175,11 @@ addEventListener('keydown', (e) => {
   choose('');
 });
 // Back from a year with the browser's Back button: the page comes from the cache, veiled.
-addEventListener('pageshow', (e) => { if (e.persisted) $('#launching').hidden = true; });
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  const veil = $('#launching'); veil.hidden = true; veil.classList.remove('is-opening', 'is-closing');
+  document.body.classList.remove('is-departing'); for (const t of tiles) t.classList.remove('is-departing');
+});
 
 // ---- Music ---------------------------------------------------------------------------------
 let audio = null, audioSrc = null;
@@ -370,16 +399,21 @@ async function cloudClick(tile) {
   // The veil only when there is a starter to wait on; otherwise the tile's line says why not.
   const live = !!config?.streamStarter;
   line.textContent = 'REQUESTING A CLOUD MACHINE';
-  if (live) { veil.hidden = false; musicFade(0, 500); }
+  // The portal opens out of the tile first; the cloud machine's own start-up fades in over it
+  // (cloud-boot.js), and fades back into it when the stream is ready, so nothing cuts.
+  if (live) { openPortal(tile); musicFade(0, 500); }
   const r = access?.startCloud ? await access.startCloud({ year, account: state.account, config,
     progress: (s) => { line.textContent = `STARTING A CLOUD MACHINE · ${s} S · USUALLY ABOUT A MINUTE`; } }).catch(() => null) : null;
   if (r?.ok) {
     // Long enough to read what they were given before the stream takes the page.
     line.textContent = `CLOUD MACHINE READY · ${r.machine || 'CONNECTING'}`;
+    try { sessionStorage.setItem('chicago4d.transfer', String(Date.now())); } catch { /* private mode */ }
+    if (veil.hidden) openPortal(tile);
+    setTimeout(() => document.querySelector('.cboot')?.classList.add('is-leaving'), 1500);
     setTimeout(() => location.assign(r.link), 2200);
     return;
   }
-  veil.hidden = true;
+  closePortal();
   line.textContent = 'LOCK CONFIRMED · LOADING THE TOWN';
   tileSay(tile, r?.title || 'Cloud play did not start · try again');
 }

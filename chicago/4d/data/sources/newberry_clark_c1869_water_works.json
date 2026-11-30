@@ -1,0 +1,26 @@
+{
+  "id": "newberry_clark_c1869_water_works",
+  "type": "photograph",
+  "citation": "Clark, C. R. (Charles R.). Chicago pre-fire, Water Works. Photograph (stereo half on a card), about 1869. The Newberry Library, Chicago and the Midwest collection, NBY 1382.",
+  "author": "C. R. (Charles R.) Clark",
+  "date": "1869",
+  "describes_date": "1869/1871-10-08",
+  "repository": "The Newberry Library, via CARLI Digital Collections (nby_chicago 1382); a copy on Wikimedia Commons ('File:Chicago pre-fire, Water Works (NBY 1382).jpg')",
+  "url": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/1382",
+  "locator": "The whole view: the pumping works and the Water Tower from across Chicago Avenue, the ground before them to the street.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph of about 1869, public domain by age; the Newberry makes its collections available for any lawful purpose without licensing or permission fees (Commons: PD-old-70-expired, CC-PD-Mark).",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3870) at 2400 pixels wide through CARLI's IIIF image server and in the Commons copy. The catalogue dates it 1860/1869; the Water Tower is finished in it, so it is of 1869 or later, before the fire. No pixels are used in the scene.",
+  "note": "The ground before the works and round the tower lies graded and bare, not grassed: flat made ground behind a stone kerb and a pale walk along the street, dressed stone blocks lying at the kerb toward the corners, steps up to the doors, a hydrant at the kerb and two or three young bare trees. T-3870 draws the two grounds so.",
+  "what_it_supplies": [
+    "that the Water Works' ground was bare graded earth, not lawn, in about 1869-71",
+    "the stone kerb, the dressed blocks lying at it, the steps to the doors and the young trees"
+  ],
+  "what_it_does_not_supply": [
+    "the walks' lines inside the grounds, which the view sees edge-on",
+    "the ground east of the works and north of the tower"
+  ]
+}

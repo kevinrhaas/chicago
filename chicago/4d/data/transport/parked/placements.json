@@ -764,6 +764,40 @@
             0.295
           ]
         }
+      },
+      {
+        "id": "union_depot_canal_wagon_1",
+        "model": "farm_box_w01",
+        "name": "Wagon at the Union Depot (stand-in)",
+        "belongs_to": null,
+        "location": "Canal Street, at the kerb before the Union Depot's long front",
+        "at_local_enu_m": [
+          -142.29,
+          -588.42
+        ],
+        "bearing_deg": 179.2,
+        "source_ids": [
+          "newberry_clark_union_depot_nby1313"
+        ],
+        "liberty": "L-union-depot-dress-3879",
+        "note": "C. R. Clark's pre-fire photograph of the Union Depot shows wagons standing in the street before its long front: a canvas-topped van, open wagons and a dray. This is the project's photographic farm-box wagon standing in for one of them, at a stand chosen here at the Canal Street kerb. Its form is the 1835 type's, a stand-in; maker, owner, load and team are not identified, and it is reconstructed."
+      },
+      {
+        "id": "union_depot_canal_wagon_2",
+        "model": "farm_box_w01",
+        "name": "Wagon at the Union Depot (stand-in)",
+        "belongs_to": null,
+        "location": "Canal Street, at the kerb by the Union Depot's tower",
+        "at_local_enu_m": [
+          -142.01,
+          -606.92
+        ],
+        "bearing_deg": 359.2,
+        "source_ids": [
+          "newberry_clark_union_depot_nby1313"
+        ],
+        "liberty": "L-union-depot-dress-3879",
+        "note": "C. R. Clark's pre-fire photograph of the Union Depot shows wagons standing in the street before its long front: a canvas-topped van, open wagons and a dray. This is the project's photographic farm-box wagon standing in for one of them, at a stand chosen here at the Canal Street kerb. Its form is the 1835 type's, a stand-in; maker, owner, load and team are not identified, and it is reconstructed."
       }
     ],
     "1904": [

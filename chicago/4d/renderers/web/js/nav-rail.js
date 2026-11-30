@@ -19,6 +19,10 @@
  *     inRail: false,                 // optional (T-3629): registered and opened by code or
  *                                    // a link (Jump from the year chip, Move from Settings),
  *                                    // but no icon of its own on the rail
+ *     expert: true,                  // optional (T-3897): its rail icon shows only in Expert
+ *                                    // mode (js/researcher.js); in the simple Navigator it is
+ *                                    // off the rail as `inRail: false` is, and still opens by
+ *                                    // code or a link (Inspect from E, a tap or its key)
  *     glow: (ctx) => bool,           // optional: the icon glows (the Confidence view is on)
  *     // Then ONE of:
  *     panel: 'nav-home',             // an element already in the page (Home)
@@ -97,7 +101,11 @@ export function createRail({
   now = () => (globalThis.performance?.now?.() ?? Date.now()),
   wait = (fn, ms) => setTimeout(fn, ms),
   max = MAX_ICONS,
+  // T-3897: is Expert mode on? Read at every evaluate, so the switch needs no wiring here.
+  expert = () => !!doc?.documentElement?.hasAttribute?.('data-researcher-mode'),
 } = {}) {
+  /** Off the rail: registered with `inRail: false`, or an Expert mode app while it is off. */
+  const offRail = (app) => app.inRail === false || (!!app.expert && !expert());
   const apps = new Map(); // id → { app, button, shown, leaveAt, panel, mounted, module }
   const seen = readSeen(storage);
   // T-2622 (§14 Accessibility): the rail is a tablist and each app a tab of it, its
@@ -122,7 +130,7 @@ export function createRail({
   // while either is open, without calling its visible fallback the selected app.
   // A contextual icon that leaves, or an app that unregisters, must not strand it.
   function syncTabStop() {
-    const eligible = (s) => s?.shown && s.app.inRail !== false && !s.button.hidden;
+    const eligible = (s) => s?.shown && !offRail(s.app) && !s.button.hidden;
     const next = [apps.get(current), apps.get(tabStop), apps.get('home'),
       ...railOrder([...apps.values()].map((s) => s.app)).map((a) => apps.get(a.id))].find(eligible);
     tabStop = next?.app.id ?? null;
@@ -154,8 +162,8 @@ export function createRail({
     dot.className = 'nav-app-dot';
     dot.setAttribute('aria-hidden', 'true');
     b.append(dot);
-    b.hidden = !!app.when || app.inRail === false;
-    if (app.inRail === false) b.classList.add('nav-app-off-rail');
+    b.hidden = !!app.when || offRail(app);
+    if (offRail(app)) b.classList.add('nav-app-off-rail');
     b.addEventListener('click', () => { void select(app.id, { by: 'hand' }); });
     return b;
   }
@@ -203,7 +211,7 @@ export function createRail({
   function slide(s, on) {
     const b = s.button;
     b.classList.remove('is-entering', 'is-leaving');
-    if (s.app.inRail === false) { b.hidden = true; return; }
+    if (offRail(s.app)) { b.hidden = true; return; }
     if (on) {
       b.hidden = false;
       if (!reduced()) {
@@ -243,6 +251,10 @@ export function createRail({
       let badge = false, glow = false;
       try { badge = !!s.app.badge?.(ctx); } catch { /* a badge is decoration */ }
       try { glow = !!s.app.glow?.(ctx); } catch { /* so is a glow */ }
+      // T-3897: Expert mode turned on or off since the last look: an app it holds steps on or off.
+      const off = offRail(s.app);
+      s.button.classList.toggle('nav-app-off-rail', off);
+      if (s.shown && !s.button.classList.contains('is-leaving') && s.button.hidden !== off) s.button.hidden = off;
       s.button.classList.toggle('is-badged', badge);
       s.button.classList.toggle('is-glowing', glow);
       describe(s);
@@ -388,7 +400,7 @@ export function createRail({
   // its own: some apps are launches that dock the device.
   list?.addEventListener?.('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const tabs = railOrder([...apps.values()].map((s) => s.app)).map((a) => apps.get(a.id)).filter((s) => s.shown && s.app.inRail !== false).map((s) => s.button);
+    const tabs = railOrder([...apps.values()].map((s) => s.app)).map((a) => apps.get(a.id)).filter((s) => s.shown && !offRail(s.app)).map((s) => s.button);
     const at = tabs.indexOf(e.target);
     if (at < 0) return;
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -423,7 +435,7 @@ export function createRail({
     tab: (id) => apps.get(id)?.button ?? null,
     /** For the harness: what the rail shows, in order. */
     shown() {
-      return railOrder([...apps.values()].map((s) => s.app)).filter((a) => apps.get(a.id).shown && a.inRail !== false).map((a) => a.id);
+      return railOrder([...apps.values()].map((s) => s.app)).filter((a) => apps.get(a.id).shown && !offRail(a)).map((a) => a.id);
     },
     snapshot() {
       return railOrder([...apps.values()].map((s) => s.app)).map((a) => {

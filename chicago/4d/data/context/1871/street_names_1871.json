@@ -76,6 +76,1506 @@
  },
  "rules": [
   {
+   "modern": "N Lincoln Park W",
+   "name": "Franklin Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Franklin' on the 1870 map at this line. Later Lincoln Park West.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Dearborn Pkwy",
+   "name": "Dearborn Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'N. Dearborn' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N State Pkwy",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: inside the Catholic cemetery the 1870 map draws between Dearborn Street and the lake, north of Schiller; laid out after its removal.",
+   "where": {
+    "n": [
+     2330,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N State Pkwy",
+   "name": "Wolcott Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Wolcott' on the 1870 map at this line. North State Street from 1870s renumbering.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Astor St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: inside the Catholic cemetery the 1870 map draws between Dearborn Street and the lake, north of Schiller; laid out after its removal.",
+   "where": {
+    "n": [
+     2330,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Stone St",
+   "name": "Stone Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Stone' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Ritchie Ct",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Sandburg Ter",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later. (Carl Sandburg Village, 1960s).",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N La Salle Dr Er",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N LaSalle Dr",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: north of North Avenue the 1870 map shows the city cemetery here; LaSalle's run on to Clark Street came later.",
+   "where": {
+    "n": [
+     2725,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Wieland St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N North Park Ave",
+   "name": "Franklin Street",
+   "basis": "edwards_1871",
+   "note": "T-3896: Edwards' 1871 church list places the Immaculate Conception on 'N. Franklin near Schiller', and the 1870 map letters 'Franklin' on this line's continuation north of North Avenue (Lincoln Park West); its lettering here cannot be read at the scan's resolution. Later North Park Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Crilly Ct",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later. (Crilly Court, 1885).",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Orleans St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     3480,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Meyer Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Fern Ct",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N St Michaels Ct",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Schick Pl",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Hudson Ave",
+   "name": "Church Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Church' on the 1870 map at this line. Later Hudson Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Cleveland Ave",
+   "name": "Hurlbut Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Hurlbut' on the 1870 map at this line. Later Cleveland Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Commonwealth Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Cambridge Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Geneva Ter",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Mohawk St",
+   "name": "Mohawk Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Mohawk' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Vine St",
+   "name": "Vine Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Vine St.' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Howe St",
+   "name": "Howe Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Howe St.' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Orchard St",
+   "name": "Orchard Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Orchard' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Burling St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws one unbroken block here, Webster to Belden; Burling ran on north later.",
+   "where": {
+    "n": [
+     3925,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Burling St",
+   "name": "Burling Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Burling' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Dayton St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: north of Center Street the 1870 map shows the 16th Ward's land unsubdivided between Sheffield and Halsted.",
+   "where": {
+    "n": [
+     3525,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Dayton St",
+   "name": "Dayton Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Dayton' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Fremont St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: north of Center Street the 1870 map shows the 16th Ward's land unsubdivided between Sheffield and Halsted.",
+   "where": {
+    "n": [
+     3525,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Fremont St",
+   "name": "Fremont Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Fremont St.' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Bissell St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: north of Center Street the 1870 map shows the 16th Ward's land unsubdivided between Sheffield and Halsted.",
+   "where": {
+    "n": [
+     3525,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Bissell St",
+   "name": "Bissell Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Bissel' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Sheffield Ave",
+   "name": "Sheffield Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Sheffield' on the 1870 map at this line. and 'Avenue' along it.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Kenmore Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Seminary Ave",
+   "name": "Fabius Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Fabius St.' on the 1870 map at this line. Later Seminary Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Clifton Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Racine Ave",
+   "name": "Racine Road",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Racine' on the 1870 map at this line. south of Asylum Place and 'Road' north of it.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Magnolia Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     3880,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Magnolia Ave",
+   "name": "Lewis Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Lewis' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Lakewood Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     3880,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Lakewood Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Wayne Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Southport Ave",
+   "name": "Southport Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Southport' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Janssen Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Greenview Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Bosworth Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Dominick St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Ashland Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: north of North Avenue the 1870 map shows the North Branch and its low ground on this line; Reuben Street stopped at North Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Maud Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Marcey St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Poe St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Kingsbury St",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: north of North Avenue the 1870 map draws no street along the river bank here.",
+   "where": {
+    "n": [
+     2700,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Kingsbury St",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution. It runs along the North Branch Canal's east side.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Ogden Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later. (Ogden Avenue's diagonal cut north of Division, 1920s).",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Hooker St",
+   "name": "Hooker Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Hooker' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Hickory Ave",
+   "name": "Hickory Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Hickory' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Cherry Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Clybourn Ave",
+   "name": "Clybourn Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Clybourn' on the 1870 map at this line. and 'Avenue' along it.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Lincoln Ave",
+   "name": "Lincoln Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Lincoln Av.' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Stockton Dr",
+   "name": null,
+   "basis": "made_land",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Cannon Dr",
+   "name": null,
+   "basis": "made_land",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E Scott St",
+   "name": "Scott Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Scott' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Scott St",
+   "name": "Vedder Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Vedder' on the 1870 map at this line. between Halsted and Larrabee; later part of Scott Street.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -450
+    ]
+   }
+  },
+  {
+   "modern": "W Scott St",
+   "name": "Granger Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Granger' on the 1870 map at this line. west of Wells; later part of Scott Street.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E Goethe St",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: east of State the 1870 map's lettering beside this line is not certain to be its own.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Goethe St",
+   "name": "Goethe Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Goethe' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E Banks St",
+   "name": "Banks Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Banks' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Evergreen Ave",
+   "name": "Rees Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Rees St.' on the 1870 map at this line. west of Larrabee; later Evergreen Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -450
+    ]
+   }
+  },
+  {
+   "modern": "W Evergreen Ave",
+   "name": "Sigel Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Sigel' on the 1870 map at this line. Later Evergreen Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E Schiller St",
+   "name": "Schiller Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Schiller St.' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Schiller St",
+   "name": "Schiller Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Schiller' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Blackhawk St",
+   "name": "Blackhawk Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Blackhawk' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Eastman St",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E Burton Pl",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: inside the Catholic cemetery the 1870 map draws between Dearborn Street and the lake, north of Schiller; laid out after its removal.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Burton Pl",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Weed St",
+   "name": "Weed Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Weed St.' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "N Sandburg Ter",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Germania Pl",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E LaSalle Dr",
+   "name": null,
+   "basis": "made_land",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W LaSalle Dr",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map shows the city cemetery here; this curve came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W North Ave",
+   "name": "North Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'North' on the 1870 map at this line. and 'Avenue'.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W North Blvd",
+   "name": "North Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'North Avenue' on the 1870 map at this line. east of Clark, along the cemetery's south side.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "E North Ave",
+   "name": "North Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'North Avenue' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Concord Pl",
+   "name": "Kerr Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Kerr' on the 1870 map at this line. Later Concord Place.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -940
+    ]
+   }
+  },
+  {
+   "modern": "W Concord Pl",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: between Halsted and Larrabee the 1870 map draws unbroken blocks on this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -940,
+     -450
+    ]
+   }
+  },
+  {
+   "modern": "W Concord Pl",
+   "name": "Starr Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Starr' on the 1870 map at this line. Later Concord Place.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -100,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Concord Pl",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Eugenie St",
+   "name": "Linden Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Linden' on the 1870 map at this line. Later part of Eugenie Street.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -150
+    ]
+   }
+  },
+  {
+   "modern": "W Eugenie St",
+   "name": "Eugenie Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Eugenie' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     0,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Eugenie St",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W St Paul Ave",
+   "name": "Florimond Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Florimond' on the 1870 map at this line. Later St. Paul Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Willow St",
+   "name": "Willow Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Willow' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -450
+    ]
+   }
+  },
+  {
+   "modern": "W Willow St",
+   "name": "Loewe Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Loewe St.' on the 1870 map at this line. Later part of Willow Street.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -250,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Willow St",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Menomonee St",
+   "name": "Menomonee Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Menomonee' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Wisconsin St",
+   "name": "Clay Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Clay St.' on the 1870 map at this line. Later part of Wisconsin Street.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -830
+    ]
+   }
+  },
+  {
+   "modern": "W Wisconsin St",
+   "name": "Wisconsin Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Wisconsin' on the 1870 map at this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Cortland St",
+   "name": "Clybourn Place",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Clybourn Pl.' on the 1870 map at this line. Later Cortland Street.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Armitage Ave",
+   "name": "Center Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Center' on the 1870 map at this line. Later Armitage Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Mclean Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Dickens Ave",
+   "name": "Grape Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Grape' on the 1870 map at this line. Later part of Dickens Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -1650
+    ]
+   }
+  },
+  {
+   "modern": "W Dickens Ave",
+   "name": "Sophia Street",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Sophia' on the 1870 map at this line. Later part of Dickens Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -850,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Dickens Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Dickens Blvd",
+   "name": null,
+   "basis": "made_land",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Dickens Dr",
+   "name": null,
+   "basis": "made_land",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Shakespeare Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Webster Ave",
+   "name": "Asylum Place",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Asylum' on the 1870 map at this line. east of the river ('Asylum Pl.' west of it). Later Webster Avenue.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -1640
+    ]
+   }
+  },
+  {
+   "modern": "W Webster Ave",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Webster Dr",
+   "name": null,
+   "basis": "made_land",
+   "note": "T-3896: a drive of the later Lincoln Park or lakefront; the 1870 map shows the park, cemetery or lake here.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Grant Pl",
+   "name": null,
+   "basis": "unread",
+   "note": "T-3896: the 1870 map draws this street; its lettering cannot be read at the scan's resolution.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Kemper Pl",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Belden Ave",
+   "name": "Belden Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Beldon Av.' on the 1870 map at this line. between Clybourn Avenue and Southport.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -9999,
+     -2040
+    ]
+   }
+  },
+  {
+   "modern": "W Belden Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: between Southport and Halsted the 1870 map draws unbroken blocks on this line.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ],
+    "e": [
+     -2040,
+     -860
+    ]
+   }
+  },
+  {
+   "modern": "W Belden Ave",
+   "name": "Belden Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Beldon' on the 1870 map at this line. east of Halsted.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Medill Ave",
+   "name": null,
+   "basis": "later",
+   "note": "T-3896: the 1870 map draws no street on this line; it came later.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Fullerton Ave",
+   "name": "Fullerton Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Fullerton' on the 1870 map at this line. and 'Avenue'.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
+   "modern": "W Fullerton Pkwy",
+   "name": "Fullerton Avenue",
+   "basis": "mitchell_1870",
+   "note": "T-3896: lettered 'Avenue' on the 1870 map at this line. on Fullerton's line east of Halsted.",
+   "where": {
+    "n": [
+     1895,
+     9999
+    ]
+   }
+  },
+  {
    "modern": "W Lake St",
    "name": "Lake Street",
    "basis": "plat",

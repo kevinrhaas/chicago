@@ -27,7 +27,8 @@
  * some variation in their clothing appearance"*. A garment may also carry, in the same program:
  *
  *  - a woven or printed PATTERN: stripe, check, dot, sprig (a calico's small flower), damask
- *    (a tonal figure in the weave), plaid or pin stripe, in a second colour, run round the body
+ *    (a tonal figure in the weave), plaid or pin stripe, and for men's suitings (T-3553, 2026-11-29)
+ *    herringbone and windowpane, in a second colour, run round the body
  *    so a skirt's stripes fall down its gores; faded to its mean colour before it can alias;
  *  - up to four TRIMS laid round the garment at a height: a ribbon or velvet band, a band of lace
  *    (openwork net and scalloped edge over a shadowed underlayer), soutache braid in scrolls,
@@ -83,9 +84,15 @@ export function hatFor(name) {
   if (/tuque|knit|wool/.test(name)) return CLOTHS.wool;
   return HATS.felt;
 }
+/** T-3553 (men's ties, the owner 2026-11-29: "vary the tie patterns"): a man's silk at his neck
+ * (a four-in-hand, a stock or cravat, a frock coat's lapel facings), a fine-ribbed silk, so the
+ * figure a tie is dealt (human-menswear.js) is drawn on it as on any cloth; a neckerchief a cotton. */
+export const NECK_SILK = Object.freeze({ pitch_m: .0009, weave: .5, heather: .03, rumple: .4, sheen: .3, twill: 1 });
 export function clothFor(material) {
   const name = material?.name ?? '';
   if (/^headwear__/.test(name)) return HATS[material.userData?.chiHat] ?? hatFor(name);
+  if (/^accessory__(silk_tie|lapel_silk|silk_stock|cravat)/.test(name)) return NECK_SILK;
+  if (/^accessory__neckerchief/.test(name)) return CLOTHS.linen;
   if (!/^garment_/.test(name)) return null;
   if (/deerskin|buckskin|leather/.test(name)) return null;   // hide has no weave (T-3466)
   if (/wool|stroud|broadcloth|coat|waistcoat|vest|jacket/.test(name)) return CLOTHS.wool;
@@ -217,7 +224,20 @@ const COLOR = `
         float b = chiFinStripe( q.y, 0.34, fw ) + 0.6 * chiFinStripe( q.y * 4.0 + 0.3, 0.2, fw * 4.0 );
         cover = clamp( ( a + b ) * 0.5, 0.0, 1.0 ); mean = 0.45;
       }
-      else { cover = chiFinStripe( q.x, 0.12, fw ); mean = 0.12; }
+      else if ( kind < 7.5 ) { cover = chiFinStripe( q.x, 0.12, fw ); mean = 0.12; }
+      else if ( kind < 8.5 ) {
+        // T-3553 (men's suitings): a herringbone, the twill's wales turned each way in columns,
+        // read as a tonal zigzag; a column a repeat wide, the wales a quarter of it apart.
+        float col = floor( q.x ), sgn = mod( col, 2.0 ) * 2.0 - 1.0;
+        cover = chiFinStripe( q.y * 4.0 + sgn * fract( q.x ) * 2.0, 0.5, fw * 6.0 ); mean = 0.5;
+      }
+      else {
+        // A windowpane over a small check (a Glen or overcheck): thin lines each way a repeat
+        // apart, over a faint check a sixth of it.
+        float a = chiFinStripe( q.x, 0.07, fw ), b = chiFinStripe( q.y, 0.07, fw );
+        float c = 0.5 * ( chiFinStripe( q.x * 6.0, 0.5, fw * 6.0 ) + chiFinStripe( q.y * 6.0, 0.5, fw * 6.0 ) );
+        cover = clamp( max( a, b ) + 0.3 * c * clamp( 1.6 - fw * 18.0, 0.0, 1.0 ), 0.0, 1.0 ); mean = 0.28;
+      }
       cover = mix( mean, cover, fade ) * chiFinPat.z;
       // A damask is the cloth's own colour, figured by its weave: lighter, and glossier.
       if ( kind > 4.5 && kind < 5.5 ) { diffuseColor.rgb = mix( base, chiFinPatRgb, cover ); chiFinGloss += cover * 0.35; }

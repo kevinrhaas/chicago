@@ -128,6 +128,21 @@ export function createTargetTag({
     tagEl.replaceChildren(a, b);
   }
 
+  /** T-3897: the simple Navigator has one thing to read where you look, not a tag and a key:
+   * the key names what it opens ("Glessner House"), and css/skins.css shows that name in place
+   * of the word Inspect and puts the tag away. Expert mode keeps the tag and the word. */
+  function keyName(t) {
+    const doc = keyEl?.ownerDocument;
+    if (!doc?.createElement || !keyEl.querySelector || !keyEl.insertBefore) return;
+    let n = keyEl.querySelector('.ik-name');
+    if (!n) {
+      n = doc.createElement('span');
+      n.className = 'ik-name';
+      keyEl.insertBefore(n, keyEl.querySelector('.ik-kbd') ?? null);
+    }
+    n.textContent = tagName(t);
+  }
+
   /** Docked on the right and naming only the address the card shows: say nothing. */
   const repeats = (t) => where === 'right' && !!t && sameAddress(tagName(t), addresses?.() ?? []);
 
@@ -161,7 +176,10 @@ export function createTargetTag({
     }
     if (keyEl) {
       keyEl.hidden = !t;
-      if (t) keyEl.setAttribute?.('aria-label', `Inspect ${said}`);
+      if (t) {
+        keyEl.setAttribute?.('aria-label', `Inspect ${said}`);
+        keyName(t);
+      }
     }
     if (!t || fresh) stopFade();
     if (t && fresh && holding === 'fade') arm(t);

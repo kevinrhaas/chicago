@@ -1,0 +1,26 @@
+{
+  "id": "chicago_municipal_code_1881",
+  "type": "legal",
+  "citation": "Municipal Code of Chicago: comprising the laws of Illinois relating to the city of Chicago, and the ordinances of the city council; codified and revised by Elliott Anthony. Chicago: Beach, Barnard & Co., 1881.",
+  "author": "City of Chicago (Elliott Anthony, codifier)",
+  "date": "1881",
+  "describes_date": "the general ordinances in force in 1881",
+  "repository": "Internet Archive, digitized from a University of California library copy",
+  "url": "https://archive.org/details/municipalcodeofc00chicrich",
+  "archived_url": "https://archive.org/download/municipalcodeofc00chicrich/municipalcodeofc00chicrich_djvu.txt",
+  "locator": "Art. XXXIV 'Lamps', secs. 1552 and 1556, printed pp. 367-368; sec. 2005, p. 450 (T-3906).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A municipal publication of 1881; public domain in the United States.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3906) in the Internet Archive's OCR text (the djvu.txt at archived_url, 2,652,244 bytes), quoted as the OCR gives it with the scanning errors corrected. The page images were not opened.",
+  "note": "Sec. 1552: 'The department of public works shall have the charge or control of, and shall erect all lamp posts and lamps, and street-signs designating the names of the streets, which shall be placed on said lamps.' Sec. 1556: 'Any person who shall break, misplace or carry away, any of the street-signs now or hereafter to be placed on any of the public lamps, shall be liable to a penalty of five dollars for each offense.' Sec. 2005: 'The names of all streets shall be placed on all street corners, and shall wherever there are street lamps at the corners of the streets be painted on said street lamps, or on the tin, glass or metallic strips or plates firmly attached to said lamps or lamp posts.' Between the 1871 report and the 1905 code: the practice held through the gas-lamp years.",
+  "what_it_supplies": [
+    "That the street signs of 1881 were on the public lamps ('now or hereafter to be placed'), and the forms the code allowed: painted on the lamp, or tin, glass or metal strips or plates fixed to lamp or post"
+  ],
+  "what_it_does_not_supply": [
+    "Which of those forms a given corner had",
+    "The lettering's letter, colour or size"
+  ]
+}

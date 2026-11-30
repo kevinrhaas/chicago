@@ -114,6 +114,10 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/landmarks/research.json", "s"):
+        "a dressed landmark bay's openings as authored, one token per storey from the ground up (T-3879)",
+    ("data/landmarks/1871.json", "s"):
+        "a dressed landmark bay's openings, one token per storey from the ground up (T-3879); storeys may repeat a window",
     ("data/structures/versions/robbins_house_2126_prairie/completed.json", "by_storey"):
         "one K09 head per storey of a K01 front, on a structure version (T-3721); storeys may take the same head",
     ("data/sidecars/1904/versions/robbins_house_2126_prairie/completed.json", "by_storey"):
