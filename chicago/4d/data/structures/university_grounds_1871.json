@@ -1,0 +1,768 @@
+{
+ "id": "university_grounds_1871",
+ "name": "The University of Chicago's grounds",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "college",
+  "confidence": "attested",
+  "sources": [
+   "uchicago_apf2_05353_chicago_university_engraving",
+   "andreas_1885_v2"
+  ],
+  "note": "The University's block of ground, given by Stephen A. Douglas (the engraving's caption: 'a block of ground donated for the purpose by the late Senator Douglas')."
+ },
+ "built": {
+  "value": 1857,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The corner-stone was laid on 4 July 1857 on the ground Douglas gave."
+ },
+ "research_note": "THE UNIVERSITY OF CHICAGO'S GROUNDS, T-3888, on Kevin's 2026-11-29 ask that the University have 'more campus there' with 'paths and such'. In 1871 the University was this one building and its observatory on a block of about ten acres Douglas gave (Andreas; the engraving's caption) \u2014 there was no second college building to add. So the campus is the block itself: fenced, laid to lawn, with young trees and walks, as the photographs of the 1860s and the engraving show it (apf2-05358: thin young trees along the front, lawn, a walk curving in at the right; the engraving: walks converging on the tower's door, lawn beds, trees at the sides). The walks are ground in data/landmarks/research.json (`university_grounds_walks_1871`); the trees are the 1871 plan's hand-planted trees (data/context/1871/plan.json `hand_trees`).",
+ "phases": [
+  {
+   "id": "grounds_1866_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The main building was finished in 1866; the University kept the block until 1886."
+   },
+   "position": {
+    "utm_e": 449194.3,
+    "utm_n": 4631261.8,
+    "rotation_deg": 359.29,
+    "symbolic_location": "The block west of Cottage Grove Avenue between Thirty-fourth and Thirty-fifth Streets.",
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The footprint's origin, its south-west corner, is local E 2121.6 N -6134.0: the 1871 scene's reconstructed grid block west of Cottage Grove Avenue, 2 m inside its street lines, square to the grid (359.29 degrees).",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "The 1871 scene's grid south of the 1870 plan's last street is reconstructed; no survey of the University's block is read."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      185.0,
+      0.0
+     ],
+     [
+      185.0,
+      118.0
+     ],
+     [
+      0.0,
+      118.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The whole block inside its street lines, 185 by 118 m (reconstructed; the block Douglas gave was about ten acres)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "blocks": [
+       {
+        "name": "a gate pier (26 m)",
+        "box": [
+         184.05,
+         25.65,
+         184.75,
+         26.35
+        ],
+        "storeys": [
+         2.05
+        ],
+        "wall": "limestone_rubble",
+        "trim": "rubble_stone",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_05353_chicago_university_engraving"
+        ],
+        "note": "A stone gate pier, of the building's own limestone (reconstructed)."
+       },
+       {
+        "name": "a gate pier (31 m)",
+        "box": [
+         184.05,
+         30.65,
+         184.75,
+         31.35
+        ],
+        "storeys": [
+         2.05
+        ],
+        "wall": "limestone_rubble",
+        "trim": "rubble_stone",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_05353_chicago_university_engraving"
+        ],
+        "note": "A stone gate pier, of the building's own limestone (reconstructed)."
+       },
+       {
+        "name": "a gate pier (76.8 m)",
+        "box": [
+         184.05,
+         76.45,
+         184.75,
+         77.15
+        ],
+        "storeys": [
+         2.05
+        ],
+        "wall": "limestone_rubble",
+        "trim": "rubble_stone",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_05353_chicago_university_engraving"
+        ],
+        "note": "A stone gate pier, of the building's own limestone (reconstructed)."
+       },
+       {
+        "name": "a gate pier (80.8 m)",
+        "box": [
+         184.05,
+         80.45,
+         184.75,
+         81.15
+        ],
+        "storeys": [
+         2.05
+        ],
+        "wall": "limestone_rubble",
+        "trim": "rubble_stone",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "uchicago_apf2_05358_old_university",
+         "uchicago_apf2_05353_chicago_university_engraving"
+        ],
+        "note": "A stone gate pier, of the building's own limestone (reconstructed)."
+       }
+      ],
+      "timbers": [
+       {
+        "line": [
+         [
+          184.4,
+          0.0
+         ],
+         [
+          184.4,
+          26.0
+         ]
+        ],
+        "z": [
+         0.0,
+         1.25
+        ],
+        "w": 0.11,
+        "depth": 0.11,
+        "every": 2.4,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          0.0
+         ],
+         [
+          184.4,
+          26.0
+         ]
+        ],
+        "z": [
+         0.3,
+         0.38
+        ],
+        "w": 0.08,
+        "depth": 0.05,
+        "d": -0.08,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          0.0
+         ],
+         [
+          184.4,
+          26.0
+         ]
+        ],
+        "z": [
+         0.95,
+         1.03
+        ],
+        "w": 0.08,
+        "depth": 0.05,
+        "d": -0.08,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          0.0
+         ],
+         [
+          184.4,
+          26.0
+         ]
+        ],
+        "z": [
+         0.05,
+         1.12
+        ],
+        "w": 0.06,
+        "depth": 0.022,
+        "d": 0.0,
+        "every": 0.14,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          31.0
+         ],
+         [
+          184.4,
+          76.8
+         ]
+        ],
+        "z": [
+         0.0,
+         1.25
+        ],
+        "w": 0.11,
+        "depth": 0.11,
+        "every": 2.4,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          31.0
+         ],
+         [
+          184.4,
+          76.8
+         ]
+        ],
+        "z": [
+         0.3,
+         0.38
+        ],
+        "w": 0.08,
+        "depth": 0.05,
+        "d": -0.08,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          31.0
+         ],
+         [
+          184.4,
+          76.8
+         ]
+        ],
+        "z": [
+         0.95,
+         1.03
+        ],
+        "w": 0.08,
+        "depth": 0.05,
+        "d": -0.08,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          31.0
+         ],
+         [
+          184.4,
+          76.8
+         ]
+        ],
+        "z": [
+         0.05,
+         1.12
+        ],
+        "w": 0.06,
+        "depth": 0.022,
+        "d": 0.0,
+        "every": 0.14,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          80.8
+         ],
+         [
+          184.4,
+          118.0
+         ]
+        ],
+        "z": [
+         0.0,
+         1.25
+        ],
+        "w": 0.11,
+        "depth": 0.11,
+        "every": 2.4,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          80.8
+         ],
+         [
+          184.4,
+          118.0
+         ]
+        ],
+        "z": [
+         0.3,
+         0.38
+        ],
+        "w": 0.08,
+        "depth": 0.05,
+        "d": -0.08,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          80.8
+         ],
+         [
+          184.4,
+          118.0
+         ]
+        ],
+        "z": [
+         0.95,
+         1.03
+        ],
+        "w": 0.08,
+        "depth": 0.05,
+        "d": -0.08,
+        "material": "wood_white"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          80.8
+         ],
+         [
+          184.4,
+          118.0
+         ]
+        ],
+        "z": [
+         0.05,
+         1.12
+        ],
+        "w": 0.06,
+        "depth": 0.022,
+        "d": 0.0,
+        "every": 0.14,
+        "material": "wood_white"
+       },
+       {
+        "box": [
+         183.95,
+         25.55,
+         184.85,
+         26.45
+        ],
+        "z": [
+         2.05,
+         2.25
+        ],
+        "material": "rubble_stone"
+       },
+       {
+        "box": [
+         183.95,
+         30.55,
+         184.85,
+         31.45
+        ],
+        "z": [
+         2.05,
+         2.25
+        ],
+        "material": "rubble_stone"
+       },
+       {
+        "box": [
+         183.95,
+         76.35,
+         184.85,
+         77.25
+        ],
+        "z": [
+         2.05,
+         2.25
+        ],
+        "material": "rubble_stone"
+       },
+       {
+        "box": [
+         183.95,
+         80.35,
+         184.85,
+         81.25
+        ],
+        "z": [
+         2.05,
+         2.25
+        ],
+        "material": "rubble_stone"
+       },
+       {
+        "line": [
+         [
+          0.0,
+          0.3
+         ],
+         [
+          184.4,
+          0.3
+         ]
+        ],
+        "z": [
+         0.0,
+         1.35
+        ],
+        "w": 0.13,
+        "depth": 0.13,
+        "every": 2.5,
+        "material": "wood_trim"
+       },
+       {
+        "line": [
+         [
+          0.0,
+          0.3
+         ],
+         [
+          184.4,
+          0.3
+         ]
+        ],
+        "z": [
+         0.35,
+         0.5
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          0.0,
+          0.3
+         ],
+         [
+          184.4,
+          0.3
+         ]
+        ],
+        "z": [
+         0.75,
+         0.9
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          0.0,
+          0.3
+         ],
+         [
+          184.4,
+          0.3
+         ]
+        ],
+        "z": [
+         1.15,
+         1.2999999999999998
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          117.7
+         ],
+         [
+          0.0,
+          117.7
+         ]
+        ],
+        "z": [
+         0.0,
+         1.35
+        ],
+        "w": 0.13,
+        "depth": 0.13,
+        "every": 2.5,
+        "material": "wood_trim"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          117.7
+         ],
+         [
+          0.0,
+          117.7
+         ]
+        ],
+        "z": [
+         0.35,
+         0.5
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          117.7
+         ],
+         [
+          0.0,
+          117.7
+         ]
+        ],
+        "z": [
+         0.75,
+         0.9
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          184.4,
+          117.7
+         ],
+         [
+          0.0,
+          117.7
+         ]
+        ],
+        "z": [
+         1.15,
+         1.2999999999999998
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          0.3,
+          117.7
+         ],
+         [
+          0.3,
+          0.3
+         ]
+        ],
+        "z": [
+         0.0,
+         1.35
+        ],
+        "w": 0.13,
+        "depth": 0.13,
+        "every": 2.5,
+        "material": "wood_trim"
+       },
+       {
+        "line": [
+         [
+          0.3,
+          117.7
+         ],
+         [
+          0.3,
+          0.3
+         ]
+        ],
+        "z": [
+         0.35,
+         0.5
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          0.3,
+          117.7
+         ],
+         [
+          0.3,
+          0.3
+         ]
+        ],
+        "z": [
+         0.75,
+         0.9
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       },
+       {
+        "line": [
+         [
+          0.3,
+          117.7
+         ],
+         [
+          0.3,
+          0.3
+         ]
+        ],
+        "z": [
+         1.15,
+         1.2999999999999998
+        ],
+        "w": 0.15,
+        "depth": 0.03,
+        "d": 0.08,
+        "material": "boards"
+       }
+      ],
+      "note": "The University's block, Cottage Grove Avenue to the west line of its lots, Thirty-fourth to Thirty-fifth Street in the 1871 scene's reconstructed grid: a white picket fence on the avenue with stone gate piers at the carriage gate and the foot gate before the tower, and a plain three-rail fence round the rest. The photographs and the engraving show lawn, young trees and walks curving to the entrance; the fence's kind, the gates' places and the walks' lines are reconstructed (L-1871-birdseye-edges-3888)."
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "uchicago_apf2_05358_old_university",
+      "uchicago_apf2_05353_chicago_university_engraving"
+     ],
+     "note": "Fence, gates and gate piers reconstructed (see the research note)."
+    },
+    "kind": {
+     "value": "open_ground",
+     "confidence": "attested",
+     "sources": [
+      "uchicago_apf2_05358_old_university",
+      "uchicago_apf2_05353_chicago_university_engraving"
+     ],
+     "note": "College grounds: the walker lets the visitor walk in them, and the context city's houses stand off them.",
+     "geometry": "record_only"
+    },
+    "wall_material": {
+     "value": "A white-painted picket fence on the avenue, rough boards round the rest",
+     "confidence": "reconstructed",
+     "sources": [],
+     "note": "No picture of the fence is known.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3888 (2026-11-30), on Kevin's ask for more campus round the University: fence, gates, walks and trees."
+  }
+ ]
+}

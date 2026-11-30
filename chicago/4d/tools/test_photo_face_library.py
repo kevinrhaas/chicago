@@ -131,6 +131,59 @@ class ImportBoundaries(unittest.TestCase):
         grey=P.reviewed_hair_coverage(outline,detail,[.44,.41,.36],.65)
         self.assertLess(grey[30,20],grey[30,60],'pale fibres keep their observed coverage')
 
+    def test_balanced_hair_uses_one_smooth_silhouette_with_bounded_variation(self):
+        yy,xx=np.indices((100,160));outline=((xx-80)/48)**2+((yy-48)/11)**2<1
+        outline|=(xx>36)&(xx<73)&(yy>45)&(yy<68)  # reported bulging half
+        before=outline.copy();mouth=np.array([[50,50],[110,50]])
+        fixed=P.balanced_hair_mask(outline,mouth,guide='right')
+        mirror=fixed[:,::-1]  # centre is x=80, compare exact reflected coordinates below
+        mirror=np.roll(mirror,1,axis=1)
+        self.assertLess(np.mean(np.abs(fixed-mirror)),.002,'coarse outline must be balanced, not doubled')
+        self.assertLess(fixed[64,55],.01,'the unpreferred bulge must disappear')
+        self.assertGreater(fixed[47,55],.9,'existing moustache width/style survives')
+        self.assertTrue(((fixed>.01)&(fixed<.99)).any(),'the silhouette has an antialiased edge')
+        self.assertGreater(np.max(np.abs(fixed-mirror)),0,'natural variation is retained')
+        np.testing.assert_array_equal(outline,before,'source mask stays immutable')
+        np.testing.assert_array_equal(P.balanced_hair_mask(np.zeros_like(outline),mouth),0)
+
+    def test_moustache_leaves_the_lower_lip_clear_without_erasing_its_upper_volume(self):
+        recipe=json.loads((P.ROOT/'data/humans/variation/historical_photo_faces.json').read_text())
+        for key in ['pa1904_mckinlock_george_a','pa1904_glessner_john_j_c1900_charles_nelson']:
+            e=next(e for e in recipe['faces']if e['id']==key)
+            im=P.read_photo(P.ROOT/e['photo'],e.get('crop_px'));points=np.asarray(e['landmarks'])
+            mask=P.facial_hair_lip_mask(points,im.size,'moustache')
+            def sample(i):
+                x,y=np.rint(points[i]).astype(int);return mask[y,x]
+            self.assertLess(sample(0),.1,'the upper lip can retain the photographed moustache')
+            self.assertGreater(sample(14),.5,'the mouth opening stays free of painted hair')
+            self.assertGreater(sample(17),.5,'the lower lip stays clear')
+
+    def test_facial_roots_exclude_translucent_skin_transition(self):
+        coverage=np.zeros((48,48));coverage[8:40,6:42]=.4;coverage[14:34,14:34]=.9
+        before=coverage.copy();roots=np.unpackbits(P.facial_hair_root_bits(coverage)).reshape(48,48)
+        self.assertFalse(roots[coverage<.6].any(),'skin/hair blend pixels must not sprout stray strands')
+        self.assertTrue(roots[14:34,14:34].all(),'opaque hair retains roots')
+        self.assertEqual(int(roots.sum()),400)
+        self.assertEqual(len(P.facial_hair_root_bits(coverage)),288,'CPU field retains its fixed byte budget')
+        np.testing.assert_array_equal(coverage,before,'generating roots never edits the photographic undercoat')
+
+    def test_balanced_hair_tracks_the_mouth_axis_instead_of_the_image_centre(self):
+        from scipy.ndimage import rotate
+        yy,xx=np.indices((140,140));outline=((xx-70)/37)**2+((yy-70)/8)**2<1
+        outline|=(xx<60)&(xx>38)&(yy>68)&(yy<86)
+        angle=.31;axis=np.array([np.cos(angle),np.sin(angle)])
+        mouth=np.array([70-axis*23,70+axis*23])
+        tilted=rotate(outline.astype(float),-angle*180/np.pi,reshape=False,order=1)
+        fixed=P.balanced_hair_mask(tilted,mouth)
+        self.assertTrue(np.isfinite(fixed).all());self.assertGreater(fixed.sum(),600)
+        yy,xx=np.indices((100,140));signal=.4*(1+.14*np.sin(xx*1.7+np.sin(yy*.13)))
+        first=P.facial_hair_detail(signal,60)
+        np.testing.assert_allclose(first,P.facial_hair_detail(signal*1.7,60),atol=1e-12)
+        shade=1+xx*.002
+        np.testing.assert_allclose(first[8:-8,8:-8],P.facial_hair_detail(signal*shade,60)[8:-8,8:-8],atol=.002)
+        self.assertGreater(np.std(first),.05,'source fibres remain visible')
+        self.assertTrue(((first>=.4)&(first<=1.6)).all(),'source detail cannot import unbounded scan contrast')
+
     def test_archive_hair_palette_survives_skin_calibration_without_scan_shadows(self):
         photo=np.full((30,30,3),3,dtype=np.uint8);before=photo.copy()
         body=np.broadcast_to(np.array([160,116,91],dtype=np.uint8),photo.shape).copy()
@@ -274,6 +327,55 @@ class ImportBoundaries(unittest.TestCase):
         self.assertIs(P.mouth_uv_registration(target,members,{'lip_height_scale':1}),target)
         for value in [True,.49,1.21,float('nan'),'small']:
             with self.assertRaises(ValueError):P.mouth_uv_registration(target,members,{'lip_height_scale':value})
+
+    def test_native_skin_continuation_retains_this_faces_hue_with_bounded_value(self):
+        rgb=np.array([[[.8,.32,.1],[.02,.01,.008],[.4,.25,.2]]]);before=rgb.copy()
+        for tone in [[.43,.25,.20],[.12,.065,.035]]:
+            out=P.coherent_body_albedo(rgb,tone)
+            ratio=out/np.asarray(tone)
+            np.testing.assert_allclose(ratio[:,:,0],ratio[:,:,1],atol=1e-12)
+            np.testing.assert_allclose(ratio[:,:,1],ratio[:,:,2],atol=1e-12)
+            self.assertGreaterEqual(float(ratio.min()),.85)
+            self.assertLessEqual(float(ratio.max()),1.15)
+            np.testing.assert_allclose(P.coherent_body_albedo(np.array(tone)[None,None,:],tone),np.array(tone)[None,None,:],atol=1e-12)
+        np.testing.assert_array_equal(rgb,before,'body-map calibration never overwrites its source')
+
+    def test_fictional_adult_mottling_softens_without_repainting_features_or_complexion(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_02_03')
+        points=np.asarray(entry['landmarks']);rng=np.random.default_rng(3881)
+        for tone in ([.5,.3,.2],[.13,.07,.04]):
+            rgb=np.broadcast_to(tone,(314,313,3)).copy()
+            rgb*=rng.uniform(.6,1.4,(314,313,1))
+            for i in [0,70,107,133,300,336,362,4,98,327]:
+                x,y=np.int64(points[i]);rgb[y-1:y+2,x-1:x+2]=np.asarray(tone)*.15
+            photo=Image.fromarray(P.L.srgb8(rgb));before=np.asarray(photo).copy()
+            result,strength=P.soften_fictional_adult_skin(photo,points)
+            after=P.L.linear(np.asarray(result));original=P.L.linear(before)
+            _,domain,_,_,_,_=P.skin_support(original,points)
+            core=P.distance_transform_edt(domain)>4
+            self.assertEqual(strength,.65)
+            self.assertTrue((after[core].std(0)<original[core].std(0)*.60).all(),
+                            'coarse skin noise should be moderated at the existing tile scale')
+            np.testing.assert_allclose(np.median(after[core],axis=0),np.median(original[core],axis=0),rtol=.06,atol=.003,
+                                       err_msg='smoothing must keep this face\'s complexion, including darker skin')
+            for i in [0,70,107,133,300,336,362,4,98,327]:
+                x,y=np.int64(points[i]);np.testing.assert_array_equal(np.asarray(result)[y-1:y+2,x-1:x+2],before[y-1:y+2,x-1:x+2])
+            np.testing.assert_array_equal(np.asarray(photo),before,'the original source stays immutable')
+
+    def test_fictional_adult_skin_calibration_preserves_reviewed_facial_hair(self):
+        entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_02_02')
+        points=np.asarray(entry['landmarks']);controls=entry['texture_controls']
+        yy,xx=np.indices((314,313));rgb=np.broadcast_to([.4,.24,.16],(314,313,3)).copy()
+        rgb*=(1+.25*np.sin(xx*.7)*np.cos(yy*.6))[...,None]
+        mask=Image.new('L',(313,314));P.ImageDraw.Draw(mask).polygon([tuple(p)for p in controls['facial_hair_polygon']],fill=255)
+        hair=np.asarray(mask)>0;rgb[hair]=[.24,.23,.22]
+        photo=Image.fromarray(P.L.srgb8(rgb));before=np.asarray(photo).copy()
+        result,_=P.soften_fictional_adult_skin(photo,points,controls)
+        np.testing.assert_array_equal(np.asarray(result)[hair],before[hair],
+                                      'skin calibration must not blur or recolour the groomed moustache')
+        self.assertIs(P.soften_fictional_adult_skin(photo,points,strength=0)[0],photo)
+        for value in [-.1,1.1,True,float('nan'),'smooth']:
+            with self.assertRaises(ValueError):P.soften_fictional_adult_skin(photo,points,strength=value)
 
     def test_fictional_child_pigment_softens_without_repainting_features(self):
         entry=next(e for e in json.loads(P.PILOT.read_text())['faces'] if e['id']=='ref_european_01_10')

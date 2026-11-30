@@ -1,0 +1,22 @@
+{
+  "id": "projectballpark_lake_park_1871",
+  "type": "website",
+  "citation": "\"Lake Park\", Project Ballpark (National Association parks).",
+  "author": "Project Ballpark",
+  "date": "undated",
+  "describes_date": "1871",
+  "repository": "projectballpark.org",
+  "url": "http://www.projectballpark.org/history/na/lakefront.html",
+  "locator": "'Opening Day: May 8, 1871'; 'Capacity: 7,000'; 'Dimensions: Foul lines: 375'; 'Closing Day: September 29, 1871'; 'This park was a rickety old wooden park. It literally used to be a dump. Men were seated in the better section than women. A season ticket was $15.'",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3888). A fan site that gives no sources; its foul lines disagree with the Tribune's 355-foot width and are not used for the field's size.",
+  "what_it_supplies": [
+    "A capacity of about 7,000, a wooden park, men and women seated in separate sections"
+  ],
+  "what_it_does_not_supply": [
+    "Sources for any figure; the stands' form"
+  ]
+}

@@ -66,6 +66,12 @@ import { patchSeason } from './season.js';
 import { patchLeafLight } from './leaf-light.js';
 import { ktx2Beside, loadSheet } from './ktx2.js';
 import { KINDS as CROP_KINDS, growTemplate, seasonLook, cropAtlas } from './gardens.js';
+import { patchGardenWind } from './garden-wind.js';
+
+const CROP_LEVEL_ORDER = Object.freeze({ near: 0, mid: 1, far: 2, none: 3 });
+function cropLevelAt(range, near, mid, far, lowSpec) {
+  return range < near ? (lowSpec ? 'mid' : 'near') : range < mid ? 'mid' : range < far ? 'far' : 'none';
+}
 
 const CONF = { attested: 0, inferred: 0.5, reconstructed: 1 };
 const LIBRARY = 'textures/prairie_1904_pbr/';
@@ -797,6 +803,7 @@ export async function createBackYards({
   const disposers = [];
   let seasonNow = SEASONS.includes(season) ? season : 'summer';
   let detailNow = VIEW_M[detail] ? detail : 'full';
+  const cropFlutter = { value: detailNow === 'light' ? 0 : 1 };
   stats.season = seasonNow;
 
   /* ---- the materials: one per paving the file names --------------------------------- */
@@ -1193,6 +1200,11 @@ export async function createBackYards({
     confidence?.patch(leafMat); confidence?.patch(solidMat);
     const leafDepth = new THREE.MeshDepthMaterial({ map: atlas, alphaTest: CROP_LEAF_CUTOFF, side: THREE.DoubleSide,
       depthPacking: THREE.RGBADepthPacking });
+    const leafDistance = new THREE.MeshDistanceMaterial({ map: atlas, alphaTest: CROP_LEAF_CUTOFF, side: THREE.DoubleSide });
+    const solidDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    const solidDistance = new THREE.MeshDistanceMaterial();
+    for (const mat of [leafMat, leafDepth, leafDistance]) patchGardenWind(mat, { leaves: true, flutter: cropFlutter });
+    for (const mat of [solidMat, solidDepth, solidDistance]) patchGardenWind(mat);
     const lods = lowSpec ? ['mid', 'far'] : ['near', 'mid', 'far'];
     const templates = new Map();
     let lv = 0; let li = 0; let sv = 0; let si = 0;
@@ -1213,6 +1225,9 @@ export async function createBackYards({
     const solids = new THREE.BatchedMesh(Math.max(1, n), Math.max(3, sv), Math.max(3, si), solidMat);
     leaves.name = 'back-yards-crops:leaves'; solids.name = 'back-yards-crops:solid';
     leaves.customDepthMaterial = leafDepth;
+    leaves.customDistanceMaterial = leafDistance;
+    solids.customDepthMaterial = solidDepth;
+    solids.customDistanceMaterial = solidDistance;
     for (const b of [leaves, solids]) { b.receiveShadow = true; b.perObjectFrustumCulled = true; b.sortObjects = false; }
     const geoIds = new Map();
     for (const [key, t] of templates) {
@@ -1240,7 +1255,10 @@ export async function createBackYards({
     stats.crops = 2;
     crops = {
       leaves, solids, plants, geoIds,
-      dispose() { group.remove(leaves, solids); leaves.dispose(); solids.dispose(); leafMat.dispose(); solidMat.dispose(); leafDepth.dispose(); },
+      dispose() {
+        group.remove(leaves, solids); leaves.dispose(); solids.dispose();
+        for (const mat of [leafMat, solidMat, leafDepth, leafDistance, solidDepth, solidDistance]) mat.dispose();
+      },
     };
     onGeometry?.(group);
   };
@@ -1251,8 +1269,9 @@ export async function createBackYards({
     for (const pl of crops.plants) {
       if (pl.leafId < 0 && pl.solidId < 0) continue;
       const d = Math.hypot(pl.e - eye.x, -pl.n - eye.z);
-      let level = d < L.near ? 'near' : d < L.mid ? 'mid' : d < L.far ? 'far' : 'none';
-      if (level === 'near' && lowSpec) level = 'mid';
+      let level = cropLevelAt(d, L.near, L.mid, L.far, lowSpec);
+      if (CROP_LEVEL_ORDER[level] > CROP_LEVEL_ORDER[pl.level])
+        level = cropLevelAt(Math.max(0, d - 2), L.near, L.mid, L.far, lowSpec);
       if (level !== pl.level) {
         const ids = level === 'none' ? null : crops.geoIds.get(`${pl.kind}:${pl.variant}:${level}`);
         if (pl.leafId >= 0) { crops.leaves.setVisibleAt(pl.leafId, !!ids && ids.leaves >= 0); if (ids && ids.leaves >= 0) crops.leaves.setGeometryIdAt(pl.leafId, ids.leaves); }
@@ -1326,6 +1345,7 @@ export async function createBackYards({
     if (!VIEW_M[d] || d === detailNow) return;
     const wasLight = detailNow === 'light';
     detailNow = d; stats.detail = d;
+    cropFlutter.value = d === 'light' ? 0 : 1;
     if (!lowSpec && crops?.leaves.material) {
       const m=crops.leaves.material, bump=d==='light'?null:m.map;
       if (m.bumpMap!==bump) { m.bumpMap=bump; m.needsUpdate=true; }

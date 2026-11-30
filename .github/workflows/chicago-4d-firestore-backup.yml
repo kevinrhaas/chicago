@@ -1,0 +1,131 @@
+name: Chicago 4D — Firestore backup
+
+# Console phase 4 (owner, 2026-11-30): "a nightly job exports every collection to dated JSON,
+# keeping 30 nightly and 12 monthly copies; the console lists the backups and their sizes."
+# GitHub keeps a public repository's artifacts 90 days at most, so a monthly copy lasts 90
+# days here; keeping twelve needs a storage bucket.
+#
+# Every night tools/firestore_backup.mjs reads every collection of chicago-61643 as the service
+# account (the same FIREBASE_SERVICE_ACCOUNT key the rules publisher uses) and writes ONE file,
+# firestore-<date>.json.gz.enc: every document as Firestore holds it, gzipped and locked with
+# the passphrase FIREBASE_BACKUP_KEY. Locked because this repository is public and anyone
+# signed in to GitHub can download its artifacts; the file holds every visitor's address. The
+# file is kept as an artifact of the run for 30 days; on the first of the month a second copy,
+# firestore-monthly-<YYYY-MM>, is kept for 90 days (the most GitHub keeps a public repository's artifacts;
+# a longer keep needs a storage bucket). Then the run writes backups/<date> (sizes and counts, no data),
+# which the console's Archive lists.
+#
+# Restore (by hand only): Run workflow with "restore_run" set to the run id of a backup. It adds
+# back the documents that backup holds and the database lacks, in the collections named, and
+# never overwrites or deletes anything. Without "restore_apply" it only counts.
+#
+# NEEDS two repository secrets: FIREBASE_SERVICE_ACCOUNT (a key for chicago-61643 that may read
+# and write Firestore: Cloud Datastore User, or Firebase Admin) and FIREBASE_BACKUP_KEY (a long
+# passphrase the owner keeps; without it no backup can be opened). Without either the run says
+# so and stops red, so a missing secret is seen.
+on:
+  schedule:
+    - cron: '30 8 * * *'
+  workflow_dispatch:
+    inputs:
+      restore_run:
+        description: 'Restore instead: the run id of the backup to restore from (blank: back up now)'
+        type: string
+        default: ''
+      restore_collections:
+        description: 'Restore: which collections, comma separated'
+        type: string
+        default: 'access,waitlist'
+      restore_apply:
+        description: 'Restore: write the missing documents (off: count only)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: chicago-4d-firestore-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: github.event_name == 'schedule' || inputs.restore_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: chicago/4d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The backup tool's own test (offline)
+        run: node tools/firestore_backup.mjs --self-test
+      - name: Back up every collection
+        id: backup
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_BACKUP_KEY: ${{ secrets.FIREBASE_BACKUP_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_BACKUP_KEY" ]; then
+            echo "::error::The repository secrets FIREBASE_SERVICE_ACCOUNT and FIREBASE_BACKUP_KEY must both be set; nothing was backed up."
+            exit 1
+          fi
+          node tools/firestore_backup.mjs --project chicago-61643 --out "$RUNNER_TEMP/backup"
+      - name: Keep the night's copy (30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: firestore-${{ steps.backup.outputs.date }}
+          path: ${{ steps.backup.outputs.file }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+      - name: Keep the month's copy (90 days)
+        if: steps.backup.outputs.monthly == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firestore-monthly-${{ steps.backup.outputs.month }}
+          path: ${{ steps.backup.outputs.file }}
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
+      - name: List it in the console (backups/<date>)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node tools/firestore_backup.mjs --project chicago-61643 --record "${{ steps.backup.outputs.meta }}"
+
+  restore:
+    if: github.event_name == 'workflow_dispatch' && inputs.restore_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: chicago/4d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch that run's backup
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.restore_run }}
+          github-token: ${{ github.token }}
+          pattern: firestore-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/restore
+      - name: Add back what is missing
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_BACKUP_KEY: ${{ secrets.FIREBASE_BACKUP_KEY }}
+          COLLECTIONS: ${{ inputs.restore_collections }}
+          APPLY: ${{ inputs.restore_apply }}
+        run: |
+          file=$(ls "$RUNNER_TEMP"/restore/firestore-*.json.gz.enc | head -n 1)
+          node tools/firestore_backup.mjs --project chicago-61643 --restore "$file" --collections "$COLLECTIONS" $([ "$APPLY" = "true" ] && echo --apply)

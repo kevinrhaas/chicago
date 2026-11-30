@@ -279,6 +279,36 @@ def to_to(a, u, nrm, e, n):
     return (e - a[0]) * u[0] + (n - a[1]) * u[1], (e - a[0]) * nrm[0] + (n - a[1]) * nrm[1]
 
 
+def walk_rects(ctx):
+    """T-3870: every walk surface as its rectangle [(e, n) x 4], with its unit run and half width."""
+    out = []
+    for ws in ctx["walk_surfaces"]:
+        if ws["kind"] != "walk":
+            continue
+        a, b = ws["a"], ws["b"]
+        L = math.dist(a, b)
+        if L < .5:
+            continue
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        hw = ws["width_m"] / 2
+        q = (-u[1] * hw, u[0] * hw)
+        out.append({"id": ws["id"], "a": a, "b": b, "u": u, "L": L, "hw": hw,
+                    "poly": [(a[0] + q[0], a[1] + q[1]), (b[0] + q[0], b[1] + q[1]), (b[0] - q[0], b[1] - q[1]), (a[0] - q[0], a[1] - q[1])]})
+    return out
+
+
+def on_walk(e, n, walks, margin=.02):
+    """The walk a point stands on (more than `margin` inside its rectangle), or None."""
+    for w in walks:
+        if abs(e - w["a"][0]) > w["L"] + 8 or abs(n - w["a"][1]) > w["L"] + 8:
+            continue
+        t = (e - w["a"][0]) * w["u"][0] + (n - w["a"][1]) * w["u"][1]
+        o = -(e - w["a"][0]) * w["u"][1] + (n - w["a"][1]) * w["u"][0]
+        if margin < t < w["L"] - margin and abs(o) < w["hw"] - margin:
+            return w["id"]
+    return None
+
+
 def style_of(prof, key):
     st = {
         "heads": pick(prof["heads"], key + ":heads"),
@@ -300,6 +330,7 @@ def build():
     lms = landmark_polys()
     rows = [b for b in ctx["buildings"] if not dropped(b, lms)] if True else []
     near = [b for b in rows if 250 < b["e"] < 1100 and -800 < b["n"] < 100]
+    walks = [w for w in walk_rects(ctx) if 200 < w["a"][0] < 1150 and -850 < w["a"][1] < 150]
     byid = {b["id"]: b for b in near}
     named_rows = {rid: bd for bd in BUILDINGS for rid in bd["rows"]}
     face_override = {bd["face"]: bd for bd in BUILDINGS if bd.get("face")}
@@ -354,6 +385,14 @@ def build():
             span = clip_band([to_to(a, u, nrm, e, n) for e, n in poly], band0, band0 + 10.5)
             if span:
                 occ.append(span)
+        # T-3870: and its walks with it. A cross street's roadway is its width; the plank walks
+        # either side lie outside that, so a corner lot cut at the roadway stood on them.
+        for w in walks:
+            if abs(w["u"][0] * u[0] + w["u"][1] * u[1]) > .5:
+                continue
+            span = clip_band([to_to(a, u, nrm, e, n) for e, n in w["poly"]], band0, band0 + 10.5)
+            if span:
+                occ.append((span[0] - .05, span[1] + .05))
         for _, P in lms:
             span = clip_band([to_to(a, u, nrm, e, n) for e, n in P], band0, band0 + 10.5)
             if span:
@@ -416,23 +455,41 @@ def build():
                 tc = t + w / 2
                 t += w
                 fid = f"street_wall_1871_{f['id']}_{int(round(tc))}"
-                # Depth: as far back as the block allows, 8 to 22 m.
+                # T-3870: the front behind the walk's building edge where this lot stands. The
+                # face's median edge is not enough where the walk's segments are skewed: on
+                # Clark Street south of Washington one end of a segment stands 1.4 m further
+                # out than the other, and a front set on the median stood 0.38 m on the walk.
+                lot_o = front_o
+                for wk in walks:
+                    if abs(wk["u"][0] * u[0] + wk["u"][1] * u[1]) < .9:
+                        continue
+                    ta, oa = to_to(a, u, nrm, *wk["a"])
+                    tb, ob = to_to(a, u, nrm, *wk["b"])
+                    if ta > tb:
+                        ta, oa, tb, ob = tb, ob, ta, oa
+                    if tb < tc - w / 2 or ta > tc + w / 2 or not (0 < (oa + ob) / 2 < f["half_m"] + 3):
+                        continue
+                    for tt in (max(ta, tc - w / 2), min(tb, tc + w / 2)):
+                        oo = oa + (ob - oa) * (tt - ta) / max(tb - ta, 1e-6)
+                        lot_o = max(lot_o, oo + wk["hw"] + .06)
+                # Depth: as far back as the block allows, 8 to 22 m, and never onto a walk
+                # behind (T-3870).
                 depth = 22.0
                 for step in range(1, 45):
                     d = step * .5
                     hit = False
                     for dt in (-w / 2 + .3, 0, w / 2 - .3):
-                        pe = a[0] + u[0] * (tc + dt) + nrm[0] * (front_o + d)
-                        pn = a[1] + u[1] * (tc + dt) + nrm[1] * (front_o + d)
+                        pe = a[0] + u[0] * (tc + dt) + nrm[0] * (lot_o + d)
+                        pn = a[1] + u[1] * (tc + dt) + nrm[1] * (lot_o + d)
                         if any(inside(pe, pn, corners(b)) for b in near if abs(b["e"] - pe) < 40 and abs(b["n"] - pn) < 40) \
-                                or any(inside(pe, pn, P) for _, P in lms):
+                                or any(inside(pe, pn, P) for _, P in lms) or on_walk(pe, pn, walks, -.3):
                             hit = True
                             break
                     if hit:
                         depth = max(8.0, d - .3)
                         break
-                ce = a[0] + u[0] * tc + nrm[0] * (front_o + depth / 2)
-                cn = a[1] + u[1] * tc + nrm[1] * (front_o + depth / 2)
+                ce = a[0] + u[0] * tc + nrm[0] * (lot_o + depth / 2)
+                cn = a[1] + u[1] * tc + nrm[1] * (lot_o + depth / 2)
                 bearing = math.degrees(math.atan2(-nrm[0], -nrm[1]))
                 storeys = pick(prof["storeys"], fid + ":storeys")
                 kit, eave = KIT[storeys]
@@ -564,6 +621,15 @@ def check(doc):
             if hit:
                 problems.append(f"fill {x[0]} stands across the roadway of {hit}")
                 break
+    # T-3870: no added front stands on a walk, at its front or anywhere else: its corners and
+    # the middles of its sides all stand clear of every walk surface's rectangle.
+    walks = walk_rects(ctx)
+    for x in doc["fill"]:
+        P = corners({"e": x[1], "n": x[2], "width_m": x[3] - .04, "depth_m": x[4] - .04, "bearing_deg": x[6]})
+        pts = P + [((P[i][0] + P[i - 1][0]) / 2, (P[i][1] + P[i - 1][1]) / 2) for i in range(4)]
+        hit = next((wid for e, n in pts for wid in [on_walk(e, n, walks)] if wid), None)
+        if hit:
+            problems.append(f"fill {x[0]} stands on the walk {hit}")
     srcs = set()
     for p in doc["profiles"].values():
         srcs.update(p["sources"])

@@ -53,6 +53,24 @@ export function ticketLinkHtml({ path, label = 'decided' } = {}) {
   return `<a class="research-link" data-researcher href="${escape(href)}" target="_blank" rel="noopener">${escape(words)}</a>`;
 }
 
+/**
+ * T-3897 (Kevin, 2026-11-29: "this needs to be clean for a kid to use like AAA games"): the same
+ * switch is Expert mode. Off (the default), the Navigator is the simple one: the elements and
+ * apps marked expert stay off the screen (css/skins.css § T-3897 lists them; an element made
+ * by code carries `data-expert`, a rail app `expert: true`). On, everything comes back.
+ * `data-expert` differs from `data-researcher` in one way: it is ordinary visitor UI, so the
+ * visitor-UI lint still reads it.
+ */
+export const EXPERT_ATTR = 'data-expert';
+/** Is Expert mode on in this document? */
+export function expertOn(doc = globalThis.document) {
+  return !!doc?.documentElement?.hasAttribute?.(MODE_ATTR);
+}
+/** Is this element held back by the simple Navigator right now? */
+export function expertHidden(el, doc = el?.ownerDocument ?? globalThis.document) {
+  return !!el?.hasAttribute?.(EXPERT_ATTR) && !expertOn(doc);
+}
+
 /** What this device remembers; off when nothing is stored or storage is unavailable. */
 export function readMode(storage) {
   try { return storage?.getItem?.(STORAGE_KEY) === 'on'; } catch { return false; }

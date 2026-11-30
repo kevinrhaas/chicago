@@ -1334,7 +1334,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core):
             tc = t + sgn * size / 2
             depth = {"packing_case": 0.32, "crate": 0.27, "barrel": 0.32, "sack": 0.26}[kind]
             p = w.at(tc, w.w - depth - 0.06)
-            if not (lo <= tc <= hi) or not door_free(w, tc, size / 2) or not clear(p, r, group=key) or near_landmark(p):
+            if not (lo <= tc <= hi) or not door_free(w, tc, max(size / 2, r)) or not clear(p, r, group=key) or near_landmark(p):
                 break
             it = {"id": f"goods.{key}.{i}", "kind": kind, "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
                   "heading_deg": r2(w.heading + (phase(f"yaw{key}{i}") - 0.5) * (40 if kind in ("barrel", "sack") else 8)),

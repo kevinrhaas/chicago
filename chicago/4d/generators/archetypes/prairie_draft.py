@@ -1222,6 +1222,10 @@ def build(params, structure_id: str):
     gothic = next((f for f in e.get("features", []) if f["kind"] == "gothic_church"), None)
     # faces a stable's dressing (T-3178) sets out from its pictures take no draft sash
     dressed = {d for f in e.get("features", []) if f["kind"] == "stable_dress" for d in f.get("dressed_faces", [])}
+    # and a church's dressing may name the faces it sets out the same way (T-3838: the south
+    # flank and the hall's gable, read off HABS IL-328 sheet 4 and the 1901 Tribune cut)
+    if gothic:
+        dressed |= set(gothic.get("dressed_faces", []))
     if is_house and e.get("works"):
         return works_shell(m, e, parts, pf, hs, stone, lot_v0, lot_v1, party, facts, rnd)
 
@@ -1734,6 +1738,25 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
     for p in feat.get("panels", []):
         P = boards[p["plane"]]
         obox(m, "trim", P, p["s"][0], p["s"][1], p["h"][0], p["h"][1], 0.0, float(p.get("proud", 0.08)))
+    # T-3838: plain masses the dressing needs ([mat, u0, u1, v0, v1, y0, y1] off `at`: the
+    # clerestory's long dormer), convex outlines laid on a board ({plane, mat, poly: [[s, y]...],
+    # z: [z0, z1]}: a clipped gable's slate, the verge's infill over a lowered eave), and
+    # square-headed lights ({plane, s, w, sill, head, bars}: the clerestory's sash)
+    for b in feat.get("blocks", []):
+        mat_, u0, u1, v0, v1, y0, y1 = b
+        m.box(mat_, au + u0, au + u1, av + v0, av + v1, y0, y1)
+    for sb in feat.get("slabs", []):
+        z0, z1 = sb.get("z", [0.0, 0.08])
+        slab(m, sb.get("mat", "stone"), boards[sb["plane"]], [tuple(map(float, q)) for q in sb["poly"]],
+             float(z0), float(z1))
+    for li in feat.get("lights", []):
+        P = boards[li["plane"]]
+        s, w, sill, head = float(li["s"]), float(li["w"]), float(li["sill"]), float(li["head"])
+        obox(m, "trim", P, s - w / 2 - 0.12, s + w / 2 + 0.12, sill - 0.15, head + 0.12, -0.15, 0.06)
+        obox(m, "glass", P, s - w / 2, s + w / 2, sill, head, -0.15, 0.08)
+        for y in li.get("bars", []):
+            obox(m, "trim", P, s - w / 2, s + w / 2, float(y) - 0.05, float(y) + 0.05, 0.08, 0.12)
+        windows += 1
     # the gabled stone porch
     pc = feat.get("porch")
     if pc:
@@ -1811,7 +1834,7 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
         along = g["along"]
         half = ((v1 - v0) if along == "u" else (u1 - u0)) / 2
         gable(m, "roof", u0, u1, v0, v1, y0, math.degrees(math.atan2(ap - y0, half)), along=along, o=0.12,
-              end_mat="brick", verge=0.1)
+              end_mat=g.get("end_mat", "brick"), verge=0.1)
         if g.get("rose"):
             P = boards[g["rose"][0]]
             cx, cy, r = (float(x) for x in g["rose"][1:])

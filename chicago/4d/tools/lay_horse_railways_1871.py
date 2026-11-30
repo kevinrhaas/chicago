@@ -45,8 +45,7 @@ on one track with turnouts); Randolph and Madison double, every terminal stub an
 turnouts on the single lines, the gauge (4 ft 8 1/2 in) and the strap rail's look are
 RECONSTRUCTED (docs/LIBERTIES.md L-1871-horse-railways-3806). The North Chicago cars cross the
 Clark Street bridge to Lake Street on Edwards' "for Lake" (INFERRED). Where the context city's plan
-does not carry a street a line ran on (Cottage Grove Avenue, the Little Fort road, Sedgwick north
-of Division, Robey and Wood), the track stops where the plan's street does, and the file says so.
+does not carry a street a line ran on (the Little Fort road, Robey and Wood), the track stops where the plan's street does, and the file says so.
 
 THE SINGLE LINES' CARS (T-3844). The owner, 2026-11-28, of T-3806's leftovers: "Go ahead and fix those
 then". Each single-track section Edwards gives a service for runs its own cars, at his headway, as a shuttle
@@ -57,7 +56,7 @@ every half headway's run: Andreas' "single track, with turnouts at street crossi
 own right through a turnout. The Cottage Grove and Douglas place cars run on Twenty-second Street, as far as
 the plan carries it. Through-running to State and Randolph, and the run on Cottage Grove Avenue and on
 Sedgwick Street north of Division (neither of which the plan draws on its own line), are not drawn
-(`not_laid`, docs/LIBERTIES.md L-1871-horse-railways-3844).
+(`not_laid`, docs/LIBERTIES.md L-1871-horse-railways-3844). T-3868 lays both, on Mitchell's 1870 reading.
 
 WHAT IT READS. data/context/1871.json: the streets' centrelines by name (the plan the city is
 drawn on) and the bridge decks' axes. Writes the track centrelines (`rails`) the renderer draws as
@@ -94,12 +93,17 @@ MEET_TURNOUT_LEN_M = 60.0  # 12 m out to the side, 36 m side by side, 12 m back
 MEET_SPLAY_M = 12.0
 JUNCTION_BACK_M = 18.0     # a shuttle turns back this far short of the junction it starts from
 ACCEL_S = 4.0              # renderers/web/js/horse-railway-1871.js ACCEL_S: the timetable is the renderer's
+# T-3868: a following car waits at a double line's stub crossover (stub_room)
+HORSE_NOSE_M = 1.4         # a leader's nose ahead of its middle (the renderer's car envelope)
+HOLD_CLEAR_M = 1.5         # kept between a waiting car's leaders and the crossover
+LIBERTY_3868 = "L-1871-horse-railways-3868"
 
 EDWARDS = {"id": "edwards_chicago_directory_1871", "locator": "City Railway and Omnibus Routes, printed p. 53"}
 ANDREAS2 = {"id": "andreas_1885_v2", "locator": "City Railways, pp. 119-121"}
 ANDREAS3 = {"id": "andreas_1886_v3", "locator": "Local Transportation, p. 164"}
 COLBERT = {"id": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 99"}
 SHEAHAN = {"id": "sheahan_upton_1871_great_conflagration", "locator": "p. 54"}
+MITCHELL = {"id": "mitchell_1870_chicago_map", "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"}
 
 COMPANIES = {
     "ccr": {"name": "Chicago City Railway", "short": "CHICAGO CITY RAILWAY",
@@ -132,12 +136,13 @@ LINES = [
      "service": {"headway_s": 240, "board": "STATE ST. — SOUTHERN LIMITS", "single": True,
                  "basis": "Edwards' 1871 timetable: cars 'leave southern limits every four minutes for 22d'. Drawn here between Twenty-second Street and the plan's end of State Street (T-3844)."}},
     {"id": "twenty_second_street", "operator": "ccr", "track": "single", "track_grade": "reconstructed",
-     "name": "Twenty-second Street, State Street east toward Cottage Grove Avenue",
-     "legs": [(["Twenty-second Street"], "State Street", "end:e")],
-     "route_grade": "attested", "sources": [ANDREAS2, EDWARDS],
-     "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. The context plan does not carry Cottage Grove Avenue, so the track stops at the plan's end of Twenty-second.",
+     "name": "Twenty-second Street and Cottage Grove Avenue, State Street to Thirty-first Street",
+     "legs": [(["Twenty-second Street"], "State Street", "Cottage Grove Avenue"),
+              (["Cottage Grove Avenue"], "Twenty-second Street", "Thirty-first Street")],
+     "route_grade": "attested", "sources": [ANDREAS2, EDWARDS, MITCHELL],
+     "note": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars to Cottage Grove av. and Douglas place every four minutes. Mitchell's 1870 map draws the railway east on Twenty-second and down Cottage Grove Avenue to Thirty-first Street, where the plan ends (T-3868).",
      "service": {"headway_s": 240, "board": "COTTAGE GROVE AV.", "single": True,
-                 "basis": "Edwards' 1871 timetable: cars from State and Randolph 'to Cottage Grove av. and Douglas place every four minutes'. The plan carries neither Cottage Grove Avenue nor Douglas place, so these cars are drawn on Twenty-second Street only, turning back at the plan's end of it (T-3844)."}},
+                 "basis": "Edwards' 1871 timetable: cars from State and Randolph 'to Cottage Grove av. and Douglas place every four minutes'. The plan ends at Thirty-first Street, short of Douglas place, so these cars are drawn from State Street along Twenty-second and Cottage Grove Avenue to Thirty-first (T-3868)."}},
     {"id": "archer_road", "operator": "ccr", "track": "single", "track_grade": "reconstructed",
      "name": "Archer road line, State Street to Bridgeport",
      "legs": [(["Archer Road"], "State Street", "end:w")],
@@ -221,16 +226,21 @@ LINES = [
                  "basis": "Edwards' 1871 timetable: cars 'for Chicago av. every fifteen minutes'. Drawn from Clark Street west (T-3844)."}},
     {"id": "larrabee_street", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
      "name": "Larrabee Street line, north from Chicago Avenue",
-     "legs": [(["Larrabee Street"], "Chicago Avenue", "end:n")],
+     "legs": [(["Larrabee Street"], "Chicago Avenue", "Center Street")],
      "route_grade": "attested", "sources": [ANDREAS2, EDWARDS, COLBERT],
-     "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The plan carries Larrabee only to Division Street, where the track stops.",
+     "note": "Andreas: 'a single, or double, track on Larrabee Street, from Chicago Avenue to Little Fort road' (1864); Edwards: cars from 'corner Larrabee and Center'. The track runs to Center Street (T-3896 carries the plan's Larrabee Street north of Division).",
      "service": {"headway_s": 720, "board": "LARRABEE ST.", "single": True,
-                 "basis": "Edwards' 1871 timetable: cars leave 'corner Larrabee and Center ... every twelve minutes'. The plan carries Larrabee Street from Chicago Avenue to Division Street only, and the cars are drawn there (T-3844)."}},
+                 "basis": "Edwards' 1871 timetable: cars leave 'corner Larrabee and Center ... every twelve minutes'. Drawn from Chicago Avenue to Center Street (T-3844, T-3896)."}},
+    {"id": "sedgwick_street", "operator": "ncr", "track": "single", "track_grade": "reconstructed",
+     "name": "Sedgwick Street line, Division Street to North Avenue",
+     "legs": [(["Sedgwick Street"], "Division Street", "North Avenue")],
+     "route_grade": "attested", "sources": [ANDREAS2, EDWARDS, MITCHELL],
+     "note": "Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861; Edwards: cars 'for Sedgwick' leave 'cor. N. av. and Sedgwick'. Mitchell's 1870 map draws the railway up Sedgwick Street from Division Street to North Avenue (T-3868). The cars' run on Division Street from Clark is the Clybourn line's track.",
+     "service": {"headway_s": 720, "board": "SEDGWICK ST.", "single": True,
+                 "basis": "Edwards' 1871 timetable: cars 'for Sedgwick every twelve minutes', leaving 'cor. N. av. and Sedgwick'. Drawn on Sedgwick Street between Division Street and North Avenue, turning back short of Division (T-3868)."}},
 ]
 NOT_LAID = [
     {"line": "Wells Street", "why": "Andreas vol. 3 p. 164: 'two and one-fifth miles of double track on Wells Street from Randolph to North Clark, by November, 1875' was built after the fire.", "sources": [ANDREAS3]},
-    {"line": "Sedgwick Street", "why": "Edwards: cars 'for Sedgwick' every twelve minutes, leaving 'cor. N. av. and Sedgwick'; Andreas: the line authorized 'west [on Division] to Sedgwick and north on Sedgwick to Green Bay road', built in 1861. The line ran on Sedgwick Street north of Division, and the context plan carries Sedgwick only from Chicago Avenue to about Elm Street (T-3844 measured it: n 801 to 1705), south of the line. Between Division Street and North Avenue the plan's reconstructed grid has no street on Sedgwick's line (its nearest run 50 m either side and stop short of North Avenue) and context houses stand on it, so neither the track nor its cars are drawn there; the stretch of Division Street the cars used is laid, as the Division Street and Clybourn Avenue line.", "sources": [EDWARDS, ANDREAS2]},
-    {"line": "Cottage Grove Avenue", "why": "Andreas: the track 'extended, on Twenty-second Street and Cottage Grove Avenue' in 1859; Edwards: cars 'to Cottage Grove av. and Douglas place every four minutes'. The context plan does not carry Cottage Grove Avenue at all: its only street south from the end of Twenty-second is a reconstructed grid street running due south, which leaves the avenue's south-south-easterly line at once, and context houses stand on that line (T-3844 measured it). So the avenue's track is not drawn; its cars run on Twenty-second Street's track, as far as the plan carries that street.", "sources": [ANDREAS2, EDWARDS]},
     {"line": "Clark Street south of Lake", "why": "Andreas pp. 120: the company deferred Clark Street for ten years from 1860, the Michigan Southern holding it below Harrison; no line is in the 1871 timetable.", "sources": [ANDREAS2]},
     {"line": "Through cars on the single lines", "why": "Edwards' cars for the single lines leave State and Randolph (or the foot of North Water), so they ran through over the double lines. Each single line's cars are drawn as a shuttle on that line alone, turning back short of its junction (T-3844): a through car would need the junctions' curves, which no source read describes.", "sources": [EDWARDS]},
 ]
@@ -271,6 +281,28 @@ FIRE_WARP = {
                 {"id": "colbert_chamberlin_1871_great_conflagration", "locator": "p. 389"},
                 {"id": "sheahan_upton_1871_great_conflagration", "locator": "p. 100"}],
 }
+# T-3868: who stands on the platforms. No source read names or dresses an 1871 car's crew; each car's driver
+# wears a working man's dress of the 1871 town (shirt, vest and soft felt hat, or a cap) and its conductor a
+# tradesman's (dark sack coat, waistcoat, round felt hat), taken from the town's own carded dress
+# (assets/humans/web/hm08_variation_persons_1871.json `dress_of`), one per car by its number.
+CREW = {
+    "driver": {"asset_id": "mahoney_patrick_1835",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_008_10", "hh_1871_city_13_003_1",
+                            "hh_1871_north_clark_023_1", "hh_1871_state_madison_036_1", "hh_1871_west_madison_038_1",
+                            "hh_1871_city_11_003_10", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_009_10",
+                            "hh_1871_water_works_013_1"]},
+    "conductor": {"asset_id": "glessner_john_j_1904",
+                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_035_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_006_1", "hh_1871_state_madison_107_1",
+                               "hh_1871_west_madison_050_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_094_1",
+                               "hh_1871_north_clark_080_1"]},
+    "grade": "reconstructed", "liberty": LIBERTY_3868,
+    "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
+              "standing at the front dash with the reins, wears the dress of one of the 1871 town's working men (a shirt, "
+              "vest and soft felt hat), and its conductor, on the back platform, the dress of one of its tradesmen (a dark "
+              "sack coat, waistcoat and round felt hat); both are anonymous (reconstructed)."),
+}
+
 CAR = {
     "body_m": 4.88, "platform_m": 1.0, "width_m": 2.13, "floor_m": 0.82, "eaves_m": 2.95, "roof_m": 3.35,
     "wheel_d_m": 0.76, "wheelbase_m": 1.9, "windows": 7, "speed_m_s": 2.35, "dwell_s": 45,
@@ -771,6 +803,24 @@ def single_line(line, centre, c, ends_near):
     return rails, service
 
 
+def stub_room():
+    """T-3868: a double line's stub holds one car. `hold_m`: how far back from the stub's end (along the run)
+    a following car waits with its horses' heads clear of the crossover; `clear_m`: how far a leaving car has
+    run when its back platform is off the crossover. The renderer's timetable (createTimetable) holds the next
+    car there when the stand at the stub would otherwise outlast the headway."""
+    car = CAR
+    team = car["horse_ahead_m"] + HORSE_NOSE_M      # the car's middle to its leaders' noses
+    tail = car["body_m"] / 2 + car["platform_m"]    # the car's middle to its back dash
+    diagonal = math.hypot(CROSSOVER_M, 2 * TRACK_HALF_M)
+    hold = (STUB_M + CROSSOVER_M + HOLD_CLEAR_M + team) - STOP_BACK_M
+    clear = (STUB_M - STOP_BACK_M) + diagonal + tail + HOLD_CLEAR_M
+    return {"hold_m": r2(hold), "clear_m": r2(clear), "grade": "reconstructed", "liberty": LIBERTY_3868,
+            "basis": ("The stub at each end of a double line holds one car. A following car waits on its own track with its "
+                      "horses' heads clear of the crossover until the car at the stub has left over it; the car at the stub "
+                      "stands only as long as the headway leaves (reconstructed: no source read gives the companies' "
+                      "terminal working).")}
+
+
 def build():
     plan = load_plan()
     rails, sections, services = [], [], []
@@ -820,6 +870,7 @@ def build():
                                  "board": sv["board"], "terminal_a": sv["terminal_a"], "terminal_b": sv["terminal_b"],
                                  "headway_s": sv["headway_s"], "basis": sv["basis"], "grade": "reconstructed",
                                  "loop": rnd(loop), "cusp_m": [0.0, round(cum(simplify(out, 0.02))[-1], 2)],
+                                 "stub": stub_room(),
                                  "length_m": round(cl_loop[-1] + math.hypot(loop[-1][0] - loop[0][0], loop[-1][1] - loop[0][1]), 2),
                                  "sources": [EDWARDS] + [s for s in line["sources"] if s is not EDWARDS]})
         elif "service" in line:
@@ -860,7 +911,7 @@ def build():
         "track_half_spacing_m": TRACK_HALF_M,
         "companies": COMPANIES, "livery_grade": "reconstructed", "livery_basis": LIVERY_BASIS,
         "horse_path": HORSE_PATH, "fire_warp": FIRE_WARP, "liberty_3844": LIBERTY_3844,
-        "car": CAR, "hours": FIRE, "sections": sections, "not_laid": NOT_LAID,
+        "car": CAR, "crew": CREW, "hours": FIRE, "sections": sections, "not_laid": NOT_LAID,
         "services": services, "rails": rails,
     }
 

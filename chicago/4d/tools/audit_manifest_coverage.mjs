@@ -84,7 +84,10 @@ const manifestTools = new Set(
     .filter((a) => /^tools\/[a-z0-9_]+\.py$/.test(a))
     .map((a) => a.replace(/^tools\//, ''))));
 
-const gated = new Set([...check.matchAll(/python3 tools\/([a-z0-9_]+\.py) --check/g)].map((m) => m[1]));
+// T-3870: `python3 -I tools/x.py --check` is gated as surely as the bare form. The pattern
+// read only the bare one, so the two 1871 street writers check.sh runs isolated
+// (build_1871_directory_fronts.py, build_1871_street_walls.py) went unmeasured.
+const gated = new Set([...check.matchAll(/python3 (?:-I )?tools\/([a-z0-9_]+\.py) --check/g)].map((m) => m[1]));
 
 const unmeasured = [];
 const disagree = [];

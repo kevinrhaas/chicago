@@ -94,6 +94,7 @@ export const MACHINE_WORDS = Object.freeze({
 });
 const CLOUD_WORDS = (r) => ({
   'no cloud play': { title: 'No cloud play on this account', message: 'Join the cloud waitlist, and an admin can let you in.' },
+  blocked: { title: 'This account cannot use cloud play', message: 'If you think this is a mistake, use the contact page.' },
   closed: { title: 'Cloud play is not open yet', message: 'The machines are being tested. Your account is ready for when it opens.' },
   busy: { title: 'Every cloud machine is in use', message: r.message || 'Try again in a few minutes.' },
   budget: { title: 'Cloud play has stopped for this month', message: r.message || 'The spending limit was reached.' },
@@ -172,7 +173,9 @@ export function mountAdmin({ account, config, body }) {
   root.append(cloud, waits, people);
   body.append(root);
 
-  const fill = (p) => { email.value = p.email; boxes.cloud.checked = p.rights.includes('cloud'); boxes.admin.checked = p.rights.includes('admin'); note.value = p.note; mailBox.checked = false; email.focus(); };
+  // Console phase 2: rights this sheet does not show (support, viewer) are kept when a person is edited here.
+  let kept = { email: '', rights: [] };
+  const fill = (p) => { kept = { email: p.email, rights: p.rights.filter((r) => !(r in boxes)) }; email.value = p.email; boxes.cloud.checked = p.rights.includes('cloud'); boxes.admin.checked = p.rights.includes('admin'); note.value = p.note; mailBox.checked = false; email.focus(); };
   async function paint() {
     cloudLine.classList.toggle('warn', !last.cloudReady);
     cloudLine.textContent = last.cloudReady ? '> OPEN · players with cloud play can start a machine'
@@ -231,7 +234,7 @@ export function mountAdmin({ account, config, body }) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!emailOk(email.value)) { msg.textContent = 'That is not an email address.'; email.focus(); return; }
-    const rights = Object.entries(boxes).filter(([, b]) => b.checked).map(([r]) => r);
+    const rights = [...Object.entries(boxes).filter(([, b]) => b.checked).map(([r]) => r), ...(emailId(email.value) === kept.email ? kept.rights : [])];
     save.disabled = true; msg.textContent = 'Saving…';
     const invite = mailOn && mailBox.checked && rights.length ? { site: siteHere() } : null;
     const out = await grant({ projectId, account, email: email.value, rights, note: note.value, invite });

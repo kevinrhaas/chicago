@@ -747,7 +747,13 @@ async function loadLandmarks({ dataBase, sceneId, terrain, footprints, confidenc
   try {
     const doc = await getJSON(new URL(`landmarks/${sceneId}.json`, dataBase));
     const { createLandmarks } = await import('./landmarks.js');
-    return createLandmarks({ doc, terrain, footprints, confidence, detail, fireTier, fade: (hex, jitter) => fadeHex(hex, jitter) });
+    // T-3879: the K02 stone a landmark dressed to its picture is built of (landmark-dress.js)
+    let dressSheets = null;
+    if ((doc.landmarks ?? []).some((L) => L.dress)) {
+      const { loadDressSheets } = await import('./landmark-dress.js');
+      dressSheets = await loadDressSheets(doc.landmarks, { problems });
+    }
+    return createLandmarks({ doc, terrain, footprints, confidence, detail, fireTier, dressSheets, fade: (hex, jitter) => fadeHex(hex, jitter) });
   } catch (err) {
     problems.push(`context landmarks: ${err.message} — none are drawn`);
     return null;

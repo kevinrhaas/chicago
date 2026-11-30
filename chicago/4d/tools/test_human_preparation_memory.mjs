@@ -84,7 +84,7 @@ const ensureLive = (root) => {
 for (const name of ['drapeGarments', 'fairOuter', 'refineTrims', 'settleOnBody', 'layOver', 'tuckPits', 'bindLayers', 'cullHidden']) {
   dependencies[name + 'Steps'] = function* (root) { ensureLive(root); yield; };
 }
-for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'engraveSilver']) dependencies[name] = ensureLive;
+for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'engraveSilver', 'markTies', 'splitLapelSilk', 'cutSackSkirts']) dependencies[name] = ensureLive;
 dependencies.disposeLoadedAsset = (asset) => {
   assert.equal(asset.scene, scene); assert.equal(asset.animations, clips); disposed++;
 };
@@ -104,7 +104,7 @@ const [a, b] = await Promise.all([first, second]);
 assert.equal(a, b); assert.equal(a.scene, scene); assert.equal(a.scenes[0], scene);
 assert.equal(a.animations, clips); assert.equal(a.asset, metadata); assert.equal(a.parser, null);
 scene.traverse((mesh) => assert.equal(mesh.material, material));
-assert.equal(fetches, 1); assert.equal(parses, 1); assert.equal(stages, 18);
+assert.equal(fetches, 1); assert.equal(parses, 1); assert.equal(stages, 21);
 assets.release('fixture', 0); await Promise.resolve(); assert.equal(disposed, 0);
 assert.deepEqual(assets.loaded, ['fixture.lod0']);
 assets.release('fixture', 0); await Promise.resolve(); assert.equal(disposed, 1);
@@ -122,7 +122,7 @@ const jobs = { ...dependencies,
   createCheckpoint: () => () => { if (!blocked) { blocked = true; return pause; } return null; },
   disposeLoadedAsset() {},
 };
-for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'engraveSilver']) jobs[name] = () => {};
+for (const name of ['dressCollars', 'easeSeats', 'fitCoats', 'fitSleeves', 'tailor1835', 'fitRegulars', 'fitFrockCoat', 'fitGown', 'fitWaist', 'engraveSilver', 'markTies', 'splitLapelSilk', 'cutSackSkirts']) jobs[name] = () => {};
 for (const name of ['drapeGarments', 'fairOuter', 'refineTrims', 'settleOnBody', 'layOver', 'tuckPits', 'bindLayers', 'cullHidden']) jobs[name + 'Steps'] = function* () {};
 jobs.drapeGarmentsSteps = function* (root) {
   if (root.fail) throw Error('fixture clothing failure');

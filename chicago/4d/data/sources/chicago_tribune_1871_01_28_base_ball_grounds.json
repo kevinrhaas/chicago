@@ -1,0 +1,23 @@
+{
+  "id": "chicago_tribune_1871_01_28_base_ball_grounds",
+  "type": "newspaper",
+  "citation": "\"Grounds For The White Stockings.\" Chicago Tribune, 28 January 1871; transcribed on Chicagology, \"Dearborn Park\" (prefire237).",
+  "author": "Chicago Tribune",
+  "date": "1871-01-28",
+  "describes_date": "1871",
+  "repository": "Chicagology (transcription)",
+  "url": "https://chicagology.com/prefire/prefire237/",
+  "locator": "'the lake shore park, lying between Randolph and Madison streets, for the purpose of base ball grounds for the White Stockings'; 'The ground is 355 feet in width, and can be enclosed to double that length, if desired.'",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3888) in Chicagology's transcription (it prints 'ion width', a typo for 'in width'); the original page was not seen.",
+  "what_it_supplies": [
+    "That the grounds were to be in Lake Park between Randolph and Madison Streets",
+    "The ground's width, 355 feet, and that it could be fenced to twice that length"
+  ],
+  "what_it_does_not_supply": [
+    "The grounds as built: the fence, the stands or where in the ground they stood"
+  ]
+}

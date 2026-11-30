@@ -94,7 +94,7 @@ function rig({ inBounds = () => true, search = '' } = {}) {
   };
   const watched = [];
   const nav = { geolocation: { watchPosition: (ok) => { watched.push(ok); return 7; }, clearWatch: () => { watched.length = 0; } } };
-  const state = { e: 0, n: 0, yaw: 0, pitch: 0 };
+  const state = { e: 0, n: 0, yaw: 0, pitch: 0, blocked: false };
   const teleports = [];
   const walker = { state, get bearingDeg() { return 0; }, teleport: (t) => { teleports.push(t); state.e = t.local_e; state.n = t.local_n; } };
   const intent = createIntent();
@@ -104,10 +104,12 @@ function rig({ inBounds = () => true, search = '' } = {}) {
   const said = [];
   const changes = [];
   const surfaceListeners = {};
-  const surface = { addEventListener: (k, fn) => { surfaceListeners[k] = fn; }, removeEventListener: (k) => { delete surfaceListeners[k]; } };
+  const surface = { addEventListener: (k, fn) => { surfaceListeners[k] = fn; }, removeEventListener: (k) => { delete surfaceListeners[k]; },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) };
+  const clock = { t: 1000 };
   const mode = w.createWindowMode({ THREE, walker, intent, backends, fallback: () => page, datum, inBounds,
-    say: (l) => said.push(l), onChange: (on) => changes.push(on), surface, search, win, nav });
-  return { mode, walker, intent, backends, page, said, changes, teleports, watched, listeners, surfaceListeners, win };
+    say: (l) => said.push(l), onChange: (on) => changes.push(on), surface, search, win, nav, now: () => clock.t });
+  return { mode, walker, intent, backends, page, said, changes, teleports, watched, listeners, surfaceListeners, win, clock };
 }
 
 await (async () => {
@@ -124,9 +126,11 @@ await (async () => {
   // Wander of a couple of metres does nothing; a real walk does.
   r.watched[0]({ coords: { latitude: datum.origin_lat + 0.00002, longitude: datum.origin_lon, accuracy: 8 } });
   assert.equal(r.teleports.length, 1, 'two metres of wander under ±8 m is not a move');
+  assert.equal(r.mode.gliding, false, 'nor a walk');
   r.watched[0]({ coords: { latitude: datum.origin_lat + 0.0002, longitude: datum.origin_lon, accuracy: 8 } });
-  assert.equal(r.teleports.length, 2, 'twenty metres is');
-  checks.push('a fix sets you down where you stand, and wander inside the accuracy does not move you');
+  assert.equal(r.teleports.length, 1, 'twenty metres is walked, not jumped');
+  assert.equal(r.mode.gliding, true, 'twenty metres starts the walk');
+  checks.push('a fix sets you down where you stand, wander inside the accuracy does not move you, and a real walk is walked');
 
   // iOS: facing magnetic east, upright. The view turns to (about) east in the grid.
   r.listeners.deviceorientation({ type: 'deviceorientation', alpha: 200, beta: 90, gamma: 0, webkitCompassHeading: 90 });
@@ -198,11 +202,117 @@ await (async () => {
   checks.push('iOS motion permission refused: the window still opens, says so, and a sideways drag turns the view');
 })();
 
+check('smoothing: a lone wild fix moves the estimate only part way; the estimate\'s spread shrinks with agreeing fixes', () => {
+  let est = w.smoothFix(null, { e: 0, n: 0 }, 8, 0);
+  assert.deepEqual([est.e, est.n, est.v], [0, 0, 64]);
+  est = w.smoothFix(est, { e: 0, n: 0 }, 8, 1000);
+  const settled = est.v;
+  assert.ok(settled < 64, `${settled}`);
+  est = w.smoothFix(est, { e: 20, n: 0 }, 8, 2000);
+  assert.ok(est.e > 2 && est.e < 12, `a 20 m outlier pulls the estimate ${est.e.toFixed(1)} m, not all the way`);
+  // A fix far more precise than the estimate is believed almost whole.
+  const sharp = w.smoothFix({ e: 0, n: 0, v: 400, t: 0 }, { e: 10, n: 0 }, 1, 0);
+  assert.ok(sharp.e > 9.9, `${sharp.e}`);
+});
+
+check('the glide walks toward the estimate in the walker\'s frame, at a person\'s pace, and stops close by', () => {
+  // Facing north (yaw 0), an estimate 10 m north is straight ahead.
+  let g = w.glideStep({ e: 0, n: 0 }, { e: 0, n: 10 }, 0, 4.47);
+  assert.ok(near(g.strafe, 0, 1e-9) && g.forward > 0, JSON.stringify(g));
+  assert.ok(near(g.forward * 4.47, w.GLIDE_MAX_MPS, 1e-9), 'ten metres off walks at the top pace');
+  // Facing north, an estimate due east is to the right.
+  g = w.glideStep({ e: 0, n: 0 }, { e: 10, n: 0 }, 0, 4.47);
+  assert.ok(near(g.forward, 0, 1e-9) && g.strafe > 0, JSON.stringify(g));
+  // Facing west (yaw +90°, left of north), an estimate due west is straight ahead.
+  g = w.glideStep({ e: 0, n: 0 }, { e: -10, n: 0 }, 90 * DEG, 4.47);
+  assert.ok(near(g.strafe, 0, 1e-9) && g.forward > 0, JSON.stringify(g));
+  // It eases in over the last metres and stops inside GLIDE_STOP_M.
+  const slow = w.glideStep({ e: 0, n: 0 }, { e: 0, n: 1.5 }, 0, 4.47);
+  assert.ok(slow.pace < w.GLIDE_MAX_MPS && slow.pace > 0, JSON.stringify(slow));
+  const done = w.glideStep({ e: 0, n: 0 }, { e: 0, n: w.GLIDE_STOP_M / 2 }, 0, 4.47);
+  assert.deepEqual([done.forward, done.strafe, done.pace], [0, 0, 0]);
+});
+
+await (async () => {
+  // The glide through the backend: a walk of 20 m north is walked by the intent, never set down,
+  // and ends close to the estimate; a blocked glide is set down after GLIDE_STUCK_S.
+  const r = rig();
+  await r.mode.start();
+  r.watched[0]({ coords: { latitude: datum.origin_lat, longitude: datum.origin_lon, accuracy: 5 } });
+  r.clock.t += 1000;
+  r.watched[0]({ coords: { latitude: datum.origin_lat + 0.00018, longitude: datum.origin_lon, accuracy: 5 } });
+  assert.equal(r.mode.gliding, true);
+  const target = r.mode.estimate;
+  let frames = 0;
+  while (r.mode.gliding && frames < 2000) {
+    r.clock.t += 1000 / 60;
+    r.mode.backend.update(1 / 60);
+    // The walker as walker.js moves it: camera-relative, at its walk pace.
+    const y = r.walker.state.yaw;
+    r.walker.state.e += (-Math.sin(y) * r.intent.forward + Math.cos(y) * r.intent.strafe) * 4.47 / 60;
+    r.walker.state.n += (Math.cos(y) * r.intent.forward + Math.sin(y) * r.intent.strafe) * 4.47 / 60;
+    r.intent.clearLook();
+    frames++;
+  }
+  assert.equal(r.teleports.length, 1, 'the walk was walked');
+  assert.ok(Math.hypot(r.walker.state.e - target.e, r.walker.state.n - target.n) < w.GLIDE_STOP_M + 0.05);
+  assert.ok(frames / 60 > 3.5, `a ~10 m walk took ${(frames / 60).toFixed(1)} s, a person's pace`);
+  assert.equal(r.intent.forward, 0, 'the intent is let go when the walk ends');
+  // Blocked: a wall between. The visitor is set down after GLIDE_STUCK_S.
+  r.clock.t += 1000;
+  r.watched[0]({ coords: { latitude: datum.origin_lat + 0.0004, longitude: datum.origin_lon, accuracy: 5 } });
+  assert.equal(r.mode.gliding, true);
+  // The walker does not move (a wall, or someone in the way): no headway.
+  for (let i = 0; i < 60 * (w.GLIDE_STUCK_S + 0.5); i++) { r.clock.t += 1000 / 60; r.mode.backend.update(1 / 60); }
+  assert.equal(r.teleports.length, 2, 'held without headway, the visitor is set down');
+  assert.equal(r.mode.gliding, false);
+  // A jump past GLIDE_JUMP_M is set down at once.
+  r.clock.t += 60_000;
+  r.watched[0]({ coords: { latitude: datum.origin_lat + 0.002, longitude: datum.origin_lon, accuracy: 3 } });
+  assert.equal(r.teleports.length, 3, 'a jump is set down, not walked');
+  checks.push('the glide walks a real walk at a person\'s pace, sets down a walk that makes no headway or a jump, and lets go of the intent');
+
+  // Tap: a quick touch that does not move inspects under the finger; a drag does not.
+  r.surfaceListeners.pointerdown({ pointerId: 4, clientX: 600, clientY: 150 });
+  r.listeners.pointerup({ pointerId: 4, clientX: 600, clientY: 150 });
+  const asked = r.intent.takeInteract();
+  assert.ok(asked && asked.source === 'point', 'a tap asks to interact');
+  assert.ok(near(asked.point.x, 0.5, 1e-9) && near(asked.point.y, 0.5, 1e-9), JSON.stringify(asked.point));
+  r.listeners.deviceorientation({ type: 'deviceorientation', alpha: 200, beta: 90, gamma: 0, webkitCompassHeading: 90 });
+  r.surfaceListeners.pointerdown({ pointerId: 5, clientX: 100, clientY: 100 });
+  r.surfaceListeners.pointermove({ pointerId: 5, clientX: 160, clientY: 100 });
+  r.listeners.pointerup({ pointerId: 5, clientX: 160, clientY: 100 });
+  assert.equal(r.intent.takeInteract(), false, 'a drag lines up, it does not tap');
+  r.surfaceListeners.pointerdown({ pointerId: 6, clientX: 100, clientY: 100 });
+  r.clock.t += w.TAP_MS + 50;
+  r.listeners.pointerup({ pointerId: 6, clientX: 100, clientY: 100 });
+  assert.equal(r.intent.takeInteract(), false, 'a long press is not a tap');
+  checks.push('a tap in the window inspects what is under the finger; a drag or a long press does not');
+
+  // Recenter: the line-up back to the compass, and the visitor set down on the estimate.
+  assert.ok(r.mode.offsetDeg !== 0, 'the drag above lined the view up');
+  r.walker.state.e += 5;
+  const before = r.teleports.length;
+  assert.equal(r.mode.recenter(), true);
+  assert.equal(r.mode.offsetDeg, 0);
+  assert.equal(r.teleports.length, before + 1);
+  assert.ok(near(r.walker.state.e, r.mode.estimate.e, 1e-9));
+  assert.match(r.said.at(-1), /recentered on the compass and GPS ±3 m/);
+  r.mode.stop();
+  assert.equal(r.mode.recenter(), false, 'nothing to recenter with the window shut');
+  assert.equal(r.mode.estimate, null);
+  checks.push('Recenter takes the line-up back to the compass and sets you down on the GPS');
+})();
+
 check('the key ships hidden, is offered only on a touch device or with ?window-at=, and pausing closes it', () => {
   assert.match(html, /<button[^>]*id="btn-window"[^>]*hidden/);
   assert.match(main, /windowKey\.hidden = !\(\(coarse \|\| windowAt\(location\.search\)\) && windowMode\.supported\(\)\)/);
   assert.match(main, /windowMode\.stop\(\); \/\/ T-3577/);
   assert.match(main, /if \(gateOpen \|\| xrMode\?\.presenting \|\| windowMode\?\.on/);
+  assert.match(html, /<button[^>]*id="btn-window-recenter"[^>]*hidden/);
+  assert.match(main, /recenterKey\.hidden = !on/);
+  assert.match(main, /recenterKey\?\.addEventListener\('click', \(\) => windowMode\.recenter\(\)\)/);
+  assert.match(main, /walkSpeed: \(\) => WALK\.speed/);
 });
 
 for (const name of checks) console.log(`ok - ${name}`);

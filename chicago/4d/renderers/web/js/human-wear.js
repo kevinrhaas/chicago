@@ -21,6 +21,8 @@
  * anyone claimed.
  */
 
+import { tailorDress } from './human-menswear.js';
+
 const SHIRT_OAT = Object.freeze([0.42, 0.395, 0.34]);
 const SHIRT_GREY = Object.freeze([0.3, 0.3, 0.29]);
 const SHIRT_BLUE = Object.freeze([0.2, 0.24, 0.3]);
@@ -217,5 +219,9 @@ export function wornDress(recorded, actor = null) {
   let worn = wearFor(recorded && Object.prototype.hasOwnProperty.call(recorded, 'wear') ? recorded.wear : figureWear(a),
     { key: actor?.personId ?? actor?.id ?? '', look: recorded?.look ?? a.look ?? null });
   if (worn?.hat && a.wear_hat === false) { worn = { ...worn }; delete worn.hat; }
-  return mergeDress(worn, recorded);
+  // T-3553 (the owner, 2026-11-29: "everyone looks so the same"): a man's own suit dealt over it
+  // (human-menswear.js); a dress chosen by name (`wear`, `look`) is worn as chosen.
+  const chosen = !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
+  return tailorDress(mergeDress(worn, recorded), { key: a.dress_of ?? actor?.personId ?? actor?.id ?? '',
+    asset: a.asset_id ?? recorded?.asset ?? null, year: actor?.instance?.scene ?? null, chosen });
 }

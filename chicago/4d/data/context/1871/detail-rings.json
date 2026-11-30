@@ -6,6 +6,7 @@
   "show_m": {"full": 330, "balanced": 270, "light": 200},
   "directory_fronts": "directory_fronts.json",
   "street_walls": "street_walls.json",
+  "viaducts": "viaducts_1871.json",
   "rings": [
     {"id": "court_house_square", "label": "Court House square", "points": [[516.7, -328.2]]},
     {"id": "state_street_lake_to_monroe", "label": "State Street, Lake to Monroe", "points": [[856.0, -106.8], [860.6, -650.8]]},
@@ -15,6 +16,9 @@
     {"id": "dekoven_at_jefferson", "label": "DeKoven Street at Jefferson (the O'Leary place)", "points": [[-300.6, -1965.2]]},
     {"id": "chicago_avenue_at_pine", "label": "Chicago Avenue at Pine (the Water Tower)", "points": [[1133.8, 1154.9]]},
     {"id": "clark_street_bridge", "label": "Clark Street bridge", "points": [[566.0, 61.0]]},
-    {"id": "state_street_bridge", "label": "State Street bridge", "points": [[843.0, 69.0]]}
+    {"id": "state_street_bridge", "label": "State Street bridge", "points": [[843.0, 69.0]]},
+    {"id": "michigan_avenue_at_the_ball_grounds", "label": "Michigan Avenue at the White Stockings' ball grounds", "points": [[1121.0, -262.0], [1123.5, -420.0]]},
+    {"id": "north_dearborn_rush_to_historical_society", "label": "Dearborn Street, Rush Medical College to the Historical Society", "points": [[700.0, 562.0], [670.0, 738.0]]},
+    {"id": "cottage_grove_at_the_university", "label": "Cottage Grove Avenue at the University", "points": [[2314.0, -6140.0], [2316.0, -6010.0]]}
   ]
 }

@@ -228,11 +228,16 @@ async function setSwitch({ name, on }) {
     case 'shadowsEveryThird': fc.shadowEvery = on ? 1 : 3; return true;
     // T-3857: the ground's pieces culled from cached bounds (off = three's own per-piece cull).
     case 'groundCull': a.framePasses().fastCull.spatial = on; return true;
+    // The clouds' per-frame look-up (sky-clouds.js), and the background march at its worst:
+    // `cloudMarch` off is the march kept running every frame (`churn`), so its reading is
+    // what a frame pays while a new sky picture is being marched.
+    case 'clouds': if (!a.world?.clouds) return false; a.world.clouds.enabled = on; return true;
+    case 'cloudMarch': if (!a.world?.clouds) return false; a.world.clouds.churn = !on; return true;
     default: return false;
   }
 }
 const RENDER_SWITCHES = ['shadowsEveryOther', 'shadowsEveryThird', 'shadowsFrozen', 'shadowsOff', 'viewOcclusion', 'planarCovers',
-  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull'];
+  'castersTowardView', 'farMerge', 'sharpnessDown', 'batchCull', 'batchSort', 'groundCull', 'clouds', 'cloudMarch'];
 
 const out = { when: new Date().toISOString(), seconds: SECONDS, runs: [] };
 const save = () => { if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(out, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v), 2)}\n`); };
@@ -320,6 +325,14 @@ for (const year of YEARS) for (const vp of VIEWPORTS) {
   for (const [k, p] of run.profileSelf.slice(0, 20)) console.log(`  ${fmt(p).padStart(5)} %  ${k}`);
   console.log('passes, ms per frame:');
   for (const [k, ms] of Object.entries(base.passes)) if (ms >= 0.05) console.log(`  ${fmt(ms, 2).padStart(6)}  ${k}`);
+  // The clouds' whole sky picture marched at once (an hour or a season changed), to the GPU's finish.
+  run.cloudBuildMs = await page.evaluate(() => {
+    const a = window.__chicago4d, c = a.world?.clouds;
+    if (!c || !a.camera) return null;
+    c.timeBuild(a.camera);
+    return [0, 1, 2].map(() => c.timeBuild(a.camera));
+  });
+  if (run.cloudBuildMs) console.log(`clouds: a whole sky picture marched in ${run.cloudBuildMs.map((v) => fmt(v)).join(', ')} ms`);
   // 2. On/off.
   const switches = [...RENDER_SWITCHES, ...Object.entries(base.passes).filter(([, ms]) => ms >= MIN_MS).map(([k]) => `pass:${k}`)]
     .filter((s) => !ONLY_TOGGLES || ONLY_TOGGLES.includes(s.replace(/^pass:/, '')));
