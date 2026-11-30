@@ -374,15 +374,45 @@ def tower_building_parts(f):
         parts.append(["box", dx, dz, 0, w, h, d, b.get("mat", "stone_pale")])
         if b.get("roof") == "gable":
             parts.append(["gable", dx, dz, h, w, b.get("rise", 6), d, "roof_dark"])
-        for k in range(1, int(h // 4.2)):
-            pass
+        # T-3879: a block may give its storeys and bays, drawn as rows of dark openings on its
+        # long walls, and a crenellated parapet (merlons along its edges), as a photograph shows
+        storeys, bays = b.get("storeys", 0), b.get("bays", 0)
+        for k in range(storeys):
+            sh = (h - b.get("parapet", 0)) / storeys
+            wp = []
+            windows(wp, w, d, sh * 0.5, k * sh + sh * 0.22, bays)
+            parts += [[q[0], q[1] + dx, q[2] + dz] + q[3:] for q in wp]
+        if b.get("parapet"):
+            battlement(parts, dx, dz, w, d, h, b.get("mat", "stone_pale"))
     t = f["tower"]
     tx, tz = t["at"]
-    parts.append(["box", tx, tz, 0, t["s"], t["h"], t["s"], t.get("mat", "stone_pale")])
+    tm = t.get("mat", "stone_pale")
+    parts.append(["box", tx, tz, 0, t["s"], t["h"], t["s"], tm])
     parts.append(["box", tx, tz, t["h"] - 6, t["s"] + 0.14, 3.2, t["s"] * 0.5, "glass_dark"])
     parts.append(["box", tx, tz, t["h"] - 6, t["s"] * 0.5, 3.2, t["s"] + 0.14, "glass_dark"])
-    parts.append(["pyramid", tx, tz, t["h"], t["s"] * 1.05, t.get("cap", 6), t["s"] * 1.05, t.get("cap_mat", "slate")])
+    for k, y in enumerate(t.get("stages", [])):        # an opening to a face at each stage
+        parts.append(["box", tx, tz, y, t["s"] + 0.14, 2.0, t["s"] * 0.22, "glass_dark"])
+        parts.append(["box", tx, tz, y, t["s"] * 0.22, 2.0, t["s"] + 0.14, "glass_dark"])
+    if t.get("battlement"):
+        battlement(parts, tx, tz, t["s"] + 0.6, t["s"] + 0.6, t["h"], tm)
+    else:
+        parts.append(["pyramid", tx, tz, t["h"], t["s"] * 1.05, t.get("cap", 6), t["s"] * 1.05, t.get("cap_mat", "slate")])
+    for tx2, tz2, ts, th in f.get("turrets", []):      # small corner turrets over the parapet
+        parts.append(["box", tx2, tz2, 0, ts, th, ts, tm])
+        battlement(parts, tx2, tz2, ts + 0.3, ts + 0.3, th, tm, merlon=0.6)
     return finish(parts)
+
+
+def battlement(parts, dx, dz, w, d, top, mat, merlon=1.0):
+    """Merlons a metre high along a flat top's four edges, a merlon's width apart."""
+    for along, span, fixed in ((True, d, w), (False, w, d)):
+        n = max(2, int(span / (2 * merlon)))
+        for k in range(n + 1):
+            v = -span / 2 + merlon / 2 + k * (span - merlon) / n
+            for side in (-1, 1):
+                o = side * (fixed / 2 - 0.3)
+                x, z = (o, v) if along else (v, o)
+                parts.append(["box", dx + x, dz + z, top, 0.6 if along else merlon, merlon, merlon if along else 0.6, mat])
 
 
 def shed_parts(f):
@@ -791,6 +821,10 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems):
                      "position_grade": g.get("position_grade", g["grade"]),
                      "surface_grade": g.get("surface_grade", "reconstructed"),
                      "placed_by": g["placed_by"], "sources": g["sources"], "note": g.get("note", ""),
+                     **({"feather_m": g["feather_m"]} if g.get("feather_m") else {}),
+                     # T-3879: a yard the sources fill with the railway's own tracks and houses
+                     # clears the context city's generic stand-ins off its ground (landmarks.js)
+                     **({"clears": True} if g.get("clears") else {}),
                      "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]]} for p in polys]})
     tracks = [[round(a[0], 1), round(a[1], 1), round(b[0], 1), round(b[1], 1)] for a, b in tracks
               if math.hypot(b[0] - a[0], b[1] - a[1]) > 3]

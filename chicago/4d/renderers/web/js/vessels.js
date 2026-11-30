@@ -150,7 +150,7 @@ function cardRecordFor(v, ctx) {
 export async function createVessels({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false,
   humans = null, getPeople = null, hour = () => null, season = () => 'summer', pilot = () => null,
-  date = () => null,
+  date = () => null, fire = () => null,
 } = {}) {
   const group = new THREE.Group();
   group.name = 'vessels';
@@ -170,6 +170,11 @@ export async function createVessels({
     return out;
   }
   out.doc = doc;
+  // T-3877: the 1871 port's crowd of hulls is a fleet, drawn as instances (fleet.js).
+  if (doc.kind === 'fleet') {
+    const { createFleet } = await import('./fleet.js');
+    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire }, out);
+  }
   out.nav = doc.navigation ?? null;
   const route = doc.routes?.harbour_loop ?? null;
   const windFrom = doc.wind?.from_bearing ?? 290;

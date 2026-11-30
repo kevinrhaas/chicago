@@ -3504,7 +3504,7 @@ async function boot() {
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
-    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
+    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null, fire: () => api.fire ?? null,
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -6731,13 +6731,21 @@ async function boot() {
     const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
       import('./jaunt-stage.js'), import('./stage-props.js'), import('./fire-scenes.js')]);
     if (fireRoam.scenes || !api.humans) return;
-    const stage = createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+    const made = () => createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
       eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
       goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+      doors: () => api.houseDoors ?? null,
       // T-3816, the last part: the street's traffic, the town's teams and a rider (fire-scenes.js MOVERS).
       ...stageTown() });
-    const fs = { stage, plan: null, seq: 0, since: 0, finder: null,
-      release() { stage.release(); fs.plan = null; },
+    // The street's scenes, and (the owner, 2026-11-29: "add anything you may have had there that
+    // is not already in free roam") the Great Fire jaunt's own scene at a stop's place in its hour,
+    // in a stage of its own (fire-scenes.js stopAt): the student telling's, read once.
+    const stage = made(), stopStage = made();
+    const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
+    const fs = { stage, stopStage, plan: null, seq: 0, since: 0, finder: null, stops: null, stop: null,
+      release() { stage.release(); stopStage.release(); fs.plan = null; fs.stop = null; },
       update(dt) {
         const engine = fireState.engine;
         if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan) fs.release(); return; }
@@ -6746,20 +6754,33 @@ async function boot() {
           fs.since = 0;
           fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
           const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
-          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock })) {
-            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+          if (!fs.stops) void jauntDoc.then((doc) => { fs.stops ??= scenesMod.stopScenes(doc, anchorOf); });
+          const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
+          if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
+            fs.stop = stop; fs.plan = null;
+            if (stop) {
+              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: stop.stage }, { arrived: true });
+              if (stop.caption) hud.say(stop.caption, 6000);
+            } else stopStage.release();
+          }
+          const only = fs.stop ? (fs.stop.teams ? 'none' : 'traffic') : null;
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock }) || (fs.plan.only ?? null) !== only) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq, only });
             if (fs.plan.stage) stage.sync(fs.plan, { arrived: true }); else stage.release();
           }
         }
         stage.update(dt);
+        stopStage.update(dt);
       },
     };
     fireRoam.scenes = fs;
     api.fireScenes = {
-      pick: (ray) => stage.pick(ray), meet: (hit, v) => stage.meet(hit, v),
-      get named() { return stage.named; }, get plan() { return fs.plan; },
+      pick: (ray) => { const a = stage.pick(ray), b = stopStage.pick(ray); return a && b ? (a.distance <= b.distance ? a : b) : a ?? b; },
+      meet: (hit, v) => stage.meet(hit, v) || stopStage.meet(hit, v),
+      get named() { return [...stage.named, ...stopStage.named]; }, get plan() { return fs.plan; },
       snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
-        movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...stage.snapshot() }),
+        only: fs.plan.only ?? null, movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...stage.snapshot(),
+        stop: fs.stop ? { id: fs.stop.id, ...stopStage.snapshot() } : null }),
       update: (dt) => fs.update(dt),
     };
   }
