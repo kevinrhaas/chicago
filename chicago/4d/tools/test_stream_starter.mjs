@@ -140,7 +140,15 @@ ok(r.ok && g.tried.length === 2, 'a region\'s own quota only rules out that regi
 }
 ok(lib.siteFor('https://dev.chicago.polecat.live') === 'https://dev.chicago.polecat.live/4d/dev/' && lib.siteFor('https://chicago.polecat.live') === 'https://chicago.polecat.live/4d/' && lib.siteFor('https://evil.example') === 'https://chicago.polecat.live/4d/'
   && /^https:\/\/dev\.chicago\.polecat\.live\/4d\/dev\/1904\/$/.test(lib.townURL('1904', lib.siteFor(lib.DEV_ORIGIN))), 'the dev preview streams the dev build; anything else the site');
-ok(/const site = siteFor\(req\.headers\.origin, SITE\)[\s\S]{0,300}startMachine\(g, \{[^}]*\bsite\b/.test(fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8')), 'the starter opens the town of the page that asked');
+{ // The second cloud on demand (2026-11-30: Amazon gave on-demand GPU room before Spot room) and an admin's Amazon-only try.
+  const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
+  const awsSrc = fs.readFileSync(path.join(STREAM, 'starter/aws.mjs'), 'utf8');
+  ok(/AWS_DEMAND = env\.AWS_DEMAND === '1'/.test(srv) && /demand: AWS_DEMAND/.test(srv) && /const onDemand = admin \|\| demand/.test(awsSrc), 'players get on demand on AWS only when the starter says so; admins always');
+  ok(/a && p\.admin && body\.cloud === 'aws'/.test(srv), 'only an admin may ask for Amazon straight away');
+  const env = fs.readFileSync(path.join(STREAM, 'aws/starter.env'), 'utf8');
+  ok(/:= *arn:aws:iam::\d{12}:role\//.test(env) && /AWS_SG:=sg-/.test(env) && /\[ -f "\$\(dirname "\$0"\)\/aws\/starter\.env" \]/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'setup.sh reads the AWS settings file, command line first');
+}
+ok(/const site = siteFor\(req\.headers\.origin, SITE\)[\s\S]{0,600}startMachine\(g, \{[^}]*\bsite\b/.test(fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8')), 'the starter opens the town of the page that asked');
 ok(lib.gpusFrom('').length === 1 && lib.gpusFrom('')[0].gpu === 'l4' && lib.gpusFrom('l4,t4').length === 2 && lib.gpusFrom('nonsense')[0].gpu === 'l4', 'players get the measured L4 only unless GPUS=l4,t4; a bad setting never leaves them without an L4');
 ok(/GPUS=\$\{GPUS:-l4\}/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'setup deploys L4 only by default');
 g = fakeG(lib.ZONES.map(() => stockout));
@@ -421,13 +429,20 @@ ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly')
   runs.length = 0;
   q = await aws.startOnAws(allFull, { year: '1904', player: 'p', admin: true, gpus: lib.gpusFrom('l4'), url: 'u' });
   ok(q.ok && !q.spot && runs.length === 3, 'an admin falls back to on demand on AWS too');
+  runs.length = 0;
+  q = await aws.startOnAws(allFull, { year: '1904', player: 'p', demand: true, gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(q.ok && !q.spot && runs.length === 3, 'with AWS_DEMAND a player falls back to on demand on AWS');
+  runs.length = 0;
+  const spotQuota = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, RunInstances: (p) => { runs.push(p); return p.get('InstanceMarketOptions.MarketType') ? { error: 'MaxSpotInstanceCountExceeded' } : { xml: '<r><instancesSet><item><instanceId>i-d</instanceId></item></instancesSet></r>' }; } }) });
+  q = await aws.startOnAws(spotQuota, { year: '1904', player: 'p', demand: true, gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(q.ok && !q.spot && runs.length === 2, 'no Spot room on the account (on-demand room only): one Spot try, then on demand');
   const noImage = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, DescribeImages: { xml: '<r><imagesSet/></r>' } }) });
   q = await aws.startOnAws(noImage, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
   ok(!q.ok && /build-ami/.test(q.detail), 'no AWS image yet: AWS says so and starts nothing');
 
   // The starter tries AWS only once Google has said no, and keeps one ledger and cap for both.
   const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
-  ok(/let out = await startMachine\(g,[\s\S]{0,400}if \(!out\.ok && a\)[\s\S]{0,200}startOnAws\(a,/.test(srv), 'AWS is tried only after every Google zone says no');
+  ok(/let out = awsOnly \? [^\n]*\n\s*: await startMachine\(g,[\s\S]{0,400}if \(!out\.ok && a\)[\s\S]{0,200}startOnAws\(a,/.test(srv), 'AWS is tried only after every Google zone says no (or when an admin asks for it)');
   ok(/env\.AWS_ROLE \? amazon\(/.test(srv) && /cloud: out\.cloud \|\| 'google'/.test(srv), 'AWS is off until its role is set; the ledger names each session\'s cloud');
   ok(/over\(m\)/.test(srv) && /7500e3/.test(srv), 'the sweep ends an AWS machine five minutes past its two hours');
   const setupSh = fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8');

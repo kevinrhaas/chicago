@@ -183,9 +183,10 @@ export function amazon({ role, region = AWS_REGION, sg, profile = 'chicago-strea
   return this_;
 }
 
-/** Start a machine on AWS: Spot in each zone, then (an admin only) on demand. The same shape as
- * lib.mjs startMachine's answer, with cloud: 'aws'. */
-export async function startOnAws(a, { year, player, admin, gpus, url, pass = '', starter = '', play = '' }) {
+/** Start a machine on AWS: Spot in each zone, then on demand (an admin, or everyone when the
+ * starter's AWS_DEMAND is on: Amazon gave the account on-demand GPU room before Spot room). The
+ * same shape as lib.mjs startMachine's answer, with cloud: 'aws'. */
+export async function startOnAws(a, { year, player, admin, demand = false, gpus, url, pass = '', starter = '', play = '' }) {
   const image = await a.image();
   if (!image) return { ok: false, why: 'no capacity', detail: 'no AWS image yet (tools/stream/aws/build-ami.sh)' };
   const subnets = await a.subnets();
@@ -193,7 +194,8 @@ export async function startOnAws(a, { year, player, admin, gpus, url, pass = '',
   const name = `stream-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
   const data = userData({ name, url, token, pass, starter, play });
   let last = 'no zone';
-  for (const spot of admin ? [true, false] : [true]) {
+  const onDemand = admin || demand;
+  for (const spot of onDemand ? [true, false] : [true]) {
     for (const want of gpus) {
       const gpu = AWS_GPUS[want.gpu];
       if (!gpu) continue;
@@ -204,7 +206,7 @@ export async function startOnAws(a, { year, player, admin, gpus, url, pass = '',
         last = `${r.code}: ${r.message}`;
         const why = awsRefusal(r.code);
         // A limit on the account (no GPU quota yet, or one machine already) holds in every zone.
-        if (why === 'quota') { if (spot && admin) break; return { ok: false, why: 'quota', detail: last }; }
+        if (why === 'quota') { if (spot && onDemand) break; return { ok: false, why: 'quota', detail: last }; }
         if (why === 'error') return { ok: false, why: 'no capacity', detail: last };
       }
     }

@@ -101,7 +101,9 @@ AWS for one in Ohio (us-east-2, about as near Chicago as Iowa). Two sessions can
 
 * The machine is a **g6.xlarge**: one NVIDIA L4, as on Google, from the newest image tagged
   `app=chicago-stream` (`aws/build-ami.sh`, on Amazon's Deep Learning base image for Ubuntu 22.04,
-  which comes with the NVIDIA driver). Spot in each Ohio zone; on demand only for an admin.
+  which comes with the NVIDIA driver). Spot in each Ohio zone, then on demand: for an admin always, and for players while `AWS_DEMAND=1`
+  (on in `aws/starter.env`: Amazon granted the on-demand GPU room on 2026-11-30, the Spot room is
+  still asked for). An admin can try Amazon alone with `POST /start {"year":…, "cloud":"aws"}`.
 * The same `machine/session.sh` runs on both clouds. On AWS the session is JSON in the user-data,
   the steps go in the machine's own tags (`chicago:stage`, `chicago:ready`, `chicago:host`), and it
   ends itself by powering off: at ten idle minutes, or at two hours (`shutdown -P +120`; the starter
@@ -119,8 +121,8 @@ To switch it on (once):
 2. In AWS CloudShell (Ohio): `curl -fsSL https://raw.githubusercontent.com/kevinrhaas/chicago/dev/chicago/4d/tools/stream/aws/setup-aws.sh | bash -s -- <starter's Google account id> <alert email>`
    (the id is printed at the end of `setup.sh`).
 3. Also in CloudShell: `curl -fsSL https://raw.githubusercontent.com/kevinrhaas/chicago/dev/chicago/4d/tools/stream/aws/build-ami.sh | bash` (~20 minutes).
-4. Where gcloud is signed in: `AWS_ROLE=… AWS_SG=… bash chicago/4d/tools/stream/setup.sh` with the two
-   values step 2 printed. Later runs of setup.sh keep them.
+4. Put the two values step 2 printed in `aws/starter.env` (this account's are there), then where
+   gcloud is signed in: `bash chicago/4d/tools/stream/setup.sh`. A value on the command line wins.
 
 ## Running it
 

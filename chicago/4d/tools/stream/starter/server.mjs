@@ -44,6 +44,8 @@ const PLAY_ZONE = env.PLAY_ZONE || '';
 const PLAY_DOMAIN = PLAY_ZONE ? (env.PLAY_DOMAIN || 'play.chicago.polecat.live') : '';
 const g = google({ project: PROJECT });
 // The second cloud: on only once setup-aws.sh has made its role (and build-ami.sh its image).
+// AWS_DEMAND=1: players may have an on-demand machine on AWS too (Spot first), as admins always may.
+const AWS_DEMAND = env.AWS_DEMAND === '1';
 const a = env.AWS_ROLE ? amazon({ role: env.AWS_ROLE, region: env.AWS_REGION || AWS_REGION, sg: env.AWS_SG, profile: env.AWS_PROFILE || 'chicago-stream-machine', idToken: cloudRunIdToken }) : null;
 /** Every session machine, Google's and Amazon's. Amazon not answering only hides its machines
  * for that call (the sweep's two-hour stop on AWS waits for the next). */
@@ -143,10 +145,13 @@ const routes = {
     const pass = await signInPass(g, { sa: FIREBASE_SA, uid: p.uid }).catch(() => '');
     const site = siteFor(req.headers.origin, SITE);
     const play = playHost(year, PLAY_DOMAIN);
-    let out = await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site, gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host), play });
+    // An admin may ask for Amazon straight away ({ cloud: 'aws' }), to try the second cloud.
+    const awsOnly = !!(a && p.admin && body.cloud === 'aws');
+    let out = awsOnly ? { ok: false, why: 'no capacity', detail: 'aws asked for' }
+      : await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site, gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host), play });
     // No GPU free from Google near Chicago, or its one GPU already holds a session: Amazon's turn.
     if (!out.ok && a) {
-      const aws = await startOnAws(a, { year, player: p.label, admin: p.admin, gpus: PLAYER_GPUS, url: townURL(year, site), pass, starter: starterURL(req.headers.host), play })
+      const aws = await startOnAws(a, { year, player: p.label, admin: p.admin, demand: AWS_DEMAND, gpus: PLAYER_GPUS, url: townURL(year, site), pass, starter: starterURL(req.headers.host), play })
         .catch((err) => ({ ok: false, why: 'no capacity', detail: `aws: ${err.message}` }));
       if (aws.ok) out = aws;
       else console.error(JSON.stringify({ severity: 'WARNING', message: `no machine: google ${out.why} (${out.detail}); aws ${aws.why} (${aws.detail})` }));

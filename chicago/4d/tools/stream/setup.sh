@@ -5,7 +5,7 @@
 #
 #   bash chicago/4d/tools/stream/setup.sh [project]
 #   GPUS=l4,t4 bash …/setup.sh    let the older T4 stand in when no L4 is free (default: L4 only)
-#   AWS_ROLE=… AWS_SG=… bash …/setup.sh
+#   AWS_ROLE=… AWS_SG=… bash …/setup.sh   (or aws/starter.env, read when present)
 #                                 the second cloud: when Google has no GPU free, players get an AWS
 #                                 machine in Ohio (aws/setup-aws.sh prints these). Kept on later runs
 #                                 without them; two machines at once then (one Google GPU, one AWS)
@@ -103,10 +103,14 @@ env=(d.get("spec",{}).get("template",{}).get("spec",{}).get("containers") or [{}
 print(next((e.get("value","") for e in env if e.get("name")==sys.argv[1]),""))' "$1" <<<"$CURRENT"; }
 SECRET=$(kept BUDGET_SECRET)
 [ -n "$SECRET" ] || SECRET=$(python3 -c 'import secrets; print(secrets.token_hex(24))')
+# The AWS account's values (not secrets: only the starter's Google identity may use the role) live in
+# aws/starter.env, so a plain `bash setup.sh` turns the second cloud on.
+[ -f "$(dirname "$0")/aws/starter.env" ] && . "$(dirname "$0")/aws/starter.env"
 AWS_ROLE=${AWS_ROLE:-$(kept AWS_ROLE)}
 AWS_SG=${AWS_SG:-$(kept AWS_SG)}
 AWS_REGION=${AWS_REGION:-$(kept AWS_REGION)}
 AWS_REGION=${AWS_REGION:-us-east-2}
+AWS_DEMAND=${AWS_DEMAND:-$(kept AWS_DEMAND)}
 MAX=1
 if [ -n "$AWS_ROLE" ]; then
   [[ "$AWS_ROLE" =~ ^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9_+=,.@-]+$ ]] || { echo "AWS_ROLE is not a role ARN: $AWS_ROLE"; exit 1; }
@@ -116,7 +120,7 @@ if [ -n "$AWS_ROLE" ]; then
 fi
 gc run deploy "$SERVICE" --source "$HERE/starter" --region "$REGION" --service-account "$STARTER" \
   --allow-unauthenticated --max-instances 2 --memory 256Mi --cpu 1 --timeout 600 --quiet \
-  --set-env-vars "LEDGER_BUCKET=$BUCKET,MACHINE_SA=$MACHINE,MAX_MACHINES=$MAX,BUDGET_SECRET=$SECRET,GPUS=${GPUS:-l4},FIREBASE_SA=$FIREBASE_SA,PLAY_ZONE=$PLAY_ZONE,PLAY_DOMAIN=$PLAY_DOMAIN,AWS_ROLE=$AWS_ROLE,AWS_SG=$AWS_SG,AWS_REGION=$AWS_REGION"
+  --set-env-vars "LEDGER_BUCKET=$BUCKET,MACHINE_SA=$MACHINE,MAX_MACHINES=$MAX,BUDGET_SECRET=$SECRET,GPUS=${GPUS:-l4},FIREBASE_SA=$FIREBASE_SA,PLAY_ZONE=$PLAY_ZONE,PLAY_DOMAIN=$PLAY_DOMAIN,AWS_ROLE=$AWS_ROLE,AWS_SG=$AWS_SG,AWS_REGION=$AWS_REGION,AWS_DEMAND=${AWS_DEMAND:-0}"
 URL=$(gc run services describe "$SERVICE" --region "$REGION" --format "value(status.url)")
 
 echo "== budget stop"
