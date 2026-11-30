@@ -272,8 +272,11 @@ def face_base(person, portrait, header, refs, axes, rows):
     return base, fitted, prior, held, body
 
 
-def fit(person):
-    portrait = json.loads((PORTRAITS / f'{person}.json').read_text())
+def fit(person, portrait=None, *, yaw_starts=(-0.6, -0.3, 0.0, 0.3, 0.6)):
+    # A review-only photo import supplies its record in memory. It must not create a
+    # resident or overwrite an existing person's carefully traced portrait to try a face.
+    if portrait is None:
+        portrait = json.loads((PORTRAITS / f'{person}.json').read_text())
     header, refs, axes = load_kit()
     spec = {a['id']: a for a in json.loads(AXES.read_text())['axes']}
     lm = landmarks()
@@ -355,7 +358,7 @@ def fit(person):
     best = None
     options = range(len(axes['head_shape']['opts_d'])) if 'head_shape' in fitted else [0]
     for option in options:
-        for yaw0 in (-0.6, -0.3, 0.0, 0.3, 0.6):
+        for yaw0 in yaw_starts:
             p0 = np.concatenate([[yaw0, 0.0, 0.0, s0, *t0], centre])
             lo = np.concatenate([[-1.4, -0.8, -0.6, s0 * 0.5, -1e5, -1e5], -limit * np.ones(len(fitted))])
             hi = np.concatenate([[1.4, 0.8, 0.6, s0 * 2, 1e5, 1e5], limit * np.ones(len(fitted))])
@@ -382,6 +385,7 @@ def fit(person):
     per_mark = {n: round(float(np.hypot(*pix[i])), 1) for i, n in enumerate(names)}
     return {
         'portrait': portrait, 'values': values, 'held': sorted(held), 'constrained': constrained, 'info_ratio': info_ratio,
+        'projection_centre_m': base.mean(0).tolist(),
         'camera': {'yaw_deg': round(float(np.degrees(cam[0])), 1), 'pitch_deg': round(float(np.degrees(cam[1])), 1),
                    'roll_deg': round(float(np.degrees(cam[2])), 1), 'px_per_m': round(float(cam[3]), 1),
                    'shift_px': [round(float(cam[4]), 1), round(float(cam[5]), 1)]},
@@ -423,6 +427,16 @@ def body_triangles(asset):
     off = view.get('byteOffset', 0) + acc.get('byteOffset', 0)
     dt = {5123: '<u2', 5125: '<u4'}[acc['componentType']]
     return np.frombuffer(binary, dtype=dt, count=acc['count'], offset=off).reshape(-1, 3).astype(int)
+
+
+def profile_camera_prior(camera, turn, sigma, nod_sigma=None):
+    """Keep legacy profile nod free; an upright reference may constrain it."""
+    result = [(camera[0] - turn) / sigma, camera[1] / sigma]
+    if nod_sigma is not None:
+        if not np.isfinite(nod_sigma) or nod_sigma <= 0:
+            raise ValueError('profile nod uncertainty must be positive')
+        result.append(camera[2] / nod_sigma)
+    return result
 
 
 def fit_views(person, portrait, header, refs, axes, spec, lm, names, members, obs, sig, kidx):
@@ -544,7 +558,8 @@ def fit_views(person, portrait, header, refs, axes, spec, lm, names, members, ob
     # The side camera: the turn the record reads by eye, its nod free (a raised chin), from the marks.
     turn = np.radians(prof['render_yaw_deg'])
     cam_sigma = np.radians(pv.get('camera_sigma_deg', 3.0))
-    side0 = solve_camera(W_side, side_ob, side_sg, [turn], lambda q: [(q[0] - turn) / np.radians(1), q[1] / np.radians(1)])
+    nod_sigma = np.radians(pv['nod_sigma_deg']) if pv.get('nod_sigma_deg') is not None else None
+    side0 = solve_camera(W_side, side_ob, side_sg, [turn], lambda q: profile_camera_prior(q, turn, np.radians(1), nod_sigma))
 
     def outline(X, cam, scale=4):
         """The rows on the face's outline as the side camera sees it."""
@@ -590,7 +605,7 @@ def fit_views(person, portrait, header, refs, axes, spec, lm, names, members, ob
         out.append(((project(W_side[:, used] @ Xu, cs) - side_ob) / side_sg).ravel())
         if len(srows):
             out.append(np.sqrt(w) * ((project(Xs, cs) - pairs[0]) * pairs[1]).sum(1) / sil_sigma)
-        out.append([(cs[0] - turn) / cam_sigma, cs[1] / cam_sigma])   # turned as the sheet reads, not tipped; the nod is free
+        out.append(profile_camera_prior(cs, turn, cam_sigma, nod_sigma))
         out.append((v - centre) / spreads)
         return np.concatenate([np.ravel(o) for o in out])
 

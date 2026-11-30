@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human task strip</title><link rel="icon" href="data:,">
+<!-- T-3553: a test page, served from chicago/4d and never published. One person at one kind of
+     work (human-tasks.js) through humans.js exactly as the town draws one (createHumanLayer +
+     HumanActor.setTask, state `working`), on a flat ground, seen by a perspective camera.
+       ?asset=<id>&lod=0&year=1812&task=weed&view=three-quarter|side|front|rear&w=640&h=720
+     window.__tasks = { ready, step(seconds), actor, setTask(kind), setView(v), snap() }.
+     The clock is manual: nothing moves between steps. -->
+<style>html,body{margin:0;height:100%;background:#8d8f8c;overflow:hidden;font:12px system-ui}canvas{display:block}
+#hud{position:fixed;left:8px;top:6px;color:#222;background:#ffffffb0;padding:2px 6px;border-radius:4px;pointer-events:none}</style>
+<script type="importmap">{"imports":{
+  "three":"../renderers/web/vendor/three-0.185.1/three.module.js",
+  "three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}</script>
+</head><body><div id="hud"></div>
+<script type="module">
+import * as THREE from 'three';
+import { createHumanLayer } from '../renderers/web/js/humans.js';
+
+const q = new URLSearchParams(location.search);
+const asset = q.get('asset') ?? 'anonymous_working_driver_1904';
+const lod = Number(q.get('lod') ?? 0);
+const year = q.get('year') ?? asset.match(/_(\d{4})(?:_|$)/)?.[1] ?? '1904';
+const W = Number(q.get('w') ?? innerWidth), H = Number(q.get('h') ?? innerHeight);
+const hud = document.getElementById('hud');
+let resolveReady, rejectReady;
+const api = window.__tasks = { ready: new Promise((ok, no) => { resolveReady = ok; rejectReady = no; }) };
+api.ready.catch((e) => { api.error = String(e?.stack ?? e); hud.textContent = `error: ${e?.message ?? e}`; });
+try {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xb9c3c9);
+  scene.add(new THREE.HemisphereLight(0xf4f2ee, 0x5e5a52, 1.5));
+  const sun = new THREE.DirectionalLight(0xfff3e0, 2.4);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 20 });
+  sun.shadow.bias = -0.0005; sun.position.set(2, 6, 3.5);
+  scene.add(sun, sun.target);
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'); g.fillStyle = '#7d7a6c'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${60 + Math.random() * 60},${60 + Math.random() * 50},${40 + Math.random() * 30},0.5)`; g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+  g.strokeStyle = '#5c5a50'; g.lineWidth = 3; for (let i = 0; i <= 512; i += 128) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
+  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(5, 5); tex.colorSpace = THREE.SRGBColorSpace;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex }));
+  ground.receiveShadow = true; scene.add(ground);
+
+  const instance = {
+    id: `hi_task_strip_${asset}`, contract_version: 1, scene: String(year),
+    appearance: { asset_id: asset },
+    placement: { local_e: 0, local_n: 0, heading_deg: 90, anchor: 'terrain' },
+    animation: { clip: 'idle', loop: true, phase: 0 },
+    behaviour: { state: 'working' },
+    interaction: { selectable: false, radius_m: 0, opens: 'none' },
+    lod: { policy: 'fixed', fixed: lod }, display: 'shown', review_required: false,
+    provenance: { grade: 'reconstructed', basis: 'T-3553 task strip: a test page, never published', liberty: null },
+  };
+  const layer = createHumanLayer({ assetBase: new URL('../assets/', location.href), heightAt: () => 0, tier: 'full' });
+  scene.add(layer.group);
+  const actor = layer.add(instance, { person: null });
+  api.actor = actor; api.layer = layer;
+  const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 60);
+  const VIEWS = { 'three-quarter': [0.75, 0.35, 0.65], side: [0, 0.18, 1], front: [1, 0.15, 0], rear: [-1, 0.2, 0.2], high: [0.6, 0.9, 0.5] };
+  let view = VIEWS[q.get('view')] ? q.get('view') : 'three-quarter';
+  let clock = 0;
+  const render = () => {
+    const aim = new THREE.Vector3(0.45, Number(q.get('aimy') ?? 0.75), 0);
+    const d = new THREE.Vector3(...VIEWS[view]).normalize();
+    camera.position.copy(aim).addScaledVector(d, Number(q.get('dist') ?? 4.6));
+    camera.lookAt(aim); camera.updateMatrixWorld(true);
+    renderer.render(scene, camera);
+    hud.textContent = `${asset} · ${actor.task ?? 'none'} · ${view} · t ${clock.toFixed(2)} s`;
+  };
+  api.setView = (v) => { view = v; render(); };
+  api.setTask = (k) => { actor.setTask(k); actor.setState('working'); return actor.task; };
+  api.step = (seconds = 1 / 30, { render: draw = true } = {}) => {
+    let left = seconds;
+    while (left > 1e-6) { const dt = Math.min(1 / 30, left); layer.update(dt, camera, null, dt); clock += dt; left -= dt; }
+    if (draw) render();
+    return clock;
+  };
+  // A walk of `m` metres along the heading over `seconds`, the work set down for it and taken up at
+  // its end (the haul's places, human-tasks.js `haul`).
+  api.walk = (m, seconds = 2) => {
+    actor.setState('walking');
+    const n = Math.max(1, Math.round(seconds * 30)), h = actor.heading * Math.PI / 180;
+    for (let i = 0; i < n; i++) { actor.e += Math.sin(h) * m / n; actor.n += Math.cos(h) * m / n; actor.place(); layer.update(1 / 30, camera, null, 1 / 30); clock += 1 / 30; }
+    actor.setState('working');
+    render();
+    return clock;
+  };
+  api.turn = (deg) => { actor.heading = (actor.heading + deg + 360) % 360; actor.place(); render(); };
+  api.snap = () => renderer.domElement.toDataURL('image/jpeg', 0.88);
+  api.setTask(q.get('task') ?? 'weed');
+  for (let i = 0; i < 600 && !actor.body; i++) { layer.update(0, camera, null, 0); await new Promise((r) => setTimeout(r, 50)); }
+  if (!actor.body) throw new Error('the body never loaded');
+  api.step(0.1);
+  resolveReady(true);
+} catch (e) { rejectReady(e); }
+</script></body></html>

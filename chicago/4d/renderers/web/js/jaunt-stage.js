@@ -81,6 +81,15 @@
  * (`bier()`, stage-props.js) carried at the hands of the castmates named, front pair first, and
  * `borne: false` sets it down. Both are laid back or taken away when the stop is let go.
  *
+ * The Great Fire (T-3814; the owner, 2026-11-27: "crowds running around existing buildings carrying
+ * things or dumping things into wagons"): a castmate may `carry` a thing (goods, stage-props.js
+ * GOODS: a bundle on the shoulder, a bolt of cloth, a bird cage or a basket in the hand, a feather
+ * bed on the back, a trunk dragged on a cord), from the start or from a beat (`carry` a kind, or
+ * null to put it down: it is gone, into the wagon or the house); the arm holds it (human-actions.js
+ * setCarry). One borne (`borne`) with `bier: "mattress"` is carried in a doubled mattress, not on a
+ * bier. A stage team may carry a `load` on its bed, and a stage's `props` stand on the ground
+ * (chairs, trunks, bundles), all handed in as `goods`.
+ *
  * The owner, 2026-11-16: "make sure there are interactive people". A castmate is picked as anyone
  * of the town is: a person opens their own card, an unnamed figure says who it stands for. One
  * standing free (not posed, armed, walking or talking) turns to the visitor and greets them; the
@@ -101,10 +110,18 @@ export const PACES = Object.freeze({ walk: null, brisk: 1.75, hurry: 2.2, slow: 
 export const POSES = Object.freeze(['stand', 'kneel', 'kneel2', 'crouch', 'sit', 'prone', 'lie', 'fallen']);
 /** How far beyond the people layer's animation range a posed figure keeps its pose drawn. */
 export const STAGE_ANIMATE_M = 160;
+/** T-3553: a stand with a run beginning within this many seconds of it is a spring up into the run. */
+export const SPRING_S = 6;
 /** A walk's end (or a figure shown) this near a hung door's way goes through that door. */
 export const DOOR_NEAR_M = 1.8;
 /** The door stands open while its castmate is this near its leaf, outside. */
 export const DOOR_HOLD_M = 3.0;
+/** T-3553: a stage let go (drain) is gone once each of its people is hidden, past this (m) or behind the view ... */
+export const DRAIN_SIGHT_M = 90;
+/** ... more than this off the way the visitor looks (the cosine of about 70 degrees) ... */
+export const DRAIN_COS = 0.34;
+/** ... or after this long (s). */
+export const DRAIN_MAX_S = 240;
 /** One coming out waits this long at most for the door to open. */
 const EMERGE_WAIT_S = 1.6;
 /** A castmate in a boat: from the seat's eye point (crossings.js) down to where their feet go. */
@@ -112,6 +129,13 @@ const SEAT_EYE_TO_FEET_M = 0.92;
 /** A bier carried at the bearers' hands, and set down on the ground; half a body's length. */
 export const BIER_Y = 0.8;
 const BIER_DOWN_Y = 0.1, BODY_HALF_M = 0.86;
+/** T-3814: the cord a trunk is dragged on, hand to handle (m). */
+export const CORD_M = 1.3;
+/** T-3814: a team's load stands on its bed: the farm-box wagon's bed top (vehicle-local metres:
+ *  the planks' top 0.955 m, the bed's middle a little behind the seat; loops.json passenger_basis). */
+export const LOAD_SEAT = Object.freeze([0, 0.955, 0]);
+/** T-3815: where a burning load's flames stand (vehicle-local metres: over the heaped goods). */
+export const BURNING_LOAD = Object.freeze([[-0.2, 1.65, 0.55], [0.2, 1.75, -0.3], [0, 1.85, 0.1]].map((p) => Object.freeze(p)));
 
 const bearing = (de, dn) => ((Math.atan2(de, dn) * 180) / Math.PI + 360) % 360;
 const pt = (p) => (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? { e: p[0], n: p[1] } : null);
@@ -135,7 +159,7 @@ export function castFor(stop, tier = 'full') {
 export function castAt(c, t, { walkSpeed = 1.3 } = {}) {
   const at = pt(c.at);
   const s = { e: at.e, n: at.n, heading: Number.isFinite(c.heading) ? c.heading : 0, pose: c.pose ?? 'stand', hidden: !!c.hidden, talk: !!c.talk,
-    arm: c.arm ?? 'none', act: null, mounted: !!c.mount, horse: null, speed: 0 };
+    arm: c.arm ?? 'none', act: null, mounted: !!c.mount, horse: null, speed: 0, carry: typeof c.carry === 'string' ? c.carry : null };
   for (const b of sortedBeats(c)) {
     if (b.t > t) break;
     const to = pt(b.place);
@@ -166,13 +190,15 @@ export function castAt(c, t, { walkSpeed = 1.3 } = {}) {
     if (typeof b.talk === 'boolean') s.talk = b.talk;
     if (b.arm) s.arm = b.arm;
     if (b.act) s.act = { act: b.act, t: b.t };
+    if (b.carry !== undefined) s.carry = typeof b.carry === 'string' ? b.carry : null;
   }
   return s;
 }
 
-/** The town teams a stop's stage takes (each by its row id, with a mark and beats). */
-export function teamsFor(stop) {
-  return (Array.isArray(stop?.stage?.teams) ? stop.stage.teams : []).filter((c) => c && typeof c.team === 'string' && pt(c.at));
+/** The town teams a stop's stage takes (each by its row id, with a mark and beats); a
+ *  `tier: "desktop"` team is left out at Light, as a castmate is. */
+export function teamsFor(stop, tier = 'full') {
+  return (Array.isArray(stop?.stage?.teams) ? stop.stage.teams : []).filter((c) => c && typeof c.team === 'string' && pt(c.at) && (tier !== 'light' || c.tier !== 'desktop'));
 }
 
 /** A seat on a team posed at (e, n) facing `heading` (deg): vehicle-local [x, y, z] -> ENU, the
@@ -211,13 +237,17 @@ export function stageLength(stop, { walkSpeed = 1.3 } = {}) {
  * tier now; `eye()` the eye (a world Vector3) each figure is updated from.
  */
 export function createJauntStage({ humans, parent = null, resolve = () => null, tier = () => 'full', eye = () => null, teams = null, fight = null, blood = null, fire = null, view = () => null,
-  doors = () => null, gates = null, boats = null, bier = null, horses = null } = {}) {
+  doors = () => null, gates = null, boats = null, bier = null, horses = null, goods = null, burning = null } = {}) {
   let stopKey = null, stop = null, cast = [], clock = 0, playing = false;
+  // T-3553: let go as its people go (drain): nobody shown again, the stage gone once all are in or out of sight.
+  let draining = null;
   // T-3553: the hung doors' ways (house-doors.js passages), read once a build; the gates a stage opened.
   let ways = new Map(), shutGates = null;
   // T-3553: the boats castmates crossed in (crossings.js carry handles), laid back on their
   // banks when the stop is let go or watched again; and the biers the dead are carried on.
   let crossed = [], biers = [];
+  // T-3814: the stage's still things (props on the ground, the teams' loads), let go with it.
+  let stills = [];
   // The burning of the fort (fort-fire.js createFortFire): made the first time a stop has a `fire`.
   let burn = null;
   // Adults jaunts: the guns' flash and smoke (human-fight.js createFightFx), made once.
@@ -245,7 +275,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     }
     if (c.extra && c.dress) {
       return { instance: { ...base, id: `stage:${stopKey}:${i}:${c.extra}`, scene: String(c.scene ?? ''), placement,
-        appearance: { asset_id: c.dress, ...(c.dress_of ? { dress_of: c.dress_of } : {}) }, provenance: null }, person: null };
+        appearance: { asset_id: c.dress, ...(c.dress_of ? { dress_of: c.dress_of } : {}), ...(c.wear !== undefined ? { wear: c.wear } : {}),
+          ...(c.look ? { look: c.look } : {}) }, provenance: null }, person: null };
     }
     return null;
   }
@@ -391,9 +422,18 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       if (c.mount && typeof c.mount.horse === 'string' && horses?.create) m.mount = { spec: c.mount, handle: null, loading: false, seating: false, failed: false, heading: null, face: null };
       begin(c, actor);
       arm(m, castAt(c, 0).arm);
+      take(m, castAt(c, 0).carry);
       cast.push(m);
     });
-    wagons = teamsFor(next).map((c) => ({ c, actor: null, heading: castAt(c, 0).heading, pose: null }));
+    wagons = teamsFor(next, tier()).map((c) => ({ c, actor: null, heading: castAt(c, 0).heading, pose: null, load: still(c.load), out: null, hidden: !!c.hidden }));
+    for (const p of Array.isArray(next.stage?.props) ? next.stage.props : []) {
+      const g = pt(p?.at) ? still(p.kind) : null;
+      if (!g) continue;
+      const at = pt(p.at), h = ((Number.isFinite(p.heading) ? p.heading : 0) * Math.PI) / 180;
+      g.position.set(at.e, groundAt(at.e, at.n) + (Number.isFinite(p.y) ? p.y : 0), -at.n);
+      g.rotation.set(0, Math.PI - h, 0);
+      g.userData.groundAt = at;
+    }
     const open = Array.isArray(next.stage?.open_gates) ? next.stage.open_gates.filter((id) => typeof id === 'string') : [];
     if (open.length && gates?.open) { try { shutGates = gates.open(open); } catch { shutGates = null; } }
     askedLoad = -Infinity;
@@ -415,13 +455,29 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     crossed = [];
     for (const b of biers) b.removeFromParent?.();
     biers = [];
+    for (const m of cast) { m.goods?.removeFromParent?.(); m.cord?.removeFromParent?.(); }
+    for (const g of stills) g.removeFromParent?.();
+    stills = [];
     try { shutGates?.(); } catch { /* gone already */ }
     shutGates = null;
     fx?.clear();
     gore?.clear();
     burn?.clear();
-    for (const w of wagons) { try { w.actor?.unstage?.(); } catch { /* gone already */ } }
-    cast = []; wagons = []; stop = null; playing = false; clock = 0;
+    for (const w of wagons) { try { w.out?.(); } catch { /* out already */ } try { w.actor?.unstage?.(); } catch { /* gone already */ } try { teams?.release?.(w.c.team); } catch { /* gone already */ } }
+    cast = []; wagons = []; stop = null; playing = false; clock = 0; draining = null;
+  }
+
+  /** T-3553: whether castmate `m` is out of the visitor's sight: hidden, far off, or behind the view. */
+  function outOfSight(m, at, cam) {
+    const a = m.actor;
+    if (!a || a.disposed || a.indoors || a.root?.visible === false) return true;
+    if (!at) return true;
+    const de = a.e - at.x, dn = a.n + at.z, d = Math.hypot(de, dn);
+    if (d > DRAIN_SIGHT_M) return true;
+    const el = cam?.matrixWorld?.elements;
+    if (!el || d < 1) return false;
+    const fe = -el[8], fn = el[10], fl = Math.hypot(fe, fn) || 1;
+    return (de * fe + dn * fn) / (d * fl) < DRAIN_COS;
   }
 
   /** Take each team once it is loaded, and stand it where the stage has it now. */
@@ -435,16 +491,23 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         w.actor = actor; w.heading = castAt(w.c, clock).heading; w.pose = null;
       }
       const s = castAt(w.c, clock);
+      // T-3816: out of sight between its passes (a loop's `hide` and `show`), and put back at the
+      // head of its way facing along it, not swung round there.
+      const back = w.hidden && !s.hidden;
+      w.hidden = s.hidden;
+      w.actor.stageHide?.(s.hidden);
       // The team swings round a bend at a horse's pace, not on the spot.
       const d = ((s.heading - w.heading + 540) % 360) - 180, most = TURN_DEG_S * step;
-      w.heading = (w.heading + (w.pose ? Math.max(-most, Math.min(most, d)) : d) + 360) % 360;
+      w.heading = (w.heading + (w.pose && !back && !s.hidden ? Math.max(-most, Math.min(most, d)) : d) + 360) % 360;
       w.actor.stageTo({ e: s.e, n: s.n, heading_deg: w.heading, dt: step });
+      // T-3815: a runaway: from its `loose` second the team has got away from its teamster.
+      if (Number.isFinite(w.c.loose)) w.actor.loose?.(clock >= w.c.loose);
       const p = w.actor.pose;
       w.pose = { e: s.e, n: s.n, heading: w.heading, height: p?.height ?? null };
     }
     // Asked again every two seconds of the page's own time (a held stage's frames carry none).
     const now = Date.now();
-    if (missing && now - askedLoad >= 2000) { askedLoad = now; try { teams?.load?.(); } catch { /* asked again later */ } }
+    if (missing && now - askedLoad >= 2000) { askedLoad = now; try { teams?.load?.(wagons.filter((w) => !w.actor).map((w) => w.c.team)); } catch { /* asked again later */ } }
   }
 
   /**
@@ -465,7 +528,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     }
     const h = M.handle;
     if (!h) return false;
-    h.visible = shown;
+    // T-3816: the horse goes out of sight with its rider (a loop's `hide`, out of the visitor's view).
+    h.visible = shown && !a.indoors;
     const s = castAt(m.c, clock);
     if (s.mounted) {
       const want = M.face ?? s.heading;
@@ -511,7 +575,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     const list = by.map((id) => cast.find((x) => x.c.person === id || x.c.extra === id)).filter(Boolean);
     if (list.length < 2) return;
     let prop = m.borne?.prop ?? null;
-    if (!prop && bier) { try { prop = bier(); parent?.add?.(prop); biers.push(prop); } catch { prop = null; } }
+    // T-3814: a sick man or woman "half concealed in a mattress doubled up and borne by two men".
+    const make = m.c.bier === 'mattress' && goods?.mattress ? goods.mattress : bier;
+    if (!prop && make) { try { prop = make(); parent?.add?.(prop); biers.push(prop); } catch { prop = null; } }
     m.borne = { by: list, lifted: true, since: clock, y: BIER_Y, heading: m.actor.heading, e: m.actor.e, n: m.actor.n, prop };
     m.actor.path = null;
   }
@@ -529,7 +595,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     // Lying, a figure is tipped about its feet with its head to its heading: the feet go behind.
     a.path = null; a.heading = k.heading; a.e = k.e - Math.sin(h) * BODY_HALF_M; a.n = k.n - Math.cos(h) * BODY_HALF_M;
     a.standY = ground + k.y; a.place?.();
-    if (k.prop) { k.prop.position.set(k.e, ground + k.y - 0.02, -k.n); k.prop.rotation.set(0, Math.PI - h, 0); }
+    if (k.prop) {
+      // T-3814: the bier or mattress only once the one on it is drawn (never an empty mattress
+      // going along the street while the figures load).
+      k.prop.visible = !!a.body && !a.indoors && humans?.shown !== false;
+      k.prop.position.set(k.e, ground + k.y - 0.02, -k.n); k.prop.rotation.set(0, Math.PI - h, 0);
+    }
   }
   function boatFrame(m) {
     const a = m.actor, h = m.boat;
@@ -546,11 +617,14 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       // Into a drawn boat and across in it (crossings.js), sitting; with no boat drawn, gone
       // from sight as before. The beat after it places them on the far bank.
       const h = boats?.carry?.(b.cross, { near: [a.e, a.n] }) ?? null;
-      if (h) { crossed.push(h); m.boat = h; a.path = null; a.setIndoors?.(false); a.setPosture?.('sit', { seconds: 0.8 }); }
+      // T-3754: the walk down to it ends here: still 'walking', the walk clip and the gait layer
+      // stayed on under the seated legs and took the body down through the hull.
+      if (h) { crossed.push(h); m.boat = h; a.path = null; if (a.state === 'walking') a.setState?.('standing'); a.setIndoors?.(false); a.setPosture?.('sit', { seconds: 0.8 }); }
       else a.setIndoors?.(true);
     }
     if (Array.isArray(b.borne) || b.borne === false) bear(m, b.borne);
-    if (to) { a.path = null; a.e = to.e; a.n = to.n; a.standY = null; if (Number.isFinite(b.heading) && !Array.isArray(b.walk)) a.heading = b.heading; a.place?.(); }
+    // T-3816: placed afresh, a dragged trunk comes along behind them (not left where they were).
+    if (to) { m.dragAt = null; a.path = null; a.e = to.e; a.n = to.n; a.standY = null; if (Number.isFinite(b.heading) && !Array.isArray(b.walk)) a.heading = b.heading; a.place?.(); }
     if (b.show) {
       // Shown at a hung door: they come out of it, once it has opened.
       const door = a.indoors ? doorAt(a.e, a.n) : null;
@@ -579,7 +653,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         m.door = { p: door.p, leaf: door.w.leaf, until: Infinity };
       }
       const speed = Number.isFinite(b.pace) ? b.pace : PACES[b.pace] ?? null;
-      if (a.posture) a.setPosture?.('stand', { seconds: 0 });
+      // (One getting up off the ground runs once up: humans.js holds the walk for it.)
+      if (a.posture && !a.rising) a.setPosture?.('stand', { seconds: 0 });
       a.walkPath?.(pts, { speed, endHeading: Number.isFinite(b.heading) ? b.heading : null, onArrive: () => {
         if (!m.hideAtEnd) return;
         a.setIndoors?.(true);
@@ -591,7 +666,11 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       else if (Number.isFinite(b.heading)) a.turnTo?.(b.heading);
       if (b.hide) a.setIndoors?.(true);
     }
-    if (b.pose) a.setPosture?.(b.pose, { seconds: Number.isFinite(b.ease) ? b.ease : 0.9 });
+    // T-3553: up off the ground into a run that follows at once (a walk at a jog or faster within
+    // SPRING_S): driven up leaning into the stride, not stood up and then set off (human-motions.js).
+    const spring = b.pose === 'stand' && m.beats.some((x) => x !== b && x.t >= b.t && x.t - b.t <= SPRING_S && Array.isArray(x.walk)
+      && (Number.isFinite(x.pace) ? x.pace : PACES[x.pace] ?? 0) >= PACES.jog);
+    if (b.pose) a.setPosture?.(b.pose, { seconds: Number.isFinite(b.ease) ? b.ease : 0.9, spring });
     if (typeof b.talk === 'boolean') a.actions?.setTalk?.(b.talk);
     if (b.greet) a.actions?.greet?.();
     if (b.arm) arm(m, b.arm);
@@ -605,6 +684,124 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     // A motion is begun on the hands once they are there (a figure still loading takes it then).
     if (b.act) { if (a.actions?.act) { a.actions.wield?.(m.arm); a.actions.act(b.act); } else m.pendingAct = b.act; }
     if (b.wound) wound(m, b.wound);
+    if (b.carry !== undefined) take(m, typeof b.carry === 'string' ? b.carry : null);
+  }
+
+  /** T-3814: the ground's height at (e, n), as the figures stand on it. */
+  function groundAt(e, n, a = null) {
+    const f = a?.heightAt ?? humans?.heightAt ?? cast.find((x) => x.actor.heightAt)?.actor.heightAt;
+    try { return f ? f.call(a ?? null, e, n) : 0; } catch { return 0; }
+  }
+
+  /** T-3814: a still thing (a ground prop or a team's load) of `kind`, added to the stage, or null. */
+  function still(kind) {
+    if (typeof kind !== 'string' || !goods?.create) return null;
+    let g = null;
+    try { g = goods.create(kind, { still: true }); } catch { g = null; }
+    if (!g) return null;
+    parent?.add?.(g); stills.push(g);
+    return g;
+  }
+
+  /** T-3814: `m` takes up a thing of `kind` to carry (null: puts it down, out of sight). */
+  function take(m, kind) {
+    const spec = kind ? goods?.spec?.(kind) ?? null : null;
+    if (m.goods) { m.goods.removeFromParent(); m.goods = null; }
+    if (m.cord) { m.cord.removeFromParent(); m.cord = null; }
+    m.load = spec ? { kind, spec } : null;
+    if (spec && goods?.create) {
+      try { m.goods = goods.create(kind); } catch { m.goods = null; }
+      if (m.goods) { m.goods.visible = false; parent?.add?.(m.goods); }
+      if (m.goods && spec.mode === 'drag' && goods.cord) { m.cord = goods.cord(); m.cord.visible = false; parent?.add?.(m.cord); }
+      m.dragAt = null;
+    }
+    m.held = undefined; // the hold is told to the hands once they are there (goodsFrame)
+  }
+
+  /** T-3814: after the figure's frame, what it carries where its hand, shoulder or back is. */
+  function goodsFrame(m) {
+    const a = m.actor, want = m.load?.spec?.hold ?? null;
+    if (a.actions?.setCarry && m.held !== want) { a.actions.setCarry(want); m.held = want; }
+    const g = m.goods;
+    if (!g) return;
+    const mode = m.load.spec.mode;
+    const down = !!a.posture?.kind?.match?.(/lie|prone|fallen/);
+    const on = a.root.visible && !a.indoors && !!a.body && !(down && mode !== 'drag');
+    g.visible = on;
+    if (m.cord) m.cord.visible = false;
+    if (!on) return;
+    // Whoever dragged it lies down: it stays where it was let go, on the ground.
+    if (down) { g.visible = !!m.dragAt; return; }
+    const h = ((a.heading ?? 0) * Math.PI) / 180, yaw = Math.PI - h;
+    const bone = (name) => {
+      if (m.bonesOf !== a.body) { m.bonesOf = a.body; m.bones = {}; }
+      if (!(name in m.bones)) m.bones[name] = a.body?.scene?.getObjectByName?.(name) ?? null;
+      return m.bones[name];
+    };
+    const side = m.load.spec.hold?.side ?? 'r';
+    if (mode === 'hand') {
+      const f = a.actions?.gripFrame?.(side);
+      if (!f) { g.visible = false; return; }
+      g.position.copy(f.pos); g.rotation.set(0, yaw, 0);
+    } else if (mode === 'shoulder' || mode === 'back') {
+      const b = bone(mode === 'back' ? 'spine_03' : `upperarm_${side}`);
+      if (!b) { g.visible = false; return; }
+      b.getWorldPosition(g.position);
+      g.rotation.set(0, yaw, 0);
+      // The shoulder's top, over the joint; the back's middle, behind the spine.
+      if (mode === 'shoulder') g.position.y += 0.05;
+    } else if (mode === 'drag') {
+      // Pulled along on its cord: it stays where it is until the cord is taut, then follows the
+      // hand, its front toward it, on the ground.
+      const f = a.actions?.gripFrame?.(side);
+      if (!f) { g.visible = false; return; }
+      const he = f.pos.x, hn = -f.pos.z;
+      if (!m.dragAt) m.dragAt = { e: a.e - Math.sin(h) * CORD_M, n: a.n - Math.cos(h) * CORD_M, heading: a.heading };
+      const d = m.dragAt, de = he - d.e, dn = hn - d.n, L = Math.hypot(de, dn);
+      if (L > CORD_M) { d.e = he - (de / L) * CORD_M; d.n = hn - (dn / L) * CORD_M; d.heading = bearing(de, dn); }
+      const ground = groundAt(d.e, d.n, a);
+      const th = (d.heading * Math.PI) / 180;
+      g.position.set(d.e, ground, -d.n); g.rotation.set(0, Math.PI - th, 0);
+      if (m.cord) {
+        // From the hand to the handle, 0.32 m up the trunk's front.
+        const hx = d.e, hy = ground + 0.32, hz = -d.n;
+        const dx = f.pos.x - hx, dy = f.pos.y - hy, dz = f.pos.z - hz, len = Math.hypot(dx, dy, dz);
+        if (len > 0.05) {
+          m.cord.visible = true;
+          m.cord.position.set((f.pos.x + hx) / 2, (f.pos.y + hy) / 2, (f.pos.z + hz) / 2);
+          m.cord.scale.set(0.012, len, 0.012);
+          // The cylinder stands along +y: turn +y onto the cord.
+          const ux = dx / len, uy = dy / len, uz = dz / len;
+          m.cord.quaternion.set(uz, 0, -ux, 1 + uy).normalize();
+          if (1 + uy < 1e-6) m.cord.quaternion.set(1, 0, 0, 0);
+        }
+      }
+    }
+  }
+
+  /** T-3815: a burning load's flames over its bed, where the bed is now (city-fire.js draws them). */
+  function lightLoad(w) {
+    if (!w.c.burning || w.out || !burning?.add) return;
+    const flames = BURNING_LOAD.map((p, i) => ({ p, w: 1.15 + 0.25 * (i % 2), h: 2.2 + 0.4 * i, seed: 13.7 * (i + 1) + w.c.team.length }));
+    const fn = () => {
+      if (!w.pose || !Number.isFinite(w.pose.height) || w.hidden || humans?.shown === false || clock < (Number.isFinite(w.c.burning) ? w.c.burning : 0)) return null;
+      const at = (p) => { const s = seatAt(w.pose, p); return { x: s.e, y: s.y, z: -s.n }; };
+      return { flames: flames.map((f) => ({ ...at(f.p), w: f.w, h: f.h, heat: 0.95, seed: f.seed })),
+        top: at([0, LOAD_SEAT[1] + 3.0, 0.1]), foot: at([0, 0.05, 0]) };
+    };
+    try { w.out = burning.add(fn) ?? null; } catch { w.out = null; }
+  }
+
+  /** T-3814: a team's load on its bed, where the bed is now. */
+  function loadFrame(w) {
+    lightLoad(w);
+    const g = w.load;
+    if (!g) return;
+    g.visible = !!w.pose && Number.isFinite(w.pose.height) && !w.hidden && humans?.shown !== false;
+    if (!g.visible) return;
+    const at = seatAt(w.pose, LOAD_SEAT);
+    g.position.set(at.e, at.y, -at.n);
+    g.rotation.set(0, Math.PI - (w.pose.heading * Math.PI) / 180, 0);
   }
 
   const api = {
@@ -632,6 +829,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     },
     get ids() { return stageIds(stop); },
     get playing() { return playing; },
+    /** T-3753: how many of the cast are still being drawn (asked for, no figure yet): the stop's
+     *  scene is loading while any are, and the key that brought the visitor spins. */
+    get loading() { let n = 0; for (const m of cast) if (!m.actor.disposed && !m.actor.body && (m.actor.pending || m.actor.inRange)) n++; return n; },
     get clock() { return clock; },
     /** The owner, 2026-11-16: how long the stage plays, to its last beat (the stop's meter). */
     get length() { let end = 0; for (const m of cast) for (const b of m.beats ?? []) if (Number.isFinite(b.t) && b.t > end) end = b.t; return end; },
@@ -644,7 +844,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         grade: m.c.person ? (m.actor.person?.grade ?? null) : 'reconstructed' }));
     },
     sync(next, { arrived = false } = {}) {
-      const key = next?.stage?.cast?.length ? String(next.id ?? '') : null;
+      // (T-3816: a free-roam street's stage may be its traffic alone, teams and no cast.)
+      const key = next?.stage?.cast?.length || next?.stage?.teams?.length ? String(next.id ?? '') : null;
       if (!key) { if (stop) teardown(); stopKey = null; return api; }
       if (key !== stopKey || !stop) { stopKey = key; build(next); }
       if (arrived && !playing) { playing = true; clock = 0; }
@@ -658,6 +859,23 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       return true;
     },
     release() { teardown(); stopKey = null; },
+    /**
+     * T-3553 (the owner, 2026-11-29: people at the fire's edge "materialize and fade in and out in
+     * front of me"): let the stage go as its people go: nobody is shown or placed again, those out
+     * walk on to where they are hidden, and the stage is gone once everyone is in or out of the
+     * visitor's sight (or after DRAIN_MAX_S). Its teams go back to the town at once.
+     */
+    drain() {
+      if (!stop || !cast.length) { teardown(); stopKey = null; return api; }
+      if (draining) return api;
+      draining = { t: 0 };
+      for (const w of wagons) { try { w.out?.(); } catch { /* out already */ } try { w.actor?.unstage?.(); } catch { /* gone already */ } try { teams?.release?.(w.c.team); } catch { /* gone already */ } }
+      wagons = [];
+      return api;
+    },
+    /** T-3553: whether the stage is let go (draining) or gone. */
+    get draining() { return !!draining; },
+    get active() { return !!stop; },
     /** The visitor puts their torch to the nearest building of the stop's fire within reach of
      *  `at` (world): { lit, name } or { none }; null where the stop has no fire for them. */
     kindle(at) {
@@ -674,6 +892,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         for (const m of cast) {
           while (m.next < m.beats.length && m.beats[m.next].t <= clock) {
             const b = m.beats[m.next++];
+            // T-3553: a stage let go shows nobody again; those out finish what they are doing.
+            if (draining && (b.show || b.place)) continue;
             // T-3560: on a horse, a beat that faces someone turns the horse; a walk ends it.
             if (m.mount) { if (Array.isArray(b.walk)) m.mount.face = null; else if (b.face != null) m.mount.face = faceOf(m, b) ?? m.mount.face; else if (Number.isFinite(b.heading)) m.mount.face = b.heading; }
             play(m, b);
@@ -682,6 +902,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         }
       }
       driveTeams(step);
+      for (const w of wagons) loadFrame(w);
       // The doors: held open for whoever is coming out or going in, let go behind them.
       for (const m of cast) {
         if (m.emerging && (m.emerging.p.isOpen?.() || clock - m.emerging.since >= EMERGE_WAIT_S)) emerge(m);
@@ -699,11 +920,19 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       for (const m of cast) {
         if (m.ride) seatRider(m);
         const up = m.mount ? mountFrame(m, step, shown, at) : false;
-        if (!shown) { m.actor.root.visible = false; if (m.weapon) m.weapon.visible = false; continue; }
+        if (!shown) { m.actor.root.visible = false; if (m.weapon) m.weapon.visible = false; if (m.goods) m.goods.visible = false; if (m.cord) m.cord.visible = false; continue; }
         if (up) { m.actor.root.visible = !m.actor.indoors; continue; }
         if (at) m.actor.update(step, at, step);
         wieldFrame(m);
+        goodsFrame(m);
         if (m.pendingWounds && m.actor.body && m.actor.root.visible) { const due = m.pendingWounds; m.pendingWounds = null; for (const k of due) wound(m, k); }
+      }
+      for (const g of stills) if (!wagons.some((w) => w.load === g)) g.visible = shown;
+      // T-3553: let go, and everyone in or out of sight (or the wait run out): gone.
+      if (draining) {
+        draining.t += step;
+        const cam = view();
+        if (draining.t > DRAIN_MAX_S || cast.every((m) => outOfSight(m, at, cam))) { teardown(); stopKey = null; return; }
       }
       fx?.update(step);
       if (gore) { gore.visible = shown; gore.update(step); }
@@ -714,14 +943,16 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         e: +m.actor.e.toFixed(2), n: +m.actor.n.toFixed(2), heading: +m.actor.heading.toFixed(1), posture: m.actor.posture?.kind ?? 'stand',
         hidden: !!m.actor.indoors, drawn: !!m.actor.root.visible, lod: m.actor.lod, ...(m.ride ? { ride: m.ride.team } : {}),
         ...(m.mount ? { mount: m.mount.handle ? (m.mount.handle.seated ? 'up' : 'down') : m.mount.failed ? 'failed' : 'coming' } : {}),
-        ...(m.arm && m.arm !== 'none' ? { arm: m.arm, armed: !!m.weapon?.visible, act: m.actor.actions?.fight?.act ?? null } : {}) })),
+        ...(m.arm && m.arm !== 'none' ? { arm: m.arm, armed: !!m.weapon?.visible, act: m.actor.actions?.fight?.act ?? null } : {}),
+        ...(m.load ? { carry: m.load.kind, carried: !!m.goods?.visible, held: m.actor.actions?.carrying ?? null } : {}) })),
+        props: stills.length,
         smoke: fx?.count ?? 0,
         doors: cast.filter((m) => m.door || m.emerging).map((m) => ({ door: (m.door ?? m.emerging).p.id, swing: +((m.door ?? m.emerging).p.swing ?? 0).toFixed(2),
           who: m.c.person ?? m.c.extra, out: !!m.emerging })),
         ...(gore ? { blood: gore.counts } : {}),
         ...(burn?.active ? { fire: burn.snapshot() } : {}),
-        teams: wagons.map((w) => ({ team: w.c.team, taken: !!w.actor, e: w.pose ? +w.pose.e.toFixed(2) : null,
-          n: w.pose ? +w.pose.n.toFixed(2) : null, heading: w.pose ? +w.pose.heading.toFixed(1) : null })) };
+        teams: wagons.map((w) => ({ team: w.c.team, ...(w.c.mover ? { mover: w.c.mover } : {}), taken: !!w.actor, e: w.pose ? +w.pose.e.toFixed(2) : null,
+          n: w.pose ? +w.pose.n.toFixed(2) : null, heading: w.pose ? +w.pose.heading.toFixed(1) : null, hidden: !!w.hidden, ...(Number.isFinite(w.c.loose) ? { loose: clock >= w.c.loose } : {}), ...(w.c.load ? { load: w.c.load, loaded: !!w.load?.visible } : {}), ...(w.c.burning ? { burning: !!w.out } : {}) })) };
     },
   };
   return api;

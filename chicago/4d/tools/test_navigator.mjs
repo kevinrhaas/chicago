@@ -259,7 +259,8 @@ function miniDom() {
     if (id) el.id = id;
     return el;
   };
-  const docEl = { dataset: {} };
+  // T-3897: the root's attributes, so Expert mode (data-researcher-mode) can be turned on.
+  const docEl = { dataset: {}, attrs: new Set(), hasAttribute(n) { return this.attrs.has(n); } };
   const body = make('body');
   const doc = {
     documentElement: docEl, body,
@@ -592,7 +593,9 @@ for (const phone of [true, false]) {
   assert.equal(dom.byId.get('nav-home').focused, 1, `${label}: focus moves into Home on open`);
   // 1904 has no people records and nothing within 40 m of the reticle yet: no People, no Inspect.
   // T-3629: Move and Jump are registered but left the rail (Home's tiles and the year chip).
-  assert.deepEqual(nav.apps, ['home', 'jaunts', 'map', 'confidence', 'guide', 'settings'], `${label}: the usual six`);
+  // T-3897: the simple Navigator (Expert mode off, the default) has no Confidence icon.
+  assert.deepEqual(nav.apps, ['home', 'jaunts', 'map', 'guide', 'settings'], `${label}: the simple five`);
+  assert(nav.has('confidence'), `${label}: Confidence is registered, for Expert mode`);
   assert(nav.has('move') && nav.has('jump'), `${label}: Move and Jump still open by code and link`);
   const s = nav.snapshot();
   assert.match(s.where, /Prairie Avenue & East Eighteenth Street/, s.where);
@@ -603,10 +606,13 @@ for (const phone of [true, false]) {
   assert.equal(s.move, 'Walking');
   assert.equal(s.confidence, 'Off');
 
-  // Walk up to it: the probe's 40 m answer brings Inspect onto the rail (QA-07 in the device).
+  // Walk up to it: the probe's 40 m answer brings Inspect onto the rail (QA-07 in the device)
+  // — in Expert mode (T-3897), which brings Confidence back too. The rest runs in Expert mode.
+  dom.doc.documentElement.attrs.add('data-researcher-mode');
   hit = { ...hit, distance: 18.3 }; pose = { ...pose, e: pose.e - 1 };
   t = 600; target.tick(t);
   assert.deepEqual(nav.apps.slice(0, 3), ['home', 'jaunts', 'inspect'], `${label}: 18 m away, Inspect slides in under Jaunts`);
+  assert(nav.apps.includes('confidence'), `${label}: Expert mode puts Confidence back on the rail`);
 
   // A Jaunt in progress, read within the half second.
   nav.refresh();
@@ -842,7 +848,7 @@ for (const phone of [true, false]) {
   const [list, cardHost] = screen.children;
   assert(list?.classList.contains('ppl-dir') && cardHost?.classList.contains('ppl-card') && cardHost.hidden, '1904: the list, and a card host shut');
   assert(list.querySelector('.ppl-search'), 'a search box');
-  assert.equal(list.querySelector('.ppl-status').textContent, '71 households \u00b7 445 people', 'the counts, read off the directory');
+  assert.equal(list.querySelector('.ppl-status').textContent, '71 households \u00b7 442 people', 'the counts, read off the directory'); // T-3553: group cards folded into their named people
   // T-3253: every Blue Book household is a row of its own; the Glessners' is one of them.
   const rows = list.querySelectorAll('.ppl-results .ppl-row');
   assert(rows.length >= 60, `1904: ${rows.length} household rows`);
@@ -893,10 +899,10 @@ for (const phone of [true, false]) {
 
   // T-3673: Met N of M, the Met filter and the badge, from the browser's own list (never a card).
   const metToggle = list5.querySelector('.ppl-met-toggle');
-  assert.equal(metToggle.textContent, 'Met 0 of 445', 'nobody met before any talk');
+  assert.equal(metToggle.textContent, 'Met 0 of 442', 'nobody met before any talk');
   assert.equal(list5.querySelectorAll('.ppl-met-badge').length, 0);
   metFound.record('1904', 'met', 'pa1904_shortall_john_g');
-  assert.equal(metToggle.textContent, 'Met 1 of 445', 'a talk in town counts, and the screen repaints');
+  assert.equal(metToggle.textContent, 'Met 1 of 442', 'a talk in town counts, and the screen repaints');
   assert.equal(pin.querySelectorAll('.ppl-met-badge').length, 1, 'the Met badge on their row');
   metToggle.dispatch('click', { target: metToggle });
   assert.equal(metToggle.getAttribute('aria-pressed'), 'true');
@@ -904,7 +910,7 @@ for (const phone of [true, false]) {
   assert(pin.hidden, 'and drops the pin');
   metToggle.dispatch('click', { target: metToggle });
   assert.equal(metFound.clearYear('1904').ok, true);
-  assert.equal(metToggle.textContent, 'Met 0 of 445', 'Clear 1904 forgets them');
+  assert.equal(metToggle.textContent, 'Met 0 of 442', 'Clear 1904 forgets them');
 }
 
 // ---- T-2627: the HUD's target tag — 400 ms of rest on a building, then its name and distance;
@@ -912,6 +918,7 @@ for (const phone of [true, false]) {
 {
   assert.equal(DWELL_MS, 400); assert.equal(TAG_WITHIN_M, 40);
   const glessner = { id: 'glessner_house', record: { id: 'glessner_house', sidecar: { name: 'Glessner House' } }, distance: 11.6 };
+  const other0 = () => ({ id: 'keith_house', record: { sidecar: { name: 'Keith House' } }, distance: 20 });
   assert.equal(tagWords(glessner), 'Glessner House · 38 ft');
   assert.equal(tagWords({ id: 'keith_house_1808_prairie', record: {}, distance: 20 }).includes('_'), false, 'no snake_case in the tag');
   let clock = 0;
@@ -936,6 +943,23 @@ for (const phone of [true, false]) {
   assert.equal(keyEl.hidden, false, 'and the quick column offers Inspect');
   tagEl.click(); keyEl.click();
   assert.deepEqual(opened, ['glessner_house', 'glessner_house'], 'a tap on the tag or the key opens Inspect on it');
+  // T-3897: the key names what it opens, for the simple Navigator (css/skins.css shows the name
+  // in place of the word Inspect, and puts the tag away); one name span, renamed as you look.
+  {
+    const kids = [];
+    const kbd = { className: 'ik-kbd' };
+    const key = { hidden: true, setAttribute() {}, addEventListener() {},
+      ownerDocument: { createElement: () => ({ className: '', textContent: '' }) },
+      querySelector: (sel) => (sel === '.ik-name' ? kids.find((k) => k.className === 'ik-name') ?? null : sel === '.ik-kbd' ? kbd : null),
+      insertBefore(n, before) { kids.push(n); this.before = before; } };
+    let say = null, last = null;
+    const hearIt = (t) => { last = t; say(t); };
+    createTargetTag({ target: { on: (fn) => { say = fn; return () => {}; }, current: () => last }, keyEl: key, wait: (fn) => { fn(); return 0; }, cancel() {} });
+    hearIt(glessner);
+    assert.deepEqual([key.hidden, kids.length, kids[0]?.textContent, key.before], [false, 1, 'Glessner House', kbd], 'the key names the building, before its E');
+    hearIt({ ...other0(), distance: 12 });
+    assert.deepEqual([kids.length, kids[0].textContent], [1, 'Keith House'], 'and renames the one span');
+  }
   // A glance away hides it at once; a glance past a building shows nothing.
   now = null; hear(null);
   assert.equal(tagEl.hidden, true); assert.equal(keyEl.hidden, true);
@@ -1004,6 +1028,54 @@ for (const phone of [true, false]) {
   assert.equal(tagEl.hidden, false); assert.equal(tagEl.textContent, 'Keith House · 66 ft');
   advance(HOLD_MS - 1);
   assert.equal(tagEl.hidden, false, 'with a full hold of its own');
+}
+
+// ---- T-2942: delayed browser timers retain the original hold/fade deadline ------------------
+{
+function delayedTagScene() {
+  let clock = 0, hear;
+  const timers = [];
+  const targetValue = { id: 'glessner_house', record: { sidecar: { name: 'Glessner House' } }, distance: 10 };
+  const target = { on(fn) { hear = fn; return () => {}; }, current: () => targetValue };
+  const cls = new Set();
+  const tagEl = { hidden: true, classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c) }, setAttribute() {}, addEventListener() {} };
+  const keyEl = { hidden: true, setAttribute() {}, addEventListener() {} };
+  const wait = (fn, ms) => { const t = { fn, at: clock + ms, live: true }; timers.push(t); return t; };
+  const cancel = t => { t.live = false; };
+  const tag = createTargetTag({ target, tagEl, keyEl, wait, cancel, now: () => clock });
+  const runNextAt = at => {
+    clock = at;
+    const t = timers.find(t => t.live && t.at <= clock);
+    assert(t, 'a scheduled callback is due'); t.live = false; t.fn();
+  };
+  hear(targetValue); runNextAt(DWELL_MS);
+  assert.equal(tagEl.hidden, false);
+  return { tag, tagEl, keyEl, hear: () => hear(targetValue), runNextAt, timers };
+}
+{
+  const s = delayedTagScene();
+  s.runNextAt(DWELL_MS + HOLD_MS + FADE_MS + 30000);
+  assert.equal(s.tagEl.hidden, true, 'a callback delayed past the complete deadline hides immediately, without waiting another event-loop turn');
+  assert.equal(s.tagEl.classList.contains('is-fading'), false);
+  assert.equal(s.keyEl.hidden, false, 'Inspect remains available');
+  assert.equal(s.timers.filter(t => t.live).length, 0);
+  s.hear(); assert.equal(s.tagEl.hidden, true, 'the same building stays spent');
+}
+{
+  const s = delayedTagScene();
+  s.runNextAt(DWELL_MS + HOLD_MS + 250);
+  assert.equal(s.tagEl.hidden, false);
+  assert.equal(s.tagEl.classList.contains('is-fading'), true);
+  assert.equal(s.timers.find(t => t.live).at, DWELL_MS + HOLD_MS + FADE_MS, 'a partially delayed callback only schedules the remaining fade');
+  s.runNextAt(DWELL_MS + HOLD_MS + FADE_MS);
+  assert.equal(s.tagEl.hidden, true);
+}
+{
+  const s = delayedTagScene();
+  s.tag.setHold('always');
+  assert.equal(s.timers.filter(t => t.live).length, 0, 'Always cancels the deadline');
+  assert.equal(s.tagEl.hidden, false);
+}
 }
 
 // ---- T-2736 (owner, 2026-10-17): Settings › Show turns the tag off; on by default; the Inspect

@@ -928,7 +928,7 @@
   },
   {
    "id": "field_leiter",
-   "label": "Field, Leiter & Co., State and Washington",
+   "label": "State Street at Washington, round Field, Leiter & Co.",
    "lat": 41.8834,
    "lon": -87.6277,
    "t": "1871-10-09T03:45",
@@ -937,7 +937,7 @@
     "andreas_1885_v2"
    ],
    "locator": "pp. 733-734 (Horace White): the store's own pumps kept it wet until the water stopped after the Water Works fell at 3:20.",
-   "note": "After the water stopped, before daylight.",
+   "note": "The blocks round the corner, after the city's water stopped at 3:20. The marble store itself held under its own pumps until about eight in the morning (structures.field_leiter_1871.burning_by, T-3751).",
    "local": [
     848.3,
     -375.2
@@ -1358,7 +1358,8 @@
   "ogden_house_1871",
   "sullivan_house_1871",
   "old_city_cemetery_1871",
-  "lake_shore_sands_1871"
+  "lake_shore_sands_1871",
+  "michigan_avenue_hotel_1871"
  ],
  "structures": {
   "st_michaels_church_1871": {
@@ -1367,24 +1368,67 @@
   },
   "chicago_pumping_station_1871": {
    "fate": "roof_burns",
-   "note": "Andreas p. 742: the roof caught at 3:20 and fell on the engines; the stone walls stood."
+   "note": "Andreas p. 742: the roof caught at 3:20 and fell on the engines; the stone walls stood.",
+   "burning_by": {
+    "t": "1871-10-09T03:20",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 742, D. W. Fuller: the brand struck the engine house and 'In an instant, the roof was aflame'; 'exactly twenty minutes past three'."
+   }
   },
   "oleary_barn_1871": {
    "fate": "collapses",
-   "note": "A frame barn: burned to the ground."
+   "note": "A frame barn: burned to the ground.",
+   "burning_by": {
+    "t": "1871-10-08T21:00",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "chicago_board_police_fire_1871_report"
+    ],
+    "note": "Burning at nine, when the jaunt's first stop stands before it: Andreas p. 719, 'At 8:45 the incipient blaze began'; the Board's witnesses saw the flames by twenty past nine. The fire's own clock starts at nine, so the barn is drawn alight when it starts."
+   }
   },
   "parmelee_stables_1871": {
-   "fate": "walls_stand"
+   "fate": "walls_stand",
+   "note": "Andreas p. 719: the new brick stable, 'literally engulfed in flame' at half past eleven; its walls are drawn standing as the masonry blocks' are.",
+   "burning_by": {
+    "t": "1871-10-08T23:36",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 719: J. W. Parmelee and J. E. Sullivan fled when 'At half-past eleven ... the fire swept down upon them', and 'It seemed but an instant before the edifice was literally engulfed in flame'. Caught at half past eleven and ablaze a few minutes after, while the stop is read (T-3831)."
+   }
   },
   "south_side_gas_works_1871": {
    "fate": "walls_stand"
   },
   "cook_county_court_house_1871": {
    "fate": "walls_stand",
-   "note": "Andreas p. 719: the bell fell at 2:05; the stone walls stood as a shell."
+   "note": "Andreas p. 719: the bell fell at 2:05; the stone walls stood as a shell.",
+   "burning_by": {
+    "t": "1871-10-09T01:30",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 719: 'At 1:30, the men in the tower barely escaped with their lives'; pp. 724-725, Schaffer left the building at half-past one, the tower alight."
+   }
   },
   "sherman_house_1871": {
-   "fate": "walls_stand"
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T02:05",
+    "grade": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Sheahan and Upton pp. 76-77: after the Court House dome fell, 'The Sherman House was the next to go'; Andreas p. 725 puts the bell's fall at five past two (the jaunt's sherman-hour claim)."
+   }
   },
   "tremont_house_1871": {
    "fate": "walls_stand"
@@ -1393,20 +1437,56 @@
    "fate": "walls_stand"
   },
   "crosbys_opera_house_1871": {
-   "fate": "walls_stand"
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T02:20",
+    "grade": "inferred",
+    "sources": [
+     "colbert_chamberlin_1871_chicago_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Colbert and Chamberlin p. 207: the column turned east from the Court House and Crosby's fell 'rapidly before it', some minutes after the bell's fall at five past two (Andreas p. 725; the jaunt's crosbys-hour claim)."
+   }
   },
   "field_leiter_1871": {
-   "fate": "walls_stand"
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T08:00",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "sheahan_upton_1871_great_conflagration",
+     "colbert_chamberlin_1871_chicago_great_conflagration"
+    ],
+    "note": "Horace White (Andreas pp. 734-735) saw the store's own pumps 'showering that massive pile of pure marble and iron' after daylight, and the streams stopped when he came back from breakfast; Sheahan and Upton p. 79: it 'soon yielded'; Colbert and Chamberlin pp. 209-210 take the fire from the Tribune to Potter Palmer's store. About eight (the jaunt's field-hour claim). The blocks round it burned in the night (the field_leiter control); the store held under its own water until morning."
+   }
   },
   "palmer_house_1871": {
    "fate": "walls_stand"
   },
   "tribune_building_1871": {
-   "fate": "walls_stand"
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T07:30",
+    "grade": "inferred",
+    "sources": [
+     "colbert_chamberlin_1871_chicago_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "The jaunt's tribune-hour claim: Bross found it safe at daybreak and the fire back upon it that morning (Andreas pp. 731-732); Colbert and Chamberlin p. 209 give half-past seven."
+   }
   },
   "st_pauls_church_1871": {
    "fate": "collapses",
-   "note": "Andreas p. 717: a wooden church, 'gone down in ruins' by ten."
+   "note": "Andreas p. 717: a wooden church, 'gone down in ruins' by ten.",
+   "burning_by": {
+    "t": "1871-10-08T21:50",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Riley (Andreas pp. 715-716): the brand alighted on its cupola and 'The entire building was almost instantaneously enveloped in flames'; Marshal Williams set three engines on it 'until the church was entirely consumed' (p. 712); by ten 'the church had gone down in ruins in advance of the main body of flame' (p. 717). So at the stop's half past ten it is down and smouldering (T-3831)."
+   }
   },
   "dalton_cottage_1871": {
    "fate": "collapses",
@@ -1427,6 +1507,182 @@
   "washington_square_1871": {
    "fate": "collapses",
    "note": "The square's wooden fence and the goods left on its grass burned (Andreas vol. 2, p. 759)."
+  },
+  "st_pauls_priests_house_1871": {
+   "fate": "collapses",
+   "note": "The priest's $3,000 frame house beside the church, lost with it (Andreas vol. 2, p. 406)."
+  },
+  "st_pauls_school_1871": {
+   "fate": "collapses",
+   "note": "The $5,000 parish school, lost with the church (Andreas vol. 2, p. 406; Sheahan and Upton)."
+  },
+  "batehams_mill_1871": {
+   "fate": "collapses",
+   "note": "'Large wooden structures, surrounded by combustible materials' (Andreas p. 712): burned to the ground.",
+   "burning_by": {
+    "t": "1871-10-08T22:20",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 717: 'At half-past ten, the heroic men were driven from Bateham's works by the intense heat'; p. 719, 'At 10:30 Bateham's mills ... were deserted, as beyond salvation'. Burning hard at the stop's half past ten (T-3831)."
+   }
+  },
+  "batehams_west_mill_1871": {
+   "fate": "collapses",
+   "note": "Bateham's second mill, of wood (Andreas pp. 712, 717).",
+   "burning_by": {
+    "t": "1871-10-08T22:20",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 717: 'At half-past ten, the heroic men were driven from Bateham's works by the intense heat'; p. 719, 'At 10:30 Bateham's mills ... were deserted, as beyond salvation'. Burning hard at the stop's half past ten (T-3831)."
+   }
+  },
+  "batehams_yard_1871": {
+   "fate": "collapses",
+   "note": "The yard's thousand cords of kindling wood and its furniture lumber (Andreas p. 717).",
+   "burning_by": {
+    "t": "1871-10-08T22:20",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 717: 'At half-past ten, the heroic men were driven from Bateham's works by the intense heat'; p. 719, 'At 10:30 Bateham's mills ... were deserted, as beyond salvation'. Burning hard at the stop's half past ten (T-3831)."
+   }
+  },
+  "batehams_match_factory_1871": {
+   "fate": "collapses",
+   "note": "The match factory behind the shingle mill (Andreas p. 713).",
+   "burning_by": {
+    "t": "1871-10-08T22:15",
+    "grade": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Marshal Williams (Sheahan and Upton p. 163): after the church had fallen in, 'the next thing I knew the fire was in Bateham's planing mill. When I got there, I found that the match factory between Bateham's and Clinton street was going'. Before the mills were given up at half past ten (Andreas p. 717)."
+   }
+  },
+  "roelle_works_1871": {
+   "fate": "collapses",
+   "note": "'Filled with combustible materials' (Andreas p. 717).",
+   "burning_by": {
+    "t": "1871-10-08T22:10",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 717: after ten the steamers were working on Bateham's property and the Roelle building, 'But in the very face of those efforts, the Roelle structure went up in smoke and flame', before the men were driven from the mills at half past ten."
+   }
+  },
+  "huntoon_house_1871": {
+   "fate": "collapses",
+   "note": "The old frame farm-house on the block, burned with it (Andreas p. 717)."
+  },
+  "wrights_stable_1871": {
+   "fate": "collapses",
+   "note": "A frame livery stable at the north end of the State Street viaduct (Andreas vol. 2, pp. 719, 743).",
+   "burning_by": {
+    "t": "1871-10-09T02:33",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Andreas p. 719: 'At 2:30, Wright's stable on the southeast corner of State and Kinzie streets, at the northern end of the viaduct, took fire.' Caught at half past two, alight while the stop is read (T-3831)."
+   }
+  },
+  "clinton_mather_drug_store_1871": {
+   "fate": "collapses",
+   "note": "The frame drug store on the north-west corner of Clinton and Mather (Sheahan and Upton p. 163).",
+   "burning_by": {
+    "t": "1871-10-08T22:40",
+    "grade": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Marshal Williams (Sheahan and Upton p. 163): the drug store on the north-west corner 'and a row of buildings north of it ... caught fire several times. We held the fire at bay, and the next thing I knew the fire was in Bateham's planing mill.' Held while the church burned (down by ten, Andreas p. 717) and until the engines went to the mills (given up at half past ten); pinned alight at 10:40, after the stop's half past ten (T-3846)."
+   }
+  },
+  "clinton_street_row_1871": {
+   "fate": "collapses",
+   "note": "The frame row north of the drug store (Sheahan and Upton p. 163).",
+   "burning_by": {
+    "t": "1871-10-08T22:40",
+    "grade": "inferred",
+    "sources": [
+     "sheahan_upton_1871_great_conflagration",
+     "andreas_1885_v2"
+    ],
+    "note": "Marshal Williams (Sheahan and Upton p. 163): the drug store on the north-west corner 'and a row of buildings north of it ... caught fire several times. We held the fire at bay, and the next thing I knew the fire was in Bateham's planing mill.' Held while the church burned (down by ten, Andreas p. 717) and until the engines went to the mills (given up at half past ten); pinned alight at 10:40, after the stop's half past ten (T-3846)."
+   }
+  },
+  "clinton_mather_se_row_1871": {
+   "fate": "collapses",
+   "note": "Frame stores and cottages south of Mather Street, in the fire's path north from Taylor Street (Andreas pp. 712-718); the fire map's hour."
+  },
+  "water_tower_grounds_1871": {
+   "fate": "survives",
+   "note": "Open ground round the Water Tower (Kurz's 1866 lithograph): nothing on it to burn, and the tower in its middle stood ('Water Tower not burned', Conzen's plate C2). Drawn without flames, so the fire's light round the tower is the works' roof across Pine Street, not the tower."
+  },
+  "pumping_works_grounds_1871": {
+   "fate": "survives",
+   "note": "Open ground before the pumping works (Kurz's 1866 lithograph): nothing on it is recorded burning; what burned here is the works' roof (chicago_pumping_station_1871, Andreas vol. 2, p. 742)."
+  },
+  "post_office_custom_house_1871": {
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T02:45",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Nash (Andreas vol. 2, p. 731): the fire came in at the west side, where the Post-office floor had no shutters, and the inside fell into the basement 'at about 3 o'clock a.m.'; the outside walls stood. Burning by a quarter to three. The fire map's own hour for the corner is after six: the gutting is the account's, the corner's spread the model's."
+   }
+  },
+  "chicago_times_building_1871": {
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T03:00",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "colbert_chamberlin_1871_chicago_great_conflagration"
+    ],
+    "note": "Nash (Andreas vol. 2, p. 731) passed it printing the Monday paper, 'destroyed, with their office, a few hours later. (I think it was about half-past three or four o'clock a.m.)'; Colbert and Chamberlin (p. 207) have it going soon after the Court House. Burning by three."
+   }
+  },
+  "bigelow_house_1871": {
+   "fate": "walls_stand",
+   "burning_by": {
+    "t": "1871-10-09T03:55",
+    "grade": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "'At four o'clock in the morning ... to the eastward, it had reached Dearborn Street, having included ... the new and unoccupied Bigelow House' (Andreas vol. 2, p. 739); its walls fell as 'the day was fully ushered in' (p. 739), and ruins of it are pictured (p. 507)."
+   }
+  },
+  "first_national_bank_1871": {
+   "fate": "walls_stand"
+  },
+  "drake_block_1871": {
+   "fate": "walls_stand"
+  },
+  "booksellers_row_1871": {
+   "fate": "walls_stand"
+  },
+  "terrace_row_1871": {
+   "fate": "walls_stand"
+  },
+  "briggs_house_1871": {
+   "fate": "walls_stand"
+  },
+  "merchants_insurance_building_1871": {
+   "fate": "walls_stand",
+   "note": "Colbert and Chamberlin pp. 207-208: its telegraph operators left as the Court House was attacked; Andreas vol. 2 p. 721 (quoting): powder in its basement failed to stop the fire. The stone walls are taken to stand, as LaSalle Street's did. The fire map's own hour for the corner (01:17) fits."
   }
  },
  "model": {
@@ -1452,5 +1708,504 @@
    "walls_fall_share": 0.3
   },
   "note": "How long a building burned and when it fell is reconstructed: frame houses burned through in about half an hour, the 'fire-proof' business blocks of stone and brick held their walls while their floors and roofs burned out over about an hour (Andreas p. 720, 'Stone, brick and wooden structures fell alike'). About a third of the masonry walls are brought down."
- }
+ },
+ "goods": [
+  {
+   "id": "washington_square_goods",
+   "label": "The furniture of the families who fled into Washington Square",
+   "within": "washington_square_1871",
+   "heaps": 50,
+   "seed": 3751,
+   "clear_of": [
+    "fire_ogden_house"
+   ],
+   "catch": "place",
+   "grade": "attested",
+   "sources": [
+    "sheahan_upton_1871_great_conflagration",
+    "andreas_1885_v2"
+   ],
+   "locator": "Sheahan and Upton pp. 209-211: 'this park early in the night was filled with fugitives and their furniture'; 'In front was the grand blaze from the accumulated furniture of fifty families.' Andreas vol. 2, p. 759: the square's fence and the goods on its grass burned.",
+   "note": "That the square was filled with furniture and that it burned is the accounts'; how many heaps, where each lies and what is in it (chairs, tables, bedsteads, bureaus, trunks, mattresses, bundles) is reconstructed (L-1871-great-fire-goods-3751). The heaps burn at the square's own hour, read from the fire's map, and by midday lie charred and smoking. They are drawn on the square from half past two, when the fire crossed the main river (the jaunt's north-side stop), the hour the families began to come in being reconstructed.",
+   "local_heaps": [
+    [
+     654.61,
+     1420.93,
+     298.9,
+     970258
+    ],
+    [
+     665.21,
+     1397.53,
+     195.4,
+     829785
+    ],
+    [
+     649.58,
+     1408.08,
+     311.9,
+     4110
+    ],
+    [
+     587.39,
+     1402.94,
+     205.3,
+     234710
+    ],
+    [
+     624.64,
+     1399.26,
+     342.8,
+     219307
+    ],
+    [
+     591.4,
+     1428.87,
+     52.9,
+     820050
+    ],
+    [
+     616.65,
+     1416.01,
+     314.3,
+     96739
+    ],
+    [
+     631.59,
+     1421.23,
+     168.9,
+     316842
+    ],
+    [
+     639.21,
+     1396.62,
+     301.6,
+     454886
+    ],
+    [
+     607.83,
+     1433.82,
+     24.1,
+     275553
+    ],
+    [
+     627.7,
+     1405.6,
+     44.6,
+     413919
+    ],
+    [
+     573.63,
+     1396.42,
+     192.0,
+     343930
+    ],
+    [
+     651.8,
+     1424.33,
+     64.8,
+     707542
+    ],
+    [
+     638.74,
+     1433.42,
+     205.6,
+     935593
+    ],
+    [
+     596.43,
+     1424.31,
+     290.9,
+     213427
+    ],
+    [
+     662.33,
+     1403.35,
+     213.0,
+     79813
+    ],
+    [
+     610.51,
+     1417.88,
+     121.8,
+     74205
+    ],
+    [
+     576.89,
+     1430.21,
+     112.5,
+     847030
+    ],
+    [
+     615.26,
+     1423.64,
+     258.4,
+     343590
+    ],
+    [
+     577.88,
+     1400.88,
+     290.7,
+     558116
+    ],
+    [
+     653.85,
+     1432.26,
+     327.1,
+     442186
+    ],
+    [
+     605.98,
+     1402.46,
+     114.9,
+     896261
+    ],
+    [
+     658.84,
+     1420.13,
+     273.3,
+     737793
+    ],
+    [
+     644.17,
+     1426.16,
+     325.8,
+     318433
+    ],
+    [
+     662.18,
+     1410.88,
+     47.8,
+     858908
+    ],
+    [
+     667.98,
+     1415.7,
+     331.5,
+     633074
+    ],
+    [
+     621.42,
+     1420.12,
+     252.1,
+     399659
+    ],
+    [
+     600.75,
+     1431.91,
+     72.5,
+     23913
+    ],
+    [
+     644.36,
+     1431.97,
+     35.3,
+     256040
+    ],
+    [
+     573.96,
+     1422.51,
+     344.5,
+     568959
+    ],
+    [
+     652.08,
+     1403.08,
+     305.0,
+     590521
+    ],
+    [
+     665.81,
+     1422.54,
+     290.9,
+     936503
+    ],
+    [
+     660.6,
+     1425.49,
+     199.3,
+     524238
+    ],
+    [
+     613.81,
+     1427.67,
+     302.7,
+     789632
+    ],
+    [
+     594.46,
+     1400.52,
+     151.3,
+     971487
+    ],
+    [
+     638.34,
+     1403.24,
+     154.0,
+     992916
+    ],
+    [
+     636.26,
+     1424.89,
+     297.3,
+     323987
+    ],
+    [
+     630.98,
+     1403.11,
+     276.7,
+     461575
+    ],
+    [
+     619.45,
+     1406.01,
+     171.9,
+     347196
+    ],
+    [
+     579.66,
+     1406.32,
+     11.2,
+     847031
+    ],
+    [
+     580.81,
+     1421.58,
+     287.3,
+     461153
+    ],
+    [
+     631.72,
+     1395.91,
+     268.3,
+     270034
+    ],
+    [
+     643.97,
+     1407.8,
+     183.1,
+     345428
+    ],
+    [
+     582.91,
+     1411.97,
+     283.6,
+     931547
+    ],
+    [
+     585.36,
+     1424.65,
+     1.8,
+     428869
+    ],
+    [
+     601.52,
+     1415.18,
+     193.4,
+     135239
+    ],
+    [
+     646.4,
+     1415.52,
+     234.4,
+     698584
+    ],
+    [
+     624.39,
+     1433.77,
+     121.7,
+     174813
+    ],
+    [
+     616.38,
+     1394.77,
+     334.4,
+     919284
+    ],
+    [
+     599.58,
+     1411.61,
+     218.2,
+     796495
+    ]
+   ],
+   "appear": "1871-10-09T02:30",
+   "scorch": true,
+   "local_ground": [
+    [
+     571.0,
+     1391.0
+    ],
+    [
+     670.99,
+     1392.22
+    ],
+    [
+     670.44,
+     1437.22
+    ],
+    [
+     570.45,
+     1436.0
+    ]
+   ]
+  },
+  {
+   "id": "old_cemetery_goods",
+   "label": "Beds, chairs and bundles carried into the old City Cemetery",
+   "within": "old_city_cemetery_1871",
+   "heaps": 22,
+   "seed": 3752,
+   "clear_of": [
+    "fire_old_cemetery"
+   ],
+   "apart_m": 3.2,
+   "window": {
+    "from": "1871-10-09T17:10",
+    "to": "1871-10-09T18:40",
+    "share": 0.4
+   },
+   "grade": "attested",
+   "sources": [
+    "colbert_chamberlin_1871_chicago_great_conflagration"
+   ],
+   "locator": "Colbert and Chamberlin pp. 265-268: the refugees in Lincoln Park and the old cemetery were 'compelled to see the household gods and valuables which they had moved into the cemetery or the park burn up before their eyes.'",
+   "note": "That goods were carried in and some burned is the account's; the number of heaps, where they lie, what is in them, which of them burn (two in five) and when, between ten past five and twenty to seven on Monday evening, are reconstructed (L-1871-great-fire-goods-3751). The cemetery itself is a survivor; only these goods burn. They are drawn in the cemetery from six on Monday morning, a reconstructed hour inside the day the North Side fled north.",
+   "local_heaps": [
+    [
+     464.32,
+     2821.99,
+     204.8,
+     843754
+    ],
+    [
+     464.32,
+     2803.1,
+     52.7,
+     867261
+    ],
+    [
+     493.09,
+     2820.11,
+     327.8,
+     627472
+    ],
+    [
+     468.29,
+     2820.53,
+     89.7,
+     249101
+    ],
+    [
+     455.35,
+     2836.14,
+     293.9,
+     53121
+    ],
+    [
+     465.48,
+     2817.8,
+     335.6,
+     335076
+    ],
+    [
+     456.65,
+     2842.0,
+     8.5,
+     401285
+    ],
+    [
+     488.27,
+     2840.03,
+     78.4,
+     505163
+    ],
+    [
+     477.67,
+     2821.11,
+     347.9,
+     116219
+    ],
+    [
+     492.18,
+     2813.87,
+     117.2,
+     539093
+    ],
+    [
+     463.69,
+     2791.1,
+     93.3,
+     338431
+    ],
+    [
+     449.05,
+     2862.43,
+     172.3,
+     940876
+    ],
+    [
+     460.35,
+     2816.59,
+     59.6,
+     600687
+    ],
+    [
+     492.42,
+     2803.0,
+     225.6,
+     165082
+    ],
+    [
+     497.03,
+     2810.7,
+     88.6,
+     645939
+    ],
+    [
+     469.71,
+     2811.03,
+     111.0,
+     41258
+    ],
+    [
+     473.31,
+     2797.35,
+     87.4,
+     491779
+    ],
+    [
+     480.39,
+     2860.26,
+     316.5,
+     723540
+    ],
+    [
+     452.91,
+     2855.72,
+     278.1,
+     69802
+    ],
+    [
+     466.97,
+     2863.06,
+     328.4,
+     945547
+    ],
+    [
+     452.87,
+     2815.76,
+     165.7,
+     637849
+    ],
+    [
+     467.08,
+     2827.94,
+     54.6,
+     117640
+    ]
+   ],
+   "appear": "1871-10-09T06:00"
+  }
+ ]
 }

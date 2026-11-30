@@ -114,6 +114,10 @@ IDENTICAL_ONLY = [("tools/research_spend_baseline.json", "raised"),
 # leaves the same key elsewhere held, and an entry whose key has left its file is
 # reported so it is deleted rather than left to excuse a later list.
 MULTISETS: dict[tuple[str, str], str] = {
+    ("data/landmarks/research.json", "s"):
+        "a dressed landmark bay's openings as authored, one token per storey from the ground up (T-3879)",
+    ("data/landmarks/1871.json", "s"):
+        "a dressed landmark bay's openings, one token per storey from the ground up (T-3879); storeys may repeat a window",
     ("data/structures/versions/robbins_house_2126_prairie/completed.json", "by_storey"):
         "one K09 head per storey of a K01 front, on a structure version (T-3721); storeys may take the same head",
     ("data/sidecars/1904/versions/robbins_house_2126_prairie/completed.json", "by_storey"):
@@ -206,6 +210,10 @@ MULTISETS: dict[tuple[str, str], str] = {
         "one K09 head per storey of a K01 front (T-3724); two storeys wear the flat lintel",
     ("data/sidecars/1904/house_2123_prairie.json", "by_storey"):
         "the record's by_storey compiled onto its card: one K09 head per storey (T-3724)",
+    ("data/structures/hanford_house_2008_calumet.json", "by_storey"):
+        "one K09 head per storey of a K01 front (T-3790); both storeys wear the corniced lintel",
+    ("data/sidecars/1904/hanford_house_2008_calumet.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3790)",
     ("data/structures/marshall_field_house_1905_prairie.json", "by_storey"):
         "one K09 head per storey of a K01 front (T-3260); both storeys wear the cornice-hood lintel",
     ("data/sidecars/1904/marshall_field_house_1905_prairie.json", "by_storey"):
@@ -350,10 +358,26 @@ MULTISETS: dict[tuple[str, str], str] = {
         "one K09 head per storey of a K01 front (T-2348); two storeys may take the same head",
     ("data/sidecars/1904/house_1636_prairie.json", "by_storey"):
         "the record's by_storey compiled onto its card: one K09 head per storey (T-2348)",
+    ("data/structures/tucker_smith_house_2140_prairie.json", "by_storey"):
+        "one K09 head per storey of a K01 front (T-3770); both storeys wear the corniced lintel hood",
+    ("data/sidecars/1904/tucker_smith_house_2140_prairie.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3770)",
     ("data/structures/murdoch_house_2130_prairie.json", "by_storey"):
         "one K09 head per storey of a K01 front (T-3729); both storeys wear the flat lintel",
     ("data/sidecars/1904/murdoch_house_2130_prairie.json", "by_storey"):
         "the record's by_storey compiled onto its card: one K09 head per storey (T-3729)",
+    ("data/structures/house_215_e20th.json", "by_storey"):
+        "one K09 head per storey of a K01 front (T-3782); its three storeys wear the flat lintel",
+    ("data/sidecars/1904/house_215_e20th.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3782)",
+    ("data/structures/house_213_e20th.json", "by_storey"):
+        "one K09 head per storey of a K01 front (T-3782); its three upper storeys wear the flat lintel",
+    ("data/sidecars/1904/house_213_e20th.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3782)",
+    ("data/structures/house_217_e20th.json", "by_storey"):
+        "one K09 head per storey of a K01 front (T-3781); its three storeys wear the flat lintel",
+    ("data/sidecars/1904/house_217_e20th.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3781)",
     ("data/structures/flats_2127_prairie.json", "by_storey"):
         "one K09 head per storey of a K01 front (T-1931); the flats' two upper storeys take the same flat lintel",
     ("data/sidecars/1904/flats_2127_prairie.json", "by_storey"):

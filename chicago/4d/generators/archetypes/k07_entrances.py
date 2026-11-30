@@ -999,6 +999,35 @@ class Entrance(Opening):
         self.meta["basement_arch"] = {"s_m": round(m(ca), 4), "span_m": A["span_m"], "spring_m": A["spring_m"],
                                       "depth_m": A["depth_m"], "grille_bars": n}
 
+    # T-3634: a glazed light in a loggia's back wall (2021's, the Chicagology photograph) ----
+    LIGHT_REVEAL_M = 0.12    # the glass this far behind the back wall's face
+    LIGHT_FRAME_M = (0.06, 0.04)   # the sash's frame: this broad, this deep before the glass
+    LIGHT_BACKING_M = 0.3    # the dark room behind the glass, this far behind the face
+
+    def _loggia_light(self, li, D):
+        """One light in the loggia's back wall at -D: its reveals `LIGHT_REVEAL_M` deep, the
+        sash's frame and meeting rail standing before its glass, the dark room behind it."""
+        (l0, l1), ys, yh = li["s_m"], li["sill_m"], li["head_m"]
+        r = self.LIGHT_REVEAL_M
+        g, (fw, fd) = -D - r, self.LIGHT_FRAME_M
+        self.quad("reveal", [(l0, ys, -D), (l1, ys, -D), (l1, ys, g), (l0, ys, g)], Y)
+        self.quad("reveal", [(l0, yh, g), (l1, yh, g), (l1, yh, -D), (l0, yh, -D)], (0.0, -1.0, 0.0))
+        self.quad("reveal", [(l0, ys, g), (l0, ys, -D), (l0, yh, -D), (l0, yh, g)], (1.0, 0.0, 0.0))
+        self.quad("reveal", [(l1, ys, -D), (l1, ys, g), (l1, yh, g), (l1, yh, -D)], (-1.0, 0.0, 0.0))
+        self.quad("glass_outer", [(l0, ys, g), (l1, ys, g), (l1, yh, g), (l0, yh, g)], OUT)
+        self.quad("backing", [(l0, ys, -D - self.LIGHT_BACKING_M), (l1, ys, -D - self.LIGHT_BACKING_M),
+                              (l1, yh, -D - self.LIGHT_BACKING_M), (l0, yh, -D - self.LIGHT_BACKING_M)], OUT)
+        ym = (ys + yh) / 2
+        z = g + fd
+        for x0, y0, x1, y1 in ((l0, ys, l1, ys + fw), (l0, yh - fw, l1, yh), (l0, ys + fw, l0 + fw, yh - fw),
+                               (l1 - fw, ys + fw, l1, yh - fw), (l0 + fw, ym - fw / 2, l1 - fw, ym + fw / 2)):
+            self.quad("sash_outer", [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], OUT)
+            for (xa, ya), (xb, yb), n in ((((x0, y0), (x1, y0), (0.0, -1.0, 0.0))), (((x1, y1), (x0, y1), Y)),
+                                          (((x0, y1), (x0, y0), (-1.0, 0.0, 0.0))), (((x1, y0), (x1, y1), (1.0, 0.0, 0.0)))):
+                self.quad("sash_outer", [(xa, ya, g), (xb, yb, g), (xb, yb, z), (xa, ya, z)], n)
+        self.meta.setdefault("loggia_lights", []).append(
+            {"s_m": [round(l0, 4), round(l1, 4)], "sill_m": ys, "head_m": yh})
+
     # T-2910: a loggia behind the arch (1801's corner loggia, the Taylor photograph) -----
     def _loggia_room(self, lg, arc, s0, s1, a, b, Hd):
         """The room behind a loggia's arch: its floor at the door's, a flat ceiling
@@ -1029,9 +1058,33 @@ class Entrance(Opening):
 
         for poly in round_hole([], sa, sb, arc):   # the front wall's inner face
             self.quad("reveal", [(x, y, -tf) for x, y in poly], (0.0, 0.0, -1.0))
-        for poly in ([(sa, 0.0), (a, 0.0), (a, Hc), (sa, Hc)], [(b, 0.0), (sb, 0.0), (sb, Hc), (b, Hc)],
-                     [(a, Hd), (b, Hd), (b, Hc), (a, Hc)]):   # the back wall round the door
+        lights = lg.get("lights") or ()
+        holes = [(a, b, 0.0, Hd)] + [(l["s_m"][0], l["s_m"][1], l["sill_m"], l["head_m"]) for l in lights]
+        if not lights:
+            backs = ([(sa, 0.0), (a, 0.0), (a, Hc), (sa, Hc)], [(b, 0.0), (sb, 0.0), (sb, Hc), (b, Hc)],
+                     [(a, Hd), (b, Hd), (b, Hc), (a, Hc)])
+        else:
+            # T-3634: the back wall round the door and its lights, cut in upright strips at
+            # every opening's jambs, each strip whole but where an opening stands in it
+            xs = sorted({sa, sb, *(x for h in holes for x in h[:2])})
+            backs = []
+            for x0, x1 in zip(xs, xs[1:]):
+                ys = [0.0]
+                for h0, h1, y0, y1 in sorted((h for h in holes if h[0] <= x0 + 1e-9 and x1 <= h[1] + 1e-9),
+                                             key=lambda h: h[2]):
+                    if y0 > ys[-1] + 1e-9:
+                        ys.append(y0)
+                    else:
+                        ys.pop()
+                    ys.append(y1)
+                ys.append(Hc)
+                for y0, y1 in zip(ys[::2], ys[1::2]):
+                    if y1 > y0 + 1e-9:
+                        backs.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+        for poly in backs:   # the back wall round the door (and its lights)
             self.quad("porch_back", [(x, y, -D) for x, y in poly], OUT)
+        for li in lights:
+            self._loggia_light(li, D)
         sd = lg.get("side_arch")
         for x, k in ((sa, -1.0), (sb, 1.0)):
             if not sd or (sd["side"] == "left") != (k < 0):
@@ -1503,6 +1556,13 @@ class Entrance(Opening):
         top = lambda o: h0 if o <= L else yF if o >= o1 else \
             yF + (h0 - yF) * (1.0 + math.cos(math.pi * (o - L) / (o1 - L))) / 2.0
         cuts = ([0.0] if start < L else []) + [L] + [L + (o1 - L) * i / N for i in range(1, N)] + [o1, F]
+        # T-3634: or in one straight rake from the landing's level to the block's top (2021's, the
+        # Chicagology photograph), laid as one strip
+        if sw.get("fall") == "straight":
+            if sw.get("railed"):
+                raise ValueError("a straight-falling swept cheek is not stepped under a rail")
+            top = lambda o: h0 if o <= L else yF if o >= o1 else h0 + (yF - h0) * (o - L) / (o1 - L)
+            cuts = ([0.0] if start < L else []) + [L, o1, F]
         # T-3134: the right cheek flared out as it descends, its strips cut at the nosings' lines too;
         # T-3144: either cheek, out (a positive out_m) or in toward the axis (a negative one)
         side = "right" if sgn > 0 else "left"

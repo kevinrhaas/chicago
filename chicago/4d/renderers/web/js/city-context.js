@@ -6,8 +6,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { dressStreetSurfaces, STREET_DECAL_ORDER } from './street-surfaces-1871.js';
-import { buildFronts, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
+import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
+import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
+import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
 
 async function json(url) {
   const response = await fetch(url, { cache: 'no-cache' });
@@ -23,6 +24,40 @@ const inside = (x, y, polygon) => {
   }
   return result;
 };
+
+/** T-3843: a merged mesh's triangles by `cellM` cell of their centroids, each cell its own
+ * compact geometry (only the vertices it uses, every attribute copied), so its bounds stay its
+ * own whoever recomputes them. Null when it is small, lies in one cell, or has groups. */
+export function splitByCell(geometry,cellM,minTriangles=3000) {
+  const pos=geometry.attributes.position, index=geometry.index;
+  if (!pos || geometry.groups.length || Object.keys(geometry.morphAttributes).length) return null;
+  const count=index ? index.count : pos.count;
+  if (count<minTriangles*3) return null;
+  for (const attribute of Object.values(geometry.attributes)) if (attribute.isInterleavedBufferAttribute) return null;
+  const cells=new Map();
+  for (let k=0;k+2<count;k+=3) {
+    const a=index ? index.getX(k) : k, b=index ? index.getX(k+1) : k+1, c=index ? index.getX(k+2) : k+2;
+    const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3, z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
+    const key=`${Math.floor(x/cellM)},${Math.floor(z/cellM)}`;
+    let list=cells.get(key);
+    if (!list) cells.set(key,list=[]);
+    list.push(a,b,c);
+  }
+  if (cells.size<2) return null;
+  return [...cells].map(([key,list])=>{
+    const remap=new Map(), order=[];
+    const local=list.map(i=>{ let j=remap.get(i); if (j===undefined) { j=order.length; remap.set(i,j); order.push(i); } return j; });
+    const g=new THREE.BufferGeometry();
+    for (const [name,attribute] of Object.entries(geometry.attributes)) {
+      const size=attribute.itemSize, src=attribute.array, out=new src.constructor(order.length*size);
+      for (let j=0;j<order.length;j++) for (let q=0;q<size;q++) out[j*size+q]=src[order[j]*size+q];
+      g.setAttribute(name,new THREE.BufferAttribute(out,size,attribute.normalized));
+    }
+    g.setIndex(order.length>65535 ? new THREE.Uint32BufferAttribute(local,1) : new THREE.Uint16BufferAttribute(local,1));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return {geometry:g,key,triangles:list.length/3};
+  });
+}
 
 /** Index the exact flat ribbons emitted with the city's road and walk meshes.
  * Walk offsets and heights are generator data, never reconstructed in the viewer.
@@ -67,22 +102,53 @@ export function createContextFloorIndex(surfaces = [], cellM = 64) {
 /** A generated instance's card, distinct from a compiled structure sidecar.
  * The scene's declared liberty is runtime record metadata, like its instance id;
  * it does not add a field that the structure-sidecar compiler never emits. */
-export function cityContextCard(r, doc, definition) {
+// T-3803: the sign forms in a visitor's words.
+const SIGN_WORDS={fascia:'a signboard over the shop',band:'a board on the wall above the shop',frieze:'lettering in the cornice frieze',
+  hanging:'a sign hung from an iron bracket',pier:'boards on the door piers',glass:'gilt letters on the window',valance:'lettering on the awning',
+  upper:'an upstairs office\u2019s board between the windows'};
+
+export function cityContextCard(r, doc, definition, sign = null) {
   const id=`context:1871:${r.id}`;
   const libertyIds=typeof doc.liberty==='string' && doc.liberty ? [doc.liberty] : [];
   if (r.isTree) {
-    return {id,libertyIds,sidecar:{name:'Reconstructed deciduous tree',phase:null,
+    return {id,libertyIds:[...libertyIds,'L-1871-grown-context-3760'],sidecar:{name:'Reconstructed deciduous tree',phase:null,
       change_note:definition.vegetation_note,
       placement:{symbolic_location:'City context planting',position_confidence:'reconstructed',position_sources:doc.sources ?? [],position_note:'Sparse district planting chosen for the context city; no individual historical tree is identified.'},
       attributes:{height:{value:`${r.h.toFixed(1)} m`,confidence:'reconstructed',sources:[],note:'A context dimension, not a measured historical tree.'}},
-      citations:doc.citations ?? definition.citations ?? [],research_note:'Generic deciduous form with early-autumn colour, recorded among the city baseline liberties.'}};
+      citations:doc.citations ?? definition.citations ?? [],research_note:'Generic deciduous form, recorded among the city baseline liberties. Its seasonal appearance is a viewing choice; no individual species is identified.'}};
   }
   const district=doc.districts?.[r.district] ?? {};
   const sources=[...new Set([...(definition.sources ?? []),...(district.sources ?? [])])];
-  return {id,libertyIds,sidecar:{name:r.t.name,phase:null,
+  // T-3803: a shop front round the stops carries the firm the 1871 directory lists on it.
+  const firmAttrs={};
+  if (sign?.firm) {
+    const f=sign.firm, at=f.listings.map(l=>`${l.section} directory p. ${l.page}`).join('; ');
+    firmAttrs.firm={value:`${f.name} — ${f.trade ?? f.heading ?? 'merchant'}`,confidence:'attested',sources:['edwards_chicago_directory_1871'],
+      note:`Listed at ${f.address} in Edwards' 1871 directory (${at}): "${f.listings[0]?.text ?? ''}".`};
+    firmAttrs.firm_place={value:`${f.address}, on this block face`,confidence:'inferred',sources:['edwards_chicago_directory_1871','nypl_carbutt_lake_street_east_from_clark_stereo'],
+      note:'Placed by the city\u2019s pre-1909 street numbering, read from the directory itself (the Court House square\u2019s gaps, corner listings) and Carbutt\u2019s Lake Street view; its place along the block is its number\u2019s share of the block, not a surveyed lot. The front it is lettered on is a generated front.'};
+    if (sign.upper) firmAttrs.upstairs={value:`${sign.upper.name} — ${sign.upper.trade ?? ''} (${sign.upper.address})`,confidence:'attested',sources:['edwards_chicago_directory_1871'],
+      note:`An office upstairs, listed at ${sign.upper.address} (${sign.upper.listings.map(l=>`${l.section} directory p. ${l.page}`).join('; ')}): "${sign.upper.listings[0]?.text ?? ''}".`};
+    firmAttrs.signs={value:sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; '),confidence:'reconstructed',sources:[],note:'The sign forms, colours and lettering are reconstructed from the period street views (L-1871-directory-signs).'};
+  } else if (sign?.trade) {
+    firmAttrs.signs={value:`${sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; ')}: ${sign.trade}`,confidence:'reconstructed',sources:['edwards_chicago_directory_1871'],note:'No firm the 1871 directory lists falls on this front; it carries a trade the classified directory lists on this street, lettered in a reconstructed form (L-1871-directory-signs).'};
+  }
+  // T-3804: a named building of 1871 (street_walls.json), or a front restyled to its street.
+  const wallAttrs={}, wb=r.wall?.building, wp=r.wall?.profile ? doc.__wallProfiles?.[r.wall.profile] : null;
+  if (wb) {
+    wallAttrs.building={value:wb.name,confidence:wb.grade==='attested'?'attested':wb.grade==='inferred'?'inferred':'reconstructed',sources:wb.sources,note:wb.identity};
+    wallAttrs.building_place={value:wb.place,confidence:'reconstructed',sources:wb.sources,note:'Where the sources put the building, set over the generated lots that stand there.'};
+    wallAttrs.building_form={value:wb.form,confidence:'reconstructed',sources:wb.sources,note:'Built to the picture named, at the reconstructed tier (L-1871-street-walls).'};
+  } else if (r.wall) {
+    wallAttrs.street_wall={value:r.wall.profile ? `${wp?.label ?? r.wall.profile}: ${r.t.storeys} storeys, ${({round:'round-headed',segmental:'segmental-headed',hood:'corniced'})[r.wall.heads] ?? ''} windows${r.wall.mansard ? ', a mansard' : ''}` : 'restyled to its street',
+      confidence:'reconstructed',sources:wp?.sources ?? [],note:`${wp?.note ?? ''} A generated front given its street's storeys and style${r.row?.added ? ', added where the block face had only side walls and gaps' : ''} (L-1871-street-walls).`.trim()};
+  }
+  const libs0=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
+  const libs=r.wall ? [...libs0,'L-1871-street-walls','L-1871-side-walls-3843'] : libs0;
+  return {id,libertyIds:libs,sidecar:{name:wb ? wb.name : sign?.firm ? `${sign.firm.name}, ${tradeWords(sign.firm.trade).toLowerCase() || 'merchants'}` : r.t.name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
-    attributes:{form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
+    attributes:{...wallAttrs,...firmAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
     citations:doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
@@ -120,6 +186,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   if (doc.detail_rings && definition.fronts) {
     try { rings=await json(new URL(doc.detail_rings,dataBase)); }
     catch (error) { problems.push(`1871 context detail rings: ${error.message}`); }
+  }
+  // T-3804: the street walls round the stops, matched to the period street views: each
+  // shop front on the stops' block faces restyled to its street, new attached fronts where
+  // a face had only side walls and gaps, and the named buildings the stops look at.
+  let walls=null;
+  if (rings?.street_walls) {
+    try { walls=await json(new URL(rings.street_walls,new URL(doc.detail_rings,dataBase))); }
+    catch (error) { problems.push(`1871 street walls: ${error.message}`); }
   }
   const geometries = new Set(), materials = new Set(), textures = new Set();
   // Confidence must discard/dither the sun's depth pass as well as the colour
@@ -159,7 +233,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
   });
   remember(kit.scene);
-  const floors=createContextFloorIndex(doc.walk_surfaces ?? []);
+  let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
   out.floorHeight=(e,n)=>floors.heightAt(e,n);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
@@ -218,7 +292,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3685: the streets' painted surfaces (wood block, boulders, dirt, planks)
   // and the raised walks' kerb boards and crossing steps, from the floors.
   const surfacing=dressStreetSurfaces(infrastructureMeshes,{walkSurfaces:doc.walk_surfaces ?? [],
-    heights:doc.surface_heights_m ?? {},detail,confidence});
+    heights:doc.surface_heights_m ?? {},detail,confidence,rings:rings?.rings ? rings : null,streets:doc.streets ?? []});
+  // T-3807: the raised stretches of walk round the stops, and their steps, are floors too.
+  if (surfacing.floors?.length) {
+    floors.clear(); floors=createContextFloorIndex([...(doc.walk_surfaces ?? []),...surfacing.floors]);
+    out.census.floorCells=floors.cells;
+  }
   for (const texture of surfacing.textures) textures.add(texture);
   for (const material of surfacing.materials) materials.add(material);
   for (const mesh of surfacing.meshes) {
@@ -226,8 +305,29 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  // T-3843: the street meshes are merged city-wide, one per surface and layer, so every view
+  // drew every street of the city (some 315,000 triangles on the light tier at each stop),
+  // whatever lay behind the camera. Each large one is cut into squares of two context tiles
+  // (a kilometre), so the frustum leaves out what is behind the view at a few more draws.
+  // Nothing is added, moved or redrawn differently: the same triangles, fewer of them sent.
+  const infraCellM=2*(doc.tile_m ?? 500);
+  for (let i=infrastructureMeshes.length-1;i>=0;i--) {
+    const mesh=infrastructureMeshes[i], pieces=splitByCell(mesh.geometry,infraCellM,6000);
+    if (!pieces) continue;
+    group.remove(mesh); geometries.delete(mesh.geometry); mesh.geometry.dispose();
+    const made=pieces.map(({geometry,key,triangles})=>{
+      const piece=new THREE.Mesh(geometry,mesh.material);
+      piece.name=`${mesh.name}:${key}`; piece.renderOrder=mesh.renderOrder;
+      piece.receiveShadow=mesh.receiveShadow; piece.castShadow=mesh.castShadow;
+      if (mesh.customDepthMaterial) piece.customDepthMaterial=mesh.customDepthMaterial;
+      piece.userData={...mesh.userData,triangles,piece:key};
+      geometries.add(geometry); group.add(piece);
+      return piece;
+    });
+    infrastructureMeshes.splice(i,1,...made);
+  }
   out.census.infrastructureMeshes=infrastructureMeshes.length;
-  const templates = new Map([...definition.templates,...(definition.vegetation ?? [])].map(t => [t.id, t]));
+  const templates = new Map(definition.templates.map(t => [t.id, t]));
   const columns = Object.fromEntries((doc.fields?.buildings ?? []).map((key, index) => [key, index]));
   const value = (row, key, fallback) => Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback);
   const enumValue = (kind, v) => typeof v === 'number' ? doc.enums?.[kind]?.[v] : v;
@@ -246,7 +346,25 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const x=r.cos*dx-r.sin*dz, z=r.sin*dx+r.cos*dz;
     return Math.abs(x)<r.w/2+pad && Math.abs(z)<r.d/2+pad;
   }
+  // A restyled row keeps its id, place and footprint; its kit (storeys), height, front and
+  // tone are its street's (street_walls.json `rows`). An added front is a row of its own.
+  if (walls?.profiles) Object.defineProperty(doc,'__wallProfiles',{value:walls.profiles,enumerable:false,configurable:true});
+  const wallBuildings=new Map((walls?.buildings ?? []).map(b=>[b.id,b]));
+  const wallOf=(style,owner)=>({...style,profile:walls.profiles?.[owner] ? owner : null,building:wallBuildings.get(owner) ?? null});
+  const wallRows=[];
   for (const row of doc.buildings ?? []) {
+    const over=walls && !Array.isArray(row) ? walls.rows?.[row.id] : null;
+    if (!over) { wallRows.push(row); continue; }
+    const [kit,eave_m,facade,tone,style,owner]=over;
+    wallRows.push({...row,kit,eave_m,facade,tone,row:'attached',wall:wallOf(style,owner)});
+  }
+  for (const [id,e,n,width_m,depth_m,eave_m,bearing_deg,kit,tone,facade,style,owner,base_m] of walls?.fill ?? []) {
+    wallRows.push({id,e,n,width_m,depth_m,eave_m,bearing_deg,kit,tone,facade,district:'central_business',base_m,row:'attached',walk_gap_m:.06,
+      wall:wallOf(style,owner),added:true});
+  }
+  out.census.wallFronts=walls?.fill?.length ?? 0;
+  const lotFootprints=[];
+  for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
     const t = templates.get(name);
     if (!t) throw Error(`1871 context: unknown kit ${name}`);
@@ -255,7 +373,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (![e,n,w,d,h,bearing].every(Number.isFinite) || Math.min(w,d,h)<=0) throw Error('1871 context: invalid placement dimensions');
     const base=+value(row,'base_m',terrain.surfaceHeight(e,n));
     const r={row,t,e,n,w,d,h,base,bearing,cos:Math.cos(radians),sin:Math.sin(radians),radius:Math.hypot(w,d)/2,
-      id:value(row,'id',`${e},${n}`), district:enumValue('district',value(row,'district','city'))};
+      id:value(row,'id',`${e},${n}`), district:enumValue('district',value(row,'district','city')), wall:Array.isArray(row)?null:row.wall ?? null};
     r.pts=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,z])=>[e+r.cos*x+r.sin*z,n+r.sin*x-r.cos*z]);
     if (droppedByStructure(r)) { out.census.dropped++; continue; }
     const key=`${Math.floor(e/tileM)},${Math.floor(n/tileM)}`;
@@ -274,6 +392,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.buildings++;
     out.census.styleCounts[name]=(out.census.styleCounts[name] ?? 0)+1;
     out.census.districtCounts[r.district]=(out.census.districtCounts[r.district] ?? 0)+1;
+    lotFootprints.push(r);
+  }
+  // T-3870: the yard ground round the stops, cut lot by lot round the buildings (and the landmarks) standing on it.
+  if (surfacing.layYardLots) {
+    const lotMap=surfacing.layYardLots([...lotFootprints,...placed]);
+    if (lotMap) textures.add(lotMap);
   }
   out.containsBuilding = (e,n,pad=.25) => (collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? []).some(r=>contains(r,e,n,pad));
   // T-3734: what a flight must clear, each building's outline and its roof's top (the kit's
@@ -284,6 +408,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       if (r.isTree || !r.pts) continue;
       list.push({ pts:r.pts, top:r.base + r.h * (1 + (Number(r.t?.rise_m) || 0) / Math.max(Number(r.t?.eave_m) || r.h, 0.1)) + 1 });
     }
+    return list;
+  };
+  // T-3896: every house's outline, for the minimap and the Map app.
+  out.mapFootprints = () => {
+    const list=[];
+    for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
     return list;
   };
   out.footprintsNear = (e,n) => collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? [];
@@ -327,26 +457,24 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       return {name:enumValue('street',get('name')) ?? get('name'),e0:get('e0'),n0:get('n0'),e1:get('e1'),n1:get('n1')};
     }).filter(r=>[r.e0,r.n0,r.e1,r.n1].every(Number.isFinite));
   };
+  // T-3816: the streets as drawn, with their roadway and walk widths (the fire night's crowd keeps to them).
+  out.streetRows = () => (doc.streets ?? []).filter(r=>!Array.isArray(r) && Array.isArray(r.a) && Array.isArray(r.b) && r.width_m>0);
   // T-3684: where two named 1871 streets meet, `[e, n, name, name]`, for the
   // where card's "State and Madison streets".
   out.junctions = () => (doc.junctions ?? []).filter(j=>Array.isArray(j) && j.length>=4 && Number.isFinite(j[0]) && Number.isFinite(j[1]));
-  // The city's own sparse planting positions, with generic portable deciduous
-  // crowns. No other year's species palette or planting record is imported.
+  // T-3760: retain the city's own planting records, but hand their stems to the
+  // shared seasonal renderer. No portable blob crown is drawn over it here.
+  const treeStems=[];
   const treeFields=Object.fromEntries((doc.fields?.trees ?? []).map((key,index)=>[key,index]));
   for (const [index,row] of (doc.trees ?? []).entries()) {
     const read=(key,fallback)=>Array.isArray(row)?(treeFields[key]==null?fallback:row[treeFields[key]]):(row[key] ?? fallback);
-    const family=definition.vegetation?.[index%(definition.vegetation?.length || 1)];
-    if (!family) continue;
     const e=+read('e'),n=+read('n'),h=+read('height_m'),radius=+read('crown_m',h*.32);
     if (![e,n,h,radius].every(Number.isFinite) || h<=0 || radius<=0) throw Error('1871 context: invalid tree dimensions');
-    const t=templates.get(family.id), bearing=(index*137.507)%360;
-    const r={row,t,e,n,w:radius*2,d:radius*2,h,base:+read('base_m',terrain.surfaceHeight(e,n)),bearing,
+    const r={row,e,n,w:radius*2,d:radius*2,h,base:+read('base_m',terrain.surfaceHeight(e,n)),
       id:read('id',`tree_${index}`),isTree:true};
-    const key=`${Math.floor(e/tileM)},${Math.floor(n/tileM)}`;
-    if (!tiles.has(key)) tiles.set(key,{e:(Math.floor(e/tileM)+.5)*tileM,n:(Math.floor(n/tileM)+.5)*tileM,sets:new Map()});
-    const tile=tiles.get(key);
-    if (!tile.sets.has(t.id)) tile.sets.set(t.id,[]);
-    tile.sets.get(t.id).push(r); out.census.trees++;
+    treeStems.push({id:`context:1871:${r.id}`,e,n,y:r.base,h,crownW:radius*2,
+      card:()=>cityContextCard(r,doc,definition)});
+    out.census.trees++;
   }
   const matrix=new THREE.Matrix4(), quaternion=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0);
   const position=new THREE.Vector3(), scale=new THREE.Vector3(), color=new THREE.Color();
@@ -473,13 +601,18 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     let vertex=0,index=0;
     for (const part of farParts) {
       place(part.row,part.form);
+      // The owner, 2026-11-26 ("distance ones should not look so bad"): a tint over 1 (the
+      // pale stone and painted fronts run to 1.08) wrapped round in this byte buffer, so a
+      // cream front far off drew cyan or blue. Clamp to the byte, as the near tier's float
+      // colour saturates to white.
+      const cr=Math.min(255,Math.round(color.r*255)), cg=Math.min(255,Math.round(color.g*255)), cb=Math.min(255,Math.round(color.b*255));
       const g=part.geometry, a=g.attributes;
       ranges.push({first:index/3,count:g.index.count/3,row:part.row});
       for (let i=0;i<a.position.count;i++) {
         transformed.fromBufferAttribute(a.position,i).applyMatrix4(matrix).toArray(pbuf,(vertex+i)*3);
         transformed.fromBufferAttribute(a.normal,i).applyMatrix3(normalMatrix).normalize().toArray(nbuf,(vertex+i)*3);
         uvbuf[(vertex+i)*2]=a.uv.getX(i); uvbuf[(vertex+i)*2+1]=a.uv.getY(i);
-        cbuf.set([Math.round(color.r*255),Math.round(color.g*255),Math.round(color.b*255)],(vertex+i)*3);
+        cbuf[(vertex+i)*3]=cr; cbuf[(vertex+i)*3+1]=cg; cbuf[(vertex+i)*3+2]=cb;
         conf[vertex+i]=a._confidence.getX(i);
       }
       for (let i=0;i<g.index.count;i++) indices[index+i]=g.index.getX(i)+vertex;
@@ -545,6 +678,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
   let fronts=null;
+  // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
+  let farSigns=null;
   const frontNode=definition.fronts && kit.scene.getObjectByName(definition.fronts.node);
   if (rings && frontNode) {
     const byName=new Map();
@@ -558,7 +693,41 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     }
     const rows=[];
     for (const tile of tiles.values()) for (const set of tile.sets.values()) for (const r of set) if (!r.isTree) rows.push(r);
-    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value});
+    // T-3803: the firms of 1871 on the shops round the stops, lettered at runtime.
+    let signs=null;
+    if (rings.directory_fronts) {
+      try {
+        const directory=await json(new URL(rings.directory_fronts,new URL(doc.detail_rings,dataBase)));
+        const frames=shopFrames({rows,rings,detail,value,blockers:placed});
+        const cellOf=new Map(frames.map(f=>[f.r.id,f.cell]));
+        // T-3885: the downtown fronts outside the rings, matched with the rings' in one pass.
+        const far=farShopFrames({rows,rings,detail,value,cellM:FAR_CELL_M});
+        matchFronts(directory,[...frames,...far]);
+        const planned=planSigns(directory,frames,detail,{matched:true});
+        try {
+          const farPlanned=planFasciae(far);
+          const farCell=new Map(far.map(f=>[f.r.id,f.cell]));
+          const painted=await paintFasciae(farPlanned.plans,id=>farCell.get(id),detail,problems);
+          if (painted.textures.length) {
+            const material=new THREE.MeshStandardMaterial({map:painted.textures[0],alphaTest:.5,roughness:.85,metalness:0,name:'context-1871-far-signs'});
+            confidence?.patch(material); materials.add(material); textures.add(painted.textures[0]);
+            farSigns=buildFasciae(far,farPlanned.plans,material);
+            farSigns.plans=farPlanned.plans;
+            for (const mesh of farSigns.meshes) { geometries.add(mesh.geometry); mesh.visible=false; group.add(mesh); }
+            out.census.farSigns={...farPlanned.census,cells:farSigns.cells.length,density:painted.density,textureMiB:+(painted.bytes/1048576).toFixed(1)};
+          }
+        } catch (error) { problems.push(`1871 far signs: ${error.message}`); }
+        const painted=await paintSigns(planned.plans,id=>cellOf.get(id),detail,problems);
+        (painted.textures ?? []).forEach((map,k)=>{
+          const material=new THREE.MeshStandardMaterial({map,alphaTest:.5,roughness:.85,metalness:0,name:`context-1871-signs-${k}`});
+          confidence?.patch(material); materials.add(material); textures.add(map);
+          frontMaterials.set(`sign${k}`,material);
+        });
+        signs={plans:planned.plans};
+        out.census.signs={...planned.census,pages:painted.pages,density:painted.density,textureMiB:+((painted.bytes ?? 0)/1048576).toFixed(1)};
+      } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
+    }
+    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed});
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.detail={...fronts.census,showM:fronts.showM};
   }
@@ -566,10 +735,16 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.triangles=meshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   out.census.kitBytes=definition.asset_bytes;
   out.census.templates=definition.templates.length;
-  out.census.treeTemplates=definition.vegetation?.length ?? 0;
+  out.census.treeTemplates=0;
+  out.census.treeRepresentation='shared-grown-seasonal';
+  out.census.handedOffTrees=treeStems.length;
   out.census.tiles=tiles.size;
   const frustum=new THREE.Frustum(), viewProjection=new THREE.Matrix4();
   out.setDetail=level=>{ if (['full','balanced','light'].includes(level)) detail=level; };
+  // T-3863: `fn(cell)` true hides that cell's detailed fronts (the burnt district after the fire),
+  // read once a cell until it is set again; null shows them all as before.
+  let detailHide=null;
+  out.hideDetail=fn=>{ detailHide=typeof fn==='function'?fn:null; for (const cell of fronts?.cells??[]) cell.burnt=undefined; };
   out.update=(_dt,camera)=>{
     if (!camera) return;
     camera.updateMatrixWorld();
@@ -595,7 +770,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     let detailTriangles=0, detailMeshes=0;
     if (fronts) {
       for (const cell of fronts.cells) {
-        const show=Math.hypot(cell.e-camera.position.x,-cell.n-camera.position.z)<fronts.showM && camera.position.y<fronts.showM;
+        // T-3863: a cell the fire has burnt keeps no whole fronts (the stand-ins below take its char).
+        if (detailHide && cell.burnt===undefined) { try { cell.burnt=!!detailHide(cell); } catch { cell.burnt=false; } }
+        const show=Math.hypot(cell.e-camera.position.x,-cell.n-camera.position.z)<fronts.showM && camera.position.y<fronts.showM && !(detailHide && cell.burnt);
         for (const mesh of cell.meshes) {
           mesh.visible=show;
           if (show && frustum.intersectsObject(mesh)) { detailTriangles+=mesh.userData.triangles; detailMeshes++; }
@@ -603,13 +780,27 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
+    // T-3885: the far boards near the eye, and none from the air.
+    if (farSigns) {
+      const showM=FAR_SHOW_M[detail] ?? FAR_SHOW_M.full;
+      let boards=0;
+      for (const cell of farSigns.cells) {
+        const show=Math.hypot(cell.e-camera.position.x,-cell.n-camera.position.z)<showM+FAR_CELL_M*.71 && camera.position.y<showM;
+        cell.mesh.visible=show;
+        if (show && frustum.intersectsObject(cell.mesh)) { activeTriangles+=cell.mesh.userData.triangles; activeMeshes++; boards+=cell.mesh.userData.boards; }
+      }
+      if (out.census.farSigns) out.census.farSigns.visible=boards;
+    }
     out.census.detailVisibleTriangles=detailTriangles; out.census.detailVisibleMeshes=detailMeshes;
     out.census.visibleTriangles=activeTriangles; out.census.visibleMeshes=activeMeshes;
     out.census.visibleBuildings=activeBuildings; out.census.nearTiles=nearTiles; out.census.farTiles=farTiles;
     out.census.visibleTrees=activeTrees;
   };
-  // These trees already draw here; handing stems to a second layer duplicates them.
-  out.treeStems=()=>[];
+  out.treeStems=()=>treeStems;
+  /** T-3885: the far boards the fire has been through are gone (`test(e, n)`; null: all up). */
+  out.setSignsBurnt=test=>{ const gone=farSigns?.setBurnt(typeof test==='function'?test:null) ?? 0; if (out.census.farSigns) out.census.farSigns.burnt=gone; return gone; };
+  // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
+  out.snowKind=mesh=>snowKind(mesh);
   const raycaster=new THREE.Raycaster();
   out.pickAt=(ndc,camera)=>{
     if (!camera || !group.visible || confidence?.hidden?.reconstructed) return null;
@@ -620,7 +811,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const r=hit.instanceId!=null?hit.object.userData.rows[hit.instanceId]
       :hit.object.userData.ranges.find(range=>hit.faceIndex>=range.first&&hit.faceIndex<range.first+range.count)?.row;
     if (!r) return null;
-    const record=cityContextCard(r,doc,definition);
+    const record=cityContextCard(r,doc,definition,fronts?.signPlans?.get(r.id) ?? farSigns?.plans?.get(r.id) ?? null);
     return {id:record.id,record,point:hit.point.clone(),distance:hit.distance};
   };
   let disposed=false;
@@ -630,7 +821,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();
     for (const texture of textures) { texture.dispose(); texture.source?.data?.close?.(); }
-    depthMaterials.clear(); collisions.clear(); tiles.clear(); floors.clear(); group.clear();
+    depthMaterials.clear(); collisions.clear(); tiles.clear(); floors.clear(); treeStems.length=0; group.clear();
   };
   return out;
 }

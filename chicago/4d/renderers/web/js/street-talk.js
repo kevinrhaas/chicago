@@ -1,0 +1,364 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * street-talk.js — T-3812: the people of the town say short things aloud as you pass them.
+ *
+ * The owner, 2026-11-27: "Let's do great fire plus street talk", after asking about "adding
+ * voices background dialog for the people in 1904". A scene's lines are written in
+ * docs/RESEARCH/street-talk-3812/<scene>.txt and built into data/narration/street/<scene>.json
+ * (tools/build_street_talk.mjs), published as data/street/<scene>.json. Each line is one clip
+ * in its voice, made by the narration workflow (tools/narrate_jaunts.mjs, voices.json `street`)
+ * and found in the same narration index, keyed by its words and its voice (`streetKey`).
+ *
+ *   update(dt)          every frame: two people chatting near the visitor talk it over aloud
+ *   greet(personId)     someone the visitor greeted answers (a greeting fit for the hour)
+ *   state               { loaded, speaking, said, last, talk } for the harness
+ *
+ * Round 2 (the owner, 2026-11-28): "they deliver a line very loud and it's like it's directed at
+ * me, I want to overhear their conversations and it should use the same distance algorithm for
+ * close up far away and they should be conversations not just a one off line". Nobody now speaks
+ * to the visitor unasked. Two people the day has standing together in a chat (human-days.js
+ * `chats`) talk one of the scene's `conversations` for their two voices, turn by turn, each turn
+ * from the speaker's own head, placed in space (an HRTF panner, as the street's other sounds) and
+ * as loud as the street's other sounds at that distance: STREET.level × (1 − d / hear_m)^1.5, the
+ * wheels' and hooves' falloff (hoof-contact-events.js TEAM_FALLOFF), so a chat is a murmur from
+ * across the street and plain words beside it. While their chat is voiced the day keeps them at it
+ * until the conversation ends (`voiceChat`), and the speaker's jaw follows the voice.
+ *
+ * Round 4 (the owner, 2026-11-29): "the overheard conversation as you walk down the street are a
+ * little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on
+ * the sidewalk past them but harder nearly cant hear them from the street". A voice is now a
+ * quarter quieter at the speaker's side (level 0.6 → 0.45), holds that level out to near_m (the
+ * width of a walk, so passing them on it you hear them plainly), then falls away more steeply than
+ * the wheels and hooves do: level × (1 − (d − near_m) / (hear_m − near_m))^2.5, silent from 11 m.
+ * On Prairie Avenue a pair on the walk is 5-8 m from the roadway's middle, where they are now
+ * 10-25 dB down from beside them (before, 3-5 dB), and gone across it. Captions follow, within 5 m.
+ *
+ * The owner, 2026-11-28 again: "make sure that the people who are chatting are standing together
+ * and chatting and not walking around aimlessly". Two found at rest side by side who are not a
+ * chat of the day's are stood still where they are and turned to each other first (human-days.js
+ * `pairUp`: their work waits until the talk is over), or not voiced at all; a day's chat still
+ * walking its last steps together is not yet talking; and a conversation stops the moment either
+ * of the two sets off walking.
+ *
+ * Who answers a greeting: an adult of the scene's `people` (their voice, and where they come from), drawn
+ * and out of doors within STREET.reach_m of the visitor, not a jaunt's host, and not one who
+ * spoke in the last STREET.again_s. Nobody speaks over a jaunt's voice (`busy`), with sound or
+ * Narration off (`speech().audible`), or before their clip is known: an unvoiced line is
+ * silent, never read by a stand-in. The voice goes through the Narration bus (its level and
+ * mute), quieter with distance, and the speaker's jaw follows it (human-mouth.js `say`) as a
+ * jaunt host's does. A caption names who said what (`onCaption`), for anyone without sound.
+ */
+import { textKey, indexLocation, voiceLevel, VOICE } from './narration.js';
+
+export const STREET_SPEAKER = (voice) => `street:${voice}`;
+/** The narration index key of a street line: its words' SHA-256 and its voice, so two voices
+ *  may say the same words ("Good morning.") and each has its own recording. */
+export const streetKey = (textSha, voice) => textSha && `${textSha}@street:${voice}`;
+
+export const STREET = Object.freeze({
+  hear_m: 11,           // a chat further off than this is not heard at all (the roadway's far side)
+  near_m: 1.5,          // within this, passing them on the walk, a voice is at its full level
+  level: 0.45,          // an overheard voice at the speaker's side, under the Narration level
+  falloff: 2.5,         // steeper than the wheels' and hooves' (TEAM_FALLOFF): a murmur from the roadway
+  head_m: 1.55,         // where a voice comes from, above the speaker's feet
+  look_s: 2,            // between looks for a chat to overhear
+  turn_gap_s: [0.35, 0.9], // between one turn and the next
+  caption_m: 5,         // near enough that the words are captioned
+  pair_m: 2.2,          // two standing this near, out of doors, are taken to be talking together
+  apart_m: 3.6,         // and once they stand further apart than this, they have stopped
+  again_s: 300,         // before the same two are overheard again
+  greet_level: 0.85,    // a greeting answered is said to you, a little louder
+});
+
+export const timeOf = (hour) => (!Number.isFinite(hour) ? null : hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'evening');
+
+/** The lines this person may say now: their voice, kind, hour and season, and their origin
+ *  where a line names one. Lines nobody has heard lately first. */
+export function linesFor(doc, who, kind, { hour = null, season = null, heard = new Set() } = {}) {
+  if (!doc || !who) return [];
+  const t = timeOf(hour);
+  const fit = doc.lines.filter((l) => l.voice === who.voice && l.kind === kind && (!l.time || !t || l.time === t)
+    && (!l.season || !season || l.season === season) && (!l.origin || l.origin === who.origin));
+  const fresh = fit.filter((l) => !heard.has(l.id));
+  return fresh.length ? fresh : fit;
+}
+
+/** `people` row 'voice[/origin]'. */
+export function personVoice(doc, personId) {
+  const row = doc?.people?.[personId];
+  if (!row) return null;
+  const [voice, origin = null] = String(row).split('/');
+  return { voice, origin };
+}
+
+/** How loud a voice is at `d` metres: full beside them (near_m), then falling away, silent from hear_m. */
+export function gainAt(d, level = STREET.level) {
+  if (!Number.isFinite(d)) return 0;
+  const { near_m, hear_m, falloff } = STREET;
+  return d >= hear_m ? 0 : level * (1 - Math.max(0, d - near_m) / (hear_m - near_m)) ** falloff;
+}
+
+/** The conversation two voices may have now (in either order), and who of the two is A.
+ *  Two of one voice: the one whose id sorts first is A (the other speaks in the other voice). */
+export function talksFor(doc, [p, q], { hour = null, season = null, heard = new Set() } = {}) {
+  if (!doc?.conversations || !p?.who || !q?.who) return [];
+  const t = timeOf(hour), out = [];
+  for (const c of doc.conversations) {
+    if ((c.time && t && c.time !== t) || (c.season && season && c.season !== season)) continue;
+    const same = p.who.voice === q.who.voice;
+    if (same ? c.a === c.b && c.a === p.who.voice
+      : c.a === p.who.voice && c.b === q.who.voice) out.push({ talk: c, a: same && String(q.id) < String(p.id) ? 1 : 0 });
+    else if (!same && c.a === q.who.voice && c.b === p.who.voice) out.push({ talk: c, a: 1 });
+  }
+  const fresh = out.filter((x) => !heard.has(x.talk.id));
+  return fresh.length ? fresh : out;
+}
+
+export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind(globalThis), humans = null,
+  days = null, visitor = () => null, ear = () => null, hour = () => null, season = () => null, speech = () => null,
+  busy = () => false, host = () => false, onCaption = () => {}, media = () => new Audio(), random = Math.random,
+  subtle = globalThis.crypto?.subtle, location = null, audioBase } = {}) {
+  let doc = null, index = null, indexUrl = null, loading = null, failed = false;
+  const keys = new Map();         // line id → clip key
+  const byId = new Map();         // line id → line
+  const heard = new Set();        // greeting line ids heard this visit (they repeat once all are heard)
+  const talked = new Set();       // conversation ids heard this visit
+  const chatsDone = new Map();    // chat or pair id → clock when voiced (a day's chat once; a pair again after again_s)
+  let clock = 0, next = 0, el = null, routed = null, speaking = null, said = 0, last = null, talk = null;
+
+  function load() {
+    if (doc || failed) return Promise.resolve(doc);
+    loading ??= (async () => {
+      try {
+        const r = await fetcher(new URL(`${scene}.json`, base));
+        if (!r.ok) throw Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        // No narration index (offline, a host refusing) leaves every line unvoiced, so silent.
+        try {
+          indexUrl = await (location ?? indexLocation({ fetcher, ...(audioBase ? { base: audioBase } : {}) }));
+          const ir = await fetcher(indexUrl, { cache: 'no-cache' });
+          index = ir.ok ? await ir.json() : null;
+        } catch { index = null; }
+        for (const l of d.lines) { keys.set(l.id, streetKey(await textKey(l.text, subtle), l.voice)); byId.set(l.id, l); }
+        d.conversations ??= [];
+        doc = d;
+      } catch { failed = true; }
+      loading = null; return doc;
+    })();
+    return loading;
+  }
+  const clipOf = (line) => { const c = index?.clips?.[keys.get(line?.id)]; return c && typeof c.file === 'string' ? c : null; };
+  const voicedTalk = (c) => c.turns.every((t) => clipOf(byId.get(t.line)));
+
+  function element() {
+    if (el) return el;
+    el = media(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
+    el.addEventListener?.('ended', () => finish(true));
+    el.addEventListener?.('error', () => finish(false));
+    return el;
+  }
+  function route() {
+    const out = speech(); if (!out?.ctx || !out.bus) return false;
+    if (routed?.ctx !== out.ctx) {
+      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {}
+      const ctx = out.ctx, node = ctx.createMediaElementSource(element()), gain = ctx.createGain();
+      // Placed in space as the street's other sounds are (transport-audio.js): the panner turns
+      // the voice to where the speaker stands; its own rolloff is off, the gain does the distance.
+      let pan = null;
+      try { if (typeof ctx.createPanner === 'function') { pan = ctx.createPanner(); pan.panningModel = 'HRTF'; pan.rolloffFactor = 0; } } catch { pan = null; }
+      node.connect(gain);
+      if (pan) { gain.connect(pan); pan.connect(out.bus); } else gain.connect(out.bus);
+      let probe = null;
+      try { if (typeof ctx.createAnalyser === 'function') { probe = ctx.createAnalyser(); probe.fftSize = VOICE.window; node.connect(probe); } } catch { probe = null; }
+      routed = { ctx, node, gain, pan, ear: probe, samples: probe ? new Uint8Array(VOICE.window) : null };
+    }
+    return true;
+  }
+  // Where a voice comes from: the speaker's head in the scene (three's world: x east, y up, z south).
+  function headOf(actor) {
+    const m = actor?.root?.matrixWorld?.elements;
+    if (m && [m[12], m[13], m[14]].every(Number.isFinite) && (m[12] || m[13] || m[14])) return { x: m[12], y: m[13] + STREET.head_m, z: m[14] };
+    return Number.isFinite(actor?.e) ? { x: actor.e, y: STREET.head_m, z: -actor.n } : null;
+  }
+  // How far the listener is: the eye where there is one (as the street's other sounds), else feet.
+  function distanceTo(actor) {
+    const e = ear(), h = headOf(actor);
+    if (e && h && [e.x, e.y, e.z].every(Number.isFinite)) return Math.hypot(h.x - e.x, h.y - e.y, h.z - e.z);
+    const v = visitor();
+    return v ? Math.hypot(actor.e - v.e, actor.n - v.n) : Infinity;
+  }
+  function place(actor, level) {
+    if (!routed) return 0;
+    const d = distanceTo(actor), g = gainAt(d, level), t = routed.ctx.currentTime ?? 0;
+    if (routed.gain.gain.setTargetAtTime) routed.gain.gain.setTargetAtTime(g, t, 0.08); else routed.gain.gain.value = g;
+    const h = headOf(actor);
+    if (routed.pan && h) for (const axis of ['x', 'y', 'z']) {
+      const param = routed.pan[`position${axis.toUpperCase()}`];
+      if (param?.setTargetAtTime) param.setTargetAtTime(h[axis], t, 0.1); else if (param) param.value = h[axis];
+    }
+    return d;
+  }
+  function hush(s = speaking) {
+    const a = s?.actor; if (!a || a.disposed) return;
+    a.actions?.setTalk?.(false);
+    const mouth = a.actions?.mouth; if (mouth?.hush) mouth.hush(); else mouth?.say?.(null);
+  }
+  // A turn (or a greeting) has ended. A conversation goes on to its next turn after a breath.
+  function finish(ended) {
+    if (!speaking) return;
+    hush(); speaking = null;
+    if (talk) {
+      if (!ended) { endTalk(); return; }
+      talk.turn++;
+      if (talk.turn >= talk.talk.turns.length) { endTalk(); return; }
+      talk.wait = clock + STREET.turn_gap_s[0] + random() * (STREET.turn_gap_s[1] - STREET.turn_gap_s[0]);
+    }
+  }
+  function endTalk() {
+    if (!talk) return;
+    if (!talk.pair) days?.voiceChat?.(talk.chat, null);
+    talk = null;
+  }
+  function stop() {
+    if (speaking) { try { el.pause(); } catch {} hush(); speaking = null; }
+    endTalk();
+  }
+
+  function candidate(actor) {
+    const id = actor?.personId ?? actor?.id;
+    if (!actor || actor.disposed || actor.indoors || actor.jauntHost || host(id) || actor.root?.visible === false) return null;
+    const who = personVoice(doc, id); if (!who) return null;
+    return { id, actor, who };
+  }
+
+  // Play one line from one person; `level` the loudness at their side.
+  function play(c, line, kind, level) {
+    const out = speech(); if (!out?.audible || !route()) return false;
+    const clip = clipOf(line); if (!clip) return false;
+    const a = element();
+    if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
+    a.src = new URL(clip.file, new URL('../', indexUrl)).href;
+    const d = place(c.actor, level);
+    speaking = { ...c, line, level }; said++; last = { person: c.id, line: line.id, kind };
+    c.actor.actions?.setTalk?.(true);
+    // The caption shows what is heard, and only near enough to make out the words.
+    const own = speaking, shown = () => {
+      if (speaking === own && (kind === 'greet' || d <= STREET.caption_m)) onCaption({ personId: c.id, actor: c.actor, text: line.text, kind });
+    };
+    const p = a.play();
+    if (p?.then) p.then(shown, () => { if (speaking === own) finish(false); }); else shown();
+    return true;
+  }
+
+  function say(c, kind) {
+    const lines = linesFor(doc, c.who, kind, { hour: hour(), season: season(), heard }).filter(clipOf);
+    if (!lines.length) return false;
+    stop();
+    const line = lines[Math.floor(random() * lines.length) % lines.length];
+    heard.add(line.id); if (heard.size > doc.lines.length * 0.8) heard.clear();
+    return play(c, line, kind, STREET.greet_level);
+  }
+
+  const standing = (a) => !a.path || !!a.path.arrived;
+  const walking = (a) => !!a && !standing(a);
+  /** Who is talking together: the day's two-person chats (human-days.js `chats`), and any two
+   *  voiced people standing out of doors within STREET.pair_m of each other (a household out at
+   *  its door together, as the crowd hands them over), each pair once. */
+  function chatsNow() {
+    const out = [...(days?.chats?.() ?? [])], taken = new Set(out.flatMap((c) => c.members));
+    const near = (humans?.actors ?? []).filter((a) => !taken.has(a) && candidate(a) && standing(a) && distanceTo(a) < STREET.hear_m);
+    for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+      const a = near[i], b = near[j];
+      if (taken.has(a) || taken.has(b) || Math.hypot(a.e - b.e, a.n - b.n) > STREET.pair_m) continue;
+      const ids = [a.personId ?? a.id, b.personId ?? b.id].map(String).sort();
+      out.push({ id: `pair:${ids.join('|')}`, members: [a, b], pair: true });
+      taken.add(a); taken.add(b);
+    }
+    return out;
+  }
+  const doneWith = (chat) => {
+    const at = chatsDone.get(chat.id);
+    return at != null && (!chat.pair || clock - at < STREET.again_s);
+  };
+  // Two people talking together, near enough to hear and both voiced: one of them begins.
+  function overhear() {
+    if (busy() || !speech()?.audible) return;
+    let best = null;
+    for (const chat of chatsNow()) {
+      if (doneWith(chat)) continue;
+      const pair = chat.members.map(candidate);
+      if (pair.some((x) => !x)) continue;
+      const d = Math.min(...pair.map((x) => distanceTo(x.actor)));
+      if (!(d < STREET.hear_m) || (best && best.d <= d)) continue;
+      const fits = talksFor(doc, pair, { hour: hour(), season: season(), heard: talked }).filter((x) => voicedTalk(x.talk));
+      if (fits.length) best = { chat, pair, d, pick: fits[Math.floor(random() * fits.length) % fits.length] };
+    }
+    if (!best) return;
+    let { chat } = best;
+    const { pair, pick } = best;
+    chatsDone.set(chat.id, clock);
+    const hold = 12 * pick.talk.turns.length + 20;   // long enough for every turn and its breath
+    // Two met at rest are stood still to talk it through, turned to each other, their day
+    // waiting (human-days.js pairUp): nobody talks a conversation walking off about the yard.
+    if (chat.pair && days?.pairUp) {
+      const id = days.pairUp(pair[0].actor, pair[1].actor, hold);
+      if (id == null) return;
+      chatsDone.set(id, clock);
+      chat = { id, members: chat.members, pair: false, held: true };
+    }
+    talked.add(pick.talk.id);
+    if (talked.size >= doc.conversations.length * 0.8) talked.clear();
+    // The day lets them part when it is done.
+    if (!chat.pair && !chat.held) days?.voiceChat?.(chat.id, hold);
+    talk = { chat: chat.id, pair: !!chat.pair, talk: pick.talk, speakers: pick.a ? [pair[1], pair[0]] : pair, turn: 0, wait: clock };
+  }
+
+  return {
+    load,
+    get state() {
+      return { loaded: !!doc, failed, speaking: speaking ? { person: speaking.id, line: speaking.line.id } : null, said, last,
+        talk: talk ? { chat: talk.chat, id: talk.talk.id, turn: talk.turn, of: talk.talk.turns.length } : null };
+    },
+    /** Someone the visitor greeted answers. Loads the lines the first time (a tap). */
+    greet(personId) {
+      const go = () => {
+        const actor = humans?.get?.(personId); const c = candidate(actor);
+        if (!c || busy()) return false;
+        return say(c, 'greet');
+      };
+      if (doc) return go();
+      void load().then(go);
+      return false;
+    },
+    update(dt = 0) {
+      clock += dt;
+      if (speaking) {
+        const a = speaking.actor;
+        if (!a || a.disposed || a.indoors || busy() || speech()?.audible === false) { stop(); return; }
+        if (talk && talk.speakers.some((p) => walking(p.actor))) { stop(); return; }   // one has set off: the talk is over
+        place(a, speaking.level);
+        let level = null;
+        if (routed?.ear && el && !el.paused) { routed.ear.getByteTimeDomainData(routed.samples); level = voiceLevel(routed.samples); }
+        a.actions?.mouth?.say?.(level);
+        return;
+      }
+      if (talk) {
+        if (busy() || speech()?.audible === false) { stop(); return; }
+        if (clock < talk.wait) return;
+        const t = talk.talk.turns[talk.turn], who = talk.speakers[t.who === 'a' ? 0 : 1];
+        if (!who?.actor || who.actor.disposed || who.actor.indoors) { endTalk(); return; }
+        const [x, y] = talk.speakers.map((p) => p.actor);
+        if (Math.hypot(x.e - y.e, x.n - y.n) > STREET.apart_m || walking(x) || walking(y)) { endTalk(); return; }   // they have parted
+        if (!(distanceTo(who.actor) < STREET.hear_m)) { endTalk(); return; }   // walked out of earshot: they talk on unheard
+        if (!play(who, byId.get(t.line), 'talk', STREET.level)) endTalk();
+        return;
+      }
+      if (clock < next) return;
+      next = clock + STREET.look_s;
+      if (!doc) { void load(); return; }
+      overhear();
+    },
+    stop,
+    dispose() { stop(); try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {} routed = null; },
+  };
+}

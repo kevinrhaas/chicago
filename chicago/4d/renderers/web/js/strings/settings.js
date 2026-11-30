@@ -4,7 +4,7 @@
 import { register } from './index.js';
 
 export default register('settings', {
-  'research': 'Research',
+  'research': 'Expert mode',
   'display': 'Display',
   'theme': 'Light or dark',
   'theme.dark': 'Dark',
@@ -47,9 +47,13 @@ export default register('settings', {
   'tab.sound': 'Sound',
   'tab.about': 'About',
   'tab.whatsnew': "What's new",
-  'tab.research': 'Research',
+  'tab.research': 'Expert',
   'look.mouse': 'Mouse sensitivity',
   'look.touch': 'Look sensitivity',
   'look.standard': 'Standard',
   'whatsnew.line': 'Release notes',
+  // T-3777: Settings › About, where cloud save last left the student's work.
+  'cloud.saved': 'Saved to your account at {time}.',
+  'cloud.saving': 'Saving to your account…',
+  'cloud.device': 'Saved on this device. Your account could not be reached.',
 });

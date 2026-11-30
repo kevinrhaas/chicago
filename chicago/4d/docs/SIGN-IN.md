@@ -45,10 +45,15 @@ with some usage numbers.
   recent errors, saved as `bugs/<id>` under their uid. A page the device killed is filed by
   the next load from its black box (`crash`), a display reset at once (`context`), an
   uncaught error once per message (`error`). Bugs, crashes and resets are also emailed to
-  the owner through FormSubmit (automatic ones at most three a device a day). Each row says
+  the owner (automatic ones at most three a device a day; see **Email**). Each row says
   `live`, `dev` or `local`: one Firebase project serves both sites (the owner, 2026-11-24).
   Nothing is sent from any other host or under automation. The owner reads them on
   `visitors.html`, and an email's link opens its report there (`?bug=<id>`).
+- **Confirmed addresses and invitation links** (T-3850). A new email-and-password account
+  is sent Firebase's confirmation email; the year opens at once, and cloud play and the
+  Admin sheet wait for the confirmed address. An invitation's sign-in link (see **Email**)
+  is finished by whichever page it opens (`?invited=<email>` names the address, so it works
+  on another device), and the link's fields are then taken out of the address bar.
 - **Preview.** `?signin=preview` shows the panel with no Firebase at all;
   `visitors.html?demo` draws the visitors page from invented example.com rows.
 
@@ -57,20 +62,89 @@ with some usage numbers.
 1. <https://console.firebase.google.com> → **Create a project** (e.g. `chicago-4d`).
    Leave Google Analytics **on** and pick or create an Analytics account.
 2. **Build → Authentication → Get started → Sign-in method**: enable **Google** (pick
-   the support email), **Email/Password** (leave "Email link" off until verified
-   email-only is built), **Anonymous**, and **Microsoft** (below).
+   the support email), **Email/Password** with its **Email link (passwordless sign-in)**
+   (the invitations use it, T-3850), **Anonymous**, and **Microsoft** (below). Under
+   **Settings → Public-facing name** put `4D Chicago`: Firebase's own emails use it.
 3. **Authentication → Settings → Authorized domains → Add domain**:
    `chicago.polecat.live` and `dev.chicago.polecat.live` (the dev preview).
 4. **Build → Firestore Database → Create database**: production mode, location
    `nam5 (us-central)`. Then the **Rules** tab: paste the rules below, put the owner's
-   Google address where it says `OWNER_EMAIL`, and **Publish**.
+   Google address where it says `OWNER_EMAIL`, and **Publish**. Since T-3776 a change to
+   the rules below is published by the workflow `chicago-4d-firestore-rules.yml` when it
+   reaches dev (`tools/publish_firestore_rules.mjs`, with the repository secret
+   `FIREBASE_SERVICE_ACCOUNT`); it carries the live owner address across, so the console
+   paste is only needed for a brand-new project.
 5. **Project settings (gear) → General → Your apps → Web (`</>`)**: register an app
    (nickname `4D Chicago`, no Hosting). Copy `apiKey`, `authDomain`, `projectId`,
    `appId` and `measurementId` from the config it shows into
    `renderers/web/js/sign-in-config.js` and set `enabled: true`. The web config is
    public by design; the rules are what protect the list.
 
-All of it is on Firebase's free Spark plan; nothing needs a card.
+The sign-in and the lists fit Firebase's free allowance. The mail function (below) needs the
+Blaze plan, which the project is on since T-3743 (2026-11-24); it runs only when a mail is sent.
+
+## Email (T-3850)
+
+Every email 4D Chicago sends comes from **4D Chicago <noreply@mail.chicago.polecat.live>**,
+the same way the family albums (kevinrhaas/custom, `memories/FIREBASE.md` § Album mail) and
+Tracker (kevinrhaas/tracker.polecat.live, `docs/FIREBASE.md` § Email) send theirs: no
+FormSubmit, no mail app, and nothing a stranger can use to write to anyone.
+
+- **Sent by a Cloud Function** (2nd gen, `us-central1`, codebase `chicago`) in
+  `firebase/functions/`, through [Resend](https://resend.com). The page writes the Firestore
+  document it already writes; a trigger reads it, sends, and marks it (`mail: sent | failed |
+  skipped`, `mailNote`, `mailAt`; an invitation `status`, `error`, `doneAt`). The words are in
+  `firebase/functions/mail.js`, and `node tools/test_mail.mjs` checks them.
+
+  | Trigger | On a new | Goes to |
+  |---|---|---|
+  | `chicagoMessage` | `messages/<id>` (the contact page) | the project's inbox, reply-to the writer |
+  | `chicagoBug` | `bugs/<id>` of kind bug, crash or context | the project's inbox, with a link to the report; at most 3 automatic and 10 bug emails a person (or device) a day; errors are not mailed |
+  | `chicagoWaitlist` | `waitlist/<email>` (Join the cloud waitlist) | the project's inbox, reply-to the player |
+  | `chicagoInvite` | `invites/<id>` (the Admin sheet) | the person given rights: "<admin> gave you cloud play" with a sign-in link to the launch page; at most 3 to one person in 10 minutes |
+
+  The project's inbox is the address the contact page has always named. The owner's sign-in
+  address stays out of the repository.
+- **Invitations.** On the launch page's Admin sheet, **Email them an invitation** (on by
+  default for a new person) and **Let in** from the waitlist write `invites/<id>` in the same
+  commit as the grant. Only an admin may, as themself, for an address that has rights once the
+  commit lands (the rule below); the function checks the rights again, makes a sign-in link
+  with the Admin SDK (`?invited=<email>`, the live or dev launch page by the row's `site`) and
+  sends it. The sheet reads the row back and says whether it went. An expired link still opens
+  the launch page, where they sign in with Google, Microsoft or that address.
+- **Password reset and the confirmation email** stay with Firebase Authentication's own
+  templates, sent from the same domain once it is the templates' custom domain (step 2 below).
+  The default `noreply@chicago-61643.firebaseapp.com` sender is the one Yahoo and AOL hold or drop.
+- **The switch.** `mail: { function: false }` in `js/sign-in-config.js`, and `MAIL_FUNCTION`
+  in `site/js/contact.js` (held equal by `tools/test_mail.mjs`). Off, the contact page and the
+  bug reports keep emailing through FormSubmit as before and the Admin sheet offers no
+  invitation. On, nothing goes through FormSubmit. **Both are on** since 2026-11-28, when the
+  steps below were done on the owner's Mac and a live test was delivered.
+
+`mail.chicago.polecat.live` is a sending name only, never a web page. Setting it up, once:
+
+1. **Resend** (the account the family albums and Tracker use): Domains → Add domain →
+   `mail.chicago.polecat.live`, and add the records it lists (a DKIM TXT
+   `resend._domainkey.mail.chicago` and the `send.mail.chicago` return-path records) at
+   GoDaddy under polecat.live. Then API Keys → create one with **Sending access** for that
+   domain only. (Check the plan's domain count: the albums and Tracker already have one each.)
+2. **Firebase → Authentication → Templates → (any template) → Customise domain** →
+   `mail.chicago.polecat.live`, add the TXT and CNAME records it lists at GoDaddy, and Verify.
+   Set each template's sender name to `4D Chicago`. Switch on **Email link (passwordless
+   sign-in)** under Sign-in method → Email/Password, so an invitation signs its person in.
+3. From `chicago/4d/firebase/`, with the Firebase CLI signed in as the project owner:
+
+       (cd functions && npm install)
+       firebase functions:secrets:set RESEND_API_KEY     # paste the key; once
+       firebase deploy --only functions:chicago
+
+   The rules are not deployed from there: the `invites` block below publishes with the rest
+   when this reaches dev (`chicago-4d-firestore-rules.yml`).
+4. Set `mail: { function: true }` in `js/sign-in-config.js` and `MAIL_FUNCTION = true` in
+   `site/js/contact.js`, and ship it through dev.
+
+Cost: the functions run only when a mail is sent, well inside the Blaze plan's free tier;
+Resend's free plan covers the volume (3,000 emails a month, 100 a day).
 
 ### Microsoft
 
@@ -124,8 +198,13 @@ service cloud.firestore {
         && d.shot is string && d.shot.size() <= 900000
         && d.at is timestamp;
     }
+    // T-3776: the visitor reads and deletes their own row too (Settings › About › Delete my
+    // saved data, js/student-data.js); every collection that holds a visitor's data lets them.
+    function isSelf(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
     match /visitors/{uid} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwner() || isSelf(uid);
       allow create, update: if request.auth != null && request.auth.uid == uid && visitorFields();
     }
     // T-3645: the reader's ages (Settings › Display › Reading age), read and written by
@@ -137,7 +216,7 @@ service cloud.firestore {
         && request.resource.data.ages is list && request.resource.data.ages.size() <= 5;
     }
     match /visits/{id} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwner() || isSelf(resource.data.uid);
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'at'])
@@ -157,9 +236,9 @@ service cloud.firestore {
     }
     // T-3743: crash reports and Report a bug (renderers/web/js/bug-report.js). Anyone in the
     // app may file one under their own uid, or with none when sign-in let them in without
-    // one; only the owner reads or deletes them (visitors.html).
+    // one; only the owner reads them all (visitors.html), and a visitor their own (T-3776).
     match /bugs/{id} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwner() || (resource.data.uid != '' && isSelf(resource.data.uid));
       allow create: if bugFields(request.resource.data);
     }
     // T-3644: the visitor's own person (renderers/web/js/visitor-person.js), theirs alone.
@@ -168,6 +247,171 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['person', 'at'])
         && request.resource.data.person is string && request.resource.data.person.size() <= 4000;
+    }
+    // T-3777: cloud save (renderers/web/js/cloud-save.js): the field notebook, people met and
+    // places found, and Settings, under the account's own uid and nobody else's, never from
+    // a sign-in with the email alone. `at` is the server's own time.
+    // T-3778 adds `classes`: the student's own note of the class they are in.
+    match /users/{uid}/{part}/{id} {
+      allow read, delete: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes'];
+      allow create, update: if isSelf(uid) && part in ['notebook', 'metfound', 'settings', 'classes']
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['v', 'deleted', 'at'])
+        && request.resource.data.v is string && request.resource.data.v.size() <= 800000
+        && request.resource.data.deleted is bool
+        && request.resource.data.at == request.time;
+    }
+    // T-3778: classes (renderers/web/js/classes.js). A teacher makes a class; its join code
+    // is a document of its own that a signed-in student reads by name, never by listing.
+    // Joining writes the student's own member row, checked against a live code for that
+    // class. Only the class's teacher reads its roster and hand-ins; a student reads only
+    // their own. Never from a sign-in with the email alone.
+    function realSignIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function classOf(classId) {
+      return get(/databases/$(database)/documents/classes/$(classId)).data;
+    }
+    function teaches(classId) {
+      return request.auth != null && classOf(classId).teacher == request.auth.uid;
+    }
+    function inClass(classId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/classes/$(classId)/members/$(request.auth.uid));
+    }
+    function words(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function classFields(d) {
+      return d.keys().hasOnly(['teacher', 'teacherName', 'name', 'group', 'code', 'open', 'createdAt'])
+        && d.teacher == request.auth.uid
+        && words(d.name, 80) && d.name.size() > 0
+        && words(d.group, 40) && words(d.teacherName, 80) && words(d.code, 12)
+        && d.open is bool && d.createdAt is timestamp;
+    }
+    match /classes/{classId} {
+      allow list: if realSignIn() && resource.data.teacher == request.auth.uid;
+      allow get: if request.auth != null && (resource.data.teacher == request.auth.uid || inClass(classId));
+      allow create: if realSignIn() && classFields(request.resource.data)
+        && request.resource.data.open == true && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.classId == classId;
+      allow update: if realSignIn() && resource.data.teacher == request.auth.uid
+        && classFields(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (request.resource.data.code == ''
+          || getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.classId == classId);
+      allow delete: if request.auth != null && resource.data.teacher == request.auth.uid;
+
+      match /members/{uid} {
+        function memberFields(d) {
+          return d.keys().hasOnly(['uid', 'name', 'code', 'joinedAt', 'lastIn'])
+            && d.uid == uid && words(d.name, 60) && d.name.size() > 0 && words(d.code, 12)
+            && d.joinedAt is timestamp && d.lastIn == request.time;
+        }
+        allow read: if isSelf(uid) || teaches(classId);
+        allow create: if isSelf(uid) && realSignIn() && memberFields(request.resource.data)
+          && request.resource.data.joinedAt == request.time
+          && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.classId == classId
+          && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.expires > request.time
+          && classOf(classId).open == true;
+        allow update: if isSelf(uid) && realSignIn() && memberFields(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastIn', 'name']);
+        allow delete: if isSelf(uid) || teaches(classId);
+      }
+      match /handins/{id} {
+        function handinFields(d) {
+          return d.keys().hasOnly(['uid', 'name', 'entryId', 'kind', 'topic', 'title', 'v', 'at'])
+            && d.uid == request.auth.uid && id == request.auth.uid + '_' + d.entryId
+            && words(d.entryId, 100) && d.entryId.size() > 0
+            && d.kind in ['note', 'person', 'photo'] && d.topic in ['', 'reflection', 'case', 'route']
+            && words(d.name, 60) && words(d.title, 200) && words(d.v, 400000)
+            && d.at == request.time;
+        }
+        allow read: if (request.auth != null && resource.data.uid == request.auth.uid) || teaches(classId);
+        allow create, update: if realSignIn() && handinFields(request.resource.data)
+          && inClass(classId) && classOf(classId).open == true;
+        allow delete: if (request.auth != null && resource.data.uid == request.auth.uid) || teaches(classId);
+      }
+    }
+    match /codes/{code} {
+      allow get: if realSignIn();
+      allow create: if realSignIn()
+        && request.resource.data.keys().hasOnly(['classId', 'teacher', 'className', 'teacherName', 'expires', 'at'])
+        && request.resource.data.teacher == request.auth.uid
+        && words(request.resource.data.classId, 40) && words(request.resource.data.className, 80)
+        && words(request.resource.data.teacherName, 80)
+        && request.resource.data.at == request.time
+        && request.resource.data.expires is timestamp
+        && request.resource.data.expires <= request.time + duration.value(31, 'd')
+        && code.size() == 6
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacher == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.teacher == request.auth.uid;
+    }
+    // T-3797: launch access (js/launch-rights.js). Rights by sign-in address, so the owner
+    // pre-assigns them before a person ever signs in (owner's choice 2026-11-27: rights by
+    // email only, no access keys). The owner is an admin by his sign-in; only he grants or
+    // takes away admin. A player reads only their own rights and may delete them.
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function verified() {
+      return realSignIn() && request.auth.token.email is string && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return verified() && (isOwner()
+        || (exists(/databases/$(database)/documents/access/$(myEmail()))
+          && 'admin' in get(/databases/$(database)/documents/access/$(myEmail())).data.rights));
+    }
+    function accessFields(d, email) {
+      return d.keys().hasOnly(['email', 'rights', 'note', 'by', 'at'])
+        && d.email == email && d.rights is list && d.rights.size() <= 2
+        && d.rights.hasOnly(['cloud', 'admin'])
+        && words(d.note, 200) && words(d.by, 254)
+        && d.at == request.time;
+    }
+    match /access/{email} {
+      allow get: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && accessFields(request.resource.data, email)
+        && (isOwner() || !('admin' in request.resource.data.rights));
+      allow update: if isAdmin() && accessFields(request.resource.data, email)
+        && (isOwner() || (!('admin' in request.resource.data.rights) && !('admin' in resource.data.rights)));
+      allow delete: if (verified() && myEmail() == email)
+        || (isAdmin() && (isOwner() || !('admin' in resource.data.rights)));
+    }
+    // The cloud play waitlist (owner, 2026-11-27): a signed-in player without cloud play adds
+    // themself, by their own verified address; only admins list it. Letting someone in is an
+    // admin's grant above, and removes their waitlist row in the same commit.
+    match /waitlist/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'year', 'check', 'at'])
+        && request.resource.data.email == email
+        && words(request.resource.data.name, 80) && words(request.resource.data.year, 4)
+        && words(request.resource.data.check, 80) && request.resource.data.at == request.time;
+    }
+    // T-3850: an admin ticked "Email them an invitation", or let someone in from the waitlist
+    // (portal/launch-access.js). Written in the same commit as the grant, as the admin
+    // themself, for an address that has rights once that commit lands; the mail function
+    // (firebase/functions) sends it and marks the row, and the admin reads it back.
+    match /invites/{id} {
+      allow get: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['email', 'by', 'site', 'at'])
+        && request.resource.data.by == myEmail()
+        && words(request.resource.data.email, 254)
+        && request.resource.data.site in ['live', 'dev']
+        && request.resource.data.at == request.time
+        && existsAfter(/databases/$(database)/documents/access/$(request.resource.data.email))
+        && getAfter(/databases/$(database)/documents/access/$(request.resource.data.email)).data.rights.size() > 0;
+    }
+    match /launch/{doc} {
+      allow get: if request.auth != null;
+      allow write: if isAdmin() && doc == 'cloud'
+        && request.resource.data.keys().hasOnly(['ready', 'note', 'by', 'at'])
+        && request.resource.data.ready is bool && words(request.resource.data.note, 200)
+        && words(request.resource.data.by, 254) && request.resource.data.at == request.time;
     }
   }
 }
@@ -183,8 +427,9 @@ holds `readers/{uid}` to the fields `reading-level.js` writes (T-3645). Until th
 `readers/{uid}` rule is pasted, a reader's ages stay on their device and the console says so once.
 
 **Contact messages (T-3741)** are kept at `messages/<auto id>`: the public site's contact
-form writes one per message, unauthenticated, before it asks FormSubmit to email the owner,
-so a message survives FormSubmit failing. The owner reads them on the visitors page, newest
+form writes one per message, unauthenticated; with the mail function on (T-3850) that row is
+what gets emailed, and until then the form also asks FormSubmit, so a message survives
+FormSubmit failing. The owner reads them on the visitors page, newest
 first. Until the rule above is pasted the write is refused, the page says the messages are
 not readable yet, and the form still sends through FormSubmit (or offers the mailto).
 `tools/test_sign_in.mjs` holds `site/js/contact.js`'s write to the `hasOnly` list.
@@ -200,4 +445,6 @@ stays on the device it was made on (the console says so once); nothing else chan
 - **A ping per sign-in.** Firestore cannot send mail by itself; a message per new
   visitor needs a Cloud Function (the Blaze plan) or a scheduled job holding a service
   account key. The visitors page and Analytics' realtime view answer "who came in".
-- **Verified email**, by Firebase's email-link sign-in.
+- **Verified email-only**: "Just enter with my email" stays Firebase's anonymous sign-in plus
+  the typed address, unverified, as the owner chose (2026-11-13). The invitations already use
+  Firebase's email-link sign-in (T-3850), so the same link could replace it if he wants.

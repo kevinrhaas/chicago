@@ -65,14 +65,14 @@
   }
  },
  "summary": {
-  "numbers": 124,
+  "numbers": 126,
   "forms": {
-   "transom": 124
+   "transom": 126
   },
   "hands": {
    "gilt_block": 21,
-   "gilt_italic": 17,
-   "gilt_roman": 24,
+   "gilt_italic": 18,
+   "gilt_roman": 25,
    "gilt_shaded": 26,
    "white_block": 16,
    "white_roman": 20
@@ -292,6 +292,31 @@
    "height_m": 0.16,
    "form": "transom",
    "hand": "gilt_shaded",
+   "grade": "reconstructed",
+   "number_grade": "inferred",
+   "sources": [
+    "sanborn_1911_chicago_v3_sheet_28",
+    "sanborn_1911_chicago_v3_sheet_35"
+   ]
+  },
+  {
+   "structure": "hanford_house_2008_calumet",
+   "lot": "calumet_2008",
+   "street": "calumet",
+   "number": "2008",
+   "at": [
+    23.969,
+    3.835,
+    -8.7
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "height_m": 0.121,
+   "form": "transom",
+   "hand": "gilt_italic",
    "grade": "reconstructed",
    "number_grade": "inferred",
    "sources": [
@@ -2691,16 +2716,16 @@
    "street": "prairie",
    "number": "2021",
    "at": [
-    7.334,
-    4.247,
-    -2.35
+    6.284,
+    4.32,
+    -2.15
    ],
    "normal": [
     1.0,
     0.0,
     0.0
    ],
-   "height_m": 0.16,
+   "height_m": 0.125,
    "form": "transom",
    "hand": "gilt_block",
    "grade": "reconstructed",
@@ -3111,6 +3136,30 @@
    "height_m": 0.121,
    "form": "transom",
    "hand": "white_roman",
+   "grade": "reconstructed",
+   "number_grade": "inferred",
+   "sources": [
+    "sanborn_1911_chicago_v3_sheet_35"
+   ]
+  },
+  {
+   "structure": "tucker_smith_house_2140_prairie",
+   "lot": "prairie_2140",
+   "street": "prairie",
+   "number": "2140",
+   "at": [
+    13.249,
+    4.085,
+    -5.8
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "height_m": 0.134,
+   "form": "transom",
+   "hand": "gilt_roman",
    "grade": "reconstructed",
    "number_grade": "inferred",
    "sources": [

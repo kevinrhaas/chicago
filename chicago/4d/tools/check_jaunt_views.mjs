@@ -77,7 +77,19 @@ let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
 for (const f of footprints) for (const [e, n] of f.pts) {
   e0 = Math.min(e0, e); e1 = Math.max(e1, e); n0 = Math.min(n0, n); n1 = Math.max(n1, n);
 }
-const terrain = { heightfield: { loaded: true, originE: e0 - 60, originN: n0 - 60, widthM: e1 - e0 + 120, depthM: n1 - n0 + 120 },
+// T-3840: the router's grid is anchored where the app anchors it, on the scene's own
+// heightfield (route.js bounds(): its origin and extent, widened only by a footprint that
+// runs past it). Anchored on the footprints' box instead, every building added at the
+// district's edge shifted the 1 m grid under every stop: 2133 Indiana's corner block moved
+// the box 2.35 m south and put 1736 Prairie's walk stand on its stoop, in the gate alone.
+const hfMeta = read(`terrain/epochs/${read(`scenes/${SCENE}.json`).terrain_epoch}/heightfield.json`);
+const hf = { originE: hfMeta.origin_e, originN: hfMeta.origin_n,
+  widthM: (hfMeta.cols - 1) * hfMeta.cell_m, depthM: (hfMeta.rows - 1) * hfMeta.cell_m };
+const FP_PAD = 30;   // route.js bounds(): a footprint widens the grid by its box and 30 m
+const terrain = { heightfield: { loaded: true,
+  originE: Math.min(hf.originE, e0 - FP_PAD), originN: Math.min(hf.originN, n0 - FP_PAD),
+  widthM: Math.max(hf.originE + hf.widthM, e1 + FP_PAD) - Math.min(hf.originE, e0 - FP_PAD),
+  depthM: Math.max(hf.originN + hf.depthM, n1 + FP_PAD) - Math.min(hf.originN, n0 - FP_PAD) },
   surfaceHeight: () => 1, walkHeight: () => 1, isWater: () => false };
 const streetGrid = read(`street_grid/${SCENE}.json`);
 const doors = read(`humans/doors_${SCENE}.json`);

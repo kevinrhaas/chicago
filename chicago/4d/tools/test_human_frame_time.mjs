@@ -86,7 +86,9 @@ function actor() {
     counters:{updates:0,animated:0,faced:0},body:body(),visualIdleBody:null,state:'standing',clipName:'idle_natural_v1',
     blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},applyCosts(){},teardown(){},
     // T-3439: parked levels, pruned when the figure leaves range.
-    parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); }};
+    parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
+    // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
+    stepTask(){},dropTaskThings(){}};
   a.distanceForTest = 2;
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);
   return a;
@@ -123,15 +125,31 @@ a.step(0,0); assert.equal(a.body.values.at(-1),0,'A held visual tick advances no
   w.recheck = 0; w.distanceForTest = 2; w.step(.05,.05);
   assert.equal(w.walks.length, 2, 'a requested walk advances once on the re-entry frame'); }
 actorDispose.call(a); const disposedCount=a.body; assert.equal(a.step(.05,50),false); assert.equal(a.body,disposedCount);
-const layerUpdate = required(engine.match(/\n    update\(dt, camera, visitor = null, visualDt = dt\) \{([\s\S]*?)\n    \},\n\n    \/\*\* The selectable/), 'human layer update')[1];
+const layerUpdate = required(engine.match(/\n    update\(dt, camera, visitor = null, visualDt = dt\) \{([\s\S]*?)\n    \},/), 'human layer update')[1];
 // T-3495: `kept` is the jaunt's hold on the everyday people; a held figure is not updated either.
 // T-3553: `hide` takes a figure a stop's neighbourhood no longer keeps out of sight.
-const layerOf = (shown, kept = () => true) => new Function('actors','near','emit','THREE','shown','kept','hide',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);}}]]),new Set(),()=>{},{},shown,kept,(a)=>{a.root.visible=false;});
-const forwarded=[]; const layer = layerOf(true);
+// T-3553: `inSight` (drawn, out of doors) is what lets a figure a hold falls on walk on (`stay`).
+const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disposed;
+const layerOf = (shown, kept = () => true, one = {}) => {
+  const actors = new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);},...one}]]);
+  const hairBudget = {actors,update(...args){hairFrames.push(args);}};
+  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set());
+  fn.one = actors.get('one');
+  return fn;
+};
+const forwarded=[], hairFrames=[]; const layer = layerOf(true);
 const eye={}; layer(.05,{position:eye},{e:1,n:2},3); assert.deepEqual(forwarded.at(-1),[.05,eye,3]);
 layer(.05,{position:eye}); assert.deepEqual(forwarded.at(-1),[.05,eye,.05],'Optional visual argument retains existing callers');
+assert.deepEqual(hairFrames.at(-1),[null,.05,'full'],'The native layer forwards the same cosmetic interval to its hair budget');
+const beforeHiddenHair = hairFrames.length;
 const beforeHidden = forwarded.length; layerOf(false)(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'People hidden (T-3439): no figure is updated or loaded');
-layerOf(true, () => false)(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'Held by a jaunt (T-3495): the figure is not updated or loaded');
+assert.equal(hairFrames.length,beforeHiddenHair,'People hidden also stops the native hair-budget tick');
+layerOf(true, () => false, { areaHeld: true, root: { visible: false } })(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'Held by a jaunt (T-3495): the figure is not updated or loaded');
+layerOf(true, () => false, { root: { visible: false }, inRange: false })(.05,{position:eye}); assert.equal(forwarded.length,beforeHidden,'Held by a jaunt (T-3495): a figure out of sight is held at once');
+{ // T-3553: a hold falling on a figure in sight never takes it out of sight; it walks on (stay).
+  const walking = layerOf(true, () => false); walking(.05,{position:eye});
+  assert.equal(forwarded.length,beforeHidden + 1,'a figure in sight when a hold falls on it walks on');
+  assert.equal(walking.one.stay,true); assert.equal(walking.one.root.visible,true,'and is not taken out of sight'); }
 
 // Actual shared horse-layer activation: reduced motion, ancestor/range visibility and tier changes cannot bank unseen time.
 const horseUpdate = required(standing.match(/    update\(camera, dt = 0, ([\s\S]*?)\n    \},\n    async setTier/), 'horse update');

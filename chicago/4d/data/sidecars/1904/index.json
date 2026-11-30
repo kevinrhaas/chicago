@@ -54,6 +54,12 @@
       "asset": "gltf/coleman_ames_house_1811_prairie_coach_house__draft_1904.glb"
     },
     {
+      "id": "corner_block_2133_indiana",
+      "name": "2133 Indiana Avenue and 202-210 East 22nd Street — five-storey corner block of stores and flats, Rueckert's saloon on the corner (district draft; refined by T-1946)",
+      "sidecar": "sidecars/1904/corner_block_2133_indiana.json",
+      "asset": "gltf/corner_block_2133_indiana__draft_1904.glb"
+    },
+    {
       "id": "dent_house_1823_prairie",
       "name": "1823 Prairie Avenue — Thomas Dent house",
       "sidecar": "sidecars/1904/dent_house_1823_prairie.json",
@@ -187,9 +193,9 @@
     },
     {
       "id": "hanford_house_2008_calumet",
-      "name": "2008 Calumet Avenue — Chateauesque brownstone (district draft; refined by T-1940)",
+      "name": "2008 Calumet Avenue — the Philander C. Hanford house (Jaffray & Scott, 1883), K01 frontage assembly",
       "sidecar": "sidecars/1904/hanford_house_2008_calumet.json",
-      "asset": "gltf/hanford_house_2008_calumet__draft_1904.glb"
+      "asset": "gltf/hanford_house_2008_calumet__as_mapped_1904.glb"
     },
     {
       "id": "hanford_house_2008_calumet_coach_house",
@@ -229,9 +235,9 @@
     },
     {
       "id": "high_house_2021_prairie_coach_house",
-      "name": "2021 S. Prairie Avenue — the alley building of the house at 2021 (district draft; refined by T-1938)",
+      "name": "2021 Prairie Avenue: the brick garage on the alley with its one-storey south end, K12",
       "sidecar": "sidecars/1904/high_house_2021_prairie_coach_house.json",
-      "asset": "gltf/high_house_2021_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/high_house_2021_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_1600_prairie",
@@ -871,9 +877,9 @@
     },
     {
       "id": "house_2001_prairie_coach_house",
-      "name": "2001 S. Prairie Avenue — the alley building of the house at 2001 (district draft; refined by T-1938)",
+      "name": "2001 Prairie Avenue: the brick stable on the alley at 20th Street, K12",
       "sidecar": "sidecars/1904/house_2001_prairie_coach_house.json",
-      "asset": "gltf/house_2001_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2001_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2003_prairie",
@@ -949,9 +955,9 @@
     },
     {
       "id": "house_2011_prairie_coach_house",
-      "name": "2011 S. Prairie Avenue — the alley building of the house at 2011 (district draft; refined by T-1938)",
+      "name": "2011 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/house_2011_prairie_coach_house.json",
-      "asset": "gltf/house_2011_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2011_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2013_indiana",
@@ -997,9 +1003,9 @@
     },
     {
       "id": "house_2017_prairie_coach_house",
-      "name": "2017 S. Prairie Avenue — the alley building of the house at 2017 (district draft; refined by T-1938)",
+      "name": "2017 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/house_2017_prairie_coach_house.json",
-      "asset": "gltf/house_2017_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2017_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2018_prairie",
@@ -1081,9 +1087,9 @@
     },
     {
       "id": "house_2027_prairie_coach_house",
-      "name": "2027 S. Prairie Avenue — the alley building of the house at 2027 (district draft; refined by T-1938)",
+      "name": "2027 Prairie Avenue: the brick barn on the alley, K12",
       "sidecar": "sidecars/1904/house_2027_prairie_coach_house.json",
-      "asset": "gltf/house_2027_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2027_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2032_calumet",
@@ -1213,9 +1219,9 @@
     },
     {
       "id": "house_2123_prairie_coach_house",
-      "name": "2123 S. Prairie Avenue — the alley building of the house at 2123 (district draft; refined by T-1938)",
+      "name": "2123 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/house_2123_prairie_coach_house.json",
-      "asset": "gltf/house_2123_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2123_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2124_calumet",
@@ -1231,9 +1237,9 @@
     },
     {
       "id": "house_2125_prairie_coach_house",
-      "name": "2125 S. Prairie Avenue — the alley building of the house at 2125 (district draft; refined by T-1938)",
+      "name": "2125 Prairie Avenue: the frame stable on the alley, K12",
       "sidecar": "sidecars/1904/house_2125_prairie_coach_house.json",
-      "asset": "gltf/house_2125_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2125_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2128_calumet",
@@ -1248,6 +1254,12 @@
       "asset": "gltf/house_2128_calumet_coach_house__draft_1904.glb"
     },
     {
+      "id": "house_212_e22nd",
+      "name": "212 East 22nd Street — two-storey frame dwelling behind the corner block (district draft; refined by T-1946)",
+      "sidecar": "sidecars/1904/house_212_e22nd.json",
+      "asset": "gltf/house_212_e22nd__draft_1904.glb"
+    },
+    {
       "id": "house_213_e18th",
       "name": "213–217 East Eighteenth Street — Frame dwelling (district draft; refined by T-1946)",
       "sidecar": "sidecars/1904/house_213_e18th.json",
@@ -1255,9 +1267,9 @@
     },
     {
       "id": "house_213_e20th",
-      "name": "213 East Twentieth Street — Rowhouse, flat behind a cornice (district draft; refined by T-1939)",
+      "name": "213 East Twentieth Street — four-storey red-fronted rowhouse behind a bracketed cornice, K01 frontage assembly",
       "sidecar": "sidecars/1904/house_213_e20th.json",
-      "asset": "gltf/house_213_e20th__draft_1904.glb"
+      "asset": "gltf/house_213_e20th__as_mapped_1904.glb"
     },
     {
       "id": "house_2140_calumet",
@@ -1279,15 +1291,15 @@
     },
     {
       "id": "house_215_e20th",
-      "name": "215 East Twentieth Street — Rowhouse, flat behind a cornice (district draft; refined by T-1939)",
+      "name": "215 East Twentieth Street — red brick rowhouse with round-headed lights behind its front yard, K01 frontage assembly",
       "sidecar": "sidecars/1904/house_215_e20th.json",
-      "asset": "gltf/house_215_e20th__draft_1904.glb"
+      "asset": "gltf/house_215_e20th__as_mapped_1904.glb"
     },
     {
       "id": "house_217_e20th",
-      "name": "217 East Twentieth Street — Queen Anne corner rowhouse with gable (district draft; refined by T-1939)",
+      "name": "217 East Twentieth Street — red brick corner rowhouse with a copper oriel, K01 frontage assembly",
       "sidecar": "sidecars/1904/house_217_e20th.json",
-      "asset": "gltf/house_217_e20th__draft_1904.glb"
+      "asset": "gltf/house_217_e20th__as_mapped_1904.glb"
     },
     {
       "id": "ic_16th_street_station_1605_prairie",
@@ -1381,9 +1393,9 @@
     },
     {
       "id": "mark_kimball_house_2108_prairie_coach_house",
-      "name": "2108 S. Prairie Avenue — the coach house of 2108 and 2110, one building divided on their lot line (district draft; refined by T-1937)",
+      "name": "2108 and 2110 Prairie Avenue: the coach house the two houses shared on the alley, K12",
       "sidecar": "sidecars/1904/mark_kimball_house_2108_prairie_coach_house.json",
-      "asset": "gltf/mark_kimball_house_2108_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/mark_kimball_house_2108_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "marsh_house_1824_prairie",
@@ -1429,9 +1441,9 @@
     },
     {
       "id": "mayer_house_2009_prairie_coach_house",
-      "name": "2009 S. Prairie Avenue — the alley building of the house at 2009 (district draft; refined by T-1938)",
+      "name": "2009 Prairie Avenue (Meyer): the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/mayer_house_2009_prairie_coach_house.json",
-      "asset": "gltf/mayer_house_2009_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/mayer_house_2009_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "moulton_lowden_house_1912_prairie",
@@ -1447,7 +1459,7 @@
     },
     {
       "id": "murdoch_house_2130_prairie",
-      "name": "2130 Prairie Avenue — the Murdoch house, rock-faced stone under a steep street gable with a round corner tower, K01 frontage assembly",
+      "name": "2130 Prairie Avenue — the Murdoch house, rock-faced stone under a side-gabled front roof with a round corner tower, K01 frontage assembly",
       "sidecar": "sidecars/1904/murdoch_house_2130_prairie.json",
       "asset": "gltf/murdoch_house_2130_prairie__as_mapped_1904.glb"
     },
@@ -1465,9 +1477,9 @@
     },
     {
       "id": "otis_house_2033_prairie_coach_house",
-      "name": "2033 S. Prairie Avenue — the alley building of the house at 2033 (district draft; refined by T-1938)",
+      "name": "2033 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/otis_house_2033_prairie_coach_house.json",
-      "asset": "gltf/otis_house_2033_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/otis_house_2033_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "pullman_glasshouse_1800_calumet_east",
@@ -1567,9 +1579,9 @@
     },
     {
       "id": "roloson_house_2109_prairie_coach_house",
-      "name": "2109 S. Prairie Avenue — the alley building of the house at 2109 (district draft; refined by T-1938)",
+      "name": "2109 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/roloson_house_2109_prairie_coach_house.json",
-      "asset": "gltf/roloson_house_2109_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/roloson_house_2109_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "rothschild_house_2112_prairie",
@@ -1579,9 +1591,9 @@
     },
     {
       "id": "rothschild_house_2112_prairie_coach_house",
-      "name": "2112 S. Prairie Avenue — the alley building of the house at 2112 (district draft; refined by T-1937)",
+      "name": "2112 Prairie Avenue (the Rothschild house): the brick barn on the alley between its neighbours' coach houses, K12",
       "sidecar": "sidecars/1904/rothschild_house_2112_prairie_coach_house.json",
-      "asset": "gltf/rothschild_house_2112_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/rothschild_house_2112_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "sears_meeker_house_1815_prairie",
@@ -1615,9 +1627,9 @@
     },
     {
       "id": "sherman_house_2100_prairie_coach_house",
-      "name": "2100 S. Prairie Avenue — the alley building of the house at 2100 (district draft; refined by T-1937)",
+      "name": "2100 Prairie Avenue (the Sherman house): the brick wagon house and stable on the alley under a hip and deck, K12",
       "sidecar": "sidecars/1904/sherman_house_2100_prairie_coach_house.json",
-      "asset": "gltf/sherman_house_2100_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/sherman_house_2100_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "shortall_gregory_house_1638_prairie_coach_house",
@@ -1663,15 +1675,15 @@
     },
     {
       "id": "tolman_house_2031_prairie_coach_house",
-      "name": "2031 S. Prairie Avenue — the alley building of the house at 2031 (district draft; refined by T-1938)",
+      "name": "2031 Prairie Avenue: the brick stable on the alley, K12",
       "sidecar": "sidecars/1904/tolman_house_2031_prairie_coach_house.json",
-      "asset": "gltf/tolman_house_2031_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/tolman_house_2031_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "tucker_smith_house_2140_prairie",
-      "name": "2140 Prairie Avenue — Tucker/Smith polychrome corner mansion (district draft; refined by T-1928, T-1929)",
+      "name": "2140 Prairie Avenue — the Tucker/Smith house, a red brick corner mansion banded in stone, its round corner tower, polygonal tower and square tower under crested slate caps, K01 frontage assembly",
       "sidecar": "sidecars/1904/tucker_smith_house_2140_prairie.json",
-      "asset": "gltf/tucker_smith_house_2140_prairie__draft_1904.glb"
+      "asset": "gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb"
     },
     {
       "id": "tucker_smith_house_2140_prairie_alley_building",
@@ -1724,11 +1736,18 @@
   ],
   "excluded_by_date": [
     "agency_striker_log_house",
+    "batehams_match_factory_1871",
+    "batehams_mill_1871",
+    "batehams_west_mill_1871",
+    "batehams_yard_1871",
     "bates_auction_room",
     "beaubien_barn",
     "beaubien_trading_post",
+    "bigelow_house_1871",
     "blacksmith_shop_state_st",
+    "booksellers_row_1871",
     "brickyard_north_side",
+    "briggs_house_1871",
     "brown_boarding_house",
     "burns_house_1812",
     "caldwell_agency_log_house",
@@ -1741,7 +1760,11 @@
     "chicago_lighthouse_1832",
     "chicago_lighthouse_keepers_quarters",
     "chicago_pumping_station_1871",
+    "chicago_times_building_1871",
     "chicago_water_tower_1871",
+    "clinton_mather_drug_store_1871",
+    "clinton_mather_se_row_1871",
+    "clinton_street_row_1871",
     "clybourn_cabins",
     "clybourn_slaughterhouse",
     "cobweb_castle",
@@ -1755,6 +1778,7 @@
     "dalton_shed_1871",
     "dearborn_street_drawbridge",
     "dole_warehouse_south",
+    "drake_block_1871",
     "elston_ash_house",
     "elston_soap_candle_manufactory",
     "emigrant_camp_shore",
@@ -1792,6 +1816,7 @@
     "first_fort_outer_stable_south",
     "first_fort_outer_sutlers_garden",
     "first_fort_wharf",
+    "first_national_bank_1871",
     "first_presbyterian_church",
     "forbes_cottage_1871",
     "forks_company_cornfield_1812",
@@ -1826,6 +1851,7 @@
     "harmon_loomis_store",
     "heacock_house_monroe",
     "hogan_store",
+    "huntoon_house_1871",
     "inf_artisan_dwelling_west_a",
     "inf_artisan_dwelling_west_b",
     "inf_bakery_lake",
@@ -1893,7 +1919,9 @@
     "mansion_house_stable",
     "mason_blacksmith_shop",
     "mckee_log_house",
+    "merchants_insurance_building_1871",
     "miami_escort_camp_1812",
+    "michigan_avenue_hotel_1871",
     "miller_house",
     "miller_tannery",
     "miller_tanyard_bark_shed",
@@ -1920,10 +1948,12 @@
     "oleary_cottage_1871",
     "ouilmette_house_1812",
     "palmer_house_1871",
+    "parmelee_stables_1871",
     "peck_store",
     "philo_carpenter_log_shop",
     "physicians_office",
     "pierce_blacksmith_shop",
+    "post_office_custom_house_1871",
     "potawatomi_camp_1812_far_west",
     "potawatomi_camp_1812_head_west",
     "potawatomi_camp_1812_horse_ground",
@@ -2549,6 +2579,7 @@
     "recon_1835_west_055",
     "robert_kinzie_store",
     "robinson_caldwell_cabins",
+    "roelle_works_1871",
     "sauganash_hotel",
     "sauganash_hotel_stable",
     "sherman_house_1871",
@@ -2558,11 +2589,15 @@
     "south_pier",
     "st_marys_church",
     "st_michaels_church_1871",
+    "st_pauls_church_1871",
+    "st_pauls_priests_house_1871",
+    "st_pauls_school_1871",
     "steamboat_hotel",
     "steamboat_hotel_stable",
     "sullivan_house_1871",
     "temple_building",
     "temple_lake_st_building",
+    "terrace_row_1871",
     "thomas_church_store",
     "tremont_house_1",
     "tremont_house_1871",
@@ -2581,6 +2616,7 @@
     "wolf_point_tavern_stable",
     "wolf_point_trading_camp",
     "wright_building_to_let_a",
-    "wright_building_to_let_b"
+    "wright_building_to_let_b",
+    "wrights_stable_1871"
   ]
 }

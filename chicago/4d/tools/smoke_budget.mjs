@@ -185,10 +185,11 @@ const COVERAGE = [
   // Read by tools/k01_contract.mjs in check.sh; neither published nor fetched.
   ['data/components/', NONE, 'component contract + measured baseline: k01_contract.mjs --check'],
   ['data/music/', NONE, 'generated-music cue files (T-3710), never served themselves; tools/fal_music.mjs reads them, and prepare_audio.py --score-only copies jaunts.json into the audio catalogue: test_fal_music.mjs, test_sound.mjs'],
-  // T-2288: the K02 stone library. No scene binds it yet (T-2289 lays it on the 1808
-  // exemplar, and moves this row to the parts that draw it then); publish.sh ships none
-  // of it. tools/k02_stone_study.mjs captures it at both viewports on its own page.
-  ['assets/textures/prairie_1904_stone/', NONE, 'K02 stone library, bound by no scene yet: k02_stone_study.mjs'],
+  // T-2288: the K02 stone library. The GLBs bake it in; at runtime publish.sh ships the
+  // foundation rubble (underpinning.js, T-3492) and the Lemont walling and dressed trim
+  // (landmark-dress.js, T-3879) as web maps under data/textures/, which no smoke part
+  // looks at on its own. tools/k02_stone_study.mjs captures it at both viewports on its own page.
+  ['assets/textures/prairie_1904_stone/', NONE, 'K02 stone library: k02_stone_study.mjs'],
   // T-2635: the building summary records' schema. No module fetches the compiled
   // data/inspect/ yet (T-2638's Inspect app will, and moves this row to the part that
   // draws it then); tools/compile_summaries.py --check and --self-test hold it in check.sh.
@@ -248,6 +249,7 @@ const COVERAGE = [
   // and on the PR `changelog-entries.mjs --check` holds its shape and budget. Without
   // this row every PR, which now always carries one, would price at the whole gate.
   ['changelog.d/', NONE, 'changelog entry files — folded into changelog.js on dev, not served'],
+  ['firebase/', NONE, 'the mail function (T-3850) — deployed to Firebase, never published or served; tools/test_mail.mjs is its gate'],
   // T-2558: the H0 WebGPU spike (RENDERING.md section 8). publish.sh copies
   // renderers/web/ alone, so nothing here reaches the mirror, and walk/ imports nothing
   // from it (it reads walk/'s published files, never the reverse). The smoke body cannot
@@ -333,6 +335,8 @@ const COVERAGE = [
   ['renderers/web/js/boats.js', [2], 'the boats on the river (T-0063)'],
   ['renderers/web/js/vessels.js', [2], 'the vessels on the river and the lake, their crews and circuits (T-3612)'],
   ['renderers/web/js/vessel-model.js', [2], 'the planked and rigged hulls of the vessels (T-3612)'],
+  ['renderers/web/js/fleet.js', [2], 'the 1871 port\'s crowd of vessels, drawn as instances (T-3877)'],
+  ['renderers/web/js/fleet-model.js', [2], 'the 1871 fleet\'s hull templates (T-3877)'],
   ['renderers/web/js/boat-pilot.js', [2], 'taking the helm of a vessel or a crossing boat (T-3612)'],
   ['renderers/web/js/confidence.js', [2, 3, 6], 'the confidence view, its card and its menu'],
   ['data/frontage/', [2], 'the frontage records'],
@@ -533,8 +537,16 @@ const COVERAGE = [
   ['renderers/web/js/trees.js', [10, 11], 'the horizon timber'],
   ['renderers/web/js/tree-surface.js', [10, 11], 'the trees\' leaf-and-bark atlas and their shader patch (T-2110), drawn in the part trees.js is'],
   // T-2743: every tree in 1812, 1835 and the 1904 parkway is grown and instanced by these two.
-  ['renderers/web/js/tree-model.js', [10, 11, 14], 'the grown species trees: the timber parts and the 1904 parkway elms'],
-  ['renderers/web/js/tree-instances.js', [10, 11, 14], 'the grown trees\' instancing, levels and shadow ring: the timber parts and the 1904 elms'],
+  ['renderers/web/js/tree-model.js', [5, 10, 11, 14], 'the grown species trees, their detail ceilings, the timber parts and the 1904 parkway elms'],
+  ['renderers/web/js/tree-instances.js', [5, 10, 11, 14], 'the grown trees\' instancing, detail ceilings, levels and shadow ring: the timber parts and the 1904 elms'],
+  ['renderers/web/js/leaf-light.js', [10, 11, 14], 'the shared thin-leaf lighting of grown trees, vines and woody shrubs (T-3747)'],
+  ['tools/test_tree_rebuilds.mjs', NONE, 'a native regression for overlapping seasonal tree builds'],
+  ['tools/test_leaf_lighting_browser.mjs', NONE, 'a rendering test of shadowed leaf light, not a shipped renderer'],
+  ['tools/test_vegetation_seasons.mjs', NONE, 'a focused contract test of seasonal dates and evergreen atlas UVs'],
+  ['tools/test_1871_tree_handoff.mjs', NONE, 'a native contract test of context tree handoff, picking and rebuild ownership'],
+  ['tools/test_flora_leaf_browser.mjs', NONE, 'a real-shader fixture for plant normals, fetched instances and seasonal flowers'],
+  ['tools/qa_vegetation_t3747.mjs', NONE, 'captures fixed-camera vegetation evidence; no runtime consumer'],
+  ['tools/qa_tree_gallery_t3747.mjs', NONE, 'isolated tree geometry/material diagnostic; no runtime consumer'],
   // T-3363: every grown wood's batches draw through it, so it is read where tree-instances.js is.
   ['renderers/web/js/batch-instance.js', [10, 11, 14], 'the grown trees\' copies of one template drawn as one instanced draw'],
   ['assets/textures/trees/', [10, 11, 14], 'the grown trees\' leaf and bark atlases'],
@@ -572,6 +584,14 @@ const COVERAGE = [
   // T-2833. The 1904 context city is drawn only at the /1904/ door too.
   ['renderers/web/js/context.js', [14], 'the 1904 context city: its stand-ins, their facades and its trees (T-2477, T-2833)'],
   ['data/context/', [14], 'the 1904 context city\'s rows, read by context.js at the /1904/ door'],
+  // T-3859. The context cities' landmarks (churches, elevators, works, stacks), drawn by
+  // context.js through landmarks.js: at the /1904/ door part 14 boots; the 1871 ones burn
+  // with the city, which qa_city_fire_1871.mjs drives.
+  ['renderers/web/js/landmarks.js', [14], 'the context cities\' landmarks: spires, elevators, stacks (T-3859)'],
+  ['data/landmarks/', [14], 'the landmarks tools/build_landmarks.py places, read by landmarks.js (T-3859)'],
+  // T-3879: a landmark dressed to its photograph (the 1871 Union Depot), built by landmarks.js
+  // through this module; the landmarks layer loads it at every door that draws landmarks.
+  ['renderers/web/js/landmark-dress.js', [14], 'a landmark built to its picture: coursed K02 stone, openings, parapets (T-3879)'],
   // T-2109/T-2213. Only a transmissive pane is replaced, and only Glessner's GLB carries one: /1904/.
   ['renderers/web/js/glass.js', [14], "Glessner's dark panes, their blinds and sheen (T-2213)"],
   ['data/street_grid/', [14], 'the 1904 carriageways, block faces, alleys and parcels'],
@@ -731,8 +751,33 @@ const COVERAGE = [
   // stop dated in the fire, or api.fire.set); the smoke body walks 1835 and never sets one.
   // tools/qa_city_fire_1871.mjs drives it at both viewports; tools/fire_1871.py holds the data.
   ['renderers/web/js/city-fire.js', NONE, 'the 1871 Great Fire as drawn: qa_city_fire_1871.mjs'],
+  // T-3891: the burnt buildings coming down in pieces; city-fire.js alone imports it.
+  ['renderers/web/js/fire-collapse.js', NONE, 'the burnt buildings coming down (T-3891): qa_city_fire_1871.mjs, qa_fire_collapse_t3891.mjs, test_fire_collapse.mjs'],
   ['renderers/web/js/fire-map.js', NONE, 'the 1871 Great Fire\u2019s map and clock: qa_city_fire_1871.mjs, fire_1871.py --check'],
+  ['renderers/web/js/fire-mass.js', NONE, 'where a named structure\u2019s flames may stand (T-3802): qa_city_fire_1871.mjs --self-test'],
+  ['renderers/web/js/fire-goods.js', NONE, 'the 1871 families\u2019 goods the fire burns (T-3751): qa_city_fire_1871.mjs, check_fire_jaunt.mjs'],
   ['data/fire/', NONE, 'the 1871 Great Fire\u2019s district and hours: fire_1871.py --check'],
+  // T-3895: the 1871 house lots mount only where a scene lists `lots` (1871); the smoke body
+  // walks 1835 and never loads them. tools/lay_1871_lots.py --check (check.sh) holds the data,
+  // tools/lot_shots_1871.mjs is its before-and-after camera.
+  ['renderers/web/js/lots-1871.js', NONE, 'the 1871 house lots as drawn (T-3895): lot_shots_1871.mjs'],
+  ['data/lots/', NONE, 'the 1871 house lots: lay_1871_lots.py --check'],
+  ['tools/lay_1871_lots.py', NONE, 'the 1871 house lots writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/lot_shots_1871.mjs', NONE, 'the 1871 house lots\u2019 before-and-after camera (T-3895), a diagnostic'],
+  // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
+  // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
+  // the laid data, the timetable, the hours, the track cells and the car.
+  ['renderers/web/js/horse-railway-1871.js', NONE, 'the 1871 horse railways\u2019 tracks and cars: test_horse_railway_1871.mjs'],
+  ['data/transport/horse_railways_1871.json', NONE, 'the 1871 horse railways as laid: lay_horse_railways_1871.py --check'],
+  // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
+  // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs
+  // (check.sh) walks them; tunnel_shots_1871.mjs renders them.
+  ['renderers/web/js/tunnels-1871.js', NONE, 'the 1871 tunnels and crib as drawn: tunnel_shots_1871.mjs'],
+  ['renderers/web/js/tunnels-1871-walk.js', NONE, 'the 1871 tunnels and crib as walked: test_tunnels_1871.mjs'],
+  ['data/tunnels/', NONE, 'the 1871 tunnels and crib as laid: build_tunnels_1871.py --check'],
+  ['tools/build_tunnels_1871.py', NONE, 'lays data/tunnels/1871.json (T-3887)'],
+  ['tools/test_tunnels_1871.mjs', NONE, 'a native walk test of the 1871 tunnels (T-3887)'],
+  ['tools/tunnel_shots_1871.mjs', NONE, 'a render diagnostic of the 1871 tunnels (T-3887)'],
   // The fort's burning (T-3553) and the city's share these flames; a jaunt stage loads them.
   ['renderers/web/js/fort-fire.js', [15], 'the flames, smoke and sparks a jaunt stage burns with'],
 ];

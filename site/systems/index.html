@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Systems — 4D Chicago</title>
+<meta name="description" content="How 4D Chicago works inside: sound placed in space, narration and score keyed to their words, stories and people's days, people drawn at every distance, a renderer that reads the device, memory ceilings, cloud play on an NVIDIA L4, the sun, seasons and the Great Fire clock. Live diagrams.">
+<meta name="theme-color" content="#0A1426">
+<meta property="og:title" content="Systems — 4D Chicago">
+<meta property="og:description" content="How 4D Chicago works inside: sound placed in space, narration and score keyed to their words, stories and people's days, people drawn at every distance, a renderer that reads the device, memory ceilings, cloud play on an NVIDIA L4, the sun, seasons and the Great Fire clock. Live diagrams.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://chicago.polecat.live/media/match/g2135-a.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%230A1426' stroke='%238CF5A8'/%3E%3Cpath d='M30 20H20L10 10M20 20L10 30' fill='none' stroke='%238CF5A8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/barlow-semi-condensed-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/show.css">
+<link rel="stylesheet" href="../css/systems.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../js/show.js" defer></script>
+<script src="../js/systems.js" defer></script>
+</head>
+<body data-page="systems" data-section="technicians">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"></div>
+
+<header class="bar" id="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../" aria-label="4D Chicago, home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>CHICAGO <b>4D</b></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="menu" id="menu" aria-label="Site">
+      <a href="../players/">Players</a>
+      <a href="../educators/">Educators</a>
+      <a href="../historians/">Historians</a>
+      <a href="../technicians/">Technicians</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="../eras/">Eras</a>
+      <a class="menu-contact" href="../contact/">Contact</a>
+    </nav>
+    <span class="status" aria-hidden="true"><i></i>4 ERAS ONLINE</span>
+  </div>
+</header>
+<nav class="subnav" aria-label="Technicians pages"><div class="wrap"><a href="../technicians/">Overview</a><a href="../systems/">Systems</a><a href="../extend/">Extend</a><a href="../technicians/#links">Every link</a><a href="../architecture/">Architecture</a></div></nav>
+
+
+
+<main id="main">
+
+<section class="sys-hero" aria-labelledby="t">
+  <figure class="dia-bg" data-dia="hero" aria-hidden="true"><div class="scr" style="position:absolute;inset:0;background:none;box-shadow:none;border-radius:0"></div></figure>
+  <div class="wrap">
+    <div class="sys-hero-in">
+      <span class="label" style="color:#E58B7E">For technicians · Systems</span>
+      <h1 id="t">How the town <em>keeps itself alive.</em></h1>
+      <p class="lede">Behind every street is a set of small, strict systems: sound placed in space, voices keyed to their
+      exact words, people who keep their own hours, a renderer that reads the device and spends its memory where you are
+      looking, and a cloud machine for screens that cannot. Each is drawn here live, from the renderer's own numbers, with
+      how to reach it yourself.</p>
+      <div class="acts"><a class="btn go" href="#sound">Start with sound <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><a class="btn ghost" href="https://github.com/kevinrhaas/chicago/tree/dev/chicago/4d/renderers/web/js">The renderer's code <svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight" aria-label="The systems on this page">
+  <div class="wrap">
+    <nav class="sys-index rv" aria-label="Systems">
+      <a href="#sound"><span class="n">01</span><b>Sound in space</b><small>Recorded sound, placed and faded by distance, on five buses.</small><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></a>
+      <a href="#voices"><span class="n">02</span><b>Voices and score</b><small>Narration, music per jaunt and overheard talk, keyed to the words.</small><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+      <a href="#talk"><span class="n">03</span><b>Stories and days</b><small>Who tells which story, the five questions, and a person's hours.</small><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/></svg></a>
+      <a href="#people"><span class="n">04</span><b>People at every distance</b><small>Whole figures near, shared bodies further, cards far, cloth nearest first.</small><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M12 9v6M8 21l4-6 4 6M8 12h8"/></svg></a>
+      <a href="#graphics"><span class="n">05</span><b>Graphics that fit the device</b><small>The profile, the frame governor, textures where you look, memory ceilings.</small><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4M7 13l3-3 2 2 4-4"/></svg></a>
+      <a href="#cloud"><span class="n">06</span><b>Cloud play</b><small>The full town drawn on a cloud GPU and streamed to any screen.</small><svg class="ic" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></a>
+      <a href="#clocks"><span class="n">07</span><b>Light, seasons, fire</b><small>The sun on the date in force, and the Great Fire on a clock you run.</small><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></a>
+      <a href="#hands"><span class="n">08</span><b>Hands on</b><small>Controllers, offline years, workers and the console handle.</small><svg class="ic" viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 3.8 5.2l-1 3a2 2 0 0 1-3.4.7L15 15H9l-2.4 2.9a2 2 0 0 1-3.4-.7l-1-3A4 4 0 0 1 6 9zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg></a>
+    </nav>
+  </div>
+</section>
+
+<!-- 01 Sound -->
+<section class="sys" id="sound" aria-labelledby="h-sound">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">01</span><span class="label amber">Sound</span></div>
+      <h2 class="h sm" id="h-sound">Every sound <em>has a place.</em></h2>
+      <p>Nothing in town is synthesised: no hum, no drone, no made-up hoofbeat. Every sound is a licensed recording bound
+      in a catalogue to a scene, a date, an hour and the thing that makes it, and it plays from that thing's place in the
+      world, through a head-related panner, as loud as its distance allows.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="falloff" role="img" aria-label="A street seen from above. You walk along the pavement while a brougham and pair passes on the road, two people talk at the kerb and a robin calls from an elm. Rings at 22, 40 and 48 metres show where each sound fades out, and meters show each one's gain this frame.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the street's falloff</span></div>
+        <figcaption class="cap"><b>One curve for the whole street.</b> Wheels, hooves and an overheard chat all fade as (1 − d ⁄ reach)^1.5, so a team ten metres off is clearly over the birds, and a chat is a murmur from across the road and plain words beside it.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Placed, dated, <em>and faded.</em></h3>
+        <ul class="specs">
+          <li><b>Teams</b>A moving team's harness, wheels and hoofbeats come from the actual loaded horse and vehicle. Hoof contacts are timed by that horse's own gait, never a looped recording of hooves.</li>
+          <li><b>Habitat</b>Birds and insects are qualified by the scene's own fauna and flora records. In 1904 the robin sings from a parkway elm's crown, in its season and its hours; a bird with no licensed recording stays silent rather than faked.</li>
+          <li><b>Wind</b>The leaf rustle follows the same gust front, crossing town from the south-west, that sways every tree in its vertex shader. Winter has none.</li>
+          <li><b>Water</b>River and lake read the nearest wet sample on the scene's own terrain, a few times a second, only while ambience is on.</li>
+          <li><b>Budgets</b>Decoded audio is bounded: a small cache for environmental loops, a fixed set of voices for the teams. Music streams.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" data-dia="mixer" role="img" aria-label="A mixer: sources feed four buses, Effects, Ambience, Music and Narration, which feed a Master bus and the speaker. When the narrator speaks, the Music and Ambience meters dip.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the buses</span></div>
+        <figcaption class="cap"><b>Five sliders, one context.</b> One audio context, started by your first gesture, with a gain node per bus. A voice ducks the score and ambience under it, then lets them back.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Your mix, <em>your rules.</em></h3>
+        <p>Sound is opt-in and stops when the tab is hidden. Each bus is a gain node under Master; levels move on a short
+        time constant so nothing clicks. With Master or Narration at zero, nobody speaks at all, and a caption names who
+        said what for anyone without sound.</p>
+        <div class="try"><span class="label">Try it</span>
+          <p>Open a year, then <b>Settings › Sound</b>: Master, Effects, Ambience, Music and Narration, plus your narrator. Walk beside a moving carriage in 1904 and step away from it.</p>
+          <pre class="code">town.sound.state   <i>// which buses are live, and each bus's gain now</i></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 Voices -->
+<section class="sys" id="voices" aria-labelledby="h-voices">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">02</span><span class="label sky">Voices and score</span></div>
+      <h2 class="h sm" id="h-voices">A voice for every stop, <em>a score for every jaunt.</em></h2>
+      <p>Jaunts are read aloud by recorded narrators, with music under them that knows where you are in the outing. In 1904
+      the people on the street hold their own conversations, which you overhear rather than receive.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="timeline" role="img" aria-label="A jaunt's timeline in three lanes. Where: the flight to stop 1, three stops and a closing scene. Narrator: an opening read during the flight, a reading at each stop, and a closing. Score: an opening cue, a looping bed, a stop's own cue, and a closing cue played once, then rest. The score's waveform dips wherever the narrator speaks.">
+        <div class="scr"><span class="scr-top"><i></i>Live · one outing</span></div>
+        <figcaption class="cap"><b>The opening plays while you travel.</b> Each stop's reading starts when you arrive, after the one still speaking finishes. The closing cue plays once over the final scene, and then the music rests.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Narration that <em>follows the outing.</em></h3>
+        <ul class="specs">
+          <li><b>Narrators</b>Two to choose from in Settings; every script is voiced once for each.</li>
+          <li><b>Score</b>Each jaunt names its cues: an opening during the flight, a bed that loops, a cue a stop may ask for (the battle's movements), a closing heard once. A grade band's retelling shares its jaunt's score.</li>
+          <li><b>Ducking</b>While a voice speaks, music and ambience step down beneath it.</li>
+          <li><b>Mouths</b>Whoever a clip speaks for moves their jaw and hand with its loudness.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" data-dia="hashkey" role="img" aria-label="A line's words and its voice are hashed with SHA-256 and looked up in the recordings' index. The same words in two voices find two different recordings. Changed words make a new key, find nothing, and stay silent until they are voiced.">
+        <div class="scr"><span class="scr-top"><i></i>Live · how a clip is found</span></div>
+        <figcaption class="cap"><b>The hash is the contract.</b> These hashes are computed in your browser, as the app computes them: from the exact words spoken.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>A recording can never <em>say the old words.</em></h3>
+        <p>A clip is keyed by the SHA-256 of the exact words it speaks, and its voice. Edit a stop's text after it was voiced
+        and its key changes, so the stale recording is never played: the stop is silent until the voicing workflow records
+        the new words. The same pure functions run in the app and in that workflow, so the two can never disagree about
+        what is spoken.</p>
+        <p>Street talk works the same way. Two people the day has standing together talk one of the scene's written
+        conversations, turn by turn, each turn from the speaker's own head. Nobody addresses you unasked; greet an adult
+        nearby and they answer with a greeting fit for the hour.</p>
+        <div class="try"><span class="label">Try it</span>
+          <p>Walk Prairie Avenue in 1904 with sound on and Narration up, and stop near two people talking. Walk up to someone and press <kbd>R</kbd> to greet them.</p>
+          <pre class="code">town.streetTalk.state   <i>// who is speaking, what was said, the chat under way</i></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 Stories and days -->
+<section class="sys" id="talk" aria-labelledby="h-talk">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">03</span><span class="label">Stories and days</span></div>
+      <h2 class="h sm" id="h-talk">Everyone has stories, <em>and their own hours.</em></h2>
+      <p>Anyone you can greet offers <b>Tell me a story</b> and <b>Ask a question</b>, in their own temper, from their own
+      history. The stories and questions are a reconstruction written from research, and say so on their liberty; who
+      tells which, and when, is a small deterministic system.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="story" role="img" aria-label="Left: the four steps that choose a story, tried in order, for three example tellers. Right: a maid's five questions; one is chosen, answered, offers a follow-up, and sends you to find Martha Williamson.">
+        <div class="scr"><span class="scr-top"><i></i>Live · choosing what is said</span></div>
+        <figcaption class="cap"><b>Real lines from the 1904 library.</b> The questions and titles shown are the scene's own; the follow-up's Find key opens a route to the person named.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Never the same story <em>twice from the same mouth.</em></h3>
+        <ul class="specs">
+          <li><b>Stories</b>Their own first; then their roles' library, leaning to what their temperament and history make them talk about, so forty soldiers tell forty different stories; then the one heard longest ago.</li>
+          <li><b>Dates</b>A story with a date window is told only inside it while anything else is left, so the 1812 jaunts move what people talk about.</li>
+          <li><b>Questions</b>Five per person, their own first, each with one or two follow-ups that reveal more. The five stay theirs until every one is answered.</li>
+          <li><b>Memory</b>What you have heard is kept per scene on your device. The library is fetched on the first story you ask for, never at boot.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" data-dia="day" role="img" aria-label="A 24-hour ring for Christine Nelson of the Glessner household in 1904: indoors most of the day, out walking mid-morning and early evening, and out at work mid-afternoon. When she is indoors, the house door offers Ask for Christine Nelson.">
+        <div class="scr"><span class="scr-top"><i></i>Live · one person's day</span></div>
+        <div class="ctl" aria-label="Choose the months"></div>
+        <figcaption class="cap"><b>Read from her record.</b> Christine Nelson's day as the 1904 data writes it, one variant for summer months and a shorter one for winter.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>In or out, <em>hour by hour.</em></h3>
+        <p>A person's record carries the dates they are in the scene at all and a day made of spans: indoors in a named
+        building, or out at a place doing an activity. A day may come only so often (a family in to trade about one day in
+        five), seeded by the person and the date, so it is the same for everyone who visits.</p>
+        <p>Indoors, a person is not drawn, but they are still there: the door offers to ask for them. Set the season to
+        winter in 1812 and Jean Lalime is alive again, because his presence ends on 17 June 1812.</p>
+        <div class="try"><span class="label">Try it</span>
+          <p>Change the hour in <b>Settings › Show › Time of day</b> and watch the street fill and empty. Knock at a door for someone inside.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 People -->
+<section class="sys" id="people" aria-labelledby="h-people">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">04</span><span class="label">People at every distance</span></div>
+      <h2 class="h sm" id="h-people">A living town <em>at a phone's cost.</em></h2>
+      <p>The rule is the owner's: every device keeps the living town. People, horses, carriages and wagons are never dropped
+      at a lower setting, a phone's included. So the renderer draws each person as cheaply as their distance allows, and
+      spends its cloth work on whoever is nearest.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="tiers" role="img" aria-label="A distance scale from 0 to 600 metres. People the day placed near you are whole figures to 140 metres; beyond 20 metres the face holds still and beyond 30 they cast no shadow. Everyone else out of doors is a shared GPU-animated body from 28 metres and a flat card further out; the edges move nearer at Balanced and Light.">
+        <div class="scr"><span class="scr-top"><i></i>Live · three ways to draw one person</span></div>
+        <div class="ctl" aria-label="Choose the detail tier"></div>
+        <figcaption class="cap"><b>The distance scale is square-root,</b> so the near metres, where most of the work is, get most of the width.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Near, middle, <em>far.</em></h3>
+        <ul class="specs">
+          <li><b>Near</b>A whole skinned, dressed and haired figure, its level of detail chosen by distance within the tier's allowance, with hysteresis so nobody flickers on a threshold.</li>
+          <li><b>Middle</b>Each dress is one shared body, merged and instanced, walked on the GPU from a vertex-animation texture baked from its own walk. Per person: place, heading, height, skin, hair and a shade of cloth.</li>
+          <li><b>Far</b>A card turned to the eye, its picture taken from one atlas baked from the same bodies at eight headings.</li>
+          <li><b>Who</b>Who is out, and where, is still the day's: the crowd only draws the people nobody else draws.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" data-dia="cloth" role="img" aria-label="A street seen from the camera with a maid four metres away, and the cloth queue beside it. First come, first served, she waits behind the far crowd as a box of triangles; nearest first, she is dressed at once. When her finest level is not ready, a ready coarser level of the same dress stands in.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the cloth queue</span></div>
+        <div class="ctl" aria-label="Choose the queue order"></div>
+        <figcaption class="cap"><b>A bug found on a phone at 1619 Prairie.</b> Two maids beside the camera waited behind the far crowd's bodies. Ranking the queue by the nearest person who wears each body fixed it.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Cloth, worked <em>once and nearest first.</em></h3>
+        <p>Exported garments are fitted a few millimetres off the skin, which reads as a body suit. At load, each body and
+        level is worked once as cloth: <b>ease</b> stands each garment off by its kind, <b>tension</b> lets cloth span the
+        hollows instead of following them, <b>edges</b> run hems clean, and <b>layers</b> keep what is worn over outside
+        what is worn under. Positions and normals change; topology, skin weights and draw calls do not.</p>
+        <p>The work is queued by the distance of the nearest person who needs it, and while a near figure's finest level
+        is being worked, the finest coarser level already ready stands in.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 Graphics -->
+<section class="sys" id="graphics" aria-labelledby="h-graphics">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">05</span><span class="label amber">Graphics that fit the device</span></div>
+      <h2 class="h sm" id="h-graphics">Read the device, <em>then spend wisely.</em></h2>
+      <p>The same town runs on a gaming PC, a five-year-old office computer, a school Chromebook and a phone. A weaker
+      machine gets a softer picture, never an emptier street, and the visitor always keeps the last word in Settings.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="profile" role="img" aria-label="The device profile in four steps: read the GPU, texture limits, compressed formats, cores, memory hint and screen; measure a fill and a vertex pass for at most a second; pick a class, weak, standard or strong; and choose the detail tier, sharpness, texture tier, worker count and whether to use the memory diet.">
+        <div class="scr"><span class="scr-top"><i></i>Live · at boot</span></div>
+        <div class="ctl" aria-label="Choose an example device"></div>
+        <figcaption class="cap"><b>The choices are the renderer's own table.</b> The example devices' readings are illustrative; the class each lands in and what it chooses follow the code. The result is cached, so a second visit skips the benchmark.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>One second <em>to know the machine.</em></h3>
+        <ul class="specs">
+          <li><b>Detail</b>Full, Balanced or Light: how much geometry. Phones start Light, a strong one Balanced; a weak computer Balanced.</li>
+          <li><b>Sharpness</b>Low 1×, Medium 1.5×, High 2×: how many pixels. Low drew a phone's frame 26 to 29 % faster than Medium, the largest single lever measured.</li>
+          <li><b>Textures</b>A light texture tier for phones and weak machines, full elsewhere.</li>
+          <li><b>Memory diet</b>On every phone and on weak computers, whose integrated graphics share the tab's own RAM: page arrays are released once the GPU holds them.</li>
+        </ul>
+        <div class="try"><span class="label">Try it</span>
+          <p><b>Settings › Graphics</b> shows what was chosen and why. Force a class for testing with <code>?device=weak</code>.</p>
+          <pre class="code">town.device   <i>// the class, the reason, the readings</i></pre>
+        </div>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" data-dia="governor" role="img" aria-label="Two strips of frame times: uneven frames alternating 16 and 33 milliseconds, and governed frames at a steady 33. Below, while the camera moves the pixel scale drops and the sun's shadow is redrawn every second frame; at rest both return to full within three frames.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the frame governor</span></div>
+        <figcaption class="cap"><b>Smooth beats fast.</b> The governor reads only the intervals between frames, the one clock every device has, and it never draws more pixels than your Sharpness allows.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Jitter is an <em>uneven frame.</em></h3>
+        <p>A phone alternating 16 ms and 33 ms frames reads as stutter; the same phone held at a steady 33 ms reads as smooth.
+        So each frame the governor decides three things: the pixel scale (a fraction of your Sharpness, never above it), the
+        pace (every frame, or a steady 30), and whether the sun's shadow is redrawn, since the sun does not move during a
+        walk, only the eye.</p>
+        <p>When the camera rests for three frames, everything returns to neutral at once, so every still, capture and photo
+        is drawn at full quality.</p>
+        <div class="try"><span class="label">Try it</span>
+          <p><b>Settings › Graphics › Frame pacing</b>: Adaptive, Fast for weak computers, or Fixed. Antialiasing is chosen there too.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="residency" role="img" aria-label="A map of houses along an avenue with the camera moving along it. Houses within the inner ring become resident with their full textures, uploaded a little each frame; they stay resident until past the outer ring; the rest draw a tiny stand-in. A budget bar shows the GPU texture memory in use against its ceiling.">
+        <div class="scr"><span class="scr-top"><i></i>Live · textures where you can see them</span></div>
+        <div class="ctl" aria-label="Choose the tier"></div>
+        <figcaption class="cap"><b>Two rings stop the flicker.</b> A house's pictures come back inside the inner ring and leave only past the outer one, so standing on a boundary does nothing.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>A house 300 m away <em>needs 64 texels.</em></h3>
+        <p>On 1904 the buildings once held most of the tab's GPU memory, wherever you stood. Now each picture is either
+        <b>resident</b>, every mip on the GPU, or <b>distant</b>: the same picture at 64 texels in the same material slot, with
+        the same sampler, so the shader is the same one and nothing recompiles.</p>
+        <p>Which is which is decided by distance with hysteresis, then under a budget, nearest first. Uploads are paced a few
+        megabytes a frame, and the stand-in draws until the full picture is up, never a black material.</p>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" aria-labelledby="mem-cap">
+        <div class="scr mem rv" role="group" aria-label="Memory readings and ceilings, by year and device">
+          <div class="mem-legend"><span><i class="sw"></i>Last reading</span><span><i class="tk"></i>Ceiling the checks hold</span></div>
+          <div class="mem-year"><h4>1812</h4>
+          <div class="mem-row" title="1812 · Desktop (full): read 787 MiB, ceiling 875 MiB" style="--v:0.3936;--c:0.4375;--i:0"><span>Desktop</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">787 ⁄ 875</span></div></div>
+          <div class="mem-row" title="1812 · Office PC, shared (balanced): read 479 MiB, ceiling 550 MiB" style="--v:0.2396;--c:0.2750;--i:1"><span>Office PC, shared</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">479 ⁄ 550</span></div></div>
+          <div class="mem-row" title="1812 · Chromebook (balanced): read 452 MiB, ceiling 500 MiB" style="--v:0.2261;--c:0.2500;--i:2"><span>Chromebook</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">452 ⁄ 500</span></div></div>
+          <div class="mem-row" title="1812 · Phone (light): read 339 MiB, ceiling 375 MiB" style="--v:0.1694;--c:0.1875;--i:3"><span>Phone</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">339 ⁄ 375</span></div></div>
+          </div>
+          <div class="mem-year"><h4>1835</h4>
+          <div class="mem-row" title="1835 · Desktop (full): read 1319 MiB, ceiling 1475 MiB" style="--v:0.6596;--c:0.7375;--i:4"><span>Desktop</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">1319 ⁄ 1475</span></div></div>
+          <div class="mem-row" title="1835 · Office PC, shared (balanced): read 681 MiB, ceiling 750 MiB" style="--v:0.3406;--c:0.3750;--i:5"><span>Office PC, shared</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">681 ⁄ 750</span></div></div>
+          <div class="mem-row" title="1835 · Chromebook (balanced): read 677 MiB, ceiling 750 MiB" style="--v:0.3386;--c:0.3750;--i:6"><span>Chromebook</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">677 ⁄ 750</span></div></div>
+          <div class="mem-row" title="1835 · Phone (light): read 521 MiB, ceiling 575 MiB" style="--v:0.2606;--c:0.2875;--i:7"><span>Phone</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">521 ⁄ 575</span></div></div>
+          </div>
+          <div class="mem-year"><h4>1904</h4>
+          <div class="mem-row" title="1904 · Desktop (full): read 1494 MiB, ceiling 1700 MiB" style="--v:0.7473;--c:0.8500;--i:8"><span>Desktop</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">1494 ⁄ 1700</span></div></div>
+          <div class="mem-row" title="1904 · Office PC, shared (balanced): read 611 MiB, ceiling 700 MiB" style="--v:0.3056;--c:0.3500;--i:9"><span>Office PC, shared</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">611 ⁄ 700</span></div></div>
+          <div class="mem-row" title="1904 · Chromebook (balanced): read 595 MiB, ceiling 675 MiB" style="--v:0.2976;--c:0.3375;--i:10"><span>Chromebook</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">595 ⁄ 675</span></div></div>
+          <div class="mem-row" title="1904 · Phone (light): read 491 MiB, ceiling 550 MiB" style="--v:0.2456;--c:0.2750;--i:11"><span>Phone</span><div class="track"><i class="bar"></i><i class="cl"></i><span class="val">491 ⁄ 550</span></div></div>
+          </div>
+          <div class="mem-axis"><span></span><div><span>0</span><span>500</span><span>1000</span><span>1500</span><span>2000 MiB</span></div></div>
+        </div>
+        <figcaption class="cap" id="mem-cap"><b>Resident memory, in MiB:</b> JS heap, array buffers, GPU buffers and GPU textures, read after the year has loaded and settled. A floor on what the device pays, since a driver's own copies are not counted.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>A ceiling <em>per year, per device.</em></h3>
+        <p>Phone tabs die of memory, not of frame time. So every year has a measured ceiling for each class of device: a
+        desktop, an office PC on integrated graphics, an emulated classroom Chromebook, and a phone at 390 × 780.</p>
+        <ul class="specs">
+          <li><b>The rule</b>Each ceiling is the reading plus 10 %, rounded up to 25 MiB.</li>
+          <li><b>Lower</b>A change that saves memory lowers its ceiling to its own reading, in the same pull request.</li>
+          <li><b>Higher</b>A change that adds memory argues its new number beside the reading that justifies it.</li>
+          <li><b>Proof</b>A self-test boots a phone with every page array kept, and must go over.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="occlusion" role="img" aria-label="A building wall drawn as two projected triangles, with boxes passing behind it. A box wholly inside one triangle is rejected; a box across the diagonal seam is drawn anyway. Beside it, the cloud machine measurement: the test took 26.5 percent of the main thread, and the town ran at 10.7 frames a second with it and 17 without.">
+        <div class="scr"><span class="scr-top"><i></i>Live · conservative occlusion</span></div>
+        <figcaption class="cap"><b>It fails open.</b> Any doubt means the object is drawn, so the test can waste a draw but can never hide something you should see.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Prove it's hidden, <em>or draw it.</em></h3>
+        <p>Before drawing an instance, the renderer may reject it behind the buildings' opaque walls, but only with a
+        proof: the whole instance box, inset two pixels, must fit inside <b>one</b> projected triangle and lie behind its plane.
+        It never combines coverage across openings, and never touches shadows or picking.</p>
+        <p>Measuring the cloud machine turned up a lesson. There the town is bound by the CPU, not the GPU: this one test took
+        26.5 % of the main thread to save the GPU a little, and with it off the town went from 10.7 to 17 frames a second.
+        A saving is only a saving on the machine that is short of that resource.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 Cloud play -->
+<section class="sys" id="cloud" aria-labelledby="h-cloud">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">06</span><span class="label sky">Cloud play</span></div>
+      <h2 class="h sm" id="h-cloud">Full detail, <em>on any screen.</em></h2>
+      <p>For the oldest classroom computer, the town can be drawn somewhere else: on a cloud machine with an NVIDIA L4, at
+      full detail, and streamed to the browser as video. The records, sources and checks stay exactly as they are; only
+      where the frame is drawn changes. It opens by invitation while it is tested.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="cloud" role="img" aria-label="Your browser asks a starter for a machine; the starter finds a free GPU machine and signs you in once. On the machine, Chrome draws the town at full detail, the GPU encodes each frame, and WebRTC streams it back to your browser, while your keys, mouse and controller travel up to it.">
+        <div class="scr"><span class="scr-top"><i></i>Live · a cloud session</span></div>
+        <figcaption class="cap"><b>The same town, the same build.</b> The machine opens the same published town you would, so nothing about the town forks for the cloud.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>A browser, <em>drawn by a browser.</em></h3>
+        <ul class="specs">
+          <li><b>Starter</b>A small service finds a free GPU machine, starts it, and hands it a one-hour sign-in pass for you, so you sign in once.</li>
+          <li><b>Machine</b>Chrome on an NVIDIA L4 draws the town; the GPU's own encoder compresses each frame; WebRTC streams it, measured at 60 frames a second and about 40 ms.</li>
+          <li><b>Input</b>Keys, mouse and controller go up the same connection. Looking is by drag, since pointer lock cannot cross the stream.</li>
+          <li><b>Tidy</b>A session lasts up to two hours and the machine deletes itself after ten idle minutes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 Clocks -->
+<section class="sys" id="clocks" aria-labelledby="h-clocks">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">07</span><span class="label amber">Light, seasons, fire</span></div>
+      <h2 class="h sm" id="h-clocks">Any hour, any season, <em>the night of the Fire.</em></h2>
+      <p>Each scene keeps its own target date. Time of day and season are viewing choices that move the sun and repaint the
+      world, never claims about a particular day; the Great Fire runs on a clock of its own.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="sun" role="img" aria-label="The sun's path across the sky over Chicago for the four season dates, mid-February, mid-April, 1 July and mid-October, with the chosen one highlighted and the sun moving along it. Daybreak, sunset and dusk are marked where they fall on that date.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the sun at 41.9° N</span></div>
+        <div class="ctl" aria-label="Choose the season"></div>
+        <figcaption class="cap"><b>Sunset in December is not the August sunset.</b> The named times are solved against the sun on the date in force: the scene's, the season's, or a jaunt stop's.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>The sun on <em>the date in force.</em></h3>
+        <ul class="specs">
+          <li><b>Hours</b>Local mean solar time at the town's longitude: no railway time existed in 1812 or 1835, and a sundial's noon is what those hours mean. The slider moves in ten-minute steps.</li>
+          <li><b>Named</b>Daybreak and sunset put the whole disc just clear of a level horizon; dusk is the end of civil twilight, when the lamps are wanted indoors.</li>
+          <li><b>Seasons</b>Mid-April, mid-October and mid-February (never Christmas). Ground and leaves are repainted by a few uniform writes into shaders that already carry the code: no recompile.</li>
+        </ul>
+        <div class="try"><span class="label">Try it</span>
+          <pre class="code">await town.timeOfDay.set('dusk');
+await town.season.set('winter');</pre>
+        </div>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv" data-dia="fire" role="img" aria-label="The fire clock: a timeline from a quarter hour before the O'Leary barn caught on Sunday evening, 8 October 1871, to four in the morning on Tuesday, with the Great Fire jaunt's twelve stops marked at their hours, from the barn at 9 pm to the old cemetery at 6:30 pm on Monday. A red line burns down the timeline at the chosen speed.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the fire clock</span></div>
+        <div class="ctl" aria-label="Choose the speed"></div>
+        <figcaption class="cap"><b>Real time is a choice too.</b> At 1× the fire takes the thirty-one hours it took; at 900× it crosses the city in about two minutes. The stops are the Great Fire jaunt's, each at its hour and its place.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Walk the city <em>while it burns.</em></h3>
+        <p>In 1871 free roam, the Fire runs on a clock you control: start at the O'Leary barn as it catches, follow the front in
+        real time, speed it up so you can walk ahead of it, or jump to any of the jaunt's moments. The clock can also put you
+        on a street just outside the burning area, a few minutes ahead of the front, facing the way it comes.</p>
+        <p>The sky, the crowd in the streets, what burns and what is already ash all read the same clock.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 Hands on -->
+<section class="sys" id="hands" aria-labelledby="h-hands">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">08</span><span class="label sky">Hands on</span></div>
+      <h2 class="h sm" id="h-hands">Small systems, <em>big conveniences.</em></h2>
+    </div>
+    <div class="sys-cards rv">
+      <article><svg class="ic" viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 3.8 5.2l-1 3a2 2 0 0 1-3.4.7L15 15H9l-2.4 2.9a2 2 0 0 1-3.4-.7l-1-3A4 4 0 0 1 6 9zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>
+        <h4>Game controllers</h4><p>Any pad the browser knows, Bluetooth or cable, with no setting: the first press is the opt-in. In town the sticks walk and look; the buttons press the keys the keyboard already has, so a controller can never mean something the keyboard does not. In a menu, the D-pad moves focus to the nearest key.</p></article>
+      <article><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 19h14"/></svg>
+        <h4>A year, offline</h4><p>A year can be kept on the device before a class: a service worker downloads the year's pack, checking every file against its hash. Later visits fetch only what changed, in the background, while the installed files keep serving.</p></article>
+      <article><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>
+        <h4>Worker threads</h4><p>Procedural geometry is built on a small pool of module workers, one fewer than the cores up to a cap, with results returned by transfer so nothing is copied home. With no workers, or <code>?jobs=0</code>, the same kernels run on the main thread: it degrades, never drops a layer.</p></article>
+    </div>
+    <div class="sys-row" style="margin-top:clamp(36px,5vw,56px)">
+      <div class="copy rv">
+        <h3>The console <em>handle.</em></h3>
+        <p>The app's own checks drive it through one object on the page, and so can you. Open a year, open the browser's
+        console, and look around.</p>
+        <p><a class="btn ghost" href="../technicians/#links">Every link the app reads <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      </div>
+      <pre class="code rv" style="--d:1"><i>// In the browser console, with a year open</i>
+const town = window.__chicago4d;
+town.device;                 <i>// what the profile read, and the class it chose</i>
+town.residency;              <i>// which pictures are on the GPU, and the budget</i>
+town.jobs;                   <i>// worker threads, or why there are none</i>
+town.sound.state;            <i>// the buses and their gains</i>
+town.streetTalk.state;       <i>// the conversation you are overhearing</i>
+await town.timeOfDay.set('sunset');
+await town.season.set('fall');</pre>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight" aria-labelledby="more" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sr-only" id="more">More for technicians</h2>
+    <div class="xlinks rv">
+      <a href="../technicians/"><span>Technicians</span><b>How the dataset is built</b><small>Records, generators, the component kits and the gate of checks.</small></a>
+      <a href="../architecture/"><span>Architecture</span><b>Every kit, part by part</b><small>The sixteen kits' parts and measures, and every building built on them.</small></a>
+      <a href="../world/"><span>World</span><b>What the renderer draws</b><small>Light, weather, seasons, trees, water and the two fires, in films.</small></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec launch" id="launch" aria-labelledby="launch-title">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <span class="label">Destination controls · all cleared for entry</span>
+      <h2 class="h" id="launch-title">See it running. <em>Pick a year.</em></h2>
+      <p>Open a year with the console open, and watch the systems work.</p>
+    </div>
+    <div class="launch-years four rv"><a class="launch-year" href="../4d/#1812"><b>1812</b><span>Fort Dearborn<em>14 Aug 1812</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="../4d/#1835"><b>1835</b><span>The river town<em>1 Jul 1835</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="../4d/#1871"><i class="dev-tag">In development</i><b>1871</b><span>Before the Fire<em>8 Oct 1871</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="../4d/#1904"><b>1904</b><span>Prairie Avenue<em>1 Jul 1904</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    <div class="launch-main rv"><a class="btn go" href="../4d/">Enter 4D Chicago <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <p class="launch-fine">Opens the Temporal Observatory · pick a destination · W A S D to walk, or the thumb stick on a phone</p>
+  </div>
+</section>
+
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-contact">
+      <div>
+        <h4>Bring us a place, a picture or a correction.</h4>
+        <p>A family photograph of a Prairie Avenue house, an ancestor in the 1835 town, a mistake you found on a card, or a class that would like a visit.</p>
+      </div>
+      <a class="btn go" href="../contact/">Contact us <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>CHICAGO <b>4D</b></a>
+        <p>A researched reconstruction of early Chicago. The machine is fiction; the town is real research.</p>
+      </div>
+      <div class="foot-cols five">
+        <div><h5>Players</h5><ul><li><a href="../players/">Overview</a></li><li><a href="../jaunts/">Jaunts</a></li><li><a href="../people/">People</a></li><li><a href="../rides/">Horses &amp; boats</a></li><li><a href="../world/">World</a></li></ul></div>
+        <div><h5>Educators</h5><ul><li><a href="../educators/">Overview</a></li><li><a href="../educators/#levels">Reading levels</a></li><li><a href="../educators/#class">In the classroom</a></li><li><a href="../jaunts/#catalogue">Every jaunt</a></li></ul></div>
+        <div><h5>Historians</h5><ul><li><a href="../historians/">Overview</a></li><li><a href="../evidence/">Evidence</a></li><li><a href="../research/">Research</a></li><li><a href="../prairie-1904/viewer/">Prairie Avenue atlas</a></li><li><a href="../pre-fire/viewer/">Before the Fire</a></li></ul></div>
+        <div><h5>Technicians</h5><ul><li><a href="../technicians/">Overview</a></li><li><a href="../systems/">Systems</a></li><li><a href="../extend/">Extend</a></li><li><a href="../technicians/#library">The library</a></li><li><a href="../technicians/#work">Work with it</a></li><li><a href="../technicians/#links">Every link</a></li><li><a href="https://github.com/kevinrhaas/chicago">Source on GitHub</a></li></ul></div>
+        <div><h5>More</h5><ul><li><a href="../eras/">Eras</a></li><li><a href="../4d/">Enter 4D Chicago</a></li><li><a href="../contact/">Contact</a></li><li><a href="https://polecat.live/">polecat.live</a></li></ul></div>
+      </div>
+      <div class="lab"><span>Confluence Laboratory · Wolf Point aperture</span><span>Every surface carries its evidence</span></div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="player" id="player" aria-label="Film">
+  <div class="player-bar"><span id="player-title">4D Chicago</span><button type="button" data-close aria-label="Close the film"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <video controls playsinline preload="none"></video>
+</dialog>
+</body>
+</html>

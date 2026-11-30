@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extend — 4D Chicago</title>
+<meta name="description" content="How to extend 4D Chicago: pin an old map to the ground, write and change a building from its JSON record, phases and versions, streets and street furniture laid by rule, people's days and jaunts, the provenance gate, and the open glTF and sidecar files to build your own world on. Live diagrams and a live building viewer.">
+<meta name="theme-color" content="#0A1426">
+<meta property="og:title" content="Extend — 4D Chicago">
+<meta property="og:description" content="How to extend 4D Chicago: pin an old map to the ground, write and change a building from its JSON record, phases and versions, streets and street furniture laid by rule, people's days and jaunts, the provenance gate, and the open glTF and sidecar files to build your own world on. Live diagrams and a live building viewer.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://chicago.polecat.live/media/match/g2135-a.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%230A1426' stroke='%238CF5A8'/%3E%3Cpath d='M30 20H20L10 10M20 20L10 30' fill='none' stroke='%238CF5A8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/barlow-semi-condensed-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/show.css">
+<link rel="stylesheet" href="../css/systems.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../js/show.js" defer></script>
+<script src="../js/systems.js" defer></script>
+<script src="../js/extend.js" defer></script>
+<script type="importmap">{"imports":{"three":"../4d/walk/vendor/three-0.185.1/three.module.js","three/addons/":"../4d/walk/vendor/three-0.185.1/addons/"}}</script>
+<script type="module" src="../js/extend-viewer.js"></script>
+</head>
+<body data-page="extend" data-section="technicians">
+<a class="skip" href="#main">Skip to content</a>
+<div class="field" aria-hidden="true"></div>
+
+<header class="bar" id="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../" aria-label="4D Chicago, home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>CHICAGO <b>4D</b></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="menu" id="menu" aria-label="Site">
+      <a href="../players/">Players</a>
+      <a href="../educators/">Educators</a>
+      <a href="../historians/">Historians</a>
+      <a href="../technicians/">Technicians</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="../eras/">Eras</a>
+      <a class="menu-contact" href="../contact/">Contact</a>
+    </nav>
+    <span class="status" aria-hidden="true"><i></i>4 ERAS ONLINE</span>
+  </div>
+</header>
+<nav class="subnav" aria-label="Technicians pages"><div class="wrap"><a href="../technicians/">Overview</a><a href="../systems/">Systems</a><a href="../extend/">Extend</a><a href="../technicians/#links">Every link</a><a href="../architecture/">Architecture</a></div></nav>
+
+
+
+<main id="main">
+
+<section class="sys-hero" aria-labelledby="t">
+  <figure class="dia-bg" data-dia="xhero" aria-hidden="true"><div class="scr" style="position:absolute;inset:0;background:none;box-shadow:none;border-radius:0"></div></figure>
+  <div class="wrap">
+    <div class="sys-hero-in">
+      <span class="label" style="color:#E58B7E">For technicians · Extend</span>
+      <h1 id="t">Write a record. <em>Get a town.</em></h1>
+      <p class="lede">On the Technicians page a building's JSON is labelled “a record, not a model”. That is the whole
+      design: nobody models a house in 4D Chicago. They write down what is known about it, and commands build it, place
+      it, check it and publish it. This is the toolkit, end to end: pinning old maps to the ground, writing and changing a
+      building, laying out streets and what stands on them, adding people and walks, the rules that keep it honest, and
+      the open files your own world can be built on.</p>
+      <div class="acts"><a class="btn go" href="#loop">Start with the loop <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><a class="btn ghost" href="https://github.com/kevinrhaas/chicago/tree/dev/chicago/4d">The repository <svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight" aria-label="The toolkit on this page">
+  <div class="wrap">
+    <nav class="sys-index rv" aria-label="Toolkit">
+      <a href="#loop"><span class="n">01</span><b>The loop</b><small>Sources, records, generators, the gate and the town.</small><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></a>
+      <a href="#ground"><span class="n">02</span><b>The ground</b><small>Pin an old map to the earth, and add a district.</small><svg class="ic" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/></svg></a>
+      <a href="#building"><span class="n">03</span><b>A building</b><small>Write one, change it, bake it.</small><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6M6 10v10h12V10M10 20v-5h4v5"/></svg></a>
+      <a href="#time"><span class="n">04</span><b>Over time</b><small>Phases, scene dates, and versions side by side.</small><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></a>
+      <a href="#streets"><span class="n">05</span><b>Streets and things</b><small>Street paths, and lamps, hydrants and poles laid by rule.</small><svg class="ic" viewBox="0 0 24 24"><path d="M8 21V7a3 3 0 0 1 6 0M14 7h3l-1.5 3h-3zM6 21h6"/></svg></a>
+      <a href="#people"><span class="n">06</span><b>People and walks</b><small>A person's day, and a jaunt in one file.</small><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M12 9v6M8 21l4-6 4 6M8 12h8"/></svg></a>
+      <a href="#rules"><span class="n">07</span><b>The rules</b><small>Grades, sources, liberties, and what the gate refuses.</small><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></a>
+      <a href="#build"><span class="n">08</span><b>Build on it</b><small>The open files, a live viewer, and the contract.</small><svg class="ic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13 5l-2 14"/></svg></a>
+    </nav>
+  </div>
+</section>
+
+<!-- 01 The loop -->
+<section class="sys" id="loop" aria-labelledby="h-loop">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">01</span><span class="label">The loop</span></div>
+      <h2 class="h sm" id="h-loop">You never edit a mesh. <em>You edit what is known.</em></h2>
+      <p>The repository holds four kinds of thing: the research, as source records; the records that cite it; the code
+      that turns records into meshes and the sidecars that describe them; and the renderer that draws both. Change a
+      record and run the command, and the gate checks everything before it ships. The same record always builds the same
+      model.</p>
+    </div>
+    <figure class="dia rv" data-dia="loop" role="img" aria-label="Six stages left to right: Sources, Records, Generators, Mesh and sidecar, The gate, The town. Coloured packets, a house, a person, a street, a jaunt and street lamps, move through them. One packet, a house with no source, is refused at the gate and sent back to the records.">
+      <div class="scr"><span class="scr-top"><i></i>Live · from a source to the town</span></div>
+      <figcaption class="cap"><b>Every kind of thing takes the same road.</b> A house, a soldier's day, a street, a walk and a district's lamps all start as records and reach the town only through the gate. A value that claims a source the catalogue does not hold is sent back.</figcaption>
+    </figure>
+    <div class="sys-row" style="margin-top:clamp(36px,5vw,56px)">
+      <div class="copy rv">
+        <h3>One repository, <em>a handful of commands.</em></h3>
+        <ul class="specs">
+          <li><b>data/</b>The records: structures, streets, scenes, people, jaunts, terrain, and the 791 sources they cite.</li>
+          <li><b>generators/</b>Twenty archetypes and the 1904 component kits. Each has a plain-Python parameter module and a Blender builder.</li>
+          <li><b>tools/</b>The compilers, the layers laid by rule, and the gate.</li>
+          <li><b>renderers/web/</b>The three.js town. It reads meshes and sidecars, never the raw records.</li>
+          <li><b>docs/</b>The contracts: the mesh and sidecar format, provenance, liberties, jaunt authoring.</li>
+        </ul>
+      </div>
+      <pre class="code rv" style="--d:1"><i># everything runs from chicago/4d</i>
+git clone https://github.com/kevinrhaas/chicago
+cd chicago/chicago/4d
+
+python3 tools/compile_scene.py --scene 1835  <i># records → sidecars, no Blender</i>
+tools/bake.sh --only heacock_house_monroe    <i># record → .glb, in its pinned Blender</i>
+python3 tools/compile_jaunts.py              <i># jaunts → compiled stories</i>
+./tools/check.sh --part 1/4                  <i># the gate, in four parts</i>
+bash tools/publish.sh                        <i># the publishable tree → site/4d/</i>
+cd ../../site &amp;&amp; python3 -m http.server      <i># then open /4d/1835/</i></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 02 The ground -->
+<section class="sys" id="ground" aria-labelledby="h-ground">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">02</span><span class="label sky">The ground</span></div>
+      <h2 class="h sm" id="h-ground">Pin an old map <em>to the earth.</em></h2>
+      <p>Every coordinate in town is metres east and north of one point: the forks of the Chicago River at Wolf Point,
+      read from the 1834 Wright survey and cross-checked against Hathaway's map of the same year. A new map joins the
+      town through ground-control points, street crossings you can find both on the scan and on today's streets.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="georef" role="img" aria-label="Left, the 1834 scan in pixels with its control points. Right, the ground in UTM metres with the same crossings from OpenStreetMap. Each pin flies across through the affine fit, the scan's pixel grid is carried onto the ground skewed and rotated, and red residual lines show how far each fitted pin lands from today's crossing.">
+        <div class="scr"><span class="scr-top"><i></i>Live · data/traces/gcp</span></div>
+        <div class="ctl"></div>
+        <figcaption class="cap"><b>The real pins and the real fit.</b> Five crossings on Hathaway's 1834 sheet, eight on Wright's, matched to OpenStreetMap nodes and fitted by least squares. The 1834 paper stretched unevenly, so nothing traced from it claims better than about 20 m.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Add a map, <em>then a district.</em></h3>
+        <ol class="steps">
+          <li><b>Pin it.</b><span> In <code>data/traces/gcp/&lt;map&gt;_gcps.json</code>, record the scan (its IIIF address, the working size, a checksum) and each pin: the crossing, its pixel, and the OpenStreetMap node it matches.</span></li>
+          <li><b>Fit it.</b> An affine fit, least squares, from pixels to UTM zone 16N (EPSG:26916), with its RMS and every pin's residual written beside it.</li>
+          <li><b>Trace it.</b> What the map shows goes into the layer it feeds: street centrelines, lot lines, block numbers, the shore, each traced line citing the map.</li>
+          <li><b>Open the district.</b> A year is a scene file: its date, its terrain, its hour, where a visitor arrives and its named viewpoints. The structures whose dated phases cover that date join it.</li>
+        </ol>
+        <pre class="code"><i>// data/traces/gcp/hathaway_1834_gcps.json, one pin</i>
+{ "id": "HA", "map_feature": "Canal St &amp; Lake St",
+  "pixel": [1122, 2218],
+  "modern": { "osm_node_ids": [258020603],
+              "utm_e": 446913.03, "utm_n": 4637287.42 },
+  <b>"residual_m": 12.6</b> }</pre>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <pre class="code rv"><i>// data/scenes/1904.json (trimmed)</i>
+{ "id": "1904", "title": "Prairie Avenue, summer 1904",
+  <b>"target_date": "1904-07-01"</b>,
+  "terrain_epoch": "e1871_postfire",
+  "lighting": { "local_time": "10:30" },
+  "spawn": { "local_e": 1410.12, "local_n": -3218.01, "yaw_deg": 264.94 },
+  "anchors": [{ "id": "glessner_house",
+    "label": "Prairie at Eighteenth, facing the Glessner lot at 1800 Prairie",
+    "local_e": 1410.12, "local_n": -3218.01, "yaw_deg": 264.94 }, …],
+  "layers": ["terrain", "water", "street_grid", "street_trees",
+             "street_furniture", "front_yards", "back_yards", "humans", …] }</pre>
+      <div class="copy rv" style="--d:1">
+        <h3>A year is <em>one small file.</em></h3>
+        <p>The scene names the date every record is resolved against, the terrain epoch it stands on (the ground is
+        generated per epoch from surveys and soundings), the hour the sun is computed for, and the layers it draws.
+        Anchors are camera positions, not claims: the gate measures every one against the year's heightfield, so none
+        floats or stands in the river.</p>
+        <p>A scene can also list <code>structure_ids</code> outright. A broad date range is then no longer enough to bring a
+        building into a district it does not belong to.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 A building -->
+<section class="sys" id="building" aria-labelledby="h-building">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">03</span><span class="label amber">A building</span></div>
+      <h2 class="h sm" id="h-building">Write a building. <em>Then change it.</em></h2>
+      <p>A building is one file in <code>data/structures/</code>. It names an archetype, the generator that knows its
+      kind, and hands it what the sources say: dated phases, a position, a footprint and a form, each value with its
+      confidence and its sources. Russel Heacock's house is a good first read. In the spring of 1835 he built it on what
+      he took to be his lot, found it standing in Monroe Street, and moved it on rollers (Andreas, 1884).</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="recipe" role="img" aria-label="Left, the record's form block: archetype frame_dwelling, stories, wall height, roof type, pitch, plan, bays and chimneys. Right, an isometric sketch of the house those values describe. Buttons change stories, wall height, bays and pitch; a combination the archetype cannot build turns the sketch red with the reason.">
+        <div class="scr"><span class="scr-top"><i></i>Live · the archetype's own limits</span></div>
+        <div class="ctl"></div>
+        <figcaption class="cap"><b>Try a half storey on a 2.9 m wall.</b> The parameter module refuses it, because a half storey needs 2.1 m of headroom over its knee wall. These are the bands written in <code>frame_dwelling_params.py</code>; the sketch only stands in for the Blender mesh.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>The record asks; <em>the archetype checks.</em></h3>
+        <p>Each archetype is two halves. The parameter module is plain Python: it reads a phase, derives what the record
+        leaves out (a bay count from the frontage, a wing from an L-shaped footprint), and refuses what cannot stand.
+        The builder runs in a pinned Blender and makes the mesh. The gate imports every parameter module on every
+        commit, so a record its archetype cannot build never merges.</p>
+        <ul class="specs">
+          <li><b>Frame</b>frame_dwelling (272 records), frame_storefront (135), frame_tavern (27), outbuilding (245).</li>
+          <li><b>Older</b>log_dwelling (82), fort_structure and palisade for Fort Dearborn, camps and lodges, bridges, piers.</li>
+          <li><b>1904</b>The Prairie Avenue houses are built from sixteen component kits: a house names its parts, the kits supply stone, brick, windows and cornices.</li>
+        </ul>
+        <div class="try"><span class="label">Try it</span>
+          <pre class="code">cp data/structures/heacock_house_monroe.json \
+   data/structures/my_house.json      <i># new id, name, position, form</i>
+tools/bake.sh --only my_house          <i># refuses an id no record has</i>
+python3 tools/compile_scene.py --scene 1835</pre>
+          <p>Then open <code>/4d/1835/?nav=inspect:my_house</code> on your local copy to see its card.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <figure class="dia rv">
+        <div class="kitpair"><div><img src="../media/match/g2135-a.jpg" alt="Glessner House from the north-east, J. W. Taylor photograph no. 2135" loading="lazy"><span>Taylor, c. 1887–89</span></div><div><img src="../media/match/g2135-r.jpg" alt="Glessner House built from the kits, drawn through the photograph's camera" loading="lazy"><span>Built from the kits</span></div></div>
+        <figcaption class="cap"><b>Built from parts, checked against the photograph.</b> Glessner House from J. W. Taylor's camera position, and the town's house drawn through the same camera.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Change one part, <em>every house follows.</em></h3>
+        <p>On Prairie Avenue the shared parts live in the kits: the metric rules every part obeys, stone and its joints,
+        face brick recipes, roof coverings and forms, windows, entrances, bays, cornices, ironwork, chimneys. A record
+        chooses its parts and their sizes. Change a kit and every house that uses it is rebuilt, then checked against its
+        photographs again.</p>
+        <p><a class="btn ghost" href="../architecture/">Every kit, part by part <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 Over time -->
+<section class="sys" id="time" aria-labelledby="h-time">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">04</span><span class="label">Over time</span></div>
+      <h2 class="h sm" id="h-time">One record, <em>every year it stood.</em></h2>
+      <p>A record holds phases, each with its documented range. For a scene's date exactly one phase may cover it, and the
+      build makes one mesh per phase, named <code>&lt;id&gt;__&lt;phase&gt;</code>. Outside every range the building is simply
+      not there: no stand-in, no placeholder.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="phases" role="img" aria-label="A timeline from 1806 to 1910 with three records: the Sauganash with a log phase from 1829 and a frame phase from 1831 to 1851, Heacock's house in 1835, and Glessner House from 1887. A cursor moves between the four scene dates, 1812, 1835, 1871 and 1904, and shows which phase each resolves.">
+        <div class="scr"><span class="scr-top"><i></i>Live · a scene date resolves a phase</span></div>
+        <div class="ctl"></div>
+        <figcaption class="cap"><b>The Sauganash in 1835 is its 1831 frame building,</b> white with blue shutters as Juliette Kinzie remembered it; in 1812 and after its 1851 end it is absent. Bars are coloured by the range's grade.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>Versions, <em>side by side.</em></h3>
+        <p>To try another reading of a building without touching the default, add a version:
+        <code>data/structures/versions/&lt;id&gt;/&lt;label&gt;.json</code>, a whole record plus a <code>version</code> block.
+        It bakes to its own mesh and compiles to its own sidecar, and an address swaps exactly that one building.</p>
+        <div class="try"><span class="label">Try it</span>
+          <p>Open two tabs and compare: <a href="../4d/1904/?anchor=glessner_house&amp;structure=glessner_house&amp;version=v3"><code>?structure=glessner_house&amp;version=v3</code></a> and <a href="../4d/1904/?anchor=glessner_house&amp;structure=glessner_house&amp;version=default"><code>version=default</code></a>. Glessner House carries three versions today.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 Streets and things -->
+<section class="sys" id="streets" aria-labelledby="h-streets">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">05</span><span class="label amber">Streets and things</span></div>
+      <h2 class="h sm" id="h-streets">Write the rule, <em>not the lamp.</em></h2>
+      <p>Streets are centreline paths in the same metres, with a corridor, a travelled track, a surface and their
+      grades; 1835's corridors are 80 ft because the town's by-laws of 4 December 1833 say so. The things along them are
+      not placed by hand. A tool lays them from the street grid by rule, after the photographed ones, and writes every
+      item with its grade and the liberty it falls under.</p>
+    </div>
+    <div class="sys-row">
+      <figure class="dia rv" data-dia="furniture" role="img" aria-label="A plan of one Prairie Avenue block with houses, coach houses, parkway elms and carriage walks. Seven rules run in turn: a photographed lamp, corner lamps, lamps every 160 feet staggered, two lamps sliding clear of an elm and a carriage walk, a stretch seen empty in a photograph losing its lamps, hydrants, and utility poles with wires in the alleys.">
+        <div class="scr"><span class="scr-top"><i></i>Live · lay_prairie_1904_street_furniture.py</span></div>
+        <figcaption class="cap"><b>Seven rules, one block, to scale.</b> The real tool runs them over the whole 1904 district and records which lamps the photographs show and which the rules supplied.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>The rule <em>is the data.</em></h3>
+        <p>The numbers the tool uses are written in the layer it writes, so a reader can see what was measured and what was
+        assumed, and the file says not to hand-edit it: change the rule and run the tool again.</p>
+        <pre class="code"><i>// data/street_furniture/1904.json · placement</i>
+"gas_lamp": {
+  "liberty": "L-prairie-street-lamps-3199",
+  "corner_inset_ft": 1.5, "walk_offset_m": 0.4,
+  <b>"spacing_ft": 160.0</b>, "corner_clear_m": 14.0,
+  "tree_clear_m": 1.6, "pictured_empty": [ … ] },
+"utility_pole": { <b>"spacing_m": 34.0</b>, "clearance": { … } }</pre>
+        <pre class="code"><i>// data/streets/1835.json · one street</i>
+{ "id": "south_water", "name_1835": "South Water Street",
+  "name_2026": "Wacker Drive",
+  "path_local_enu_m": [[100, -101], [120, -57], …],
+  <b>"corridor_width_m": 24.384</b>, "track_width_m": 10.5,
+  "surface": "graded_earth", "geometry_confidence": "attested" }</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 People and walks -->
+<section class="sys" id="people" aria-labelledby="h-people">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">06</span><span class="label sky">People and walks</span></div>
+      <h2 class="h sm" id="h-people">People who keep <em>their own hours.</em></h2>
+      <p>Each person in a year is one instance file: who they are, what they look like (an asset from the people library),
+      where they stand, and a day of dated spans saying where they are and what they are doing. Their stories, and what a
+      visitor can ask them, come from the same records.</p>
+    </div>
+    <div class="sys-row">
+      <pre class="code rv"><i>// data/humans/instances/1812/hi_adams_george_1812.json (trimmed)</i>
+{ "id": "hi_adams_george_1812", "scene": "1812",
+  "person_id": "adams_george",
+  "appearance": { "asset_id": "private_first_infantry_1812" },
+  "placement": { "local_e": 1151.8, "local_n": 202.7, "heading_deg": 90 },
+  "behaviour": {
+    "quarters": "first_fort_dearborn_soldiers_barracks_sw",
+    "day": [{ "dates": { "months": [11, 12, 1, 2, 3] },
+      "spans": [{ <b>"from": 0, "to": 5.5</b>, "indoors": false,
+        "activity": "walk", "duty": true,
+        "doing": "on sentry before the main gate, walking his
+                  post east along the pickets" }, …] }] } }</pre>
+      <div class="copy rv" style="--d:1">
+        <h3>A day <em>is a list of spans.</em></h3>
+        <p>Hours run from midnight; a span can be outdoors at a point, walking to another, or indoors in a named building.
+        Days can differ by month, so a winter sentry's night is not a summer one. Systems shows a whole day played out.</p>
+        <p><a class="btn ghost" href="../systems/#talk">A person's day, live <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <pre class="code rv"><i>// data/jaunts/new-in-chicago.json · the first stop</i>
+{ "id": "arrival",
+  "destination": { "kind": "structure", "id": "sauganash_hotel" },
+  "text": "Begin outside the Sauganash. Recalling 1831, Juliette
+    Kinzie described a white two-storey house with blue shutters. …",
+  "read_s": 19,
+  "links": [{ "kind": "person", "id": "kinzie_juliette", … }],
+  <b>"evidence": ["sauganash", "continuity", "outing", "mk-sauganash"]</b>,
+  "next": "mail-corner" }</pre>
+      <div class="copy rv" style="--d:1">
+        <h3>A walk <em>is one file.</em></h3>
+        <p>A jaunt lives in <code>data/jaunts/</code>: stops with a destination (a structure, anchor, crossing, person or
+        business), 25 to 60 words each (up to 150 in a long-form story), the evidence behind every stop, optional choices
+        with their effects, endings and a keepsake. Unknown fields are refused, and a content change never carries engine
+        code.</p>
+        <div class="try"><span class="label">Try it</span>
+          <pre class="code">python3 tools/compile_jaunts.py       <i># checks and compiles every jaunt</i>
+python3 tools/test_compile_jaunts.py</pre>
+          <p>Then choose <b>Jaunts › Preview the route</b> in your local copy. <code>docs/JAUNTS-AUTHORING.md</code> lists every field.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 The rules -->
+<section class="sys" id="rules" aria-labelledby="h-rules">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">07</span><span class="label">The rules</span></div>
+      <h2 class="h sm" id="h-rules">Easy to extend. <em>Hard to fool.</em></h2>
+      <p>Adding to the town takes a record and a command. What makes the result worth walking through is that every value
+      says how it is known, every source is a record of its own, and anything made up is numbered and explained.</p>
+    </div>
+    <div class="sys-cards rv">
+      <article><svg class="ic" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M5 12l4 4 10-10"/></svg><h4>Attested</h4><p>Read from a source that resolves in <code>data/sources/</code>: 791 records, each with its tier, its rights, and what it does and does not supply.</p></article>
+      <article><svg class="ic" viewBox="0 0 24 24" style="color:var(--hazard)"><path d="M12 4v10M12 18v2"/></svg><h4>Inferred</h4><p>Reasoned from evidence, with the reasoning written in the record's note and claimed in the liberties.</p></article>
+      <article><svg class="ic" viewBox="0 0 24 24" style="color:#E58B7E"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></svg><h4>Reconstructed</h4><p>Built to a stated rule where nothing survives, numbered in <code>docs/LIBERTIES.md</code>, and never presented as evidence.</p></article>
+    </div>
+    <div class="sys-row" style="margin-top:clamp(36px,5vw,56px)">
+      <div class="copy rv">
+        <h3>What the gate <em>refuses.</em></h3>
+        <ul class="specs">
+          <li><b>No source</b>An attested value whose source id is not in the catalogue.</li>
+          <li><b>Unbuilt</b>A value no generator builds, unless it says what the mesh does instead; those owe a liberty.</li>
+          <li><b>Unclaimed</b>An inferred or reconstructed value no liberty claims.</li>
+          <li><b>Unbuildable</b>A record its archetype refuses, like the half storey above.</li>
+          <li><b>Stale</b>A sidecar that no longer matches its record.</li>
+          <li><b>Rights</b>An asset derived from a source whose rights are not cleared.</li>
+          <li><b>Off the ground</b>A building that does not land on its year's terrain, or an anchor off the heightfield.</li>
+        </ul>
+      </div>
+      <div class="copy rv" style="--d:1">
+        <h3>The confidence <em>rides in the mesh.</em></h3>
+        <p>Every vertex of every building carries <code>_CONFIDENCE</code>: 0 for attested, 0.5 inferred, 1 reconstructed,
+        taken from the values that made that geometry. When several values make one piece, the least confident wins: a wall
+        whose height is a guess is a guessed wall, even if we know it was white. Any engine can read it; the viewer below
+        colours a building by it.</p>
+        <p><a class="btn ghost" href="https://github.com/kevinrhaas/chicago/blob/main/chicago/4d/docs/PROVENANCE.md">How a fact gets in <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 Build on it -->
+<section class="sys" id="build" aria-labelledby="h-build">
+  <div class="wrap">
+    <div class="sys-head rv">
+      <div class="chap"><span class="num">08</span><span class="label amber">Build on it</span></div>
+      <h2 class="h sm" id="h-build">Build your own world <em>on these files.</em></h2>
+      <p>Everything the town draws is published as plain files: a sidecar index for each year, a sidecar for each
+      structure, and a compressed glTF for each phase. No API and no key; they are the files the town itself loads. A
+      world builder, a museum kiosk or a class project can read them directly, or fork the repository and add records of
+      its own.</p>
+    </div>
+    <div class="vw rv" id="viewer">
+      <div class="vw-bar">
+        <label>Year <select id="vw-year"><option>1835</option><option>1904</option><option>1812</option><option>1871</option></select></label>
+        <label class="grow">Structure <select id="vw-b" disabled><option>Loading…</option></select></label>
+        <button type="button" class="vw-btn" id="vw-3d" disabled>Load the mesh</button>
+        <button type="button" class="vw-btn" id="vw-conf" aria-pressed="false" hidden>Colour by confidence</button>
+      </div>
+      <div class="vw-main">
+        <div class="vw-stage scr"><span class="scr-top"><i></i>Live · the published town's own files</span><canvas class="vw-plan" aria-label="The structure's footprint, from its sidecar."></canvas>
+          <div class="vw-legend" hidden><span style="--c:#8CF5A8">attested</span><span style="--c:#E8C547">inferred</span><span style="--c:#E58B7E">reconstructed</span></div></div>
+        <div class="vw-card"><p class="vw-note-in">Pick a year and a structure.</p></div>
+      </div>
+      <p class="vw-note">Reading the published town…</p>
+      <pre class="code" id="vw-src"></pre>
+    </div>
+    <div class="sys-row" style="margin-top:clamp(48px,7vw,88px)">
+      <figure class="dia rv" data-dia="contract" role="img" aria-label="Left, a building in its own glTF frame: Y up, metres, the footprint's (0, 0) corner at the origin, u along plus X and north along minus Z. Right, the town's plan with north up: the footprint turns clockwise by its rotation and is placed at its local east and north, inside a 20 metre uncertainty ring, 3.73 km from the datum.">
+        <div class="scr"><span class="scr-top"><i></i>Live · docs/GLB-CONTRACT.md</span></div>
+        <figcaption class="cap"><b>Each mesh is authored about its own origin</b>, so a building can move when its position firms up without being rebuilt. The sidecar places it; here, 1945 Prairie Avenue.</figcaption>
+      </figure>
+      <div class="copy rv" style="--d:1">
+        <h3>The contract, <em>in full.</em></h3>
+        <ul class="specs">
+          <li><b>Container</b>Binary glTF 2.0, Y-up, right-handed, metres. Web copies use meshopt compression and quantised positions.</li>
+          <li><b>Origin</b>The footprint polygon's (0, 0), the point the record's position names; y = 0 at the foot of the walls.</li>
+          <li><b>Axes</b>Polygon u → +X, v → −Z. Town east → +X, north → −Z, from the datum at the forks.</li>
+          <li><b>Rotation</b><span>Degrees clockwise from grid north: <code>rotation.y = −deg × π ⁄ 180</code>.</span></li>
+          <li><b>Identity</b><span>One node per phase, <code>&lt;id&gt;__&lt;phase&gt;</code>, with <code>extras</code> holding the structure and phase ids.</span></li>
+          <li><b>Height</b>Stand it on the year's heightfield; bridges stand on the water.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sys-row flip">
+      <pre class="code rv"><i>// Any page, any three.js. The files allow any origin.</i>
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const base = 'https://chicago.polecat.live/4d/data/';
+const index = await (await fetch(base + 'sidecars/1835/index.json')).json();
+const entry = index.structures.find(s =&gt; s.id === 'sauganash_hotel');
+const card  = await (await fetch(base + entry.sidecar)).json();
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const node = (await loader.loadAsync(base + card.asset)).scene;
+const p = card.placement;                     <i>// metres from the datum</i>
+node.position.set(p.local_e, 0, -p.local_n);  <i>// y from your ground</i>
+node.rotation.y = -p.rotation_deg * Math.PI / 180;
+world.add(node);   <i>// card.attributes and card.citations for its label</i></pre>
+      <div class="copy rv" style="--d:1">
+        <h3>A dozen lines <em>to a building.</em></h3>
+        <p>That is the whole of it for one building, and a loop over the index gives you a year: 765 structures in 1835,
+        286 in 1904. Each card brings its grade, its dated range, its values with their confidences and its citations, so
+        whatever you build can show where it came from.</p>
+        <p>To add to the town itself rather than beside it, open a pull request against <code>dev</code>. Changes
+        appear on the preview first and reach the public town when promoted. The code is GPL-3.0; assets from outside are
+        listed with their licences in <code>assets/LICENSES.md</code>.</p>
+        <p><a class="btn ghost" href="../contact/">Tell us what you build <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight" aria-labelledby="more" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sr-only" id="more">More for technicians</h2>
+    <div class="xlinks rv">
+      <a href="../technicians/"><span>Technicians</span><b>How the dataset is built</b><small>Records, generators, the component kits and the gate of checks.</small></a>
+      <a href="../systems/"><span>Systems</span><b>How the town runs</b><small>Sound, voices, people at every distance, graphics and cloud play, live.</small></a>
+      <a href="../architecture/"><span>Architecture</span><b>Every kit, part by part</b><small>The sixteen kits' parts and measures, and every building built on them.</small></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec launch" id="launch" aria-labelledby="launch-title">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <span class="label">Destination controls · all cleared for entry</span>
+      <h2 class="h" id="launch-title">See it running. <em>Pick a year.</em></h2>
+      <p>Open a year, open a building’s card, and read the record it was built from.</p>
+    </div>
+    <div class="launch-years four rv"><a class="launch-year" href="../4d/#1812"><b>1812</b><span>Fort Dearborn<em>14 Aug 1812</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="../4d/#1835"><b>1835</b><span>The river town<em>1 Jul 1835</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="../4d/#1871"><i class="dev-tag">In development</i><b>1871</b><span>Before the Fire<em>8 Oct 1871</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a class="launch-year" href="../4d/#1904"><b>1904</b><span>Prairie Avenue<em>1 Jul 1904</em></span><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    <div class="launch-main rv"><a class="btn go" href="../4d/">Enter 4D Chicago <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <p class="launch-fine">Opens the Temporal Observatory · pick a destination · W A S D to walk, or the thumb stick on a phone</p>
+  </div>
+</section>
+
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-contact">
+      <div>
+        <h4>Bring us a place, a picture or a correction.</h4>
+        <p>A family photograph of a Prairie Avenue house, an ancestor in the 1835 town, a mistake you found on a card, or a class that would like a visit.</p>
+      </div>
+      <a class="btn go" href="../contact/">Contact us <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="foot-in">
+      <div>
+        <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M29 16H17L7 6M17 16L7 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>CHICAGO <b>4D</b></a>
+        <p>A researched reconstruction of early Chicago. The machine is fiction; the town is real research.</p>
+      </div>
+      <div class="foot-cols five">
+        <div><h5>Players</h5><ul><li><a href="../players/">Overview</a></li><li><a href="../jaunts/">Jaunts</a></li><li><a href="../people/">People</a></li><li><a href="../rides/">Horses &amp; boats</a></li><li><a href="../world/">World</a></li></ul></div>
+        <div><h5>Educators</h5><ul><li><a href="../educators/">Overview</a></li><li><a href="../educators/#levels">Reading levels</a></li><li><a href="../educators/#class">In the classroom</a></li><li><a href="../jaunts/#catalogue">Every jaunt</a></li></ul></div>
+        <div><h5>Historians</h5><ul><li><a href="../historians/">Overview</a></li><li><a href="../evidence/">Evidence</a></li><li><a href="../research/">Research</a></li><li><a href="../prairie-1904/viewer/">Prairie Avenue atlas</a></li><li><a href="../pre-fire/viewer/">Before the Fire</a></li></ul></div>
+        <div><h5>Technicians</h5><ul><li><a href="../technicians/">Overview</a></li><li><a href="../systems/">Systems</a></li><li><a href="../extend/">Extend</a></li><li><a href="../technicians/#library">The library</a></li><li><a href="../technicians/#work">Work with it</a></li><li><a href="../technicians/#links">Every link</a></li><li><a href="https://github.com/kevinrhaas/chicago">Source on GitHub</a></li></ul></div>
+        <div><h5>More</h5><ul><li><a href="../eras/">Eras</a></li><li><a href="../4d/">Enter 4D Chicago</a></li><li><a href="../contact/">Contact</a></li><li><a href="https://polecat.live/">polecat.live</a></li></ul></div>
+      </div>
+      <div class="lab"><span>Confluence Laboratory · Wolf Point aperture</span><span>Every surface carries its evidence</span></div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="player" id="player" aria-label="Film">
+  <div class="player-bar"><span id="player-title">4D Chicago</span><button type="button" data-close aria-label="Close the film"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <video controls playsinline preload="none"></video>
+</dialog>
+</body>
+</html>

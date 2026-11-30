@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People · photographic likeness review</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#192f2c;background:#f5f4ee;margin:0;padding:24px;max-width:1200px;margin:auto}h1{font-size:1.8rem;margin:0}h2{font-size:1.2rem}p{max-width:85ch}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.card,details{background:white;border:1px solid #c4d0c9;border-radius:8px;padding:16px}.card strong{font-size:1.4rem;display:block}label{display:inline-flex;flex-direction:column;gap:4px;margin:8px 12px 8px 0}input,select,button{font:inherit;padding:8px;border:1px solid #82998f;border-radius:4px}button{background:#205e52;color:white;cursor:pointer}button:focus,input:focus,select:focus{outline:3px solid #ba8e36;outline-offset:2px}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:10px;border-bottom:1px solid #ccd6cf;vertical-align:top}small{display:block;color:#456158}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#ecf1ee;padding:12px}#table-scroll{overflow:auto}#details{scroll-margin-top:16px}.tag{font-weight:600}summary{cursor:pointer}a{color:#205e52}#count{margin:10px 0}.filters{margin-top:20px}@media(max-width:600px){body{padding:14px}input{max-width:90vw}th,td{padding:8px;font-size:14px}label{display:flex}button{min-height:44px}h1{font-size:1.5rem}}
+</style>
+<h1>People · photographic likeness review</h1>
+<p>Review the exact person and year before applying a photograph. A generic photographic face supplies variety; it does not establish a historical likeness. This report counts compiled people, not figures loaded together.</p>
+<div id="summary" class="cards"></div>
+<div class="filters">
+<label>Year<select id="year"><option value="">All four years</option><option>1812</option><option>1835</option><option>1871</option><option>1904</option></select></label>
+<label>Coverage<select id="kind"><option value="references">Mapped and stored references</option><option value="">Everyone</option><option value="own_portrait">Own historical portrait</option><option value="owner_reference">Owner-selected reference</option><option value="stand_in">Labelled stand-in</option><option value="missing">No personal photo mapping</option></select></label>
+<label>Find a person<input id="search" type="search" placeholder="Name or exact person ID"></label>
+</div>
+<p id="count" role="status"></p>
+<div id="table-scroll"><table><thead><tr><th>Person / year</th><th>Coverage</th><th>Reference and age</th><th>Review</th></tr></thead><tbody id="people"></tbody></table></div>
+<p><button id="previous">Previous 50</button> <button id="next">Next 50</button></p>
+<details id="details"><summary>Selected person · evidence and limitations</summary><pre id="record">Choose Review beside a person.</pre></details>
+<h2>Add a reference</h2>
+<p>Prepare six separate images named <code>front.jpg</code>, <code>left-45.jpg</code>, <code>left-90.jpg</code>, <code>right-45.jpg</code>, <code>right-90.jpg</code>, and <code>rear.jpg</code>. Use the same neutral expression, eye-level camera and diffuse lighting. Include the whole head, ears and upper neck. Left/right name the visible side of the subject. Original files around 2000 pixels tall are preferred.</p>
+<p>Keep original photos and source credits. Generated angles are reconstructed estimates. Period derivatives should show the head and neck without modern clothes or backgrounds. A source record must already authorize texture reuse; this page never creates historical evidence or applies a face automatically.</p>
+<form id="intake">
+<label>Exact person ID<input id="person" required></label>
+<label>Source record ID<input id="source" required></label>
+<label>Age in the reference<input id="age" type="number" min="18" max="110" required></label>
+<label>Input<select id="layout"><option value="views">Folder of six separate views</option><option value="six">Six-view sheet (3 columns × 2 rows, no labels)</option><option value="four">Existing four-view square sheet</option></select></label>
+<label>Local folder or sheet<input id="input" value="/path/to/person-photos" required></label>
+<label>Stand-in label, if someone else is pictured<input id="standin" placeholder="STAND-IN, NOT historical name"></label>
+<p><button type="submit">Prepare validation command</button></p></form>
+<pre id="command">Select a person and supply their source details.</pre>
+<p>The command first validates without changing assets. Check the plan, then remove <code>--dry-run</code> to fit and bake. Existing reviewed fits and mapping records are retained; changed source images need explicit review. Child texture transfer uses the separate child-library workflow. After importing, review front, both profiles, open eyes, a natural blink, and the actual town on desktop and phone. A successful import does not certify a perfect likeness.</p>
+<script id="report" type="application/json">/* PHOTO_PEOPLE_DATA */null</script>
+<script>
+const raw=document.getElementById('report').textContent;
+const report=raw.trim().startsWith('/*')?null:JSON.parse(raw);
+const $=id=>document.getElementById(id), names={own_portrait:'Own historical portrait',owner_reference:'Owner-selected reference',stand_in:'Labelled stand-in',missing:'No personal mapping',linked_card:'Linked historical-address card'};
+let page=0;
+if(!report){$('count').textContent='Generate this standalone page with: python3 tools/photo_people.py';$('intake').hidden=true;}
+else{
+for(const[year,c]of Object.entries(report.summary)){
+ const card=document.createElement('div');card.className='card';
+ const title=document.createElement('strong');title.textContent=year;card.append(title);
+ const mapped=Object.entries(c.by_kind).filter(([k])=>k!=='missing').reduce((n,[,v])=>n+v,0);
+ for(const text of [mapped+' personal mapping records ('+c.active_mapped+' active)',c.compiled_people+' compiled people',c.available_unmapped+' portrait-reference candidates unmapped']){const p=document.createElement('div');p.textContent=text;card.append(p);}$('summary').append(card);
+}
+function select(r){
+ $('record').textContent=JSON.stringify(r,null,2);$('details').open=true;
+ $('person').value=r.id;$('source').value=r.source||'';$('age').value=r.reference_age||'';
+ $('standin').value=r.stand_in?.label||'';$('details').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function render(){
+ const term=$('search').value.toLocaleLowerCase(),year=$('year').value,kind=$('kind').value;
+ const rows=report.people.filter(r=>(!year||r.year===year)&&(!kind||(kind==='references'?(r.mapped||r.stored_portrait||r.available_portrait_references):r.kind===kind))&&(!term||(r.name+' '+r.id).toLocaleLowerCase().includes(term)));
+ page=Math.min(page,Math.max(0,Math.ceil(rows.length/50)-1));$('people').replaceChildren();
+ for(const r of rows.slice(page*50,page*50+50)){
+  const tr=document.createElement('tr'),cells=Array.from({length:4},()=>document.createElement('td'));cells.forEach(c=>tr.append(c));
+  cells[0].textContent=r.name+' · '+r.year;const id=document.createElement('small');id.textContent=r.id;cells[0].append(id);
+  cells[1].textContent=names[r.kind];const flags=document.createElement('small');flags.textContent=(r.flags||[]).join('; ');cells[1].append(flags);
+  const age=typeof r.scene_age==='object'?JSON.stringify(r.scene_age):r.scene_age;
+  cells[2].textContent=(r.source||'No personal source')+(r.source_date?' · source date '+r.source_date:'');
+  const note=document.createElement('small');note.textContent='Drawn age: '+(age??'not stated')+'; reference age: '+(r.reference_age??'not stated');cells[2].append(note);
+  const button=document.createElement('button');button.type='button';button.textContent='Review';button.addEventListener('click',()=>select(r));cells[3].append(button);$('people').append(tr);
+ }
+ $('count').textContent=rows.length+' people match · showing '+(rows.length?page*50+1:0)+'–'+Math.min(rows.length,page*50+50);
+ $('previous').disabled=page===0;$('next').disabled=(page+1)*50>=rows.length;
+}
+for(const id of ['year','kind','search'])$(id).addEventListener('input',()=>{page=0;render();});
+$('previous').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
+const quote=s=>"'"+s.replaceAll("'","'\"'\"'")+"'";
+$('intake').addEventListener('submit',e=>{
+ e.preventDefault();const parts=['python3 tools/photo_face.py',quote($('person').value)];
+ if($('layout').value==='views')parts.push('--views',quote($('input').value));else parts.push('--sheet',quote($('input').value),'--layout',$('layout').value);
+ parts.push('--source',quote($('source').value),'--age',$('age').value,'--model',quote('face_landmarker.task'));
+ if($('standin').value)parts.push('--stand-in',quote($('standin').value));parts.push('--dry-run');$('command').textContent=parts.join(' ');
+});render();
+}
+</script>
+</html>

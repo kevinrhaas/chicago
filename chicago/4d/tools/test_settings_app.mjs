@@ -32,8 +32,8 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   // Look (Look, Movement), Graphics (Graphics; Performance until T-3736), Sound, About — and Research last (the owner,
   // 2026-11-12: "the research mode should be at the end").
   // T-3629: Show holds two groups, On screen and The town.
-  assert.deepEqual(heads, ['Display', 'Appearance', 'Units', 'On screen', 'The town', 'Look', 'Movement', 'Graphics', 'Sound', 'About', 'Research'],
-    'Settings reads Display, Appearance, Units, On screen, The town, Look, Movement, Graphics, Sound, About, Research');
+  assert.deepEqual(heads, ['Display', 'Appearance', 'Units', 'On screen', 'The town', 'Look', 'Movement', 'Graphics', 'Sound', 'About', 'Expert mode'],
+    'Settings reads Display, Appearance, Units, On screen, The town, Look, Movement, Graphics, Sound, About, Expert mode');
   // T-3736: Graphics reads Auto first, then Scene detail, Image sharpness, Frame pacing (Adaptive,
   // Fast, Fixed), Antialiasing (On, Off), and the Drawing now line.
   const graphics = settingsHtml.slice(settingsHtml.indexOf('data-set-pane="graphics"'), settingsHtml.indexOf('data-set-pane="sound"'));
@@ -228,7 +228,10 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   const touch = fs.readFileSync(path.join(WEB, 'js/controls/touch.js'), 'utf8');
   assert.match(touch, /const k = LOOK_SENSITIVITY \* lookScale\(lookSpeed\);/, 'the drag-to-look reads it on each move');
   const main = fs.readFileSync(path.join(WEB, 'js/main.js'), 'utf8');
-  assert.equal((main.match(/lookSpeed: \(\) => hud\.settings\.lookSpeed,/g) ?? []).length, 2, 'main.js hands it to both backends');
+  // T-3749: and to the game controller's right stick.
+  assert.equal((main.match(/lookSpeed: \(\) => hud\.settings\.lookSpeed,/g) ?? []).length, 3, 'main.js hands it to all three backends');
+  const pad = fs.readFileSync(path.join(WEB, 'js/controls/gamepad.js'), 'utf8');
+  assert.match(pad, /const k = lookScale\(lookSpeed\);/, 'the right stick reads it every frame');
   const hud = fs.readFileSync(path.join(WEB, 'js/hud.js'), 'utf8');
   assert.match(hud, /lookSpeed: 1,/, 'Standard is the default');
 }
@@ -243,6 +246,7 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
       tagName: tag.toUpperCase(), children: [], parentElement: parent, dataset: {}, hidden: false, className: '', id: '',
       tabIndex: 0, innerHTML: '', textContent: '',
       setAttribute(k, v) { attrs.set(k, String(v)); }, getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      hasAttribute(k) { return attrs.has(k); },
       append(...kids) { for (const k of kids) { k.parentElement = n; n.children.push(k); if (k.id) byId.set(k.id, k); } },
       addEventListener(type, fn) { (listeners[type] ??= []).push(fn); },
       fire(type, extra = {}) { for (const fn of listeners[type] ?? []) fn({ type, preventDefault() {}, ...extra }); },
@@ -268,7 +272,10 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
     (groups[key] ??= []).push(g);
   }
   const scroll = { scrollTop: 240 }; byId.set('panel-scroll', scroll);
+  // T-3897: Expert mode on for the walk through every tab; the simple card is checked after.
+  let expert = true;
   const doc = {
+    documentElement: { hasAttribute: (k) => expert && k === 'data-researcher-mode' },
     activeElement: null,
     getElementById: (id) => byId.get(id) ?? null,
     querySelector: (sel) => (sel === '.panel-body[data-panel="settings"]' ? body : null),
@@ -280,7 +287,10 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   const buttons = bar.querySelectorAll('[data-set-tab]');
   assert.deepEqual(buttons.map((b) => b.dataset.setTab), [...SETTINGS_TABS], 'one button a tab, in order');
   assert.deepEqual(buttons.map((b) => b.children.find((c) => c.className === 'set-tab-label')?.textContent),
-    ['Display', 'You', 'Show', 'Look', 'Graphics', 'Sound', 'About', "What's new", 'Research']);
+    ['Display', 'You', 'Show', 'Look', 'Graphics', 'Sound', 'About', "What's new", 'Expert']);
+  // T-3897: Show, Look and What's new are Expert mode's; the simple card is the other six.
+  assert.deepEqual(buttons.filter((b) => b.hasAttribute('data-expert')).map((b) => b.dataset.setTab), ['show', 'look', 'whatsnew'],
+    'Show, Look and What\'s new wait for Expert mode');
   assert(buttons.every((b) => b.getAttribute('role') === 'tab' && /<svg class="set-tab-icon"[^>]*stroke="currentColor"/.test(b.innerHTML)),
     'each an icon (one colour, currentColor) over its label');
   assert(byId.get('settings-whatsnew-dot')?.hidden === true, "What's new carries its unread dot, hidden until there is news");
@@ -307,6 +317,19 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   bar.fire('keydown', { key: 'ArrowRight' });
   assert.deepEqual(selected(), ['display'], 'the arrow keys walk the row, round the end');
   assert.equal(tabs.select('nonsense'), false);
+  // T-3897: Expert mode goes off on Look: the card falls back to Display, and the arrows skip
+  // the tabs it holds (Expert, the switch's own tab, is always there).
+  tabs.select('look');
+  expert = false;
+  tabs.paint('settings');
+  assert.deepEqual([selected(), shown()], [['display'], ['display', 'display']], 'off, a held tab falls back to Display');
+  doc.activeElement = buttons[1];
+  bar.fire('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(selected(), ['graphics'], 'and the arrows step over Show and Look');
+  doc.activeElement = buttons[6];
+  bar.fire('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(selected(), ['research'], 'and What\'s new, to Expert');
+  expert = true;
   tabs.paint('travel');
   assert.equal(bar.hidden, true, 'and it goes with the Settings sections');
   assert.equal(wireSettingsTabs({ doc: { getElementById: () => null } }), null, 'no bar, nothing wired');

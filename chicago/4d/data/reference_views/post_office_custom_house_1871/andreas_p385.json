@@ -1,0 +1,23 @@
+{
+ "structure_id": "post_office_custom_house_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_davis_landmark_plates",
+ "photo": "../../sources/assets/landmarks_1871_t3886/andreas_v2_p385_post_office.jpg",
+ "image_px": [
+  960,
+  760
+ ],
+ "principal_px": [
+  480.0,
+  567.36
+ ],
+ "focal_px": 1016.32,
+ "eye": [
+  46.43,
+  -30.48,
+  0.86
+ ],
+ "yaw_deg": 323.71,
+ "sky": "sun",
+ "solve": "Fitted by T-3886 to the engraving of the Post-office in Andreas, History of Chicago, vol. 2, p. 385, cropped from the Internet Archive's page image and committed at 960 x 760 px. The draughtsman stood across the corner of Dearborn and Monroe Streets to the south-east, low, looking north-west: the Monroe Street front runs off to the left and the Dearborn Street front to the right. Fitted to the corner and both fronts' far ends at foot and cornice with the fronts held at the cited 80 and 150 feet (Andreas p. 385) and the cornice free (18.9 m); residuals 3 to 13 px. Left free, the Dearborn front reads 52.7 m against the cited 45.7 m. UNCERTAINTY: high; an engraving's perspective is drawn, not optical."
+}

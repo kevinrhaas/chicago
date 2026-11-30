@@ -378,6 +378,21 @@ for (const lod of [0, 1, 2, 3]) {
     // The silk tie's mesh: its own vertices and triangles first and as given; the facings and
     // the buttons after them, skinned to the body (weights summing to one).
     const grown = p === 'four_in_hand_tie' && !OLD, n0 = d.n, n1 = m.geometry.attributes.position.count;
+    // The waistcoat's V is cut along its line (human-cut.js): its own vertices keep their UVs and
+    // weights, the points made on the line are added after them with weights summing to one, and
+    // every triangle uses only points that exist.
+    if (p === 'waistcoat_high_cut' && !OLD) {
+      check(n1 >= n0, `lod${lod}: the waistcoat lost vertices`);
+      for (const [k, arr] of Object.entries(gv.keep)) {
+        const a = m.geometry.attributes[k], w = a.itemSize; let bad = 0;
+        for (let i = 0; i < n0 * w; i++) if (a.getComponent(Math.floor(i / w), i % w) !== arr[i]) bad++;
+        check(bad === 0, `lod${lod}: the waistcoat's ${k} changed on ${bad} of its own values`);
+      }
+      const sw = m.geometry.attributes.skinWeight;
+      for (let i = n0; i < n1; i++) { let t = 0; for (let c = 0; c < 4; c++) t += sw.getComponent(i, c); if (Math.abs(t - 1) > 0.01) { failures.push(`lod${lod}: the waistcoat's added vertex ${i}'s weights sum to ${t}`); break; } }
+      check(m.geometry.index.array.every((v) => v < n1), `lod${lod}: a waistcoat triangle uses a point that does not exist`);
+      continue;
+    }
     if (grown) {
       check(n1 >= n0, `lod${lod}: the tie lost vertices`);
       const now = m.geometry.index.array;

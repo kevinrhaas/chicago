@@ -32,6 +32,13 @@
  *
  * `?signin=preview` shows the panel with the gate off (no Firebase at all), for a look at
  * it before the project exists; both choices simply go in.
+ *
+ * T-3850, the family albums' and Tracker's user setup: a new password account is sent
+ * Firebase's verification email (cloud play and the Admin sheet need a verified address), and
+ * an invitation's sign-in link (the mail function, chicago/4d/firebase/functions) is finished
+ * here on whatever page it opens, `?invited=<email>` naming the address so it works on any
+ * device; the link's own fields are then taken out of the address. An expired link simply
+ * shows the panel.
  */
 import { SIGN_IN } from './sign-in-config.js';
 import { deviceClass, recordEntry } from './visitor-store.js';
@@ -43,6 +50,17 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Is the config complete enough to start Firebase? */
 export function configured(firebase = {}) {
   return ['apiKey', 'authDomain', 'projectId', 'appId'].every(key => String(firebase[key] || '').trim());
+}
+
+/**
+ * One sign-in for cloud play (tools/stream; the owner, 2026-11-27: "you should have only one sign
+ * in for this"). The cloud machine opens the year as #cloud-signin=<pass>, a one-hour Firebase
+ * custom token for the player's own account, made by the starter for the player who pressed the
+ * cloud button. → the pass, or ''. The gate signs in with it and takes it out of the address.
+ */
+export function cloudPass(hash) {
+  const m = /^#cloud-signin=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(String(hash || ''));
+  return m ? m[1] : '';
 }
 
 /** Should this page ask? Pure, so the self-test can hold every branch. */
@@ -62,6 +80,48 @@ export function validEmail(value) {
 function read(storage, key) { try { return storage?.getItem(key) || ''; } catch { return ''; } }
 function write(storage, key, value) { try { storage?.setItem(key, value); } catch { /* private mode */ } }
 function forget(storage, key) { try { storage?.removeItem(key); } catch { /* private mode */ } }
+
+/** The address an invitation's sign-in link names (`?invited=`), or ''. */
+export function invitedEmail(search = '') {
+  let v = '';
+  try { v = new URLSearchParams(search).get('invited') || ''; } catch { /* no URL */ }
+  return validEmail(v) ? v.trim().toLowerCase() : '';
+}
+/** The fields Firebase's email-link sign-in adds to a page address, and the invitation's own. */
+export const LINK_FIELDS = Object.freeze(['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId', 'invited']);
+/** The address without them: what the page shows once the link has done its work. */
+export function withoutLinkFields(href) {
+  try {
+    const u = new URL(href);
+    for (const k of LINK_FIELDS) u.searchParams.delete(k);
+    return `${u.pathname}${u.search}${u.hash}`;
+  } catch { return ''; }
+}
+
+/**
+ * T-3850: finish an invitation's sign-in link, if this page was opened with one. → true when it
+ * signed someone in. Never throws: an expired or used link leaves the visitor to sign in.
+ */
+async function finishEmailLink({ auth, authMod }, { loc, win, storage }) {
+  const href = String(loc?.href || '');
+  let isLink = false;
+  try { isLink = !!href && !!authMod.isSignInWithEmailLink?.(auth, href); } catch { isLink = false; }
+  if (!isLink) return false;
+  const email = invitedEmail(loc.search) || (validEmail(read(storage, EMAIL_KEY)) ? read(storage, EMAIL_KEY).trim().toLowerCase() : '');
+  let done = false;
+  if (email && !(auth.currentUser && !auth.currentUser.isAnonymous && String(auth.currentUser.email || '').toLowerCase() === email)) {
+    try {
+      await timeout(authMod.signInWithEmailLink(auth, email, href), 10000, 'email link');
+      write(storage, EMAIL_KEY, email);
+      done = true;
+    } catch (err) {
+      console.warn('[4D Chicago] sign-in: the invitation link did not sign in (used or out of date); asking instead', err?.code || err);
+    }
+  }
+  const clean = withoutLinkFields(href);
+  if (clean) { try { win?.history?.replaceState?.(null, '', clean); } catch { /* the address keeps the link */ } }
+  return done;
+}
 
 function timeout(promise, ms, what) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} timed out`)), ms))]);
@@ -153,7 +213,7 @@ export function buildPanel(doc, { year, providers = ['google', 'email'] }) {
       </p>
     </form>` : ''}
     <p class="signin-msg" role="status" aria-live="polite"></p>
-    <p class="signin-note">We keep your email so we know who has visited.</p>`;
+    <p class="signin-note">We keep your email so we know who has visited. <a href="./privacy.html" target="_blank" rel="noopener">What we keep</a></p>`;
   el.querySelector('.signin-eyebrow b').textContent = year ? String(year) : '';
   const q = sel => el.querySelector(sel);
   if (manual) q('.signin-manual').textContent = manualLabel(providers);
@@ -304,6 +364,8 @@ export async function signInGate({
   nav = globalThis.navigator,
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   win = globalThis,
+  // T-3798: the launch page signs a player in without entering a year, so it records no visit.
+  record = true,
 } = {}) {
   const mode = gateMode({ config, hostname: loc?.hostname, search: loc?.search, webdriver: !!nav?.webdriver });
   if (mode === 'off' || mode === 'robot' || !gate) return { how: mode === 'robot' ? 'robot' : 'off' };
@@ -335,8 +397,10 @@ export async function signInGate({
   }
 
   const { auth, authMod } = fb;
+  await finishEmailLink(fb, { loc, win, storage });
   const device = deviceClass(win);
   const enter = (user, email) => {
+    if (!record) return;
     const method = methodOf(user);
     if (user) {
       const name = user.displayName || user.providerData?.[0]?.displayName || '';
@@ -358,6 +422,8 @@ export async function signInGate({
   const accountOf = (user, email) => (user ? {
     email: email || user.email || user.providerData?.find(p => p.email)?.email || '',
     method: methodOf(user),
+    // T-3778: the name a class shows its teacher (the student can change it when joining).
+    name: user.displayName || user.providerData?.[0]?.displayName || '',
     // T-3645: the reader's ages ride the account (reading-level.js § syncReading).
     // T-3644: whose row the visitor's own person is kept in (visitor-person.js), and a token for it.
     uid: user.uid,
@@ -367,6 +433,15 @@ export async function signInGate({
       forget(storage, EMAIL_KEY);
     },
   } : null);
+
+  const pass = cloudPass(loc?.hash);
+  if (pass) {
+    try { win.history?.replaceState?.(null, '', `${loc.pathname}${loc.search}`); } catch { /* the pass still works */ }
+    if (!auth.currentUser) {
+      await timeout(authMod.signInWithCustomToken(auth, pass), 8000, 'cloud pass')
+        .catch(err => console.warn('[4D Chicago] sign-in: the cloud pass was not taken; asking instead', err));
+    }
+  }
 
   const current = auth.currentUser;
   const storedEmail = read(storage, EMAIL_KEY);
@@ -409,8 +484,14 @@ export async function signInGate({
       password: async (email, password, create) => {
         write(storage, EMAIL_KEY, email);
         try {
-          if (create) await authMod.createUserWithEmailAndPassword(auth, email, password);
-          else await authMod.signInWithEmailAndPassword(auth, email, password);
+          if (create) {
+            const made = await authMod.createUserWithEmailAndPassword(auth, email, password);
+            // T-3850: the confirmation email (Firebase's template, from the project's own
+            // sending address once the templates' custom domain is set). The year opens at
+            // once either way; cloud play and admin wait for the confirmed address.
+            void authMod.sendEmailVerification?.(made.user, { url: `${loc?.origin || ''}${loc?.pathname || '/'}` })
+              ?.catch(err => console.warn('[4D Chicago] sign-in: confirmation email not sent', err?.code || err));
+          } else await authMod.signInWithEmailAndPassword(auth, email, password);
           return true;
         } catch (err) {
           console.warn('[4D Chicago] sign-in: password', err?.code, err);
@@ -471,9 +552,15 @@ export function showAccount(doc, account, { reload = () => globalThis.location?.
 }
 
 /** For the console and the visitors page: who is signed in on this device, and a way out. */
-export async function signedInUser(config = SIGN_IN) {
+export async function signedInUser(config = SIGN_IN, {
+  loc = globalThis.location,
+  win = globalThis,
+  storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
+} = {}) {
   if (!configured(config.firebase)) return null;
   const fb = await loadFirebase(config.firebase);
   await fb.auth.authStateReady();
+  // The launch page reads who is in this way: an invitation's link opens there (T-3850).
+  await finishEmailLink(fb, { loc, win, storage });
   return { user: fb.auth.currentUser, auth: fb.auth, authMod: fb.authMod };
 }

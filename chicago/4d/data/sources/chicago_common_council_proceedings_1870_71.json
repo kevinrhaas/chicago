@@ -1,0 +1,27 @@
+{
+  "id": "chicago_common_council_proceedings_1870_71",
+  "type": "legal",
+  "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1870-71 (meetings of 5 December 1870 to 27 November 1871). Chicago, 1871.",
+  "author": "City of Chicago, Common Council",
+  "date": "1871",
+  "describes_date": "1870-12-05/1871-11-27",
+  "repository": "Internet Archive, digitized from a library copy",
+  "url": "https://archive.org/details/proceedingsofcom06chic",
+  "archived_url": "https://archive.org/download/proceedingsofcom06chic/proceedingsofcom06chic_djvu.txt",
+  "locator": "Regular meeting of 1 May 1871: the City Comptroller's report of the estimates for the fiscal year 1 April 1871 to 1 April 1872, dated 28 April 1871, with the Board of Public Works' estimates appended (printed about pp. 119-121), its list 'Proposed by the Board to be Improved, but not yet Submitted to Council', which carries 'Repaving Lake street, whole length not repaved $6,024 00'. Regular meeting of 4 September 1871: the Board's assessment roll for 'repaving with eight-inch oak block, Clark street, from the Chicago river to the north line of Lake street ...', confirmed by 18 votes to 15.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A publication of the City of Chicago dated 1871; public domain in the United States by age.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3870) in the Internet Archive's OCR text of the scan (the djvu.txt at archived_url), searched through for every order, assessment roll and confirmation naming Lake Street between the river and Clark Street up to the volume's last meeting (27 November 1871); none was found. The page images were not opened, so the printed page numbers are the OCR's.",
+  "note": "Bounds when Lake Street west of Clark was relaid. Andreas (vol. 2 p. 58) dates its wooden block 'the same, 1871'. In April 1871 the Board still listed the repaving as proposed and not yet put to the Council, and no ordinance or assessment for it appears in this volume before the fire; Clark Street's repaving, by contrast, reached confirmation only on 4 September 1871. That Lake Street was not relaid by 8 October 1871 is INFERRED from that absence, not attested.",
+  "what_it_supplies": [
+    "the Board of Public Works' list, in April 1871, of improvements proposed but not yet submitted to the Council, with Lake Street's repaving among them",
+    "the date the Council confirmed the assessment for Clark Street's oak-block repaving (4 September 1871)"
+  ],
+  "what_it_does_not_supply": [
+    "whether any repaving of Lake Street was begun or let by contract before 8 October 1871 (an absence in the proceedings is not proof)",
+    "the state of the pavement block by block"
+  ]
+}

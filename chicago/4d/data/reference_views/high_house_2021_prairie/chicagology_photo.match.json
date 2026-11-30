@@ -2,7 +2,7 @@
   "structure_id": "high_house_2021_prairie",
   "view": "chicagology_photo",
   "glb": "assets/gltf/high_house_2021_prairie__as_mapped_1904.glb",
-  "glb_sha256": "172c31eba7d3b3fe137208ac4a724f9eff69909d337cee934cdb12f03438835a",
+  "glb_sha256": "a8b5e086c78c5dde35148d59437c4b446657d60a425c86bf1ed8b1e5da5fc543",
   "camera_sha256": "31f4e79f431095049899c7efa1abef58e63bd0f4ac99681ff2e6cb782fb05aa1",
   "photo_sha256": "0b34cbeac19178d9f667bca892a9bf5cc692d534ee917d89a3a18e67e3fa05be",
   "rendered_flora": {
@@ -38,34 +38,34 @@
     },
     {
       "file": "renderers/web/js/front-yards.js",
-      "sha256": "5cf6c35af8ed24b83036b24c9b4ca32864aea408c63b0624a35bed88e3ddb52c"
+      "sha256": "bc9be3cbda4e5cd16048123b52be34afd584d7cdcd0f7be8272e4ab8d4a75e73"
     },
     {
       "file": "renderers/web/js/street-trees.js",
-      "sha256": "073a45f12f88f9099b245d0608c91c3deeb6e09ee440390c1f4f6ac424333e3c"
+      "sha256": "e13960a901aaf438b2205e430d916a34b8847f75dd8b0353b82af70f08dc36ac"
     },
     {
       "file": "renderers/web/js/tree-instances.js",
-      "sha256": "a103f17c2d5a18b12a39126c62c539dd69ad9a118939254589b0b579d4cb9c61"
+      "sha256": "c006f78294d5646d746ff71e07a6f2d069515f9d0612253e77530fed59f36865"
     },
     {
       "file": "renderers/web/js/tree-model.js",
-      "sha256": "1ec46dc2bfb15d13dab2260c022b31d4ee88b7302aab5be62069b2eaf5e198e2"
+      "sha256": "2a39b2890c9a084f183a7f9ce2584c136a754f9a5b8c44649ce00c6ca423bde2"
     },
     {
       "file": "renderers/web/js/tree-surface.js",
-      "sha256": "90a8598a636582d098a0161609b227cd5db06c7cd25d77a330664a226bcceb40"
+      "sha256": "d85359f55f6424e6e657e9869f844b9e02c752dd3b6e519a36d17a20df172dbe"
     },
     {
       "file": "renderers/web/js/season.js",
-      "sha256": "8407ba119eef8e26e1bfb4bf1d9dd2c4786d2981165f2d232fe53d2347a9bda7"
+      "sha256": "095bdfed61eeaed8698677507ede5bfff6995b28173bbe202df4842fd333b138"
     },
     {
       "file": "renderers/web/js/trees.js",
-      "sha256": "7429b5e761fd94cc348bcea6b781637f13f202da3111b102ffac8d9c3f7283fd"
+      "sha256": "63934989ebb2af96ed03ac2452a7acac3761f89818228325097c9629c581d4d4"
     }
   ],
-  "flora_sha256": "26920f033dd6b071b4ac3b787d759d3fd72f56aa97380450525e21f851b549d1",
+  "flora_sha256": "b701eaffc2304b75a0fdc8beb5608c765cb06aed6e9691753dfa96f3e81b193a",
   "side_by_side": "docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
@@ -82,24 +82,24 @@
       "status": "within tolerance"
     },
     {
-      "what": "the turret's finial over its cone (about 0.5 m) is not built: K08 sets no finial on a half cone closed against the roof",
-      "status": "open"
+      "what": "the turret's finial: the cone's top sheathed in a pale metal cap flaring to a lip about 0.5 m across under a short dark knob (y 242-330 px) is built as K08's turned finial on a plain zinc collar 0.2 m out, now that a half round's cone carries a finial on its apex (T-3634), and the cone is set at pitch 2.8 so its slate stops under the cap: the render's lip prints at y 330 against the photograph's 325 and its tip at y 235 against 247 (about 0.13 m high); the kit's collar runs a little past the apex where the photograph's cap closes on the knob",
+      "status": "fixed"
     },
     {
-      "what": "the arched porch: the render's round-headed doorway x 258-414 px under the turret matches the photograph's arch x 235-420 in place and height, but K01 cuts it as a door in a 0.45 m reveal; the photograph's arch opens on a porch with a small light in its north wall and the door at its south end (K01 builds an open porch behind an arch only behind a stone front's voussoirs)",
-      "status": "open"
+      "what": "the arched porch (T-3634): the photograph's arch (x 228-420 px) opens on a dark porch, not on a door in its reveal: in its back wall, seen past the north jamb, a pale light (x 236-288 px, y 1265-1340, its sill's shadow under it) and, behind the arch's south half, a door's pale frame (x 362-413 px) whose head is level with the light's. Both read square-on, so both are in the back wall; a light in the north side wall would print edge-on from this camera. Built as K01's loggia behind the brick round door: a room 1.05 m deep behind the front wall (v 0.33-3.75, ceiling 3.0 m), the light 0.5 m across in the back wall's north end (sill 1.1 m, head 1.9 m over the porch floor) printing at x 287-314 px, y 1265-1340, and the door 1.0 m across with a transom, its north frame at x 362 px and its south half behind the jamb as the print's. The light stands about 0.2 m south of the print's (the room cannot run past the 0.33 m side wall); the porch's lit brick against the print's deep shadow is tone, not form",
+      "status": "fixed"
     },
     {
-      "what": "the stoop: the photograph's flight climbs along the front from the north to the porch; the render's runs straight out from the door",
-      "status": "open"
+      "what": "the stoop (T-3634): re-read through the solved camera, the photograph's flight runs straight out of the arch toward the street, not along the front: the south cheek's coping lands on the arch's south jamb at x 400 px and on its foot block at x 227 px, both on v 3.35 m and within 5 px of a straight stoop's, and the nosings climb at about 0.65. The render's flight now has the picture's reach and cheeks: 0.26 m goings off a 0.5 m landing put its foot about 3.6 m before the front (u 11.4 m, against the print's 11.3-11.6), where it stood 4.8 m out, and its cheeks fall in one straight rake to a 0.55 m block 0.9 m high; the south coping prints from (220, 1565) to (400, 1430) px against the print's (230, 1560) to (410, 1425), its block at x 220-260 against 220-285",
+      "status": "fixed"
     },
     {
       "what": "the front's lights: the broad lights of both storeys at x 690-820 px and the second-floor light at x 410-505 px print in place; the principal floor's broad light is built 1.15 m wide (the contract's widest) against about 1.3 m, and its transom bar is not drawn",
       "status": "within tolerance"
     },
     {
-      "what": "the narrow ground-floor light between the porch and the broad window (x 505-560 px) is not built: a brick K01 front lays its principal storey's lights only in its bays",
-      "status": "open"
+      "what": "the narrow ground-floor light between the porch and the broad window (x 505-560 px, y 1150-1425) is built as a plain-headed light read off the camera on the principal storey (front_bays_by_storey \"0\", T-3634), 0.65 m across on the broad light's 2.30 m sill to 4.95 m: it prints at x 510-560 px, y 1155-1425 against the photograph's; the halftone's paler band across it at y 1230-1280 is read as its meeting rails, not drawn",
+      "status": "fixed"
     },
     {
       "what": "the window heads: the render lays K09 stone hoods over the street lights where the halftone shows plain pale heads; the hood's projection is under the bar",
@@ -118,15 +118,23 @@
       "status": "open"
     },
     {
-      "what": "the stacks: the tall stack on the south flank and the stack behind the turret print in place; the third, on the ridge about 11 m back (x 1010-1080 px), stands over a rear wing, where K01 lays no stack, and is not built",
-      "status": "open"
+      "what": "the stacks: the tall stack on the south flank and the stack behind the turret print in place; the third, on the ridge about 10.4 m back (x 1010-1090 px), is now built on the south wing's ridge (rear_wings stacks, T-3634), its north edge at x 1010 px as the photograph's and its cap at y 305 against about 310; from this camera its south half stands behind the tall stack, where the photograph's meets that stack's edge (about 0.3 m in plan, under the bar)",
+      "status": "fixed"
     },
     {
       "what": "the gable's rakes: the render carries K01's coped wall gable with a pale coping; the photograph's slate runs a little past brick rakes. A trim difference under the bar",
       "status": "within tolerance"
     },
     {
-      "what": "the fence: the photograph's low picket fence before the south wing; the render's street line is K11's lowest boarded fence (1.2 m) with a walk gate. K11 draws no picket",
+      "what": "the gable's finial: the photograph's knob on a slender neck over the front gable's apex (y 30-75 px, about 0.45 m) is built as K01's shaped-gable finial, a turned spike 0.45 m tall and 0.16 m across (T-3634); its top prints at y 33 against y 30, and a spike's outline against a knob's is under the bar",
+      "status": "within tolerance"
+    },
+    {
+      "what": "the fence: the photograph's street front is open (no fence before the front, the stoop's flight or the basement lights) and its one fence is a low run of pointed white pickets on two rails between square posts before the south wing, its top rising toward the horizon as it runs right, so receding along the south lot line. The render's 1.2 m boarded street-line fence and walk gate, which hid the basement and the stoop's foot, are gone (boundary layout open), and the pickets are built as K11's new side_pickets on the lot line, s 14.85, from X 11.3 m back (T-3634): the first post prints at x 1302 px against the photograph's 1325, and the run carries on past the print's right edge as the photograph's does",
+      "status": "fixed"
+    },
+    {
+      "what": "the side yard's fall toward the street: the photograph's pickets stand lower than the yard at the house, their foot below the print's edge (y over 1738 px) and their top at y 1630 px at the first post, about 1610 at x 1600; K14 lays the yard level at the house's grade, so the render's 0.9 m pickets on that grade print their top at y 1566 px at the first post, about 0.5 m higher in place, though alike in height on the print (about 95 px against 100+). The fence is right; the ground under it is not (the camera's own solve reads the street lower than the yard)",
       "status": "open"
     },
     {
@@ -136,6 +144,14 @@
     {
       "what": "the north flank, the rear and the rear ranges are not in the picture",
       "status": "not shown"
+    },
+    {
+      "what": "the stoop's treads: the print's snow picks out each nosing over the cheeks; the render's flat overcast light and single stone leave its risers faint (tone, not form; the flight's place, pitch and count are the picture's)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "the stoop's cheek head: the print reads the coping about 1.95 m over grade where it meets the arch's jamb, in the jamb's shadow; the render's stands 0.1 m over the 2.2 m landing, about 0.35 m higher at that one point and within 0.1 m of the print from the flight's middle to its foot",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

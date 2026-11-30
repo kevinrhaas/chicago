@@ -53,19 +53,19 @@
   "garden_bed": "kitchen garden bed"
  },
  "summary": {
-  "lots": 133,
-  "surfaces": 281,
-  "doors": 125,
-  "posts": 110,
-  "gardens": 28,
+  "lots": 141,
+  "surfaces": 300,
+  "doors": 135,
+  "posts": 108,
+  "gardens": 25,
   "by_kind": {
-   "alley_walk": 22,
-   "coach_walk": 28,
-   "drying_yard": 55,
-   "front_walk": 10,
-   "gangway": 31,
-   "garden_bed": 28,
-   "rear_terrace": 107
+   "alley_walk": 23,
+   "coach_walk": 35,
+   "drying_yard": 54,
+   "front_walk": 16,
+   "gangway": 36,
+   "garden_bed": 25,
+   "rear_terrace": 111
   }
  },
  "lots": [
@@ -499,8 +499,8 @@
      "material": "cinder",
      "polygon_local_m": [
       [
-       1497.54,
-       -3344.86
+       1497.56,
+       -3345.17
       ],
       [
        1497.6,
@@ -511,8 +511,8 @@
        -3347.2
       ],
       [
-       1473.69,
-       -3346.2
+       1473.7,
+       -3346.5
       ]
      ],
      "along_deg": 176.79,
@@ -527,20 +527,20 @@
      "material": "trodden",
      "polygon_local_m": [
       [
-       1487.27,
-       -3336.68
+       1487.29,
+       -3336.93
       ],
       [
-       1487.53,
-       -3341.17
+       1487.54,
+       -3341.42
       ],
       [
-       1484.33,
-       -3341.35
+       1484.35,
+       -3341.6
       ],
       [
-       1484.08,
-       -3336.86
+       1484.09,
+       -3337.1
       ]
      ],
      "along_deg": 176.79,
@@ -603,8 +603,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1485.69,
-     "n": -3337.07,
+     "e": 1485.71,
+     "n": -3337.31,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 176.79,
@@ -613,8 +613,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1485.91,
-     "n": -3340.96,
+     "e": 1485.93,
+     "n": -3341.21,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 176.79,
@@ -1419,20 +1419,20 @@
      "material": "cinder",
      "polygon_local_m": [
       [
-       1494.7,
-       -3481.69
+       1495.03,
+       -3492.18
       ],
       [
-       1494.77,
-       -3491.22
+       1495.03,
+       -3492.97
       ],
       [
-       1493.99,
-       -3491.22
+       1494.26,
+       -3492.97
       ],
       [
-       1493.92,
-       -3481.7
+       1494.25,
+       -3492.19
       ]
      ],
      "along_deg": 179.57,
@@ -1447,20 +1447,20 @@
      "material": "cinder",
      "polygon_local_m": [
       [
-       1498.7,
-       -3481.66
+       1495.53,
+       -3492.19
       ],
       [
-       1498.7,
-       -3482.44
+       1495.53,
+       -3492.96
       ],
       [
-       1493.93,
-       -3482.47
+       1494.26,
+       -3492.97
       ],
       [
-       1493.92,
-       -3481.7
+       1494.25,
+       -3492.2
       ]
      ],
      "along_deg": 179.57,
@@ -1475,20 +1475,20 @@
      "material": "trodden",
      "polygon_local_m": [
       [
-       1490.17,
-       -3483.12
+       1491.17,
+       -3483.11
       ],
       [
-       1490.2,
-       -3487.62
+       1491.2,
+       -3487.61
       ],
       [
-       1487.0,
-       -3487.64
+       1488.0,
+       -3487.63
       ],
       [
-       1486.97,
-       -3483.14
+       1487.97,
+       -3483.13
       ]
      ],
      "along_deg": 179.57,
@@ -1523,8 +1523,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1488.57,
-     "n": -3483.43,
+     "e": 1489.57,
+     "n": -3483.42,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.57,
@@ -1533,8 +1533,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1488.6,
-     "n": -3487.33,
+     "e": 1489.6,
+     "n": -3487.32,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.57,
@@ -1706,35 +1706,7 @@
    "note": "",
    "surfaces": [
     {
-     "id": "calumet_2008:rear_terrace:0",
-     "kind": "rear_terrace",
-     "material": "cement",
-     "polygon_local_m": [
-      [
-       1495.34,
-       -3508.73
-      ],
-      [
-       1495.36,
-       -3510.76
-      ],
-      [
-       1490.19,
-       -3510.8
-      ],
-      [
-       1490.18,
-       -3508.77
-      ]
-     ],
-     "along_deg": 179.56,
-     "lift_m": 0.03,
-     "order": 0,
-     "grade": "reconstructed",
-     "note": "A paved terrace at the back door, in Portland cement walk: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "calumet_2008:drying_yard:1",
+     "id": "calumet_2008:drying_yard:0",
      "kind": "drying_yard",
      "material": "trodden",
      "polygon_local_m": [
@@ -1760,34 +1732,6 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A drying yard of trodden earth, with its clothes posts (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "calumet_2008:garden_bed:2",
-     "kind": "garden_bed",
-     "material": "loam",
-     "polygon_local_m": [
-      [
-       1494.21,
-       -3504.69
-      ],
-      [
-       1494.24,
-       -3507.82
-      ],
-      [
-       1489.79,
-       -3507.85
-      ],
-      [
-       1489.76,
-       -3504.72
-      ]
-     ],
-     "along_deg": 269.56,
-     "lift_m": 0.03,
-     "order": 0,
-     "grade": "reconstructed",
-     "note": "A kitchen garden of a few dug rows against the sunny fence. No source names a garden on any lot of the district: this one is reconstructed (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -1795,7 +1739,7 @@
      "id": "calumet_2008:back_door",
      "structure": "hanford_house_2008_calumet",
      "e": 1495.69,
-     "n": -3509.74,
+     "n": -3511.74,
      "facing_deg": 269.56,
      "sill_m": 1.4,
      "width_m": 0.95,
@@ -1806,7 +1750,7 @@
       "width_m": 1.6,
       "risers": 8,
       "run_m": 3.06,
-      "material": "wood"
+      "material": "stone"
      },
      "grade": "reconstructed",
      "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
@@ -1834,59 +1778,54 @@
      "grade": "reconstructed"
     }
    ],
-   "crops": [
-    {
-     "bed": "calumet_2008:garden_bed:2",
-     "rows": [
-      [
-       1493.97,
-       -3504.99,
-       1490.02,
-       -3505.02,
-       "lettuce"
-      ],
-      [
-       1493.97,
-       -3505.62,
-       1490.02,
-       -3505.65,
-       "carrot"
-      ],
-      [
-       1493.98,
-       -3506.26,
-       1490.03,
-       -3506.29,
-       "beet"
-      ],
-      [
-       1493.98,
-       -3506.89,
-       1490.03,
-       -3506.92,
-       "lettuce"
-      ],
-      [
-       1493.98,
-       -3507.52,
-       1490.04,
-       -3507.55,
-       "carrot"
-      ]
-     ]
-    }
-   ],
-   "shrubs": [],
-   "trees": [],
-   "creeper": [
+   "crops": [],
+   "shrubs": [
     [
-     1484.97,
-     -3516.08,
-     89.56,
-     3.65,
-     4.23
+     1498.41,
+     -3526.22,
+     "lilac",
+     2.91,
+     2.02
+    ],
+    [
+     1518.16,
+     -3526.07,
+     "lilac",
+     2.65,
+     1.9
+    ],
+    [
+     1494.16,
+     -3526.25,
+     "spiraea",
+     1.33,
+     1.85
+    ],
+    [
+     1504.65,
+     -3525.92,
+     "lilac",
+     2.49,
+     2.45
+    ],
+    [
+     1514.16,
+     -3526.1,
+     "lilac",
+     2.95,
+     1.89
     ]
    ],
+   "trees": [
+    [
+     1507.63,
+     -3522.65,
+     "linden",
+     8.97,
+     5.39
+    ]
+   ],
+   "creeper": [],
    "beds": []
   },
   {
@@ -3229,84 +3168,63 @@
    "structures": [
     "house_213_e20th"
    ],
-   "scheme": "drying_yard",
+   "scheme": "service_court",
    "grade": "reconstructed",
    "sources": [],
    "note": "",
    "surfaces": [
     {
-     "id": "e20th_213:drying_yard:0",
-     "kind": "drying_yard",
-     "material": "trodden",
+     "id": "e20th_213:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
      "polygon_local_m": [
       [
-       1310.0,
-       -3509.68
+       1311.97,
+       -3506.43
       ],
       [
-       1314.5,
-       -3509.63
+       1315.45,
+       -3506.4
       ],
       [
-       1314.53,
-       -3512.83
+       1315.48,
+       -3509.17
       ],
       [
-       1310.03,
-       -3512.88
+       1312.0,
+       -3509.21
       ]
      ],
      "along_deg": 89.41,
      "lift_m": 0.03,
      "order": 0,
      "grade": "reconstructed",
-     "note": "A drying yard of trodden earth, with its clothes posts (L-prairie-back-yards-3488)."
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
     {
      "id": "e20th_213:back_door",
      "structure": "house_213_e20th",
-     "e": 1314.46,
-     "n": -3506.14,
+     "e": 1313.71,
+     "n": -3506.35,
      "facing_deg": 179.41,
-     "sill_m": 1.4,
+     "sill_m": 0.18,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
-      "depth_m": 1.1,
-      "width_m": 1.6,
-      "risers": 8,
-      "run_m": 3.06,
-      "material": "wood"
+      "depth_m": 0.0,
+      "width_m": 1.2,
+      "risers": 1,
+      "run_m": 0.28,
+      "material": "stone"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.18 m up, 1 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
-   "posts": [
-    {
-     "kind": "clothes_post",
-     "e": 1310.31,
-     "n": -3511.28,
-     "height_m": 2.3,
-     "arm_m": 0.9,
-     "facing_deg": 89.41,
-     "line_to": 1,
-     "grade": "reconstructed"
-    },
-    {
-     "kind": "clothes_post",
-     "e": 1314.21,
-     "n": -3511.24,
-     "height_m": 2.3,
-     "arm_m": 0.9,
-     "facing_deg": 89.41,
-     "line_to": null,
-     "grade": "reconstructed"
-    }
-   ],
+   "posts": [],
    "crops": [],
    "shrubs": [],
    "trees": [],
@@ -3334,20 +3252,20 @@
      "material": "yard_brick",
      "polygon_local_m": [
       [
-       1319.83,
-       -3497.6
+       1320.27,
+       -3497.85
       ],
       [
-       1322.45,
-       -3497.58
+       1323.77,
+       -3497.81
       ],
       [
-       1322.5,
-       -3502.23
+       1323.82,
+       -3502.88
       ],
       [
-       1319.87,
-       -3502.25
+       1320.32,
+       -3502.92
       ]
      ],
      "along_deg": 89.44,
@@ -3361,22 +3279,22 @@
     {
      "id": "e20th_215:back_door",
      "structure": "house_215_e20th",
-     "e": 1321.01,
-     "n": -3497.25,
+     "e": 1322.02,
+     "n": -3497.65,
      "facing_deg": 179.44,
-     "sill_m": 1.4,
+     "sill_m": 0.9,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
       "depth_m": 1.1,
       "width_m": 1.6,
-      "risers": 8,
-      "run_m": 3.06,
-      "material": "wood"
+      "risers": 5,
+      "run_m": 2.22,
+      "material": "stone"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.90 m up, 5 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],
@@ -3386,15 +3304,15 @@
      1320.66,
      -3511.92,
      "lilac",
-     2.68,
-     2.37
+     2.23,
+     1.91
     ],
     [
      1325.16,
      -3511.88,
      "lilac",
-     2.27,
-     1.98
+     2.91,
+     2.12
     ]
    ],
    "trees": [],
@@ -3411,7 +3329,7 @@
    "structures": [
     "house_217_e20th"
    ],
-   "scheme": "drying_yard",
+   "scheme": "service_court",
    "grade": "reconstructed",
    "sources": [],
    "note": "",
@@ -3419,168 +3337,72 @@
     {
      "id": "e20th_217:rear_terrace:0",
      "kind": "rear_terrace",
-     "material": "cement",
+     "material": "yard_brick",
      "polygon_local_m": [
       [
-       1326.61,
-       -3501.29
+       1327.38,
+       -3502.78
       ],
       [
-       1329.31,
-       -3501.26
+       1331.08,
+       -3502.74
       ],
       [
-       1329.36,
-       -3506.43
+       1331.12,
+       -3507.11
       ],
       [
-       1326.67,
-       -3506.46
+       1327.42,
+       -3507.15
       ]
      ],
      "along_deg": 89.44,
      "lift_m": 0.03,
      "order": 0,
      "grade": "reconstructed",
-     "note": "A paved terrace at the back door, in Portland cement walk: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "e20th_217:drying_yard:1",
-     "kind": "drying_yard",
-     "material": "trodden",
-     "polygon_local_m": [
-      [
-       1328.28,
-       -3508.25
-      ],
-      [
-       1332.78,
-       -3508.2
-      ],
-      [
-       1332.81,
-       -3511.4
-      ],
-      [
-       1328.31,
-       -3511.45
-      ]
-     ],
-     "along_deg": 89.44,
-     "lift_m": 0.03,
-     "order": 0,
-     "grade": "reconstructed",
-     "note": "A drying yard of trodden earth, with its clothes posts (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "e20th_217:garden_bed:2",
-     "kind": "garden_bed",
-     "material": "loam",
-     "polygon_local_m": [
-      [
-       1330.61,
-       -3501.39
-      ],
-      [
-       1333.32,
-       -3501.37
-      ],
-      [
-       1333.35,
-       -3504.73
-      ],
-      [
-       1330.65,
-       -3504.75
-      ]
-     ],
-     "along_deg": 179.44,
-     "lift_m": 0.03,
-     "order": 0,
-     "grade": "reconstructed",
-     "note": "A kitchen garden of a few dug rows against the sunny fence. No source names a garden on any lot of the district: this one is reconstructed (L-prairie-back-yards-3488)."
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
     {
      "id": "e20th_217:back_door",
      "structure": "house_217_e20th",
-     "e": 1327.96,
-     "n": -3501.13,
+     "e": 1329.23,
+     "n": -3502.51,
      "facing_deg": 179.44,
-     "sill_m": 1.4,
+     "sill_m": 0.55,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
       "depth_m": 1.1,
       "width_m": 1.6,
-      "risers": 8,
-      "run_m": 3.06,
-      "material": "wood"
+      "risers": 3,
+      "run_m": 1.66,
+      "material": "stone"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.55 m up, 3 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
-   "posts": [
-    {
-     "kind": "clothes_post",
-     "e": 1328.6,
-     "n": -3509.84,
-     "height_m": 2.3,
-     "arm_m": 0.9,
-     "facing_deg": 89.44,
-     "line_to": 1,
-     "grade": "reconstructed"
-    },
-    {
-     "kind": "clothes_post",
-     "e": 1332.5,
-     "n": -3509.8,
-     "height_m": 2.3,
-     "arm_m": 0.9,
-     "facing_deg": 89.44,
-     "line_to": null,
-     "grade": "reconstructed"
-    }
+   "posts": [],
+   "crops": [],
+   "shrubs": [
+    [
+     1327.82,
+     -3511.85,
+     "lilac",
+     2.56,
+     2.03
+    ],
+    [
+     1327.79,
+     -3509.35,
+     "lilac",
+     3.09,
+     2.14
+    ]
    ],
-   "crops": [
-    {
-     "bed": "e20th_217:garden_bed:2",
-     "rows": [
-      [
-       1330.92,
-       -3501.64,
-       1330.94,
-       -3504.5,
-       "beet"
-      ],
-      [
-       1331.62,
-       -3501.63,
-       1331.65,
-       -3504.49,
-       "lettuce"
-      ],
-      [
-       1332.32,
-       -3501.63,
-       1332.35,
-       -3504.49,
-       "onion"
-      ],
-      [
-       1333.02,
-       -3501.62,
-       1333.05,
-       -3504.48,
-       "beet"
-      ]
-     ]
-    }
-   ],
-   "shrubs": [],
    "trees": [],
    "creeper": [],
    "beds": []
@@ -5167,6 +4989,109 @@
    "beds": []
   },
   {
+   "parcel": "indiana_1807",
+   "addresses": [
+    "1807"
+   ],
+   "street": "indiana",
+   "side": "east",
+   "structures": [
+    "house_1807_indiana",
+    "house_1807_indiana_shed"
+   ],
+   "scheme": "drying_yard",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "indiana_1807:drying_yard:0",
+     "kind": "drying_yard",
+     "material": "trodden",
+     "polygon_local_m": [
+      [
+       1295.63,
+       -3240.48
+      ],
+      [
+       1295.66,
+       -3243.18
+      ],
+      [
+       1297.58,
+       -3243.16
+      ],
+      [
+       1297.55,
+       -3240.46
+      ]
+     ],
+     "along_deg": 179.31,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A drying yard of trodden earth, with its clothes posts (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "indiana_1807:back_door",
+     "structure": "house_1807_indiana",
+     "e": 1293.21,
+     "n": -3238.86,
+     "facing_deg": 89.31,
+     "sill_m": 1.4,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "wood"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [
+    {
+     "kind": "clothes_post",
+     "e": 1296.59,
+     "n": -3240.77,
+     "height_m": 2.3,
+     "arm_m": 0.9,
+     "facing_deg": 179.31,
+     "line_to": 1,
+     "grade": "reconstructed"
+    },
+    {
+     "kind": "clothes_post",
+     "e": 1296.61,
+     "n": -3242.87,
+     "height_m": 2.3,
+     "arm_m": 0.9,
+     "facing_deg": 179.31,
+     "line_to": null,
+     "grade": "reconstructed"
+    }
+   ],
+   "crops": [],
+   "shrubs": [],
+   "trees": [],
+   "creeper": [
+    [
+     1298.68,
+     -3239.55,
+     269.31,
+     2.59,
+     4.07
+    ]
+   ],
+   "beds": []
+  },
+  {
    "parcel": "indiana_1809",
    "addresses": [
     "1809"
@@ -5177,137 +5102,123 @@
     "house_1809_indiana",
     "house_1809_indiana_coach_house"
    ],
-   "scheme": "drying_yard",
+   "scheme": "service_court",
    "grade": "reconstructed",
    "sources": [],
    "note": "",
    "surfaces": [
     {
-     "id": "indiana_1809:drying_yard:0",
-     "kind": "drying_yard",
-     "material": "trodden",
+     "id": "indiana_1809:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
      "polygon_local_m": [
       [
-       1314.05,
-       -3245.55
+       1294.86,
+       -3249.19
       ],
       [
-       1314.1,
-       -3250.05
+       1294.89,
+       -3251.26
       ],
       [
-       1317.3,
-       -3250.02
+       1299.41,
+       -3251.21
       ],
       [
-       1317.25,
-       -3245.52
+       1299.39,
+       -3249.14
       ]
      ],
      "along_deg": 179.34,
      "lift_m": 0.03,
      "order": 0,
      "grade": "reconstructed",
-     "note": "A drying yard of trodden earth, with its clothes posts (L-prairie-back-yards-3488)."
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
     },
     {
-     "id": "indiana_1809:garden_bed:1",
-     "kind": "garden_bed",
-     "material": "loam",
+     "id": "indiana_1809:gangway:1",
+     "kind": "gangway",
+     "material": "cinder",
      "polygon_local_m": [
       [
-       1309.42,
-       -3248.82
+       1298.61,
+       -3251.22
       ],
       [
-       1309.45,
-       -3251.39
+       1298.62,
+       -3252.08
       ],
       [
-       1313.48,
-       -3251.35
+       1299.32,
+       -3252.08
       ],
       [
-       1313.45,
-       -3248.77
+       1299.31,
+       -3251.21
       ]
      ],
-     "along_deg": 89.34,
+     "along_deg": 179.34,
      "lift_m": 0.03,
-     "order": 0,
+     "order": 1,
      "grade": "reconstructed",
-     "note": "A kitchen garden of a few dug rows against the sunny fence. No source names a garden on any lot of the district: this one is reconstructed (L-prairie-back-yards-3488)."
-    }
-   ],
-   "doors": [],
-   "posts": [
-    {
-     "kind": "clothes_post",
-     "e": 1315.65,
-     "n": -3245.83,
-     "height_m": 2.3,
-     "arm_m": 0.9,
-     "facing_deg": 179.34,
-     "line_to": 1,
-     "grade": "reconstructed"
+     "note": "The gangway down the side passage, in cinders: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
     },
     {
-     "kind": "clothes_post",
-     "e": 1315.7,
-     "n": -3249.73,
-     "height_m": 2.3,
-     "arm_m": 0.9,
-     "facing_deg": 179.34,
-     "line_to": null,
-     "grade": "reconstructed"
-    }
-   ],
-   "crops": [
-    {
-     "bed": "indiana_1809:garden_bed:1",
-     "rows": [
+     "id": "indiana_1809:gangway:2",
+     "kind": "gangway",
+     "material": "cinder",
+     "polygon_local_m": [
       [
-       1309.68,
-       -3249.12,
-       1313.2,
-       -3249.08,
-       "pole_bean"
+       1298.11,
+       -3251.38
       ],
       [
-       1309.68,
-       -3249.77,
-       1313.21,
-       -3249.73,
-       "onion"
+       1298.12,
+       -3252.09
       ],
       [
-       1309.69,
-       -3250.43,
-       1313.21,
-       -3250.39,
-       "lettuce"
+       1299.32,
+       -3252.08
       ],
       [
-       1309.7,
-       -3251.09,
-       1313.22,
-       -3251.05,
-       "pole_bean"
+       1299.32,
+       -3251.37
       ]
-     ]
+     ],
+     "along_deg": 179.34,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The gangway down the side passage, in cinders: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
     }
    ],
+   "doors": [
+    {
+     "id": "indiana_1809:back_door",
+     "structure": "house_1809_indiana",
+     "e": 1294.54,
+     "n": -3250.1,
+     "facing_deg": 89.34,
+     "sill_m": 1.4,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "wood"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
    "shrubs": [],
    "trees": [],
-   "creeper": [
-    [
-     1321.53,
-     -3247.72,
-     269.34,
-     3.32,
-     3.22
-    ]
-   ],
+   "creeper": [],
    "beds": []
   },
   {
@@ -8775,6 +8686,101 @@
    "beds": []
   },
   {
+   "parcel": "indiana_2027",
+   "addresses": [
+    "2027"
+   ],
+   "street": "indiana",
+   "side": "east",
+   "structures": [
+    "house_2027_indiana",
+    "house_2027_indiana_coach_house"
+   ],
+   "scheme": "drying_yard",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "indiana_2027:drying_yard:0",
+     "kind": "drying_yard",
+     "material": "trodden",
+     "polygon_local_m": [
+      [
+       1311.93,
+       -3560.97
+      ],
+      [
+       1311.97,
+       -3565.47
+      ],
+      [
+       1315.17,
+       -3565.44
+      ],
+      [
+       1315.13,
+       -3560.94
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A drying yard of trodden earth, with its clothes posts (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "indiana_2027:back_door",
+     "structure": "house_2027_indiana",
+     "e": 1305.89,
+     "n": -3560.96,
+     "facing_deg": 89.48,
+     "sill_m": 1.4,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "wood"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [
+    {
+     "kind": "clothes_post",
+     "e": 1313.53,
+     "n": -3561.25,
+     "height_m": 2.3,
+     "arm_m": 0.9,
+     "facing_deg": 179.48,
+     "line_to": 1,
+     "grade": "reconstructed"
+    },
+    {
+     "kind": "clothes_post",
+     "e": 1313.56,
+     "n": -3565.15,
+     "height_m": 2.3,
+     "arm_m": 0.9,
+     "facing_deg": 179.48,
+     "line_to": null,
+     "grade": "reconstructed"
+    }
+   ],
+   "crops": [],
+   "shrubs": [],
+   "trees": [],
+   "creeper": [],
+   "beds": []
+  },
+  {
    "parcel": "indiana_2111",
    "addresses": [
     "2111"
@@ -9455,12 +9461,12 @@
        -2976.99
       ],
       [
-       1428.3,
-       -2976.94
+       1428.86,
+       -2976.93
       ],
       [
-       1428.26,
-       -2973.53
+       1428.82,
+       -2973.52
       ]
      ],
      "along_deg": 179.28,
@@ -9475,20 +9481,20 @@
      "material": "yard_brick",
      "polygon_local_m": [
       [
-       1427.17,
-       -2966.4
+       1427.67,
+       -2966.64
       ],
       [
-       1427.28,
-       -2975.6
+       1427.78,
+       -2975.59
       ],
       [
-       1428.48,
+       1428.98,
        -2975.58
       ],
       [
-       1428.37,
-       -2966.38
+       1428.87,
+       -2966.63
       ]
      ],
      "along_deg": 179.28,
@@ -9504,19 +9510,19 @@
      "polygon_local_m": [
       [
        1409.67,
-       -2966.62
+       -2966.87
       ],
       [
        1409.69,
-       -2967.82
+       -2968.07
       ],
       [
-       1428.38,
-       -2967.58
+       1428.89,
+       -2967.83
       ],
       [
-       1428.37,
-       -2966.38
+       1428.87,
+       -2966.63
       ]
      ],
      "along_deg": 179.28,
@@ -9532,7 +9538,7 @@
      "polygon_local_m": [
       [
        1409.67,
-       -2966.62
+       -2966.87
       ],
       [
        1409.72,
@@ -9544,7 +9550,7 @@
       ],
       [
        1410.87,
-       -2966.6
+       -2966.85
       ]
      ],
      "along_deg": 179.28,
@@ -9561,19 +9567,19 @@
      "e": 1423.76,
      "n": -2975.29,
      "facing_deg": 89.28,
-     "sill_m": 0.6,
+     "sill_m": 0.94,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
       "depth_m": 1.1,
       "width_m": 1.6,
-      "risers": 3,
-      "run_m": 1.66,
+      "risers": 5,
+      "run_m": 2.22,
       "material": "wood"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.60 m up, 3 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.94 m up, 5 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],
@@ -10496,20 +10502,20 @@
      "material": "flags",
      "polygon_local_m": [
       [
-       1433.1,
-       -3019.64
+       1433.12,
+       -3020.64
       ],
       [
-       1433.14,
-       -3022.54
+       1433.17,
+       -3024.79
       ],
       [
-       1435.74,
-       -3022.51
+       1435.77,
+       -3024.76
       ],
       [
-       1435.7,
-       -3019.6
+       1435.72,
+       -3020.6
       ]
      ],
      "along_deg": 179.3,
@@ -10524,20 +10530,20 @@
      "material": "trodden",
      "polygon_local_m": [
       [
-       1438.45,
-       -3020.9
+       1438.69,
+       -3020.64
       ],
       [
-       1438.52,
-       -3026.9
+       1438.77,
+       -3026.64
       ],
       [
-       1442.52,
-       -3026.85
+       1442.77,
+       -3026.59
       ],
       [
-       1442.45,
-       -3020.85
+       1442.69,
+       -3020.59
       ]
      ],
      "along_deg": 179.3,
@@ -10551,8 +10557,8 @@
     {
      "id": "prairie_1625:back_door",
      "structure": "house_1625_prairie",
-     "e": 1433.03,
-     "n": -3020.46,
+     "e": 1433.05,
+     "n": -3022.71,
      "facing_deg": 89.3,
      "sill_m": 0.18,
      "width_m": 0.95,
@@ -10572,8 +10578,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1440.45,
-     "n": -3021.17,
+     "e": 1440.7,
+     "n": -3020.92,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.3,
@@ -10582,8 +10588,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1440.51,
-     "n": -3026.57,
+     "e": 1440.76,
+     "n": -3026.32,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.3,
@@ -10945,19 +10951,19 @@
      "e": 1368.44,
      "n": -3046.57,
      "facing_deg": 269.33,
-     "sill_m": 0.6,
+     "sill_m": 0.94,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
       "depth_m": 1.1,
       "width_m": 1.6,
-      "risers": 3,
-      "run_m": 1.66,
+      "risers": 5,
+      "run_m": 2.22,
       "material": "wood"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.60 m up, 3 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.94 m up, 5 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],
@@ -11352,12 +11358,12 @@
        -3076.96
       ],
       [
-       1351.92,
-       -3077.0
+       1350.52,
+       -3077.02
       ],
       [
-       1351.88,
-       -3073.23
+       1350.48,
+       -3073.25
       ]
      ],
      "along_deg": 179.37,
@@ -11371,22 +11377,22 @@
     {
      "id": "prairie_1638:back_door",
      "structure": "shortall_gregory_house_1638_prairie_front",
-     "e": 1355.88,
+     "e": 1355.89,
      "n": -3075.07,
      "facing_deg": 269.37,
-     "sill_m": 0.6,
+     "sill_m": 1.5,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
       "depth_m": 1.1,
       "width_m": 1.6,
-      "risers": 3,
-      "run_m": 1.66,
+      "risers": 8,
+      "run_m": 3.06,
       "material": "wood"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.60 m up, 3 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.50 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],
@@ -12041,53 +12047,25 @@
    "note": "",
    "surfaces": [
     {
-     "id": "prairie_1720:rear_terrace:0",
-     "kind": "rear_terrace",
-     "material": "yard_brick",
-     "polygon_local_m": [
-      [
-       1359.52,
-       -3136.95
-      ],
-      [
-       1359.58,
-       -3142.05
-      ],
-      [
-       1353.81,
-       -3142.12
-      ],
-      [
-       1353.75,
-       -3137.02
-      ]
-     ],
-     "along_deg": 179.37,
-     "lift_m": 0.03,
-     "order": 0,
-     "grade": "reconstructed",
-     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_1720:coach_walk:1",
+     "id": "prairie_1720:coach_walk:0",
      "kind": "coach_walk",
      "material": "yard_brick",
      "polygon_local_m": [
       [
-       1353.76,
-       -3137.97
+       1356.03,
+       -3135.19
       ],
       [
-       1353.78,
-       -3139.92
+       1356.05,
+       -3136.89
       ],
       [
-       1353.38,
-       -3139.92
+       1354.85,
+       -3136.9
       ],
       [
-       1353.36,
-       -3137.97
+       1354.83,
+       -3135.2
       ]
      ],
      "along_deg": 179.37,
@@ -12097,25 +12075,25 @@
      "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
     },
     {
-     "id": "prairie_1720:gangway:2",
+     "id": "prairie_1720:gangway:1",
      "kind": "gangway",
      "material": "yard_brick",
      "polygon_local_m": [
       [
-       1354.71,
-       -3128.71
+       1355.96,
+       -3128.69
+      ],
+      [
+       1356.03,
+       -3135.39
       ],
       [
        1354.83,
-       -3139.9
+       -3135.4
       ],
       [
-       1353.63,
-       -3139.92
-      ],
-      [
-       1353.51,
-       -3128.72
+       1354.76,
+       -3128.7
       ]
      ],
      "along_deg": 179.37,
@@ -12125,7 +12103,7 @@
      "note": "The gangway down the side passage, in brick paving, laid herringbone: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
     },
     {
-     "id": "prairie_1720:gangway:3",
+     "id": "prairie_1720:gangway:2",
      "kind": "gangway",
      "material": "yard_brick",
      "polygon_local_m": [
@@ -12138,12 +12116,12 @@
        -3129.7
       ],
       [
-       1353.52,
-       -3129.92
+       1354.77,
+       -3129.9
       ],
       [
-       1353.51,
-       -3128.72
+       1354.76,
+       -3128.7
       ]
      ],
      "along_deg": 179.37,
@@ -12157,9 +12135,55 @@
     {
      "id": "prairie_1720:back_door",
      "structure": "walker_house_1720_prairie",
-     "e": 1359.62,
-     "n": -3139.5,
+     "e": 1359.55,
+     "n": -3135.25,
      "facing_deg": 269.37,
+     "sill_m": 1.9,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": false,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 11,
+      "run_m": 3.9,
+      "material": "wood"
+     },
+     "grade": "reconstructed",
+     "note": "The back door the model carries, its sill 1.90 m up, 11 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
+   "shrubs": [],
+   "trees": [],
+   "creeper": [],
+   "beds": []
+  },
+  {
+   "parcel": "prairie_1721",
+   "addresses": [
+    "1721"
+   ],
+   "street": "prairie",
+   "side": "east",
+   "structures": [
+    "dexter_house_1721_prairie",
+    "dexter_house_1721_prairie_coach_house",
+    "dexter_house_1721_prairie_frame_house"
+   ],
+   "scheme": "side_lawn",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [],
+   "doors": [
+    {
+     "id": "prairie_1721:back_door",
+     "structure": "dexter_house_1721_prairie_frame_house",
+     "e": 1447.77,
+     "n": -3139.34,
+     "facing_deg": 89.3,
      "sill_m": 0.6,
      "width_m": 0.95,
      "height_m": 2.2,
@@ -12764,6 +12788,136 @@
      },
      "grade": "reconstructed",
      "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.18 m up, 1 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
+   "shrubs": [],
+   "trees": [],
+   "creeper": [],
+   "beds": []
+  },
+  {
+   "parcel": "prairie_1815",
+   "addresses": [
+    "1815"
+   ],
+   "street": "prairie",
+   "side": "east",
+   "structures": [
+    "sears_meeker_house_1815_prairie",
+    "sears_meeker_house_1815_prairie_coach_house"
+   ],
+   "scheme": "side_lawn",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "prairie_1815:gangway:0",
+     "kind": "gangway",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1430.29,
+       -3256.84
+      ],
+      [
+       1430.33,
+       -3259.79
+      ],
+      [
+       1431.53,
+       -3259.78
+      ],
+      [
+       1431.49,
+       -3256.83
+      ]
+     ],
+     "along_deg": 179.41,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The gangway down the side passage, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_1815:front_walk:1",
+     "kind": "front_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1419.05,
+       -3256.95
+      ],
+      [
+       1419.06,
+       -3258.15
+      ],
+      [
+       1431.51,
+       -3258.03
+      ],
+      [
+       1431.49,
+       -3256.83
+      ]
+     ],
+     "along_deg": 179.41,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk round to the front steps, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_1815:front_walk:2",
+     "kind": "front_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1419.05,
+       -3256.95
+      ],
+      [
+       1419.07,
+       -3259.15
+      ],
+      [
+       1420.27,
+       -3259.14
+      ],
+      [
+       1420.25,
+       -3256.94
+      ]
+     ],
+     "along_deg": 179.41,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk round to the front steps, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "prairie_1815:back_door",
+     "structure": "sears_meeker_house_1815_prairie",
+     "e": 1427.59,
+     "n": -3259.59,
+     "facing_deg": 89.41,
+     "sill_m": 1.5,
+     "width_m": 0.81,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "stone"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.50 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],
@@ -14471,19 +14625,13 @@
   {
    "parcel": "prairie_2000",
    "addresses": [
-    "2000",
-    "2010",
-    "2018"
+    "2000"
    ],
    "street": "prairie",
    "side": "west",
    "structures": [
     "house_2000_prairie",
-    "house_2000_prairie_coach_house",
-    "house_2010_prairie",
-    "house_2010_prairie_coach_house",
-    "house_2018_prairie",
-    "house_2018_prairie_coach_house"
+    "house_2000_prairie_coach_house"
    ],
    "scheme": "side_lawn",
    "grade": "reconstructed",
@@ -14493,25 +14641,53 @@
    "note": "",
    "surfaces": [
     {
-     "id": "prairie_2000:drying_yard:0",
+     "id": "prairie_2000:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1361.25,
+       -3487.59
+      ],
+      [
+       1361.29,
+       -3492.37
+      ],
+      [
+       1354.56,
+       -3492.43
+      ],
+      [
+       1354.52,
+       -3487.65
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2000:drying_yard:1",
      "kind": "drying_yard",
      "material": "trodden",
      "polygon_local_m": [
       [
-       1354.79,
-       -3500.54
+       1357.73,
+       -3494.01
       ],
       [
-       1354.84,
-       -3506.53
+       1357.78,
+       -3500.01
       ],
       [
-       1350.84,
-       -3506.57
+       1353.78,
+       -3500.04
       ],
       [
-       1350.79,
-       -3500.57
+       1353.73,
+       -3494.04
       ]
      ],
      "along_deg": 179.48,
@@ -14521,12 +14697,33 @@
      "note": "The drying yard: the 1900 census enumerates a laundress in this household, so the wash was done and hung at home; the yard's place and size are reconstructed (L-prairie-back-yards-3488)."
     }
    ],
-   "doors": [],
+   "doors": [
+    {
+     "id": "prairie_2000:back_door",
+     "structure": "house_2000_prairie",
+     "e": 1361.51,
+     "n": -3489.97,
+     "facing_deg": 269.48,
+     "sill_m": 1.49,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "wood"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.49 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1352.79,
-     "n": -3500.85,
+     "e": 1355.73,
+     "n": -3494.33,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.48,
@@ -14535,8 +14732,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1352.84,
-     "n": -3506.25,
+     "e": 1355.78,
+     "n": -3499.73,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.48,
@@ -14545,60 +14742,17 @@
     }
    ],
    "crops": [],
-   "shrubs": [
+   "shrubs": [],
+   "trees": [],
+   "creeper": [
     [
-     1371.89,
-     -3483.88,
-     "lilac",
-     2.51,
-     2.06
-    ],
-    [
-     1366.89,
-     -3483.92,
-     "lilac",
-     3.12,
-     2.18
-    ],
-    [
-     1382.14,
-     -3483.54,
-     "lilac",
-     2.48,
-     1.92
-    ],
-    [
-     1377.63,
-     -3483.33,
-     "hydrangea",
-     1.23,
-     1.14
+     1349.83,
+     -3489.08,
+     89.48,
+     3.72,
+     2.94
     ]
    ],
-   "trees": [
-    [
-     1381.24,
-     -3495.3,
-     "maple",
-     8.47,
-     5.24
-    ],
-    [
-     1373.26,
-     -3497.62,
-     "maple",
-     9.34,
-     4.64
-    ],
-    [
-     1364.49,
-     -3495.45,
-     "maple",
-     8.17,
-     4.86
-    ]
-   ],
-   "creeper": [],
    "beds": []
   },
   {
@@ -14671,6 +14825,94 @@
    "posts": [],
    "crops": [],
    "shrubs": [],
+   "trees": [],
+   "creeper": [],
+   "beds": []
+  },
+  {
+   "parcel": "prairie_2003",
+   "addresses": [
+    "2003"
+   ],
+   "street": "prairie",
+   "side": "east",
+   "structures": [
+    "house_2003_prairie"
+   ],
+   "scheme": "service_court",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "prairie_2003:alley_walk:0",
+     "kind": "alley_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1452.76,
+       -3490.64
+      ],
+      [
+       1452.77,
+       -3491.64
+      ],
+      [
+       1469.27,
+       -3491.52
+      ],
+      [
+       1469.26,
+       -3490.52
+      ]
+     ],
+     "along_deg": 179.58,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "A walk from the back door to the alley, where the ash box and the deliveries were (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "prairie_2003:back_door",
+     "structure": "house_2003_prairie",
+     "e": 1452.69,
+     "n": -3491.71,
+     "facing_deg": 89.58,
+     "sill_m": 0.18,
+     "width_m": 0.95,
+     "height_m": 1.9,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 0.0,
+      "width_m": 1.2,
+      "risers": 1,
+      "run_m": 0.28,
+      "material": "stone"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.18 m up, 1 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
+   "shrubs": [
+    [
+     1468.04,
+     -3494.53,
+     "lilac",
+     3.0,
+     2.24
+    ],
+    [
+     1465.29,
+     -3494.3,
+     "lilac",
+     2.47,
+     2.43
+    ]
+   ],
    "trees": [],
    "creeper": [],
    "beds": []
@@ -14780,6 +15022,80 @@
      2.05
     ]
    ],
+   "trees": [],
+   "creeper": [],
+   "beds": []
+  },
+  {
+   "parcel": "prairie_2010",
+   "addresses": [
+    "2010"
+   ],
+   "street": "prairie",
+   "side": "west",
+   "structures": [
+    "house_2010_prairie",
+    "house_2010_prairie_coach_house"
+   ],
+   "scheme": "side_lawn",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "prairie_2010:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1364.01,
+       -3517.16
+      ],
+      [
+       1364.06,
+       -3522.09
+      ],
+      [
+       1356.69,
+       -3522.16
+      ],
+      [
+       1356.64,
+       -3517.22
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "prairie_2010:back_door",
+     "structure": "house_2010_prairie",
+     "e": 1364.31,
+     "n": -3519.62,
+     "facing_deg": 269.48,
+     "sill_m": 1.49,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "wood"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.49 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
+   "shrubs": [],
    "trees": [],
    "creeper": [],
    "beds": []
@@ -14975,6 +15291,34 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2017:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1451.99,
+       -3533.23
+      ],
+      [
+       1452.02,
+       -3536.93
+      ],
+      [
+       1453.22,
+       -3536.92
+      ],
+      [
+       1453.19,
+       -3533.22
+      ]
+     ],
+     "along_deg": 179.55,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -15004,6 +15348,172 @@
    "shrubs": [],
    "trees": [],
    "creeper": [],
+   "beds": []
+  },
+  {
+   "parcel": "prairie_2018",
+   "addresses": [
+    "2018"
+   ],
+   "street": "prairie",
+   "side": "west",
+   "structures": [
+    "house_2018_prairie",
+    "house_2018_prairie_coach_house"
+   ],
+   "scheme": "service_court",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "prairie_2018:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "flags",
+     "polygon_local_m": [
+      [
+       1361.21,
+       -3538.44
+      ],
+      [
+       1361.24,
+       -3541.76
+      ],
+      [
+       1355.9,
+       -3541.81
+      ],
+      [
+       1355.87,
+       -3538.49
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in stone flagging: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2018:gangway:1",
+     "kind": "gangway",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1356.92,
+       -3531.29
+      ],
+      [
+       1357.0,
+       -3540.49
+      ],
+      [
+       1355.8,
+       -3540.5
+      ],
+      [
+       1355.72,
+       -3531.3
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The gangway down the side passage, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2018:front_walk:2",
+     "kind": "front_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1390.92,
+       -3530.98
+      ],
+      [
+       1390.93,
+       -3532.18
+      ],
+      [
+       1355.73,
+       -3532.5
+      ],
+      [
+       1355.72,
+       -3531.3
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk round to the front steps, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2018:front_walk:3",
+     "kind": "front_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1390.92,
+       -3530.98
+      ],
+      [
+       1390.95,
+       -3535.18
+      ],
+      [
+       1389.75,
+       -3535.19
+      ],
+      [
+       1389.72,
+       -3530.99
+      ]
+     ],
+     "along_deg": 179.48,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk round to the front steps, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "prairie_2018:back_door",
+     "structure": "house_2018_prairie",
+     "e": 1361.28,
+     "n": -3540.1,
+     "facing_deg": 269.48,
+     "sill_m": 1.4,
+     "width_m": 0.95,
+     "height_m": 2.2,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 1.1,
+      "width_m": 1.6,
+      "risers": 8,
+      "run_m": 3.06,
+      "material": "stone"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
+   "shrubs": [],
+   "trees": [],
+   "creeper": [
+    [
+     1353.53,
+     -3538.92,
+     89.48,
+     4.29,
+     3.15
+    ]
+   ],
    "beds": []
   },
   {
@@ -15049,6 +15559,62 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2021:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1446.42,
+       -3552.96
+      ],
+      [
+       1446.43,
+       -3554.16
+      ],
+      [
+       1450.1,
+       -3554.13
+      ],
+      [
+       1450.09,
+       -3552.93
+      ]
+     ],
+     "along_deg": 179.55,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2021:coach_walk:2",
+     "kind": "coach_walk",
+     "material": "yard_brick",
+     "polygon_local_m": [
+      [
+       1448.85,
+       -3547.69
+      ],
+      [
+       1448.9,
+       -3554.14
+      ],
+      [
+       1450.1,
+       -3554.13
+      ],
+      [
+       1450.05,
+       -3547.68
+      ]
+     ],
+     "along_deg": 179.55,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in brick paving, laid herringbone (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -15304,6 +15870,34 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2027:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "gravel",
+     "polygon_local_m": [
+      [
+       1455.36,
+       -3565.01
+      ],
+      [
+       1455.37,
+       -3566.21
+      ],
+      [
+       1456.94,
+       -3566.2
+      ],
+      [
+       1456.93,
+       -3565.0
+      ]
+     ],
+     "along_deg": 179.58,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in gravel (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -15350,7 +15944,64 @@
    "grade": "reconstructed",
    "sources": [],
    "note": "",
-   "surfaces": [],
+   "surfaces": [
+    {
+     "id": "prairie_2031:coach_walk:0",
+     "kind": "coach_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1436.81,
+       -3575.31
+      ],
+      [
+       1436.82,
+       -3576.51
+      ],
+      [
+       1442.52,
+       -3576.47
+      ],
+      [
+       1442.51,
+       -3575.27
+      ]
+     ],
+     "along_deg": 179.56,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2031:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1441.31,
+       -3575.27
+      ],
+      [
+       1441.33,
+       -3578.47
+      ],
+      [
+       1442.53,
+       -3578.47
+      ],
+      [
+       1442.51,
+       -3575.27
+      ]
+     ],
+     "along_deg": 179.56,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
+    }
+   ],
    "doors": [
     {
      "id": "prairie_2031:back_door",
@@ -15786,8 +16437,7 @@
    "street": "prairie",
    "side": "west",
    "structures": [
-    "mark_kimball_house_2108_prairie",
-    "mark_kimball_house_2108_prairie_coach_house"
+    "mark_kimball_house_2108_prairie"
    ],
    "scheme": "service_court",
    "grade": "reconstructed",
@@ -15847,7 +16497,22 @@
    ],
    "posts": [],
    "crops": [],
-   "shrubs": [],
+   "shrubs": [
+    [
+     1353.83,
+     -3642.2,
+     "lilac",
+     3.07,
+     2.41
+    ],
+    [
+     1356.58,
+     -3641.92,
+     "lilac",
+     3.14,
+     2.06
+    ]
+   ],
    "trees": [],
    "creeper": [],
    "beds": []
@@ -15895,6 +16560,34 @@
      "order": 0,
      "grade": "reconstructed",
      "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2109:coach_walk:1",
+     "kind": "coach_walk",
+     "material": "gravel",
+     "polygon_local_m": [
+      [
+       1444.32,
+       -3642.27
+      ],
+      [
+       1444.36,
+       -3647.22
+      ],
+      [
+       1445.56,
+       -3647.21
+      ],
+      [
+       1445.52,
+       -3642.26
+      ]
+     ],
+     "along_deg": 179.55,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk from the back door to the coach house, in gravel (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
@@ -15996,15 +16689,15 @@
    "crops": [],
    "shrubs": [
     [
-     1353.71,
+     1353.96,
      -3655.27,
      "lilac",
      2.64,
      1.95
     ],
     [
-     1356.21,
-     -3655.25,
+     1353.68,
+     -3652.77,
      "lilac",
      2.27,
      2.1
@@ -16066,20 +16759,20 @@
      "material": "trodden",
      "polygon_local_m": [
       [
-       1357.04,
-       -3663.89
+       1356.78,
+       -3663.64
       ],
       [
-       1357.09,
-       -3669.89
+       1356.84,
+       -3669.64
       ],
       [
-       1353.09,
-       -3669.93
+       1352.84,
+       -3669.68
       ],
       [
-       1353.04,
-       -3663.93
+       1352.78,
+       -3663.68
       ]
      ],
      "along_deg": 179.46,
@@ -16114,8 +16807,8 @@
    "posts": [
     {
      "kind": "clothes_post",
-     "e": 1355.04,
-     "n": -3664.21,
+     "e": 1354.79,
+     "n": -3663.96,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.46,
@@ -16124,8 +16817,8 @@
     },
     {
      "kind": "clothes_post",
-     "e": 1355.09,
-     "n": -3669.61,
+     "e": 1354.84,
+     "n": -3669.36,
      "height_m": 2.3,
      "arm_m": 0.9,
      "facing_deg": 179.46,
@@ -16465,15 +17158,7 @@
    "crops": [],
    "shrubs": [],
    "trees": [],
-   "creeper": [
-    [
-     1457.81,
-     -3679.04,
-     269.54,
-     2.76,
-     3.58
-    ]
-   ],
+   "creeper": [],
    "beds": []
   },
   {
@@ -16506,12 +17191,12 @@
        -3693.6
       ],
       [
-       1445.75,
-       -3693.57
+       1447.15,
+       -3693.56
       ],
       [
-       1445.72,
-       -3689.65
+       1447.12,
+       -3689.64
       ]
      ],
      "along_deg": 179.59,
@@ -16528,19 +17213,19 @@
      "e": 1441.08,
      "n": -3691.64,
      "facing_deg": 89.59,
-     "sill_m": 0.6,
+     "sill_m": 1.49,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
      "stoop": {
       "depth_m": 1.1,
       "width_m": 1.6,
-      "risers": 3,
-      "run_m": 1.66,
+      "risers": 8,
+      "run_m": 3.06,
       "material": "wood"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.60 m up, 3 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.49 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],
@@ -16735,6 +17420,164 @@
    "beds": []
   },
   {
+   "parcel": "prairie_2130",
+   "addresses": [
+    "2130"
+   ],
+   "street": "prairie",
+   "side": "west",
+   "structures": [
+    "murdoch_house_2130_prairie",
+    "murdoch_house_2130_prairie_coach_house"
+   ],
+   "scheme": "service_court",
+   "grade": "reconstructed",
+   "sources": [],
+   "note": "",
+   "surfaces": [
+    {
+     "id": "prairie_2130:rear_terrace:0",
+     "kind": "rear_terrace",
+     "material": "flags",
+     "polygon_local_m": [
+      [
+       1360.02,
+       -3709.07
+      ],
+      [
+       1360.04,
+       -3710.61
+      ],
+      [
+       1357.53,
+       -3710.64
+      ],
+      [
+       1357.51,
+       -3709.1
+      ]
+     ],
+     "along_deg": 179.45,
+     "lift_m": 0.03,
+     "order": 0,
+     "grade": "reconstructed",
+     "note": "A paved terrace at the back door, in stone flagging: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2130:gangway:1",
+     "kind": "gangway",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1358.55,
+       -3709.66
+      ],
+      [
+       1358.63,
+       -3717.61
+      ],
+      [
+       1357.43,
+       -3717.62
+      ],
+      [
+       1357.35,
+       -3709.67
+      ]
+     ],
+     "along_deg": 179.45,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The gangway down the side passage, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2130:front_walk:2",
+     "kind": "front_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1395.36,
+       -3716.06
+      ],
+      [
+       1395.38,
+       -3717.2
+      ],
+      [
+       1357.43,
+       -3717.56
+      ],
+      [
+       1357.42,
+       -3716.42
+      ]
+     ],
+     "along_deg": 179.45,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk round to the front steps, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    },
+    {
+     "id": "prairie_2130:front_walk:3",
+     "kind": "front_walk",
+     "material": "cement",
+     "polygon_local_m": [
+      [
+       1395.33,
+       -3712.81
+      ],
+      [
+       1395.38,
+       -3717.2
+      ],
+      [
+       1394.18,
+       -3717.21
+      ],
+      [
+       1394.13,
+       -3712.82
+      ]
+     ],
+     "along_deg": 179.45,
+     "lift_m": 0.03,
+     "order": 1,
+     "grade": "reconstructed",
+     "note": "The walk round to the front steps, in Portland cement walk: the way tradesmen and the household came round from the street to the back (L-prairie-back-yards-3488)."
+    }
+   ],
+   "doors": [
+    {
+     "id": "prairie_2130:back_door",
+     "structure": "murdoch_house_2130_prairie",
+     "e": 1359.77,
+     "n": -3709.97,
+     "facing_deg": 269.45,
+     "sill_m": 0.18,
+     "width_m": 0.95,
+     "height_m": 1.9,
+     "leaf": true,
+     "stoop": {
+      "depth_m": 0.0,
+      "width_m": 1.2,
+      "risers": 1,
+      "run_m": 0.28,
+      "material": "stone"
+     },
+     "grade": "reconstructed",
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 0.18 m up, 1 steps down to the yard (L-prairie-back-yards-3488)."
+    }
+   ],
+   "posts": [],
+   "crops": [],
+   "shrubs": [],
+   "trees": [],
+   "creeper": [],
+   "beds": []
+  },
+  {
    "parcel": "prairie_2140",
    "addresses": [
     "2140"
@@ -16746,7 +17589,7 @@
     "tucker_smith_house_2140_prairie_alley_building",
     "tucker_smith_house_2140_prairie_coach_house"
    ],
-   "scheme": "service_court",
+   "scheme": "side_lawn",
    "grade": "reconstructed",
    "sources": [],
    "note": "",
@@ -16754,124 +17597,124 @@
     {
      "id": "prairie_2140:rear_terrace:0",
      "kind": "rear_terrace",
-     "material": "yard_brick",
+     "material": "flags",
      "polygon_local_m": [
       [
        1373.19,
-       -3727.35
+       -3727.66
       ],
       [
-       1373.22,
-       -3730.19
+       1373.24,
+       -3732.63
       ],
       [
-       1368.4,
-       -3730.24
+       1366.31,
+       -3732.69
       ],
       [
-       1368.37,
-       -3727.39
+       1366.26,
+       -3727.72
       ]
      ],
      "along_deg": 179.48,
      "lift_m": 0.03,
      "order": 0,
      "grade": "reconstructed",
-     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
+     "note": "A paved terrace at the back door, in stone flagging: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
     },
     {
      "id": "prairie_2140:coach_walk:1",
      "kind": "coach_walk",
-     "material": "cinder",
+     "material": "cement",
      "polygon_local_m": [
       [
-       1369.07,
-       -3722.56
+       1367.17,
+       -3722.47
       ],
       [
-       1369.13,
-       -3729.06
+       1367.24,
+       -3730.17
       ],
       [
-       1368.13,
-       -3729.07
+       1366.04,
+       -3730.19
       ],
       [
-       1368.07,
-       -3722.57
+       1365.97,
+       -3722.49
       ]
      ],
      "along_deg": 179.48,
      "lift_m": 0.03,
      "order": 1,
      "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in cinders (L-prairie-back-yards-3488)."
+     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
     },
     {
      "id": "prairie_2140:coach_walk:2",
      "kind": "coach_walk",
-     "material": "cinder",
+     "material": "cement",
      "polygon_local_m": [
       [
-       1369.07,
-       -3722.56
+       1367.17,
+       -3722.47
       ],
       [
-       1369.08,
-       -3723.56
+       1367.18,
+       -3723.67
       ],
       [
-       1355.58,
-       -3723.68
+       1355.48,
+       -3723.78
       ],
       [
-       1355.57,
-       -3722.68
+       1355.47,
+       -3722.58
       ]
      ],
      "along_deg": 179.48,
      "lift_m": 0.03,
      "order": 1,
      "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in cinders (L-prairie-back-yards-3488)."
+     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
     },
     {
      "id": "prairie_2140:coach_walk:3",
      "kind": "coach_walk",
-     "material": "cinder",
+     "material": "cement",
      "polygon_local_m": [
       [
-       1356.57,
-       -3722.67
+       1356.67,
+       -3722.57
       ],
       [
-       1356.65,
-       -3731.42
+       1356.75,
+       -3731.52
       ],
       [
-       1355.65,
-       -3731.43
+       1355.55,
+       -3731.53
       ],
       [
-       1355.57,
-       -3722.68
+       1355.47,
+       -3722.58
       ]
      ],
      "along_deg": 179.48,
      "lift_m": 0.03,
      "order": 1,
      "grade": "reconstructed",
-     "note": "The walk from the back door to the coach house, in cinders (L-prairie-back-yards-3488)."
+     "note": "The walk from the back door to the coach house, in Portland cement walk (L-prairie-back-yards-3488)."
     }
    ],
    "doors": [
     {
      "id": "prairie_2140:back_door",
      "structure": "tucker_smith_house_2140_prairie",
-     "e": 1373.53,
-     "n": -3728.77,
+     "e": 1373.23,
+     "n": -3729.77,
      "facing_deg": 269.48,
-     "sill_m": 1.4,
+     "sill_m": 1.5,
      "width_m": 0.95,
      "height_m": 2.2,
      "leaf": true,
@@ -16880,10 +17723,10 @@
       "width_m": 1.6,
       "risers": 8,
       "run_m": 3.06,
-      "material": "wood"
+      "material": "stone"
      },
      "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.40 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
+     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.50 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
     }
    ],
    "posts": [],

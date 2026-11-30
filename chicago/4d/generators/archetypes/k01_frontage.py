@@ -271,6 +271,9 @@ MATERIALS = {
     "vent_galvanized": {"color": (0.60, 0.61, 0.60), "roughness": 0.5},
     # T-2406: a yard's close-boarded fence, weathered timber (k11_frontage `side_fence`)
     "fence_boards": {"color": (0.40, 0.36, 0.30), "roughness": 0.92},
+    # T-3634: a picket fence's pickets, painted pale as 2021's photograph shows them against the
+    # snow (k11_frontage `side_pickets`); a plain colour, reconstructed (the picture is monochrome)
+    "fence_pickets": {"color": (0.72, 0.71, 0.66), "roughness": 0.8},
     # T-2366: what stands proud of a stone front (keystones, pilasters, a hood, a portico):
     # the dressed stone, under a name outside the envelope materials, since the contract's
     # envelope is the wall and a portico stands metres before it (the stoop's reasoning)
@@ -336,6 +339,9 @@ MATERIALS["shutter"] = {"color": (0.045, 0.08, 0.05), "roughness": 0.7}
 # its roof's K04 covering. A came is a leaded light's, which no K01 bay glazes.
 #: T-2964: a mansard bay's cresting stops this far short of each corner of its curb
 CREST_STOP_M = 0.2
+#: T-3882: how far a tower's saddle runs out past its wall plane, inside the tower's ring, so its
+#: end is enclosed by the tower and no slot opens between the two
+SADDLE_PAST_M = 0.05
 K08_ROLES = {"wall": "body", "masonry_relief": "body", "reveal": "body", "mullion": "body", "roof_back": "body",
              "plinth": "bay_stone", "band": "bay_stone", "corbel": "bay_stone", "apron": "bay_apron",
              "sill": "bay_stone", "head": "bay_stone", "soffit": "fascia", "fascia": "fascia",
@@ -446,6 +452,11 @@ DRESSED_CELLS = ("K01.surround", "K01.quoin", "K01.panel")
 # masonry basement stands.
 K08_FRAME_ROLES = {"plinth": "bay_brick", "band": "fascia", "corbel": "fascia",
                    "sill": "fascia", "head": "fascia"}
+# T-3781: a copper bay (217 E. Twentieth's corner oriel, sheathed in sheet copper in its
+# photographs) has no stone in it either: its walls, bands, corbels, apron, sills and heads
+# are the sheet that covers it, the K08 copper its roofs already wear.
+K08_COPPER_ROLES = {"plinth": "bay_copper", "band": "bay_copper", "corbel": "bay_copper",
+                    "apron": "bay_copper", "sill": "bay_copper", "head": "bay_copper"}
 K08_COVERS = {"copper_standing_seam": "bay_copper", "copper_sheet": "bay_copper",
               "tin_flat_seam_painted": "bay_tin", "slate_pennsylvania": "bay_slate"}
 
@@ -3350,8 +3361,9 @@ class Assembly:
                               "junction_right": _add(O, _mul(R, s_at + hi_ if cant else b["span_m"][1]))})
         base = _add(O, _mul(R, s_at))
         W = lambda q: _add(base, _add(_add(_mul(R, q[0]), _mul(Y, q[1])), _mul(N, q[2])))
-        body = {"brick": "bay_brick", "frame": "bay_frame"}.get(b["fabric"], "bay_stone")
-        roles = K08_ROLES | (K08_FRAME_ROLES if b["fabric"] == "frame" else {})
+        body = {"brick": "bay_brick", "frame": "bay_frame", "copper": "bay_copper"}.get(b["fabric"], "bay_stone")
+        roles = K08_ROLES | (K08_FRAME_ROLES if b["fabric"] == "frame" else {}) \
+            | (K08_COPPER_ROLES if b["fabric"] == "copper" else {})
         if b["fabric"] == "frame" and self.p.stone.get("all_round"):
             roles = roles | {"plinth": "bay_stone"}   # T-2788: the house's stone carried out under it
         cover = K08_COVERS[v["roof"]["covering"]]
@@ -4108,7 +4120,7 @@ class Assembly:
             cf = p.entrance_kit["cheek_form"]
             v["stair"]["cheek_form"] = cf["kind"]
             if cf["kind"] == "swept":   # T-2918: a scrolled cheek takes no sizes of its own
-                v["stair"]["swept"] = {k: cf[k] for k in ("head_m", "foot_m", "block_m", "flare", "newel", "pierced", "arched", "railed", "wing") if k in cf}
+                v["stair"]["swept"] = {k: cf[k] for k in ("head_m", "foot_m", "block_m", "flare", "newel", "pierced", "arched", "railed", "wing", "fall") if k in cf}
             else:
                 if "foot_block_m" in cf:   # T-2984: but its roll may stand on a foot block
                     v["stair"]["scroll_block_m"] = cf["foot_block_m"]
@@ -4784,6 +4796,9 @@ class Assembly:
                              {"pitch_deg": p.roof_pitch_deg, "eave_overhang_m": o,
                               **({"variant": m["variant"], "lower_pitch_deg": m["lower_pitch_deg"],
                                   "lower_rise_m": m["lower_rise_m"], "curb_datum_m": m["curb_m"]} if m else {}),
+                              **({"short_end": {"wall": m["short_end"]["wall"],
+                                                "width_m": m["short_end"]["width_m"]}}
+                                 if (m or {}).get("short_end") else {}),
                               **({"side_parapet": {"wall": m["side_parapet"]["wall"],
                                                    "top_m": m["side_parapet"]["top_m"]}}
                                  if (m or {}).get("side_parapet") else {}),
@@ -4806,6 +4821,8 @@ class Assembly:
                    o + p.cant_corner["cut_m"] / (2.0 - math.sqrt(2.0))) if p.cant_corner else None
             # T-3384: run on past a wall carried up through it, so no hip reaches that wall
             mz0, mz1 = k01_mansard_walled.extend(p, -W, 0.0) if m.get("walled_ends") else (-W, 0.0)
+            if m.get("short_end"):   # T-3713: the ring stopped short of the north wall (2115's)
+                mz0 = -W + m["short_end"]["width_m"]
             hip, hs, _ = k5.mansard_element(0.0, D, mz0, mz1, E, m["lower_pitch_deg"], p.roof_pitch_deg,
                                             m["lower_rise_m"], m["bulge"], m["segments"], m["profile"], o, f,
                                             cut=cut, x1_run=m.get("street_run_m"),   # T-1890: a leaned street face
@@ -4838,6 +4855,9 @@ class Assembly:
                 wing, _, _ = k5.mansard_element(u0, into, -wv1, -wv0, E, m["lower_pitch_deg"], p.roof_pitch_deg,
                                                 m["lower_rise_m"], m["bulge"], m["segments"], m["profile"], o, f)
                 solids += [wing, k5.body_box(u0, 0.0, -wv1, -wv0, hs - 1.0, hs)]
+        if (m or {}).get("short_end"):   # T-3713: the strip beyond it under the eave's box, decked flat
+            from . import k01_mansard_short
+            solids.append(k01_mansard_short.deck(k5, m["short_end"], D, W, E, yf, o))
         if (p.shaped_gable or {}).get("roof_to_gable"):   # T-3715: the ridge run on to the gable
             from . import k01_shaped_gable
             solids.append(k01_shaped_gable.roof_to_gable(k5, p, E, ye, tp, o, f, hs))
@@ -4966,11 +4986,40 @@ class Assembly:
                                         zc + a - sw / 2, zc + a + sw / 2, P,
                                         lambda i, p_, q_: "window" if i == 3 else "reveal", "reveal", "reveal")
                              for a in e["sash"]["at_m"]]
+        for b in p.bays:
+            sd = b.get("saddle")
+            if not sd:
+                continue
+            # T-3882: a round tower's saddle (1919's): the main roof carried up to the tower's
+            # back, a K05 gable whose ridge runs in from the wall plane at the tower's wall top,
+            # its slopes falling across the tower's chord to the eave datum on the wall line,
+            # run in until its ridge is buried in the hip's slope; its end stands just past the
+            # wall plane, inside the tower's ring, behind the tower's own back over the eave
+            if m or gb or p.hip_deck or p.roof_form != "hip":
+                raise ValueError(f"{b['id']}: a tower's saddle is carried up out of a plain hip")
+            south = b["wall"] == "k01.wall.side.south"
+            sc, h = (b["s_m"], sd["half_m"]) if south else (D - b["s_m"], sd["half_m"])
+            st_ = (sd["ridge_m"] - E) / h
+            L = (sd["ridge_m"] - E) / tp + 0.3
+            if L > W / 2 - 0.1:
+                raise ValueError(f"{b['id']}: its saddle's ridge ({sd['ridge_m']} m) is not buried short of the "
+                                 f"hip's ridge")
+            z0, z1 = (-L, SADDLE_PAST_M) if south else (-W - SADDLE_PAST_M, -W + L)
+            if b["variant"]["plan"]["centre_proud_m"] < SADDLE_PAST_M:
+                raise ValueError(f"{b['id']}: its saddle's end stands inside the tower's ring, its centre "
+                                 f"{SADDLE_PAST_M} m or more out of the wall")
+            g, _, _, _ = k5.gable_element(z0, z1, sc - h, sc + h, E, st_, 0.0, 0.0, f, hs - 1.0, "z",
+                                          verge_ends=(), end_role="wall", body_end_role="wall")
+            solids += g
         if p.rear_section:   # T-2820: the rear section's attic, its end parapets and dormers
             from . import k01_rear_section
             more, cut = k01_rear_section.elements(self, k5, f)
             solids += more
             recesses += cut
+        if p.gable and any(e.get("lights") for e in p.gable["ends"].values()):
+            # T-3730: a light in an end parapet (2130's south gable), cut to K06's reveal
+            from . import k01_gable_lights
+            recesses += k01_gable_lights.cutters(self, k5)
         if p.shaped_gable:   # T-2543: the front carried up as a shaped gable, joined like a stack
             from . import k01_shaped_gable
             solids.append(k01_shaped_gable.element(self, k5, ye))
@@ -5091,10 +5140,16 @@ class Assembly:
         if p.shaped_gable:
             from . import k01_shaped_gable
             k01_shaped_gable.dress(self, seed)
+        if p.gable and any(e.get("lights") for e in p.gable["ends"].values()):
+            from . import k01_gable_lights   # T-3730: the end parapet's lights, K06 in their recesses
+            k01_gable_lights.dress(self)
         for g in self.round_dormers:
             self.round_dormer_sash(g, conf)
             if g["d"].get("dress"):   # T-3307: its pediment's cornices, its pilasters
                 k10_frontage.dress_lower_dormer(self, g, max(conf, p.conf("mansard")))
+        if (m or {}).get("short_end"):   # T-3713: and its railing
+            from . import k01_mansard_short
+            k01_mansard_short.balustrade(self, m["short_end"], D, W, E, o, seed, conf)
         if k:
             self.dress(pts, tris, seed, conf)
         if p.rainwater:
@@ -5773,6 +5828,28 @@ class Assembly:
         cx, cz = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][2] + tri[1][2] + tri[2][2]) / 3
         return any(b[0] <= cx <= b[1] and b[2] <= cz <= b[3] for b in getattr(self, "stone_stack_boxes", ()))
 
+    def _on_stone_flank(self, tri):
+        """T-3730: whether a gable roof's parapet face stands on a side wall the record lays in
+        the front's stone (`stone_front.flanks`): the south parapet is the slab from z -t to 0,
+        the north one from z -W to -W + t (k01_gable_roof.elements), t the side wall's thickness."""
+        flanks = (self.p.stone or {}).get("flanks") or ()
+        if not flanks or not self.p.gable:
+            return False
+        t, W = self.p.gable["parapet_m"], self.p.width_m
+        zs = [q[2] for q in tri]
+        return (("south" in flanks and min(zs) >= -t - 1e-6 and max(zs) <= 1e-6)
+                or ("north" in flanks and min(zs) >= -W - 1e-6 and max(zs) <= -W + t + 1e-6))
+
+    def _on_raised_front(self, tri, n):
+        """T-3730: whether a parapet-role face is the raised front's street face or the cheek
+        over the lower slope (k01_gable_roof.raised): inside its box and not its north end,
+        which is the north side wall carried up and keeps that wall's brick."""
+        box = (getattr(self, "gable_roof", None) or {}).get("raised_front_box")
+        if not box or not self.p.stone or n[2] < -0.5:
+            return False
+        x0, x1, z0, z1, y0 = box
+        return all(x0 - 1e-6 <= q[0] <= x1 and z0 <= q[2] <= z1 and q[1] >= y0 - 1e-6 for q in tri)
+
     def _in_gable_dormer(self, tri, boxes=None):
         """T-2452: whether a face's centroid lies in a gabled lower-face dormer's plan box
         (T-3307: or in one of `boxes`, and then only those, never a turned one)."""
@@ -5812,6 +5889,12 @@ class Assembly:
                     q[0] for q in (pts[a], pts[b], pts[c])) >= getattr(self, "front_parapet_u", math.inf)):
                 mat = "rough_stone_trim"                  # T-2350: the blocking course, in the front's stone;
                                                           # T-2788: every parapet, on an all-stone house
+            elif role == "parapet" and self._on_stone_flank((pts[a], pts[b], pts[c])):
+                mat = "rough_stone_trim"                  # T-3730: a gable roof's parapet carried up on a
+                                                          # flank laid in the front's stone (2130's south gable)
+            elif role == "parapet" and self._on_raised_front((pts[a], pts[b], pts[c]), n):
+                mat = "rough_stone_trim"                  # T-3730: the raised front's wall and its cheek,
+                                                          # the front's stone (2130's, beside its tower)
             elif role == "parapet" and self.front_brick != "brick" and min(
                     q[0] for q in (pts[a], pts[b], pts[c])) >= getattr(self, "front_gable_u", math.inf):
                 mat = self.front_brick                    # T-3093: the shaped gable's brick, the front's

@@ -22,6 +22,12 @@
 //   QA_TARGET=1900 node tools/qa_k12_t1932.mjs       T-1935: 1900's stable (GARAGE in 1911), between the 1834/1900 shed and 1906's building, party walls both ends
 //   QA_TARGET=1906 node tools/qa_k12_t1932.mjs       T-1935: 1906's barn (BARN in 1911) and its one-storey range south on the kit's range fitting, party wall north against 1900's
 //   QA_TARGET=1912 node tools/qa_k12_t1932.mjs       T-1935: 1912's barn (BARN in 1911) under the kit's hip and deck, no party wall, between 1906's range and the one-storey building south
+//   QA_TARGET=2001 node tools/qa_k12_t1932.mjs       T-1938: 2001's stable on 20th Street and 2009's (Meyer) on the east alley, 20th-21st (sheet 35)
+//   QA_TARGET=2011 node tools/qa_k12_t1932.mjs       T-1938: 2011's stable between two party walls and 2017's (mirror, two carriage bays) on the east alley, 20th-21st (sheet 35)
+//   QA_TARGET=2031 node tools/qa_k12_t1932.mjs       T-1938: 2031's and 2033's pair of stables, each between two party walls, on the east alley, 20th-21st (sheet 35)
+//   QA_TARGET=2109 node tools/qa_k12_t1932.mjs       T-1938: 2109's stable between two party walls and 2123's (mirror, open south gable) on the east alley, 21st-22nd (sheet 35)
+//   QA_TARGET=2125 node tools/qa_k12_t1932.mjs       T-1938: 2125's frame stable on the east alley, 21st-22nd (sheet 35), the kit's first in frame, free at both gables
+//   QA_TARGET=2021 node tools/qa_k12_t1932.mjs       T-1938: 2021's brick garage on the east alley, 20th-21st (sheet 35): free at both gables, its one-storey south end the kit's range, the gable over it tin-clad
 //   QA_TARGET=shed node tools/qa_k12_t1932.mjs       T-1935: the open frame shed on the strip between 1834 and 1900 (K16, open on its dashed north and east sides)
 import fs from 'node:fs';
 import http from 'node:http';
@@ -124,6 +130,42 @@ const TARGETS={
   ['yard-face',[1362,-3339,1.7],[1345,-3339,2]],
   ['inside',[1346.5,-3337.6,1.6],[1339.6,-3339.6,2.2]],
   ['air',[1372,-3362,40],[1344,-3339,0]]]},
+ '2001':{dir:'k12-2001-2009-stables-1938',ids:['house_2001_prairie_coach_house','mayer_house_2009_prairie_coach_house','house_2001_prairie','mayer_house_2009_prairie'],glb:'house_2001_prairie_coach',stands:[
+  ['alley-from-north',[1473,-3474,1.7],[1469,-3497,4]],
+  ['alley-from-south',[1473,-3528,1.7],[1469,-3500,4]],
+  ['street-face',[1458,-3472,1.7],[1462,-3486,4]],
+  ['yard-face',[1446,-3497,1.7],[1458,-3500,4]],
+  ['air',[1486,-3519,36],[1464,-3497,0]]]},
+ '2125':{dir:'k12-2125-frame-stable-1938',ids:['house_2125_prairie_coach_house','house_2125_prairie','house_2123_prairie_coach_house'],glb:'house_2125_prairie_coach',stands:[
+  ['alley-from-north',[1474,-3681,1.7],[1470,-3692,4]],
+  ['alley-from-south',[1474,-3710,1.7],[1470,-3692,4]],
+  ['yard-south-west',[1453,-3703,1.7],[1466,-3692,4]],
+  ['between-stables',[1460,-3684,1.7],[1467,-3691,4]],
+  ['air',[1492,-3712,30],[1466,-3692,0]]]},
+ '2021':{dir:'k12-2021-garage-tin-gable-1938',ids:['high_house_2021_prairie_coach_house','high_house_2021_prairie','house_2017_prairie_coach_house','house_2027_prairie_coach_house'],glb:'high_house_2021_prairie_coach',stands:[
+  ['alley-from-north',[1474,-3536,1.7],[1470,-3550,4]],
+  ['alley-from-south',[1474,-3568,1.7],[1470,-3553,3.5]],
+  ['tin-gable-south-west',[1452,-3566,1.7],[1464,-3555,4.5]],
+  ['yard-west',[1449,-3548,1.7],[1460,-3550,4]],
+  ['air',[1490,-3572,30],[1465,-3550,0]]]},
+ '2109':{dir:'k12-2109-2123-stables-1938',ids:['roloson_house_2109_prairie_coach_house','house_2123_prairie_coach_house','roloson_house_2109_prairie','house_2123_prairie'],glb:['roloson_house_2109_prairie_coach','house_2123_prairie_coach'],stands:[
+  ['alley-from-north',[1474,-3628,1.7],[1470,-3647,4]],
+  ['alley-from-south',[1474,-3702,1.7],[1470,-3680,4]],
+  ['yard-2109',[1449,-3652,1.7],[1460,-3647,4]],
+  ['yard-2123',[1453,-3688,1.7],[1460,-3679,4]],
+  ['air',[1492,-3697,36],[1466,-3675,0]]]},
+ '2031':{dir:'k12-2031-2033-stables-1938',ids:['tolman_house_2031_prairie_coach_house','otis_house_2033_prairie_coach_house','tolman_house_2031_prairie','otis_house_2033_prairie'],glb:['tolman_house_2031_prairie_coach','otis_house_2033_prairie_coach'],stands:[
+  ['alley-from-north',[1473,-3563,1.7],[1469,-3581,4]],
+  ['alley-from-south',[1473,-3602,1.7],[1469,-3582,4]],
+  ['yard-2031',[1446,-3573,1.7],[1456,-3578,4]],
+  ['yard-2033',[1446,-3589,1.7],[1456,-3585,4]],
+  ['air',[1491,-3604,36],[1464,-3581,0]]]},
+ '2011':{dir:'k12-2011-2017-stables-1938',ids:['house_2011_prairie_coach_house','house_2017_prairie_coach_house','house_2011_prairie','house_2017_prairie'],glb:['house_2011_prairie_coach','house_2017_prairie_coach'],stands:[
+  ['alley-from-north',[1473,-3503,1.7],[1469,-3524,4]],
+  ['alley-from-south',[1473,-3553,1.7],[1469,-3530,4]],
+  ['yard-2017',[1450,-3531,1.7],[1460,-3536,4]],
+  ['yard-2011',[1453.5,-3513.5,1.7],[1459,-3517,4]],
+  ['air',[1491,-3546,36],[1464,-3525,0]]]},
 };
 const TARGET=TARGETS[process.env.QA_TARGET||'1620'];if(!TARGET)throw Error(`QA_TARGET must be one of ${Object.keys(TARGETS)}`);
 const site=path.resolve(root,'../../site/4d'),out=path.join(root,'docs/RESEARCH',TARGET.dir),TAG=process.env.QA_TAG||'after';

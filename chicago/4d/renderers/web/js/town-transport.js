@@ -194,7 +194,9 @@ export function createTeamsterAssembly({ root, vehicle, walker, horse, confidenc
   });
   const wheelRest = wheels.map(node => node.rotation.x), steerRest = steer.rotation.y;
   let stopped = true, disposed = false, lastPose = null, posed = false, target = null;
-  walker.tow = () => target;
+  // T-3815: a runaway: the teamster has lost his team and stands where it got away from him.
+  let loose = false, held = null;
+  walker.tow = () => (loose ? held : target);
   const place = pose => {
     const [x, , z] = walkerLocal_m, c = Math.cos(pose.yaw), s = Math.sin(pose.yaw);
     target = { e: pose.e + c * x + s * z, n: pose.n + s * x - c * z,
@@ -221,7 +223,7 @@ export function createTeamsterAssembly({ root, vehicle, walker, horse, confidenc
       const held = paused || !root.visible;
       if (!held) horse.updateLod?.(viewer);
       const moving = posed && !stopped && !held;
-      const want = moving ? 'walking' : 'standing';
+      const want = moving && !loose ? 'walking' : 'standing';
       if (walker.state !== want) walker.setState(want);
       if (viewer && !held) walker.update(dt, viewer);
       // The lead follows his hand, after he has walked this frame.
@@ -238,7 +240,14 @@ export function createTeamsterAssembly({ root, vehicle, walker, horse, confidenc
       if (!value && !stopped) { horse.stop(); stopped = true; }
     },
     stop() { if (!stopped) { horse.stop(); stopped = true; } },
-    snapshot() { return { horse: horse.snapshot?.() ?? null, driver: { on_foot: true, at: target }, hitch: hitch?.snapshot?.() ?? null }; },
+    /** T-3815: the team gets away from its teamster (true), or is his again (false). */
+    loose(value) {
+      const v = !!value;
+      if (disposed || v === loose) return;
+      loose = v; held = v && target ? { ...target } : null;
+      hitch?.setLoose?.(v);
+    },
+    snapshot() { return { horse: horse.snapshot?.() ?? null, driver: { on_foot: true, at: loose ? held : target, loose }, hitch: hitch?.snapshot?.() ?? null }; },
     dispose() {
       if (disposed) return;
       disposed = true; walker.tow = null;
@@ -309,7 +318,10 @@ export function advanceGhost(ghost, { length, speed_m_s, stops = [] }, dt) {
 export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssembly = null, heightAt,
   clear, routeClear = clear, routeSupport = null, clearWhy = null, carriageway = null, detail = 'full',
   reach = { full: 90, balanced: 60, light: 45 }, problems = [], onActorsChanged = () => {},
-  admit = null, pathHeightAt = null, stream = STREAM, obstacles = null }) {
+  admit = null, pathHeightAt = null, stream = STREAM, obstacles = null, heightFor = null }) {
+  // T-3887: a row may read its own ground (a team through the 1871 river tunnels drives down
+  // their ramps and under the street); `heightFor(row)` is that reader, or null for the scene's.
+  const groundOf = row => heightFor?.(row) ?? heightAt;
   // T-3542: a tier draws the teams when its reach is above zero; since the owner's ruling
   // (2026-11-10) Light's is, so a phone keeps its horses, carriages and wagons, nearer.
   const draws = t => (reach[t] ?? 0) > 0;
@@ -322,6 +334,9 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
   // T-3557: a row `on_call` (the Glessner brougham, waiting at its door as a parked carriage)
   // is not loaded with the others: `summon(id)` brings it, `putAway(id)` lets it go again.
   const summoned = new Set();
+  // T-3814: streamed rows a jaunt's stage has asked for, built wherever the visitor is and at any
+  // hour (a stage takes them; a staged team keeps no hours), until the stage lets them go.
+  const staging = new Set();
   const actors = [], roots = [];
   const saved = new Map();
   const pendingApproaches = new Map();
@@ -462,6 +477,9 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
     for (const actor of [...actors]) {
       const row = rowById.get(actor.id);
       if (!row?.streamed || actor.mode !== 'route') continue;
+      // T-3815: one a stage has asked for is built where its ghost is, often far off, and is the
+      // stage's to take on its next frame: it is not put away before then.
+      if (staging.has(actor.id)) continue;
       if (pendingApproaches.get(row.person_id)?.rowId === row.id || actor.reason === 'approach') continue;
       if (far(actor.at[0], actor.at[1]) <= range + (stream.drop_m ?? 70)) continue;
       const snap = actor.snapshot();
@@ -496,13 +514,16 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       if (load && loadGeneration === generation) return load;
       const ownGeneration = generation; loadGeneration = ownGeneration;
       load = (async () => {
-        for (const row of rows) {
+        // T-3815: a stage's teams first (the scene is waiting on them), then the town's in their order.
+        const order = staging.size ? [...rows.filter(row => staging.has(row.id)), ...rows.filter(row => !staging.has(row.id))] : rows;
+        for (const row of order) {
           if (disposed || ownGeneration !== generation) break;
           if (row.scene !== sceneId || failed.has(row.id) || actors.some(actor => actor.id === row.id)) continue;
           if (row.on_call && !summoned.has(row.id)) continue;
           // A streamed team is built when chosen, or when someone is on the way to its man.
-          if (row.streamed && ((!wanted.has(row.id) && pendingApproaches.get(row.person_id)?.rowId !== row.id)
+          if (row.streamed && !staging.has(row.id) && ((!wanted.has(row.id) && pendingApproaches.get(row.person_id)?.rowId !== row.id)
             || building.get(row.id) === ownGeneration || !ghostClear(row.id))) continue;
+          if (staging.has(row.id) && building.get(row.id) === ownGeneration) continue;
           let assembly;
           building.set(row.id, ownGeneration);
           try {
@@ -525,7 +546,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
               // This optional warmup owns no models; the real factory remains authoritative.
               try { Promise.resolve(prepareAssembly(liveRow)).catch(() => {}); } catch { /* factory reports its actual dependency error after the route passes */ }
             }
-            if (!routeReading) routeReading = await preflightTransportRouteAsync({ row, route, heightAt,
+            if (!routeReading) routeReading = await preflightTransportRouteAsync({ row, route, heightAt: groundOf(row),
               clear: (from, to) => routeClear(row, from, to), support: routeSupport ? pose => routeSupport(row, pose) : null },
               { yieldEvery: 128, cancelled: () => disposed || ownGeneration !== generation || !draws(tier) });
             if (routeReading.status === 'CANCELED_ROUTE_READING_NOT_PASS'
@@ -534,7 +555,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
             assembly = await makeAssembly(liveRow);
             if (disposed || ownGeneration !== generation || !draws(tier)) { assembly.dispose(); break; }
             const reading = liveClear(row);
-            const actor = createTransportLoop({ ...liveRow, route, assembly, heightAt,
+            const actor = createTransportLoop({ ...liveRow, route, assembly, heightAt: groundOf(row),
               clear: reading.check, why: reading.why, gate: crossingsFor().gateFor(row.id),
               road: carriageway ? pose => carriageway(row, pose) : null,
               admit: admit ? (from, to) => admit(row, from, to) : null, pathHeightAt });
@@ -682,7 +703,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
         if (!envelope) continue;
         const actor = built.get(row.id);
         if (actor) {
-          if (actor.disposed || !actor.pose || (actor.mode !== 'staged' && offHours(row.hours, hour))) continue;
+          if (actor.disposed || !actor.pose || actor.stageHidden || (actor.mode !== 'staged' && offHours(row.hours, hour))) continue;
           const snap = actor.snapshot();
           const pace = actor.mode === 'route' && actor.state === 'moving' && !(snap.dwell_s > 0) ? (actor.speed_m_s ?? row.speed_m_s ?? 0) : 0;
           list.push(times.map(t => (actor.mode === 'route' && pace ? footprintAt(route, row, snap.distance_m + pace * t, margin)
@@ -732,6 +753,24 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       return true;
     },
     isOnCall(id) { return !!rowById.get(id)?.on_call; },
+    /** T-3814: build a streamed row for a jaunt's stage now, wherever the visitor is and at any hour
+     *  (a fire-night stop's wagon). Resolves to its actor or null. `release` lets it stream again. */
+    async stageWant(id) {
+      const row = rowById.get(id);
+      if (disposed || !row || row.on_call || failed.has(id) || !draws(tier)) return null;
+      const live = out.actorById(id);
+      if (live) return live;
+      if (!staging.has(id)) { staging.add(id); load = null; }
+      await out.ready();
+      return out.actorById(id);
+    },
+    stageRelease(id) { staging.delete(id); },
+    /** T-3815: where a stage's team is in being built (for the harness): asked for, building, waiting
+     *  for its spawn to clear, refused, or built. */
+    stageState(id) {
+      return { staging: staging.has(id), building: building.has(id), deferred: deferred.has(id), failed: failed.has(id),
+        built: !!out.actorById(id), loading: !!load, tier, draws: draws(tier), buildingNow: [...building.keys()] };
+    },
     /** T-3557: a scene's loaded team by its row id (the seat, the reins), or null. */
     actorById(id) { return disposed ? null : actors.find(actor => actor.id === id && !actor.disposed) ?? null; },
     driverForPerson(personId) { return actors.find(actor => actor.personId === personId) ?? null; },

@@ -1,0 +1,23 @@
+{
+ "structure_id": "first_national_bank_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_davis_landmark_plates",
+ "photo": "../../sources/assets/landmarks_1871_t3886/andreas_v2_p626_first_national_bank.jpg",
+ "image_px": [
+  900,
+  810
+ ],
+ "principal_px": [
+  450.0,
+  551.96
+ ],
+ "focal_px": 1039.43,
+ "eye": [
+  64.56,
+  51.4,
+  3.61
+ ],
+ "yaw_deg": 226.53,
+ "sky": "sun",
+ "solve": "Fitted by T-3886 to the engraving of the First National Bank before the fire in Andreas, History of Chicago, vol. 2, p. 626 (the upper right of the page), cropped from the Internet Archive's page image and committed at 900 x 810 px. The draughtsman stood across State and Washington Streets to the north-east, looking south-west: the State Street front runs off to the left, the Washington Street front to the right, the cut-off corner and its door between. Eight points (each front's far end and both edges of the cut, at foot and cornice) were solved together with both fronts' lengths and the cut, against a 25 m cornice read from the basement and five storeys. Residuals are under 7 px. UNCERTAINTY: high; the fronts' lengths are reconstructed from a drawn perspective."
+}

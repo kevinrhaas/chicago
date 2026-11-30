@@ -2426,6 +2426,20 @@
       "finding": "Reproduces: two bare writes on the tree rewrote assets/humans/web/faces/hm08_faces.jpg (280493 bytes) and the `texture` block of data/humans/variation/face_library.json (with `person_tone`, read from each body's sex in data/humans/variation/axes.json) with identical bytes; both files' mtimes advanced and the SHA-256 of every one of the tree's 21896 tracked and untracked files was unchanged. A sheet with 400 bytes flipped and its last 5000 cut off, beside a record naming a wrong sheet hash and the two sexes' tones exchanged, failed --check and was restored byte for byte by the bare write. One thing in the record the bare write neither writes nor restores, by design: `source_sha256`, the hash of SOURCE.json as --ingest wrote it. A record naming a wrong one failed --check, was left byte for byte as damaged by the bare write and failed --check again; SOURCE.json with one face's licence changed by hand failed --check, the bare write left the record byte for byte as it was, and --check failed again (before 2026-11-15 the bare write took the hash again, and so accepted such a change). --self-test breaks a copy of what --check reads in the system's temporary folder (120 cases), refuses to start when that folder lies inside the tree and clears its copy away when stopped by SIGTERM or SIGHUP; the same 21896 hashes were unchanged after a run of it (tools/step_isolation.json: both of the tool's gate commands measured again, wrote nothing in-tree). The second write mode, --ingest, takes the three unpacked MakeHuman packs, which are not in the repository, so it cannot run here and is not a rebuild: run from the packs on 2026-11-14 it wrote the 22 cuts and SOURCE.json again with identical bytes. It is the only mode that writes `source_sha256`; that was measured on 2026-11-15 in a copy of what the tool reads, from a made-up pack (the kept cuts pasted into blank atlases, so not the real packs' bytes): over SOURCE.json as --ingest wrote it, it wrote the file and its hash together; over a SOURCE.json changed by hand it refused, since not every pack was named (T-3553).",
       "placed": "not yet \u2014 measured to reproduce. It reads its own record, the 22 cuts and SOURCE.json under assets/authored/humans/face_library/, each body's sex in data/humans/variation/axes.json, the complexions in renderers/web/js/human-looks.js, the mask in human-skin.js, the vendored MakeHuman skin it measures tones against and the GLB of every hm08 body under assets/humans/web/. tools/human_variation_kit.py imports it and writes its sheet's layout into hm08_variation_kit.json, so its slot follows whatever exports the bodies and precedes human_variation_kit.py, itself pending; the manifest's order is its own measured pass, so it is not appended blind (T-3553)."
     },
+    "photo_face_library.py": {
+      "placement": "pending",
+      "write_mode": "--batch data/humans/variation/photo_face_pilot.json --output assets/humans/web/photo_faces/pilot --jobs 4; --batch data/humans/variation/photo_face_children.json --output assets/humans/web/photo_faces/children --jobs 4",
+      "measured": "2026-11-26",
+      "finding": "Reproduces on T-3762: two actual adult/child writes retain all 349 final generic outputs byte for byte. The enclosing three-catalog writes took 205.27 s and 192.63 s; per-catalog timings are not claimed. All 272 generic face/eye/head records and 345 raster/scalp files match the deployed forehead correction; only the two catalog input hashes change. No landmark model or network is needed. Generic inputs stayed frozen; the final named processing-source consolidation is measured separately by historical_photo_faces.py. Proof: chicago-evidence/evidence/person-photo-deployment-T-3762/generic-and-child-writer-reproduction.json.",
+      "placed": "Follows calibrated canonical/web bodies, hm08_variation_kit, the source face-library record, portrait-axis records and pinned landmark correspondences. Body/variation/face-library writers are themselves pending, so this consumer is not appended blindly to the full manifest. It writes only the adult pilot and child library directories consumed by the owner-approved default dev renderer and publish; the one-photo path remains explicit review output. Full-manifest ordering is unmeasured."
+    },
+    "photo_face_thumbs.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-27",
+      "finding": "Reproduces: a bare run rewrites assets/humans/web/photo_faces/pilot/thumbs.jpg byte for byte (same SHA-256 before and after) from the 256 committed pilot_*_source.jpg previews and runtime.json; it writes nothing else. --check compares decoded pixels (within 24 levels) so another Pillow build's JPEG bits do not fail it.",
+      "placed": "Follows tools/photo_face_runtime.mjs (it reads the pilot library's runtime.json for each face's index) and tools/photo_face_library.py (which writes the source previews); both are pending, so this consumer is not appended to the manifest on its own."
+    },
     "town_people_1835.py": {
       "placement": "pending",
       "write_mode": "(bare)",
@@ -2439,6 +2453,13 @@
       "measured": "2026-11-16",
       "finding": "Reproduces: two bare writes on the tree rewrote data/tales/1812.json, data/tales/1835.json and data/tales/1904.json with identical bytes (the SHA-256 of all 22008 tracked and untracked files unchanged, git status unchanged). data/tales/1835.json cut to its first 5000 bytes failed --check and was restored byte for byte by the bare write. The tool never reads its own outputs.",
       "placed": "Follows compile_scene.py (data/sidecars/<scene>/people.json), the household files (data/residents*/households), town_people_1835.py (data/humans/inside_1835.json) and every tool that writes data/humans/instances/<scene> or data/humans/inside_<scene>.json, whose drawn people it reads as the tellers; reads its stories from docs/RESEARCH/tales-3553. Nothing reads its outputs at build time. These ordering edges are not yet in the full rederive manifest."
+    },
+    "lay_fleet_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: a bare write on the committed tree rewrote data/boats/vessels_1871.json byte for byte (sha256 b7e745e3\u2026) and changed no other file (git status hash unchanged); the file cut to its first 3000 bytes made --check exit 1 and the bare write restored the same bytes; --check writes nothing in-tree. T-3877.",
+      "placed": "not yet: it reads the e1871_prefire heightfield, data/context/1871.json (quays), data/context/1871/plan.json (bridges), data/landmarks/1871.json (piers, breakwaters) and data/fire/1871.json (burnt zones), and imports lay_vessels.py's ground helpers, so its slot is after the terrain writers, the 1871 context and plan writers, build_landmarks.py and the fire zone writer."
     },
     "lay_vessels.py": {
       "placement": "pending",
@@ -2462,9 +2483,9 @@
     "fire_1871.py": {
       "placement": "pending",
       "write_mode": "--write",
-      "measured": "2026-11-19",
-      "finding": "Reproduces: --write on the committed tree rewrote data/fire/1871.json byte for byte. Shifting one zone's derived local vertex by 1.0 m made --check exit 1, and --write then restored the exact committed bytes. --check and --self-test write nothing. T-3687.",
-      "placed": "Only the `local` and `acres` fields of data/fire/1871.json and the `conversion` block are derived. It reads data/context/1871/plan.json's modern controls and river.geojson/shoreline.geojson, and the authored outlines, controls and model are its inputs. Before it can be placed in the manifest, its order after the 1871 plan and geography writers (fit_1871_city_map.py, city_1871_emit.py) has to be settled."
+      "measured": "2026-11-26",
+      "finding": "Reproduces: --write on the committed tree rewrote data/fire/1871.json byte for byte. Shifting one zone's derived local vertex by 1.0 m made --check exit 1, and --write then restored the exact committed bytes. --check and --self-test write nothing. T-3687. T-3751, 2026-11-26: --write again reproduced data/fire/1871.json byte for byte (twice); deleting one heap from goods[0].local_heaps made --check exit 1 ('local heaps are stale') and --write restored the committed bytes.",
+      "placed": "Only the `local` and `acres` fields of data/fire/1871.json, the `conversion` block and each goods entry's `local_heaps` (T-3751) are derived. It reads data/context/1871/plan.json's modern controls and river.geojson/shoreline.geojson, and the authored outlines, controls and model are its inputs. Before it can be placed in the manifest, its order after the 1871 plan and geography writers (fit_1871_city_map.py, city_1871_emit.py) has to be settled. T-3751: the heaps also read data/sidecars/1871/<within>.json and data/structures/<within>.json (the open ground's footprint and blocks), data/scenes/1871.json's viewpoints and the Great Fire jaunt's stage casts (data/jaunts/the-great-fire*.json), so it follows compile_scene.py and the jaunt's own build."
     },
     "audit_1871_city_map.py": {
       "placement": "pending",
@@ -2487,12 +2508,19 @@
       "finding": "Reproduces: hashed the 249 overlay files under data/sidecars/{1812,1835,1904}/jaunts/es/, ran the bare writer twice, hashes identical. Appended a byte to 1835/a-decent-coat.json: --check exited 1 naming it; the bare writer restored the identical bytes (T-3681).",
       "placed": "after compile_jaunts.py (it reads the same data/jaunts/*.json the compiler does, and the words files in data/jaunts/_es/); writes only jaunts/es/ under each scene's sidecars, which compile_jaunts leaves alone (T-3681)"
     },
+    "lay_1871_lots.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: two bare runs on the working tree wrote data/lots/1871.json byte for byte and changed no other byte; --check writes nothing and fails when the file is stale (T-3895).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/detail-rings.json, data/landmarks/1871.json, data/sidecars/1871 footprints, data/residents_1871/households, data/humans/inside_1871.json, data/scenes/1871.json and, when present, data/street_trees/1871.json's yard trees. Its slot is after city_1871_emit.py and tools/lay_1871_street_furniture.py; placing it waits on the 1871 city writer's own placement."
+    },
     "lay_1871_street_furniture.py": {
       "placement": "pending",
       "write_mode": "(bare)",
       "measured": "2026-11-21",
       "finding": "Reproduces: a bare run on the committed tree rewrote data/street_furniture/1871.json and data/street_trees/1871.json byte for byte and changed no other committed byte; --check writes nothing (T-3686).",
-      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output, itself not in the manifest), the 1904 lamp kind in data/street_furniture/1904.json and data/sources/. Its slot is after city_1871_emit.py and tools/lay_prairie_1904_street_furniture.py; placing it waits on the 1871 city writer's own placement."
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output, itself not in the manifest) with data/context/1871/street_walls.json applied over it (tools/build_1871_street_walls.py's restyled rows and added fronts, T-3843), the 1904 lamp kind in data/street_furniture/1904.json and data/sources/. Its slot is after city_1871_emit.py, tools/build_1871_street_walls.py and tools/lay_prairie_1904_street_furniture.py; placing it waits on the 1871 city writer's own placement."
     },
     "place_prairie_1904_house_numbers.py": {
       "placement": "pending",
@@ -2500,6 +2528,74 @@
       "measured": "2026-11-23",
       "finding": "Reproduces: two bare runs on the working tree rewrote data/house_numbers/1904.json byte for byte and changed no other byte; with the output emptied, --check failed and a bare run restored it to the same bytes; --check writes nothing (T-3737).",
       "placed": "Reads data/street_grid/1904.json (tools/trace_prairie_1904_grid.py's lots and their 1911 numbers), the committed 1904 sidecars and their baked models' door leaves and glass, as tools/plant_prairie_1904_front_yards.py reads them. Its slot is after the grid tracer and every 1904 bake; nothing reads its output but the renderer."
+    },
+    "place_1871_house_numbers.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-28",
+      "finding": "Reproduces: two bare runs on the working tree rewrote data/house_numbers/1871.json byte for byte and changed no other byte; --check writes nothing (T-3738).",
+      "placed": "Reads data/scenes/1871.json's structure ids, their data/sidecars/1871 placements and data/structures records, data/context/1871.json's named streets and the baked models' door leaves, through tools/place_prairie_1904_house_numbers.py's door finder. Its slot is after every 1871 bake; nothing reads its output but the renderer."
+    },
+    "architecture_site.py": {
+      "placement": "not_a_writer",
+      "write_mode": "OUT_DIR",
+      "measured": "2026-11-26",
+      "finding": "Writes nothing in the tree. Its write mode is called only by tools/publish.sh with the untracked published mirror's walk/architecture/ (data.json derived from data/components/prairie_1904/k*.json, data/structures/ and data/sidecars/; the kits' specimen GLBs copied byte for byte; their study pictures at 1600 px), which tools/check_published.mjs then holds. --check builds the same into a temporary folder it removes, in about 1.4 s; run bare it prints its usage, exits 2 and writes nothing. git status --porcelain was identical before and after --check and the bare run (T-3750)."
+    },
+    "lay_horse_railways_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-28",
+      "finding": "Reproduces: a bare write on a clean tree rewrote data/transport/horse_railways_1871.json with identical bytes and left git status clean; a deliberately perturbed output (wheel_d_m 0.76 -> 0.99) failed --check, and the bare write repaired it byte-exact (--check then passed, status clean).",
+      "placed": "Reads only the 1871 street plan (data/context/1871.json) and writes data/transport/horse_railways_1871.json, which nothing else derives from; its slot is after the 1871 street plan's writers and before publish's transport copy. Not appended to the manifest's order until that slot is settled in an ordering pass (T-3806)."
+    },
+    "historical_photo_faces.py": {
+      "placement": "pending",
+      "write_mode": "--all --jobs 4; --person PERSON --photo PHOTO --source SOURCE --age AGE --stand-in LABEL --model MODEL (explicit first registration)",
+      "measured": "2026-11-26",
+      "finding": "Final consolidated-source writer reproduces twice in 43.44 s and 33.61 s without a model or network: all 43 web outputs retain identical SHA-256 values; 42 atlas/catalog/image payload mtimes advance on both actual writes, and unchanged coverage.json is retained. All 27 face records, 25 existing fitted heads, source/fit/generator parents and authored recipes are unchanged. A one-byte corruption of page_01_face_full.jpg is refused by --check and restored byte-exact by the second write. Initial registration also writes the pinned historical recipe, source-crop lineage and newly detected portrait crops; those are explicit authored inputs and are not silently re-identified by a rebuild. Original archive rights/citations remain separate from the single processing-clearance source. Proof: chicago-evidence/evidence/person-photo-deployment-T-3762/person-photo-writer-reproduction.json.",
+      "placed": "Consumes the variation kit, current main persons table, original portrait/fit records, body GLBs, cleared sources and pinned input photographs. The kit/body/face writers are themselves pending; this orchestrator is not appended blindly to the conflict-resolution manifest. The authored recipe/reference registry, original photos and existing head fits remain inputs. New-photo registration is explicit; the read-only --check and Node assignment gate are instrumented separately in step_isolation.json."
+    },
+    "check_background_rulings.py": {
+      "placement": "not_a_writer",
+      "write_mode": null,
+      "measured": "2026-11-28",
+      "finding": "Run bare it is its --check: it reads background_census.json, the sheet censuses (edges_census_s*.json), background_rulings.json and the names in data/structures/, and writes nothing (git status --porcelain identical before and after, bare and --self-test, whose fixtures are in memory). It declares no write mode: background_rulings.json is authored (T-3840)."
+    },
+    "build_landmarks.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: a bare write rewrote data/landmarks/1871.json and data/landmarks/1904.json with identical bytes (sha256 unchanged); a deliberately perturbed output (one landmark's top raised) failed --check with DRIFT, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/landmarks/research.json, data/context/1871.json (the 1870 plan's streets, junctions and quays), data/context/1904.json (the 1904 context's street lines and extent) and the ids of data/sources; writes data/landmarks/1871.json and 1904.json, which nothing else derives from. Its slot is after both context cities' writers and before publish; settle that order before it joins the manifest (T-3859)."
+    },
+    "lay_street_signs.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-30",
+      "finding": "Reproduces: a bare run on the working tree rewrote data/street_furniture/1871.signs.json and 1904.signs.json with identical bytes (sha256 unchanged) and left git status as it was; a deliberately perturbed output (one label 18TH ST. -> 19TH ST.) failed --check with STALE, and the bare run repaired it byte-exact (--check then passed); --check writes nothing (T-3906).",
+      "placed": "Reads data/street_furniture/1871.json and 1904.json (tools/lay_1871_street_furniture.py's and tools/lay_prairie_1904_street_furniture.py's corner lamps, their streets and walk faces) and the four city-record files in data/sources/; writes data/street_furniture/{1871,1904}.signs.json, which nothing reads but the renderer. Its slot is after both street-furniture writers; settle that order before it joins the manifest (T-3906)."
+      },
+    "build_tunnels_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-30",
+      "finding": "Reproduces: a bare write rewrote data/tunnels/1871.json with identical bytes (sha256 f553577a both runs) and changed no other file (git status hash unchanged); a deliberately perturbed output (street_y raised 0.5 m) failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/tunnels/research.json and the ids of data/sources; writes data/tunnels/1871.json, which nothing else derives from. Its slot is before publish; settle that order before it joins the manifest (T-3887)."
+      },
+    "build_1871_street_walls.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: a bare run on the committed dev tree (465e548de) rewrote data/context/1871/street_walls.json byte for byte and changed no other committed byte; a second bare run after T-3870's change rewrote its own output byte for byte. --check writes nothing; a committed file with an added front standing on a walk (the pre-T-3870 file, 17 such fronts) failed --check, and the bare write repaired it to a file that passes (T-3870).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output, itself not in the manifest: its buildings, streets and walk surfaces), data/context/1871/directory_fronts.json (tools/build_1871_directory_fronts.py's faces), the 1871 landmark sidecars under data/sidecars/1871 (compile_scene.py) and data/sources/. Its slot is after city_1871_emit.py, build_1871_directory_fronts.py and compile_scene.py, and before tools/lay_1871_street_furniture.py, which reads its fronts; placing it waits on the 1871 city writer's own placement."
+    },
+    "build_1871_directory_fronts.py": {
+      "placement": "pending",
+      "write_mode": "--ocr <djvu.txt>",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic rewrote data/context/1871/directory_fronts.json byte for byte (cmp identical) and changed no other committed byte; run bare it refuses with a usage error and writes nothing; --check writes nothing (T-3870).",
+      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, fetched over the network from the Internet Archive, as build_modern_streets.py needs its centerline file; a rederive must run offline. Nothing in the manifest writes what it reads; tools/build_1871_street_walls.py reads its output."
     }
   }
 }

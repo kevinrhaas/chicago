@@ -92,6 +92,8 @@ const COPIES = [
   // T-3737: a scene's house numbers; house-numbers.js reads them.
   ['data/house_numbers/', 'data/house_numbers/'],
   ['data/tales/', 'data/tales/'],
+  // T-3812: a scene's street talk (street-talk.js); its clips are on the media host.
+  ['data/street/', 'data/narration/street/'],
   ['data/reading/', 'data/reading/'], // T-3645: the cards' words at other ages
   ['data/signage/', 'data/signage/'],
   ['data/yard/', 'data/yard/'],
@@ -100,6 +102,8 @@ const COPIES = [
   ['data/transport/driven/', 'data/transport/driven/'],
   // T-3560: the saddle horses a visitor may ride (riding.js).
   ['data/transport/riding/', 'data/transport/riding/'],
+  // T-3806: the 1871 horse railways' tracks and runs (horse-railway-1871.js).
+  ['data/transport/horse_railways_1871.json', 'data/transport/horse_railways_1871.json'],
   ['data/wharves/', 'data/wharves/'],
   ['data/boats/', 'data/boats/'],
   ['data/wells/', 'data/wells/'],
@@ -107,10 +111,16 @@ const COPIES = [
   ['data/context/', 'data/context/'],
   // T-3687: the Great Fire's district and hours, read by city-fire.js once a fire time is set.
   ['data/fire/', 'data/fire/'],
+  // T-3859: the context cities' placed landmarks (research.json, their authored list, stays home).
+  ['data/landmarks/1871.json', 'data/landmarks/1871.json'],
+  ['data/landmarks/1904.json', 'data/landmarks/1904.json'],
+  // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib (tunnels-1871.js).
+  ['data/tunnels/1871.json', 'data/tunnels/1871.json'],
   ['data/street_surfaces/', 'data/street_surfaces/'],
   ['data/street_section/', 'data/street_section/'],
   ['data/street_trees/', 'data/street_trees/'],
   ['data/street_furniture/', 'data/street_furniture/'],
+  ['data/lots/', 'data/lots/'],
   ['data/front_yards/', 'data/front_yards/'],
   ['data/back_yards/', 'data/back_yards/'],
   ['data/gardens/', 'data/gardens/'],
@@ -150,6 +160,7 @@ for (const scene of existsSync(path.join(REPO, 'data/sidecars')) ? readdirSync(p
   }
 }
 
+let photoFaceSheetProof;
 const TRANSFORMED = [
   { re: /^data\/liberties\.json$/,
     what: 'publish.sh removes JSON indentation from the liberty index; every parsed field and entry is retained',
@@ -160,8 +171,8 @@ const TRANSFORMED = [
     what: 'audio_hosting.mjs rewrites media URLs to verified immutable R2 objects and minifies the catalogue; source audio stays outside the mirror',
     gate: 'checkAudio verifies the complete published catalogue against source hashes, host policy and the recorded upload verification, and refuses duplicate local media',
     verify: () => { try { checkAudio(SITE); } catch(e) { return e.message; } return null; } },
-  { re: /^(?:\d{4}\/)?index\.html$/,
-    what: 'the front doors — /4d/ and /4d/<year>/ on chicago.polecat.live. tools/write_entry_pages.mjs '
+  { re: /^(?:\d{4}\/|console\/)?index\.html$/,
+    what: 'the front doors — /4d/ (the launch page, T-3798), /4d/console/ (the classic console) and /4d/<year>/ on chicago.polecat.live. tools/write_entry_pages.mjs '
         + 'copies the temporal observatory to the root and writes small stamped year doors that load one shared renderer, adding a base into walk/ before parsing, so the address '
         + 'bar keeps the short path and every relative URL resolves from walk/',
     gate: 'write_entry_pages.mjs --self-test (check.sh) asserts the inserted <base>, exact root-template copying, small shared doors, build markers and the honest 1812 status; '
@@ -301,6 +312,15 @@ const TRANSFORMED = [
         + 'tools/share_glb_sheets.mjs (T-3453); a PNG re-deflated losslessly when that is smaller (T-3463)',
     gate: 'share_glb_sheets.mjs --dir data/humans/web --check: named by its own hash, held by two or more GLBs, '
         + 'and a re-deflated PNG draws its source\'s pixels with its source\'s other chunks (samePngPixels).' },
+  { re: /^data\/humans\/web\/photo_faces\/[^/]+\/hair_shell_(?:full|light)\.glb$/,
+    what: 'portable photo-face scalp geometry shares identical streams across libraries through '
+        + 'tools/share_glb_sheets.mjs --dir data/humans/web --streams; source geometry remains embedded for portable review',
+    gate: 'checkSheets here reads every published human and nested scalp back through its shared buffers, '
+        + 'asserting source JSON and every bufferView byte, sheet hashes and reuse counts',
+    verify: () => {
+      photoFaceSheetProof ??= checkSheets(SITE, path.join(REPO, 'assets/humans/web'), 'data/humans/web');
+      return photoFaceSheetProof.problems.length ? photoFaceSheetProof.problems.join('; ') : null;
+    } },
   // T-3463: the browser fixture's readings and the dress recipes are not shipped (publish.sh).
   { re: /^data\/humans\/.+\.json$/,
     what: 'T-3548: human runtime JSON ships without indentation; authoring-only variation inputs remain outside the mirror',
@@ -323,6 +343,43 @@ const TRANSFORMED = [
         JSON.parse(readFileSync(path.join(SITE, rel), 'utf8')));
       return same ? null : `${rel} does not parse to its source's value; publish.sh only minifies it`;
     } },
+  // T-3750: the Architecture site. Its page is copied with the renderer (walk/); these are
+  // what tools/architecture_site.py writes beside it, and the short door publish.sh writes.
+  { re: /^walk\/architecture\/(?:data\.json|studies\/k\d\d\.jpg)$/,
+    what: 'tools/architecture_site.py derives the Architecture site\'s data from the kit, structure and sidecar '
+        + 'records, and writes each kit\'s study picture at 1600 px',
+    gate: 'checked here: every kit is K01..K16, every specimen and study it names ships beside it, and every '
+        + 'building model it names ships in data/gltf/; tools/architecture_site.py --check builds it afresh',
+    verify: (rel) => {
+      if (!rel.endsWith('data.json')) return null;
+      const d = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+      const codes = (d.kits ?? []).map((k) => k.code).join(' ');
+      if (codes !== Array.from({ length: 16 }, (_, i) => `K${String(i + 1).padStart(2, '0')}`).join(' '))
+        return `${rel} does not hold the sixteen kits in order (${codes})`;
+      for (const k of d.kits) for (const f of [k.specimen, k.study].filter(Boolean))
+        if (!existsSync(path.join(SITE, 'walk/architecture', f))) return `${rel} names ${f}, which does not ship`;
+      for (const h of d.houses ?? [])
+        if (!existsSync(path.join(SITE, 'data', h.asset))) return `${rel} names ${h.asset} for ${h.id}, which does not ship`;
+      return null;
+    } },
+  { re: /^walk\/architecture\/specimens\/[a-z0-9_]+\.glb$/,
+    what: 'tools/architecture_site.py copies each kit\'s specimen GLB from its study folder under docs/RESEARCH/',
+    gate: 'checked here: byte-identical to the specimen its kit record names',
+    verify: (rel) => {
+      const name = path.basename(rel);
+      const dir = path.join(REPO, 'data/components/prairie_1904');
+      for (const f of readdirSync(dir).filter((x) => /^k\d\d_.*\.json$/.test(x))) {
+        const spec = JSON.parse(readFileSync(path.join(dir, f), 'utf8')).specimen;
+        if (typeof spec === 'string' && path.basename(spec) === name)
+          return sha(path.join(REPO, spec)) === sha(path.join(SITE, rel)) ? null : `${rel} differs from ${spec}`;
+      }
+      return `${rel} is no kit record's specimen`;
+    } },
+  { re: /^architecture\/index\.html$/,
+    what: 'publish.sh writes /4d/architecture/, the Architecture site\'s short address, as a redirect to walk/architecture/',
+    gate: 'checked here: it sends the visitor to walk/architecture/',
+    verify: (rel) => (readFileSync(path.join(SITE, rel), 'utf8').includes("'../walk/architecture/'")
+      ? null : `${rel} no longer points at walk/architecture/`) },
 ];
 
 const walk = (dir, base = '') => {
@@ -415,7 +472,8 @@ if (existsSync(path.join(REPO, coatRecipe)) && !existsSync(path.join(SITE, coatR
 }
 for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hitch-bindings-v2.json',
   'data/transport/driven/current26-hoof-support-domain.json',
-  'data/transport/driven/current26-walk-v2-hoof-domain.json', 'data/transport/riding/saddle_horses.json']) {
+  'data/transport/driven/current26-walk-v2-hoof-domain.json', 'data/transport/riding/saddle_horses.json',
+  'data/transport/horse_railways_1871.json']) {
   if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
     problems.push(`${rel} is missing from the published mirror; publish.sh must copy the driven runtime data.`);
   }

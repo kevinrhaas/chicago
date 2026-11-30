@@ -152,20 +152,20 @@
   "note": "Each plant's crown edge stands clear of the house's wall, every stoop and step, fence, coping and walk, a 2 m disk round every door, and a 5.2 m way from each front door to the lot line. Lots a photograph shows bare are bare. Seeded by the parcel's id."
  },
  "summary": {
-  "lots": 149,
-  "shrubs": 156,
+  "lots": 150,
+  "shrubs": 159,
   "trees": 12,
   "beds": 11,
   "creeper_patches": 55,
   "attested_plants": 38,
-  "lots_with_a_door": 121,
+  "lots_with_a_door": 129,
   "schemes": {
-   "corners": 72,
+   "corners": 71,
    "group": 23,
-   "lawn": 34,
+   "lawn": 35,
    "pictured": 3,
    "pictured bare": 7,
-   "stoop": 10
+   "stoop": 11
   }
  },
  "lots": [
@@ -836,23 +836,28 @@
     "width_m": 23.19
    },
    "front_m": 8.76,
-   "doors": [],
+   "doors": [
+    [
+     3.18,
+     10.51
+    ]
+   ],
    "scheme": "corners",
    "grade": "reconstructed",
    "shrubs": [
-    [
-     1521.18,
-     -3513.59,
-     "lilac",
-     2.85,
-     2.32
-    ],
     [
      1520.93,
      -3517.34,
      "arborvitae",
      2.3,
      0.97
+    ],
+    [
+     1522.18,
+     -3513.59,
+     "lilac",
+     2.7,
+     2.2
     ]
    ],
    "trees": [],
@@ -1279,42 +1284,6 @@
      1
     ]
    ],
-   "creeper": []
-  },
-  {
-   "parcel": "e20th_215",
-   "street": "e20th",
-   "side": "south",
-   "addresses": [
-    "215"
-   ],
-   "frame": {
-    "origin": [
-     1319.0,
-     -3483.06
-    ],
-    "along": [
-     0.99995,
-     0.00978
-    ],
-    "into": [
-     0.00978,
-     -0.99995
-    ],
-    "width_m": 7.16
-   },
-   "front_m": 2.59,
-   "doors": [
-    [
-     4.79,
-     3.19
-    ]
-   ],
-   "scheme": "corners",
-   "grade": "reconstructed",
-   "shrubs": [],
-   "trees": [],
-   "beds": [],
    "creeper": []
   },
   {
@@ -3186,16 +3155,32 @@
     "width_m": 15.12
    },
    "front_m": 2.64,
-   "doors": [],
+   "doors": [
+    [
+     6.58,
+     4.09
+    ],
+    [
+     14.58,
+     4.05
+    ]
+   ],
    "scheme": "corners",
    "grade": "reconstructed",
    "shrubs": [
     [
-     1412.43,
+     1414.43,
      -2968.84,
+     "arborvitae",
+     2.98,
+     1.26
+    ],
+    [
+     1415.68,
+     -2977.34,
      "lilac",
-     2.28,
-     1.86
+     2.31,
+     1.88
     ]
    ],
    "trees": [],
@@ -3745,18 +3730,15 @@
     "width_m": 8.57
    },
    "front_m": 6.37,
-   "doors": [],
-   "scheme": "corners",
-   "grade": "reconstructed",
-   "shrubs": [
+   "doors": [
     [
-     1384.68,
-     -3051.84,
-     "lilac",
-     2.68,
-     2.19
+     1.67,
+     8.2
     ]
    ],
+   "scheme": "corners",
+   "grade": "reconstructed",
+   "shrubs": [],
    "trees": [],
    "beds": [],
    "creeper": []
@@ -3907,7 +3889,12 @@
     "width_m": 12.79
    },
    "front_m": 8.65,
-   "doors": [],
+   "doors": [
+    [
+     1.92,
+     10.92
+    ]
+   ],
    "scheme": "lawn",
    "grade": "reconstructed",
    "shrubs": [],
@@ -4180,7 +4167,12 @@
     "width_m": 24.71
    },
    "front_m": 7.07,
-   "doors": [],
+   "doors": [
+    [
+     7.6,
+     9.04
+    ]
+   ],
    "scheme": "pictured bare",
    "grade": "attested",
    "shrubs": [],
@@ -6275,9 +6267,7 @@
    "street": "prairie",
    "side": "west",
    "addresses": [
-    "2000",
-    "2010",
-    "2018"
+    "2000"
    ],
    "frame": {
     "origin": [
@@ -6292,35 +6282,28 @@
      -0.99996,
      -0.00905
     ],
-    "width_m": 60.79
+    "width_m": 18.35
    },
-   "front_m": 7.53,
+   "front_m": 7.65,
    "doors": [
     [
-     53.33,
-     9.8
+     7.99,
+     9.62
     ]
    ],
    "scheme": "group",
    "grade": "reconstructed",
    "shrubs": [
     [
-     1386.43,
+     1386.18,
      -3483.59,
      "arborvitae",
      2.47,
      1.05
     ],
     [
-     1387.68,
-     -3485.34,
-     "rose",
-     1.05,
-     0.95
-    ],
-    [
-     1387.68,
-     -3484.34,
+     1387.18,
+     -3483.34,
      "rose",
      1.05,
      0.95
@@ -6487,6 +6470,42 @@
    "creeper": []
   },
   {
+   "parcel": "prairie_2010",
+   "street": "prairie",
+   "side": "west",
+   "addresses": [
+    "2010"
+   ],
+   "frame": {
+    "origin": [
+     1394.67,
+     -3500.64
+    ],
+    "along": [
+     0.00906,
+     -0.99996
+    ],
+    "into": [
+     -0.99996,
+     -0.00906
+    ],
+    "width_m": 28.03
+   },
+   "front_m": 7.58,
+   "doors": [
+    [
+     15.58,
+     9.78
+    ]
+   ],
+   "scheme": "lawn",
+   "grade": "reconstructed",
+   "shrubs": [],
+   "trees": [],
+   "beds": [],
+   "creeper": []
+  },
+  {
    "parcel": "prairie_2011",
    "street": "prairie",
    "side": "east",
@@ -6610,6 +6629,64 @@
    "creeper": []
   },
   {
+   "parcel": "prairie_2018",
+   "street": "prairie",
+   "side": "west",
+   "addresses": [
+    "2018"
+   ],
+   "frame": {
+    "origin": [
+     1394.92,
+     -3528.67
+    ],
+    "along": [
+     0.00901,
+     -0.99996
+    ],
+    "into": [
+     -0.99996,
+     -0.00901
+    ],
+    "width_m": 14.42
+   },
+   "front_m": 7.53,
+   "doors": [
+    [
+     6.95,
+     9.8
+    ]
+   ],
+   "scheme": "stoop",
+   "grade": "reconstructed",
+   "shrubs": [
+    [
+     1387.43,
+     -3532.84,
+     "rose",
+     0.92,
+     0.83
+    ],
+    [
+     1387.93,
+     -3540.84,
+     "rose",
+     0.92,
+     0.83
+    ],
+    [
+     1386.43,
+     -3532.84,
+     "arborvitae",
+     2.25,
+     0.95
+    ]
+   ],
+   "trees": [],
+   "beds": [],
+   "creeper": []
+  },
+  {
    "parcel": "prairie_2021",
    "street": "prairie",
    "side": "east",
@@ -6634,8 +6711,12 @@
    "front_m": 5.86,
    "doors": [
     [
-     2.82,
-     7.56
+     1.93,
+     8.64
+    ],
+    [
+     3.04,
+     8.62
     ]
    ],
    "scheme": "lawn",
@@ -7306,7 +7387,12 @@
     "width_m": 15.22
    },
    "front_m": 5.78,
-   "doors": [],
+   "doors": [
+    [
+     3.08,
+     7.36
+    ]
+   ],
    "scheme": "corners",
    "grade": "reconstructed",
    "shrubs": [
@@ -7314,8 +7400,15 @@
      1423.18,
      -3697.59,
      "lilac",
-     2.62,
-     2.13
+     2.91,
+     2.37
+    ],
+    [
+     1426.68,
+     -3689.09,
+     "arborvitae",
+     2.42,
+     1.02
     ]
    ],
    "trees": [],
@@ -7464,7 +7557,7 @@
      1.18
     ],
     [
-     1391.68,
+     1391.43,
      -3715.34,
      "hydrangea",
      0.97,
@@ -7498,13 +7591,18 @@
     "width_m": 30.62
    },
    "front_m": 2.13,
-   "doors": [],
+   "doors": [
+    [
+     17.19,
+     4.97
+    ]
+   ],
    "scheme": "corners",
    "grade": "reconstructed",
    "shrubs": [
     [
-     1394.18,
-     -3732.34,
+     1394.43,
+     -3723.09,
      "lilac",
      3.02,
      2.46

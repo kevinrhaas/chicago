@@ -31,12 +31,13 @@
  *
  * Body types (Kevin, 2026-11-19: a third one, and the control named for the person's style, not
  * their gender). The choice's `sex` field keeps its name (stored choices, the account's copy) but
- * holds a body type: the catalog's `sexes`, shown as "Body type". One with `of` (Androgynous)
+ * holds a body type: the catalog's `sexes`, shown as "Body style" (Style 1, 2, 3). One with `of` (Style 3)
  * wears any outfit and cut of the types it names, any library face, and its own `build` on each
  * body; its record's `sex` is the body's (the outfit's), so the people layer, the face library
  * and the side saddle read it as they read anyone's.
  */
 import { SIGN_IN } from './sign-in-config.js';
+import { WEARS } from './human-wear.js';
 
 export const VISITOR_PERSON_ID = 'visitor:you';
 export const CHOICE_VERSION = 1;
@@ -48,6 +49,20 @@ const yearKey = (year, catalog) => {
   const y = String(year ?? '');
   return (catalog.years ?? []).includes(y) ? y : null;
 };
+
+/**
+ * The colourings an outfit is offered in (Kevin, 2026-11-27: "provide better coloring and more
+ * options"): the looks of the wear its dress names (human-wear.js WEARS), each { id, label,
+ * swatch } with `swatch` the linear rgb of its main cloth. None for an outfit worn as drawn.
+ */
+export function outfitLooks(outfit) {
+  const w = WEARS[outfit?.dress?.wear];
+  if (!w?.looks?.length) return [];
+  return w.looks.map((l) => {
+    const c = { ...w.base?.colours, ...l.colours };
+    return { id: l.id, label: l.label, swatch: Object.values(l.colours ?? {})[0] ?? Object.values(c)[0] ?? null };
+  });
+}
 
 /** A body type of the catalog (`sexes`) by id. */
 export const bodyType = (catalog, id) => byId(catalog.sexes, id);
@@ -91,11 +106,17 @@ export function normalChoice(raw, catalog) {
     out.years[y] = {};
     for (const s of (catalog.sexes ?? []).map((x) => x.id)) {
       const h = had[s] && typeof had[s] === 'object' ? had[s] : {};
+      // A type's own first look in this year (`start`), so Style 3 does not open as Style 1 (T-3756).
+      const start = bodyType(catalog, s)?.start?.[y] ?? {};
       out.years[y][s] = {
         ...h,
-        outfit: pickId(wardrobe(catalog, 'outfits', y, s), h.outfit, null),
-        cut: pickId(wardrobe(catalog, 'cuts', y, s), h.cut, null),
+        outfit: pickId(wardrobe(catalog, 'outfits', y, s), h.outfit, start.outfit ?? null),
+        cut: pickId(wardrobe(catalog, 'cuts', y, s), h.cut, start.cut ?? null),
       };
+      // The colouring, kept by id across outfits (Charcoal stays Charcoal) and read against the
+      // outfit's own looks when worn (yearChoice); a stray id is dropped here.
+      if (typeof h.look === 'string' && /^[a-z0-9_]{1,40}$/.test(h.look)) out.years[y][s].look = h.look;
+      else delete out.years[y][s].look;
     }
   }
   return out;
@@ -115,20 +136,101 @@ export function faceChoices(faces, sex, complexion, catalog = null) {
 
 function faceOk(face, sex, complexion, catalog) {
   if (face === 'auto' || face === 'body') return true;
-  if (typeof face !== 'string' || !catalog.faces) return false;
-  return faceChoices(catalog.faces, sex, complexion, catalog).some((f) => f.id === face);
+  if (typeof face !== 'string') return false;
+  if (photoFaceChoices(catalog, sex).some((f) => f.id === face)) return true;
+  return !!catalog.faces && faceChoices(catalog.faces, sex, complexion, catalog).some((f) => f.id === face);
 }
 
-/** The year's own entry of the choice: { sex (the body type), body (the outfit's), outfit, cut }
- * with the catalog's records. */
+/**
+ * T-3553 (Kevin, 2026-11-27: "maybe if easier to present as a category library of faces
+ * organized by type so a person can choose from the library in addition to any of the other
+ * customizations hair color, eye color et al"). The photographed faces the town wears since
+ * T-3767 (human-variation.js photoFaceFor), as the You tab offers them: the adults' library,
+ * each face of the bodies a body type wears (`bodiesOf`), in the library's order. A face's
+ * picture is its tile on `catalog.photoFaces.thumbs` (tools/photo_face_thumbs.py).
+ */
+export function photoFaceChoices(catalog, sex) {
+  const F = catalog?.photoFaces?.faces;
+  if (!Array.isArray(F)) return [];
+  const wears = bodiesOf(catalog, sex);
+  return F.filter((f) => wears.includes(f.sex) && f.population !== 'child' && f.age >= 18);
+}
+
+/** A face's tone as one number (the light it gives back, linear): what the library sorts by. */
+const LUMA = [0.2126, 0.7152, 0.0722];
+export const faceTone = (f) => (Array.isArray(f?.tone_rgb) ? LUMA.reduce((a, w, k) => a + w * f.tone_rgb[k], 0) : f?.tone ?? 0);
+
+/**
+ * The library by type: one group for each of the catalog's ages (by the face's own age, cut
+ * half way between the ages' years: Young, Middle-aged, Older), each in three bands of tone,
+ * lighter to deeper (cut at the library's own thirds, so each band holds about as many of its
+ * faces), and last the painted faces (face_library.json) the tab offered before the photographs.
+ * Every face once. Pure. Labels name what a face looks like, never a sex (Kevin, 2026-11-26:
+ * the body styles are Style 1, 2, 3).
+ */
+export function faceGroups(catalog, sex, complexion) {
+  const photos = photoFaceChoices(catalog, sex);
+  const ages = (catalog.ages ?? []).filter((a) => Number.isFinite(a.years)).sort((a, b) => a.years - b.years);
+  const cuts = ages.slice(1).map((a, k) => (ages[k].years + a.years) / 2);
+  const ageOf = (f) => { let k = 0; while (k < cuts.length && f.age >= cuts[k]) k++; return k; };
+  const all = (catalog.photoFaces?.faces ?? []).filter((f) => f.population !== 'child').map(faceTone).sort((a, b) => a - b);
+  const third = [all[Math.floor(all.length / 3)], all[Math.floor((2 * all.length) / 3)]];
+  const TONES = [{ id: 'lighter', label: 'Lighter' }, { id: 'medium', label: 'Medium' }, { id: 'deeper', label: 'Deeper' }];
+  const toneOf = (f) => { const t = faceTone(f); return t >= third[1] ? 0 : t >= third[0] ? 1 : 2; };
+  const groups = ages.map((a, k) => {
+    const mine = photos.filter((f) => ageOf(f) === k);
+    const bands = TONES.map((t, j) => ({ ...t, faces: mine.filter((f) => toneOf(f) === j)
+      .sort((x, y) => faceTone(y) - faceTone(x) || x.age - y.age || x.index - y.index) }))
+      .filter((b) => b.faces.length);
+    return { id: a.id, label: a.label, kind: 'photo', bands, count: mine.length };
+  }).filter((g) => g.count);
+  const painted = catalog.faces ? faceChoices(catalog.faces, sex, complexion, catalog) : [];
+  if (painted.length) groups.push({ id: 'painted', label: 'Painted', kind: 'painted', bands: [{ id: 'all', label: '', faces: painted }], count: painted.length });
+  return groups;
+}
+
+/**
+ * The photographed face Auto gives the visitor (T-3553, 2026-11-27): of the faces of their own
+ * age's group, the one nearest in tone to their complexion (the skin most bodies of that sex
+ * wear under its tint, as human-variation.js photoFaceFor aims at), so a lighter or a deeper
+ * complexion is a lighter or a deeper face. The town's seeded draw leans to the tone too gently
+ * for a choice: before this, every complexion gave the same face. `wears` is the body whose
+ * faces are drawn (the other body's, for Style 3: `face_of`). Null without the library.
+ */
+export function autoPhotoFace(catalog, choice, wears) {
+  const ages = catalog.ages ?? [];
+  const groups = faceGroups(catalog, choice.sex, choice.complexion).filter((g) => g.kind === 'photo');
+  const group = groups.find((g) => g.id === choice.age) ?? groups[Math.min(groups.length - 1, Math.max(0, ages.findIndex((a) => a.id === choice.age)))];
+  const faces = (group?.bands ?? []).flatMap((b) => b.faces).filter((f) => f.sex === wears);
+  if (!faces.length) return null;
+  const H = catalog.faces ?? {};
+  const body = H.person_tone_rgb?.[wears === 'male' ? 'male' : 'female'] ?? [0.6, 0.3, 0.15];
+  const tint = H.complexions?.[choice.complexion] ?? [1, 1, 1];
+  const target = LUMA.reduce((a, w, k) => a + w * body[k] * tint[k], 0);
+  const years = (ages.find((a) => a.id === choice.age)?.years) ?? 45;
+  const off = (f) => Math.abs(Math.log2(faceTone(f) / target));
+  return faces.reduce((best, f) => (!best || off(f) < off(best) - 1e-9 || (Math.abs(off(f) - off(best)) <= 1e-9 && Math.abs(f.age - years) < Math.abs(best.age - years)) ? f : best), null);
+}
+
+/** The group a choice's face sits in (or the group of the person's own age, on Auto). */
+export function faceGroupOf(groups, face, ageId) {
+  for (const g of groups) if (g.bands.some((b) => b.faces.some((f) => f.id === face))) return g.id;
+  return (groups.find((g) => g.id === ageId) ?? groups[0])?.id ?? null;
+}
+
+/** The year's own entry of the choice: { sex (the body type), body (the outfit's), outfit, cut,
+ * look (its colouring, outfitLooks; null for one worn as drawn) } with the catalog's records. */
 export function yearChoice(choice, year, catalog) {
   const y = yearKey(year, catalog) ?? (catalog.years ?? [])[0];
   const sex = choice.sex;
   const mine = choice.years?.[y]?.[sex] ?? {};
   const outfits = wardrobe(catalog, 'outfits', y, sex);
   const cuts = wardrobe(catalog, 'cuts', y, sex);
-  const outfit = byId(outfits, mine.outfit) ?? first(outfits);
-  return { year: y, sex, body: outfit?.body ?? sex, outfit, cut: byId(cuts, mine.cut) ?? first(cuts) };
+  const start = bodyType(catalog, sex)?.start?.[y] ?? {};
+  const outfit = byId(outfits, mine.outfit) ?? byId(outfits, start.outfit) ?? first(outfits);
+  const looks = outfitLooks(outfit);
+  return { year: y, sex, body: outfit?.body ?? sex, outfit, cut: byId(cuts, mine.cut) ?? byId(cuts, start.cut) ?? first(cuts),
+    look: byId(looks, mine.look) ?? first(looks) };
 }
 
 /** The body the visitor wears in `year`. */
@@ -141,35 +243,81 @@ export function personAsset(choice, year, catalog) {
  * human-variation.js reads `looks.face_pick`). Pure.
  */
 export function personRecord(choice, year, catalog) {
-  const { sex: type, body: sex, cut, outfit, year: y } = yearChoice(choice, year, catalog);
+  const { sex: type, body: sex, cut, outfit, look, year: y } = yearChoice(choice, year, catalog);
   const age = byId(catalog.ages, choice.age)?.years ?? 35;
   const facial = [...(byId(catalog.facial?.[type], choice.facial)?.wears ?? []), ...(catalog.brows?.[type] ?? [])];
   const graded = (value) => ({ value, drawn: value, grade: 'reconstructed' });
   // A body type's own build on this body (human-variation.js looks.build), when it has one.
   const build = bodyType(catalog, type)?.build?.[sex] ?? null;
+  // ...and the faces an Auto face is drawn from on it (`face_of`, T-3756): the other body's.
+  const faceOf = choice.face === 'auto' ? bodyType(catalog, type)?.face_of?.[sex] ?? null : null;
+  // Auto, with the photographed faces: the one of the person's age nearest their complexion.
+  const auto = choice.face === 'auto' ? autoPhotoFace(catalog, choice, faceOf ?? sex) : null;
   return {
     sex, visitor: true, scene: y, ...(type !== sex ? { body_type: type } : {}),
     age: { years: age, grade: 'reconstructed' },
     looks: {
       complexion: graded(choice.complexion),
-      eyes: graded(choice.eyes),
+      // Chosen, so worn over a photographed face's own iris (human-skin.js dressPhotoLooks).
+      eyes: { ...graded(choice.eyes), chosen: true },
       hair: { value: choice.hair_colour, drawn: choice.hair_colour, cut: cut?.id ?? null, facial, grade: 'reconstructed' },
-      face_pick: choice.face === 'auto' ? null : choice.face,
+      face_pick: choice.face === 'auto' ? auto?.id ?? null : choice.face,
+      ...(faceOf && !auto ? { face_of: faceOf } : {}),
       ...(build ? { build: { ...build } } : {}),
       grade: 'reconstructed', basis: PERSON_BASIS, liberty: catalog.liberty,
     },
     // A dress worn on its body in other colours, pieces set aside, a hat of its own (human-looks.js
-    // dressCloth, human-hats.js): the riding habits.
-    ...(outfit?.dress ? { dress: outfit.dress } : {}),
+    // dressCloth, human-hats.js): the riding habits; or a wear and its colouring (human-wear.js).
+    ...(outfit?.dress ? { dress: { ...outfit.dress, ...(look ? { look: look.id } : {}) } } : {}),
   };
 }
 
-/** Lay the visitor's row into a people layer's variation table (once it has loaded). */
-export async function layPersonRow(humans, record) {
+/** Lay the visitor's row into a people layer's variation table (once it has loaded). `personId`
+ * is the row's key: the visitor's own, or a preview's (person-creator.js draws a choice not yet
+ * made under one of its own, so the visitor's row is never written with it). */
+export async function layPersonRow(humans, record, personId = VISITOR_PERSON_ID) {
   const v = await humans?.assets?.variation?.();
   if (!v?.persons) return false;
-  v.persons[VISITOR_PERSON_ID] = record;
+  v.persons[personId] = record;
   return true;
+}
+
+/**
+ * A choice with `patch` laid on it, as `set` lays it (Kevin, 2026-11-27, the character creator:
+ * its previews draw a choice before it is made). Fields of the year's dress (`outfit`, `cut`, `look`)
+ * go to `year`'s entry for the choice's body type. Pure: returns a new, normal choice.
+ */
+export function patchedChoice(choice, patch, year, catalog, saved = choice?.saved ?? '') {
+  const next = structuredClone(choice);
+  for (const [k, v] of Object.entries(patch ?? {})) {
+    if (k === 'outfit' || k === 'cut' || k === 'look') {
+      const y = yearKey(year, catalog);
+      if (y) next.years[y][next.sex] = { ...next.years[y][next.sex], [k]: v };
+    } else next[k] = v;
+  }
+  next.saved = saved;
+  return normalChoice(next, catalog);
+}
+
+/**
+ * A choice drawn at random from the year's own lists, the body style kept (Randomize, in the
+ * character creator). `rand` is () => [0, 1). The face is a photographed face of the body's own
+ * when the library is known (Auto otherwise, a quarter of the time either way), so a roll looks
+ * like someone of the town. Pure.
+ */
+export function randomChoice(choice, year, catalog, rand = Math.random) {
+  const pick = (list) => (Array.isArray(list) && list.length ? list[Math.floor(rand() * list.length) % list.length] : null);
+  const y = yearKey(year, catalog) ?? (catalog.years ?? [])[0];
+  const sex = choice.sex;
+  const patch = {
+    age: pick(catalog.ages)?.id, complexion: pick(catalog.complexions)?.id, eyes: pick(catalog.eyes)?.id,
+    hair_colour: pick(catalog.hair_colours)?.id, facial: pick(catalog.facial?.[sex])?.id,
+    outfit: pick(wardrobe(catalog, 'outfits', y, sex))?.id, cut: pick(wardrobe(catalog, 'cuts', y, sex))?.id,
+  };
+  patch.look = pick(outfitLooks(byId(wardrobe(catalog, 'outfits', y, sex), patch.outfit)))?.id ?? null;
+  const faces = photoFaceChoices(catalog, sex);
+  patch.face = faces.length && rand() >= 0.25 ? pick(faces).id : 'auto';
+  return patchedChoice(choice, patch, y, catalog);
 }
 
 /**
@@ -177,16 +325,17 @@ export async function layPersonRow(humans, record) {
  * Not stood in the layer (createActor): the caller places, poses and disposes it. `state` is
  * the behaviour state it starts in ('seated' in the saddle, 'standing' for the portrait).
  */
-export async function visitorActor(humans, person, year, { id = `visitor:${year}`, state = 'standing', lod = 1, why = PERSON_BASIS, liberty = null } = {}) {
+export async function visitorActor(humans, person, year, { id = `visitor:${year}`, state = 'standing', lod = 1, why = PERSON_BASIS, liberty = null,
+  personId = VISITOR_PERSON_ID } = {}) {
   if (!humans?.createActor || !person) return null;
   const record = person.record(year);
-  await layPersonRow(humans, record);
+  await layPersonRow(humans, record, personId);
   const instance = { id, contract_version: 1, display: 'shown', scene: String(year), appearance: { asset_id: person.asset(year) },
     placement: { local_e: 0, local_n: 0, heading_deg: 180, anchor: 'terrain' }, behaviour: { state },
     animation: { clip: 'idle', loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: lod },
     interaction: { opens: 'none', selectable: false },
     provenance: { grade: 'reconstructed', basis: why, liberty: liberty ?? person.catalog.liberty } };
-  const actor = humans.createActor(instance, { identity: { kind: 'anonymous', personId: VISITOR_PERSON_ID, person: null, profile: null, role: null } });
+  const actor = humans.createActor(instance, { identity: { kind: 'anonymous', personId, person: null, profile: null, role: null } });
   // The visitor is the nearest figure there is: built first in the people layer's turn (T-3572).
   actor.distance = 0;
   return actor;
@@ -250,17 +399,17 @@ export function createVisitorPerson({ catalog, storage = null, account = null, f
   const api = {
     catalog,
     get choice() { return choice; },
-    /** Change the choice. Fields of the year's dress (`outfit`, `cut`) need `year`. `sex` is the body type. */
+    /** Change the choice. Fields of the year's dress (`outfit`, `cut`, `look`) need `year`. `sex` is the body type. */
     set(patch = {}, year = null) {
-      const next = structuredClone(choice);
-      for (const [k, v] of Object.entries(patch)) {
-        if (k === 'outfit' || k === 'cut') {
-          const y = yearKey(year, catalog);
-          if (y) next.years[y][next.sex] = { ...next.years[y][next.sex], [k]: v };
-        } else next[k] = v;
-      }
-      next.saved = now();
-      choice = normalChoice(next, catalog);
+      choice = patchedChoice(choice, patch, year, catalog, now());
+      keep(choice);
+      tell();
+      void push();
+      return choice;
+    },
+    /** The whole choice at once (the character creator's Undo and Randomize). */
+    replace(whole) {
+      choice = normalChoice({ ...whole, saved: now() }, catalog);
       keep(choice);
       tell();
       void push();
@@ -294,6 +443,18 @@ export function createVisitorPerson({ catalog, storage = null, account = null, f
   return api;
 }
 
+/** What the You tab keeps of the photo library: each face's id, body, age, tone and place,
+ * and where its picture is (tools/photo_face_thumbs.py lays the sheet in the library's order). */
+export const PHOTO_THUMBS = Object.freeze({ file: 'thumbs.jpg', cols: 16, tile_px: 64 });
+export function photoCatalog(library, url) {
+  if (!Array.isArray(library?.faces)) return null;
+  const faces = library.faces.filter((f) => typeof f.id === 'string' && Number.isInteger(f.index))
+    .map((f) => ({ id: f.id, sex: f.sex, age: f.age, index: f.index, tone_rgb: f.tone_rgb, ...(f.population ? { population: f.population } : {}) }));
+  const rows = Math.ceil((Math.max(-1, ...faces.map((f) => f.index)) + 1) / PHOTO_THUMBS.cols);
+  return { faces, thumbs: { url: new URL(PHOTO_THUMBS.file, url).href, cols: PHOTO_THUMBS.cols, tile_px: PHOTO_THUMBS.tile_px,
+    size_px: [PHOTO_THUMBS.cols * PHOTO_THUMBS.tile_px, rows * PHOTO_THUMBS.tile_px] } };
+}
+
 /** Fetch the catalog (and the face library's header from the people kit). */
 export async function loadVisitorPerson({ dataBase, assetBase = null, storage = null, account = null, fetchFn = globalThis.fetch?.bind(globalThis) }) {
   const res = await fetchFn(new URL('humans/visitor_person.json', dataBase));
@@ -304,6 +465,17 @@ export async function loadVisitorPerson({ dataBase, assetBase = null, storage = 
       const kit = await (await fetchFn(new URL('humans/web/hm08_variation_kit.json', assetBase))).json();
       if (kit?.faces) catalog.faces = { ...kit.faces, base: new URL('humans/web/', assetBase).href };
     } catch { /* no faces to choose among: Auto only */ }
+    // The photographed faces (T-3553): the same runtime.json the people layer reads
+    // (human-variation.js loadVariationKit, so the browser has it already), unless the page
+    // was opened with the photographs off.
+    const off = typeof location !== 'undefined' && new URLSearchParams(location.search).get('photoFaces') === 'off';
+    if (!off) {
+      try {
+        const url = new URL('humans/web/photo_faces/pilot/runtime.json', assetBase);
+        const res = await fetchFn(url);
+        if (res.ok) catalog.photoFaces = photoCatalog(await res.json(), url);
+      } catch { /* the painted faces only */ }
+    }
   }
   const person = createVisitorPerson({ catalog, storage, account, fetchFn });
   void person.sync();

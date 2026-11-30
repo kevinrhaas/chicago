@@ -2,14 +2,16 @@
  * Writes either persist completely or return a visible error; existing work is never evicted.
  */
 export const NOTEBOOK_KEY = 'chicago4d.notebook.v1';
-export const LIMITS = Object.freeze({ entries: 100, photos: 12, chars: 1500000, photoChars: 160000, noteChars: 6000 });
+// A source's title is its full citation: the longest a case cites (Moses and Kirkland, the
+// Whistler draught) run to about a thousand characters, so it is kept whole (T-3765).
+export const LIMITS = Object.freeze({ entries: 100, photos: 12, chars: 1500000, photoChars: 160000, noteChars: 6000, sourceTitle: 1500 });
 const text = (value, max = 2000) => typeof value === 'string' ? value.slice(0, max) : '';
 export function safeNotebookURL(value) {
   try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.href : ''; } catch { return ''; }
 }
 function sourceRows(value) {
   return (Array.isArray(value) ? value : []).slice(0, 40).filter(s => s && typeof s.id === 'string')
-    .map(s => ({ id: text(s.id, 200), title: text(s.title || s.id, 500), url: safeNotebookURL(s.url) }));
+    .map(s => ({ id: text(s.id, 200), title: text(s.title || s.id, LIMITS.sourceTitle), url: safeNotebookURL(s.url) }));
 }
 function entryOf(value, { id, now } = {}) {
   if (!value || !['note', 'person', 'photo'].includes(value.kind)) return null;
@@ -24,8 +26,15 @@ function entryOf(value, { id, now } = {}) {
     text: text(value.text, LIMITS.noteChars), excerpt: text(value.excerpt, 12000),
     sources: sourceRows(value.sources), photo, link: safeNotebookURL(value.link),
     createdAt: text(now || value.createdAt, 40),
+    // T-3778: what a written entry is, for the teacher's page: a jaunt's reflection, a Make
+    // your case answer, a route answer. Kept only when set, so older entries are unchanged.
+    ...(TOPICS.includes(value.topic) ? { topic: value.topic } : {}),
   };
 }
+export const TOPICS = Object.freeze(['reflection', 'case', 'route']);
+/** One stored entry as the notebook would keep it, or null (T-3777: cloud save checks an
+ * entry from the account with this before it goes into the browser's copy). */
+export const cleanEntry = (value) => entryOf(value);
 const local = () => { try { return globalThis.localStorage; } catch { return null; } };
 export function createFieldNotebook({ storage = local, now = () => new Date().toISOString(), id = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}` } = {}) {
   const listeners = new Set();

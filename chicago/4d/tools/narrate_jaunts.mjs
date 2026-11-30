@@ -8,7 +8,7 @@
  *   node tools/narrate_jaunts.mjs --verify DIR           check DIR's upload on the public media host
  *   node tools/narrate_jaunts.mjs --quota                the account's ElevenLabs credits used, limit, reset
  *
- *   --jaunt ID        only this jaunt (it must be listed in data/narration/voices.json)
+ *   --jaunt ID        only this jaunt (it must be listed in data/narration/voices.json), or street-<scene>
  *   --max-chars N     refuse a run that would spend more characters (default: the config's)
  *   --index PATH|URL  the current narration index (default: the media host's)
  *
@@ -28,6 +28,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { narrationScripts, textKey, clipKey, INDEX_PATH, NARRATOR, NARRATORS, DEFAULT_NARRATOR } from '../renderers/web/js/narration.js';
+import { streetKey, STREET_SPEAKER } from '../renderers/web/js/street-talk.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.elevenlabs.io';
@@ -79,6 +80,7 @@ export function directionProblems(scripts, directions) {
     const k = `${s.part}:${s.id}`, d = directions[s.jaunt]?.[k];
     seen.add(`${s.jaunt}/${k}`);
     if (d != null && !sameWords(d, s.text)) problems.push(`${s.jaunt}/${k}: the direction's words differ from the script's`);
+    if (d != null && s.part === 'onward') problems.push(`${s.jaunt}/${k}: a closing line is shared by every jaunt and has no direction of its own (T-3755)`);
   }
   for (const [jaunt, map] of Object.entries(directions))
     for (const k of Object.keys(map)) if (!seen.has(`${jaunt}/${k}`)) problems.push(`${jaunt}/${k}: direction for a part the jaunt does not have`);
@@ -129,13 +131,27 @@ export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
     const direction = loadDirection(id, root);
     for (const script of narrationScripts(jaunt)) {
       const text_sha256 = await textKey(script.text);
-      const directed = direction[`${script.part}:${script.id}`];
+      // T-3755: a stop's closing line is one clip shared by every jaunt that says it, so it is
+      // always read from its plain words: a jaunt's own performance of it would re-voice it per jaunt.
+      const directed = script.part === 'onward' ? null : direction[`${script.part}:${script.id}`];
       const spoken = directed != null && sameWords(directed, script.text) ? directed : script.text;
       const spoken_sha256 = sha(spoken);
       for (const narrator of script.speaker === NARRATOR ? narrators : [null]) {
         out.push({ ...script, jaunt: id, scene: source.scene, text_sha256, spoken, spoken_sha256, directed: spoken !== script.text, narrator,
           key: clipKey(text_sha256, script.speaker, narrator ?? DEFAULT_NARRATOR) });
       }
+    }
+  }
+  // T-3812: the street talk of each scene voices.json `street` lists, once per line in its voice.
+  for (const scene of config.street ?? []) {
+    const id = `street-${scene}`;
+    if (only && id !== only) continue;
+    const doc = read(path.join(root, 'data/narration/street', `${scene}.json`));
+    for (const line of doc.lines) {
+      const text_sha256 = await textKey(line.text);
+      out.push({ part: 'street', id: line.id, speaker: STREET_SPEAKER(line.voice), text: line.text, jaunt: id, scene,
+        text_sha256, spoken: line.text, spoken_sha256: sha(line.text), directed: false, narrator: null,
+        key: streetKey(text_sha256, line.voice) });
     }
   }
   if (only && !out.length) throw Error(`${only}: not a jaunt listed in data/narration/voices.json`);
@@ -163,8 +179,12 @@ export function voiceFor(config, speaker, names = null, narrator = DEFAULT_NARRA
 /** What to voice: scripts whose words have no clip, or a clip made with other settings or another
  *  performance of them (a clip from before direction was performed from the plain words). */
 export function plan(scripts, config, index, names = null) {
-  const todo = [], current = [], skipped = [];
+  const todo = [], current = [], skipped = [], seen = new Set();
   for (const s of scripts) {
+    // T-3755: one clip for one set of words (a stop's closing line is shared by many jaunts):
+    // voiced once in a run, not once per jaunt that says it.
+    if (seen.has(s.key)) continue;
+    seen.add(s.key);
     const v = voiceFor(config, s.speaker, names, s.narrator ?? DEFAULT_NARRATOR);
     if (v.missing) { skipped.push({ ...s, reason: v.missing }); continue; }
     const have = index?.clips?.[s.key];

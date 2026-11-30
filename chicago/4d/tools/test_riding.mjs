@@ -76,8 +76,14 @@ const humans = {};
 // T-3644: and every body the visitor may choose for their own person in that year.
 const person = JSON.parse(read('data/humans/visitor_person.json'));
 const personAssets = y => Object.values(person.outfits?.[y] ?? {}).flat().map(o => o.asset);
-const assetsOf = y => (process.env.RIDER_ASSETS ? process.env.RIDER_ASSETS.split(',') : [...new Set([config.rider.assets[y], ...(config.riders ?? []).filter(r => r.scene === y).map(r => r.asset), ...(config.rider.also?.[y] ?? []), ...personAssets(y)])]);
-for (const y of YEARS) for (const a of assetsOf(y)) humans[a] ??= await parse(read(`assets/humans/web/${a}.lod${config.rider.lod}.glb`));
+// T-3816: a year whose scenes alone put people on horses (stage_scenes: the fire night's riders,
+// 1871) seats only the figures its scenes mount (rider.also), on its own tack.
+const STAGE_YEARS = config.stage_scenes ?? [];
+const assetsOf = y => (process.env.RIDER_ASSETS ? process.env.RIDER_ASSETS.split(',') : STAGE_YEARS.includes(y) ? [...(config.rider.also?.[y] ?? [])]
+  : [...new Set([config.rider.assets[y], ...(config.riders ?? []).filter(r => r.scene === y).map(r => r.asset), ...(config.rider.also?.[y] ?? []), ...personAssets(y)])]);
+for (const y of STAGE_YEARS) ok(config.tack[y]?.saddle && config.tack[y]?.bridle && !config.rows.some(r => r.scene === y) && (config.rider.also?.[y] ?? []).length > 0,
+  `${y}: a year of staged riders only, with its tack and the figures it seats`);
+for (const y of [...YEARS, ...STAGE_YEARS]) for (const a of assetsOf(y)) humans[a] ??= await parse(read(`assets/humans/web/${a}.lod${config.rider.lod}.glb`));
 // T-3644: a dress worn on another's body (the riding habits, visitor_person.json `dress`) names
 // only that body's own cloth, pieces and hats to set aside: a misspelt name would leave it as it was.
 for (const y of YEARS) for (const s of ['male', 'female']) for (const o of person.outfits?.[y]?.[s] ?? []) {
@@ -89,6 +95,34 @@ for (const y of YEARS) for (const s of ['male', 'female']) for (const o of perso
   ok(Object.keys(o.dress.colours ?? {}).every(m => mats.has(m)), `${y} ${o.id}: its colours name ${o.asset}'s own cloth`);
   ok([...Object.keys(o.dress.pieces ?? {}), ...(o.dress.hide ?? [])].every(piece), `${y} ${o.id}: the pieces it colours or sets aside are ${o.asset}'s own`);
   ok(!o.dress.hat || o.dress.hat.kind, `${y} ${o.id}: its hat is a kind human-hats.js makes`);
+}
+// T-3553 (Kevin, 2026-11-27: "provide better coloring and more options", "And fix any people with
+// that clothes"): a wear (human-wear.js) names only the cloth and pieces of every body it is worn
+// on: a body's own (ASSET_WEAR), a visitor's outfit's (`dress.wear`) and a jaunt figure's (`wear`).
+{
+  const { WEARS, ASSET_WEAR } = await import('../renderers/web/js/human-wear.js');
+  const worn = [...Object.entries(ASSET_WEAR).map(([a, w]) => [a, w, 'its own body'])];
+  for (const y of YEARS) for (const s of ['male', 'female']) for (const o of person.outfits?.[y]?.[s] ?? []) if (o.dress?.wear) worn.push([o.asset, o.dress.wear, `${y} ${o.id}`]);
+  for (const f of fs.readdirSync(new URL('../data/jaunts/', import.meta.url))) {
+    if (!f.endsWith('.json') || f === 'schema.json') continue;
+    const doc = JSON.parse(read(`data/jaunts/${f}`));
+    for (const st of doc.stops ?? []) for (const c of st.stage?.cast ?? []) if (c.wear) worn.push([c.dress ?? c.dress_of, c.wear, `${f} ${c.extra ?? c.person}`]);
+  }
+  const seen = new Set();
+  for (const [asset, id, who] of worn) {
+    const w = WEARS[id];
+    ok(w, `${who}: wears ${id}, a wear of human-wear.js`);
+    if (!w || seen.has(`${asset} ${id}`)) continue;
+    seen.add(`${asset} ${id}`);
+    const g = humans[asset] ?? await parse(read(`assets/humans/web/${asset}.lod${config.rider.lod}.glb`));
+    const mats = new Set(), names = [];
+    g.scene.traverse(n => { if (n.isMesh) { names.push(n.name); mats.add(n.material?.name); } });
+    const piece = k => names.some(n => new RegExp(`(^|_)${k}(_lod\\d+)?$`).test(n));
+    const colours = [w.base, ...(w.looks ?? [])].flatMap(l => Object.keys(l?.colours ?? {}));
+    ok(colours.every(m => mats.has(m)), `${id} on ${asset}: its colours name ${asset}'s own cloth (${colours.filter(m => !mats.has(m)).join(', ')})`);
+    ok((w.base?.hide ?? []).every(piece), `${id} on ${asset}: the pieces it sets aside are ${asset}'s own`);
+    ok([w.base, ...(w.looks ?? [])].every(l => !l?.hat || l.hat.kind), `${id}: its hats are kinds human-hats.js makes`);
+  }
 }
 
 const v = new THREE.Vector3(), q = new THREE.Vector3();
@@ -129,7 +163,7 @@ ok(riding.sideSaddleFor(config, '1835', { sex: 'female' }) === sideKey('1835') &
   'the visitor rides aside as a woman in 1835 and 1904, astride as a man or in 1812');
 ok(riding.bodyPose(riding.fitFor(config.fit, womenOf('1904')[0], 'side')).legs?.r, 'the side seat gives each leg its own pole');
 for (const k of Object.keys(config.tack_variants ?? {})) ok(riding.tackFor(config, '1812', { tack: k }).saddle.seat_half_angle_deg > 0, `the ${k} tack variant lays over the year's`);
-for (const y of YEARS) for (const tk of tacksOf(y)) {
+for (const y of [...YEARS, ...STAGE_YEARS]) for (const tk of tacksOf(y)) {
   const T = riding.tackFor(config, y, tk ? { tack: tk } : null), yt = tk ? `${y} (${tk} tack)` : y;
   const root = clone(near.scene);
   root.updateMatrixWorld(true);

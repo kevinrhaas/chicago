@@ -28,6 +28,19 @@
       "street": "state",
       "structure": "chappel_infant_school"
     },
+    "chicago_times_building_1871:office_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 32.0,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 10.69,
+      "layer": "research",
+      "phase": "office_1871",
+      "position_confidence": "attested",
+      "street": "dearborn",
+      "structure": "chicago_times_building_1871"
+    },
     "cook_county_court_house_1871:court_house_1870_1871": {
       "anchor_in": [],
       "anchor_offset_m": 98.62,
@@ -146,6 +159,19 @@
       "position_confidence": "reconstructed",
       "street": "kinzie",
       "structure": "first_fort_wharf"
+    },
+    "first_national_bank_1871:bank_1868_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 27.49,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 9.79,
+      "layer": "research",
+      "phase": "bank_1868_1871",
+      "position_confidence": "attested",
+      "street": "state",
+      "structure": "first_national_bank_1871"
     },
     "first_presbyterian_church:frame_1834": {
       "anchor_in": [],
@@ -266,6 +292,21 @@
       "position_confidence": "inferred",
       "street": "dearborn",
       "structure": "madore_beaubien_house"
+    },
+    "merchants_insurance_building_1871:office_1870_1871": {
+      "anchor_in": [
+        "washington"
+      ],
+      "anchor_offset_m": 33.69,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 8.99,
+      "layer": "research",
+      "phase": "office_1870_1871",
+      "position_confidence": "attested",
+      "street": "lasalle",
+      "structure": "merchants_insurance_building_1871"
     },
     "newberry_dole_slaughterhouse_south_branch:works_1834": {
       "anchor_in": [
@@ -587,11 +628,38 @@
       "position_confidence": "inferred",
       "street": "canal",
       "structure": "western_hotel"
+    },
+    "wrights_stable_1871:stable_1871": {
+      "anchor_in": [
+        "wolcott"
+      ],
+      "anchor_offset_m": 21.8,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [
+        "kinzie"
+      ],
+      "depth_m": 11.99,
+      "layer": "research",
+      "phase": "stable_1871",
+      "position_confidence": "inferred",
+      "street": "kinzie",
+      "structure": "wrights_stable_1871"
     }
   },
   "measured": "2026-10-15",
   "placed_phases": 1039,
   "refused": {
+    "chicago_times_building_1871:office_1871": {
+      "depth_m": 10.69,
+      "escape_bearing_deg": 270.36,
+      "escape_m": 10.69,
+      "escape_vs_facade": "along",
+      "on": "2026-11-29",
+      "street": "dearborn",
+      "ticket": "T-3886",
+      "why": "T-3886. TWO TRACINGS OF ONE STREET, NINE TO ELEVEN METRES APART. The corridor is the 1835 plat's Dearborn Street, derived from the street control, which in the original town lies west of the 1871 plan's Dearborn Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 10.69 m past the plan's west building line. The Chicago Times building stood on the north-west corner of the alley between Washington and Madison Streets at Dearborn Street (Nash, in Andreas vol. 2, p. 731), and it is drawn with its front on the 1871 plan's west building line of Dearborn Street. The only escape (10.7 m west) would set it back from the walk its neighbours front, with the plan's street in front of it. Refused rather than repaired; argued in the record's own position.note."
+    },
     "cook_county_court_house_1871:court_house_1870_1871": {
       "depth_m": 4.06,
       "escape_bearing_deg": 270.36,
@@ -642,6 +710,16 @@
       "ticket": "T-2508",
       "why": "T-2508. THE STREET IS EIGHTEEN YEARS YOUNGER THAN THE WHARF. The corridor is the platted Kinzie Street, and no plat of Chicago existed before James Thompson's of 4 August 1830 (thompson_plat_1830); the wharf's one phase is the first fort's, closing on 16 August 1812, so no date resolves the wharf and the street together. It is seated on the committed 1812 river by the drafter's own '122 feet to River' (data/traces/whistler_1808_fort_dearborn.json index no. 27 seat), and the only translation that clears the corridor runs 10.4 m due south onto the bank's crest, which would take a wharf away from its water to satisfy a street that did not exist. Refused rather than repaired; argued in the record's own position.note."
     },
+    "first_national_bank_1871:bank_1868_1871": {
+      "depth_m": 9.79,
+      "escape_bearing_deg": 270.37,
+      "escape_m": 9.787,
+      "escape_vs_facade": "along",
+      "on": "2026-11-29",
+      "street": "state",
+      "ticket": "T-3886",
+      "why": "T-3886. TWO TRACINGS OF ONE STREET, NINE TO ELEVEN METRES APART. The corridor is the 1835 plat's State Street, derived from the street control, which in the original town lies west of the 1871 plan's State Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 9.79 m past the plan's west building line. The First National Bank stood on the south-west corner of State and Washington Streets (Edwards's 1871 directory, 'State, sw. cor. Washington'), and it is drawn with its State Street front on the 1871 plan's west building line of State Street, across the street from Field, Leiter & Co., whose State Street front the plan's east line carries. The only escape (9.8 m west) would set it back from the walk its neighbours front, with the plan's street in front of it. Refused rather than repaired; argued in the record's own position.note."
+    },
     "forks_company_cornfield_1812:cornfield_1808": {
       "depth_m": 12.15,
       "escape_bearing_deg": 180.47,
@@ -681,6 +759,16 @@
       "street": "dearborn",
       "ticket": "T-0195",
       "why": "T-0195. THE ONLY TRANSLATION THAT CLEARS THIS CORRIDOR RUNS SIDEWAYS ACROSS THE RECORD'S OWN FRONT, so it moves where along South Water Street the building stands \u2014 and the corner is the one part of this placement a source argues. The setback was re-derived against this project's committed South Water centreline by T-0127's method (T-0198, T-0199); the cross-street half of the same offset was left on the OpenStreetMap junction centre, and this residual IS that disagreement. It is refused rather than repaired because the repair would spend a source-argued coordinate on a derived number two orders of magnitude below the placement's own working uncertainty (about 20 m, on a datum with 17.5 m RMS). Argued in full in the record's own position.note; reproduce the geometry with tools/measure_corridor_intrusion.py --escape."
+    },
+    "merchants_insurance_building_1871:office_1870_1871": {
+      "depth_m": 8.99,
+      "escape_bearing_deg": 270.34,
+      "escape_m": 8.989,
+      "escape_vs_facade": "along",
+      "on": "2026-11-29",
+      "street": "lasalle",
+      "ticket": "T-3886",
+      "why": "T-3886. TWO TRACINGS OF ONE STREET, NINE TO ELEVEN METRES APART. The corridor is the 1835 plat's LaSalle Street, derived from the street control, which in the original town lies west of the 1871 plan's LaSalle Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 8.99 m past the plan's west building line. The Merchants' Insurance Company's Building stood on the north-west corner of LaSalle and Washington Streets (Edwards's 1871 directory and the company's own advertisement), and it is drawn with its LaSalle Street front on the 1871 plan's west building line of LaSalle Street. The only escape (9.0 m west) would set it back from the walk its neighbours front, with the plan's street in front of it. Refused rather than repaired; argued in the record's own position.note."
     },
     "peck_store:frame_1833": {
       "depth_m": 0.16,
@@ -798,6 +886,16 @@
       "street": "lake",
       "ticket": "T-3688",
       "why": "T-3688. TWO TRACINGS OF ONE STREET, TWO AND A HALF METRES APART. The corridor is the 1835 plat's Lake Street, derived from the street control; the Tremont House's Lake Street front stands on the south building line of the 1871 scene's Lake Street (today's centreline, its carriageway and walk), the street a visitor walks in front of it. The two disagree by about 2.5 m here, a measurement about the plat and the georeference rather than a hotel in the road. The only escape (2.5 m south) would set it back from the walk it fronts. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "wrights_stable_1871:stable_1871": {
+      "depth_m": 11.99,
+      "escape_bearing_deg": 180.46,
+      "escape_m": 20.924,
+      "escape_vs_facade": "across",
+      "on": "2026-11-28",
+      "street": "kinzie",
+      "ticket": "T-3831",
+      "why": "T-3831. TWO TRACINGS OF ONE STREET, ABOUT FOURTEEN METRES APART. The corridor is the 1835 plat's Kinzie Street, derived from the street control, which at State Street runs about 14 m south of the 1871 plan's Kinzie Street (traced from Mitchell's 1870 map, the street the 1871 scene draws). Wright's livery stable stood on the south-east corner of State and Kinzie (Andreas vol. 2, p. 719), and it is drawn with its north-west corner on the 1871 plan's building lines. The only escape (20.9 m south, then lapping Wolcott) would set it far back from the corner the accounts put it on, behind the street a visitor sees. Refused rather than repaired; argued in the record's own position.note."
     }
   }
 }

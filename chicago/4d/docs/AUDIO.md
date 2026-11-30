@@ -92,6 +92,17 @@ stop's first host, else the narrator) and each ending (the narrator). The app an
 both use that one function on the compiled jaunt the app loads, so what is voiced is exactly
 what the panel shows. Each script is keyed by the SHA-256 of its words.
 
+**Closing lines (T-3755).** The owner, 2026-11-26: "End each scene's narration with an invitation
+to proceed to the next stop or explore the current location. Vary the language ... do what you can
+to minimize [re-recording] so we save eleven labs tokens". Every stop also has an `onward` script:
+one short line of the narrator's from the shared set in `narration.js` § `ONWARD_LINES` (look
+around, then go on; look round first, after a stop that already sends you on; choose, at a choice;
+a last look, at the last stop; simpler words for grades 3-5; Spanish for a jaunt read in Spanish),
+picked by `onwardLines` so no line comes twice in a jaunt until its list runs out. It is shown
+under the stop's words and played straight after the stop's own voice (not after a voice heard
+away from its stop). No stop's words changed, so nothing already voiced was voiced again; a line
+is one clip shared by every jaunt that says it, and the voicer plans each clip once per run.
+
 **Voices.** `data/narration/voices.json` lists the voiced jaunts and a voice per speaker: an
 ElevenLabs voice id, or the exact name of one of the owner's voices; `null` is not yet chosen
 and that speaker is skipped. The owner chose his voices on 2026-11-13 by name ("Character -
@@ -204,6 +215,68 @@ replaced by another age's voiced one.
 **Liberty.** The voices are synthetic and chosen by ear, not the people's voices
 (L-jaunt-voices-3578). A stop's `narrative` and the road notes are not voiced yet.
 
+### Street talk — T-3812 (2026-11-27)
+
+The owner, 2026-11-27: *"Let's do great fire plus street talk"*. In 1904 the people about the
+visitor say short lines aloud (`renderers/web/js/street-talk.js`, wired in main.js's days setup):
+an adult out of doors within 9 m, not a jaunt's host, now and then (16-34 s between remarks,
+150 s before the same person again), and a greeting fit for the hour when the visitor greets
+them (the `greet` action) or passes within 3.5 m. Nobody speaks over a jaunt's voice or an open
+tales or ask card, with sound or Narration off, or before their clip is voiced: an unvoiced line
+is silent. The clip plays on the Narration bus (its level and mute), quieter with distance
+(full to 2.5 m, a quarter at 12 m), the speaker's jaw follows it, and a caption names who said
+what. Lines: `docs/RESEARCH/street-talk-3812/<scene>.txt` → `tools/build_street_talk.mjs` →
+`data/narration/street/<scene>.json` (published `data/street/`), which also says which of seven
+voices each person speaks in, from the tales library's tellers (children are not voiced; the
+Glessner household keeps its own voices). The voicer voices each line once, after every jaunt,
+in voices.json `street:<voice>` (stock ElevenLabs voices by id), keyed by the words and the
+voice (`streetKey`). Liberty: L-street-talk-3812.
+
+**Conversations (2026-11-28).** The owner: *"I want to overhear their conversations ... it should
+use the same distance algorithm for close up far away"*. The unprompted remarks and greetings
+are gone. Two people chatting (`human-days.js` `chats()`: a two-person social standing together)
+within 22 m (`STREET.hear_m`) talk one of the scene's `conversations` (`### id a+b` blocks in the
+lines file, `A |` / `B |` turns) through: each turn plays from the speaker's head through an HRTF
+panner (rolloff off), gain `STREET.level` (0.6) × (1 − d / 22)^1.5, the transport and hoof
+falloff (`TEAM_FALLOFF`), measured from the camera as those sounds are. `voiceChat(id, s)` keeps
+the chat going until the conversation ends and leaves the speaking to the voice; captions only
+within 7 m. A turn in a recorded remark's words reuses that clip; two of one kind are two voices
+(`street:maid2`, `street:lady2`).
+Standing still to talk (owner, 2026-11-28: *"make sure that the people who are chatting are
+standing together and chatting and not walking around aimlessly"*): two found at rest within
+2.2 m that are not a day's chat are first stood where they are and turned to each other
+(`pairUp(a, b, s)`: their work or round waits, then resumes), or are not voiced; a day's chat
+still walking its last steps is not listed; and a talk stops the moment either sets off walking.
+
+### 1871 and the Great Fire heard — T-3865 (2026-11-29)
+
+The owner asked for "a lot of distance based ambiance, like the sound of fire lots of background
+street talk and horses noise" in 1871 before and during the fire, music of its own for each 1871
+roam, and sound for the burnt district after. `renderers/web/js/city-audio.js` (on the ambience
+bus, created by `recorded-audio.js`) reads `environment.city1871` from `main.js` four times a
+second; every voice is owned by something the scene draws:
+
+| Layer | Recording (CC0, Freesound) | Owned by |
+|---|---|---|
+| Fire roar | `fire-roar-1871` (7778, a layered house fire) | `city-fire.js` `heard`: the nearest six buildings alight plus the rest of the district, saturating; top falls with distance |
+| Fire crackle | `wood-fire` (the library's campfire) | the nearest building alight, within 45 m |
+| Smoulder | `wood-fire`, quieter, lowpassed at 2.5 kHz | the nearest ruin still glowing or smoking (`heard` `smoulder`) or coal heap alight (`api.postFire.coalHeaps`) |
+| Street talk | `crowd-walla-1871` (craigsmith, a large outdoor picnic walla) | people drawn within 40 m (figures outdoors, `crowd.js` `heard`, `api.postFire.people`); a third of it on the fire night away from the front |
+| Shouting | `crowd-panic-1871` (IENBA, a performed panic) | the fire night, within 160 m of the front |
+| Court House bell | `bell-strike-1871` (craigsmith, one strike) | Box 342 from 9:28 pm, rung steadily from 10 until 1:30 am |
+| Open wind | `wind-open-1871` (tbsound101, Lincolnshire farmland) | the fire night's gale and the burnt district; not before the fire |
+| Teams | `horse-harness`, `wood-wagon`, `horse-walking` | the thirteen 1871 driven teams, at 1871's season dates and the fire night |
+| River | the river loop | the 1871 river lines (`river_line` water zones) |
+| Falls (T-3891) | `wall-fall-1871`, `frame-fall-1871`, `chimney-fall-1871`, `roof-whoosh-1871` (one-shots, not loops) | `city-fire.js` `heard().falls`: each roof, wall section and chimney drawn falling (`fire-collapse.js`), within each recording's reach (300 to 700 m), at most four at once (a near fall takes a faint one's voice), pitch varied by piece |
+
+Five loops at most and 16 MiB decoded (`CITY_AUDIO_LIMITS`). Each roam's bed comes from the
+jaunts' score by `data/music/roams.json` → `catalog.roam_score` (`recorded-audio.js`
+`roamCueFor`): the city bed before the fire, the fire's rising, inferno and ruins cues by the fire
+clock, the ruins cue in the burnt district; a jaunt's own cue always wins. Levels and the bell's
+pattern are listening choices (liberty L-city-audio-1871-3865). Tests:
+`node --test tools/test_city_audio_1871.mjs`. Falls: `node tools/test_fire_collapse.mjs`.
+Not yet heard: steam fire engines (T-3830), salvage crews' tools.
+
 ## Generated music trials (T-3710)
 
 The owner (2026-11-20) wanted to hear what generated period music might sound like, without
@@ -214,8 +287,22 @@ nothing it makes is played by the app.
 - **Key.** `FAL_KEY`, from the environment, or `--env-file PATH` (a `FAL_KEY='…'` line). Make
   one at <https://fal.ai/dashboard/keys> (API preset); revoke it there. It is sent only to
   `https://queue.fal.run` in an `Authorization: Key …` header, never printed, written or put in
-  a URL, and never committed. A CI job would take it as a repository secret named `FAL_KEY`;
-  there is no workflow yet.
+  a URL, and never committed. CI takes it as the repository secret `FAL_KEY`.
+- **The workflow (T-3811).** `.github/workflows/chicago-4d-music.yml` makes and hosts the
+  score's cues, so no session needs the key: edit `data/music/make.json` (`cues`, comma ids
+  from `data/music/score.json`; `max_usd`; `host`, encoded deliveries under
+  `renderers/web/audio/`) and push it on any branch but main. The takes come back as the
+  run's `music-takes` artifact with fal's receipt; hosted deliveries go to the media host as
+  `media/<sha256>.<ext>` and are verified there. Clear `cues` after a run: every change to the
+  file runs it again, including the merge into dev.
+- **Keeping takes (T-3889).** A session cannot download a run's artifact, so the workflow takes
+  the owner's chosen takes in itself: `make.json` `keep` (`{"run": <id>, "files": {"<take>":
+  "<original name>"}}`) reads that run's `music-takes` back and commits the files, and fal's
+  receipt as `receipts/run-<id>.json`, under `assets/audio/originals/score-v1/` on the pushed
+  branch (never main), without making anything again. Clear `keep` after.
+- **The time portal (T-3889).** The arrival's trip has five cues of its own (`portal-*`, one per
+  stretch of years, `js/transit-music.js`), encoded with the jaunts' cues as seamless loops at
+  -20 LUFS, since no voice sits over them.
 - **Plan first.** `node tools/fal_music.mjs --plan` lists every clip and its list price
   (read from each model's `https://fal.ai/models/<id>/llms.txt` on 2026-11-20; three cues on
   four models is $2.75). `--make --out DIR` refuses a run over `--max-usd` (default $5).
@@ -262,8 +349,16 @@ nothing it makes is played by the app.
   the era playlist when the jaunt is over. The same gesture-unlocked element plays both; a
   change dips a fader over about a second, and a closing cue is never cut. Narration ducks it
   like any music. Deliveries go to R2 like the rest (`package_audio.py`, then
-  `verify_audio_host.py`). The scandal jaunts use the stories bed until `bed-1904-scandal` is
-  made. Liberty: L-score-3710.
+  `verify_audio_host.py`). Liberty: L-score-3710.
+- **Every jaunt (T-3809, T-3811, 2026-11-27).** Every jaunt of every year has a plan. The
+  owner approved thirteen more cues: 1835's opening, closing and town, river and trades beds;
+  1871's opening, closing, city and inquiry beds; the Great Fire's three movements (rising,
+  inferno, ruins, by stop, closing on Remembrance); the scandal bed. Their openings and closings
+  carry the fixed fanfare phrase (the master's 1.2-7.2 s, crossfaded 2 s into the take) and the
+  cadence (27.4-32.0 s, crossfaded 1 s), as the 1812 and 1904 ones do. `REUSE` in
+  build_jaunt_music.py lists what a scene may borrow from another era: now only Remembrance
+  for 1871. A rebuild keeps every unchanged cue's row and bytes, so hosted deliveries stand;
+  new deliveries are hosted by the music workflow's `host` list.
 
 ## Implemented foundation
 

@@ -5,7 +5,8 @@
 The owner, 2026-11-19 (T-3690): "1871 people, horses and wagons on every street ... Bring 1871 up
 to that standard first (the living town on the pre-fire afternoon of 8 Oct 1871)", every person "a
 carded figure (reconstructed names where no source names them, as other years do)", densities
-"bounded by the 1870 census (~299,000) and the 1871 directory", dressed for October 1871.
+"bounded by the 1870 census (~299,000) and the 1871 directory", dressed for October 1871 (and, since
+T-3856, for the winter and summer the Season setting can show: `seasons` in each one's dress).
 
 No source names who walked which street on Sunday 8 October 1871, and the context city it stands in
 is anonymous (L-1871-city-baseline). So everyone here is a RECONSTRUCTED household, as the 1812
@@ -112,7 +113,8 @@ HUBS = [
      {"german": 52, "yankee": 18, "irish": 12, "scandinavian": 10, "british": 6, "french": 2}, {"genteel": .2, "trade": .5, "labour": .3}),
     ("water_works", "on the North Side near the Water Works", (1120, 1100), 320, 4,
      {"yankee": 50, "german": 20, "irish": 18, "british": 12}, {"genteel": .45, "trade": .35, "labour": .2}),
-    ("lincoln_park", "on the North Side near Lincoln Park", (520, 3000), 520, 4,
+    # T-3896: west of Clark Street, where the 1870 map platted streets; east of it was the park.
+    ("lincoln_park", "on the North Side near Lincoln Park", (60, 3050), 360, 4,
      {"german": 60, "yankee": 15, "irish": 10, "scandinavian": 10, "british": 5}, {"genteel": .15, "trade": .45, "labour": .4}),
     ("lake_shore_north", "on the North Side near the lake shore", (1250, 700), 300, 2,
      {"yankee": 40, "german": 30, "irish": 20, "british": 10}, {"genteel": .4, "trade": .4, "labour": .2}),
@@ -535,6 +537,169 @@ def dress_for(p, role, hh):
             "hide": [], "hat": hat, "worn": f"a {sn} shirt, a {wn} vest, {tn} trousers and {w}"}
 
 
+# T-3856: the Season setting dresses the town for the season shown (human-looks.js dressInSeason).
+# The October dress above is the scene's own and stands for spring and fall alike; winter and summer
+# are laid over it, each a partial dress, with draws of their own so nobody's October clothes move.
+# A body keeps its pieces (no overcoat or shawl is drawn that the body does not have), so the season
+# is in the cloth, its colour and nap, and the hat: wool and velvet in the deep colours for February,
+# with felt or velvet toques and caps; muslin, lawn and light prints for July, with straw hats.
+WINTER_SILKS = [("black velvet", [.012, .012, .014]), ("plum velvet", [.08, .02, .05]), ("bottle green velvet", [.015, .045, .03]),
+                ("brown velvet", [.07, .04, .022]), ("navy velvet", [.015, .022, .06]), ("maroon velvet", [.1, .015, .025]),
+                ("purple velvet", [.08, .015, .13])]
+WINTER_WOOLS = [("dark brown", [.06, .04, .025]), ("navy", [.03, .04, .08]), ("dark grey", [.07, .07, .068]),
+                ("black", [.02, .02, .022]), ("dark green", [.03, .055, .035]), ("madder", [.14, .035, .03])]
+WINTER_SHIRTS = [("red flannel", [.28, .04, .03]), ("grey flannel", [.22, .22, .21]), ("blue flannel", [.06, .09, .18]),
+                 ("brown flannel", [.12, .08, .05])]
+WINTER_TROUSERS = [("dark grey", [.06, .06, .06]), ("black", [.02, .02, .02]), ("brown", [.07, .05, .035])]
+SUMMER_MUSLINS = [("white muslin", [.62, .6, .56]), ("buff lawn", [.5, .42, .3]), ("lilac muslin", [.4, .3, .45]),
+                  ("pale blue lawn", [.3, .38, .5]), ("pale green muslin", [.34, .44, .32]), ("grey barège", [.3, .3, .28])]
+SUMMER_PRINTS = [("lilac print", [.25, .16, .3]), ("blue print", [.08, .13, .26]), ("buff", [.4, .32, .2]),
+                 ("pink print", [.42, .24, .24]), ("white", [.55, .53, .49])]
+SUMMER_SHIRTS = [("white", [.62, .6, .55]), ("unbleached", [.48, .43, .34]), ("blue check", [.2, .26, .38])]
+STRAW = [.5, .42, .25]
+
+
+def winter_hat_lady(pid):
+    n, rgb = choose(pid, "w-hat", [("black velvet", [.012, .012, .014]), ("brown felt", [.06, .04, .025]),
+                                    ("plum velvet", [.08, .02, .05]), ("navy velvet", [.015, .022, .06])])
+    trim = {"plumes": {"n": 1, "rgb": choose(pid, "w-plume", [[.02, .02, .02], [.3, .3, .3], r3(rgb)]),
+                       "side": 1 if draw(pid, "w-side") < .5 else -1, "length_m": .16}} \
+        if draw(pid, "w-trim") < .6 else {"bow": {"rgb": r3([x * .7 for x in rgb])}}
+    return (f"a small {n} toque with {'a feather' if 'plumes' in trim else 'a bow'}",
+            {"kind": "toque", "rgb": r3(rgb), "crown_m": .075, "puff": .25, "trim": trim})
+
+
+def summer_hat_lady(pid):
+    trim = {"flowers": {"n": 6 + int(draw(pid, "s-fl") * 6), "rgb": choose(pid, "s-fl1", TRIM_COL), "rgb2": [.3, .4, .25],
+                        "side": 1 if draw(pid, "s-side") < .5 else -1, "spread": 1.3}} \
+        if draw(pid, "s-trim") < .7 else {"bow": {"rgb": choose(pid, "s-bow", TRIM_COL)}}
+    return (f"a small straw hat trimmed with {'flowers' if 'flowers' in trim else 'a ribbon'}",
+            {"kind": "sailor", "rgb": STRAW, "crown_m": .05, "brim_m": .045, "trim": trim})
+
+
+def an(word):
+    return f"{'an' if word[:1] in 'aeiou' else 'a'} {word}"
+
+
+def recolour(dress, rgb, only=None):
+    return {m: r3(rgb) for m in dress.get("colours", {}) if only is None or m in only}
+
+
+def seasons_for(p, role, dress):
+    """The winter and summer dress laid over a person's October dress (T-3856)."""
+    pid, asset = p["id"], dress["asset"]
+    worn = dress["worn"]
+    win, sun = {}, {}
+    if asset == "child_toddler_1904":
+        n, rgb = choose(pid, "w-cloth", WINTER_WOOLS)
+        win = {"colours": recolour(dress, rgb), "worn": f"a little {n} wool frock"}
+        n, rgb = choose(pid, "s-cloth", SUMMER_PRINTS)
+        sun = {"colours": recolour(dress, rgb), "worn": f"a little {n} frock"}
+    elif asset in ("child_girl_1904", "teen_girl_1904"):
+        n, rgb = choose(pid, "w-cloth", WINTER_WOOLS)
+        win = {"colours": recolour(dress, rgb), "worn": f"{an(n)} wool frock and dark stockings" if asset == "child_girl_1904"
+               else f"{an(n)} wool dress to the ankle, flounced at the hem"}
+        n, rgb = choose(pid, "s-cloth", SUMMER_MUSLINS[:5])
+        sun = {"colours": recolour(dress, rgb), "worn": f"{an(n)} frock and white stockings" if asset == "child_girl_1904"
+               else f"{an(n)} dress to the ankle, flounced at the hem"}
+        if dress.get("finery"):
+            fin = json.loads(json.dumps(dress["finery"]))
+            for f in fin.values():
+                for t in f.get("trims", []):
+                    if t["kind"] == "flounce":
+                        t["rgb"] = win["colours"][next(iter(win["colours"]))]
+            win["finery"] = fin
+            fin = json.loads(json.dumps(dress["finery"]))
+            for f in fin.values():
+                for t in f.get("trims", []):
+                    if t["kind"] == "flounce":
+                        t["rgb"] = sun["colours"][next(iter(sun["colours"]))]
+            sun["finery"] = fin
+    elif asset in ("child_boy_1904", "teen_boy_1904"):
+        n, rgb = choose(pid, "w-cloth", WINTER_WOOLS[:5])
+        w, hat = man_hat(pid, "cap")
+        win = {"colours": recolour(dress, rgb), "hat": hat, "worn": f"{an(n)} wool jacket and {'knee ' if asset == 'child_boy_1904' else ''}trousers and {w}"}
+        if asset == "child_boy_1904" and draw(pid, "s-bare") < .5:
+            sun = {"hat": None, "worn": worn.split(" and a ")[0] if " and a " in worn else worn}
+    elif asset == "glessner_frances_m_1904":
+        lady = role == "lady"
+        n, rgb = choose(pid, "w-cloth", WINTER_SILKS if lady else WINTER_WOOLS)
+        n = n if lady else f"{n} wool"
+        w, hat = winter_hat_lady(pid)
+        fin = json.loads(json.dumps(dress.get("finery", {})))
+        for m, f in fin.items():
+            f.pop("silk", None)
+            if lady:
+                f["velvet"] = 1 if m == "garment_outer__lady_jacket_black" else .5
+            for t in f.get("trims", []):
+                if t["kind"] == "flounce":
+                    t["rgb"] = r3(rgb)
+        win = {"colours": recolour(dress, rgb), "finery": fin, "hat": hat,
+               "worn": f"{an(n)} walking dress, its basque bodice and two-flounced skirt worn over a bustle; {w}"}
+        n, rgb = choose(pid, "s-cloth", SUMMER_MUSLINS)
+        w, hat = summer_hat_lady(pid)
+        fin = json.loads(json.dumps(dress.get("finery", {})))
+        for m, f in fin.items():
+            f["silk"] = .1
+            for t in f.get("trims", []):
+                if t["kind"] == "flounce":
+                    t["rgb"] = r3(rgb)
+        sun = {"colours": recolour(dress, rgb), "finery": fin, "hat": hat,
+               "worn": f"{an(n)} summer dress, its basque bodice and two-flounced skirt worn over a bustle; {w}"}
+    elif asset in ("flynn_mary_1835_dress_study", "ryan_kate_1904_cook", "reynolds_mary_1904_maid"):
+        gown = [m for m in dress.get("colours", {}) if "apron" not in m]
+        n, rgb = choose(pid, "w-cloth", WINTER_WOOLS)
+        rest = worn.split(" and ", 1)[1] if worn.startswith("a ") and " and " in worn and role != "servant" else ""
+        win = {"colours": recolour(dress, rgb, gown),
+               "worn": (f"her Sunday {n} wool dress" if role == "servant" else f"{an(n)} wool dress") + (f" and {rest}" if rest else "")}
+        if role == "servant":
+            w, hat = winter_hat_lady(pid)
+            win.update(hat=hat, worn=win["worn"] + f" and {w}, out on her afternoon")
+        n, rgb = choose(pid, "s-cloth", SUMMER_PRINTS)
+        sun = {"colours": recolour(dress, rgb, gown),
+               "worn": (f"her Sunday {n} dress" if role == "servant" else f"{an(n)} cotton dress") + (f" and {rest}" if rest else "")}
+        if role == "servant":
+            w, hat = summer_hat_lady(pid)
+            sun.update(hat=hat, worn=sun["worn"] + f" and {w}, out on her afternoon")
+    elif asset == "glessner_john_j_1904":
+        coat = "frock coat" if "frock coat" in worn else "sack coat"
+        hat_words = worn.rsplit(" and ", 1)[1]
+        cn = worn.split(" ")[1] if worn.startswith("a ") else ""
+        tn, trgb = choose(pid, "w-trousers", WINTER_TROUSERS)
+        win = {"colours": {"garment_lower__trousers_grey_1904": r3(trgb)},
+               "worn": f"{worn.split(', ')[0]} of heavy winter wool, {worn.split(', ')[1]}, {tn} wool trousers and {hat_words}"}
+        if coat == "sack coat" and draw(pid, "s-straw") < .4 and dress.get("hat", {}).get("crown_m", 1) < .15:
+            sun = {"hat": {**dress["hat"], "rgb": STRAW, "band": [.02, .02, .03], "crown_m": .08, "brim_m": .055, "roll": .1},
+                   "worn": worn.rsplit(" and ", 1)[0] + " and a straw hat"}
+    elif asset in ("mahoney_patrick_1835", "billings_august_1904_stable_helper", "bardwell_otis_1835"):
+        shirt = next((m for m in dress.get("colours", {}) if m.startswith("garment_upper__shirt")), None)
+        sn, srgb = choose(pid, "w-shirt", WINTER_SHIRTS)
+        rest = worn.split(" shirt, ", 1)[1] if " shirt, " in worn else ""
+        win = {"colours": {shirt: r3(srgb)} if shirt else {}}
+        if dress.get("hat", {}).get("crown_m", 0) > .08 and draw(pid, "w-cap") < .5:
+            w, hat = man_hat(pid, "cap")
+            win["hat"] = hat
+            rest = rest.rsplit(" and ", 1)[0] + f" and {w}"
+        win["worn"] = f"{an(sn)} shirt, {rest}" if rest else worn
+        sn, srgb = choose(pid, "s-shirt", SUMMER_SHIRTS)
+        sun = {"colours": {shirt: r3(srgb)} if shirt else {}}
+        srest = worn.split(" shirt, ", 1)[1] if " shirt, " in worn else ""
+        if draw(pid, "s-straw") < .5:
+            sun["hat"] = {"kind": "round", "rgb": STRAW, "band": [.05, .04, .03], "crown_m": .09, "brim_m": .09,
+                          "taper": .95, "roll": .1, "droop": .15, "tilt": 0}
+            srest = srest.rsplit(" and ", 1)[0] + " and a broad straw hat"
+        sun["worn"] = f"{an(sn)} shirt, {srest}" if srest else worn
+    out = {k: v for k, v in (("winter", win), ("summer", sun)) if v}
+    for v in out.values():
+        # dressInSeason lays each key over the record whole, so a season's colours carry every
+        # garment's colour: the October ones where the season leaves a garment as it was.
+        if v.get("colours"):
+            v["colours"] = {**dress.get("colours", {}), **v["colours"]}
+        else:
+            v.pop("colours", None)
+    return out
+
+
 def looks_for(p, asset):
     pid, age, sex, com = p["id"], p["age"], p["sex"], p["community"]
     if com == "black":
@@ -861,6 +1026,12 @@ def generate():
                 entry["drives"] = p["driver_of"]
             inside.append(entry)
             dresses[pid] = {k: dress[k] for k in ("colours", "hide", "worn", "hat", "finery", "pieces") if dress.get(k)}
+            # The 13 drivers' rows sit in the shared persons table, which the photo-face library
+            # pins by hash (photo_face_library.py inputs_sha256), so they keep October's dress in
+            # every season until that library is next rebuilt with them.
+            seasons = None if p.get("driver_of") else seasons_for(p, role, dress)
+            if seasons:
+                dresses[pid]["seasons"] = seasons
             dresses[pid].update(grade="reconstructed", liberty=WARDROBE, sources=DRESS_SOURCES)
             looks[pid] = looks_for(p, dress["asset"])
         keepers = sorted([a for a in adults if a["routine"] != "driver"], key=lambda a: (0 if a["routine"] in ("woman", "lady", "servant", "woman_trade") else 1, a["person"]))

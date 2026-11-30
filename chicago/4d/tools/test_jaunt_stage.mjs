@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import { createJaunts, stagedIds, crowdKept } from '../renderers/web/js/jaunts.js';
 import { createJauntStage, castAt, castFor, stageIds, stageLength, teamsFor, seatAt, POSES } from '../renderers/web/js/jaunt-stage.js';
 import { createTransportLoop, routeFor } from '../renderers/web/js/transport-loop.js';
+import { createTeamsterAssembly } from '../renderers/web/js/town-transport.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url)));
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} vs ${b}`);
@@ -162,6 +163,41 @@ console.log('PASS the stage makes its own figures, poses them, plays their beats
 }
 console.log('PASS a castmate is picked as anyone of the town is, and one standing free turns and greets the visitor');
 
+// ---- T-3553 (the owner, 2026-11-29, at the fire's edge: people "materialize and fade in and out in
+// front of me"): a stage let go as its people go: nobody shown again, those out walk on until
+// hidden, one in sight stays until out of it, then the stage is gone.
+{
+  const fig = (instance) => { const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, disposed: false, path: null,
+    root: { visible: true }, body: {}, person: null, proxy: { name: 'proxy' }, onArrive: null,
+    setState() {}, place() {}, setIndoors(v) { a.indoors = v; a.root.visible = !v; }, turnTo(h) { a.heading = h; },
+    setPosture() {}, walkPath(pts, o) { a.path = pts; a.onArrive = o?.onArrive ?? null; return true; },
+    actions: { setTalk() {} }, update() {}, dispose() { a.disposed = true; } };
+    return a; };
+  const humans = { shown: true, get: () => null, createActor: (i) => fig(i) };
+  // Looking north (the camera's forward is -z in its matrix: elements[8..10] = (0, 0, 1)).
+  const cam = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }), view: () => cam });
+  st.sync({ id: 'roam:1', stage: { cast: [
+    { extra: 'walker', dress: 'x', name: 'A man (unnamed)', at: [0, 40], beats: [{ t: 0, place: [0, 40], show: true, walk: [[0, 60]], pace: 1.5 }, { t: 20, hide: true }, { t: 30, place: [0, 40], show: true, walk: [[0, 60]] }] },
+    { extra: 'sitter', dress: 'x', name: 'A woman (unnamed)', at: [5, 20], beats: [] },
+  ] } }, { arrived: true });
+  const [walker, sitter] = st.cast;
+  st.update(1);
+  assert.ok(!walker.indoors && walker.path, 'the walker is out, walking');
+  st.drain();
+  assert.ok(st.draining && st.active, 'let go, the stage stays while its people are in sight');
+  st.update(19.5); walker.onArrive?.(); st.update(1);
+  assert.ok(walker.indoors, 'the walker goes in at the end of their walk');
+  st.update(15);
+  assert.ok(walker.indoors && !walker.disposed, 'and is not shown again');
+  assert.ok(st.active && !sitter.disposed, 'one sitting in sight stays');
+  // The visitor turns away (looking south): the sitter is out of sight, and the stage is gone.
+  cam.matrixWorld.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1];
+  st.update(0.1);
+  assert.ok(!st.active && walker.disposed && sitter.disposed, 'once nobody is in sight the stage is gone');
+}
+console.log('PASS a stage let go keeps its people until they are in or out of sight, and shows nobody again');
+
 // ---- a stage takes a town team: its wagon goes the stage's way, its riders sit in it (T-3553).
 {
   // The town's own loop, taken: 'staged' moves only by the stage, turns its wheels by the ground
@@ -249,8 +285,8 @@ for (const name of ['battle-of-fort-dearborn', 'killing-of-jean-lalime']) {
       const poses = [c.pose, ...(c.beats || []).map((x) => x.pose)].filter(Boolean);
       for (const p of poses) assert.ok(POSES.includes(p), `${where}: ${p} is a pose`);
       if (c.person && young.test(c.person)) assert.ok(!poses.includes('lie'), `${where}: no child is ever shown fallen (${c.person})`);
-      for (const b of c.beats || []) assert.deepEqual(Object.keys(b).filter((k) => !['t', 'walk', 'pace', 'heading', 'face', 'pose', 'ease', 'talk', 'greet', 'hide', 'show', 'place', 'torch', 'ignite', 'cross', 'borne', 'dismount'].includes(k)), [],
-        `${where}: a beat is only a move, a turn, a pose, a word of the hand, a way in or out, a boat crossed in, a bier carried, a torch put to a building, or getting down from a horse`);
+      for (const b of c.beats || []) assert.deepEqual(Object.keys(b).filter((k) => !['t', 'walk', 'pace', 'heading', 'face', 'pose', 'ease', 'talk', 'greet', 'hide', 'show', 'place', 'torch', 'ignite', 'cross', 'borne', 'dismount', 'carry'].includes(k)), [],
+        `${where}: a beat is only a move, a turn, a pose, a word of the hand, a way in or out, a boat crossed in, a bier carried, a torch put to a building, getting down from a horse, or a thing taken up or put down (T-3553, 2026-11-28)`);
       if ((c.beats || []).some((b) => b.torch || b.ignite)) assert.ok(st.stage.fire, `${where}: a torch only where the stop burns`);
     }
     assert.ok(stageLength(st) < 300, `${where}: the scene plays out in minutes`);
@@ -402,7 +438,7 @@ console.log('PASS a staged figure goes in and out by a swinging door, and a stop
   const fig = (instance) => {
     const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, disposed: false, body: {}, path: null, standY: null,
       root: { visible: true, position: { clone() { return { x: a.e, z: -a.n }; } } }, heightAt: () => 2,
-      setState() {}, place() {}, setIndoors(v) { a.indoors = v; }, turnTo() {}, setPosture(k) { a.posture = { kind: k }; }, update() {}, dispose() {},
+      state: 'standing', setState(v) { a.state = v; }, place() {}, setIndoors(v) { a.indoors = v; }, turnTo() {}, setPosture(k) { a.posture = { kind: k }; }, update() {}, dispose() {},
       walkPath(pts) { a.path = pts; return true; } };
     made.push(a); return a;
   };
@@ -422,8 +458,10 @@ console.log('PASS a staged figure goes in and out by a swinging door, and a stop
   st.sync(stopBoat, { arrived: true });
   const [k, dead, f1, f2, r1, r2] = made;
   [[f1, -0.45, 1.15], [f2, 0.45, 1.15], [r1, -0.45, -1.15], [r2, 0.45, -1.15]].forEach(([x, e, n]) => { x.e = e; x.n = n; });
+  k.state = 'walking';   // T-3754: still on the walk down to the boat when it sets out
   st.update(0.2);
   assert.ok(k.posture?.kind === 'sit' && !k.indoors && k.e === 10 && k.n === 20, 'in the boat, sitting on its seat, in sight');
+  assert.equal(k.state, 'standing', 'T-3754: the walk ends as they sit (no walk clip under the seat)');
   assert.deepEqual(asked?.near, [10, 18], 'the boat sets out from the bank they stand on');
   assert.equal(k.standY, 3 - 0.92, 'feet below the seat\'s eye');
   t = 1.5; st.update(0.1);
@@ -450,7 +488,11 @@ console.log('PASS a castmate crosses the river in a drawn boat, and the dead are
 // pickets of the house in front of the house"): every staged walk crosses the fort's two rows and
 // the Kinzies' green only at a gate, and only one its stop opens (or the burning's, which opens all).
 {
-  const fences = ['first_fort_dearborn_pickets_outer', 'first_fort_dearborn_pickets_inner', 'kinzie_house_1812_green'].map((id) => {
+  // T-3553 (the owner, 2026-11-26: "They can walk through doors"): the covered way's four runs too,
+  // whose passages stand open at both ends (fort-gates.js OPEN_PASSAGES), so a walk down it goes
+  // through each run's gateway, never through its returns.
+  const passages = ['first_fort_covered_way_terrace', 'first_fort_covered_way_bank_upper', 'first_fort_covered_way_bank_middle', 'first_fort_covered_way_bank_lower'];
+  const fences = ['first_fort_dearborn_pickets_outer', 'first_fort_dearborn_pickets_inner', 'kinzie_house_1812_green', ...passages].map((id) => {
     const sc = read(`data/sidecars/1812/${id}.json`), a = sc.attributes, pl = sc.placement;
     assert.equal(pl.rotation_deg ?? 0, 0, `${id} is square to the grid`);
     const xs = sc.footprint.polygon.map((p) => p[0]), ys = sc.footprint.polygon.map((p) => p[1]);
@@ -462,7 +504,7 @@ console.log('PASS a castmate crosses the river in a drawn boat, and the dead are
       const off = o ? o.offset_m : (a.gate_offset_m?.value ?? 0);
       gates[side] = { at: mid + off, half: (o ? o.width_m : a.gate_width_m.value) / 2 };
     }
-    return { id, r, gates };
+    return { id, r, gates, open: passages.includes(id) };
   });
   const crossings = (p, q, { r }) => {
     const out = [];
@@ -488,7 +530,7 @@ console.log('PASS a castmate crosses the river in a drawn boat, and the dead are
             for (const f of fences) for (const [side, x] of crossings(p, q, f)) {
               const gate = f.gates[side];
               assert.ok(gate && Math.abs(x - gate.at) <= gate.half - 0.05, `${name}/${st.id}: ${c.person ?? c.extra} at ${b.t} s walks through ${f.id}'s ${side} pickets at ${x.toFixed(2)}, not its gate`);
-              assert.ok(all || open.has(`${f.id}:${side}`), `${name}/${st.id}: ${c.person ?? c.extra} at ${b.t} s goes through ${f.id}'s ${side} gate, which the stop leaves shut`);
+              assert.ok(f.open || all || open.has(`${f.id}:${side}`), `${name}/${st.id}: ${c.person ?? c.extra} at ${b.t} s goes through ${f.id}'s ${side} gate, which the stop leaves shut`);
             }
             p = q;
           }
@@ -649,3 +691,192 @@ console.log('PASS a wound beat bleeds the one hit, from the armed side, once the
   foot.release();
 }
 console.log('PASS a castmate on a horse rides their own way at their pace, seated, and gets down beside it, where it stands');
+
+// T-3814 (the owner, 2026-11-27: "crowds running around existing buildings carrying things or
+// dumping things into wagons"): a castmate carries a thing, in the hand, on the shoulder or
+// dragged on a cord, takes it up and puts it down by a beat; the sick are carried on a mattress;
+// the ground props stand where the stage says, and a team carries its load on its bed.
+{
+  const c = { extra: 'x', at: [0, 0], carry: 'bundle', beats: [{ t: 2, carry: null }, { t: 4, carry: 'trunk' }] };
+  assert.deepEqual([castAt(c, 0).carry, castAt(c, 3).carry, castAt(c, 5).carry], ['bundle', null, 'trunk'], 'what they carry follows the beats');
+  const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z, set(a, b, d) { this.x = a; this.y = b; this.z = d; return this; }, copy(o) { return this.set(o.x, o.y, o.z); } });
+  const made = [], goodsMade = [], cords = [], beds = [];
+  const thing = (kind, o = {}) => { const g = { kind, still: !!o.still, visible: true, userData: {}, position: v3(), rotation: v3(), scale: v3(1, 1, 1),
+    quaternion: { set() { return this; }, normalize() { return this; } }, removeFromParent() { g.gone = true; } }; return g; };
+  const shoulder = { getWorldPosition(t) { return t.set(1, 1.45, -2); } };
+  const fig = (instance) => {
+    const a = { instance, e: 0, n: 0, heading: 0, posture: null, indoors: false, body: { scene: { getObjectByName: (n) => (n.startsWith('upperarm_') || n === 'spine_03' ? shoulder : null) } },
+      root: { visible: true }, heightAt: () => 0.5, held: [], state: 'standing', setState() {}, place() {}, setIndoors(v) { a.indoors = v; }, turnTo() {},
+      setPosture(k) { a.posture = k === 'stand' ? null : { kind: k }; }, update() {}, dispose() {}, walkPath() { return true; },
+      actions: { setCarry(s) { a.held.push(s); }, gripFrame: () => ({ pos: v3(a.e + 0.3, 0.9, -a.n) }) } };
+    made.push(a); return a;
+  };
+  const specs = { bundle: { mode: 'shoulder', hold: { side: 'r' } }, birdcage: { mode: 'hand', hold: { side: 'l' } }, trunk: { mode: 'drag', hold: { side: 'r' } }, featherbed: { mode: 'back', hold: null } };
+  const goods = { create: (k, o) => { const g = thing(k, o); goodsMade.push(g); return g; }, cord: () => { const g = thing('cord'); cords.push(g); return g; },
+    mattress: () => { const g = thing('mattress'); beds.push(g); return g; }, spec: (k) => specs[k] ?? null };
+  const humans = { shown: true, get: () => null, createActor: (i) => fig(i) };
+  const stopG = { id: 'g', stage: { caption: 'x', liberty: 'L-x', props: [{ kind: 'chair', at: [5, 6], heading: 90 }, { kind: 'trunk', at: [7, 8], y: 0.1 }], cast: [
+    { extra: 'porter', dress: 'x', at: [0, 0], carry: 'bundle', beats: [{ t: 1, carry: null }, { t: 2, carry: 'trunk' }] },
+    { extra: 'girl', dress: 'x', at: [3, 0], carry: 'birdcage' },
+    { extra: 'sick', dress: 'x', at: [10, 0], pose: 'lie', bier: 'mattress', beats: [{ t: 0, borne: ['b1', 'b2'] }] },
+    { extra: 'b1', dress: 'x', at: [10, 0.98] }, { extra: 'b2', dress: 'x', at: [10, -0.98] },
+  ] } };
+  const st = createJauntStage({ humans, parent: { add() {} }, eye: () => ({ x: 0, y: 1.6, z: 0 }), goods });
+  st.sync(stopG, { arrived: true });
+  const [porter, girl] = made;
+  const props = goodsMade.filter((g) => g.still);
+  assert.deepEqual(props.map((g) => g.kind), ['chair', 'trunk'], 'the ground props are made, still');
+  assert.deepEqual([props[0].position.x, props[0].position.y, props[0].position.z], [5, 0.5, -6], 'a prop stands on the ground at its mark');
+  near(props[1].position.y, 0.6, 'raised by its y'); near(props[0].rotation.y, Math.PI / 2, 'turned to its heading');
+  st.update(0.1);
+  const bundle = goodsMade.find((g) => g.kind === 'bundle'), cage = goodsMade.find((g) => g.kind === 'birdcage');
+  assert.ok(bundle.visible && bundle.position.y === 1.5, `the bundle on the shoulder, over the joint (${bundle.position.y})`);
+  assert.equal(porter.held.at(-1), specs.bundle.hold, 'the hands told how it is held');
+  assert.ok(cage.visible && near(cage.position.x, 3.3, 'the cage in the hand') === undefined);
+  assert.equal(st.snapshot().cast[1].carry, 'birdcage');
+  assert.ok(beds.length === 1, 'the sick are carried on a mattress, not the dead\'s bier');
+  assert.equal(st.snapshot().props, 2);
+  for (let i = 0; i < 12; i++) st.update(0.1);
+  assert.ok(bundle.gone && porter.held.at(-1) === null, 'put down: the bundle taken away, the hand let go');
+  for (let i = 0; i < 10; i++) st.update(0.1);
+  const trunk = goodsMade.filter((g) => g.kind === 'trunk' && !g.still).at(-1);
+  assert.ok(trunk && trunk.visible && cords.length === 1 && cords[0].visible, 'then a trunk dragged on its cord');
+  near(trunk.position.y, 0.5, 'the trunk on the ground');
+  const d = Math.hypot(trunk.position.x - (porter.e + 0.3), trunk.position.z + porter.n);
+  assert.ok(d <= 1.3 + 1e-6, `the trunk within its cord of the hand (${d.toFixed(2)})`);
+  porter.posture = { kind: 'lie' }; st.update(0.1);
+  assert.equal(trunk.visible, true, 'dragged things stay on the ground');
+  girl.posture = { kind: 'lie' }; st.update(0.1);
+  assert.equal(cage.visible, false, 'nothing held aloft by someone lying down');
+  st.release();
+  assert.ok(goodsMade.every((g) => g.gone || g.kind === 'bundle') && cords[0].gone && beds[0].gone, 'left, every thing taken away with the stage');
+  // No goods handed in: the same stage plays, carrying nothing.
+  const bare = createJauntStage({ humans, parent: { add() {} }, eye: () => ({ x: 0, y: 1.6, z: 0 }) });
+  bare.sync(stopG, { arrived: true }); bare.update(0.1);
+  assert.equal(bare.snapshot().props, 0); bare.release();
+}
+console.log('PASS the fire night\'s people carry their things in hand, on the shoulder or on a cord, the sick on a mattress, among the things set down');
+
+// T-3553 (the owner, 2026-11-28): the schema names exactly the kinds stage-props.js makes, carried
+// and still, so a jaunt can stage the 1812 factory's goods and the kegs and muskets of the sally port.
+{
+  const src = fs.readFileSync(new URL('../renderers/web/js/stage-props.js', import.meta.url), 'utf8');
+  const keysOf = (name) => {
+    const body = src.slice(src.indexOf(`const ${name} = Object.freeze({`)).split('\n});')[0];
+    return [...body.matchAll(/^  ([a-z_]+): /gm)].map((m) => m[1]).sort();
+  };
+  const st = schema.$defs.stop.properties.stage.properties;
+  const carried = keysOf('GOODS'), still = keysOf('STILL');
+  assert.deepEqual([...st.cast.items.properties.carry.enum].sort(), carried, 'a castmate carries what is made to be carried');
+  assert.deepEqual([...st.cast.items.properties.beats.items.properties.carry.anyOf[0].enum].sort(), carried, 'a beat takes up what is made to be carried');
+  assert.deepEqual([...st.props.items.properties.kind.enum].sort(), still, 'a ground prop is a still kind');
+  for (const k of ['keg', 'muskets', 'blanket_bale']) assert.ok(carried.includes(k), `1812 carries ${k}`);
+  const fort = read('data/jaunts/battle-of-fort-dearborn.json').stops;
+  const factory = fort.find((s) => s.id === 'factory').stage, cw = fort.find((s) => s.id === 'covered-way').stage;
+  const takes = (stage, kinds) => stage.cast.filter((c) => (c.beats || []).some((b) => kinds.includes(b.carry))).length;
+  assert.ok(takes(factory, ['blanket_bale', 'bolt', 'bolt_blue']) >= 8, 'the factory\'s goods carried out, and taken away by the gathering');
+  assert.ok(factory.props.length >= 6, 'and piled on the grass');
+  assert.ok(takes(cw, ['keg']) >= 4 && takes(cw, ['muskets']) >= 2, 'kegs and muskets carried out by the sally port');
+  assert.ok(cw.props.some((p) => p.kind === 'well') && cw.props.some((p) => p.kind === 'keg_staved'), 'to the well and to the river, the barrels staved in');
+}
+console.log('PASS the 1812 fort\'s goods are carried out and piled, its kegs and muskets carried out by the sally port and dumped');
+// T-3815 (the owner, 2026-11-27: "a runaway horse with a wagon on fire"): one runaway, the team got
+// away from its teamster at a gallop, and loads alight going by (White, Andreas II p. 730; Frear,
+// p. 736), with everyone in the street out of the way (no one struck, in any telling).
+{
+  // The teamster lets go: the loop hands it to its assembly while staged, and takes it back when
+  // given back to its round; the teamster stands where the team got away, holding no lead.
+  const calls = [];
+  const assembly = { pose() {}, advance() {}, stop() {}, visible() {}, loose(v) { calls.push(v); } };
+  const loop = createTransportLoop({ id: 'truck', name: 'Truck', route: routeFor({ kind: 'circle', center_enu_m: [0, 0], radius_m: 18 }), assembly,
+    speed_m_s: 1.3, wheelbase_m: 2.35, track_m: 1.21, root_ahead_of_rear_axle_m: 1.175, driver_local_m: [1.3, 0, 4.4],
+    wheel_radii_m: [0.685, 0.685, 0.535, 0.535], heightAt: () => 0, steering_limit_deg: 30 });
+  loop.loose(true);
+  assert.deepEqual(calls, [], 'a team on its round is never loose');
+  loop.stage(); loop.loose(true); loop.unstage();
+  assert.deepEqual(calls, [true, false], 'staged it may get away; given back, it is its teamster\'s again');
+  const node = () => ({ rotation: { x: 0, y: 0 }, position: { set() {} } });
+  const vehicle = { getObjectByName: () => node(), add() {}, traverse() {}, position: { set() {} }, rotation: { y: 0 }, updateMatrixWorld() {} };
+  const walker = { root: {}, state: 'standing', setState(s) { this.state = s; }, update() {} };
+  let leadless = null;
+  const hitch = { root: {}, setLoose(v) { leadless = v; }, update: () => ({ valid: true }) };
+  const asm = createTeamsterAssembly({ root: { add() {}, updateMatrixWorld() {}, visible: true }, vehicle, walker, hitch,
+    horse: { root: { position: { set() {} } }, poseVehicle() {}, stop() {} }, walkerLocal_m: [1.3, 0, 4.4], horseOffset_m: [0, 0, 3.5], disposeVehicle() {} });
+  const pose = (n) => ({ e: 0, n, yaw: 0, height: 0, steering: 0, wheelRotation: [0, 0, 0, 0] });
+  asm.pose(pose(0)); const there = walker.tow();
+  asm.loose(true); asm.pose(pose(-40)); asm.advance(0.1); asm.updateVisual(0.1, {});
+  assert.deepEqual(walker.tow(), there, 'the teamster stays where his team got away from him');
+  assert.equal(walker.state, 'standing', 'not walking beside a team he has lost');
+  assert.equal(leadless, true, 'and holds no lead to it');
+  asm.loose(false);
+  assert.ok(walker.tow().n !== there.n && leadless === false, 'his again: he walks at its side, leading it');
+  const hitchSrc = fs.readFileSync(new URL('../renderers/web/js/draft-hitch.js', import.meta.url), 'utf8');
+  assert.match(hitchSrc, /if \(!loose\) \{\s*const palm/, 'the hitch draws no lead from a teamster who has lost his team');
+
+  // The stage: the team is let go at its `loose` second; a burning load is drawn alight over its bed.
+  const team = { mode: 'route', disposed: false, pose: null, places: [], lets: [],
+    stage() { this.mode = 'staged'; return true; }, unstage() { this.mode = 'route'; return true; },
+    stageTo(p) { this.places.push(p); this.pose = { e: p.e, n: p.n, height: 2 }; return true; }, loose(v) { this.lets.push(v); } };
+  const lit = new Set();
+  const humans = { shown: true, get: () => null,
+    createActor(instance) { return { instance, e: 0, n: 0, heading: 0, standY: null, root: { visible: true }, path: null,
+      setState() {}, place() {}, setIndoors() {}, setPosture() {}, turnTo() {}, walkPath() {}, actions: {}, update() {}, dispose() {} }; } };
+  const stop = { id: 'run', stage: { caption: 'x', liberty: 'L-x', cast: [{ extra: 'onlooker', dress: 'x', at: [0, 30] }], teams: [
+    { team: 'truck', at: [0, 0], heading: 270, loose: 2, burning: true, load: 'load_household', beats: [{ t: 2, walk: [[-95, 0]], pace: 9.5 }] }] } };
+  const st = createJauntStage({ humans, eye: () => ({ x: 0, y: 1.6, z: 0 }), teams: { get: () => team, load() {}, release() {} },
+    burning: { add: (fn) => { lit.add(fn); return () => lit.delete(fn); } } });
+  st.sync(stop, { arrived: true }); st.update(0.1);
+  assert.equal(team.lets.at(-1), false, 'before its second, the teamster has it');
+  assert.equal(lit.size, 1, 'the load is put alight');
+  const [fn] = lit, fire = fn();
+  assert.ok(fire.flames.length >= 3 && fire.flames.every((f) => f.y >= 2 + 0.955 + 0.6), `its flames stand over the goods on the bed (${fire.flames.map((f) => f.y.toFixed(2))})`);
+  assert.ok(fire.flames.every((f) => Math.hypot(f.x - team.pose.e, -f.z - team.pose.n) < 1.2), 'over its bed, where the bed is');
+  st.update(3);
+  assert.equal(team.lets.at(-1), true, 'from it, the team has got away');
+  assert.ok(team.places.at(-1).e < -5, 'and goes its way at its pace');
+  assert.equal(st.snapshot().teams[0].burning, true);
+  st.release();
+  assert.equal(lit.size, 0, 'the stage let go, the fire on it is put out');
+
+  // The Great Fire: one runaway at the Court House at a gallop, loads alight there and at the Sherman
+  // House, and in every telling nobody stands within reach of a moving team.
+  const rows = new Map(read('data/transport/driven/loops.json').rows.map((r) => [r.id, r]));
+  const GALLOP = 6.8, REACH = 2.0;
+  const boxGap = (p, pose, [x0, z0, x1, z1]) => {
+    const yaw = Math.PI - (pose.heading * Math.PI) / 180, de = p.e - pose.e, dn = p.n - pose.n;
+    const x = Math.cos(yaw) * de + Math.sin(yaw) * dn, z = Math.sin(yaw) * de - Math.cos(yaw) * dn;
+    return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
+  };
+  let tellings = 0;
+  for (const f of fs.readdirSync(new URL('../data/jaunts/', import.meta.url)).filter((x) => /^the-great-fire(-.*)?\.json$/.test(x))) {
+    const j = read(`data/jaunts/${f}`), stops = new Map(j.stops.map((s) => [s.id, s]));
+    const ch = stops.get('court-house').stage, sh = stops.get('sherman-house').stage;
+    const runaways = (ch.teams ?? []).filter((w) => Number.isFinite(w.loose) && (w.beats ?? []).some((b) => (Number.isFinite(b.pace) ? b.pace : 0) >= GALLOP));
+    assert.equal(runaways.length, 1, `${f}: one runaway at the Court House, at a gallop ("the only runaway I saw")`);
+    assert.ok([...(ch.teams ?? []), ...(sh.teams ?? [])].filter((w) => w.burning && w.load).length >= 2, `${f}: loads alight going by`);
+    assert.ok(stops.get('court-house').evidence.includes('runaway') && stops.get('sherman-house').evidence.includes('runaway'), `${f}: the accounts are the stops' evidence`);
+    for (const s of j.stops) {
+      const teams = s.stage?.teams ?? [];
+      if (!teams.length) continue;
+      const end = stageLength(s) + 5;
+      for (const w of teams) {
+        const box = rows.get(w.team)?.envelope_local_xz_m;
+        assert.ok(box, `${f}/${s.id}: ${w.team} is a town team`);
+        for (let t = 0; t < end; t += 0.1) {
+          const a = castAt(w, t), b = castAt(w, t + 0.2);
+          if (Math.hypot(b.e - a.e, b.n - a.n) < 0.05) continue;
+          for (const c of s.stage.cast) {
+            const p = castAt(c, t);
+            if (p.hidden) continue;
+            const g = boxGap(p, a, box);
+            assert.ok(g >= REACH - 1e-6, `${f}/${s.id}: ${c.extra ?? c.person} is in ${w.team}'s way at ${t.toFixed(1)} s (${g.toFixed(2)} m)`);
+          }
+        }
+      }
+      if (/grades-(3-5|6-8)/.test(f)) assert.ok(s.stage.cast.every((c) => !['fallen', 'lie'].includes(c.pose) || c.bier), `${f}/${s.id}: no one struck down in a student telling`);
+    }
+    tellings++;
+  }
+  assert.ok(tellings >= 4, `every telling of the Great Fire (${tellings})`);
+}
+console.log('PASS the fire night\'s one runaway gets away from its teamster at a gallop, loads go by alight, and nobody is in their way');

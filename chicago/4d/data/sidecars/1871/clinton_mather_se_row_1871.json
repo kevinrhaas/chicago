@@ -1,0 +1,884 @@
+{
+  "id": "clinton_mather_se_row_1871",
+  "phase": "row_1871",
+  "name": "Frame stores and cottages at the south-east corner of Clinton and Mather Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/clinton_mather_se_row_1871__row_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1865-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing on the night of the fire, which destroyed the West Side between Jefferson Street and the river north to Van Buren Street (Andreas vol. 2, pp. 712-718)."
+  },
+  "change_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather.",
+  "placement": {
+    "local_e": -246.402,
+    "local_n": -1550.998,
+    "rotation_deg": 359.11,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "position_note": "On the south-east corner of Clinton and Mather Streets: fronts on Clinton Street's east building line, the corner store's side on the line of Mather Street carried east of Clinton (reconstructed). The footprint's origin is local E -246.4 N -1551.0.",
+    "symbolic_location": "South-east corner of Clinton and Mather Streets, across Mather Street from St. Paul's church.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        -28.4
+      ],
+      [
+        28.6,
+        -28.4
+      ],
+      [
+        28.6,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Reconstructed: four frame buildings and a shed on about 93 feet of Clinton Street."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "reconstructed",
+        "tint": {
+          "clapboard": [
+            0.8,
+            0.74,
+            0.62
+          ]
+        },
+        "fire": {
+          "fate": "burned",
+          "left": "nothing",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "The block south of Mather Street between Clinton and Canal lay in the fire's path north from Taylor Street, which it crossed before ten (Andreas vol. 2, pp. 712-718); it takes the fire map's hour."
+        },
+        "blocks": [
+          {
+            "name": "a frame corner store",
+            "box": [
+              0.3,
+              -8.2,
+              15.0,
+              0.0
+            ],
+            "storeys": [
+              3.6,
+              3.0
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 1.7,
+              "eave": 0.3,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": "none",
+              "E": {
+                "bays": {
+                  "at": [
+                    2.4599999999999995,
+                    5.739999999999999
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.7,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.5,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 0.95,
+                    "h": 2.4,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    2.5,
+                    6.0,
+                    9.5,
+                    12.5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 1.9,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.5,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 0.95,
+                    "h": 2.4,
+                    "sill": 0.0,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.7,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.5,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse."
+          },
+          {
+            "name": "a frame corner store: its board front",
+            "box": [
+              0.0,
+              -8.2,
+              0.3,
+              0.0
+            ],
+            "storeys": [
+              3.6,
+              3.0,
+              2.0
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.4,
+              "brackets": 0.6,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "shingle"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.8,
+                    4.1,
+                    6.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  },
+                  null
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ],
+                "awnings": [
+                  0,
+                  2
+                ]
+              },
+              "E": "none",
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "The square board front carried up past the gable, as the West Side's frame stores had it (reconstructed)."
+          },
+          {
+            "name": "a frame cottage",
+            "box": [
+              3.0,
+              -14.6,
+              13.5,
+              -8.8
+            ],
+            "storeys": [
+              0.55,
+              2.9,
+              1.0
+            ],
+            "wall": "clapboard_bare",
+            "trim": "wood_white",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "wood_white"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.1,
+              "eave": 0.35,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.39,
+                    3.19,
+                    4.64
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.75,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.6,
+                    "h": 0.55,
+                    "sill": 0.25,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_flat",
+                    "w": 0.95,
+                    "h": 2.25,
+                    "sill": 0.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "storeys": [
+                      2
+                    ],
+                    "kind": "blank"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    2.9
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              }
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse."
+          },
+          {
+            "name": "a frame store and dwelling",
+            "box": [
+              0.0,
+              -21.4,
+              14.0,
+              -15.2
+            ],
+            "storeys": [
+              3.6,
+              3.0
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 2.9000000000000004,
+              "eave": 0.35,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.36,
+                    3.1,
+                    4.84
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.7,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.5,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 1.7,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.5,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse."
+          },
+          {
+            "name": "a frame cottage",
+            "box": [
+              3.4,
+              -27.8,
+              13.4,
+              -22.0
+            ],
+            "storeys": [
+              0.55,
+              2.9,
+              1.0
+            ],
+            "wall": "clapboard",
+            "trim": "wood_white",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "wood_white"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.1,
+              "eave": 0.35,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.39,
+                    3.19,
+                    4.64
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.75,
+                    "sill": 0.7,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.6,
+                    "h": 0.55,
+                    "sill": 0.25,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_flat",
+                    "w": 0.95,
+                    "h": 2.25,
+                    "sill": 0.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "bays": [
+                      0,
+                      2
+                    ],
+                    "storeys": [
+                      2
+                    ],
+                    "kind": "blank"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    2.9
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.85,
+                    "h": 1.6,
+                    "sill": 0.8,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              }
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse."
+          },
+          {
+            "name": "a frame shed at the back of the lots",
+            "box": [
+              19.0,
+              -16.0,
+              28.0,
+              -7.0
+            ],
+            "storeys": [
+              3.4
+            ],
+            "wall": "boards",
+            "trim": "wood_trim",
+            "roof": {
+              "kind": "gable",
+              "h": 1.6,
+              "eave": 0.3,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    4.5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.6,
+                    "h": 2.8,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "E": "blank",
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse."
+          }
+        ],
+        "steps": [
+          {
+            "block": 2,
+            "face": "W",
+            "s0": 0.74,
+            "s1": 2.04,
+            "n": 3,
+            "landing": 0.9,
+            "material": "wood_trim",
+            "rise": 0.18
+          },
+          {
+            "block": 4,
+            "face": "W",
+            "s0": 0.74,
+            "s1": 2.04,
+            "n": 3,
+            "landing": 0.9,
+            "material": "wood_trim",
+            "rise": 0.18
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              10.0,
+              -5.0
+            ],
+            "z0": 7.6,
+            "h": 1.4,
+            "w": 0.5,
+            "d": 0.5,
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          {
+            "at": [
+              8.5,
+              -11.7
+            ],
+            "z0": 7.2,
+            "h": 1.2,
+            "w": 0.5,
+            "d": 0.5,
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          {
+            "at": [
+              8.0,
+              -18.3
+            ],
+            "z0": 9.1,
+            "h": 1.2,
+            "w": 0.5,
+            "d": 0.5,
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_chicago_directory_1871"
+            ]
+          }
+        ],
+        "note": "THE SOUTH-EAST CORNER OF CLINTON AND MATHER, built by T-3846: frame stores and cottages, reconstructed from the directory's trades of the street."
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "THE SOUTH-EAST CORNER OF CLINTON AND MATHER, built by T-3846: frame stores and cottages, reconstructed from the directory's trades of the street."
+    },
+    "wall_material": {
+      "value": "Clapboard, painted and unpainted, and sawn boards on frames; shingle roofs",
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Reconstructed as the West Side's frame buildings.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "dwelling_and_store",
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Reconstructed: no source names what stood on this corner. No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse."
+    },
+    "built": {
+      "value": 1865,
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "When they were built is not recorded."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "THE SOUTH-EAST CORNER OF CLINTON AND MATHER, built by T-3846 for the 1871 scene. No account or directory entry describes the south-east corner of Clinton and Mather. The numbers of South Canal and South Clinton Streets south of Mather in Edwards' 1871 directory are barbers, cigar makers, a shoemaker, saloons, blacksmiths and horseshoers, a hardware dealer, a dry goods store and the houses of labourers, teamsters and carpenters: a street of small frame shops and cottages, so a corner store and frame houses are drawn here (reconstructed) and not the context city's three-storey warehouse. Nothing here is a reading of a picture or a description of these lots.",
+  "research_doc": "",
+  "review_required": false
+}

@@ -1,0 +1,41 @@
+{
+ "structure_id": "tucker_smith_house_2140_prairie",
+ "view": "tribune_1928_famous_homes",
+ "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
+ "glb_sha256": "cd770aa3caa909b9af78037b476f4ded6cf5a881f6eb3233f91c307517394149",
+ "camera_sha256": "2dd0cdb3e8664da893f5b6171df573db8e52f775c5f93db4b57eefc0aa8ebf9e",
+ "photo_sha256": "3023bc2d6f2eb3d2c0ab9169b4265916ba8fe0832c40a03ecc9c7f3be5f29ab7",
+ "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/tribune_1928_famous_homes-side-by-side.jpg",
+ "verdict": "differs",
+ "differences": [
+  {
+   "what": "the round tower's drum and its two lights, the main cornice, the front's north end and the square tower's mansard: on the page's within about 15 px (a coarse, dark halftone)",
+   "status": "within tolerance"
+  },
+  {
+   "what": "the three tall pointed spires (on the round tower, the polygonal tower and the square tower, each with a finial): the 1928 state. The dated pictures put the change after the crested crowns of the 1898 plate's photograph and of print B (after 1890), and before print A (no earlier than 1905); none dates it closer, so the record keeps its declared 1904 state, the flat crested crowns (L-k01-2140-tucker-3770), and a picture of 1928 is evidence of 1928",
+   "status": "not shown"
+  },
+  {
+   "what": "the polygonal tower on the 22nd Street flank stands about 4 m too far west. Its left edge, read on each picture through its own camera with the build's 2.1 m radius at 1.26 m out of the wall, puts its axis at u about 7.6 m (the 1898 plate, x 408 px), 6.9 m (the stereograph, x 154), 6.7 m (the 1928 Tribune, x 251) and 7.1 m (print A's x 420, T-3799); the record stands it at 3.07 m (sheet 35's canted projection near the rear). Four pictures spanning fifty years agree within 0.9 m. Not moved in T-3801: at 7.1 m the tower would cover the flank's light column and dormer at 7.2 m, which every picture shows between it and the round tower, and the house's rear corner would print left of the tower where the plate and the stereograph show none. So the flank's length along 22nd Street (13.38 m off the sheet) and these cameras' depth along it disagree; the flank wants refitting as a whole (the page draws its left edge at x 251; the build's prints at x 175)",
+   "status": "open"
+  },
+  {
+   "what": "the gabled dormers and wall gables: the picture draws the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, a gabled dormer over the flank and the tall gable over the front's middle, each with crockets and a finial; the build has one street dormer and one flank dormer",
+   "status": "open"
+  },
+  {
+   "what": "the arched iron-and-glass canopy over the front walk from the gate to the door (x 700-790, y 760-800 px): not built (print A, no earlier than 1905, shows it too; the 1898 plate and print B do not)",
+   "status": "open"
+  },
+  {
+   "what": "the high iron fence with tall piers along both streets (the caption's 'high iron fence'): not built; the earlier pictures show a low fence on a stone curb (T-3786's boundaries)",
+   "status": "open"
+  },
+  {
+   "what": "the colour and the walls' detail: a dark monochrome halftone",
+   "status": "not shown"
+  }
+ ],
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

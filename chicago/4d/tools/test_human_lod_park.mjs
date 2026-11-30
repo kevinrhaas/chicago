@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
 const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
   : new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href);
@@ -158,17 +159,19 @@ assert.equal(acquired.length, released.length, 'every parse is let go');
 const layerSource = slice('export function createHumanLayer(', '\n/**\n * THE SCENE PATH.');
 let updates = 0;
 class LayerActor {
-  constructor({ instance: inst, identity, person }) {
+  constructor({ instance: inst, identity, person, hairBudget = null }) {
     Object.assign(this, { instance: inst, identity, person, id: inst.id, personId: inst.person_id,
       root: new THREE.Group(), proxy: new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1)), body: {}, inRange: true, e: 0, n: 0 });
     this.proxy.userData.actor = this;
     this.root.add(this.proxy);
+    this.hairBudget = hairBudget;
+    hairBudget?.register(this);
   }
   update() { updates++; }
-  dispose() { this.root.removeFromParent(); }
+  dispose() { this.hairBudget?.unregister(this); this.root.removeFromParent(); }
 }
-const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M',
-  `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140);
+const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget',
+  `${layerSource}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget);
 const layer = createLayer({ assets: {} });
 const standing = layer.add({ id: 'hi_a', person_id: 'p_a', interaction: { selectable: true } }, { person: { id: 'p_a' } });
 standing.root.position.set(0, 0, -5);
@@ -234,5 +237,35 @@ layer.update(.05, camera); assert.equal(updates, 2);
     assert.ok(m.bindMatrixInverse.equals(invBefore[i]), `${i}: each piece keeps its own bind`);
   });
   assert.match(source, /shareSkeletons\(scene\);\n    const mixer = new THREE\.AnimationMixer\(scene\);/, 'build() shares skeletons last, after the hair, hat and garrison are bound');
+}
+// T-3553 (owner, 2026-11-28, cloud play: a man "looked like a box of triangles here for about
+// 20 secs"): a figure whose wanted level is not worked yet is drawn at a coarser allowed level
+// that is ready meanwhile, and the level wanted takes its place when it comes (the interim parked).
+{
+  let finish;
+  const lod0 = new Promise((r) => { finish = r; });
+  const got = [], gone = [];
+  const store = {
+    ready: (id, lod) => lod === 3,
+    acquire(id, lod) { got.push(lod); return lod === 0 ? lod0 : Promise.resolve({ lod }); },
+    release(id, lod) { gone.push(lod); },
+  };
+  const a = new TestActor({ instance: { ...instance, id: 'hi_interim', person_id: 'p_interim' }, assets: store });
+  a.update(.05, new THREE.Vector3(0, 0, 4));            // 4 m off: wants level 0
+  assert.equal(a.wanted, 0); assert.equal(a.interim, 3, 'the ready coarser level is asked for meanwhile');
+  for (let i = 0; i < 20 && !a.body; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(a.body?.lod, 3, 'drawn at once at the ready level, not left to the crowd');
+  a.update(.05, new THREE.Vector3(0, 0, 4));
+  assert.deepEqual(got, [0, 3], 'asked once each, however many frames pass');
+  finish({ lod: 0 });
+  for (let i = 0; i < 20 && a.body.lod !== 0; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(a.body.lod, 0, 'the level wanted takes its place');
+  assert.equal(a.parked.get(3)?.lod, 3, 'the interim is parked for a swap back, as any level drawn');
+  // One whose wanted level is ready already is built at it, with no interim.
+  const b = new TestActor({ instance: { ...instance, id: 'hi_ready', person_id: 'p_ready' }, assets: { ...store, ready: () => true, acquire: (id, lod) => Promise.resolve({ lod }) } });
+  b.update(.05, new THREE.Vector3(0, 0, 4));
+  assert.equal(b.interim, undefined, 'no interim when the wanted level is ready');
+  a.dispose(); b.dispose();
+  assert.deepEqual(gone.slice().sort(), [0, 3], 'both levels are let go on dispose');
 }
 console.log('PASS: distance levels are parked and reused, let go outside the tier, after PARK_S, out of range and on dispose; built in turn, nearest first; People hidden hides, stops and unpicks every figure and driver; the pieces of a figure share their skeletons, and a build is taken in steps across frames (T-3639)');

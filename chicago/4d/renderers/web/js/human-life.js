@@ -103,13 +103,15 @@ export const POSTURES = Object.freeze({
   // Lying face down, the head up, watching ahead: the elbows out and the forearms on the
   // ground before the head, the legs a little apart (the owner, 2026-11-16, of a figure lying
   // in wait on the beach: "they would have their arms and legs in a different position").
+  // The forearms are laid by the hands (`hands`: each wrist on the ground before the head, [x
+  // forward of the toes, y up, out from the middle], the elbow out toward `pole` [out, up,
+  // forward]; human-actions.js reaches them), as human-motions.js's way up starts from (owner,
+  // 2026-11-27); laid by turning the arms, the standing arms of human-actions.js put them back
+  // by the sides.
   prone: {
-    root: 90, lift: 0.12, look: 34,
-    limbs: {
-      upperarm_l: { out: 70, twist: -90 }, lowerarm_l: { flex: 95 },
-      upperarm_r: { out: 70, twist: -90 }, lowerarm_r: { flex: 95 },
-      thigh_l: { roll: 8 }, thigh_r: { roll: 8 },
-    },
+    root: 90, lift: 0.12, look: 52,
+    hands: { pos: [1.62, 0.05, 0.16], pole: [1, -0.25, 0.35] },
+    limbs: { thigh_l: { roll: 8 }, thigh_r: { roll: 8 } },
   },
   // Lying face up and still, as someone lies who has fallen or been laid down: one knee up and
   // fallen out, the other leg out a little, one arm out on the ground, the other hand on the
@@ -184,7 +186,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   const between = (a, b) => a + (b - a) * rand();
 
   // Body binding (replaced on a LOD swap).
-  let bones = {}, axes = {}, held = {}, headHeight = 1.6, bound = false;
+  let bones = {}, axes = {}, held = {}, bound = false;
   const qa = new THREE.Quaternion();
   const turn = (name, yaw = 0, pitch = 0, roll = 0) => {
     const b = bones[name], ax = axes[name];
@@ -215,7 +217,19 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const q = sceneInv.clone().multiply(bone.getWorldQuaternion(new THREE.Quaternion())).invert();
       axes[name] = { up: up.clone().applyQuaternion(q), forward: forward.clone().applyQuaternion(q), right: right.clone().applyQuaternion(q) };
     }
-    headHeight = at('head').y;
+    // T-3836: gaze starts between the eyes, not at the lower head-bone pivot.
+    // Keep the clone's scale (a person's stature) in this actor-local frame.
+    const left = found.eye_l ? at('eye_l').applyMatrix4(next.matrix) : null;
+    const rightEye = found.eye_r ? at('eye_r').applyMatrix4(next.matrix) : null;
+    gazeOrigin.copy(left && rightEye ? left.clone().add(rightEye).multiplyScalar(.5) : at('head').applyMatrix4(next.matrix));
+    eyeHalf = left && rightEye ? left.distanceTo(rightEye) / 2 : 0;
+    eyeHome = {};
+    for (const name of ['eye_l', 'eye_r']) {
+      const f = next.userData.chiEyeForward?.[name];
+      if (!Array.isArray(f) || f.length !== 3 || !f.every(Number.isFinite)) continue;
+      const d = new THREE.Vector3(...f).transformDirection(next.matrix);
+      eyeHome[name] = { yaw: Math.atan2(d.x, d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
+    }
     // three's PropertyMixer writes a track only when its value changed, so a held
     // channel is not rewritten each frame: a bone still carrying last frame's output was
     // not touched by the clip and goes back to its base before this frame's layer.
@@ -241,6 +255,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
     return true;
   }
   let hipHalf = 0.1, legLen = 0.86, pelvisUpScale = 1;
+  const gazeOrigin = new THREE.Vector3();
+  let eyeHalf = 0, eyeHome = {};
   let hipY0 = 0.94, thighLen = 0.45, shinLen = 0.41, ankleY = 0.08;
   let pelvisUpLocal = new THREE.Vector3(0, 1, 0), pelvisRightLocal = new THREE.Vector3(-1, 0, 0);
 
@@ -292,8 +308,33 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       else turn(`${part}_${s}`, 0, (L.pitch ?? 0) * DEG * w, (L.roll ?? 0) * m * DEG * w);
     }
   }
+  // T-3553 (owner, 2026-11-27): a motion's pose this frame (human-motions.js motionFrame): the
+  // legs solved to their ankles on this body's own thigh and shin, in the plane of the figure,
+  // under a trunk tipped `tip` forward (the root's tip, humans.js), the spine and head over it.
+  // Leg `a` is the figure's side `frame.side`.
+  function frameOn(f, w) {
+    sunk = 0;
+    const sideOf = { a: f.side, b: f.side === 'l' ? 'r' : 'l' };
+    for (const k of ['a', 'b']) {
+      const s = sideOf[k], L = f[k];
+      if (!L) continue;
+      const dx = L.ankle[0] - f.hip[0], dy = L.ankle[1] - f.hip[1];
+      const d = clamp(Math.hypot(dx, dy), Math.abs(thighLen - shinLen) + 1e-3, (thighLen + shinLen) * 0.999);
+      const phi = Math.atan2(dx, -dy); // from straight down, + forward
+      const alpha = Math.acos(clamp((thighLen * thighLen + d * d - shinLen * shinLen) / (2 * thighLen * d), -1, 1));
+      const beta = Math.acos(clamp((shinLen * shinLen + d * d - thighLen * thighLen) / (2 * shinLen * d), -1, 1));
+      const thighW = phi + alpha, shinW = phi - beta; // the knee forward of the line, as knees go
+      const thigh = thighW / DEG + f.tip, calf = (shinW - thighW) / DEG, foot = L.foot - shinW / DEG;
+      turn(`thigh_${s}`, 0, thigh * DEG * w, (f.spread ?? 0) * (s === 'l' ? 1 : -1) * DEG * w);
+      turn(`calf_${s}`, 0, calf * DEG * w, 0);
+      turn(`foot_${s}`, 0, foot * DEG * w, 0);
+    }
+    if (f.lean) { turn('spine_01', 0, f.lean * 0.5 * DEG * w, 0); turn('spine_02', 0, f.lean * 0.3 * DEG * w, 0); turn('spine_03', 0, f.lean * 0.2 * DEG * w, 0); }
+    if (f.look) { turn('neck_01', 0, f.look * 0.55 * DEG * w, 0); turn('head', 0, f.look * 0.45 * DEG * w, 0); }
+  }
   function postureOn(def, w) {
     sunk = 0;
+    if (def.frame) { frameOn(def.frame, w); return; }
     if (def.root) {   // lying: the whole figure is tipped in humans.js; the look and the limbs here
       if (def.look) { turn('neck_01', 0, def.look * 0.55 * DEG * w, 0); turn('head', 0, def.look * 0.45 * DEG * w, 0); }
       if (def.limbs) layLimbs(def.limbs, w);
@@ -327,7 +368,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   let time = rand() * 100;
   const breathRate = between(0.21, 0.26); // breaths a second standing, about 13-16 a minute
   const swayPhase = [rand() * 6.28, rand() * 6.28, rand() * 6.28];
-  const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S() };
+  const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S(), vergence: S() };
   let gazeTarget = { yaw: 0, pitch: -4 * DEG }, gazeHold = between(0.5, 2), gazeKind = 'ahead';
   let micro = { yaw: 0, pitch: 0 }, microNext = between(0.3, 0.9);
   let lookedAtVisitor = 0; // seconds since the visitor was last looked at
@@ -364,6 +405,16 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
     get bound() { return bound; },
     /** T-3553: the pelvis's drop under a held posture this frame (0 standing). */
     get sink() { return sunk; },
+    /** T-3553: this body's hip height and leg, metres at bind (human-motions.js places the root by them). */
+    get dims() { return { hipY: hipY0, thigh: thighLen, shin: shinLen }; },
+    /**
+     * T-3754: take back what this layer wrote last frame, before the clip and the gait layer
+     * (humans.js calls it ahead of the mixer). The gait layer, which also writes the pelvis and
+     * the legs, then finds its own output and goes back to the clip's; otherwise it took this
+     * layer's seated pelvis for the clip's and the seat's drop was laid on again each frame,
+     * once the walk that brought a castmate to a boat ended (Kinzie sank out of his pirogue).
+     */
+    unwind() { if (bound) rebase(); },
     get bones() { return Object.keys(bones); },
     bind,
     /** A small nod, as with a greeting (human-actions.js asks for it). */
@@ -383,7 +434,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
     apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null } = {}) {
       if (!bound) return;
       // T-3553: a held posture ({ kind, w }), and how much of a lifeless stillness it asks.
-      const pose = posture && POSTURES[posture.kind] && posture.w > 0 ? { def: POSTURES[posture.kind], w: clamp(posture.w, 0, 1) } : null;
+      const pose = posture?.frame && posture.frame.w > 0 ? { def: { frame: posture.frame }, w: clamp(posture.frame.w, 0, 1) }
+        : posture && POSTURES[posture.kind] && posture.w > 0 ? { def: POSTURES[posture.kind], w: clamp(posture.w, 0, 1) } : null;
       const calm = pose?.def.still ? 1 - pose.w : 1;
       dt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
       const mode = LIFE_MODES[state] ?? LIFE_MODES.standing;
@@ -403,7 +455,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const toFigure = (p) => {
         if (!root || !p) return null;
         v.copy(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
-        v.y -= headHeight;
+        v.sub(gazeOrigin);
         const dist = v.length();
         return { dist, yaw: Math.atan2(v.x, v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)) };
       };
@@ -425,6 +477,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       if (microNext <= 0) { micro = { yaw: between(-0.7, 0.7) * DEG, pitch: between(-0.5, 0.5) * DEG }; microNext = between(0.25, 0.9); }
       const ty = target.yaw, tp = target.pitch;
       const eyeYaw = spring(gaze.eyeYaw, ty + micro.yaw, 30, dt), eyePitch = spring(gaze.eyePitch, tp + micro.pitch, 30, dt);
+      const vergence = spring(gaze.vergence, follow && Math.abs(follow.yaw) < 85*DEG ? Math.atan2(eyeHalf, Math.max(.35, follow.dist)) : 0, 20, dt);
       const headYaw = spring(gaze.yaw, ty, walking ? 5 : 4.2, dt), headPitch = spring(gaze.pitch, tp, walking ? 5 : 4.2, dt);
       const wide = walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
@@ -523,7 +576,10 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - nod * 0.6) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
       // The eyes make what is left of the turn.
       const ey = clamp(eyeYaw - headYaw, -28 * DEG, 28 * DEG) * calm, ep = clamp(eyePitch - headPitch, -18 * DEG, 18 * DEG) * calm;
-      turn('eye_l', ey, ep); turn('eye_r', ey, ep);
+      for (const [name, sign] of [['eye_l', -1], ['eye_r', 1]]) {
+        const home = eyeHome[name];
+        turn(name, ey + (sign*vergence - (home?.yaw ?? 0))*calm, ep - (home?.pitch ?? 0)*calm);
+      }
       // The shoulders lift with each breath.
       turn('clavicle_l', 0, 0, -breath * 0.8 * DEG * mode.breath);
       turn('clavicle_r', 0, 0, breath * 0.8 * DEG * mode.breath);

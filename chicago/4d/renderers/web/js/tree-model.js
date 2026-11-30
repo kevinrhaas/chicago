@@ -516,6 +516,9 @@ export const BARK_TILES = {
   shaggy: 4, shaggy_strips: 4, smooth: 5, aspen: 5, sycamore: 6, corky: 7, warty: 7,
 };
 const LEAF_GRID = [4, 6];
+// Scale/needle foliage starts in row four. The sixth row holds bare twig tiles;
+// both keep their own colour rather than receiving a deciduous autumn/winter tint.
+export const EVERGREEN_BELOW_V = 1 - Math.floor(LEAF_TILES.scale[0] / LEAF_GRID[0]) / LEAF_GRID[1];
 /**
  * T-3017 — EACH LEAF TILE'S OPAQUE BOX: [u0, u1, v0, v1] in the tile's own units
  * (atlasUV's), measured from the committed atlas with 8 px to spare and printed
@@ -1514,7 +1517,7 @@ function decimate(b, k) {
 /** A tube along a branch polyline. Bark v runs along the wood at the bark's own
  *  scale: one tile per circumference and a half, so a trunk and a twig carry
  *  furrows of the same size. */
-function tube(buf, b, sides, barkTile, tint, flexOf) {
+function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
   if (sides < 3) return;
   const n = b.pts.length;
   // A frame per node, carried along the polyline so the seams do not twist.
@@ -1530,26 +1533,33 @@ function tube(buf, b, sides, barkTile, tint, flexOf) {
     // The root flare: the bottom of a trunk widens into its buttresses.
     if (b.order === 0 && i === 0) r *= 1.55;
     else if (b.order === 0 && i === 1) r *= 1.08;
+    else if (closeWood && b.order > 0 && i === 0) r *= 1.12;
+    else if (closeWood && b.order > 0 && i === 1) r *= 1.035;
     if (i > 0) vAcc += len(sub(b.pts[i], b.pts[i - 1])) / Math.max(0.05, 2 * Math.PI * r * 1.5);
     rings.push({ p: b.pts[i], u, w, r, v: vAcc });
   }
-  // Each segment maps its own stretch of bark into the tile: v restarts so the
-  // tile never needs to repeat inside the atlas, and the segments are short
-  // enough (growSkeleton's steps) that the stretch stays near one tile.
+  // Fold the accumulated length inside its atlas tile. Adjacent segments use
+  // exactly the same UV at their shared ring: furrows no longer restart at
+  // every joint. Reflection stays inside this species' tile without new faces.
+  const barkV = (v) => 1 - Math.abs(1 - ((v % 2 + 2) % 2));
   for (let i = 0; i < n - 1; i++) {
     const A = rings[i];
     const B = rings[i + 1];
-    const span = Math.max(0.25, Math.min(1, B.v - A.v));
     const base = buf.count;
-    for (const [ring, vv] of [[A, 0], [B, span]]) {
+    for (const ring of [A, B]) {
       const flex = flexOf(ring.p);
       for (let s = 0; s <= sides; s++) {
         const a = (s / sides) * Math.PI * 2;
         const nrm = add(mul(ring.u, Math.cos(a)), mul(ring.w, Math.sin(a)));
-        const p = add(ring.p, mul(nrm, ring.r));
+        // Full's close bole has uneven buttresses; the second ring eases back
+        // into the trunk. Root positions and the rest of the skeleton stay put.
+        const buttress = closeWood && b.order === 0 && i < 2
+          ? 1 + (ring === rings[0] ? 0.12 : ring === rings[1] ? 0.035 : 0)
+            * (Math.sin(a * 3 + 0.4) + Math.sin(a * 5 - 0.7) * 0.45) : 1;
+        const p = add(ring.p, mul(nrm, ring.r * buttress));
         // Darker low on the bole and on the underside of a limb.
         const ao = 0.72 + 0.28 * clamp01((p[1] + 1.5) / 6) * (0.80 + 0.20 * (nrm[1] * 0.5 + 0.5));
-        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, vv), flex);
+        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, barkV(ring.v)), flex);
       }
     }
     for (let s = 0; s < sides; s++) {
@@ -1558,7 +1568,9 @@ function tube(buf, b, sides, barkTile, tint, flexOf) {
       const c = a + sides + 1;
       const d = b2 + sides + 1;
       buf.tri(a, b2, c);
-      buf.tri(b2, d, c);
+      // A fine supporting shoot ends at one point: one face per side.
+      // Other branches keep both faces and their existing geometry counts.
+      if (!(b.pointTip && i === n - 2 && B.r === 0)) buf.tri(b2, d, c);
     }
   }
 }
@@ -1648,21 +1660,43 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   const w = size * (0.85 + rnd() * 0.3);
   const h = size * (1.0 + rnd() * 0.35);
   const flip = rnd() < 0.5;
-  const base = buf.count;
   // T-3017: the quad is cut to the tile's opaque box (LEAF_CROP), in the tile's
   // own units, so every leaf stands exactly where the whole tile put it and the
   // GPU no longer shades and alpha-tests the empty margin round each spray.
   const [u0, u1, v0, v1] = LEAF_CROP[tile] ?? FULL_TILE;
   const cardN = norm(cross(side, t));
   const n = norm(add(mul(outward, 0.78), mul(cardN, 0.22 * (rnd() < 0.5 ? 1 : -1))));
-  for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
-    const cu = flip ? 0.5 - tu : tu - 0.5;
-    const cv = tv - 0.15;
-    const p = add(at, add(mul(side, cu * w), mul(t, cv * h)));
-    buf.vert(p, n, colour, atlasUV(LEAF_GRID, tile, tu, tv), flex + tv * 0.18);
+  const quad = (root, across, width, height, along = t) => {
+    const base = buf.count;
+    const faceN = buf.sprays
+      ? norm(add(mul(outward, 0.78), mul(norm(cross(across, along)), 0.22))) : n;
+    for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
+      const cu = flip ? 0.5 - tu : tu - 0.5;
+      const cv = tv - 0.15;
+      const p = add(root, add(mul(across, cu * width), mul(along, cv * height)));
+      const cornerN = norm(add(faceN,
+        add(mul(across, cu * 0.36), mul(along, (tv - 0.5) * 0.28))));
+      buf.vert(p, cornerN, colour, atlasUV(LEAF_GRID, tile, tu, tv), flex + tv * 0.18);
+    }
+    buf.tri(base, base + 1, base + 2);
+    buf.tri(base, base + 2, base + 3);
+  };
+  if (!buf.sprays) { quad(at, side, w, h); return; }
+  // Full's close crown carries smaller sprays at three depths and turns.
+  // One fine round shoot carries their roots along its length, rather than
+  // duplicating a separate tube for each spray. The parent RNG
+  // stream is unchanged, so this does not move any other clump or LOD.
+  const k = 0.62;
+  const shoot = add(mul(t, h * 0.48), add(mul(side, w * 0.18), mul(cardN, w * 0.14)));
+  const tip = add(at, shoot);
+  const twig = { pts: [at, tip], rad: [Math.min(0.008, size * 0.006), 0], pointTip: true };
+  tube(buf.sprays.wood, twig, 3, buf.sprays.barkTile, buf.sprays.tint,
+    (p) => p === at ? buf.sprays.flexOf(p) : flex + 0.15 * 0.18);
+  for (const [along, turn, pitch] of [[0.12, -0.55, -0.38], [0.55, 0.48, 0.32], [1, -0.24, -0.16]]) {
+    const root = add(at, mul(shoot, along));
+    const across = norm(add(side, mul(cardN, turn)));
+    quad(root, across, w * k, h * k, norm(add(t, mul(cardN, pitch))));
   }
-  buf.tri(base, base + 1, base + 2);
-  buf.tri(base, base + 2, base + 3);
 }
 
 /**
@@ -1725,7 +1759,7 @@ const ELM_SHARE_COARSE = { near: 1, mid: 0.40, far: 0.02 };
  *             crownR: number, trunkR: number }}
  */
 export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false } = {}) {
+  coarse = false, fullSprays = false } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);
@@ -1738,7 +1772,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   // and shared by its levels; every other crown, and every elm in leaf, on its own.
   const wintry = leafCover <= 0 && (sk.elm || arch.winter === 'fringe') && !spec.dead && sk.clumps.length > 0;
   const wsk = wintry ? (sk.winter ??= winterElm(sk, mulberry32(seed ^ 0x1934e))) : sk;
-  const lrnd = mulberry32(seed ^ 0x9e3779b9);
+  let lrnd = mulberry32(seed ^ 0x9e3779b9);
   const wood = new Buf();
   const leaves = new Buf();
   const sides = arch.sides?.[lod] ?? SIDES[lod] ?? SIDES.near;
@@ -1749,6 +1783,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   // ground does not move at all (T-2810).
   const stiff = spec.dead === 'log' ? 0 : spec.dead ? 0.35 : 1;
   const flexOf = (p) => clamp01((p[1] / Math.max(1, sk.H)) * 0.55 + Math.hypot(p[0], p[2]) / Math.max(1, sk.R) * 0.25) * 0.6 * stiff;
+  if (fullSprays && !coarse && lod === 'near') leaves.sprays = { wood, barkTile, tint: barkUpper, flexOf };
   // Coarser levels walk every second (mid) or fourth (far) node of a limb:
   // the same limb, in fewer, longer segments.
   const stride = lod === 'near' ? 1 : lod === 'mid' ? 2 : lod === 'far' ? 4 : 8;
@@ -1783,7 +1818,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     // (T-3429: a bare elm's far limbs keep the far stride, so its branches seat on them.)
     const k = (lod === 'far' || lod === 'distant') && b.order > 0 && !(wintry && lod === 'far') ? stride * 2 : stride;
     const drawnB = k > 1 ? decimate(b, k) : b;
-    tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf);
+    tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, fullSprays && !coarse);
     drawnWood.push(drawnB);
   }
 
@@ -1804,7 +1839,14 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   };
   // A season's crown (the 1904 Season setting): `leafCover` is the share of the
   // summer clumps in leaf and `leafScale` their size; 0 is a bare winter tree.
-  const clumps = leafCover >= 1 ? sk.clumps : sk.clumps.filter(() => lrnd() < leafCover);
+  // A bud's rank and spray orientation belong to that bud. Changing the date
+  // must not consume another random prefix and reshuffle every surviving leaf.
+  const buds = mulberry32(seed ^ 0x3834b);
+  const leafSeeds = new Map();
+  const clumps = sk.clumps.filter((c, i) => {
+    leafSeeds.set(c, (seed ^ Math.imul(i + 1, 0x45d9f3b)) >>> 0);
+    return buds() < leafCover;
+  });
   const elmShare = coarse ? ELM_SHARE_COARSE : ELM_SHARE;
   if (!clumps.length) {
     // bare: the wood alone, and at the coarse levels the twigs the leaf hid (T-1934)
@@ -1839,6 +1881,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     // ring of binned fans: at the far ring's near edge it still fills a third
     // of a phone's screen.
     for (const c of clumps) {
+      lrnd = mulberry32(leafSeeds.get(c));
       if (lrnd() > elmShare.far) continue;
       elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare.far);
     }
@@ -1894,14 +1937,14 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     // Near: every clump as two sprays. Mid: every other clump as one card, a
     // little larger than a near spray, so the leaves on it stay near their true
     // size and the crown keeps most of its leaf area.
-    let alt = 0;
     for (const c of clumps) {
+      lrnd = mulberry32(leafSeeds.get(c));
       if (sk.elm) {
         if (lod === 'mid' && lrnd() > elmShare.mid) continue;
         elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare[lod]);
         continue;
       }
-      if (lod === 'mid' && (alt++ & 1)) continue;
+      if (lod === 'mid' && (leafSeeds.get(c) & 1)) continue;
       const { outward, colour, flex } = shade(c.at);
       // T-1934: a sheared plant's sprays are smaller, so they stay on its clipped face
       // over its body (solidCore) and do not make it shaggy.

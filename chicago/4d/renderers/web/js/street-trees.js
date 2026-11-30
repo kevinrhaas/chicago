@@ -37,6 +37,8 @@ import { SPECIES } from './trees.js';
 import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
 import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
+import { datedLeafColour } from './tree-phenology.js';
+import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -51,27 +53,60 @@ const CONF = { attested: 0, inferred: 0.5, reconstructed: 1 };
  * the hanging sprays), as wide as about 0.85 of its height, so the two files'
  * crowns meet over the roadway as they do in the owner's photographs.
  */
-function elmSpec(mode) {
+function elmSpec(mode, date = null) {
   const base = SPECIES.ulmus_americana;
   const spec = {
     ...base, speciesId: 'ulmus_americana', arch: 'ulmus_americana_vase', conf: CONF.reconstructed, crownW: null,
     form: 'gallery', h: [17, 23], dbh: [0.45, 0.70], spreadK: 0.85, boleK: 0.48, puffs: 8, lean: 0.05,
   };
+  spec.summerPalette = { dark: spec.dark, light: spec.light };
+  const phase = datedLeafColour(mode, date);
+  const colour = (key, target, k) => phase
+    ? new THREE.Color(spec[key]).lerp(new THREE.Color(target), k).getHex() : target;
   if (mode === 'spring') {
     // Just leafing: the limbs of a summer tree carry small pale tufts. More
     // masses means more limbs to see; each is a fraction of a summer mass.
-    return { ...spec, puffs: 13, puffScale: 0.40, dark: 0x6d7a35, light: 0xc3cf7a };
+    return { ...spec, puffs: 13, puffScale: 0.40,
+      dark: colour('dark', 0x6d7a35, phase?.fresh), light: colour('light', 0xc3cf7a, phase?.fresh) };
   }
   if (mode === 'fall') {
     // T-2481: the American elm turns a clear yellow in October and drops early,
     // so the crown is thinner than July's and the limbs show through it.
-    return { ...spec, puffScale: 0.82, dark: 0x9a7420, light: 0xe8c45a };
+    return { ...spec, puffScale: 0.82,
+      dark: colour('dark', 0x9a7420, phase?.turn), light: colour('light', 0xe8c45a, phase?.turn) };
   }
   if (mode === 'winter') {
     // Bare (T-1934, T-3429: wood only, no leaf or twig card); the leaf colours are
     // kept for any card a caller might still draw.
     return { ...spec, dark: 0x8c8474, light: 0xb8b0a0 };
   }
+  return spec;
+}
+
+/**
+ * T-3885 — THE OUTER STREETS' OTHER KINDS (owner, 2026-11-29: "make sure there is some correct tree
+ * variation as you plant so it does not look oddly uniform"): the soft maple and the cottonwood,
+ * quick-growing native kinds chosen as likely beside the elm (a reconstruction, L-1871-outer-street-trees-3885;
+ * tools/lay_1871_street_furniture.py OUTER_SPECIES), grown on their own habits (tree-model.js ARCH) at their own heights and leaf, and
+ * turned and bared by the Season as the elm is. Both go a clear yellow in the fall.
+ */
+const OUTER_FALL = { acer_saccharinum: [0x9c8a2a, 0xe0cf6a], populus_deltoides: [0xa08a22, 0xe6cf55] };
+function outerSpec(id, mode, date = null) {
+  if (id === 'ulmus_americana' || !SPECIES[id]) return elmSpec(mode, date);
+  const base = SPECIES[id];
+  const spec = { ...base, speciesId: id, conf: CONF.reconstructed, crownW: null, form: 'gallery',
+    h: id === 'populus_deltoides' ? [20, 27] : [16, 22], lean: 0.05 };
+  spec.summerPalette = { dark: spec.dark, light: spec.light };
+  const phase = datedLeafColour(mode, date);
+  const colour = (key, target, k) => phase
+    ? new THREE.Color(spec[key]).lerp(new THREE.Color(target), k).getHex() : target;
+  if (mode === 'spring') return { ...spec, puffs: (spec.puffs ?? 7) + 5, puffScale: 0.40,
+    dark: colour('dark', 0x6d7a35, phase?.fresh), light: colour('light', 0xc3cf7a, phase?.fresh) };
+  if (mode === 'fall') {
+    const [dark, light] = OUTER_FALL[id] ?? [0x9a7420, 0xe8c45a];
+    return { ...spec, puffScale: 0.82, dark: colour('dark', dark, phase?.turn), light: colour('light', light, phase?.turn) };
+  }
+  if (mode === 'winter') return { ...spec, dark: 0x8c8474, light: 0xb8b0a0 };
   return spec;
 }
 
@@ -92,21 +127,21 @@ const FORMS = {
   // their own template at their own height (about 12 m at the record's scale 0.6),
   // not the parkway elm's 20 m scaled down, so the elm's 0.45-0.70 m would stand
   // here unscaled. The plate draws this trunk about 0.27 m across at breast height.
-  broad_head: (mode) => ({ ...elmSpec(mode), arch: 'ulmus_americana_young', form: 'parkway_head', spreadK: 0.95,
+  broad_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_young', form: 'parkway_head', spreadK: 0.95,
     dbh: [0.24, 0.30] }),
   // T-1934: `limbed_head`, the same young elm clear to about 5 m before its first limbs
   // (ARCH.ulmus_americana_young_limbed), the tree at 18th Street's Calumet corner in
   // Taylor's 16555 and 16554.
-  limbed_head: (mode) => ({ ...elmSpec(mode), arch: 'ulmus_americana_young_limbed', form: 'parkway_head_limbed',
+  limbed_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_young_limbed', form: 'parkway_head_limbed',
     spreadK: 0.85, dbh: [0.24, 0.30] }),
   // T-1881: `high_head`, a tall elm on one leader clear to about half its height under a
   // narrow head (ARCH.ulmus_americana_high), the trees before 1729 Prairie in the Detroit
   // print and along its 18th Street flank in Taylor's no. 1445: crowns 5-6 m across on trees
   // 15-20 m tall, boles about 0.3 m.
-  high_head: (mode) => ({ ...elmSpec(mode), arch: 'ulmus_americana_high', form: 'parkway_head_high',
+  high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
 };
-const specFor = (t, mode, elm) => (FORMS[t.form] ? FORMS[t.form](mode) : elm);
+const specFor = (t, mode, elm, date) => (FORMS[t.form] ? FORMS[t.form](mode, date) : elm);
 
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-cache' });
@@ -164,6 +199,15 @@ const ELM_MID_H = 20;
  * leaves popped in.
  */
 const FADE_S = 0.8;
+/**
+ * T-3885 — THE OUTER STREETS' TREES (street-canopy.js). The nearest of them are stood in this many
+ * pool stems of the grown wood, within the mid ring and this far past it, so a tree a visitor
+ * walks under is a grown elm; the rest are the canopy's far and distant crowns.
+ */
+const POOL_K = { full: 120, balanced: 100, light: 80 };
+const POOL_PAST_MID_M = 16;
+/** The eye moves this far before the pool is dealt again. */
+const POOL_STEP_M = 6;
 
 /** T-2743: the Season setting's crowns, as the grown elm's leaf cover. Spring is
  *  just leafing (a few small pale tufts), fall a thinner yellow crown, winter bare
@@ -185,6 +229,42 @@ function treeCard(t, doc) {
   // T-3686: another year's file names its own trees and notes (data/street_trees/1871.json).
   const own = doc.card ?? null;
   const file = `data/street_trees/${doc.scene ?? '1904'}.json`;
+  // T-3846: a tree of a named ground carries that ground's own card (data/street_trees/1871.json `grounds`).
+  const ground = t.ground ? doc.grounds?.[t.ground] : null;
+  if (ground) {
+    return {
+      id: t.id,
+      sidecar: {
+        name: ground.name,
+        phase: null,
+        change_note: ground.note,
+        placement: {
+          symbolic_location: ground.structure ?? null,
+          position_confidence: ground.position_tier ?? 'reconstructed',
+          position_sources: [],
+          position_note: `Its spot in the grounds is our reconstruction. ${ground.liberty ?? ''}`.trim(),
+        },
+        attributes: {
+          species: {
+            value: sp.common ?? 'tree', confidence: 'reconstructed',
+            sources: [], note: 'The account does not say what kind the trees were; drawn as the street trees\' elm.',
+          },
+          trees: {
+            value: `${ground.trees ?? ''} trees in the grounds`.trim(), confidence: ground.tier ?? 'inferred',
+            sources: ground.sources ?? [], note: ground.note,
+          },
+          position: {
+            value: `${Math.round(t.e * 10) / 10} E, ${Math.round(t.n * 10) / 10} N`,
+            confidence: ground.position_tier ?? 'reconstructed', sources: [],
+            note: `Its spot in the grounds is our reconstruction. ${ground.liberty ?? ''}`.trim(),
+          },
+        },
+        citations: [],
+        research_doc: null,
+        research_note: `Tree ${t.id} of ${file} (T-3846). ${ground.liberty ?? ''}`.trim(),
+      },
+    };
+  }
   if (own) {
     return {
       id: t.id,
@@ -279,9 +359,32 @@ export async function createStreetTrees({
     problems.push(`street trees: ${err.message} — no parkway tree is drawn`);
     return out;
   }
-  const trees = doc.trees ?? [];
+  // T-3846: a named ground's trees (the Huntoon Place's grove) are drawn with the street trees.
+  const trees = [...(doc.trees ?? []), ...(doc.ground_trees ?? [])];
   out.records = trees;
   stats.trees = trees.length;
+  // T-3885: the house streets beyond the core (data/street_trees/1871.json `outer_trees`).
+  const outer = decodeOuter(doc.outer_trees);
+  stats.outer = outer.length;
+  const ot = doc.outer_trees ?? {};
+  // One canopy and one share of the pool per kind (the elm first).
+  const outerKinds = (ot.species ?? ['ulmus_americana']).map((id, s) => ({ id, s, rows: outer.filter((r) => r.species === s) }))
+    .filter((g) => g.rows.length);
+  const outerDoc = { ...doc, ticket: ot.ticket ?? doc.ticket, card: ot.card ?? doc.card,
+    placement: { tier: ot.tier ?? 'reconstructed', liberty: ot.liberty, spacing_ft: 30, note: ot.note ?? '' },
+    species: { ...(doc.species ?? {}), sources: [...new Set([...(doc.species?.sources ?? []), ...(ot.sources ?? [])])] } };
+  const yardDoc = { ...outerDoc, card: ot.yard_card ?? outerDoc.card,
+    placement: { ...outerDoc.placement, note: ot.yard_note ?? outerDoc.placement.note } };
+  // The kind a maple or a cottonwood of the outer streets is drawn as, on its own card.
+  const kindDocs = new Map();
+  const outerDocFor = (t) => {
+    const base = t.yard ? yardDoc : outerDoc;
+    if (!t.species || t.species === 'ulmus_americana' || !SPECIES[t.species]) return base;
+    const key = `${t.species}.${t.yard ? 1 : 0}`;
+    if (!kindDocs.has(key)) kindDocs.set(key, { ...base, species: { ...base.species, id: t.species,
+      common: `street tree (drawn as a${/^[aeiou]/.test(SPECIES[t.species].common) ? 'n' : ''} ${SPECIES[t.species].common})` } });
+    return kindDocs.get(key);
+  };
   stats.young = trees.filter((t) => t.kind === 'young').length;
   const variants = Math.max(1, doc.placement?.variants ?? 12);
 
@@ -297,6 +400,7 @@ export async function createStreetTrees({
   });
   // T-3223: the front yards' shrubs and lawn trees grow on these same atlases.
   out.materials = mats;
+  const leafRelief = mats.leafMat.bumpMap;
 
   /* ---- where each tree stands ------------------------------------------- */
   const placed = trees.map((t) => {
@@ -307,58 +411,187 @@ export async function createStreetTrees({
   });
 
   let forest = null;
-  let current = { mode: null, detail: null };
-  const build = async (wantMode, wantDetail) => {
-    if (forest) { group.remove(forest.group); forest.dispose(); forest = null; }
-    stats.mode = wantMode; stats.detail = wantDetail; stats.triangles = 0; stats.drawCalls = 0;
-    current = { mode: wantMode, detail: wantDetail };
-    group.visible = wantMode !== 'hidden';
-    if (wantMode === 'hidden' || !placed.length) return;
-    // Three elms, grown once, stand for all four hundred: a young tree is one of
-    // them at its record's smaller scale. Each variant is a megabyte and more of
-    // geometry, and a parkway of one age is the case where siblings read true.
-    const spec = elmSpec(wantMode);
-    const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
-    const rings = LV[wantDetail] ?? LV.full;
-    // T-3164: a form only one or two pictured trees name grows as many crowns as it has trees.
-    const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees',
-      variants: (count) => Math.max(1, Math.min(variants, 3, count)), levels: LV, fadeS: FADE_S,
-      castFar: true });
-    for (const p of placed) {
-      const sc = p.t.scale ?? 1;
-      p.h = grown.add(specFor(p.t, wantMode, spec), p.t.e, p.y, -p.t.n, sc,
-        { yaw: (p.t.yaw_deg ?? 0) * Math.PI / 180, variant: p.variant });
-    }
-    const background = contextTrees?.(wantDetail) ?? [];
-    for (const t of background) {
-      grown.add(spec, t.e, t.y + (levelAt?.(t.e, t.n) ?? 0), -t.n, t.h / ELM_MID_H, { lodK: CONTEXT_LOD_K });
-    }
-    stats.context = background.length;
-    const pause = checkpoint(); if (pause) await pause;
-    forest = await grown.build({ ...mats, checkpoint, season: SEASON[wantMode] ?? {} });
-    group.add(forest.group);
-    stats.drawCalls = forest.stats.drawCalls;
-    stats.crowns = forest.stats.variants;
-    stats.grown = forest.stats;
+  let burnt = null;
+  // T-3885: the canopy of the outer streets, and which of its trees stand in the wood's pool slots.
+  // Each: { id, canopy, pool: { assigned, free, at, radius, k } }.
+  let canopies = [];
+  let poolPlaced = [];
+  // The kinds' canopies counted as one, in place (read every frame by the stats overlay and the QA tools).
+  const canopySum = { kinds: 0, drawCalls: 0, triangles: 0, built: 0, pooled: 0, bare: 0, trees: 0 };
+  const CANOPY_KEYS = ['drawCalls', 'triangles', 'built', 'pooled', 'bare', 'trees'];
+  const sumCanopy = () => {
+    if (!canopies.length) return null;
+    canopySum.kinds = canopies.length;
+    for (const key of CANOPY_KEYS) canopySum[key] = 0;
+    for (const { canopy: c } of canopies) for (const key of CANOPY_KEYS) canopySum[key] += c.stats[key] ?? 0;
+    return canopySum;
+  };
+  let buildRevision = 0, disposed = false;
+  let pending = Promise.resolve();
+  let livePlaced = [];
+  const contextPlaced = [], contextCards = new Map();
+  let current = { mode: null, detail: null, date: null }, applied = { ...current };
+  // T-3867: `grow` is the yield one build takes; a Season chosen in town hands its own.
+  const build = (wantMode, wantDetail, date = current.date, grow = checkpoint) => {
+    if (disposed) return pending;
+    const mine = ++buildRevision;
+    current = { mode: wantMode, detail: wantDetail, date };
+    pending = pending.catch(() => {}).then(async () => {
+      if (disposed || mine !== buildRevision) return;
+      try {
+        const background = [...(contextTrees?.(wantDetail) ?? [])];
+        const nextContext = [], nextPlaced = [];
+        let candidate = null, nextCanopies = [];
+        if (wantMode !== 'hidden') {
+          const spec = elmSpec(wantMode, date);
+          const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
+          const rings = LV[wantDetail] ?? LV.full;
+          // A few crowns stand for the file; the context keeps its nominal dimensions.
+          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees',
+            variants: (count) => Math.max(1, Math.min(variants, 3, count)), levels: LV, fadeS: FADE_S,
+            castFar: true });
+          for (const p of placed) {
+            const h = grown.add(specFor(p.t, wantMode, spec, date), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
+              { yaw: (p.t.yaw_deg ?? 0) * Math.PI / 180, variant: p.variant });
+            nextPlaced.push({ ...p, h });
+          }
+          // T-3760: an explicitly generic proxy, with the context record's own card.
+          const contextSpec = { ...spec, speciesId: 'context_deciduous', common: 'Generic deciduous tree', h: [20, 20] };
+          for (const t of background) {
+            const y = t.y + (levelAt?.(t.e, t.n) ?? 0);
+            const h = grown.add(t.crownW ? contextSpec : spec, t.e, y, -t.n, t.h / ELM_MID_H,
+              { lodK: CONTEXT_LOD_K, crownW: t.crownW ?? null });
+            if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
+          }
+          // T-3885: the pool slots the outer streets' nearest trees are stood in, parked far off.
+          const poolK = outer.length ? (POOL_K[wantDetail] ?? POOL_K.full) : 0;
+          const kinds = [];
+          let slot0 = 0;
+          for (const g of poolK ? outerKinds : []) {
+            const kSpec = outerSpec(g.id, wantMode, date);
+            const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
+            for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
+            kinds.push({ g, spec: kSpec, start: slot0, k });
+            slot0 += k;
+          }
+          const pause = grow(); if (pause) await pause;
+          candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? ['far', 'distant'] : null,
+            season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
+          for (const { g, spec: kSpec, start, k } of candidate ? kinds : []) {
+            const canopy = createStreetCanopy({ rows: g.rows, spec: kSpec, templates: candidate.templatesFor?.(kSpec),
+              materials: mats, rings: { far: rings.distant ?? 420 }, reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full,
+              blobM: BLOB_FROM_M[wantDetail] ?? BLOB_FROM_M.full, confidence, castShadow: true,
+              lowSpec: lowSpec || wantDetail === 'light', problems });
+            nextCanopies.push({ id: g.id, canopy, pool: { assigned: new Map(),
+              free: Array.from({ length: k }, (_, i) => start + i).reverse(),
+              at: null, radius: (rings.mid ?? 40) + POOL_PAST_MID_M, k } });
+          }
+        }
+        if (disposed || mine !== buildRevision) { for (const c of nextCanopies) c.canopy.dispose(); candidate?.dispose(); return; }
+        // Fire may change while the replacement grows. Commit the latest map
+        // on its own instance slots before it becomes the live forest.
+        candidate?.setBare?.(burnt);
+        for (const c of nextCanopies) c.canopy.setBare(burnt);
+        mats.setLeafFlutter?.(wantDetail !== 'light');
+        const bumpMap = wantDetail === 'light' ? null : leafRelief;
+        if (mats.leafMat.bumpMap !== bumpMap) {
+          mats.leafMat.bumpMap = bumpMap;
+          mats.leafMat.needsUpdate = true;
+        }
+        // Keep the live forest and its pick records until the replacement is ready.
+        for (const c of canopies) { group.remove(c.canopy.group); c.canopy.dispose(); }
+        if (forest) { group.remove(forest.group); forest.dispose(); }
+        forest = candidate;
+        if (forest) group.add(forest.group);
+        canopies = nextCanopies;
+        for (const c of canopies) group.add(c.canopy.group);
+        poolPlaced = [];
+        livePlaced = nextPlaced;
+        contextPlaced.splice(0, contextPlaced.length, ...nextContext);
+        contextCards.clear();
+        for (const t of background) if (t.id && typeof t.card === 'function') contextCards.set(t.id, t.card);
+        group.visible = wantMode !== 'hidden';
+        Object.assign(stats, { mode: wantMode, detail: wantDetail, triangles: 0,
+          context: background.length, drawCalls: forest?.stats.drawCalls ?? 0,
+          crowns: forest?.stats.variants ?? 0, grown: forest?.stats ?? { stems: 0 } });
+        stats.burnt = forest?.stats?.bare ?? 0;
+        stats.canopy = sumCanopy();
+        applied = { mode: wantMode, detail: wantDetail, date };
+      } catch (error) {
+        if (mine === buildRevision) current = { ...applied };
+        throw error;
+      }
+    });
+    return pending;
   };
   await build(STREET_TREE_MODES.includes(mode) ? mode : 'summer', detail);
+
+  /**
+   * T-3885: deal the pool. The outer trees nearest the eye (within the mid ring and a little
+   * past it) are stood in the wood's pool slots as grown elms and put away in the canopy; a slot
+   * whose tree the eye has left is parked and its tree handed back.
+   */
+  const dealPool = (eye) => {
+    if (!forest?.place) return;
+    let changed = false;
+    for (const { canopy, pool } of canopies) {
+      if (!pool.k) continue;
+      if (pool.at && (pool.at.x - eye.x) ** 2 + (pool.at.z - eye.z) ** 2 < POOL_STEP_M * POOL_STEP_M) continue;
+      pool.at = { x: eye.x, z: eye.z };
+      changed = true;
+      const want = canopy.nearest(eye.x, eye.z, pool.radius, pool.k);
+      const wanted = new Set(want);
+      for (const [k, slot] of pool.assigned) {
+        if (wanted.has(k)) continue;
+        forest.park(slot); canopy.setPooled(k, false);
+        pool.assigned.delete(k); pool.free.push(slot);
+      }
+      for (const k of want) {
+        if (pool.assigned.has(k) || !pool.free.length) continue;
+        const r = canopy.row(k), slot = pool.free.pop();
+        forest.place(slot, r.x, r.y, r.z, r.scale, { variant: r.variant });
+        canopy.setPooled(k, true);
+        pool.assigned.set(k, slot);
+      }
+      canopy.flush();
+    }
+    if (!changed) return;
+    poolPlaced = canopies.flatMap(({ id, canopy, pool }) => [...pool.assigned.keys()].map((k) => {
+      const r = canopy.row(k);
+      return { t: { id: `outer.${id}.${k}`, e: r.e, n: r.n, kind: r.young ? 'young' : 'mature', scale: r.scale, outer: true,
+        yard: r.yard, species: id }, y: r.y, h: 20 };
+    }));
+  };
 
   let wind = 0;
   out.update = (dt, camera = null) => {
     wind += dt || 0; uWind.value = wind;
     if (camera && forest) {
+      dealPool(camera.position);
       forest.update(camera.position, dt || 0);
-      stats.triangles = forest.stats.triangles;
+      let canopyTris = 0;
+      for (const c of canopies) { c.canopy.update(camera.position); canopyTris += c.canopy.stats.triangles; }
+      stats.triangles = forest.stats.triangles + canopyTris;
+      if (canopies.length) stats.canopy = sumCanopy();
     }
+  };
+  /** T-3751: preserve the latest fire map through seasonal/detail replacements. */
+  out.setBurnt = (test) => {
+    burnt = typeof test === 'function' ? test : null;
+    const changed = forest?.setBare?.(burnt) ?? 0;
+    for (const c of canopies) c.canopy.setBare(burnt);
+    stats.burnt = forest?.stats?.bare ?? 0;
+    return changed;
   };
   /** Finish every dissolve at once (a still frame for a reading or a shot). */
   out.settle = () => { forest?.settle(); };
-  out.setMode = async (m) => {
-    if (!STREET_TREE_MODES.includes(m) || m === current.mode) return;
-    await build(m, current.detail);
+  out.setMode = async (m, { date = current.date, checkpoint: grow = checkpoint } = {}) => {
+    if (!STREET_TREE_MODES.includes(m)) return;
+    if (m === current.mode && date === current.date) return pending;
+    await build(m, current.detail, date, grow);
   };
   out.setDetail = async (d) => {
-    if (d === current.detail) return;
+    if (d === current.detail) return pending;
     await build(current.mode, d);
   };
 
@@ -367,13 +600,13 @@ export async function createStreetTrees({
    *  opens the house. */
   const ray = new THREE.Raycaster();
   out.pickAt = (ndc, camera) => {
-    if (!camera || !forest || !group.visible) return null;
+    if (!camera || !forest || !group.visible || confidence?.hidden?.reconstructed) return null;
     ray.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
     const o = ray.ray.origin; const d = ray.ray.direction;
     const a = d.x * d.x + d.z * d.z;
     if (a < 1e-9) return null;
     let best = null;
-    for (const p of placed) {
+    for (const p of [...livePlaced, ...contextPlaced, ...poolPlaced]) {
       const s = p.t.scale ?? 1;
       const h = p.h;
       const dx = o.x - p.t.e; const dz = o.z + p.t.n;
@@ -388,16 +621,24 @@ export async function createStreetTrees({
       }
     }
     if (!best) return null;
-    const record = treeCard(best.p.t, doc);
+    const record = contextCards.get(best.p.t.id)?.() ?? treeCard(best.p.t, best.p.t.outer ? outerDocFor(best.p.t) : doc);
     return { id: record.id, record, point: best.point, distance: best.distance };
   };
   out.cardFor = (id) => {
+    if (contextCards.has(id)) return contextCards.get(id)();
     const t = trees.find((x) => x.id === id);
-    return t ? treeCard(t, doc) : null;
+    if (t) return treeCard(t, doc);
+    const o = poolPlaced.find((p) => p.t.id === id)?.t;
+    return o ? treeCard(o, outerDocFor(o)) : null;
   };
   out.dispose = () => {
+    if (disposed) return;
+    disposed=true; buildRevision++;
+    for (const c of canopies) { group.remove(c.canopy.group); c.canopy.dispose(); }
+    canopies = [];
     if (forest) { group.remove(forest.group); forest.dispose(); }
     mats.dispose();
+    livePlaced = []; contextPlaced.length=0; contextCards.clear();
   };
   return out;
 }

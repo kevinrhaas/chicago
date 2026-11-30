@@ -75,8 +75,91 @@ export async function loadVariationKit(base, fetchImpl = fetch) {
     if (!bres.ok) return null;
     const kit = parseVariationKit(header, await bres.arrayBuffer());
     kit.base = jsonURL.href;   // T-3553: what a person's row names beside the kit (a skin sheet) is fetched from here
+    // Owner-approved dev rollout (T-3767, T-3768). Each age group shares its crowd
+    // atlas; nearby detail shares one bounded cache. Explicit off supports comparison.
+    // T-3775: each library's runtime.json, the part of its review.json the walk reads
+    // (tools/photo_face_runtime.mjs), so the first visit does not download the review.
+    const photoMode=typeof location!=='undefined'?new URLSearchParams(location.search).get('photoFaces'):null;
+    if(photoMode!=='off') {
+      try {
+        const url = new URL('photo_faces/pilot/runtime.json', jsonURL), r = await fetchImpl(url);
+        if (r.ok) attachPhotoLibrary(kit, await r.json(), url);
+      } catch { /* the ordinary library remains available if the review assets cannot load */ }
+      try{
+        const url=new URL('photo_faces/children/runtime.json',jsonURL),r=await fetchImpl(url);
+        if(r.ok)attachChildPhotoLibrary(kit,await r.json(),url);
+      }catch{/* Keep the child's existing appearance if its own source library fails. */}
+      const portraitsOff=typeof location!=='undefined'&&new URLSearchParams(location.search).get('personPhotos')==='off';
+      if(!portraitsOff)try{
+        // T-3872: the portraits' runtime.json too (photo_face_runtime.mjs); the card keeps the review.
+        const url=new URL('photo_faces/historical/runtime.json',jsonURL),r=await fetchImpl(url);
+        if(r.ok)attachPhotoPortraits(kit,await r.json(),url);
+      }catch{/* A missing personal photograph never substitutes another person's face. */}
+    }
     return kit;
   } catch { return null; }
+}
+
+/** Attach a reviewed library without rewriting residents or the generated variation kit. */
+export function attachPhotoLibrary(kit, library, manifestURL) {
+  if (!['chicago4d_photo_face_review_v1','chicago4d_photo_face_review_v2'].includes(library?.format)
+      || !(library.review_only===true||library.review_only===false&&library.activation?.requested_by==='owner'&&library.activation?.tier==='dev')
+      || !Array.isArray(library.faces) || !library.faces.length || library.faces.length > 512
+      || new Set(library.faces.map(f=>f.id)).size!==library.faces.length || !library.textures?.light
+      || !(library.textures.light.gpu_bytes_rgba8_mipmaps > 0)
+      || library.textures.light.gpu_bytes_rgba8_mipmaps > 5_600_000
+      || library.pages?.some(p => !p.textures?.full || p.textures.full.gpu_bytes_rgba8_mipmaps > 5_600_000)) return false;
+  kit.photoFaces = { ...library, url: new URL(library.textures.light.file, manifestURL).href };
+  return true;
+}
+
+export function attachChildPhotoLibrary(kit,library,manifestURL){
+  const checked={};
+  if(!attachPhotoLibrary(checked,library,manifestURL)||!library.faces.every(f=>f.population==='child'
+    &&f.texture_only===true&&f.age>=2&&f.age<18&&Object.keys(f.values??{}).length===0
+    &&f.base_body?.startsWith('child_')&&f.eyes?.centres_uv===null))return false;
+  kit.photoChildren=checked.photoFaces;return true;
+}
+
+/** Exact person and scene bindings; a labelled stand-in remains a stand-in. */
+export function attachPhotoPortraits(kit,library,manifestURL){
+  const checked={};
+  if(!attachPhotoLibrary(checked,library,manifestURL)
+    ||library.textures.light.gpu_bytes_rgba8_mipmaps>350_000
+    ||!library.faces.every(f=>f.synthetic===false&&(f.texture_only===true||f.historical?.shape_mode==='new_photo_fit')&&f.population==='person'
+      &&f.historical?.person_id===f.id&&/^\d{4}$/.test(f.historical.scene)
+      &&['own_portrait','labelled_stand_in'].includes(f.historical.identity_basis)
+      &&(f.historical.identity_basis!=='labelled_stand_in'||f.historical.stand_in?.label?.startsWith('STAND-IN')))
+    ||new Set(library.faces.map(f=>f.id)).size!==library.faces.length)return false;
+  kit.photoPortraits=checked.photoFaces;return true;
+}
+
+/** Stable age-compatible assignment. Personal portraits and visitor-selected faces win. */
+export function photoFaceFor(kit, { key, sex, age, own = false, pick = null, complexion = null, pool = null, visitor = false, faceOf = null }) {
+  const child=Number.isFinite(age)&&age<18,P=child?kit?.photoChildren:kit?.photoFaces;
+  if (!P || own || !Number.isFinite(age)) return null;
+  if (pick) return visitor ? P.faces.find(f=>f.id===pick)??null : null;
+  const wears = !child && (faceOf === 'male' || faceOf === 'female') ? faceOf : sex;
+  let candidates = P.faces.filter(f => (f.sex===wears||child&&sex==='either')
+    &&(child?f.population==='child'&&f.age>=2&&f.age<18&&f.age>=age-4&&f.age<=age+3:f.age>=18));
+  // Community belongs to the population records, never to a guess from a name
+  // or a face. New fictional references declare their creation brief. Visitors
+  // can choose ANY compatible face independently of NPC historical defaults.
+  if (!visitor && pool) {
+    const grouped=candidates.filter(f=>f.reference_pool===pool);
+    if(grouped.length)candidates=grouped;
+  }
+  if (!candidates.length) return null;
+  const tint = kit.header.faces?.complexions?.[complexion] ?? [1, 1, 1];
+  const body = kit.header.faces?.person_tone_rgb?.[sex] ?? [.6, .3, .15];
+  const target = body.reduce((sum, v, i) => sum + v * tint[i] * [0.2126, 0.7152, 0.0722][i], 0);
+  const weighted = candidates.map(f => {
+    const tone = (f.selection_tone_rgb ?? f.tone_rgb).reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+    return [f, Math.exp(-.5*((f.age-age)/(child?3:12))**2) * Math.exp(-.5*(Math.log2(tone/target)/.8)**2)];
+  });
+  let at = seededRandom(`photo-face-pilot:${key}`)() * weighted.reduce((sum,[,w])=>sum+w,0);
+  for (const [f,w] of weighted) if ((at -= w) <= 0) return f;
+  return weighted.at(-1)[0];
 }
 
 /**
@@ -124,7 +207,7 @@ export function likenessSkin(kit, variation) {
  * `lines` is what the face keeps of the drawn age lines, by the face's own age.
  */
 const LUMA = [0.2126, 0.7152, 0.0722], THIRDS = ['young', 'middle', 'old'];
-export function libraryFace(kit, { key, assetId, sex, age, complexion = null, own = false, skinOf = null, pick = null }) {
+export function libraryFace(kit, { key, assetId, sex, age, complexion = null, own = false, skinOf = null, pick = null, faceOf = null }) {
   const F = kit?.header?.faces, body = F?.bodies?.[assetId];
   if (!F || !body || !kit.base || own || !Array.isArray(F.faces)) return null;
   // T-3644: a face the visitor chose for their own person (visitor-person.js): `body` is the
@@ -134,7 +217,8 @@ export function libraryFace(kit, { key, assetId, sex, age, complexion = null, ow
   if (chosen >= 0) return libraryEntry(kit, F, chosen, assetId, skinOf, body);
   const child = Number.isFinite(age) && age < F.ages.child_under;
   const third = !Number.isFinite(age) || age < F.ages.middle_from ? 0 : age < F.ages.old_from ? 1 : 2;
-  const wears = child || sex !== 'male' ? 'female' : 'male';
+  // T-3756: the visitor's Style 3 draws its Auto face from the other body's faces (`face_of`).
+  const wears = !child && (faceOf === 'male' || faceOf === 'female') ? faceOf : child || sex !== 'male' ? 'female' : 'male';
   const tint = F.complexions?.[complexion] ?? [1, 1, 1];
   // A kit made before `person_tone_rgb` falls back on the body's skin, as it then read.
   const given = F.person_tone_rgb?.[sex === 'male' ? 'male' : 'female'];
@@ -143,7 +227,9 @@ export function libraryFace(kit, { key, assetId, sex, age, complexion = null, ow
   const bell = (d) => Math.exp(-d * d / (2 * F.nearer_tone_likelier * F.nearer_tone_likelier));
   const freckles = Array.isArray(F.light_only_for) ? F.light_only_for : [];
   // The body's own skin first, then each face that may be worn, each with its likelihood.
-  const draw = [[-1, bell(Math.log2(LUMA.reduce((a, w, k) => a + w * skin[k], 0) / tone))]];
+  // (Not for a face drawn from the other body's faces: the body's own skin would be the very
+  // face Style 1 wears, T-3756.)
+  const draw = wears === faceOf ? [] : [[-1, bell(Math.log2(LUMA.reduce((a, w, k) => a + w * skin[k], 0) / tone))]];
   F.faces.forEach((f, i) => {
     const younger = third - THIRDS.indexOf(f.age);
     if (f.sex !== wears || younger < 0 || younger > third) return;
@@ -180,6 +266,20 @@ export function skinEven(kit, assetId, skinOf) {
   if (!skinOf || skinOf === assetId || !from || !on) return null;
   const even = from.gain.map((g, k) => g / on.gain[k]);
   return even.every((x) => Number.isFinite(x) && x > 0) ? even : null;
+}
+
+// T-3762: the shared body maps have a strong orange cast. Reduce that base cast
+// before applying each person's existing complexion tint. Keep the body's
+// luminance, and leave colour photographs/owned skin sheets at their own colour.
+// This is a reconstructed display white point, not evidence of anyone's ancestry.
+export const SKIN_WHITE_POINT = Object.freeze([0.60, 0.40, 0.30]);
+export const SKIN_BALANCE_STRENGTH = 0.5;
+export function skinColourBalance(tone) {
+  if (!Array.isArray(tone) || tone.length !== 3 || !tone.every(v => Number.isFinite(v) && v > 0)) return [1, 1, 1];
+  const weights = [0.2126, 0.7152, 0.0722];
+  const luminance = rgb => rgb.reduce((sum, v, i) => sum + v * weights[i], 0);
+  const exposure = luminance(tone) / luminance(SKIN_WHITE_POINT);
+  return SKIN_WHITE_POINT.map((v, i) => 1 + SKIN_BALANCE_STRENGTH * (v * exposure / tone[i] - 1));
 }
 
 /**
@@ -288,7 +388,45 @@ export function personVariation({ kit, key, record = null, assetId = null, scene
       else values[k] = v;
     }
   }
+  const portrait=!childBody&&age>=18&&!record?.skin&&!record?.looks?.face_pick?kit.photoPortraits?.faces.find(f=>
+    f.id===key&&f.historical.scene===String(sceneYear??record?.scene)&&f.sex===(record?.sex??asset.sex??'male')):null;
+  const photo = portrait??photoFaceFor(kit, { key, sex: record?.sex ?? asset.sex ?? 'male', age: childBody||age<18?age:record?.age?age:35,
+    own: !!face?.values || !!record?.skin, pick: record?.looks?.face_pick, complexion: record?.looks?.complexion?.drawn,
+    pool:record?.photo_pool??null,visitor:!!record?.visitor,faceOf:record?.looks?.face_of??null });
+  if (photo&&!photo.texture_only) for (const [k,v] of Object.entries(photo.values)) {
+    if (k.endsWith('.option')) option[k.slice(0,-7)] = v;
+    else values[k] = v;
+  }
+  const photoBody = kit.header.faces?.bodies?.[record?.skin_of ?? assetId] ?? kit.header.faces?.bodies?.[assetId];
+  const referenceBody = kit.header.faces?.bodies?.[photo?.base_body];
+  const actualBody = kit.header.faces?.bodies?.[assetId];
+  const ownSkin = !!(face?.values && record?.skin);
+  const colourPhoto = !!(photo && !photo.historical?.monochrome && photo.body_gain);
+  const balance = ownSkin || colourPhoto ? [1, 1, 1] : skinColourBalance(photoBody?.tone_rgb);
+  const photoRegistry=portrait?kit.photoPortraits:photo?.population==='child'?kit.photoChildren:kit?.photoFaces;
+  const page = photo && photoRegistry.pages?.[photo.page];
+  const photoLib = photo && photoBody ? {
+    url: photoRegistry.url, index: photo.index, id: photo.id, cols: photoRegistry.cols,
+    size_px: photoRegistry.size_px, tile_px: photoRegistry.tile_px, padding_px: photoRegistry.padding_px,
+    ...(photoRegistry.face_mask ? { mask: photoRegistry.face_mask } : {}),
+    gain: colourPhoto?[1,1,1]:photo.body_gain&&referenceBody
+      ?photo.body_gain.map((v,i)=>photoBody.gain[i]/referenceBody.gain[i]/v)
+      :photoBody.tone_rgb.map((v,i)=>v / Math.max(.001,photo.tone_rgb[i])),
+    lines: portrait?Math.min(1,Math.max(0,age-photo.age)/Math.max(1,age-28)):0,
+    ...(page ? { detail: { url: new URL(page.textures.full.file, photoRegistry.url).href,
+      bytes: page.textures.full.gpu_bytes_rgba8_mipmaps, index: photo.page_index,
+      cols: page.cols, size_px: page.size_px, tile_px: photoRegistry.tile_px, padding_px: photoRegistry.padding_px } } : {}),
+  } : null;
+  const library = photoLib ?? libraryFace(kit, { key, assetId, sex: record?.sex ?? asset.sex ?? 'male', age, complexion: record?.looks?.complexion?.drawn ?? null, own: !!face?.values, skinOf: record?.skin_of ?? null, pick: record?.looks?.face_pick ?? null, faceOf: record?.looks?.face_of ?? null });
+  // Carry a colour reference to the WHOLE skin. Repainting a photograph to the
+  // stock orange body, then applying its complexion again, lost the source and
+  // left the face looking pasted on. Correct the reference/actual body ratio too
+  // (a coachman may wear the same face seated and on foot).
+  const even = colourPhoto ? photo.body_gain.map((v,i)=>v*(referenceBody?.gain[i]??1)/(actualBody?.gain[i]??1))
+    : ownSkin ? null : skinEven(kit, assetId, record?.skin_of ?? null);
+  const balancedEven = (even ?? [1, 1, 1]).map((v, i) => v * balance[i]);
   return { key, assetId, sex: record?.sex ?? asset.sex ?? 'male', age, height, values, option,
+    photoFace: photoLib ? { ...photo, customize_colour:!!record?.visitor } : null,
     trace: face?.trace ?? null, grade: face?.grade ?? 'reconstructed', sceneYear,
     // T-3553: a standing collar worn lower on the neck than the body's own (`dress.collar`).
     collar: record?.dress?.collar ?? null,
@@ -296,10 +434,10 @@ export function personVariation({ kit, key, record = null, assetId = null, scene
     skin: face?.values && record?.skin ? record.skin : null,
     // ...or, with no fitted face, a face from the library (libraryFace): by the record's sex
     // and age, and the body's where the record has none; nothing of the body's skin.
-    lib: libraryFace(kit, { key, assetId, sex: record?.sex ?? asset.sex ?? 'male', age, complexion: record?.looks?.complexion?.drawn ?? null, own: !!face?.values, skinOf: record?.skin_of ?? null, pick: record?.looks?.face_pick ?? null }),
+    lib: library ? { ...library, gain: library.gain.map((v, i) => v * balance[i]) } : null,
     // ...and, for a person drawn on bodies of more than one skin, this body's skin brought to
     // the one they wear on all of them (skinEven).
-    even: face?.values && record?.skin ? null : skinEven(kit, assetId, record?.skin_of ?? null) };
+    even: balancedEven.some(v => v !== 1) ? balancedEven : null };
 }
 
 /** The axes a scope may use. */
@@ -634,6 +772,39 @@ function bodyMap(kit, mesh) {
 }
 
 /** A geometry like `src` with these positions (and its normals turned to match). */
+const bodiceNormalNeighbours = new WeakMap();
+/** T-3847: body-fitting clearance can restore a small anatomical point's sharp
+ * normal after the garment was faired. Filter that final normal field only where
+ * the fitted garment supplied a mask. Skin, eyes and every unmarked mesh are exact
+ * no-ops. The existing normal buffer and cached variant are reused. */
+export function softenBodiceNormals(src, normals) {
+  const mask = src.userData.chiBodiceDetail, n = normals.length / 3;
+  if (!(mask instanceof Float32Array) || mask.length !== n) return false;
+  let neighbours = bodiceNormalNeighbours.get(src);
+  if (!neighbours) {
+    const lists = Array.from({ length: n }, () => new Set()), index = src.index?.array;
+    for (let i = 0; i < (index?.length ?? n); i += 3) {
+      const a = index?.[i] ?? i, b = index?.[i + 1] ?? i + 1, c = index?.[i + 2] ?? i + 2;
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) { lists[p].add(q); lists[q].add(p); }
+    }
+    neighbours = lists.map(list => Uint32Array.from(list)); bodiceNormalNeighbours.set(src, neighbours);
+  }
+  const next = new Float32Array(normals.length);
+  for (let pass = 0; pass < 12; pass++) {
+    for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) {
+      const at = i * 3 + c, list = neighbours[i]; let sum = 0;
+      for (const j of list) sum += normals[j * 3 + c];
+      next[at] = normals[at] + (list.length ? 0.5 * mask[i] * (sum / list.length - normals[at]) : 0);
+    }
+    normals.set(next);
+  }
+  for (let i = 0; i < n; i++) if (mask[i]) {
+    const a = i * 3, length = Math.hypot(normals[a], normals[a + 1], normals[a + 2]) || 1;
+    normals[a] /= length; normals[a + 1] /= length; normals[a + 2] /= length;
+  }
+  return true;
+}
+
 function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = null) {
   const n = raw.length / 3, pos = src.attributes.position;
   const g = new THREE.BufferGeometry();
@@ -641,6 +812,7 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
   g.setIndex(src.index);
   for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a);
   g.morphAttributes = morphs ?? src.morphAttributes;
+  if (morphs) g.userData.chiPrivateBlink = true;
   g.morphTargetsRelative = src.morphTargetsRelative;
   for (const grp of src.groups) g.addGroup(grp.start, grp.count, grp.materialIndex);
   g.setAttribute('position', quantised(pos, out));
@@ -658,6 +830,7 @@ function variantGeometry(src, mesh, cacheKey, raw, out, before = null, morphs = 
       if (a.lengthSq() > 0.5 && b.lengthSq() > 0.5) v.applyQuaternion(turn.setFromUnitVectors(a, b));
       v.toArray(nv, i * 3);
     }
+    softenBodiceNormals(src, nv);
     g.setAttribute('normal', quantised(nrm, nv));
   }
   g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere;
@@ -806,6 +979,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
   if (like) scene.userData.chiLikenessSkin = like;
   // ...and a face from the library for a person with none of their own (libraryFace).
   else if (variation.lib) scene.userData.chiFaceSkin = variation.lib;
+  if (variation.photoFace) scene.userData.chiPhotoFace = variation.photoFace;
   // ...and the skin of the body they wear on every body they are drawn on (skinEven).
   if (!like && variation.even) scene.userData.chiSkinEven = variation.even.slice();
   // ...and who this is (a person's id, or an unnamed figure's own): human-skin.js draws an
@@ -871,6 +1045,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       remember(src, key, g);
     }
     assign(mesh, g);
+    if (g) g.userData.chiVariedSkin = true;
     nameSmile(mesh, g);
     const idx = src.index?.array ?? null;
     const after = g ? bindOf(g.attributes.position, at.q) : at.bind;

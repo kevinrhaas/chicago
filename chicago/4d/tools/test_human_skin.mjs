@@ -17,7 +17,9 @@ const threeURL = new URL('renderers/web/vendor/three-0.185.1/three.module.js', h
 // file with 'three' resolved to the vendored copy, not from a data: URL.
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'three' ? { url: threeURL, shortCircuit: true } : next(specifier, context)) });
 const THREE = await import(threeURL);
-const { surfaceFor, dressSkin, restMatrix, SKIN, EYES, AGE, restingLid, likenessLayout, likenessSheetsReady, LIKENESS, MOUTH_SHADE, DRAWN_TEETH, FRONT_VIEW, HAIR_UNDER, frontPicture, FACE_LIBRARY, libraryFaceLayout, SHEET_FETCH } = await import(new URL('renderers/web/js/human-skin.js', here));
+const { MOUTH } = await import(new URL('renderers/web/js/human-mouth.js', here));
+const { fitEyePivots, fitBlinkTargets, photoIrisGain, domeCornea, patchIrisDetail, shapeBlink, headFrame, lidEdges } = await import(new URL('renderers/web/js/human-skin.js', here));
+const { surfaceFor, dressSkin, restMatrix, SKIN, EYES, photoSclera, AGE, restingLid, likenessLayout, likenessSheetsReady, LIKENESS, MOUTH_SHADE, DRAWN_TEETH, FRONT_VIEW, HAIR_UNDER, frontPicture, FACE_LIBRARY, libraryFaceLayout, SHEET_FETCH } = await import(new URL('renderers/web/js/human-skin.js', here));
 
 const materialNames = async asset => {
   const bytes = await fs.readFile(new URL(`assets/humans/web/${asset}.glb`, here));
@@ -47,8 +49,23 @@ const eyeRoot = new THREE.Mesh(new THREE.BufferGeometry(), sclera);
 const before = sclera.color.r;
 dressSkin(eyeRoot); dressSkin(eyeRoot);
 assert.equal(sclera.roughness, EYES.roughness);
-assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v1', 'the white is shaded toward its corners');
+assert.equal(sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'the white is shaded toward its corners');
 assert(Math.abs(sclera.color.r - before * EYES.sclera_value) < 1e-9, 'the sclera is toned once');
+assert.equal(sclera.envMapIntensity, EYES.sclera_sky, 'off-white sclera receives the existing environment fill');
+assert(EYES.corner_shade > 0 && EYES.corner_shade < .3, 'corner occlusion remains soft rather than a dark eye rim');
+for (const source of [[.04,.025,.02], [.25,.24,.23], [.95,.95,.95]]) {
+  const albedo = photoSclera(source), brightness = albedo.reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  assert(brightness >= .19 && brightness <= .54 && albedo[0]/albedo[2] < 1.1, 'photographed whites remain muted and neutral across source exposure');
+}
+assert(EYES.photo_corner_shade < EYES.corner_shade, 'source eye shadows do not acquire another strong corner rim');
+for (const white of [[.04,.035,.03],[.1,.09,.08],[.8,.8,.8]]) {
+  const gain = photoIrisGain(white), correctedWhite = photoSclera(white), irisRatio = [.2,.3,.25];
+  gain.forEach((g,i) => {
+    assert(g>=.25&&g<=4, 'photographic iris correction is bounded');
+    if(g>.25&&g<4) assert(Math.abs(white[i]*irisRatio[i]*g/correctedWhite[i]-irisRatio[i])<1e-12,
+      'iris-to-white contrast survives the same exposure correction');
+  });
+}
 
 // The bind pose in metres: a quantised export folds its scale into the inverse bind matrices.
 {
@@ -70,12 +87,141 @@ assert(Math.abs(sclera.color.r - before * EYES.sclera_value) < 1e-9, 'the sclera
   assert(Math.abs(foot.y) < 1e-6 && Math.abs(top.y - 1.7) < 1e-6, `rest pose in metres from the root: ${foot.y} → ${top.y}`);
 }
 
+// T-3836: translated, quantised globes keep every rest vertex and source inverse
+// bind, but no longer orbit their old pivots when the eyes turn.
+{
+  const root = new THREE.Group(), head = new THREE.Bone(), bones = [head];
+  root.position.set(40, 2, -7); root.rotation.y = .7; root.scale.setScalar(.82);
+  root.add(head); head.position.y = 1.5;
+  const centres = [], positions = [], joints = [], weights = [];
+  const scale = .85, offset = new THREE.Vector3(0, .9, 0);
+  for (const [name, side] of [['eye_l', 1], ['eye_r', -1]]) {
+    const bone = new THREE.Bone(); bone.name = name; bone.position.set(side*.03, .1, .1); head.add(bone); bones.push(bone);
+    const c = new THREE.Vector3(side*.031, 1.59, .097); centres.push(c);
+    for (let j = 1; j < 8; j++) for (let k = 0; k < 16; k++) {
+      const a = j*Math.PI/8, t = k*Math.PI/8;
+      const p = new THREE.Vector3(Math.sin(a)*Math.cos(t), Math.sin(a)*Math.sin(t), Math.cos(a)).multiplyScalar(.012).add(c).sub(offset).divideScalar(scale);
+      positions.push(...p.toArray()); joints.push(bones.length-1, 0, 0, 0); weights.push(1, 0, 0, 0);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
+  const m = new THREE.SkinnedMesh(g, Object.assign(new THREE.MeshStandardMaterial(), {name:'eyes__sclera'})); root.add(m); root.updateMatrixWorld(true);
+  const Q = new THREE.Matrix4().makeTranslation(...offset.toArray()).scale(new THREE.Vector3(scale, scale, scale));
+  const inverses = bones.map(b => b.matrixWorld.clone().invert().multiply(root.matrixWorld).multiply(Q).multiply(m.matrixWorld.clone().invert()));
+  m.bind(new THREE.Skeleton(bones, inverses), m.matrixWorld);
+  const sourcePositions = bones.map(b => b.position.toArray());
+  const sourceInverse = inverses.map(i => i.clone()), bytes = Buffer.from(g.attributes.position.array.buffer).toString('base64');
+  const point = i => { m.skeleton.update(); return root.worldToLocal(m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld)); };
+  const before = positions.filter((_,i) => i%3===0).map((_,i) => point(i));
+  assert.equal(fitEyePivots(root), 2, 'both fitted pivots move to their globes');
+  assert.equal(fitEyePivots(root), 0, 'redressing does not move a fitted pivot again');
+  for (let i = 0; i < before.length; i++) assert(point(i).distanceTo(before[i]) < 1e-7, 'the fit changes no rest vertex');
+  assert.equal(Buffer.from(g.attributes.position.array.buffer).toString('base64'), bytes, 'shared vertex bytes are untouched');
+  inverses.forEach((m,i) => assert(m.equals(sourceInverse[i]), 'source inverse bind matrices are untouched'));
+  assert.notEqual(m.skeleton.boneInverses, inverses, 'the clone owns its corrected inverse array');
+  const mixer = new THREE.AnimationMixer(root);
+  const clip = new THREE.AnimationClip('authored-eye-positions',1,bones.slice(1).map((b,i) =>
+    new THREE.VectorKeyframeTrack(`${b.name}.position`,[0,1],[...sourcePositions[i+1],...sourcePositions[i+1]])));
+  mixer.clipAction(clip).play(); mixer.update(.3);
+  root.updateMatrixWorld(true);
+  for (let i = 0; i < before.length; i++) assert(point(i).distanceTo(before[i]) < 1e-7, 'authored position tracks cannot undo the corrected pivot');
+  for (let i = 1; i < bones.length; i++) bones[i].quaternion.setFromEuler(new THREE.Euler(.2, i===1?.4:-.4, 0));
+  root.updateMatrixWorld(true);
+  for (let i = 0; i < before.length; i++) assert(Math.abs(point(i).distanceTo(centres[joints[4*i]-1])-.012) < 1e-7, 'a turned globe keeps its centre and radius');
+  console.log('T-3836: translated quantised eye pivots, immutable rest/source binds, stable rotated globes: PASS');
+}
+
 // Splices into three's own standard shader, after a prior hook, and is idempotent.
 const compile = material => {
   const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   material.onBeforeCompile(shader, null);
   return shader;
 };
+
+// A continuous optical surface across separately exported iris/pupil discs,
+// including their duplicated UV seam. No vertex, triangle or texture is added.
+{
+  const root = new THREE.Group(); root.position.set(12, 3, -7); root.rotation.y = .4;
+  const makeDisc = (name, radii) => {
+    const p = [], n = [];
+    for (const side of [-1, 1]) for (const r of radii) for (let j = 0; j <= 32; j++) {
+      const angle = j*Math.PI/16;
+      p.push(side*.03+r*Math.cos(angle), 1.6+r*Math.sin(angle), .09);
+      n.push(0, 0, 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+    const m = new THREE.Mesh(g, Object.assign(new THREE.MeshStandardMaterial(), {name}));
+    root.add(m); return m;
+  };
+  const iris = makeDisc('eyes__iris', [.002, .0055]), pupil = makeDisc('eyes__pupil', [.002]);
+  const before = iris.geometry.attributes.position.array.slice();
+  for (const m of [iris, pupil]) {
+    assert(domeCornea(m, root)); assert.equal(domeCornea(m, root), false, 'shared eye normals are fitted once');
+    const p = m.geometry.attributes.position, n = m.geometry.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i)-Math.sign(p.getX(i))*.03, y = p.getY(i)-1.6;
+      const expected = new THREE.Vector3(x, y, Math.sqrt(EYES.cornea_radius_m**2-x*x-y*y)).normalize();
+      assert(expected.distanceTo(new THREE.Vector3().fromBufferAttribute(n,i)) < 1e-5, 'true spherical normal in metric bind space');
+    }
+  }
+  for (let side = 0; side < 2; side++) for (let j = 0; j <= 32; j++) {
+    const a = new THREE.Vector3().fromBufferAttribute(iris.geometry.attributes.normal, side*66+j);
+    const b = new THREE.Vector3().fromBufferAttribute(pupil.geometry.attributes.normal, side*33+j);
+    assert(a.distanceTo(b) < 1e-5, 'iris/pupil boundary has no reflection discontinuity');
+  }
+  assert.deepEqual(iris.geometry.attributes.position.array, before, 'optics leave silhouette and shared position bytes alone');
+  assert(patchIrisDetail(iris.material));
+  assert.equal(patchIrisDetail(iris.material), false, 'iris shader chains once');
+  assert.equal(patchIrisDetail(pupil.material), false, 'pupils retain their source material');
+  const mapped = Object.assign(new THREE.MeshStandardMaterial({map:new THREE.Texture()}), {name:'eyes__iris'});
+  assert.equal(patchIrisDetail(mapped), false, 'photographed and stock iris fibres retain their original map without another rim');
+  const s = compile(iris.material), other = Object.assign(new THREE.MeshStandardMaterial({color:0x345878}), {name:'eyes__iris'});
+  patchIrisDetail(other);
+  assert.equal(iris.material.customProgramCacheKey(), other.customProgramCacheKey(), 'eye colours share one iris program');
+  assert.equal(iris.material.map, null, 'iris detail adds no sampler');
+  assert.equal(s.fragmentShader.split('diffuseColor.rgb *= fibres * limbus;').length, 2);
+  assert(s.fragmentShader.includes('fwidth( angle )') && s.fragmentShader.includes('fwidth( r )'), 'fibres fade and rim filters at screen resolution');
+  assert(s.vertexShader.includes('vChiIrisUv = uv;'), 'detail reads the existing paired-eye UVs');
+}
+
+// r185 overrides envMapIntensity for a scene-owned map. The shader bridge must
+// keep per-surface fill, preserve draw hooks, and leave the shared sky unowned.
+{
+  const chunk = THREE.ShaderChunk.envmap_physical_pars_fragment;
+  for (const name of ['skin', 'eyes__sclera', 'eyes__iris']) {
+    const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
+    if (name.startsWith('eyes')) m.userData.chiPhotoOwned = true;
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m);
+    let calls = 0; mesh.onBeforeRender = () => { calls++; };
+    dressSkin(mesh); dressSkin(mesh);
+    const shader = compile(m), u = shader.uniforms.chiEnvironmentScale;
+    const scene = new THREE.Scene(); scene.environment = new THREE.Texture();
+    assert(u, `${name}: owns a fill scalar, not the sky texture`);
+    mesh.onBeforeRender(null, scene, null, mesh.geometry, m);
+    assert.equal(u.value, name === 'skin' ? SKIN.environment : EYES.photo_sky);
+    assert.equal(calls, 1, 'redressing chains the original callback exactly once');
+    assert.equal(m.envMap, null, 'source asset disposal cannot reach the scene sky');
+    const firstSky = scene.environment;
+    scene.environment = new THREE.Texture(); scene.environmentIntensity = .4;
+    mesh.onBeforeRender(null, scene, null, mesh.geometry, m);
+    assert.equal(u.value, name === 'skin' ? SKIN.environment : EYES.photo_sky, 'scene brightness remains the renderer’s independent multiplier');
+    assert.equal(m.envMap, null); assert.notEqual(scene.environment, firstSky);
+    const explicit = new THREE.Texture(); m.envMap = explicit;
+    mesh.onBeforeRender(null, scene, null, mesh.geometry, m);
+    assert.equal(u.value, 1, 'an explicit map already receives the material intensity');
+    assert.equal(m.envMap, explicit);
+    m.envMap = null; scene.environment = null;
+    mesh.onBeforeRender(null, scene, null, mesh.geometry, m);
+    assert.equal(u.value, 1, 'ambient-only viewers keep their existing illumination');
+    assert.equal(shader.fragmentShader.split('envMapIntensity * chiEnvironmentScale').length - 1, 2, 'diffuse and specular sky use the bridge once each');
+  }
+  assert.equal(THREE.ShaderChunk.envmap_physical_pars_fragment, chunk, 'other town materials retain the unmodified vendor shader');
+}
 const dressOne = (name, hook) => {
   const m = Object.assign(new THREE.MeshStandardMaterial(), { name });
   if (hook) { m.onBeforeCompile = hook; m.customProgramCacheKey = () => 'chicago4d-confidence'; }
@@ -86,6 +232,9 @@ const dressOne = (name, hook) => {
 };
 let priorRan = 0;
 const skin = dressOne('skin', shader => { priorRan++; shader.fragmentShader = '// prior\n' + shader.fragmentShader; });
+assert.equal(skin.envMapIntensity, SKIN.environment);
+assert(SKIN.environment > 1 && SKIN.environment < 3, 'bounded skin-only environment fill, without an added light');
+assert.equal(skin.emissive.getHex(), 0, 'skin still follows scene lighting rather than emitting light');
 const s = compile(skin);
 assert.equal(priorRan, 1, 'the prior hook runs once, first');
 assert(s.fragmentShader.includes('// prior'));
@@ -97,7 +246,7 @@ for (const marker of ['chiSkinH = ( - chiSkin.x * pore', 'roughnessFactor = clam
 // The wrapper must follow three's own definition, and the normal step the begin step.
 assert(s.fragmentShader.indexOf('#include <lights_physical_pars_fragment>') < s.fragmentShader.indexOf('void chiSkinDirect('));
 assert(s.vertexShader.includes('vChiSkinP = ( chiSkinRest * vec4( position, 1.0 ) ).xyz;'));
-assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibGain', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
+assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
   'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinRest', 'chiSkinSheen']);
 // T-3553 (Kevin, 2026-11-12: "when the sun is behind people their lips have a pink line too much"):
 // lips found in the map's own colour (the complexion divided out) and turned partway to the skin's
@@ -110,13 +259,13 @@ for (const marker of ['vec3 tex = c / max( diffuse, vec3( 1e-3 ) );', 'chiSkinLi
 assert(s.fragmentShader.indexOf('chiSkinLip = smoothstep(') < s.fragmentShader.indexOf('chiSkinCrease = chiSkinLip'), 'the lip is found before its parting is shaded');
 // T-3493: a face's look is uniforms; a body with no face frame draws no age and no brow shade.
 assert.deepEqual(s.uniforms.chiFaceLook.value.toArray(), [0, 0, 0, 0]);
-for (const marker of ['float ageH = 0.0;', 'c = mix( c, c * chiBrowTint,', 'chiSkinH = ( - chiSkin.x * pore * 0.000035 - chiSkin.y * lines * 0.00002 + grain * 0.00007 ) * ( 1.0 - chiLikeHair ) + ageH;'])
+for (const marker of ['float ageH = 0.0;', 'c = mix( c, c * chiBrowTint,', 'chiSkinH = ( - chiSkin.x * pore * 0.000035 - chiSkin.y * lines * 0.00002 + chiSkin.x * grain * 0.00007 ) * ( 1.0 - chiLikeHair ) + ageH;'])
   assert.equal(s.fragmentShader.split(marker).length, 2, `face look spliced once: ${marker}`);
 assert.equal(restingLid(null), 0);
 assert.equal(restingLid(AGE.lid_from), 0, 'no resting lid before its age');
 assert(Math.abs(restingLid(AGE.lid_full) - AGE.lid_most) < 1e-9 && restingLid(99) === AGE.lid_most, 'full by its age, no further');
 assert.deepEqual(s.uniforms.chiSkin.value.toArray(), [SKIN.pores, SKIN.lines, SKIN.mottle, SKIN.scatter]);
-assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v1', 'the key names the chain');
+assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v4', 'the key names the chain');
 assert.equal(skin.map ?? null, null, 'no texture added');
 
 const hair = dressOne('hair__makehuman_short04');
@@ -147,10 +296,12 @@ const faceMask = (u, v) => {
   assert.equal(s.uniforms.chiFaceLib.value, null, 'a plain skin reads no sheet of faces');
   assert.deepEqual(s.uniforms.chiFaceLibGain.value.toArray(), [1, 1, 1, 0], 'and wears none');
   assert.deepEqual(s.uniforms.chiFaceLibAt.value.toArray(), [0, 0, 0, 0]);
+  assert.deepEqual(s.uniforms.chiFaceLibMask.value.toArray(), [...L.centre, ...L.half]);
+  assert.deepEqual(s.uniforms.chiFaceLibEdge.value.toArray(), [L.round, L.feather]);
   for (const marker of ['if ( chiFaceLibGain.w > 0.5 ) {',
-    `vec2 fq = abs( vMapUv - vec2( ${fl(L.centre[0])}, ${fl(L.centre[1])} ) ) - vec2( ${fl(L.half[0] - L.round)}, ${fl(L.half[1] - L.round)} );`,
-    `float fd = length( max( fq, 0.0 ) ) + min( max( fq.x, fq.y ), 0.0 ) - ${fl(L.round)};`,
-    `float fa = 1.0 - smoothstep( ${fl(-L.feather)}, 0.0, fd );`,
+    'vec2 fq = abs( vMapUv - chiFaceLibMask.xy ) - ( chiFaceLibMask.zw - chiFaceLibEdge.x );',
+    'float fd = length( max( fq, 0.0 ) ) + min( max( fq.x, fq.y ), 0.0 ) - chiFaceLibEdge.x;',
+    'float fa = 1.0 - smoothstep( -chiFaceLibEdge.y, 0.0, fd );',
     `vec3 fc = texture2D( chiFaceLib, chiFaceLibAt.xy + ( vMapUv - vec2( ${fl(L.box[0])}, ${fl(L.box[1])} ) ) * chiFaceLibAt.zw ).rgb;`,
     'c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );'])
     assert.equal(s.fragmentShader.split(marker).length, 2, `the library's face, once: ${marker}`);
@@ -172,6 +323,15 @@ const faceMask = (u, v) => {
   // What human-variation.js leaves on a figure, as the shader's uniforms.
   const face = { url: 'http://example.invalid/faces.jpg', index: 7, cols: 5, size_px: [1280, 1280], tile_px: 256, gain: [1.25, 1.3, 1.4], lines: 0.6 };
   const lay = libraryFaceLayout(face);
+  const photographic = { centre: [.859375,.515625], half: [.125,.125], round: .07, feather: .035 };
+  const photoLayout = libraryFaceLayout({ ...face, mask: photographic, detail: face });
+  assert.deepEqual(photoLayout.mask, photographic);
+  assert.deepEqual(photoLayout.detail.mask, photographic, 'crowd and nearby pages cover the same forehead');
+  assert(photographic.centre[0] - photographic.half[0] + photographic.feather < .78 && L.centre[0] - L.half[0] > .78,
+    'the upper forehead wears the photo whole, beyond the former replacement boundary');
+  assert.notEqual(photoLayout.key, lay.key, 'the photo boundary is part of material identity');
+  for (const mask of [{ ...photographic, centre: [.7,.5] }, { ...photographic, half: [NaN,.1] }, { ...photographic, feather: -1 }])
+    assert.equal(libraryFaceLayout({ ...face, mask }), null, 'a malformed boundary cannot sample another atlas tile');
   assert.deepEqual(lay.at.map(x => +x.toFixed(9)), [2 * 256 / 1280, 1 * 256 / 1280, +(256 / 1280 / (u1 - u0)).toFixed(9), +(256 / 1280 / (v1 - v0)).toFixed(9)], 'the eighth face is the third of the second row');
   // The box's corner reads the tile's corner, the box's far corner the tile's far corner.
   assert(Math.abs(lay.at[0] + (u1 - u0) * lay.at[2] - 3 * 256 / 1280) < 1e-12 && Math.abs(lay.at[1] + (v1 - v0) * lay.at[3] - 2 * 256 / 1280) < 1e-12);
@@ -181,6 +341,11 @@ const faceMask = (u, v) => {
   assert.notEqual(libraryFaceLayout({ ...face, url: `${face.url}?2` }).key, lay.key, 'and so is the same place on another sheet');
   assert.notEqual(libraryFaceLayout({ ...face, gain: [1.25, 1.3, 1.5] }).key, lay.key, 'and so is another body\'s gain');
   assert.notEqual(libraryFaceLayout({ ...face, lines: 0.3 }).key, lay.key);
+  const padded = libraryFaceLayout({ ...face, padding_px: 8 });
+  assert.equal(padded.at[0], (2 * 256 + 8) / 1280, 'a padded face starts after its duplicated edge');
+  assert.equal(padded.at[2] * (u1 - u0), 240 / 1280, 'the face maps to the content, leaving its gutters out');
+  assert.notEqual(padded.key, lay.key, 'padding participates in the cached material identity');
+  for (const padding_px of [-1, NaN, 128]) assert.equal(libraryFaceLayout({ ...face, padding_px }), null);
   assert.equal(libraryFaceLayout({ ...face, lines: undefined }).lines, 1, 'a face that says nothing of its lines keeps the drawn ones');
   assert.equal(libraryFaceLayout({ ...face, lines: 7 }).lines, 1);
   for (const [why, bad] of [['none', null], ['none', undefined], ['no sheet', { ...face, url: '' }], ['the body\'s own (-1)', { ...face, index: -1 }], ['a face past the sheet', { ...face, index: 25 }],
@@ -409,7 +574,7 @@ const faceMask = (u, v) => {
       dressSkin(root, { person: 'stand_in' });
       assert.equal(root.userData.chiMouth, first, 'the same one at every rebuild');
       for (let k = 0; k < 90; k++) mouth.apply(1 / 30, { facing: true });
-      assert.equal(mesh.morphTargetInfluences[2], 1, 'and it plays the smile');
+      assert.equal(mesh.morphTargetInfluences[2], MOUTH.attention_smile, 'attention plays the small resting smile');
     }
     assert.equal(wear(head(), 'stand_in_body_0_lod0', toothed, false).root.userData.chiMouth, undefined, 'a level with no face that moves and no jaw has no mouth to play');
     const plainHead = head(), plain = wear(plainHead, 'stand_in_body_0_lod3', sheet, false);
@@ -494,11 +659,13 @@ const faceMask = (u, v) => {
       assert.equal(own[k].name, `eyes__${k}`);
     }
     const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-    for (const [k, c] of [['r', 0.42], ['g', 0.36], ['b', 0.34]]) assert(Math.abs(own.sclera.color[k] - lin(c) * 1.1) < 1e-6, 'the whites are the picture\'s colour, in the sheet\'s tone');
-    assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v1', 'shaded toward their corners as any');
+    assert.deepEqual(own.sclera.color.toArray(), photoSclera([.42,.36,.34].map(c => lin(c) * 1.1)), 'source-shaded whites become a bounded warm-neutral albedo before relighting');
+    assert.equal(own.sclera.customProgramCacheKey(), '|chicago-sclera-v2', 'shaded toward their corners as any');
     assert.equal(own.iris.envMapIntensity, EYES.like_sky, 'the cornea mirrors less sky over a picture');
-    assert(EYES.like_sky < EYES.cornea_sky);
-    assert(Math.abs(own.iris.color.r - 1.1) < 1e-9 && own.pupil.color.r === own.iris.color.r, 'the picture is the colour');
+    assert(EYES.like_sky > EYES.cornea_sky && EYES.like_sky <= EYES.photo_sky, 'photo irises retain a restrained sky reflection');
+    const balance = photoIrisGain([.42,.36,.34].map(c => lin(c)*1.1)).map(v => v*1.1);
+    own.iris.color.toArray().forEach((v,i) => assert(Math.abs(v-balance[i])<1e-9, 'the photographic iris shares its white\'s exposure correction'));
+    assert.deepEqual(own.pupil.color.toArray(),own.iris.color.toArray(),'iris and pupil keep the same source contrast');
     assert.equal(own.iris.map ?? null, null, 'with no page there is no picture to read');
     assert.equal(sharedEyes.iris.envMapIntensity, EYES.cornea_sky);
   }
@@ -558,6 +725,129 @@ const faceMask = (u, v) => {
     out.writeUInt32LE(bin.length, 20 + json.length); out.writeUInt32LE(0x004e4942, 24 + json.length); bin.copy(out, 28 + json.length);
     return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
   };
+  // T-3860: read the actual closed surface with three's normal calculator.
+  // A varying lid turn must include the skin's deformation between vertices.
+  // The previous rigidly rotated normals missed that gradient by 12–20 degrees
+  // on average. Quantized deep-fold saturation is retained within the old bytes.
+  for (const asset of ['glessner_frances_m_1904', 'glessner_john_j_1904', 'bardwell_otis_1835']) for (const lod of [0, 1]) {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bare(await fs.readFile(new URL(`assets/humans/web/${asset}.lod${lod}.glb`, here))), '');
+    const root = new THREE.Group(); root.add(gltf.scene); root.updateMatrixWorld(true);
+    let mesh; root.traverse(o => { if (o.isSkinnedMesh && o.material.name === 'skin') mesh ??= o; });
+    const g = mesh.geometry, p = g.attributes.position, n = p.count;
+    const source = Buffer.from(p.array.buffer, p.array.byteOffset, p.array.byteLength).toString('base64');
+    const targets = g.morphAttributes.normal.slice(), bytes = targets.map(t => t.array.byteLength);
+    const positions = Float32Array.from({length:n*3}, (_,i) => p.getComponent(Math.floor(i/3), i%3));
+    const surface = P => {
+      const geo = new THREE.BufferGeometry(); geo.setIndex(g.index);
+      geo.setAttribute('position', new THREE.BufferAttribute(P,3)); geo.computeVertexNormals();
+      return geo.attributes.normal;
+    };
+    const before = surface(positions), started = performance.now();
+    assert(shapeBlink(mesh, root), `${asset}/${lod}: native eyelid target found`);
+    for (const name of ['eyeBlinkLeft','eyeBlinkRight']) {
+      const id = mesh.morphTargetDictionary[name], move = g.morphAttributes.position[id], delta = g.morphAttributes.normal[id];
+      assert.equal(delta, targets[id], 'existing normal attribute reused'); assert.equal(delta.array.byteLength,bytes[id],'no additional GPU bytes');
+      const closed = Float32Array.from(positions, (v,i) => v + move.getComponent(Math.floor(i/3),i%3));
+      const after = surface(closed), error = [];
+      for (let i=0; i<n; i++) {
+        if (Math.hypot(move.getX(i),move.getY(i),move.getZ(i)) < 1e-5) continue;
+        const a = new THREE.Vector3().fromBufferAttribute(before,i).normalize(), b = new THREE.Vector3().fromBufferAttribute(after,i).normalize();
+        if(a.lengthSq()<.5 || b.lengthSq()<.5) continue;
+        const base = new THREE.Vector3().fromBufferAttribute(g.attributes.normal,i).normalize();
+        const want = base.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a,b));
+        const actual = base.clone().add(new THREE.Vector3().fromBufferAttribute(delta,i)).normalize();
+        error.push(want.angleTo(actual)*180/Math.PI);
+      }
+      error.sort((a,b)=>a-b);
+      const mean = error.reduce((a,b)=>a+b,0)/error.length, p95 = error[Math.floor(error.length*.95)];
+      assert(error.length>40 && mean<2 && p95<5,`${asset}/${lod}/${name}: closed-lid shading follows its surface, mean ${mean}, p95 ${p95}`);
+    }
+    assert.equal(Buffer.from(p.array.buffer,p.array.byteOffset,p.array.byteLength).toString('base64'),source,'rest positions unchanged');
+    assert.equal(shapeBlink(mesh,root),false,'one-time correction shared by later clones');
+    // A fitted head can enlarge the eye by 3 mm while retaining source morphs.
+    // Read the actual rim after a full blink, not the name of its target.
+    fitEyePivots(root); // same ordering as HumanActor.build: fitted globes, then fitted lids
+    const fitted = g.clone(), R = restMatrix(mesh,root), frame = headFrame(mesh,root);
+    const world = Float32Array.from({length:n*3},(_,i)=>0), point = new THREE.Vector3();
+    for(let i=0;i<n;i++) point.fromBufferAttribute(p,i).applyMatrix4(R).toArray(world,3*i);
+    const rims = lidEdges({P:world,index:g.index.array,count:n},frame);
+    // T-3864: inspect the OUTER, thick lid rim as well as the hole's
+    // boundary. The old angular turn closed the inner margin but drove the
+    // upper front rim 2–3 mm through the lower one on this actual topology.
+    let inspectedRim=0;
+    for(const side of [-1,1]) {
+      const line=up=>rims.filter(e=>e.side===side&&e.upper===up).flatMap(e=>[e.la,e.lb])
+        .map(q=>[Math.abs(q[0])/100,q[1]/100,q[2]/100]).sort((a,b)=>a[0]-b[0]);
+      const U=line(true),D=line(false),lo=Math.max(U[0][0],D[0][0]),hi=Math.min(U.at(-1)[0],D.at(-1)[0]);
+      const at=(line,x)=>{for(let j=1;j<line.length;j++)if(x<=line[j][0]){const t=(x-line[j-1][0])/Math.max(1e-9,line[j][0]-line[j-1][0]);return [x,...[1,2].map(k=>line[j-1][k]+t*(line[j][k]-line[j-1][k]))];}return line.at(-1);};
+      const move=g.morphAttributes.position[mesh.morphTargetDictionary[side>0?'eyeBlinkLeft':'eyeBlinkRight']];
+      for(let i=0;i<n;i++) {
+        point.fromArray(world,3*i).sub(frame.o);
+        const x=Math.abs(point.dot(frame.x)),y=point.dot(frame.y),z=point.dot(frame.z);
+        if(Math.sign(point.dot(frame.x))!==side||x<lo+.3*(hi-lo)||x>lo+.7*(hi-lo))continue;
+        const u=at(U,x),d=at(D,x),up=y>(u[1]+d[1])*.5,edge=up?u:d;
+        if(Math.abs(y-edge[1])>.0015||z<edge[2]+.002||z>edge[2]+.012)continue;
+        const seam=d[1]+.3*(u[1]-d[1]);
+        point.fromBufferAttribute(p,i).add(new THREE.Vector3().fromBufferAttribute(move,i)).applyMatrix4(R).sub(frame.o);
+        const closedY=point.dot(frame.y);
+        assert(up?closedY>=seam-.00025:closedY<=seam+.00025,
+          `${asset}/${lod}: thick ${up?'upper':'lower'} rim cannot cross the seam (${1000*(closedY-seam)} mm)`);
+        inspectedRim++;
+      }
+    }
+    assert(inspectedRim>=4,`${asset}/${lod}: thick lid rims independently inspected (${inspectedRim})`);
+    console.log(`T-3864 ${asset}/${lod}: ${inspectedRim} thick-rim vertices retain closure order: PASS`);
+    const upper = new Set(rims.filter(e=>e.upper).flatMap(e=>[e.a,e.b]));
+    const lower = new Set(rims.filter(e=>!e.upper).flatMap(e=>[e.a,e.b]));
+    const place=i=>[0,1,2].map(c=>Math.round(positions[3*i+c]*1e6)).join(',');
+    const upperPlaces=new Set([...upper].map(place)),lowerPlaces=new Set([...lower].map(place));
+    const enlarged = positions.slice(), back = new THREE.Matrix3().setFromMatrix4(R).invert();
+    // A real head fit moves both copies of a UV seam together.
+    for(let i=0;i<n;i++) {
+      const up=upperPlaces.has(place(i)),down=lowerPlaces.has(place(i));
+      if(up===down) continue;
+      const lift = frame.y.clone().multiplyScalar(up ? .0015 : -.0015).applyMatrix3(back);
+      enlarged[3*i]+=lift.x;enlarged[3*i+1]+=lift.y;enlarged[3*i+2]+=lift.z;
+    }
+    fitted.setAttribute('position',new THREE.BufferAttribute(enlarged,3));
+    fitted.userData.chiVariedSkin=true;delete fitted.userData.chiPrivateBlink;
+    mesh.geometry=fitted;
+    const rimGap=()=>{
+      let gap=0;
+      for(const side of [-1,1]){
+        const delta=fitted.morphAttributes.position[mesh.morphTargetDictionary[side>0?'eyeBlinkLeft':'eyeBlinkRight']];
+        const line=up=>rims.filter(e=>e.side===side&&e.upper===up).flatMap(e=>[e.a,e.b]).map(i=>{
+          point.fromArray(enlarged,3*i).add(new THREE.Vector3().fromBufferAttribute(delta,i)).applyMatrix4(R).sub(frame.o);
+          return [Math.abs(point.dot(frame.x)),point.dot(frame.y)];
+        }).sort((a,b)=>a[0]-b[0]);
+        const U=line(true),D=line(false),lo=Math.max(U[0][0],D[0][0]),hi=Math.min(U.at(-1)[0],D.at(-1)[0]);
+        const at=(line,x)=>{for(let i=1;i<line.length;i++)if(x<=line[i][0]){const t=(x-line[i-1][0])/Math.max(1e-9,line[i][0]-line[i-1][0]);return line[i-1][1]+t*(line[i][1]-line[i-1][1]);}return line.at(-1)[1];};
+        for(const t of [.3,.5,.7])gap=Math.max(gap,Math.abs(at(U,lo+t*(hi-lo))-at(D,lo+t*(hi-lo))));
+      }
+      return gap;
+    };
+    const gapBefore=rimGap(),slots=fitted.morphAttributes.position.length;
+    assert(gapBefore>.002,`${asset}/${lod}: source blink retains the fitted eye's gap (${gapBefore})`);
+    assert.equal(fitBlinkTargets(root),1);
+    const gapAfter=rimGap();
+    assert(gapAfter<.0005,`${asset}/${lod}: fitted lids close within 0.5 mm (${gapAfter})`);
+    assert.deepEqual(fitted.attributes.position.array,enlarged,'retargeting changes no resting vertex');
+    assert.equal(fitted.morphAttributes.position.length,slots,'no new GPU morph-texture layer');
+    assert.equal(fitBlinkTargets(root),0,'cached fitted blink is not rebuilt');
+    mesh.geometry=g;
+    console.log(`T-3860: ${asset}/${lod} fitted-eye closure ${(gapBefore*1000).toFixed(2)} → ${(gapAfter*1000).toFixed(3)} mm: PASS`);
+    console.log('T-3860 fitted-blink allocation',JSON.stringify({asset,lod,...fitted.userData.chiBlinkFit}));
+    console.log(`T-3860: ${asset}/${lod} closed-lid surface normals and unchanged GPU allocation: PASS (${(performance.now()-started).toFixed(1)} ms including test readers)`);
+  }
+  {
+    const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bare(await fs.readFile(new URL('assets/humans/web/glessner_john_j_1904.lod2.glb',here))), '');
+    let skin;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&o.material.name==='skin')skin??=o;});
+    skin.geometry.userData.chiVariedSkin=true;
+    const before=skin.geometry.morphAttributes;
+    assert.equal(fitBlinkTargets(gltf.scene),0,'Light without native blink slots allocates nothing');
+    assert.equal(skin.geometry.morphAttributes,before,'Light keeps its original attributes');
+    assert.equal(skin.geometry.userData.chiBlinkFit,undefined);
+  }
   // The area of a triangle inside a rectangle of the map.
   const within = (tri, [x0, y0, x1, y1]) => {
     const cut = (poly, inside, meet) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if (inside(a)) out.push(a); if (inside(a) !== inside(b)) out.push(meet(a, b)); } return out; };
@@ -625,7 +915,25 @@ const faceMask = (u, v) => {
     root.updateMatrixWorld(true);
     const all = () => { const out = []; root.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
     const before = all(), skin = before.find(o => o.isSkinnedMesh && surfaceFor(o.material) === 'skin'), body = skin.geometry;
+    skin.skeleton.update();
+    const restSkin = Array.from({length:body.attributes.position.count},(_,i)=>skin.getVertexPosition(i,new THREE.Vector3()));
     const dressed = dressSkin(root, { age: 40, person: 'someone' });
+    skin.skeleton.update();
+    let headError=0;
+    for(let i=0;i<restSkin.length;i++) headError=Math.max(headError,skin.getVertexPosition(i,new THREE.Vector3()).distanceTo(restSkin[i]));
+    assert(headError<1e-7, `${what}: eye fitting leaves every body/head vertex in place (${headError} raw units)`);
+    root.userData.chiPhotoFace = { id: 'age-detail-regression' };
+    dressSkin(root, { age: 8, person: 'someone' });
+    const childRelief = compile(skin.material).uniforms.chiSkin.value.toArray();
+    const childProgram = skin.material.customProgramCacheKey();
+    dressSkin(root, { age: 75, person: 'someone' });
+    const olderRelief = compile(skin.material).uniforms.chiSkin.value.toArray();
+    assert(childRelief[0] < .25 && olderRelief[0] <= .5 && olderRelief[0] > childRelief[0] * 2,
+      `${what}: photographed young skin keeps substantially less added relief than an older face`);
+    assert.equal(skin.material.customProgramCacheKey(), childProgram, 'age changes uniforms, keeping one skin shader');
+    assert.equal(skin.geometry, body, 'softer skin adds no vertices or child-head deformation');
+    delete root.userData.chiPhotoFace;
+    dressSkin(root, { age: 40, person: 'someone' });
     const teeth = all().filter(o => o.userData.chiTeeth === true);
     assert.equal(teeth.length, 1, `${what}: one mesh of teeth`);
     const t = teeth[0];
@@ -721,6 +1029,24 @@ const faceMask = (u, v) => {
         assert.deepEqual(compile(skin.material).uniforms.chiSkinEven.value.toArray(), [1, 1, 1], `${what}: ${JSON.stringify(bad)} brings nothing`);
       }
       delete root.userData.chiSkinEven;
+      // T-3881: native exposed skin uses the colour reference's own complexion.
+      // This is a uniform of the existing program, not another texture/draw.
+      const originalPositions=skin.geometry.attributes.position.array.slice(),originalMap=skin.material.map;
+      for(const tone of [[.43,.25,.20],[.12,.065,.035]]) {
+        root.userData.chiPhotoFace={id:'skin-calibration-reference',tone_rgb:tone};
+        dressSkin(root,{age:34,person:'colour-reference'});
+        const compiled=compile(skin.material);
+        assert.deepEqual(compiled.uniforms.chiFaceLibTone.value.toArray(),[...tone,1],`${what}: neck/body carries this reference's measured tone`);
+        assert(compiled.fragmentShader.indexOf('c = target * clamp( value, 0.85, 1.15 );')<compiled.fragmentShader.indexOf('c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );'),'native-body calibration must precede the photographic face');
+        assert.equal(skin.material.map,originalMap,'skin calibration adds no texture');
+        assert.deepEqual(skin.geometry.attributes.position.array,originalPositions,'skin calibration does not reshape the person');
+      }
+      root.userData.chiPhotoFace.historical={monochrome:true};
+      dressSkin(root,{age:34,person:'monochrome-reference'});
+      assert.equal(compile(skin.material).uniforms.chiFaceLibTone.value.w,0,'a monochrome scan cannot supply body hue');
+      delete root.userData.chiPhotoFace;
+      dressSkin(root,{age:70,person:'someone'});
+      assert.deepEqual(compile(skin.material).uniforms.chiFaceLibTone.value.toArray(),[0,0,0,0],'stock skin keeps its original palette');
     }
     // A sheet with its own teeth takes the drawn ones away.
     if (lod === 0) {
@@ -863,11 +1189,13 @@ const faceMask = (u, v) => {
 }
 // Every person, not only drivers: humans.js dresses each body it builds.
 const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'utf8');
-assert(/import \{ dressSkin(, restingLid)? \} from '\.\/human-skin\.js';/.test(humans), 'humans.js imports dressSkin');
+assert(/import \{ dressSkin(, dressPhotoLooks)?(, restingLid)? \} from '\.\/human-skin\.js';/.test(humans), 'humans.js imports dressSkin');
 // T-3412 put per-person variation between the clone and the dressing, so the window
 // allows build()'s whole preamble, not just the lines that were there first.
 assert(/const scene = cloneSkinned\(gltf\.scene\);[\s\S]{0,1700}dressSkin\(scene[,)]/.test(humans), 'build() dresses the clone');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
+assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),
+  'eye pivots and fitted blink targets wait for late tailoring and precede skeleton sharing');
 assert(/faces\.push\(hair\.face\)/.test(humans), 'brows and lashes move with the face');
 console.log('human-skin: skin, hair and eyes only, no texture but a person\'s own sheet or a face of the library\'s, spliced at every anchor, chained key, rest pose in metres, every body: PASS');

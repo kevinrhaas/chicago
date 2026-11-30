@@ -1,0 +1,1270 @@
+{
+ "format": "chicago4d_photo_people_audit_v1",
+ "ticket": "T-3861",
+ "not_a_reading": "Exact-ID coverage inventory of existing committed metadata; no new identification or archival reading.",
+ "limits": [
+  "Generic photographic faces are not historical likenesses.",
+  "Compiled people are not a count of actors loaded at once.",
+  "Publication dates are not necessarily photographic exposure dates.",
+  "A mapped portrait does not certify a perfect match or unseen angles.",
+  "Generated angles, colour inferred from monochrome and changes of age remain reconstruction."
+ ],
+ "summary": {
+  "1812": {
+   "compiled_people": 804,
+   "by_kind": {
+    "missing": 804
+   },
+   "active_mapped": 0,
+   "stored_unmapped": 2,
+   "available_unmapped": 2
+  },
+  "1835": {
+   "compiled_people": 2834,
+   "by_kind": {
+    "missing": 2834
+   },
+   "active_mapped": 0,
+   "stored_unmapped": 0,
+   "available_unmapped": 1
+  },
+  "1871": {
+   "compiled_people": 3564,
+   "by_kind": {
+    "missing": 3564
+   },
+   "active_mapped": 0,
+   "stored_unmapped": 0,
+   "available_unmapped": 0
+  },
+  "1904": {
+   "compiled_people": 427,
+   "by_kind": {
+    "own_portrait": 20,
+    "owner_reference": 4,
+    "stand_in": 5,
+    "missing": 398
+   },
+   "active_mapped": 28,
+   "stored_unmapped": 0,
+   "available_unmapped": 0
+  }
+ },
+ "people": [
+  {
+   "year": "1904",
+   "id": "pa1904_field_mrs_marshall_jr",
+   "name": "Albertine Huck Field",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_field_marshall_jr.json",
+   "skin": null,
+   "source": "chicago_tribune_society_women_1907",
+   "source_date": "1907-03-03",
+   "describes_date": "1907",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://lib.msu.edu/branches/dmc/tribune/detail.jsp?id=9696",
+   "scene_age": 32,
+   "scene_age_basis": {
+    "years": 32,
+    "grade": "inferred",
+    "sources": [
+     "geneanet_field_family_dates"
+    ],
+    "basis": "born 1872 (the person's record)"
+   },
+   "reference_age": 35,
+   "age_note": "Approximate age at 1907 publication, from an inferred birth date; the undated exposure may be earlier. The scene figure uses the 1904 age.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_field_mrs_marshall_jr_portrait.jpg",
+    "caption": "Albertine Huck Field, Chicago Sunday Tribune, 3 March 1907, p. 4. MSU Libraries. Published three years after the scene.",
+    "grade": "attested",
+    "why": "Captioned on the original newspaper page; the modeled face uses the inferred 1904 age, with unseen depth and colours reconstructed."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_shipman_daniel_b",
+   "name": "Daniel B. Shipman",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_shipman_daniel_b.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 74,
+   "scene_age_basis": {
+    "years": 74,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1830 (the person's record)"
+   },
+   "reference_age": 72,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_shipman_daniel_b_portrait.jpg",
+    "caption": "Daniel B. Shipman, undated photograph published in Men of Illinois (1902), p. 278.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_buckingham_e",
+   "name": "Ebenezer Buckingham",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_buckingham_e.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 75,
+   "scene_age_basis": {
+    "years": 75,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902",
+     "leonard_book_of_chicagoans_1905"
+    ],
+    "basis": "born 1829-01-16 (the person's record)"
+   },
+   "reference_age": 73,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_buckingham_e_portrait.jpg",
+    "caption": "E. Buckingham, undated photograph published in Men of Illinois (1902), p. 103.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_keith_elbridge_g",
+   "name": "Elbridge G. Keith",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_keith_elbridge_g.json",
+   "skin": null,
+   "source": "glessner_commercial_club_1910_keith_plate",
+   "source_date": "1910",
+   "describes_date": "1910",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/commercialclubof00gles",
+   "scene_age": 63,
+   "scene_age_basis": {
+    "years": 63,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902"
+    ],
+    "basis": "born 1840-07-16 (the person's record)"
+   },
+   "reference_age": 50,
+   "age_note": "Undated portrait; age is an approximate modelling estimate from the period of the plate. Scene age uses the separately sourced birth date. The printed presidency year for Keith is not a photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_keith_elbridge_g_portrait.jpg",
+    "caption": "Elbridge G. Keith, undated portrait published 1910, p. 77, lower right.",
+    "grade": "attested",
+    "why": "Identity checked against the printed caption/signature and household biography. Colours and unseen form remain reconstructed."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_pike_eugene_s",
+   "name": "Eugene S. Pike",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_pike_eugene_s.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 68,
+   "scene_age_basis": {
+    "years": 68,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902"
+    ],
+    "basis": "born 1835-10-05 (the person's record)"
+   },
+   "reference_age": 67,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_pike_eugene_s_portrait.jpg",
+    "caption": "Eugene S. Pike, undated photograph published in Men of Illinois (1902), p. 58.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_otis_f_r",
+   "name": "F. R. Otis",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_otis_f_r.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 79,
+   "scene_age_basis": {
+    "years": 79,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902"
+    ],
+    "basis": "born 1825-02-10 (the person's record)"
+   },
+   "reference_age": 77,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_otis_f_r_portrait.jpg",
+    "caption": "F. R. Otis, undated photograph published in Men of Illinois (1902), p. 464.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_lowden_frank_orren",
+   "name": "Frank Orren Lowden",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_lowden_frank_orren.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 43,
+   "scene_age_basis": {
+    "years": 43,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902",
+     "leonard_book_of_chicagoans_1905"
+    ],
+    "basis": "born 1861-01-26 (the person's record)"
+   },
+   "reference_age": 41,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_lowden_frank_orren_portrait.jpg",
+    "caption": "Frank Orren Lowden, undated photograph published in Men of Illinois (1902), p. 173.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_gorton_frank_s",
+   "name": "Frank S. Gorton",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_gorton_frank_s.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 56,
+   "scene_age_basis": {
+    "years": 56,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902",
+     "leonard_book_of_chicagoans_1905"
+    ],
+    "basis": "born 1847-08-01 (the person's record)"
+   },
+   "reference_age": 55,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_gorton_frank_s_portrait.jpg",
+    "caption": "Frank S. Gorton, undated photograph published in Men of Illinois (1902), p. 134.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_mckinlock_george_a",
+   "name": "George A. McKinlock",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_mckinlock_george_a.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 29.028494742698967,
+   "scene_age_basis": "No scene age stated; runtime uses a seeded appearance estimate",
+   "reference_age": 50,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_mckinlock_george_a_portrait.jpg",
+    "caption": "George A. McKinlock, undated photograph published in Men of Illinois (1902), p. 283.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": [
+    "Scene age is not attested; reference age and seeded appearance need review"
+   ]
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_meeker_mrs_arthur",
+   "name": "Grace Murray Meeker",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_meeker_arthur.json",
+   "skin": null,
+   "source": "chicago_tribune_society_women_1907",
+   "source_date": "1907-03-03",
+   "describes_date": "1907",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://lib.msu.edu/branches/dmc/tribune/detail.jsp?id=9696",
+   "scene_age": 35,
+   "scene_age_basis": {
+    "years": 35,
+    "grade": "inferred",
+    "sources": [
+     "jane_addams_grace_murray_meeker"
+    ],
+    "basis": "born 1869-03-21 (the person's record)"
+   },
+   "reference_age": 37,
+   "age_note": "Approximate age at 1907 publication, from an inferred birth date; the undated exposure may be earlier. The scene figure uses the 1904 age.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_meeker_mrs_arthur_portrait.jpg",
+    "caption": "Grace Murray Meeker, Chicago Sunday Tribune, 3 March 1907, p. 4. MSU Libraries. Published three years after the scene.",
+    "grade": "attested",
+    "why": "Captioned on the original newspaper page; the modeled face uses the inferred 1904 age, with unseen depth and colours reconstructed."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_pullman_mrs_george_m",
+   "name": "Harriet Sanger Pullman",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_pullman_mrs_george_m.json",
+   "skin": null,
+   "source": "harris_ewing_pullman_1908",
+   "source_date": "1908",
+   "describes_date": "1908",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://www.loc.gov/pictures/item/90710921/",
+   "scene_age": 62,
+   "scene_age_basis": {
+    "years": 62,
+    "grade": "attested",
+    "sources": [
+     "smithsonian_harriet_sanger_pullman"
+    ],
+    "basis": "born 1842-04-18 (the person's record)"
+   },
+   "reference_age": 66,
+   "age_note": "1908 photograph; born April 1842. Exact day of exposure is unknown. The figure uses age 62 in July 1904.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_pullman_mrs_george_m_portrait.jpg",
+    "caption": "Harriet Sanger Pullman, Harris & Ewing, 1908. Library of Congress. Four years after the scene.",
+    "grade": "attested",
+    "why": "Catalogue identity cross-checked with the Glessner House Museum account of Florence Lowden’s mother. The modeled face uses her age in 1904; unseen form remains reconstructed."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_walker_henry_h",
+   "name": "Henry H. Walker",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_walker_henry_h.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 56.26670287363231,
+   "scene_age_basis": "No scene age stated; runtime uses a seeded appearance estimate",
+   "reference_age": 50,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_walker_henry_h_portrait.jpg",
+    "caption": "Henry H. Walker, undated photograph published in Men of Illinois (1902), p. 470.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": [
+    "Scene age is not attested; reference age and seeded appearance need review"
+   ]
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_shortall_john_g",
+   "name": "John G. Shortall",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_shortall_john_g.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 65,
+   "scene_age_basis": {
+    "years": 65,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902",
+     "leonard_book_of_chicagoans_1905"
+    ],
+    "basis": "born 1838-09-20 (the person's record)"
+   },
+   "reference_age": 64,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_shortall_john_g_portrait.jpg",
+    "caption": "John G. Shortall, undated photograph published in Men of Illinois (1902), p. 191.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_clark_john_m",
+   "name": "John M. Clark",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_clark_john_m.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 67,
+   "scene_age_basis": {
+    "years": 67,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902",
+     "leonard_book_of_chicagoans_1905"
+    ],
+    "basis": "born 1836-08-01 (the person's record)"
+   },
+   "reference_age": 66,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_clark_john_m_portrait.jpg",
+    "caption": "John M. Clark, undated photograph published in Men of Illinois (1902), p. 474.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_young_lawrence_a",
+   "name": "Lawrence A. Young",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_young_lawrence_a.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 34,
+   "scene_age_basis": {
+    "years": 34,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902"
+    ],
+    "basis": "born 1870 (the person's record)"
+   },
+   "reference_age": 32,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_young_lawrence_a_portrait.jpg",
+    "caption": "Lawrence A. Young, undated photograph published in Men of Illinois (1902), p. 203.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_field_marshall",
+   "name": "Marshall Field",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_field_marshall.json",
+   "skin": null,
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "scene_age": 68,
+   "scene_age_basis": {
+    "years": 68,
+    "grade": "attested",
+    "sources": [
+     "witherspoon_men_of_illinois_1902",
+     "leonard_book_of_chicagoans_1905"
+    ],
+    "basis": "born 1835-08-18 (the person's record)"
+   },
+   "reference_age": 67,
+   "age_note": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_field_marshall_portrait.jpg",
+    "caption": "Marshall Field, undated photograph published in Men of Illinois (1902), p. 353.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_kimball_william_w",
+   "name": "William W. Kimball",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_kimball_william_w.json",
+   "skin": null,
+   "source": "hall_successful_men_1896",
+   "source_date": "1896",
+   "describes_date": "1896",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/americassuccessf02hallrich",
+   "scene_age": 76,
+   "scene_age_basis": {
+    "years": 76,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1828 (the person's record)"
+   },
+   "reference_age": 68,
+   "age_note": "Undated portrait; age is an approximate modelling estimate from the period of the plate. Scene age uses the separately sourced birth date. The printed presidency year for Keith is not a photographic date.",
+   "stand_in": null,
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_kimball_william_w_portrait.jpg",
+    "caption": "William W. Kimball, undated portrait published 1896, plate facing p. 461.",
+    "grade": "attested",
+    "why": "Identity checked against the printed caption/signature and household biography. Colours and unseen form remain reconstructed."
+   },
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_stirling_william_r_c1900_alice_m_sterling",
+   "name": "Alice M. Stirling",
+   "kind": "owner_reference",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_stirling_william_r.json",
+   "skin": "data/humans/variation/skins/pa1904_stirling_william_r_c1900_alice_m_sterling.json",
+   "source": "owner_stirling_alice_turnaround_2026_11_28",
+   "source_date": "2026-11-28",
+   "describes_date": "1904 (reconstructed appearance only)",
+   "rights": "cleared",
+   "asset_use": "texture",
+   "source_url": "https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/assets/authored/humans/stirling_turnarounds_3848/alice_period.png",
+   "scene_age": 20,
+   "scene_age_basis": {
+    "years": 20,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1884 (the person's record)"
+   },
+   "reference_age": 20,
+   "age_note": "Reference model age for fitting; the resident’s scene age stays in the population record.",
+   "stand_in": {
+    "label": "STAND-IN · owner-chosen model",
+    "card_note": "The owner chose this reference model for Alice May Stirling. Revised generated views and period styling are reconstructed, not an image of the historical person."
+   },
+   "stored_portrait": null,
+   "archived_atlas": true,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_glessner_john_j_c1900_august_billings",
+   "name": "August Billings",
+   "kind": "stand_in",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "vbg_vmvp3391_nordstrom_kusk_1903",
+   "source_date": "1903",
+   "describes_date": "1903",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://digitaltmuseum.se/021015684767",
+   "scene_age": 29,
+   "scene_age_basis": {
+    "years": 29,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1875 (the person's record)"
+   },
+   "reference_age": 27,
+   "age_note": "The record gives no age; he looks to be in his late twenties, so 27 is a reading of the picture. The renderer's ageing pair takes the face to August Billings's own 29 at the scene date.",
+   "stand_in": {
+    "label": "STAND-IN, NOT AUGUST BILLINGS",
+    "card_note": "No photograph of August Billings is known. This is a stand-in: Nordström, a young Swedish coachman photographed in Vänersborg in 1903, of about August Billings's age and country, a coachman where August was a stable helper. His face is the model's guide; it is not August Billings."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_glessner_john_j_c1900_charles_nelson",
+   "name": "Charles Nelson",
+   "kind": "stand_in",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "vlm_blom_p157_kusken_kalen",
+   "source_date": "undated",
+   "describes_date": "undated",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://digitaltmuseum.se/021017894192",
+   "scene_age": 56,
+   "scene_age_basis": {
+    "years": 56,
+    "grade": "inferred",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1848 (the person's record)"
+   },
+   "reference_age": 55,
+   "age_note": "The record gives no date and no age; he looks to be in his fifties, so 55 is a reading of the picture. The renderer's ageing pair takes the face to Charles Nelson's own 56 at the scene date.",
+   "stand_in": {
+    "label": "STAND-IN, NOT CHARLES NELSON",
+    "card_note": "No photograph of Charles Nelson is known. This is a stand-in: Kalén, a Swedish coachman photographed in livery by Ernst Blom, a man of about Charles Nelson's age, country and work. The negative is undated and may be later than 1904. His face is the model's guide; it is not Charles Nelson."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_glessner_john_j_c1900_christine_nelson",
+   "name": "Christine Nelson",
+   "kind": "stand_in",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "bhm_umfa53226_1855_hembitrade_anna_akerman",
+   "source_date": "1890-1895",
+   "describes_date": "1890-1895",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://digitaltmuseum.se/011014307649",
+   "scene_age": 31,
+   "scene_age_basis": {
+    "years": 31,
+    "grade": "inferred",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1873 (the person's record)"
+   },
+   "reference_age": 30,
+   "age_note": "Born 1863 by the card and photographed in 1890-1895, she was 27 to 32; 30 is the middle. The renderer's ageing pair takes the face to Christine Nelson's own 31 at the scene date.",
+   "stand_in": {
+    "label": "STAND-IN, NOT CHRISTINE NELSON",
+    "card_note": "No photograph of Christine Nelson is known. This is a stand-in: Anna Åkerman, a Swedish housemaid photographed in Uddevalla about 1890-1895 at about thirty, close to Christine Nelson's age, country and work. Her face is the model's guide; it is not Christine Nelson."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_stirling_william_r_c1900_dorothy_sterling",
+   "name": "Dorothy Sterling",
+   "kind": "owner_reference",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_stirling_william_r.json",
+   "skin": "data/humans/variation/skins/pa1904_stirling_william_r_c1900_dorothy_sterling.json",
+   "source": "owner_stirling_dorothy_turnaround_2026_11_28",
+   "source_date": "2026-11-28",
+   "describes_date": "1904 (reconstructed appearance only)",
+   "rights": "cleared",
+   "asset_use": "texture",
+   "source_url": "https://github.com/kevinrhaas/chicago/blob/dev/chicago/4d/assets/authored/humans/stirling_turnarounds_3848/dorothy_period.png",
+   "scene_age": 19,
+   "scene_age_basis": {
+    "years": 19,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1885 (the person's record)"
+   },
+   "reference_age": 19,
+   "age_note": "Reference model age for fitting; the resident’s scene age stays in the population record.",
+   "stand_in": {
+    "label": "STAND-IN · owner-chosen model",
+    "card_note": "The owner chose this reference model for Dorothy Sterling. Revised generated views and period styling are reconstructed, not an image of the historical person."
+   },
+   "stored_portrait": null,
+   "archived_atlas": true,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "glessner_frances_m",
+   "name": "Frances M. Glessner",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "chm_ichi_061818_frances_glessner_conservatory_1892",
+   "source_date": "1892-03-04",
+   "describes_date": "1892-03-04",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://images.chicagohistory.org/asset/25064",
+   "scene_age": 56,
+   "scene_age_basis": {
+    "years": 56,
+    "grade": "attested",
+    "sources": [
+     "glessner_house_family_page"
+    ],
+    "basis": "born 1848-01-01 (the person's record)"
+   },
+   "reference_age": 44,
+   "age_note": "The photograph is dated 4 March 1892 by the museum's record; born in 1848, she was 44. It is fitted as her face's shape: the renderer's ageing pair takes her to 56 at the scene date, as it does for every face.",
+   "stand_in": null,
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "glessner_john_j",
+   "name": "John J. Glessner",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "glessner_commercial_club_1910_presidents_plate",
+   "source_date": "1910",
+   "describes_date": "1910",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/commercialclubof00gles/page/n94/mode/1up",
+   "scene_age": 61,
+   "scene_age_basis": {
+    "years": 61,
+    "grade": "attested",
+    "sources": [
+     "habs_glessner_house_il_1015_data_pages"
+    ],
+    "basis": "born 1843 (the person's record)"
+   },
+   "reference_age": 61,
+   "age_note": "The photograph is undated and was printed in 1910, when he was 67. It is fitted as his face at the scene date (61, from born 1843): between 61 and 67 the renderer's ageing pair moves these landmarks by under a millimetre, far inside the marks' uncertainty.",
+   "stand_in": null,
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_glessner_john_j_c1900_kate_ryan",
+   "name": "Kate Ryan",
+   "kind": "stand_in",
+   "mapped": true,
+   "compiled": true,
+   "active": false,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "loc_stereo_1s27248_achill_spinning_wheel_1903",
+   "source_date": "c1903",
+   "describes_date": "1903",
+   "rights": "no_known_restrictions",
+   "asset_use": "geometry",
+   "source_url": "https://www.loc.gov/item/2005694760/",
+   "scene_age": 54,
+   "scene_age_basis": {
+    "years": 54,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1850 (the person's record)"
+   },
+   "reference_age": 55,
+   "age_note": "The stand-in is unnamed and her age is not recorded; she looks to be in her fifties, so 55 is a reading of the picture. The renderer's ageing pair takes the face to Kate Ryan's own 54 at the scene date.",
+   "stand_in": {
+    "label": "STAND-IN, NOT KATE RYAN",
+    "card_note": "No photograph of Kate Ryan is known. This is a stand-in: an unnamed Irish woman photographed at her spinning wheel on Achill Island in 1903, of about Kate Ryan's age and from her country. Her face is the model's guide; it is not Kate Ryan."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "glessner_williamson_martha_l",
+   "name": "Martha L. (Mattie) Williamson",
+   "kind": "own_portrait",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "glessner_blog_mattie_williamson_portrait_1890s",
+   "source_date": "1890s",
+   "describes_date": "1890s",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://glessnerhouse.blogspot.com/2020/03/mattie-williamson-glessners-beloved-cook.html",
+   "scene_age": 44,
+   "scene_age_basis": {
+    "years": 44,
+    "grade": "attested",
+    "sources": [
+     "glessner_house_blog_mattie_williamson_2020"
+    ],
+    "basis": "born 1859-10-23 (the person's record)"
+   },
+   "reference_age": 36,
+   "age_note": "The portrait is captioned 'in the 1890s'; her leg-o'-mutton sleeves date it to about 1893-1897, and she was born in October 1859, so she was about 36. The renderer's ageing pair takes her to 44 at the scene date.",
+   "stand_in": null,
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_glessner_john_j_c1900_mary_reynolds",
+   "name": "Mary Reynolds",
+   "kind": "stand_in",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_glessner_john_j.json",
+   "skin": null,
+   "source": "loc_cph_3b15107_ge_house_maid_ironing_1908",
+   "source_date": "1908",
+   "describes_date": "1908",
+   "rights": "no_known_restrictions",
+   "asset_use": "geometry",
+   "source_url": "https://www.loc.gov/item/2004665710/",
+   "scene_age": 33,
+   "scene_age_basis": {
+    "years": 33,
+    "grade": "inferred",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1871 (the person's record)"
+   },
+   "reference_age": 25,
+   "age_note": "The stand-in is unnamed and her age is not recorded; she looks to be in her twenties, so 25 is a reading of the picture. The renderer's ageing pair takes the face to Mary Reynolds's own 33 at the scene date.",
+   "stand_in": {
+    "label": "STAND-IN, NOT MARY REYNOLDS",
+    "card_note": "No photograph of Mary Reynolds is known. This is a stand-in: an unnamed house maid photographed in 1908 for a General Electric advertisement, a woman of about her age and work. Her face is the model's guide; it is not Mary Reynolds."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_grey_mrs_w_l",
+   "name": "Sarah Grey",
+   "kind": "owner_reference",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_grey_w_l.json",
+   "skin": "data/humans/variation/skins/pa1904_grey_mrs_w_l.json",
+   "source": "owner_grey_likeness_sarah_2026",
+   "source_date": "not recorded",
+   "describes_date": "not recorded; styled as a portrait of about 1895-1905",
+   "rights": "cleared",
+   "asset_use": "texture",
+   "source_url": "https://github.com/kevinrhaas/chicago-evidence/blob/4c262dd37f52a0e783cd17fd23ecba849a49e5e9/evidence/grey-likenesses-2026-11-12/pa1904_grey_mrs_w_l/owner_sarah_grey_likeness.png",
+   "scene_age": {
+    "years": 54,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1850 (the person's record)"
+   },
+   "scene_age_basis": {
+    "years": 54,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1850 (the person's record)"
+   },
+   "reference_age": 45,
+   "age_note": "The picture is undated and its sitter unnamed; the sitter looks about 45. The owner gave it as Sarah Grey's likeness for 1904, when Sarah was 54 (1900 census). The face is fitted as a face of 45, and the figure is drawn at that age (`likeness.drawn_age`), so the town shows the portrait's face rather than one aged 9 years past it; the person's record keeps 54.",
+   "stand_in": {
+    "label": "STAND-IN, NOT SARAH GREY",
+    "card_note": "No photograph of Sarah Grey is known. This is a stand-in the project's owner chose as her likeness: a sepia portrait of a woman in a dark day dress with a lace collar and a cameo brooch, her hair drawn up to a knot on the crown. Its sitter is not recorded. Her face, hair and dress are the model's guide; it is not Sarah Grey. The figure's skin, hair and eyes are photographs of the same stand-in, taken from the front, both sides and behind; her smile and the teeth it shows are from another photograph of the stand-in, smiling, taken on another occasion."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_grey_w_l",
+   "name": "William L. Grey",
+   "kind": "owner_reference",
+   "mapped": true,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons.json",
+   "record": "data/residents_1904/households/hh_grey_w_l.json",
+   "skin": "data/humans/variation/skins/pa1904_grey_w_l.json",
+   "source": "owner_grey_likeness_william_2026",
+   "source_date": "not recorded",
+   "describes_date": "not recorded; styled as a portrait of about 1895-1905",
+   "rights": "cleared",
+   "asset_use": "texture",
+   "source_url": "https://github.com/kevinrhaas/chicago-evidence/blob/4c262dd37f52a0e783cd17fd23ecba849a49e5e9/evidence/grey-likenesses-2026-11-12/pa1904_grey_w_l/owner_william_grey_likeness.png",
+   "scene_age": {
+    "years": 64,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1840 (the person's record)"
+   },
+   "scene_age_basis": {
+    "years": 64,
+    "grade": "attested",
+    "sources": [
+     "census_1900_chicago_t623_roll245"
+    ],
+    "basis": "born 1840 (the person's record)"
+   },
+   "reference_age": 50,
+   "age_note": "The picture is undated and its sitter unnamed; the sitter looks about 50. The owner gave it as William L. Grey's likeness for 1904, when William was 64 (1900 census). The face is fitted as a face of 50, and the figure is drawn at that age (`likeness.drawn_age`), so the town shows the portrait's face rather than one aged 14 years past it; the person's record keeps 64.",
+   "stand_in": {
+    "label": "STAND-IN, NOT WILLIAM L. GREY",
+    "card_note": "No photograph of William L. Grey is known. This is a stand-in the project's owner chose as his likeness: a sepia portrait of a broad, full-bearded man with wavy hair worn long and swept back, in a dark three-piece suit with a watch chain. Its sitter is not recorded. His face, hair and dress are the model's guide; it is not William Grey. The figure's skin, hair and eyes are photographs of the same stand-in, taken from the front, both sides and behind."
+   },
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": []
+  },
+  {
+   "year": "1812",
+   "id": "robinson_alexander",
+   "name": "Alexander Robinson (Che-che-pin-qua)",
+   "kind": "missing",
+   "mapped": false,
+   "compiled": false,
+   "active": false,
+   "alias_of": null,
+   "record": "data/residents_1812/households/hh_robinson_alexander_1812.json",
+   "stored_portrait": {
+    "image": "humans/web/portraits/robinson_kirkland_1893.jpg",
+    "caption": "Alexander Robinson (in old age), chief of the Pottowatomies, Chippewas, and others: Kirkland 1893",
+    "source_id": "kirkland_1893_chicago_massacre",
+    "grade": "attested",
+    "why": "His own likeness, late in life (he died in 1872): his face, not his dress of 1812."
+   },
+   "source": "kirkland_1893_chicago_massacre",
+   "source_date": "1893",
+   "describes_date": "Chicago and the first Fort Dearborn, 1803-1812, and the finding of the bones in 1891",
+   "rights": "public_domain",
+   "asset_use": "text_only",
+   "source_url": "https://www.gutenberg.org/ebooks/59624",
+   "flags": [
+    "Stored portrait; no compiled person binding in this year",
+    "Portrait date and scene age need review",
+    "Current source record permits text only"
+   ]
+  },
+  {
+   "year": "1812",
+   "id": "shabbona",
+   "name": "Shabbona",
+   "kind": "missing",
+   "mapped": false,
+   "compiled": false,
+   "active": false,
+   "alias_of": null,
+   "record": "data/residents_1812/households/hh_shabbona_1812.json",
+   "stored_portrait": {
+    "image": "humans/web/portraits/shabbona_kirkland_1893.jpg",
+    "caption": "Shaubena in old age (about 1856): Kirkland 1893",
+    "source_id": "kirkland_1893_chicago_massacre",
+    "grade": "attested",
+    "why": "His own likeness, some forty-four years after 1812: the face he was known by late in life, not his dress of 1812."
+   },
+   "source": "kirkland_1893_chicago_massacre",
+   "source_date": "1893",
+   "describes_date": "Chicago and the first Fort Dearborn, 1803-1812, and the finding of the bones in 1891",
+   "rights": "public_domain",
+   "asset_use": "text_only",
+   "source_url": "https://www.gutenberg.org/ebooks/59624",
+   "flags": [
+    "Stored portrait; no compiled person binding in this year",
+    "Portrait date and scene age need review",
+    "Current source record permits text only"
+   ]
+  },
+  {
+   "year": "1835",
+   "id": "robinson_alexander",
+   "name": "Alexander Robinson (Che-che-pin-qua)",
+   "kind": "missing",
+   "mapped": false,
+   "compiled": true,
+   "active": true,
+   "registry": "assets/humans/web/hm08_variation_persons_1835.json",
+   "record": "data/residents/households/hh_robinson_alexander.json",
+   "skin": null,
+   "source": null,
+   "source_date": null,
+   "describes_date": null,
+   "rights": null,
+   "asset_use": null,
+   "source_url": null,
+   "scene_age": {
+    "band": [
+     70,
+     79
+    ],
+    "grade": "inferred"
+   },
+   "scene_age_basis": {
+    "band": [
+     70,
+     79
+    ],
+    "grade": "inferred"
+   },
+   "reference_age": null,
+   "age_note": null,
+   "stand_in": null,
+   "stored_portrait": null,
+   "archived_atlas": false,
+   "flags": [
+    "Same-ID portrait exists on another year card; verify identity and age before mapping"
+   ],
+   "available_portrait_references": [
+    {
+     "card_year": "1812",
+     "portrait": {
+      "image": "humans/web/portraits/robinson_kirkland_1893.jpg",
+      "caption": "Alexander Robinson (in old age), chief of the Pottowatomies, Chippewas, and others: Kirkland 1893",
+      "source_id": "kirkland_1893_chicago_massacre",
+      "grade": "attested",
+      "why": "His own likeness, late in life (he died in 1872): his face, not his dress of 1812."
+     }
+    }
+   ]
+  },
+  {
+   "year": "1904",
+   "id": "pa1904_walker_henry_h_at_1720",
+   "name": "Henry H. Walker",
+   "kind": "linked_card",
+   "mapped": false,
+   "compiled": false,
+   "active": false,
+   "alias_of": "pa1904_walker_henry_h",
+   "record": "data/residents_1904/households/hh_walker_mrs_james_m.json",
+   "stored_portrait": {
+    "image": "humans/web/portraits/pa1904_walker_henry_h_portrait.jpg",
+    "caption": "Henry H. Walker, undated photograph published in Men of Illinois (1902), p. 470.",
+    "grade": "attested",
+    "why": "Identified by the printed caption and checked against the household record. The monochrome photograph does not establish skin, eye or clothing colours."
+   },
+   "source": "witherspoon_men_of_illinois_1902",
+   "source_date": "1902",
+   "describes_date": "1902",
+   "rights": "public_domain",
+   "asset_use": "geometry",
+   "source_url": "https://archive.org/details/menofillinois01with",
+   "flags": [
+    "Historical-address card links explicitly to pa1904_walker_henry_h; no separate figure"
+   ]
+  }
+ ]
+}

@@ -1,5 +1,52 @@
 # Photo faces: a person's own pictures as their face
 
+## Review coverage and add six views
+
+Run `python3 tools/photo_people.py` and open `work/photo-people/index.html`. This
+standalone page lists exact person/year mappings, source dates, reference ages,
+stand-ins, archived mappings and stored portrait candidates across all four years.
+It prepares the import command without applying anything. Generic photo faces do
+not count as a person's own historical portrait. A historical-address card that
+explicitly links to another card is shown as a link, not another missing person.
+
+Use the [six-view reference template](PHOTO-FACE-REFERENCES.md). For separate files:
+
+```sh
+python3 tools/photo_face.py PERSON --views /path/to/person-photos \
+    --source SOURCE_ID --model face_landmarker.task --age YEARS \
+    --stand-in "STAND-IN, NOT HISTORICAL NAME" --dry-run
+```
+
+Omit `--stand-in` only for an identified portrait of that historical person. Supply
+`front.jpg`, `left-45.jpg`, `left-90.jpg`, `right-45.jpg`, `right-90.jpg`, and
+`rear.jpg`. The command packs them without cropping their contents, records the six
+input hashes and uses the existing fitter and baker. For a prepared six-view sheet,
+use `--sheet SHEET.png --layout six` (three columns by two rows, no printed headings).
+Existing reviewed sheets retain their exact inset crops.
+
+`--dry-run` validates person/year, source rights, layout and existing reference
+hashes and writes nothing. It does not fit, bake or certify the likeness. Remove it
+to import. `--reuse-marks` retains reviewed landmarks only on an unchanged skin
+sheet; no detector is needed then. Changed references require a reviewed record
+update, rather than overwriting an approved face silently. Independent adult fits
+support unambiguous IDs from each compiled year registry; an ID shared by several
+years requires explicit binding work. Children retain the separate texture-only
+path and their original child head geometry.
+
+Keep each original image and its provenance in the evidence repository. The source
+record must distinguish genuine views from generated reconstructions and permit
+texture reuse (`cleared`, `public_domain` or `no_known_restrictions`; never
+`check_required`). More views improve coverage; head depth still needs profile
+fitting and actual-app review. Check front, profiles, open eyes and natural blinking
+on desktop and phone before rollout. Physical-GPU crowd timing is T-3857.
+
+## Existing four-view workflow
+
+**Single-photo import and shared adult/child library:** [PHOTO-FACE-PILOT.md](PHOTO-FACE-PILOT.md)
+adds a front-photo review path, bounded shared atlases, before/after renders and the
+owner-approved default dev population rollout. The
+four-view likeness workflow below remains available for heads with photographs from several sides.
+
 The owner, 2026-11-14, after the Greys: he will want it easy "to add or generate a bunch of people
 photos for you to apply to the existing people faces". This page is that path. One command does the
 work; this page says what to hand it, what it writes, how to look at the result, and what is left
@@ -25,7 +72,7 @@ days (`L-grey-photograph-skin-3553`); the command runs the same tools in the sam
    (or `--mouth open` for a smile with teeth, as William's).
 3. **A source record** for the sheet, `data/sources/<id>.json`, written by a person who has read
    the pictures. The command refuses to run without it and never writes one (AGENTS.md rule 1).
-   It needs `rights_status: "cleared"`, `asset_use: "texture"` and an https `url`; copy
+   It needs cleared reuse rights, `asset_use: "texture"` and an https `url`; copy
    `owner_grey_likeness_william_2026.json` and change every line. Say whose face it is. Never put a
    real volunteer's or a living person's face on a historical person without the owner's say; face
    datasets whose people consented to research only are ruled out.
@@ -83,8 +130,11 @@ sheet at half size).
 If the lids rest lower over the eye than the front picture's, the picture's lashes and iris are laid
 on them and the eyes look dark and narrow (William Grey's did). Set `"lid_skin": true` in the skin
 record and run the command again: the picture's eye openings and lashes are kept off the lids, which
-take the picture's own lid skin and are never lit as hair. Leave it off when the eyes already look
-right: on Sarah Grey, whose picture's eyes are what make her eyes hers, it drew a pale ring round each.
+take the picture's own lid skin and are never lit as hair. New mappings default to
+`lid_skin: true`. The current writer keeps the neighbouring skin gradient across
+moving lids rather than a flat pale patch. Sarah Grey's older exception has also
+been rebaked from her original approved reference. Blink targets are fitted to
+the reshaped lids after ocular-pivot fitting; the open reference head stays intact.
 
 ## What is left to a person
 
@@ -107,7 +157,9 @@ right: on Sarah Grey, whose picture's eyes are what make her eyes hers, it drew 
   another body is `tools/face_landmark_correspondence.py` on five renders of it.
 - **One front picture.** The face's depth (its profile) comes from the fit's prior and the body,
   not from the side pictures, which only colour it.
-- **Children.** No child's body is calibrated and no child has been tried.
+- **Children.** The separate shared library now registers fictional child photographs against
+  the existing child/toddler heads through shared UV topology, preserving their head morphs
+  and body proportions. Independently calibrated child head fitting remains future work.
 - **Memory.** Each photo person costs about 225 KB to download, and about 5.7 MiB of texture memory
   on a computer (1.4 MiB on a phone, which halves the sheets). 1904 stood at 1,292 of 1,425 MiB on a
   computer and 426 of 450 MiB on a phone on 2026-11-14: room for a handful, not hundreds. Before a

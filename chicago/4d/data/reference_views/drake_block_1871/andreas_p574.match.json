@@ -1,0 +1,29 @@
+{
+ "structure_id": "drake_block_1871",
+ "view": "andreas_p574",
+ "glb": "assets/gltf/drake_block_1871__block_1871.glb",
+ "glb_sha256": "14bcca02ae154f91d7d6f09b04e2a74155f356ad245cd614443cb572d1778bfe",
+ "camera_sha256": "c844b665f4534b0df46284a8b899f9bda17b650c270b250649ad7ac07c652267",
+ "photo_sha256": "c60ea390adb7e0573ffc0c4e2534c30a9ced8c385d26a9d4f23a7dec904b8f0c",
+ "side_by_side": "docs/RESEARCH/photo-match/drake_block_1871/andreas_p574-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Seven storeys: iron shop fronts under six storeys of round-arched windows with hoods, eight bays on Washington Street at left and seven on Wabash Avenue at right, awnings on Wabash, the bracketed cornice, where the engraving shows them",
+   "status": "fixed"
+  },
+  {
+   "what": "The two great curved gables over the corner's fronts, and urns along the cornice",
+   "status": "fixed"
+  },
+  {
+   "what": "The gables' carving and the tall finials on them are simplified to plain segmental crests and urns",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The engraving's Wabash Avenue front runs on past the break to the next block with its mansard; that block is not this building",
+   "status": "not shown"
+  }
+ ],
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -994,6 +994,21 @@
     "s20-1721-r1": "1721's two-storey brick building by the tracks now stands as the K12 coach house `dexter_house_1721_prairie_coach_house` (T-3310), refining this draft in place under the draft's own id on the outline, storeys and brick the sheet draws: the kit built on a parallelogram plan (skew_per_m), its west and east walls on the slant of the Illinois Central right-of-way, its carriage front to the house's yard, and as the crossed brick stable Robinson's 1886 plate draws there; the draft stands no second building in its place.",
     "s20-1616-r1": "1616's alley building now stands as the K12 coach house `house_1616_prairie_coach_house` (T-1932), refining this draft in place under the draft's own id on the outline, storeys and brick the sheet draws, with its window mark and its fire-wall signs; the draft stands no second building in its place.",
     "s20-1620-r1": "1620's alley building now stands as the K12 coach house `law_house_1620_prairie_coach_house` (T-1932), refining this draft in place under the draft's own id on the outline, storeys and brick the sheet draws, with its two window marks, and as the brick stable Robinson's 1886 plate crosses; the draft stands no second building in its place.",
+    "s35-2001-rear": "2001's alley building on 20th Street now stands as the K12 coach house `house_2001_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys and brick the sheet draws, at its alley end's width; the draft stands no second building in its place.",
+    "s35-2009-rear": "2009's alley building now stands as the K12 coach house `mayer_house_2009_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws; the draft stands no second building in its place.",
+    "s35-2100-rear": "2100's alley building, the Sherman wagon house and stable, now stands as the K12 coach house `sherman_house_2100_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE rectangle on the outline the sheet draws, under the hip and deck its dashed roof line plans; the draft stands no second building in its place.",
+    "s35-2112-rear": "2112's alley building, the Rothschild barn, now stands as the K12 coach house `rothschild_house_2112_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE rectangle on the outline, storeys, brick, party walls and window marks the sheet draws; the draft stands no second building in its place.",
+    "s35-2108-rear": "2108's and 2110's shared alley building now stands as the K12 coach house `mark_kimball_house_2108_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE building across both lots' alley ends, divided on the lot line (ruling r35-2108-2110-coach-house), on the outline the sheet draws and the size, height and flat roof the Glessner House post of 2014 gives; the draft stands no second building in its place.",
+    "s35-2110-rear": "2108's and 2110's shared alley building now stands as the K12 coach house `mark_kimball_house_2108_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE building across both lots' alley ends, divided on the lot line (ruling r35-2108-2110-coach-house), on the outline the sheet draws and the size, height and flat roof the Glessner House post of 2014 gives; the draft stands no second building in its place.",
+    "s35-2011-rear": "2011's alley building now stands as the K12 coach house `house_2011_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
+    "s35-2017-rear": "2017's alley building now stands as the K12 coach house `house_2017_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws; the draft stands no second building in its place.",
+    "s35-2027-rear": "2027's alley barn now stands as the K12 coach house `house_2027_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws; the draft stands no second building in its place.",
+    "s35-2031-rear": "2031's alley building now stands as the K12 coach house `tolman_house_2031_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
+    "s35-2033-rear": "2033's alley building now stands as the K12 coach house `otis_house_2033_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
+    "s35-2021-rear": "2021's alley building now stands as the K12 coach house `high_house_2021_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; the draft stands no second building in its place.",
+    "s35-2109-rear": "2109's alley building now stands as the K12 coach house `roloson_house_2109_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
+    "s35-2123-rear": "2123's alley building now stands as the K12 coach house `house_2123_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line and its open gable to the south; the draft stands no second building in its place.",
+    "s35-2125-rear": "2125's alley building now stands as the K12 coach house `house_2125_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, frame and stable's X the sheet draws, in the kit's frame with an open gable at each end, standing free in its own yard; the draft stands no second building in its place.",
     "s35-2000-front": "2000 Prairie now stands as the K16 clapboard frame house `house_2000_prairie` (T-1909), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the three-storey main body and front block, the two-storey north range, the canted bays and rooms on its flanks and the porch across the front; the draft stands no second building beside it.",
     "s35-2010-front": "2010 Prairie now stands as the K16 clapboard frame house `house_2010_prairie` (T-1909), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the three-storey main body and front block, the two-storey north range, the one-storey rear range and the canted bays and room on its flanks, and the porch across the front; the draft stands no second building beside it.",
     "s35-2125-front": "2125 Prairie now stands as the K16 clapboard frame house `house_2125_prairie` (T-3723, piece 1 of T-1930, the S18 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the two-storey main body over its raised basement under a slated gable to the avenue, the porch across the front, the square-sided projection on the north flank and the canted bay on the south, all a bounded design off the 1911 sheet (no picture is held); the rear porch is not built (liberty L-k16-2125-frame-3723).",
@@ -1083,8 +1098,15 @@
     "s35-2112-wing": "2112 Prairie's '2B' rear range now stands on K01's rear wing of `rothschild_house_2112_prairie` (T-3668); the sheet's small one-storey frame porch on the south flank is not built (liberty L-k01-2112-rothschild-3668), and the draft stands no second building.",
     "s35-2123-front": "2123 Prairie now stands as the K01 stone-front house `house_2123_prairie` (T-3724, piece 2 of T-1930, the S18 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3B' main body read as two storeys of brown sandstone front under a dormered slate mansard with its deck's iron cresting, the sheet's stone bow over the front's north half, the round-headed lights and the north stack read off the Armour photograph; the north flank's frame bay, the entrance corner's recess and the south wall's rear step are not built (liberty L-k01-2123-prairie-3724).",
     "s35-2123-wing": "2123 Prairie's '2B' rear range now stands on K01's rear wing of `house_2123_prairie` (T-3724); the draft stands no second building.",
+    "s35x-2008-front": "2008 Calumet, the Hanford house, now stands as the K01 stone house `hanford_house_2008_calumet` (T-3790, piece 1 of T-1940, the X02 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: two storeys over a rusticated basement and a roof storey under a steep slated roof with gabled dormers, the corner pavilion under its pointed roof, the columned entrance porch and the south flank's projecting bay and stacks, read off the 1883 Inland Architect plate (liberty L-k01-2008-calumet-3790).",
+    "s35-2140-front": "2140 Prairie now stands as the K01 brick house `tucker_smith_house_2140_prairie` (T-3770, piece 1 of T-1928, the S17A package of the T-1837 programme), the Tucker/Smith corner mansion, which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3S.B.' main body read as two storeys of red brick banded in stone over a stone basement under a slated mansard, a round tower at the Prairie/22nd Street corner, a polygonal tower on the 22nd Street flank and a square tower on the Prairie front, each under a crested slate cap (L-k01-2140-tucker-3770).",
+    "s35-2140-wing": "2140 Prairie's '3SB' rear range now stands on K01's rear wing of `tucker_smith_house_2140_prairie` (T-3770); the draft stands no second building.",
+    "s35-2140-walls": "2140 Prairie's walls are the K01 house `tucker_smith_house_2140_prairie`'s own (T-3770); the draft stands no second building.",
     "s35-2130-front": "2130 Prairie now stands as the K01 stone-front house `murdoch_house_2130_prairie` (T-3729, piece 1 of T-1927, the S16 package of the T-1837 programme), the Murdoch house, which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '2½B' main body read as two storeys of rock-faced stone front carried up as a steep street gable, the sheet's '3B' round tower bowed out over the front's north half under a slated cone, off the sheet and both photographs of 2140 next door; the north wall's rear step, the columned porch and the rear range's chamfered corners are not built (liberty L-k01-2130-murdoch-3729).",
     "s35-2130-wing": "2130 Prairie's '1B' rear range now stands on K01's rear wing of `murdoch_house_2130_prairie` (T-3729); the draft stands no second building.",
+    "s35x-217-front": "217 East Twentieth Street now stands as the K01 red-brick house `house_217_e20th` (T-3781, piece 1 of T-1939, the X01 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3½' main body read as three storeys of red pressed brick over a sandstone base course under a slated hip, the copper-sheathed round oriel at the street front's east corner over two round-headed lights, and the sheet's '3' rear range on K01's rear wing, off the sheet and three 2009 photographs of the house; the east flank's gable, the frame strip and the range's cut corner are not built (liberty L-k01-217-e20th-3781).",
+    "s35x-215-front": "215 East Twentieth Street now stands as the K01 red-brick house `house_215_e20th` (T-3782, piece 2 of T-1939, the X01 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3' body set back 3.25 m behind its neighbours' street line, read as three storeys of red pressed brick with the ground storey's two round-headed lights and round-arched door, off photograph 224 of the surviving house, behind its front yard (liberty L-k01-213-215-e20th-3782).",
+    "s35x-213-front": "213 East Twentieth Street now stands as the K01 red-fronted house `house_213_e20th` (T-3782, piece 2 of T-1939), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the body on the street line read as four storeys off photographs 222 and 225 (the sheet's figure illegible), red-fronted over buff flanks under a bracketed cornice, the third storey's lights round-headed, the door under a pedimented hood on consoles, and the narrower rear range on K01's rear wing (liberty L-k01-213-215-e20th-3782); the draft stands no second building.",
     "s35-2115-front": "2115 Prairie now stands as the K01 stone-front house `armour_house_2115_prairie` (T-3712, piece 1 of T-1925, the S14 package of the T-1837 programme), the Kelley/Armour house, which refines this draft in place under the draft's own id: the sheet's '3B' main body read as two storeys of banded stone front under a dormered slate mansard, its south pavilion under a taller crown and the round-arched door in the middle at the head of a broad stoop, off the sheet at full size and the Armour photograph.",
     "s35-2115-wing": "2115 Prairie's '3B' rear range now stands on K01's rear wing of `armour_house_2115_prairie` (T-3712); the sheet's '2B' south piece beside the main body is not built (liberty L-k01-2115-armour-3712), and the draft stands no second building.",
     "s35-2110-front": "2110 Prairie now stands as the K01 stone-front house `rees_house_2110_prairie` (T-1922, the S12A package of the T-1837 programme), the Harriet Rees house, which refines this draft in place under the draft's own id: the sheet's full-width '3B' front block under a tall coped gable to the avenue, its stone bow at the south end and the round-arched door north of it at the head of a high stoop, off the sheet at full size, the early-1890s street photograph and two later photographs of the house on this site.",
@@ -3218,8 +3240,549 @@
               -3.97,
               7.52
             ],
-            "above_eave_m": 23.3,
-            "cap_m": 16.0
+            "above_eave_m": 23.0,
+            "cap_m": 0.8,
+            "window_rows_m": []
+          },
+          {
+            "kind": "corner_tower",
+            "sides": 4,
+            "radius_m": 4.51,
+            "at_m": [
+              -3.97,
+              7.52
+            ],
+            "above_eave_m": 23.0,
+            "cap_m": 16.7,
+            "cap_top_r_m": 0.78,
+            "window_rows_m": []
+          },
+          {
+            "kind": "gothic_church",
+            "_doc": "T-3837: the tower's and the east front's Gothic dressing, read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json; about 21 px/m on the tower's east face). Offsets from `at` (the east front's plane, the body's south face): u from the front (negative behind it), v northward from the south face; heights over grade. A plane is [axis, offset, out].",
+            "at_m": [
+              0.0,
+              5.96
+            ],
+            "planes": {
+              "front": [
+                "u",
+                0.13,
+                1
+              ],
+              "tower_e": [
+                "u",
+                -0.07,
+                1
+              ],
+              "tower_s": [
+                "v",
+                -2.34,
+                -1
+              ]
+            },
+            "openings": [
+              {
+                "plane": "tower_e",
+                "s": 1.56,
+                "w": 1.4,
+                "sill": 2.0,
+                "head": 5.0,
+                "lights": 2
+              },
+              {
+                "plane": "tower_e",
+                "s": 1.56,
+                "w": 0.6,
+                "sill": 8.65,
+                "head": 11.4
+              },
+              {
+                "plane": "tower_e",
+                "s": 0.55,
+                "w": 0.6,
+                "sill": 15.1,
+                "head": 20.9
+              },
+              {
+                "plane": "tower_e",
+                "s": 2.57,
+                "w": 0.6,
+                "sill": 15.1,
+                "head": 20.9
+              },
+              {
+                "plane": "tower_e",
+                "s": 1.56,
+                "w": 4.4,
+                "sill": 25.25,
+                "head": 34.5,
+                "lights": 2,
+                "rose": true,
+                "fill": "open",
+                "frame": 0.35
+              },
+              {
+                "plane": "tower_s",
+                "s": -3.97,
+                "w": 1.4,
+                "sill": 2.0,
+                "head": 5.0,
+                "lights": 2
+              },
+              {
+                "plane": "tower_s",
+                "s": -3.97,
+                "w": 0.6,
+                "sill": 8.65,
+                "head": 11.4
+              },
+              {
+                "plane": "tower_s",
+                "s": -4.98,
+                "w": 0.6,
+                "sill": 15.1,
+                "head": 20.9
+              },
+              {
+                "plane": "tower_s",
+                "s": -2.96,
+                "w": 0.6,
+                "sill": 15.1,
+                "head": 20.9
+              },
+              {
+                "plane": "tower_s",
+                "s": -3.97,
+                "w": 4.4,
+                "sill": 25.25,
+                "head": 34.5,
+                "lights": 2,
+                "rose": true,
+                "fill": "open",
+                "frame": 0.35
+              },
+              {
+                "plane": "front",
+                "s": 6.1,
+                "w": 0.9,
+                "sill": 8.8,
+                "head": 11.7
+              },
+              {
+                "plane": "front",
+                "s": 8.6,
+                "w": 0.9,
+                "sill": 8.8,
+                "head": 11.7
+              },
+              {
+                "plane": "front",
+                "s": 13.24,
+                "w": 0.9,
+                "sill": 8.8,
+                "head": 11.7
+              },
+              {
+                "plane": "front",
+                "s": 15.74,
+                "w": 0.9,
+                "sill": 8.8,
+                "head": 11.7
+              },
+              {
+                "plane": "front",
+                "s": 10.92,
+                "w": 4.2,
+                "sill": 13.7,
+                "head": 18.9,
+                "lights": 4,
+                "frame": 0.3
+              },
+              {
+                "plane": "front",
+                "s": 10.92,
+                "w": 0.9,
+                "sill": 8.8,
+                "head": 11.7
+              },
+              {
+                "plane": "front",
+                "s": 10.92,
+                "w": 2.0,
+                "sill": 0.0,
+                "head": 5.3,
+                "door_to": 3.6,
+                "rose": true,
+                "frame": 0.45
+              }
+            ],
+            "roses": [
+              {
+                "plane": "front",
+                "c_r": [
+                  6.14,
+                  20.3,
+                  0.7
+                ]
+              },
+              {
+                "plane": "front",
+                "c_r": [
+                  6.14,
+                  15.0,
+                  0.7
+                ]
+              },
+              {
+                "plane": "front",
+                "c_r": [
+                  15.7,
+                  20.3,
+                  0.7
+                ]
+              },
+              {
+                "plane": "front",
+                "c_r": [
+                  15.7,
+                  15.0,
+                  0.7
+                ]
+              }
+            ],
+            "courses": [
+              [
+                "tower_e",
+                -2.34,
+                5.46,
+                1.0,
+                0.15
+              ],
+              [
+                "tower_e",
+                -2.34,
+                5.46,
+                8.0,
+                0.15
+              ],
+              [
+                "tower_e",
+                -2.34,
+                5.46,
+                14.6,
+                0.15
+              ],
+              [
+                "tower_e",
+                -2.34,
+                5.46,
+                22.9,
+                0.2
+              ],
+              [
+                "tower_e",
+                -2.34,
+                5.46,
+                25.2,
+                0.3
+              ],
+              [
+                "tower_e",
+                -2.34,
+                5.46,
+                36.2,
+                0.35
+              ],
+              [
+                "tower_s",
+                -7.87,
+                -0.07,
+                1.0,
+                0.15
+              ],
+              [
+                "tower_s",
+                -7.87,
+                -0.07,
+                8.0,
+                0.15
+              ],
+              [
+                "tower_s",
+                -7.87,
+                -0.07,
+                14.6,
+                0.15
+              ],
+              [
+                "tower_s",
+                -7.87,
+                -0.07,
+                22.9,
+                0.2
+              ],
+              [
+                "tower_s",
+                -7.87,
+                -0.07,
+                25.2,
+                0.3
+              ],
+              [
+                "tower_s",
+                -7.87,
+                -0.07,
+                36.2,
+                0.35
+              ],
+              [
+                "front",
+                5.46,
+                21.84,
+                13.3,
+                0.12
+              ],
+              [
+                "front",
+                5.46,
+                21.84,
+                7.9,
+                0.12
+              ],
+              [
+                "front",
+                5.46,
+                21.84,
+                1.0,
+                0.15
+              ]
+            ],
+            "panels": [
+              {
+                "plane": "tower_e",
+                "s": [
+                  -1.9,
+                  5.02
+                ],
+                "h": [
+                  22.9,
+                  24.5
+                ],
+                "proud": 0.12
+              },
+              {
+                "plane": "tower_s",
+                "s": [
+                  -7.43,
+                  -0.51
+                ],
+                "h": [
+                  22.9,
+                  24.5
+                ],
+                "proud": 0.12
+              },
+              {
+                "plane": "tower_e",
+                "s": [
+                  -2.34,
+                  5.46
+                ],
+                "h": [
+                  36.2,
+                  37.7
+                ],
+                "proud": 0.3
+              },
+              {
+                "plane": "tower_s",
+                "s": [
+                  -7.87,
+                  -0.07
+                ],
+                "h": [
+                  36.2,
+                  37.7
+                ],
+                "proud": 0.3
+              },
+              {
+                "plane": "front",
+                "s": [
+                  10.45,
+                  11.4
+                ],
+                "h": [
+                  19.6,
+                  21.0
+                ],
+                "proud": 0.15
+              }
+            ],
+            "verge": {
+              "u": 0.0,
+              "v": [
+                0.0,
+                21.84
+              ],
+              "eave_m": 14.7,
+              "apex_m": 26.7,
+              "corbel_step_m": 0.7
+            },
+            "buttresses": [
+              {
+                "stages": [
+                  [
+                    -0.07,
+                    1.13,
+                    -2.34,
+                    -1.14,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    -0.07,
+                    0.83,
+                    -2.34,
+                    -1.14,
+                    8.0,
+                    15.0
+                  ],
+                  [
+                    -0.07,
+                    0.53,
+                    -2.34,
+                    -1.14,
+                    15.0,
+                    25.0
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -0.07,
+                    1.13,
+                    4.26,
+                    5.46,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    -0.07,
+                    0.83,
+                    4.26,
+                    5.46,
+                    8.0,
+                    15.0
+                  ],
+                  [
+                    -0.07,
+                    0.53,
+                    4.26,
+                    5.46,
+                    15.0,
+                    25.0
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -1.27,
+                    -0.07,
+                    -3.54,
+                    -2.34,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    -1.27,
+                    -0.07,
+                    -3.24,
+                    -2.34,
+                    8.0,
+                    15.0
+                  ],
+                  [
+                    -1.27,
+                    -0.07,
+                    -2.94,
+                    -2.34,
+                    15.0,
+                    25.0
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -7.87,
+                    -6.67,
+                    -3.54,
+                    -2.34,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    -7.87,
+                    -6.67,
+                    -3.24,
+                    -2.34,
+                    8.0,
+                    15.0
+                  ],
+                  [
+                    -7.87,
+                    -6.67,
+                    -2.94,
+                    -2.34,
+                    15.0,
+                    25.0
+                  ]
+                ]
+              }
+            ],
+            "stacks": [
+              [
+                -0.3,
+                0.3,
+                10.62,
+                11.22,
+                26.5,
+                28.4
+              ]
+            ],
+            "spire": {
+              "at": [
+                -3.97,
+                1.56
+              ],
+              "lucarnes": false,
+              "finial_m": [
+                54.4,
+                58.7
+              ],
+              "knob_m": [
+                0.55,
+                2.4
+              ],
+              "fleur_m": 57.6,
+              "fleur_w_m": 0.5,
+              "crockets": {
+                "base_m": 37.7,
+                "base_half_m": 3.4,
+                "top_m": 54.4,
+                "top_half_m": 0.55,
+                "from_m": 39.0,
+                "to_m": 50.2,
+                "step_m": 1.6,
+                "size_m": 0.24
+              }
+            },
+            "buttress_mat": "stone",
+            "stack_mat": "stone"
           }
         ]
       },
@@ -3232,7 +3795,7 @@
         "stories": "Three draft storeys of 4.6 m over a 0.9 m floor stand the walls to the 14.7 m eave the 1901 cut shows against the nave's ridge; a church has no storeys, and the count only sets the wall height and the rows of openings.",
         "construction": "Stone: the rock-faced ashlar of the photograph and the 1901 cut, drawn in stone on HABS IL-328's elevations.",
         "plan": "Three rectangles read off HABS IL-328 sheet 2 at its feet bar (the metric bar disagrees by 22 %; the pews' 0.92 m spacing settles which is right): the nave, the parish hall with the chancel rooms beside it, and the north aisle range. The narthex, vestibule and buttresses fold into the rectangles.",
-        "elevation": "The nave's ridge stands at HABS sheet 4's 87'-8 1/4\" (26.7 m: a 48-degree gable over the 21.8 m nave) and the hall's gable at its 80'-1\" (24.4 m: 50 degrees over 16.2 m). The tower is HABS sheet 2's 7.9 m square at the south-east corner; its masonry to about 38 m and its spire about 16 m above are proportions read off Sloan's photograph against the nave's ridge (upper figures: the tower stands nearer the camera). Openings are the draft's sash in rows, not the church's lancets, rose and great window, which are T-1942's."
+        "elevation": "The nave's ridge stands at HABS sheet 4's 87'-8 1/4\" (26.7 m: a 48-degree gable over the 21.8 m nave) and the hall's gable at its 80'-1\" (24.4 m: 50 degrees over 16.2 m). The tower is HABS sheet 2's 7.9 m square at the south-east corner; its masonry to about 38 m and its spire about 16 m above are proportions read off Sloan's photograph against the nave's ridge (upper figures: the tower stands nearer the camera). The tower and the east front carry the church's Gothic dressing (T-3837), read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json): the parapet at 37.7 m and the spire to its finial at 58.7 m (the camera's fit, which replaces the draft's proportion), the belfry, lancets, angle buttresses, great window, roundels and doorway; the north half of the front mirrors the south (liberty L-2ndpres-tower-front-3837). The south flank, the hall and the north aisle range keep the draft's sash rows until T-3838."
       },
       "outline_m": [
         [
@@ -4174,6 +4737,270 @@
         ]
       ],
       "to_is": "seen"
+    },
+    {
+      "_doc": "A building no traced sheet or 1904 parcel reaches (T-2982). `place` sets its corner where the avenue's line, moved in by its half-width and a setback, meets the cross street's measured line moved in by a setback; `parts` are rectangles in metres, u from the building's front face toward the street and v from its southernmost face along the front, the first the main body.",
+      "id": "corner_block_2133_indiana",
+      "name": "2133 Indiana Avenue and 202-210 East 22nd Street — five-storey corner block of stores and flats, Rueckert's saloon on the corner (district draft; refined by T-1946)",
+      "aka": [
+        "2133 S. Indiana Avenue",
+        "202-210 E. 22nd Street",
+        "Louis Rueckert's saloon"
+      ],
+      "where": "2133 S. Indiana Avenue, the south-east corner of Indiana Avenue and East Twenty-second Street, with 202 to 210 East 22nd Street along its south side, on sheet 35's Indiana frontage.",
+      "pass": "T-1946",
+      "liberty": "L-draft-district-background-1946",
+      "refined_by": [
+        "T-1946"
+      ],
+      "register_row": null,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "lakeside_city_directory_1902"
+      ],
+      "function": "store_residence",
+      "function_confidence": "inferred",
+      "construction": "brick",
+      "place": {
+        "along_face": "indiana__indiana_prairie_21_22",
+        "cross_face": "e22nd__indiana_prairie_21_22",
+        "avenue_centre_local_m": [
+          1270.87,
+          -3735.0
+        ],
+        "front": "west",
+        "half_row_m": 10.06,
+        "setback_front_m": 0.35,
+        "setback_side_m": 0.15
+      },
+      "parts": [
+        {
+          "role": "main",
+          "storeys": 5,
+          "roof": "flat",
+          "eave_m": 20.7,
+          "rect_m": [
+            -30.34,
+            0.0,
+            0.0,
+            19.05
+          ],
+          "from": "the five-storey range along 22nd Street from the Indiana corner to the light-court stair, the sheet's '5' and '68'' printed on it at 202, 204 and 206 (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+        },
+        {
+          "role": "wing",
+          "storeys": 5,
+          "roof": "flat",
+          "eave_m": 20.7,
+          "rect_m": [
+            -7.67,
+            19.05,
+            0.0,
+            30.2
+          ],
+          "from": "the five-storey wing up Indiana Avenue to the north lot line, the saloon's end, '5 SAL.' and '68'' on it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+        },
+        {
+          "role": "range",
+          "storeys": 4,
+          "roof": "flat",
+          "eave_m": 18.6,
+          "rect_m": [
+            -19.75,
+            21.84,
+            -7.67,
+            30.2
+          ],
+          "from": "the four-storey range behind the saloon on the north line, '4' and '61'' printed on it, its south face on the open light court the sheet letters PLATFORM EACH FLOOR (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+        },
+        {
+          "role": "range",
+          "storeys": 4,
+          "roof": "flat",
+          "eave_m": 17.7,
+          "rect_m": [
+            -39.72,
+            0.0,
+            -30.34,
+            9.76
+          ],
+          "from": "the four-storey east end at 210 with the stair hall beside the light court, '4' and '58'' printed on it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+        },
+        {
+          "role": "range",
+          "storeys": 4,
+          "roof": "flat",
+          "eave_m": 17.7,
+          "rect_m": [
+            -39.72,
+            9.76,
+            -33.22,
+            22.07
+          ],
+          "from": "the same four-storey east end carried north to the court's back, the store marked S. beside it (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+        }
+      ],
+      "elevation": {
+        "stories": 5,
+        "principal_floor_m": 0.0,
+        "storey_heights_m": [
+          4.6,
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "roof_pitch_deg": 30,
+        "front_bays": 7,
+        "entrance": "south",
+        "side_spacing_m": 3.0,
+        "stone": "stone",
+        "features": []
+      },
+      "notes": {
+        "function": "The 1902 Lakeside directory (lakeside_city_directory_1902) lists 'Rueckert Louis saloon 2133 Indiana av', households at 202, 204, 206, 208 and 210 East 22nd Street and a grocer at 200, and the 1911 edition still has Rueckert's saloon at 2133 (T-3013's reading): the corner was a saloon with stores and dwellings along 22nd Street before and after the scene date, which is what the 1911 sheet draws (a corner saloon, stores marked S. and five storeys of rooms over them). The function is inferred from those two readings; the sheet's BRANCH P.O. is a 1911 use and is not carried back.",
+        "research": "The 22nd Street corner of the Indiana Avenue frontage, the one lot T-3009 and T-3013 left unread (the T-2983 census sees it from 6 stands of Prairie's walks, a third of its ground). Sanborn 1911 vol. 3 sheet 35 draws a brick block filling the corner: a five-storey range along 22nd Street and a five-storey wing up Indiana Avenue, both printed 68 ft, a four-storey range (61 ft) behind the saloon on the north line, a four-storey east end (58 ft) at 210, and an open light court between them with a platform on each floor; a two-storey frame dwelling (house_212_e22nd) stands in the yard to the east. Rueckert kept the corner saloon in 1902 and 1911 and households lived along 202-210 East 22nd in 1902, so the corner was built and in the same trade across 1904; no permit, date stone or view dates the five-storey block itself, so its form here is the 1911 sheet's, carried back under liberty L-draft-district-background-1946.",
+        "range": "The 1902 and 1911 Lakeside directories put the same saloon on the corner and dwellings along 202-210 East 22nd Street, so a building of this use stands across the 1904 target; the draft keeps the study's 1904-1911 window (study ruling 11). The five-storey form is the 1911 sheet's and is not dated.",
+        "position": "Indiana Avenue's measured east line (data/street_grid/1904.json) with its centre 10.06 m (66 ft) west of it; the block stands 0.35 m behind that line and 0.15 m behind 22nd Street's north line, on the lot lines as the sheet draws it. Good to the scan's 0.19 m pixel and the sheet's fit.",
+        "footprint": "The block's outline as the sheet draws it: the 22nd Street range and the Indiana wing as an L round the open light court, with the four-storey north range and east end; the 22nd Street range (30.3 x 19.1 m) is draft_plan's first rectangle.",
+        "stories": "The sheet's printed storeys: five on the corner range and wing, four on the north range and the east end. Each part's eave is the sheet's printed height (68, 61 and 58 ft), and the draft storeys of 4.6 m (the stores) and 4.0 m (the flats) only set the rows of openings.",
+        "construction": "Brick: the sheet colours it pink.",
+        "plan": "Five rectangles read off the scan: the corner range and wing, the north range, and the east end in two; the light court and its platforms are left open, the frame stair beside the saloon range is not drafted.",
+        "elevation": "Flat roofs behind the draft's cornice and parapet on the Indiana and 22nd Street fronts, seven bays to Indiana Avenue and sash every 3 m along 22nd Street, the stores at grade with no raised floor. The shopfronts, the saloon's corner door and the iron columns the sheet marks are not drafted."
+      },
+      "confidence": {
+        "footprint": "inferred",
+        "construction": "inferred",
+        "plan": "inferred"
+      },
+      "outline_m": [
+        [
+          -39.72,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          30.2
+        ],
+        [
+          -19.75,
+          30.2
+        ],
+        [
+          -19.75,
+          21.84
+        ],
+        [
+          -7.67,
+          21.84
+        ],
+        [
+          -7.67,
+          19.05
+        ],
+        [
+          -30.34,
+          19.05
+        ],
+        [
+          -30.34,
+          9.76
+        ],
+        [
+          -33.22,
+          9.76
+        ],
+        [
+          -33.22,
+          22.07
+        ],
+        [
+          -39.72,
+          22.07
+        ]
+      ]
+    },
+    {
+      "_doc": "A building no traced sheet or 1904 parcel reaches (T-2982). `place` sets its corner where the avenue's line, moved in by its half-width and a setback, meets the cross street's measured line moved in by a setback; `parts` are rectangles in metres, u from the building's front face toward the street and v from its southernmost face along the front, the first the main body.",
+      "id": "house_212_e22nd",
+      "name": "212 East 22nd Street — two-storey frame dwelling behind the corner block (district draft; refined by T-1946)",
+      "aka": [
+        "212 E. 22nd Street"
+      ],
+      "where": "212 E. 22nd Street, on the 2133 Indiana Avenue lot east of the corner block, its yard on 22nd Street.",
+      "pass": "T-1946",
+      "liberty": "L-draft-district-background-1946",
+      "refined_by": [
+        "T-1946"
+      ],
+      "register_row": null,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "function": "residence",
+      "function_confidence": "inferred",
+      "construction": "frame",
+      "place": {
+        "along_face": "indiana__indiana_prairie_21_22",
+        "cross_face": "e22nd__indiana_prairie_21_22",
+        "avenue_centre_local_m": [
+          1270.87,
+          -3735.0
+        ],
+        "front": "west",
+        "half_row_m": 10.06,
+        "setback_front_m": 0.35,
+        "setback_side_m": 0.15
+      },
+      "parts": [
+        {
+          "role": "main",
+          "storeys": 2,
+          "roof": "gable",
+          "pitch_deg": 40,
+          "rect_m": [
+            -50.42,
+            4.18,
+            -40.43,
+            22.07
+          ],
+          "from": "the two-storey frame dwelling marked D. and '2' in the yard east of the block, set back about 4 m from 22nd Street (read off the committed sheet 35 scan (0.186 m/px) at 4x over the 2133 lot, in metres from Indiana Avenue's east line and East 22nd Street's north line)"
+        }
+      ],
+      "elevation": {
+        "stories": 2,
+        "principal_floor_m": 0.9,
+        "storey_heights_m": [
+          3.4,
+          3.1
+        ],
+        "roof_pitch_deg": 40,
+        "front_bays": 3,
+        "entrance": "south",
+        "side_spacing_m": 2.6,
+        "stone": "stone",
+        "features": []
+      },
+      "notes": {
+        "function": "The sheet marks it D. (dwelling). The 1902 directory reading (T-3013) covers 200-210 East 22nd Street and finds nothing legible at 212, so its use in 1904 is inferred from the sheet alone.",
+        "research": "A two-storey frame house the 1911 sheet draws in the yard east of the corner block, on the same lot, printed 212 East 22nd Street. Frame building in this part of the city stopped with the fire limits of the 1870s, so a frame house here is older than the brick block beside it and is carried back to 1904 as standing, its presence inferred from that and the sheet.",
+        "range": "A frame dwelling inside the post-fire limits predates them, so it stands across the 1904 target; the draft keeps the study's 1904-1911 window (study ruling 11).",
+        "position": "Set from the same corner as the block beside it (Indiana Avenue's east line and 22nd Street's north line), its walls where the scan draws them, about 40 m east of Indiana Avenue and 4 m back from 22nd Street.",
+        "footprint": "The house's main body as the sheet draws it, 10.0 x 17.9 m; its small porch and east projection are not drafted.",
+        "stories": "Two storeys, as printed.",
+        "construction": "Frame: the sheet colours it yellow.",
+        "plan": "One rectangle read off the scan.",
+        "elevation": "A gable over the body, the draft's frame sash and a door at its 22nd Street end."
+      },
+      "confidence": {
+        "footprint": "inferred",
+        "construction": "inferred",
+        "plan": "inferred"
+      }
     }
   ],
   "open_ground": {

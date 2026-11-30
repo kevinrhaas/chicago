@@ -1,0 +1,26 @@
+{
+ "id": "rand_mcnally_1893_guide_chicago",
+ "type": "book",
+ "citation": "Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago (Chicago: Rand, McNally & Co., 1893).",
+ "author": "Rand, McNally & Co. (no author named)",
+ "date": "1893",
+ "describes_date": "1892-1893",
+ "repository": "Internet Archive, item randmcnallycosbi00lawr (University of Illinois at Chicago Library, Lawrence J. Gutter Collection of Chicagoana). The Prairie Avenue drive in the same book is its own record, rand_mcnally_1893_guide_prairie_avenue_text.",
+ "url": "https://archive.org/details/randmcnallycosbi00lawr",
+ "locator": "T-3859: Arrival in Chicago, pp. 33-34 (Grand Central Station: 'The clock tower at the northeast corner of the station is 242 feet in height'); p. 38 (the Edison Company's power house 'At 139-141 Adams Street ... Its chimneys have added a chief difficulty to the Chicago smoke problem. Dimensions: Width on Adams, 50 feet; depth, 200 feet; height, 40 feet'); the hotels, the Auditorium ('The tower of the Auditorium is 270 feet high'); p. 89 (the Illinois Central station at Twelfth Street: 'The height of the main building is 9 stories, or 157 feet, the clock-tower being 13 stories, or 225 feet high'); p. 110 (Dearborn Station: 'The frontages are 212 feet on Polk Street ... It is 80 feet high ... height of tower 166 feet').",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "Published in Chicago in 1893, before 1929: public domain in the United States. Quoted in text only.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-11-29 (T-3859) from the item's OCR full text (randmcnallycosbi00lawr_djvu.txt, sha256 924c6299c7b495b6cbba2a63f6b1ee5ffe0191a0112246c42caa7d4d12f22a9f, the same file T-3488 read). Page numbers are the OCR's running heads; the Auditorium's paragraph was not tied to a page.",
+ "what_it_supplies": [
+  "the heights of the towers of Grand Central Station, Dearborn Station, the Illinois Central station at Twelfth Street and the Auditorium in 1893",
+  "the place, size and smoke of the Edison Company's Adams Street power house"
+ ],
+ "what_it_does_not_supply": [
+  "the buildings in 1904 (the 1893 description is carried eleven years on)",
+  "the height of the Edison chimneys",
+  "plans of any of them"
+ ]
+}

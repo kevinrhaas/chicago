@@ -1,3 +1,100 @@
+## T-3860, T-3861 — Photographic likeness follow-up (28 November 2026)
+
+The shared pass corrects the varying blink surface's normal field within the
+existing buffers, updates Sarah Grey's legacy lid texture and bounds photographed
+moustaches separately from scan shadows, including Charles Nelson and McKinlock.
+Fitted identities and the Light floor are retained. The coverage/intake page reads
+exact IDs and years, distinguishes historical portraits from selected references
+and stand-ins, and exposes stored unmapped portrait candidates. The existing
+importer gains six-view input, a read-only validation plan and exact reuse of
+reviewed marks/fits. Actual front/profile app views inform the geometry/hair review;
+coverage alone never certifies photographic exactness. Real-GPU performance is the
+separate, already-claimed T-3857 scope.
+
+## T-3839 — Photo skin continuity and archive albedo (28 November 2026)
+
+Owner screenshots of John Glessner, Martha Williamson, August Billings and Marie Otis
+show profile smears, scan stains, mismatched skin and duplicate facial hair. Use the
+calibrated body fallback already computed by the importer; exclude unsupported image
+pixels from the blend; separate monochrome illumination/grain from existing skin
+colour; keep photographed facial hair a single layer. Review the actual front/profile
+and native tiers, preserving original references and head fits. Do not add texture pages,
+geometry or passes. T-3836's eye improvements ship with this work in one reviewed PR.
+
+## T-3836 — Eye realism (28 November 2026)
+
+Build on the merged photo/hair PR #2371. Correct
+ocular pivots, eye-level gaze and binocular focus while preserving head fits and source
+colour. Review William Grey from the front and compare photographed adults and children
+at the native quality tiers. Continue material/lid tuning only where those actual images
+show a remaining defect. Keep the existing eye geometry and texture/draw budgets; GPU
+crowd timing remains unmeasured. The ticket carries the acceptance and release checks.
+
+## T-3814..T-3817 — The fire night's people: a crowd stream for 1871 (27 November 2026)
+
+The owner asked for crowds carrying and loading goods, runaway and burning teams and other scenes
+the accounts tell, rendered cleverly enough to keep the budgets. Four tickets in the 1871 band, one
+PR each: T-3814 people carry what they saved, wagons loaded, goods set down (this PR); T-3815
+runaway teams and burning loads; T-3816 a fire-night crowd for crowd.js (running streams at the
+middle and far tiers, carried bodies baked, phones and the UHD 630 class kept smooth); T-3817 the
+Court House prisoners, the people standing in the lake on the North Side sands, the roof bucket
+lines and the gunpowder rumour. The plan and sources: `docs/RESEARCH/fire-night-scenes-3814/`.
+
+## T-3776..T-3780 — Stage 1: a classroom database on Firebase (27 November 2026)
+
+The owner's server plan ("Server, cloud GPU and engine plan", 23 November 2026; Google Cloud
+chosen) runs in three stages: a database on the existing Firebase, on-demand cloud GPU streaming,
+then a higher-fidelity engine. Stage 1 is queue band 3B: T-3776 the student data policy and
+Delete my saved data (this PR), then T-3777 cloud save, T-3778 class codes and a teacher view,
+T-3779 shared routes and hand-ins, T-3780 follow the teacher and classmates in town. Each writes
+only while `cloudFeatures` is on. Stages 2 and 3 have no tickets until the owner files them.
+
+## 2026-11-27 — Photo forehead, skin and expression correction (T-3762)
+
+The owner's native-app review rejected side-face blotches, a visible face/forehead transition, exaggerated child skin detail and Sarah Grey's eyes/mouth. Earlier visual-ready language below is superseded. The photo renderer now accepts each atlas's bounded face mask, extending coverage over the upper forehead; the offline writer keeps photographic features inside the measured landmark hull and fills unpictured forehead/face edges from a feature-free field of that same reference’s skin. Feature-excluded lighting estimates reduce studio shading before the town lights the face. Original source photographs, all fitted head values and child head/eye geometry remain protected. Existing selection tones are pinned separately from relit albedo so improved display does not reshuffle NPC face identities.
+
+Fictional child albedos also soften dense skin pigment contrast toward their own skin field, protecting all measured eye, brow and lip landmarks. Real person photographs retain their source pigment. Added pores, lines and grain now scale with age and are reduced over photographic skin, including the previously unscaled grain term. Photographic lips retain their pictured parting without a second stock shadow. A person noticing the visitor gives a small resting smile; greetings stay moderate. The Grey full-skin maps remain unchanged, with bounded warm-neutral photographic eye whites and softer corner shading. These changes add no texture or geometry: the same three crowd sheets and one globally resident-or-loading nearby page retain their existing budget. Focused guards protect skin features, original sources, fitted heads and existing assignments. Delivery requires ordinary-material native views and complete combined-tree project and published desktop/mobile gates; release evidence binds those results to the exact source tree. Diagnostic material-injection images are excluded from release evidence. Physical-GPU timing remains unmeasured.
+
+## 2026-11-27 — Dedicated hair quality and motion (T-3792)
+
+The dedicated strand-card module now has shared near-card and motion budgets, preserving period grooming, hats, original photographic mappings and the Light fallback. Focused guards cover mechanics, child-cap clearance and lifecycle. Native tier comparisons and the complete project and published browser gates qualify its combined delivery with T-3762; the operational ticket is T-3792 and docs/HAIR-QUALITY.md records the design.
+
+## 2026-11-26 — Natural photo faces, historical NPC context and diverse visitor choices (T-3762)
+
+The photo catalogs now retain the original 256 adult and sixteen child references and add 64 adult and 48 child companions, including the owner-approved sixteen period faces: 320 adult and 64 child choices in total. Default NPCs use their existing community/card facts and scene context; unknown town appearances retain the documented European-majority reconstruction, while the 1812 camps retain their Indigenous context. A reference pool is an artistic reconstruction, never a new biographical ancestry claim. The Settings creator independently offers every compatible adult photo face across all four new reference pools and the original choices; complexion and NPC defaults do not restrict those choices.
+
+Colour photographs supply matching face, neck and exposed-body colour. Monochrome portraits use the same calibrated edge as their surrounding skin. Source lip/brow/pigment detail is preserved without a second stock paint layer, and measured iris transfer now reproduces blue/grey channels instead of capping them to the stock brown texture. The female frontal hairline follows the varied forehead while retaining the native cap texture, period crown/bun and strand shader; no hair triangles or textures are added. Existing curated historical heads, Grey full skins, child proportions and exact person/year bindings remain protected. New head fits use an analytic, independently derivative-checked solver; imports and baking stay offline.
+
+The final close-up review corrects forehead-cap penetration and recalculates compressed cap normals in float precision. Photo eye whites retain their measured tone without a second stock-eye darkening, with the same sky-fill scale as photographic skin. For the new fictional references only, offline albedo preparation fills isolated source hair intruding above the eyebrows from the same face’s surrounding skin; original photographs and eyebrows are preserved. No hair triangles, textures or eye geometry are added.
+
+Twenty adult, four child and two named detail pages stay on disk behind one globally shared resident-or-loading page. The crowd edges remain 1024/512/256 pixels, with total added face textures below 13 MiB including mipmaps. This is a memory bound, not a real-GPU frame-rate certification. The moving-frame measurement suppresses only unmeasured software draws during tier preparation; its driven timings, verification and ceilings remain unchanged. Import/rebuild commands and source/before/applied review are in docs/PHOTO-FACE-PILOT.md.
+
+## 2026-11-26 — Named photographic faces and Stirling models (T-3762)
+
+Twenty own-person archive portraits and five labelled staff stand-ins are mapped to their exact 1904 people on the existing fitted heads. The two Grey skin sheets remain intact. Separate owner-chosen period references for Dorothy Sterling and Alice May Stirling supply two new fitted heads and textures, explicitly labelled stand-ins; their stored portraits omit modern clothing/backgrounds. All 29 references are accounted for in coverage.json; 28 have active casts (including the Grey full skins), and the retained Kate Ryan reference is prepared without introducing a new actor. Generic adult/child assignments continue in all four years. Three compact crowd sheets share one nearby detail page, below 13 MiB conservative added face-texture memory. Source/before/applied review: tools/historical_photo_review.html. Single-view depth and hair remain reconstructed; real low-power GPU timing remains outstanding.
+
+## 2026-11-26 — Forehead-band correction (T-3769)
+
+The photo landmark hull ended partway up the forehead; a six-texel colour fade made its lighting difference a visible band. The importer now blends broad lighting over a wider region while preserving fine facial detail in the same RGB atlases. Head fits, eye records, child proportions and runtime texture dimensions are unchanged. Baseline and corrected adult/child renders are retained with the validation evidence. The release receipt on T-3769 records the rebuild, published checks and verified dev build. Real low-power GPU timing remains unmeasured.
+
+Owner-approved photo faces are enabled by default on dev in all four years (T-3767/T-3768): 256 adults plus sixteen toddler/child/teenager sources, preserving existing child head and body proportions. Adult and child crowd atlases share one nearby detail page, about 12 MiB of added face textures. Personal likenesses retain priority; real low-power GPU timing remains unmeasured.
+
+## T-3761 — 256 generic photo faces with bounded nearby detail
+
+The owner expanded the sixteen-face pilot to 256. The library, paged review and generic-adult
+preview share a compact crowd atlas and at most one nearby detail page. Specific historical
+photo imports are next; inspect these generic faces and measure the complete town on target
+hardware before a default rollout. See [PHOTO-FACE-PILOT.md](PHOTO-FACE-PILOT.md).
+
+## T-3746 — Review sixteen photo faces before wider use
+
+The review-only sixteen-face pilot and single-photo importer are implemented; see
+[PHOTO-FACE-PILOT.md](PHOTO-FACE-PILOT.md). Review visible likenesses, including hair,
+and record a crowd run on target hardware before assigning faces throughout the town.
+Sixty-four entries fit the same recipe format; a broad rollout needs bounded nearby
+atlas pages so memory does not grow with the whole population. Historical portraits
+take precedence over fictional samples.
+
 ## T-3678 — More Make your case mysteries (19 November 2026)
 
 A case table now drives Make your case; four more completed jaunts offer a case from their
@@ -12,6 +109,12 @@ ground you stand on where the far year has it, on the existing moment link and t
 page's own bounds and obstruction checks; no extra world is loaded. The guide's three
 questions (T-3670): one settled answer each, every option drawn from the jaunt itself,
 unlimited retry, no score. [CLASSROOM-FEATURES.md](CLASSROOM-FEATURES.md) has the detail.
+
+## T-3753 — Jaunt stops, loading rings, the look up (26 November 2026)
+
+Stops lists a jaunt's route and jumps to any stop; keys spin while a jaunt or a stop's scene
+loads; desktop mouse look no longer sticks after a jaunt turns the view. Next, only if asked:
+a ring for the restored-outing Continue (needs its work split across a frame).
 
 ## T-3679 — Play a part (19 November 2026)
 
@@ -6893,3 +6996,47 @@ T-3544 selected river follow-up: owner chose Light water on rocks; exact MP3 upl
 ### T-1789 - existing Charles coat, near material terminal
 
 Candidate: reproduce the four already validated Charles near MASTER/WEB children through the real canonical-export terminal, protect unknown fresh/active body changes and all four FAR bytes, register the derivation and remeasure only four native fixture rows while retaining every other SHA. Actual integrated full reproduction is PASS with all four prior output hashes unchanged. Fresh-blobless bootstrap, legitimate writer/isolation measurement and actual four-row native fixture now pass with accepted original resource limits; all 244 other fixture rows stay exact. Complete APP gate and ordinary DEV review remain pending. Selected-published research remains strict NONPASS; photographic likeness, clothing fit and phone release budgets stay open. No Joseph placement, Otis/Hans clip replacement, unrelated resident change or new ticket is part of this increment.
+
+
+### Better Trees - T-3747 (November 2026)
+
+The owner requested more realistic vegetation in every year. T-3747 adds close layered tree
+sprays and shadowed thin-leaf light through the existing adaptive renderer. T-3748 follows
+with flora, crop lighting and seasonal controls; T-3760 covers the 1871 context leftovers.
+STATUS and the PR evidence distinguish render checks from hardware FPS acceptance.
+
+### Better Trees - T-3748 and T-3760 (November 2026)
+
+Seasonal flora extends the shared leaf lighting and folded surfaces through all four years.
+The current 1871 context hands its 3,543 recorded trees to the shared grown path; its new
+planting remains intact. The refreshed footprint audit supersedes the old prototype's
+placement deletions. Fire state, cards, confidence and adaptive detail survive rebuilds.
+STATUS and versioned evidence retain the exact inputs and distinguish software checks
+from hardware FPS acceptance.
+
+
+### T-3847 — Fitted bodices carry cloth, not small anatomical points (28 November 2026)
+
+Owner review of Alice’s app render identified pointed chest detail beneath the bodice. A local, bounded relaxation of the covered upper torso preserves the fitted cut and its openings; the broad fairing exemption remains. Verify actual app views and skin clearance at every level, retaining topology and low-power budgets. Grouped with T-3836/T-3839 for one release qualification. The six-view face input template in docs/PHOTO-FACE-REFERENCES.md records Sarah Grey as the visual benchmark; generated unseen angles remain reconstructed. T-3553’s input command/page and physical-GPU crowd timing remain outstanding.
+
+### T-3848 — Revised six-view Stirling references (28 November 2026)
+
+Apply the owner's improved Dorothy and Alice models as fitted full-head skins and period reference cards, using Sarah Grey as the visual benchmark. Preserve the earlier atlas references as explicit archives, exact 1904 person bindings, recorded ages and household roles. Validate front, profiles, hair, eyes, skin/neck blending and the shared bodice fix in the actual app, including the Light tier and mobile. Generated unseen angles and period styling remain reconstructed. Grouped with T-3836, T-3839 and T-3847 for one release qualification.
+
+## T-3740 / T-3833–T-3835 — Better Trees follow-up (28 November 2026)
+
+Owner-approved group: clear 1871 street approaches, close wood and spray refinement, continuous
+seasonal crowns and fine wind with stable distance boundaries. The implementation is described in STATUS; complete source-bound Native,
+published desktop/phone and original performance gates before
+merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
+No production promotion is part of this pass.
+
+
+### T-3864 — Shared natural facial hair and smooth eyelid closure
+
+Owner-requested implementation: balanced photographed moustache/beard envelopes, paired procedural roots with natural fine variation, protected lips and thick eyelid closure. Original identities, head fits, photo-page residency and Light floor retained. Release qualification and dev deployment are tracked on T-3864 and its PR; see STATUS and L-facial-hair-balance-3864.
+
+
+### T-3881 — Moderate photo skin and join exposed-skin tone
+
+Owner-requested shared correction for Arthur George Parker's mottled face and differently coloured neck: moderate fictional-adult skin pigment, protect facial features/facial hair, and carry each colour reference's own complexion through the native neck, ears and hands and unpictured tile margins. Preserve original references, identity/head fits, selection-tone anchors, child treatment and Light/page/geometry limits. Complete current-source qualification, actual app review and dev verification accompany T-3864 in the same PR; see STATUS and L-photo-skin-continuity-3881.

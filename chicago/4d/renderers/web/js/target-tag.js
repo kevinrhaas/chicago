@@ -105,6 +105,7 @@ export function createTargetTag({
   addresses = () => [],
   wait = (fn, ms) => setTimeout(fn, ms),
   cancel = (id) => clearTimeout(id),
+  now = () => performance.now(),
 } = {}) {
   let shown = null;    // the target the tag is showing
   let pending = null;  // the timer waiting out the dwell
@@ -125,6 +126,21 @@ export function createTargetTag({
     const a = doc.createElement('span'); a.className = 'tt-name'; a.textContent = name;
     const b = doc.createElement('span'); b.className = 'tt-dist'; b.textContent = dist;
     tagEl.replaceChildren(a, b);
+  }
+
+  /** T-3897: the simple Navigator has one thing to read where you look, not a tag and a key:
+   * the key names what it opens ("Glessner House"), and css/skins.css shows that name in place
+   * of the word Inspect and puts the tag away. Expert mode keeps the tag and the word. */
+  function keyName(t) {
+    const doc = keyEl?.ownerDocument;
+    if (!doc?.createElement || !keyEl.querySelector || !keyEl.insertBefore) return;
+    let n = keyEl.querySelector('.ik-name');
+    if (!n) {
+      n = doc.createElement('span');
+      n.className = 'ik-name';
+      keyEl.insertBefore(n, keyEl.querySelector('.ik-kbd') ?? null);
+    }
+    n.textContent = tagName(t);
   }
 
   /** Docked on the right and naming only the address the card shows: say nothing. */
@@ -160,7 +176,10 @@ export function createTargetTag({
     }
     if (keyEl) {
       keyEl.hidden = !t;
-      if (t) keyEl.setAttribute?.('aria-label', `Inspect ${said}`);
+      if (t) {
+        keyEl.setAttribute?.('aria-label', `Inspect ${said}`);
+        keyName(t);
+      }
     }
     if (!t || fresh) stopFade();
     if (t && fresh && holding === 'fade') arm(t);
@@ -169,14 +188,20 @@ export function createTargetTag({
   /** T-2736: hold, fade, and stay gone for this building until the reticle leaves it. */
   function arm(t) {
     stopFade();
+    const expiresAt = now() + hold + fade;
+    const finish = () => {
+      fading = null;
+      spent = t.id;
+      tagEl?.classList?.remove('is-fading');
+      if (tagEl) tagEl.hidden = true;
+    };
     fading = wait(() => {
+      // A slow frame can delay this callback past both the hold and fade. Keep the
+      // original deadline instead of starting another full fade after the stall.
+      const remaining = expiresAt - now();
+      if (remaining <= 0) { finish(); return; }
       tagEl?.classList?.add('is-fading');
-      fading = wait(() => {
-        fading = null;
-        spent = t.id;
-        tagEl?.classList?.remove('is-fading');
-        if (tagEl) tagEl.hidden = true;
-      }, fade);
+      fading = wait(finish, Math.min(fade, remaining));
     }, hold);
   }
 

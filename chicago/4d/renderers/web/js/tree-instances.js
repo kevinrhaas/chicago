@@ -40,10 +40,12 @@
  */
 
 import * as THREE from 'three';
-import { LEAF_SKY } from './time-of-day.js';
+import { patchLeafLight } from './leaf-light.js';
 import { buildTreeTemplate, archFor, mulberry32 } from './tree-model.js';
 import { loadCompressed, countSheet } from './ktx2.js';
 import { instanceDraws, patchInstancedDraws, extraSlots } from './batch-instance.js';
+import { releaseAfterUpload } from './upload-release.js';
+import { datedTreeCrown } from './tree-phenology.js';
 
 /** Level distances by Scene detail, metres from the eye. A near tree is a few
  *  thousand triangles, so the near ring is kept to the trees a visitor walks
@@ -57,6 +59,9 @@ const LEVELS = {
  *  (world.js), and a far tree's shadow is a few pixels of dapple. */
 const SHADOW_M = { full: 150, balanced: 120, light: 80 };
 const STEP_M = 4;
+// Full resolves individual sprays within a short walk. Keep the original near
+// mesh beyond this ring, so a dense wood does not pay for fine twigs at 42 m.
+const CLOSE_M = 14;
 /** T-2948: how far past a ring's edge a stem keeps its finer level and set, and
  *  how far the eye must move between two updates for it to be a jump (no fade). */
 const HYSTERESIS_M = 3;
@@ -111,11 +116,11 @@ function archetypeKey(spec) {
  */
 export class TreeInstances {
   constructor({ level = 'full', shadowM = null, variants = null, name = 'timber', levels = null, cull = false,
-    fadeS = 0, castFar = false } = {}) {
+    fadeS = null, castFar = false } = {}) {
     this.name = name;
-    this.fadeS = fadeS;
     this.castFar = castFar;
     this.level = LEVELS[level] ? level : 'full';
+    this.fadeS = fadeS ?? (this.level === 'full' ? 0.22 : 0);
     this.cullPerM = cull ? CULL_PER_M[this.level] : Infinity;
     this.dist = levels?.[this.level] ?? LEVELS[this.level];
     // T-2833: a caller's own rings may name a `distant` reach without culling.
@@ -130,7 +135,7 @@ export class TreeInstances {
   /** One stem. Its height in the spec's band, its turn and its variant are drawn
    *  from a stream seeded by where it stands, so the planter's own stream is not
    *  consumed and a re-grown species moves no other stem. */
-  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null } = {}) {
+  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null, pool = false } = {}) {
     const rnd = mulberry32(hashString(`${Math.round(x * 100)},${Math.round(z * 100)}`));
     const key = archetypeKey(spec);
     let kind = this.kinds.get(key);
@@ -146,7 +151,8 @@ export class TreeInstances {
     const pick = rnd();
     // T-3223: a planter that measured a stem's spread (the front yards keep doors clear
     // by it) names its crown width, and the stem is drawn to it.
-    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, pick, variant, lodK, crownW });
+    // T-3885: a POOL stem is a slot, parked until `place` stands one of a canopy's trees in it.
+    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, pick, variant, lodK, crownW, pool });
     return h;
   }
 
@@ -156,13 +162,29 @@ export class TreeInstances {
    * Grow the variants and build the four batches.
    * @returns {{ group: THREE.Group, update(eye: THREE.Vector3): void, stats: object, dispose(): void }}
    */
-  async build({ woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, checkpoint = () => null,
-    season = {} }) {
+  async build(options) {
+    // The planner is reused by season changes, and a detail preparation may
+    // still be reading it. Templates and live instance slots belong to one
+    // forest: retiring one build must never clear another build's data.
+    const snapshot = Object.assign(Object.create(TreeInstances.prototype), this);
+    snapshot.dist = { ...this.dist };
+    snapshot.kinds = new Map([...this.kinds].map(([key, kind]) => [key, { ...kind }]));
+    snapshot.stems = this.stems.map(stem => ({ ...stem, kind: snapshot.kinds.get(stem.kind.key) }));
+    return snapshot._build(options);
+  }
+
+  async _build({ woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, checkpoint = () => null,
+    season = {}, keep = null }) {
     const group = new THREE.Group();
     group.name = grownGroupName(this.name);
     const stats = { stems: this.stems.length, archetypes: this.kinds.size, variants: 0,
       triangles: 0, templateTriangles: 0, near: 0, mid: 0, far: 0, shade: 0, drawCalls: 0 };
     if (!this.stems.length) return { group, stats, update() {}, settle() {}, dispose() {} };
+    // Full's extra close level uses the same dissolve as the street trees.
+    // Install it here too for a wood whose materials did not request it up front.
+    if (this.fadeS > 0) {
+      for (const m of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance]) if (m) patchFade(m);
+    }
     const t0 = performance.now();
     let paused = 0;
 
@@ -176,23 +198,30 @@ export class TreeInstances {
       kind.variants = [];
       for (let v = 0; v < n; v++) {
         const pause = checkpoint(); if (pause) { const p0 = performance.now(); await pause; paused += performance.now() - p0; }
-        const seed = (hashString(kind.key) + v * 7919) >>> 0;
+        // Leaf palettes belong to the date, not the tree's architecture. Using
+        // kind.key here used to grow a different set of limbs in every season.
+        const shapeKey = spec.summerPalette ? archetypeKey({ ...spec, ...spec.summerPalette }) : kind.key;
+        const seed = (hashString(shapeKey) + v * 7919) >>> 0;
         const light = this.level === 'light';
         // T-3017: the phone's tier asks a grown habit that has one (the parkway
         // elm) for its coarse leaf: fewer, larger sprays.
         // T-3223: an evergreen (the front yards' arborvitae) keeps its summer crown in every Season.
         // T-3399: a plant that names its own crown for the Season (`seasonCrown`: a lilac
         // holds its leaf into late October, a hydrangea is cut back to stubs in April) has it.
-        const o = { conf: spec.conf ?? 0.5, ...(spec.evergreen ? {} : (spec.seasonCrown ?? season)), coarse: light };
+        const o = { conf: spec.conf ?? 0.5, ...datedTreeCrown(spec, seed, season), coarse: light };
         const first = buildTreeTemplate(spec, seed, light ? 'mid' : 'near', o);
+        const close = this.level === 'full'
+          ? buildTreeTemplate(spec, seed, 'near', { ...o, skeleton: first.skeleton, fullSprays: true }) : null;
         const mid = light ? first : buildTreeTemplate(spec, seed, 'mid', { ...o, skeleton: first.skeleton });
         const far = buildTreeTemplate(spec, seed, 'far', { ...o, skeleton: first.skeleton });
         const distant = Number.isFinite(this.distantM)
           ? buildTreeTemplate(spec, seed, 'distant', { ...o, skeleton: first.skeleton }) : null;
         first.skeleton = null;
+        if (close) close.skeleton = null;
         far.skeleton = null;
         if (distant) distant.skeleton = null;
         const levels = light ? { mid, far } : { near: first, mid, far };
+        if (close) levels.close = close;
         if (distant) levels.distant = distant;
         kind.variants.push({ H: first.height, R: first.crownR, levels });
         stats.variants++;
@@ -203,6 +232,7 @@ export class TreeInstances {
     // 2. The geometry each set holds: the shade set near and mid, the far set mid
     //    and far; on the phone's tier the shade set mid and the far set far.
     const sets = this.level === 'light' ? { shade: ['mid'], far: ['far'] } : { shade: ['near', 'mid'], far: ['mid', 'far'] };
+    if (this.level === 'full') sets.shade.unshift('close');
     if (Number.isFinite(this.distantM)) sets.far.push('distant');
     const sizes = {};
     for (const [set, lv] of Object.entries(sets)) {
@@ -249,16 +279,19 @@ export class TreeInstances {
     };
     // A stem's instance pair (wood and leaves) in one set: shown, given a level,
     // given a fade (1 whole; 0..1 coming in; -1..0 going out, see patchFade).
+    // T-3751: a bare stem (`setBare`, a tree the 1871 fire has been through) keeps its wood and
+    // never shows its leaves.
     const show = (p, set, on) => {
       batches[set].wood.setVisibleAt(p.wood, on);
-      batches[set].leaves.setVisibleAt(p.leaves, on);
+      batches[set].leaves.setVisibleAt(p.leaves, on && !p.s?.bare);
     };
     const shape = (p, set, v, l) => {
       batches[set].wood.setGeometryIdAt(p.wood, v.ids[set][l].wood);
       batches[set].leaves.setGeometryIdAt(p.leaves, v.ids[set][l].leaves);
     };
+    let bareTint = BARE_TINT;
     const fadeTo = (p, set, a) => {
-      _fade.set(1, 1, 1, a);
+      if (p.s?.bare) _fade.set(bareTint[0], bareTint[1], bareTint[2], a); else _fade.set(1, 1, 1, a);
       batches[set].wood.setColorAt(p.wood, _fade);
       batches[set].leaves.setColorAt(p.leaves, _fade);
     };
@@ -316,6 +349,7 @@ export class TreeInstances {
           const p = {
             wood: batches[set].wood.addInstance(v.ids[set][l].wood),
             leaves: batches[set].leaves.addInstance(v.ids[set][l].leaves),
+            s,
           };
           batches[set].wood.setMatrixAt(p.wood, m);
           batches[set].leaves.setMatrixAt(p.leaves, m);
@@ -333,6 +367,9 @@ export class TreeInstances {
       s.fade = null;
       // A re-build (trees.js setSeason, T-2864) starts every stem drawn, so none is culled yet.
       s.culled = false;
+      // T-3885: a pool slot starts parked, drawn in neither set.
+      s.parked = !!s.pool;
+      if (s.parked) { show(s.inst.far, 'far', false); s.level = null; }
     }
     // Every instance's fade starts whole (three fills a new colour texture with 1).
     if (fading) {
@@ -347,12 +384,29 @@ export class TreeInstances {
       }
     }
     // The templates are copied into the batches; their own buffers are scratch,
-    // and are let go here, not kept beside the copies.
+    // and are let go here, not kept beside the copies. T-3885: the levels a caller asks to `keep`
+    // (the street canopy's far and distant crowns, street-canopy.js) are handed back instead, so a
+    // tree the canopy draws is the very crown this wood draws at that level.
+    const kept = new Map();
     for (const kind of this.kinds.values()) {
+      const held = [];
       for (const v of kind.variants) {
-        for (const l of Object.values(v.levels)) { l.wood.dispose(); l.leaves.dispose(); }
+        const own = {};
+        for (const [l, g] of Object.entries(v.levels)) {
+          if (keep?.includes(l)) own[l] = g;
+          else { g.wood.dispose(); g.leaves.dispose(); }
+        }
+        if (keep) held.push({ H: v.H, R: v.R, levels: own });
         v.levels = null;
       }
+      if (keep) kept.set(kind.key, held);
+    }
+    // Full's woodland templates need no CPU triangle copy after upload: picks
+    // and collisions use the kept stems, and every LOD bound is cached first.
+    // Use the existing release/context-recovery path, including its diagnostic
+    // keep-geometry opt-out. Other layers retain their own picking contracts.
+    if (this.level === 'full' && this.name === 'timber') {
+      releaseAfterUpload(group, { [group.name]: [] });
     }
 
     // 4. Level and set by distance, re-chosen when the eye has moved STEP_M.
@@ -361,8 +415,11 @@ export class TreeInstances {
     const cullPerM = this.cullPerM;
     const distantM = this.distantM;
     const fadeS = this.fadeS;
-    const hyst = fading ? HYSTERESIS_M : 0;
-    const levelAt = (d) => (d <= dist.near ? 'near' : d <= dist.mid ? 'mid' : d <= distantM ? 'far' : 'distant');
+    // A tier without dissolves still needs a quiet boundary when the visitor
+    // paces back and forth. This adds no ghost slots or shader work on Light.
+    const hyst = HYSTERESIS_M;
+    const closeM = this.level === 'full' ? Math.min(CLOSE_M, dist.near) : -1;
+    const levelAt = (d) => (d <= closeM ? 'close' : d <= dist.near ? 'near' : d <= dist.mid ? 'mid' : d <= distantM ? 'far' : 'distant');
     // T-2948: the stems dissolving from one level (or set) to another.
     const live = new Set();
     const settle = (s) => {
@@ -424,6 +481,7 @@ export class TreeInstances {
       at = { x: eye.x, z: eye.z };
       let t = 0; let nn = 0; let nm = 0; let nf = 0; let nd = 0; let ns = 0; let nc = 0;
       for (const s of this.stems) {
+        if (s.parked) continue;
         const dx = s.x - eye.x; const dz = s.z - eye.z;
         // `lodK` (T-2833): a stem the caller marks as background takes its levels and
         // its shadow as if it stood that many times further off.
@@ -453,28 +511,120 @@ export class TreeInstances {
         const want = nearestLevel(sets[shade ? 'shade' : 'far'], level);
         if (shade !== s.shade || want !== s.level) move(s, shade, want, smooth);
         t += s.v.tris[want] * 1;
-        if (want === 'near') nn++; else if (want === 'mid') nm++; else if (want === 'far') nf++; else nd++;
+        if (want === 'near' || want === 'close') nn++; else if (want === 'mid') nm++; else if (want === 'far') nf++; else nd++;
         if (shade) ns++;
       }
       stats.triangles = Math.round(t);
       stats.near = nn; stats.mid = nm; stats.far = nf; stats.shade = ns; stats.culled = nc; stats.distant = nd;
       stats.fading = live.size;
     };
+    /**
+     * T-3751 — the stems `test(e, n)` names (local east/north metres; null: none) stand bare:
+     * their leaves hidden and, in a fading wood (one whose batches already carry a colour), their
+     * wood darkened by `tint`. A tree the 1871 fire has been through. Returns how many changed.
+     */
+    let bareTest = null;
+    const setBare = (test, tint = BARE_TINT) => {
+      bareTint = tint;
+      bareTest = test ?? null;
+      let changed = 0, bare = 0;
+      for (const s of this.stems) {
+        if (s.parked) continue;
+        const b = !!(test && test(s.x, -s.z));
+        if (b) bare++;
+        if (b === !!s.bare) continue;
+        if (s.fade) settle(s);
+        s.bare = b; changed++;
+        for (const set of ['shade', 'far']) {
+          const p = s.inst[set];
+          batches[set].leaves.setVisibleAt(p.leaves, !b && batches[set].wood.getVisibleAt(p.wood));
+          if (fading) fadeTo(p, set, 1);
+        }
+      }
+      stats.bare = bare;
+      return changed;
+    };
+    /**
+     * T-3885 — THE POOL. A few stems held as slots (`add(..., { pool: true })`), parked until
+     * `place(i, ...)` stands a tree there (a street canopy's tree the eye has come near,
+     * street-canopy.js) and `park(i)` puts it away. A placed stem is sized, turned and shaped by
+     * the same rule `add` uses, at once at the level its distance asks, and keeps the fire's bare.
+     */
+    const pool = this.stems.filter((s) => s.pool);
+    const place = (i, x, y, z, scale = 1, { yaw = null, variant = null } = {}) => {
+      const s = pool[i];
+      if (!s) return false;
+      if (s.fade) settle(s);
+      const shape0 = stemOf(s.kind.spec, x, z, scale);
+      const nv = s.kind.variants.length;
+      const v = s.kind.variants[variant != null ? variant % nv : Math.min(nv - 1, Math.floor(shape0.pick * nv))];
+      Object.assign(s, { x, y, z, h: shape0.h, yaw: yaw ?? shape0.turn, pick: shape0.pick, v, parked: false, culled: false });
+      const k = s.h / v.H;
+      q.setFromAxisAngle(up, s.yaw);
+      pos.set(x, y - (s.kind.spec.sinkM ?? 0.2) * k, z);
+      const w = k * (0.92 + s.pick * 0.16);
+      scl.set(w, k, w);
+      m.compose(pos, q, scl);
+      for (const set of ['shade', 'far']) {
+        for (const p of [s.inst[set], s.ghost?.[set]]) {
+          if (!p) continue;
+          batches[set].wood.setMatrixAt(p.wood, m);
+          batches[set].leaves.setMatrixAt(p.leaves, m);
+          show(p, set, false);
+        }
+      }
+      s.bare = !!(bareTest && bareTest(x, -z));
+      if (fading) for (const set of ['shade', 'far']) fadeTo(s.inst[set], set, 1);
+      s.level = null; s.shade = false;
+      const eye = at ?? { x, z };
+      const d = Math.hypot(x - eye.x, z - eye.z) * s.lodK;
+      const shade = d <= shadeM;
+      move(s, shade, nearestLevel(sets[shade ? 'shade' : 'far'], levelAt(d)), false);
+      show(s.inst[shade ? 'shade' : 'far'], shade ? 'shade' : 'far', true);
+      return true;
+    };
+    const park = (i) => {
+      const s = pool[i];
+      if (!s || s.parked) return false;
+      if (s.fade) settle(s);
+      for (const set of ['shade', 'far']) show(s.inst[set], set, false);
+      s.parked = true; s.level = null; s.shade = false; s.bare = false;
+      return true;
+    };
     const dispose = () => {
       live.clear();
       for (const set of Object.values(batches)) for (const b of Object.values(set)) { group.remove(b); b.dispose(); }
+      for (const held of kept.values()) for (const v of held) for (const g of Object.values(v.levels)) { g.wood.dispose(); g.leaves.dispose(); }
+      kept.clear();
     };
-    return { group, stats, update, settle: settleAll, dispose, batches };
+    return { group, stats, update, settle: settleAll, dispose, batches, setBare, place, park, pool: pool.length,
+      /** T-3885: the kept levels of a spec's variants ([{ H, R, levels }]), or null. */
+      templatesFor: (spec) => kept.get(archetypeKey(spec)) ?? null };
   }
 }
 
-const ORDER = { near: 0, mid: 1, far: 2, distant: 3 };
+const ORDER = { close: 0, near: 1, mid: 2, far: 3, distant: 4 };
+const fadedMaterials = new WeakSet();
 const WHOLE = new THREE.Vector4(1, 1, 1, 1);
+// T-3751: burnt bark, as a multiplier of the bark's own colour (city-fire.js's scorched tree).
+const BARE_TINT = [0.16, 0.13, 0.1];
 const _fade = new THREE.Vector4();
 function nearestLevel(held, level) {
   let best = held[0];
   for (const l of held) if (Math.abs(ORDER[l] - ORDER[level]) < Math.abs(ORDER[best] - ORDER[level])) best = l;
   return best;
+}
+
+/**
+ * T-3885: the size, turn and pick `TreeInstances.add` gives a stem of `spec` at (x, z), drawn
+ * from the stream its place seeds, so a canopy (street-canopy.js) stands the same tree there.
+ */
+export function stemOf(spec, x, z, scale = 1) {
+  const rnd = mulberry32(hashString(`${Math.round(x * 100)},${Math.round(z * 100)}`));
+  const h = (spec.h[0] + (spec.h[1] - spec.h[0]) * rnd()) * scale;
+  const turn = rnd() * Math.PI * 2;
+  const pick = rnd();
+  return { h, turn, pick };
 }
 
 function hashString(s) {
@@ -541,12 +691,18 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   });
   woodMat.name = 'timber-wood';
   const leafMat = new THREE.MeshStandardMaterial({
-    vertexColors: true, map: leafA, roughness: 0.78, metalness: 0,
+    // The existing leaf photograph/paint carries vein relief as well as colour.
+    // Reuse that sheet on capable devices; Light adds no bump samples or texture.
+    vertexColors: true, map: leafA, bumpMap: lowSpec ? null : leafA, bumpScale: 0.008,
+    roughness: lowSpec ? 0.78 : 0.74, metalness: 0,
     side: THREE.DoubleSide, alphaTest: alphaCutoff,
   });
   leafMat.name = 'timber-leaves';
   patchWind(woodMat, uWind);
-  patchLeaves(leafMat, uWind, patchWind);
+  const leafFlutter = { value: lowSpec ? 0 : 1 };
+  leafMat.userData.treeLeafFlutter = leafFlutter;
+  patchWind(leafMat, uWind, { leaves: leafFlutter });
+  patchLeafLight(leafMat, { lowSpec });
   if (fade) { patchFade(woodMat); patchFade(leafMat); }
   confidence?.patch(woodMat);
   confidence?.patch(leafMat);
@@ -556,7 +712,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   const woodDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   const woodDistance = new THREE.MeshDistanceMaterial();
   for (const mm of [leafDepth, leafDistance, woodDepth, woodDistance]) {
-    patchWind(mm, uWind);
+    patchWind(mm, uWind, { leaves: mm === leafDepth || mm === leafDistance ? leafFlutter : false });
     if (fade) patchFade(mm);
     confidence?.patch(mm);
   }
@@ -564,29 +720,12 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   for (const mm of [woodMat, leafMat, leafDepth, leafDistance, woodDepth, woodDistance]) patchInstancedDraws(mm);
   return {
     woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance,
+    setLeafFlutter(enabled) { leafFlutter.value = enabled ? 1 : 0; },
     dispose() {
       for (const x of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, barkC, barkN, leafA]) x?.dispose();
       for (const t of [barkC, barkN, leafA]) t?.image?.close?.();
     },
   };
-}
-
-/** The wind, then a little skylight through the blade: a thin leaf transmits,
- *  so a crown's shaded side is green, not black. */
-function patchLeaves(material, uWind, patchWind) {
-  patchWind(material, uWind);
-  const wind = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, r) => {
-    wind(shader, r);
-    // T-3331: the transmitted skylight falls with the hour (time-of-day.js LEAF_SKY);
-    // 0.22 by day, exactly as before.
-    shader.uniforms.uLeafSky = LEAF_SKY;
-    shader.fragmentShader = 'uniform float uLeafSky;\n' + shader.fragmentShader.replace('#include <lights_fragment_end>', `
-#include <lights_fragment_end>
-reflectedLight.indirectDiffuse += diffuseColor.rgb * uLeafSky;
-`);
-  };
-  material.customProgramCacheKey = () => 'grown-tree-leaves-t2743';
 }
 
 /**
@@ -601,6 +740,8 @@ reflectedLight.indirectDiffuse += diffuseColor.rgb * uLeafSky;
  * shadow dissolves with the crown.
  */
 function patchFade(material) {
+  if (fadedMaterials.has(material)) return;
+  fadedMaterials.add(material);
   const prior = material.onBeforeCompile;
   const isDefaultKey = material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
   const priorKey = isDefaultKey ? String(prior) : material.customProgramCacheKey();
@@ -626,6 +767,7 @@ if (vTreeFade < 1.0) {
 }`);
   };
   material.customProgramCacheKey = () => `${priorKey}|tree-fade-t2948`;
+  material.needsUpdate = true;
 }
 
 export { archFor };

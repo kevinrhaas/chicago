@@ -298,6 +298,28 @@ written are history and are not retro-failed — the rule binds what is added ne
 
 **Cut the entry rather than raising the number.** If a release genuinely needs more, it is usually
 two entries or an entry plus a STATUS section, not one longer entry.
+
+**Tightened 2026-11-27 (T-3813), on the owner's "that what's new has become a bit much … keep
+the what's new items more concise".** The 450-word budget still let the feed reach 3,300
+releases and 690,000 words, a median entry of 77 words and some twenty entries a day. The tab
+now opens on the latest few release days as **one line per release** (the title), a tap away
+from its items; the whole old feed, as first written, sits behind its **Full history** button.
+So the title IS the release, and the items are a few short lines under it:
+
+| | budget (notes above) | hard ceiling (fails above) |
+|---|---|---|
+| title | **≤ 10 words** | 15 |
+| items | **≤ 3** | 5 |
+| total words | **≤ 60** | 90 |
+| longest item | **≤ 25 words** | 38 |
+
+Write the title as what a visitor would see change ("2008 Calumet rebuilt from its 1883
+drawing"), one item per thing they can go and look at, no reasons, measurements or caveats.
+`tools/changelog-entries.mjs` (`LIMITS`) holds entry files to it on the PR; the hard ceiling
+binds from **2026-12-04**, so the PRs already open on 2026-11-27 see a note, not a red gate.
+The fold on `dev` and `check-changelog.mjs` keep the old 12 / 6 / 450 ceiling (`LEGACY_LIMITS`),
+so an entry written to it never jams the fold. `changelog.js` itself is untouched: every entry,
+number and stamp stays, and Manager and the launcher read it as before.
 ## RECONSTRUCTED IS A TIER, NOT A FAILURE — build, then declare
 
 **The owner, 2026-08-15: the loop is "being hesitant and refusing to build because you are being
@@ -491,7 +513,14 @@ is the contract. The short form:
   `claim/t-NNNN` before you do any work, and the push is a compare-and-swap the GitHub
   server decides — two runs claiming in the same second cannot both win. **If it tells
   you the ticket is already claimed, it is: take the next workable ticket.** That
-  message is not advisory and `--force` is not the way past it.
+  message is not advisory and `--force` is not the way past it — and since T-3832 the
+  code agrees. `--force` passes the ADVISORY refusals (a rival branch, an open PR
+  carrying the ticket, a busy house, a pending decision); it never takes a LIVE claim,
+  which `claim` now asks about first. On 2026-11-28 two slices took T-1938 33 s apart:
+  the second forced past a branch it read as litter, the same flag swept the first
+  slice's seconds-old claim away with it, and 2021 Prairie's stable was built twice
+  (#2426, #2428). Taking a live claim is `claim T-NNNN --steal --why "…"`, for a run
+  you KNOW is dead (its Actions run ended); the reason rides the claim's commit.
   - This exists because six open PRs on 2026-09-11 were six runs working tickets another
     run had already finished. Claiming EARLIER is no protection: T-1008's loser claimed
     an hour BEFORE the winner. A claim reaches `dev` only when its PR merges, so until
@@ -595,7 +624,8 @@ is the contract. The short form:
   top of the queue and the next run rebuilds the same work. It cost about seventy minutes
   on 2026-08-19 (run 943's PR #258 left open, run 944 redoing T-0062 as #259). `claim` now
   checks `git ls-remote` for a rival branch carrying the ticket's number and refuses with a
-  `--force` escape — but that only protects the NEXT run; finishing the PR is your half.
+  `--force` escape (which passes the branch, never a live claim — T-3832) — but that only
+  protects the NEXT run; finishing the PR is your half.
   That scan skips `claim/*` (the lock is the authority on a live claim and says who holds
   it) and, since T-1666, `idlock/*` — the ID-MINT LEASE every ticket carries from the day
   it was filed. Reading those as work refused EVERY unclaimed ticket, so `--force` became
@@ -662,7 +692,7 @@ each and conflict with one another on its bake. So a run SHOULD look for a group
    `ticket.mjs release T-B --why "…"` gives it back (open, its queue place kept, the reason
    in the ticket), or `split` it and keep the finished piece. Then retitle the PR.
 7. **One What's-New entry per PR,** `changelog.d/<anchor>.json`, one item per ticket (the
-   budget's six items hold five). The visible-progress rule still counts RUNS: a group is
+   budget is three items and the ceiling five, so a group of five is the most one entry holds). The visible-progress rule still counts RUNS: a group is
    one run, visible only if a member changes what a visitor sees.
 
 **`docs/ROADMAP.md` is no longer the backlog.** It remains the *reasoning archive* — the

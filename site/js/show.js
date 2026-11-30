@@ -25,6 +25,17 @@
     $$('.menu a').forEach(a => a.addEventListener('click', () => { bar.removeAttribute('data-open'); btn.setAttribute('aria-expanded', 'false'); }));
   }
 
+  // Home: Enter 4D Chicago fades into the bar once the hero has scrolled away (look first, then step in),
+  // and steps aside while the launch deck, with its own big Enter, is on screen.
+  const enter = $('.bar-enter'), hero = $('.hero'), deck = $('#launch');
+  if (bar && enter && hero && 'IntersectionObserver' in window) {
+    let pastHero = false, atDeck = false;
+    const sync = () => bar.toggleAttribute('data-enter', pastHero && !atDeck);
+    new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; sync(); },
+      { rootMargin: '-62px 0px 0px 0px' }).observe(hero);
+    if (deck) new IntersectionObserver(([e]) => { atDeck = e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(deck);
+  }
+
   // Reveal on scroll.
   const rv = $$('.rv');
   if ('IntersectionObserver' in window && !reduced) {
@@ -205,4 +216,23 @@
       imgs.forEach((im, j) => im.classList.toggle('on', i === j));
     }));
   });
+
+  // Preview (T-3796): a small marker that the site is early, with a way to send feedback. One click on × hides it for good on this browser.
+  (() => {
+    const KEY = 'chicago.site.preview';
+    try { if (localStorage.getItem(KEY) === 'dismissed') return; } catch (e) { /* storage off: show it */ }
+    const contact = $('.menu a[href*="contact"]');
+    const el = document.createElement('aside');
+    el.className = 'preview';
+    el.setAttribute('aria-label', 'Preview');
+    el.innerHTML = '<b>Preview</b>'
+      + `<a href="${contact ? contact.getAttribute('href') : '/contact/'}">Feedback</a>`
+      + '<button type="button" aria-label="Dismiss"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>';
+    $('button', el).addEventListener('click', () => {
+      try { localStorage.setItem(KEY, 'dismissed'); } catch (e) { /* hidden for this visit only */ }
+      el.classList.add('out');
+      setTimeout(() => el.remove(), reduced ? 0 : 260);
+    });
+    document.body.append(el);
+  })();
 })();

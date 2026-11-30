@@ -223,6 +223,7 @@ async function run(opts) {
             sunDate: a.world.sunDate, sunTime: a.world.sunTime, sun: a.world.describe(),
             seasonHidden: document.getElementById('row-season')?.hidden,
             sceneDayLabel: document.querySelector('#s-season option[value="summer"]')?.textContent,
+            fallLabel: document.querySelector('#s-season option[value="fall"]')?.textContent,
             kind: c.doc?.kind, layers: a.sceneLayers, structures: [...a.registry].map(([id, r]) => ({ id, sidecar: r.sidecar })),
             census: c.census, doc: c.doc, problems: a.problems, streetLines: c.streetLines?.().length ?? 0,
             overflow: document.documentElement.scrollWidth > innerWidth };
@@ -231,14 +232,15 @@ async function run(opts) {
         const buildings = decodeBuildings(doc), uses = buildingClasses(buildings);
         check(row.boot.scene === '1871' && row.boot.date === '1871-10-08' && row.boot.lighting?.local_time === '16:00', `${vp.name}: date is the afternoon before the fire`);
         check(row.boot.sunDate === '1871-10-08' && row.boot.sunTime === '16:00', `${vp.name}: actual sun uses the scene's October afternoon`);
-        check(row.boot.seasonHidden && /^Scene day/.test(row.boot.sceneDayLabel ?? '') && !/Summer/.test(row.boot.sceneDayLabel ?? ''),
-          `${vp.name}: the dated autumn context does not offer an unsupported season change`);
+        // T-3748/T-3856: 1871 offers every season; its own October day is the fall choice.
+        check(!row.boot.seasonHidden && /^Summer/.test(row.boot.sceneDayLabel ?? '') && /8 October/.test(row.boot.fallLabel ?? ''),
+          `${vp.name}: the Season setting is offered, fall naming the scene's own 8 October`);
         check(row.boot.epoch === 'e1871_prefire' && row.boot.loadedEpoch === 'e1871_prefire', `${vp.name}: dedicated pre-fire terrain loaded`);
         check(row.boot.kind === 'city_context_1871', `${vp.name}: 1871 context document loaded`);
         check(row.boot.structures.length === 0, `${vp.name}: context baseline imports no later named structures`);
         check(row.boot.layers.every(layer => !['humans', 'residents', 'street_grid'].includes(layer)), `${vp.name}: no other year's people or Prairie Avenue grid`);
-        check(buildings.length >= 10_000 && row.boot.census.buildings === buildings.length - row.boot.census.dropped,
-          `${vp.name}: entire-city building census reaches the renderer (${row.boot.census.buildings})`);
+        check(buildings.length >= 10_000 && row.boot.census.buildings === buildings.length + (row.boot.census.wallFronts ?? 0) - row.boot.census.dropped,
+          `${vp.name}: entire-city building census reaches the renderer (${row.boot.census.buildings}, with ${row.boot.census.wallFronts ?? 0} T-3804 street-wall fronts)`);
         check(Object.keys(row.boot.census.styleCounts).length >= 8 && Object.keys(row.boot.census.districtCounts).length >= 6,
           `${vp.name}: varied forms in multiple districts`);
         check(Object.values(uses).every(rows => rows.length > 0), `${vp.name}: commercial, residential and industrial forms present`);

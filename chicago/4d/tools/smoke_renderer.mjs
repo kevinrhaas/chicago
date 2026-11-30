@@ -1454,6 +1454,26 @@ function trackPictureFiles(p) {
 }
 async function settlePictureWork(p, filesOnWire) {
   const from = Date.now();
+  await p.evaluate(() => new Promise((done) => {
+    const w = window;
+    if (!w.__chiRafHold) {
+      const raf = w.requestAnimationFrame.bind(w);
+      const caf = w.cancelAnimationFrame.bind(w);
+      const h = { raf, on: false, held: new Map(), next: 0 };
+      w.requestAnimationFrame = (cb) => {
+        if (!h.on) return raf(cb);
+        const id = -(++h.next);
+        h.held.set(id, cb);
+        return id;
+      };
+      w.cancelAnimationFrame = (id) => (id < 0 ? h.held.delete(id) : caf(id));
+      w.__chiRafHold = h;
+    }
+    w.__chiRafHold.on = true;
+    // Native rAF callbacks run in the order asked, so this one resolves after
+    // the frame the loop had already requested: nothing is drawing at the shot.
+    w.__chiRafHold.raf(() => done());
+  }));
   const peak = { decoding: 0, reading: 0, transcoding: 0, files: 0 };
   let quietSince = null;
   let last = null;
@@ -1848,6 +1868,10 @@ for (const [label, viewport, touch] of [
   // mirror, so it is handed to the page rather than written into each call.
   await page.addInitScript((b) => { window.__MODULE_BASE = b; }, MODULE_BASE);
   await page.addInitScript(pictureRefusalProbe); // T-3648
+  // T-3897: the simple Navigator is the default, and the parts below read every key, tab and
+  // setting it holds back, so this page runs in Expert mode. The Researcher-mode check turns
+  // it off to read the simple screen, and on again.
+  await page.addInitScript(() => { try { localStorage.setItem('chicago4d.researcher', 'on'); } catch { /* storage refused */ } });
   // Playwright's default 30 s action timeout is not an assertion, and on this
   // scene it had quietly become one. A click waits for the element to be stable
   // across animation frames and then hit-tests it, and every one of those steps
@@ -1949,6 +1973,52 @@ for (const [label, viewport, touch] of [
       delete window.__smokeHeldDraw;
     }
   }, on);
+
+  // T-3747 integration: an actor's requested LOD finishes from its promise, even
+  // with the animation clock held. Finish that work BEFORE the UI-only resource
+  // reading, and prevent its update from asking for another level across it.
+  // Raster is omitted only while awaiting this unmeasured preparation; the
+  // ordinary draw is restored and warmed before any renderer.info is sampled.
+  // Rows keep the people visible, so their materials remain part of the check.
+  const holdHumanResources = (hide = false) => page.evaluate(async (hide) => {
+    const a = window.__chicago4d, h = a.humans;
+    a.setAnimationHold(true);
+    if (!h) return;
+    if (!h.heldBySmoke) { h.heldBySmoke = h.update; h.update = () => {}; }
+    if (hide && h.group && h.hiddenBySmoke == null) { h.hiddenBySmoke = h.group.visible; h.group.visible = false; }
+    const draw = a.renderer.render;
+    let timer, stopped = false;
+    try {
+      try {
+        a.renderer.render = (scene, camera) => camera?.updateMatrixWorld?.();
+        const { pendingBuilds } = await import(`${window.__MODULE_BASE}humans.js`);
+        const settle = async () => {
+          while (!stopped) {
+            const jobs = (h.actors ?? []).map(actor => actor.pending).filter(Boolean);
+            if (jobs.length) await Promise.all(jobs);
+            if (stopped) return;
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            if (!(h.actors ?? []).some(actor => actor.pending) && pendingBuilds() === 0) return;
+          }
+        };
+        await Promise.race([settle(), new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('UI resource fixture: actor preparations did not settle')), 90_000);
+        })]);
+      } finally { stopped = true; clearTimeout(timer); a.renderer.render = draw; }
+      a.step();
+    } catch (error) {
+      if (h.heldBySmoke) { h.update = h.heldBySmoke; delete h.heldBySmoke; }
+      if (h.group && h.hiddenBySmoke != null) { h.group.visible = h.hiddenBySmoke; delete h.hiddenBySmoke; }
+      if (hide) a.setAnimationHold(false);
+      throw error;
+    }
+  }, hide);
+  const releaseHumanResources = (resumeAnimation = false) => page.evaluate((resume) => {
+    const a = window.__chicago4d, h = a.humans;
+    if (h?.heldBySmoke) { h.update = h.heldBySmoke; delete h.heldBySmoke; }
+    if (h?.group && h.hiddenBySmoke != null) { h.group.visible = h.hiddenBySmoke; delete h.hiddenBySmoke; }
+    if (resume) a.setAnimationHold(false);
+  }, resumeAnimation);
 
   const enterTown = () => page.evaluate(async () => {
     if (!document.getElementById('gate').hasAttribute('hidden')) {
@@ -10423,6 +10493,11 @@ for (const [label, viewport, touch] of [
       // whether the default's mesh was fetched. Its errors land in this viewport's
       // `zero page errors` through the listeners the tab already carries.
       const bootHere = async (url) => {
+        // The version fixture replaces this same town. Let its in-flight embedded
+        // pictures finish before navigation tears down their object URLs (T-3650).
+        // Refusals while settling still reach the unchanged zero-page-errors check.
+        console.log(settledLine('the town before the version/default reload',
+          await settlePictureWork(page, bodyPictureFiles)));
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         // waitForFunction(fn, ARG, options): the options are the THIRD argument.
         try {
@@ -10713,10 +10788,16 @@ for (const [label, viewport, touch] of [
           selected: root().querySelector(`[data-insp-tab="${key}"]`)?.getAttribute('aria-selected') };
       }
       const current = () => root().querySelector('.insp-tab[aria-selected="true"]')?.dataset.inspTab ?? null;
+      const sw = document.getElementById('s-researcher');
+      const flip = (on) => { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); };
+      const shownTabs = () => [...root().querySelectorAll('.insp-tab')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim());
       await open('hogan_store');
-      // The tabs a visitor sees: Research is drawn for every building but shows only with
-      // Settings › Expert research on (T-3022), checked below.
-      const out = { tabs: [...root().querySelectorAll('.insp-tab')].filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()), panes: {} };
+      // T-3897: the simple card a visitor sees has four tabs; Expert mode (the Researcher
+      // switch, renamed) brings back Design, Timeline, Details and Research (T-3022).
+      flip(false);
+      const simpleTabs = shownTabs();
+      flip(true);
+      const out = { simpleTabs, tabs: shownTabs(), panes: {} };
       for (const k of ['overview', 'people', 'design', 'story', 'photos', 'details', 'sources']) {
         const r = await tab(k);
         out.panes[k] = { shown: r.shown, filled: r.filled, selected: r.selected, len: r.text.length };
@@ -10742,10 +10823,8 @@ for (const [label, viewport, touch] of [
         root().querySelector('[data-insp-pane="people"]')?.innerText ?? '');
       await open('hogan_store');
       out.reopened = current();
-      // T-3022: Expert research (Settings) shows a Research tab carrying the card's Sources,
+      // T-3022: Expert mode (Settings) shows a Research tab carrying the card's Sources,
       // Liberties and Record as folds; switched off, the tab is gone and Inspect is back on Overview.
-      const sw = document.getElementById('s-researcher');
-      const flip = (on) => { sw.checked = on; sw.dispatchEvent(new Event('change', { bubbles: true })); };
       const researchTab = () => root().querySelector('[data-insp-tab="research"]');
       flip(true);
       const shownOn = !!researchTab()?.checkVisibility();
@@ -10760,11 +10839,13 @@ for (const [label, viewport, touch] of [
       await wait(() => current() === 'overview', 50);
       out.research.hiddenOff = !researchTab()?.checkVisibility();
       out.research.backTo = current();
+      flip(true);   // this page walks on in Expert mode (T-3897)
       await a.navigator.select('home'); a.navigator.dock(); a.popup.close();
       return out;
     });
-    check(`${label}: Inspect's seven tabs ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435)`,
-      JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources'])
+    check(`${label}: Inspect's four simple tabs, eight in Expert mode, ride one row of icons and open over the card's content, People lists the household and a held record's note (T-2639, T-3435, T-3897)`,
+      JSON.stringify(inspectTabs1835.simpleTabs) === JSON.stringify(['Overview', 'People', 'Photos', 'Sources'])
+      && JSON.stringify(inspectTabs1835.tabs) === JSON.stringify(['Overview', 'People', 'Design', 'Timeline', 'Photos', 'Details', 'Sources', 'Research'])
       && inspectTabs1835.oneRow && inspectTabs1835.icons
       && Object.values(inspectTabs1835.panes).every((p) => p.shown && p.filled === 'yes' && p.selected === 'true' && p.len > 0)
       && inspectTabs1835.people.households > 0 && inspectTabs1835.people.hogan && inspectTabs1835.people.link
@@ -12596,7 +12677,17 @@ for (const [label, viewport, touch] of [
       instrument.round === '50%' && Math.abs(instrument.face.w - instrument.face.h) <= 1 && instrument.face.right <= 24 && instrument.face.top < 200
       && instrument.yaw === 274 && instrument.bearing === '274°' && instrument.needle === 'rotate(274deg)',
       JSON.stringify(instrument));
+    // T-3893: the chip opens the time window, docked at the bottom right; its Other years opens Jump.
     await clickChrome('#year-badge');
+    await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
+    const timeNav = await page.evaluate(() => {
+      const nav = document.getElementById('time-nav'), chip = document.getElementById('year-badge');
+      const b = nav?.getBoundingClientRect();
+      return { open: !!nav && !nav.hidden, mode: nav?.dataset.mode ?? null, expanded: chip.getAttribute('aria-expanded'),
+        time: document.getElementById('badge-time')?.textContent ?? '', fits: !!b && b.left >= 0 && b.right <= innerWidth + 0.5 && b.bottom <= innerHeight + 0.5,
+        docked: !!b && innerWidth - b.right <= 24 && innerHeight - b.bottom < 120 };
+    });
+    await clickChrome('#time-nav .tn-sect .tn-link');
     const jumpOpen = await page.evaluate(async () => {
       const n = window.__chicago4d.navigator;
       for (let i = 0; i < 40 && n.app !== 'jump'; i++) await new Promise((r) => setTimeout(r, 100));
@@ -12604,11 +12695,12 @@ for (const [label, viewport, touch] of [
       await n.select('home'); n.dock();
       return out;
     });
-    check(`${label}: the amber year chip sits top left, reads 1835 · 07.01 and opens Jump (T-2626)`,
+    check(`${label}: the amber year chip sits top left, reads 1835 · 07.01 and the time, opens the time navigator, whose Other years opens Jump (T-2626, T-3893)`,
       instrument.chip.tag === 'BUTTON' && instrument.chip.left <= 24 && instrument.chip.top < 80
       && /^\d{4}$/.test(instrument.chip.year ?? '') && /^\d\d\.\d\d$/.test(instrument.chip.date ?? '')
+      && timeNav.open && timeNav.mode === 'town' && timeNav.expanded === 'true' && /^\d{1,2}:\d\d[AP]M$/.test(timeNav.time) && timeNav.fits && timeNav.docked
       && jumpOpen.app === 'jump' && jumpOpen.level > 0,
-      JSON.stringify({ chip: instrument.chip, jumpOpen }));
+      JSON.stringify({ chip: instrument.chip, timeNav, jumpOpen }));
     // And the settings toggle owns BOTH of them: a pop-out standing over a map
     // the visitor has switched off is the setting not being obeyed.
     const offWhileHidden = await page.evaluate(() => {
@@ -15148,6 +15240,8 @@ for (const [label, viewport, touch] of [
     // gate, and the order book is out of sight; with it on (the root's data-researcher-mode,
     // which T-2657's switch sets) its card, its tile, its topic and Guide's fifth button
     // show. Generous waits: Guide's sheet is a lazy module, and desktop frames take seconds.
+    // T-3897: this page runs in Expert mode; the check starts from a visitor's simple screen.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
     await page.evaluate(() => window.__chicago4d.navigator.select('guide'));
     await page.waitForFunction(() => !!document.querySelector('#nav-app-guide #guide-about .nav-about-card'),
       null, { timeout: 60_000, polling: 200 }).catch(() => {});
@@ -15214,6 +15308,7 @@ for (const [label, viewport, touch] of [
       && aboutDest.researcher.topic === 'orderbook' && aboutDest.researcher.topicShown && aboutDest.offRefused,
       JSON.stringify({ ...aboutDest, blockText: (aboutDest.blockText.match(aboutLore) ?? [null])[0],
         opened: { ...aboutDest.opened, text: (aboutDest.opened.text.match(aboutLore) ?? [null])[0] } }));
+    await page.evaluate(() => window.__chicago4d.researcher?.set(true));   // back to Expert mode (T-3897)
     // <<< T-2667
     await openSection('settings');
     const unitChoice = await page.evaluate(async () => {
@@ -17272,6 +17367,12 @@ for (const [label, viewport, touch] of [
         innerW: innerWidth, innerH: innerHeight,
       };
     });
+    // T-3897: this page runs in Expert mode (its init script); off, it is the simple Navigator.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
+    await page.waitForTimeout(400); // the rail re-reads its apps every 250 ms
+    const simpleRail = await page.evaluate(() => ({ apps: window.__chicago4d.navigator?.apps ?? null,
+      legend: getComputedStyle(document.getElementById('conf-legend')).display,
+      strip: [...document.querySelectorAll('.nav-telemetry')].map((el) => getComputedStyle(el).display) }));
     const researchOff = await researchRead();
     // T-3563: Expert research is the Settings card's last tab (the owner: "at the end").
     await openSection('settings', 'research');
@@ -17282,17 +17383,23 @@ for (const [label, viewport, touch] of [
     const researchClick2 = await clickChrome('#s-researcher').then(() => null, (e) => page.evaluate(() => document.getElementById('s-researcher')?.click()).then(() => e.message));
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-researcher-mode'), null, { timeout: 30_000, polling: 100 }).catch(() => {});
     const researchBack = await researchRead();
-    // Never leave the mode on for the parts after this one, whatever happened above.
-    await page.evaluate(() => window.__chicago4d.researcher?.set(false));
+    // T-3897: back to Expert mode for the parts after this one, whatever happened above.
+    await page.evaluate(() => window.__chicago4d.researcher?.set(true));
+    const expertRail = await page.waitForFunction(() => window.__chicago4d.navigator?.apps?.includes('confidence'), null, { timeout: 30_000, polling: 100 })
+      .then(() => page.evaluate(() => window.__chicago4d.navigator.apps), () => null);
+    check(`${label}: the simple Navigator has no Confidence icon, grade legend or telemetry strip; Expert mode puts the Confidence icon back (T-3897)`,
+      Array.isArray(simpleRail.apps) && !simpleRail.apps.includes('confidence') && simpleRail.legend === 'none'
+      && simpleRail.strip.every((d) => d === 'none') && Array.isArray(expertRail) && expertRail.includes('confidence'),
+      JSON.stringify({ simpleRail, expertRail }));
     {
       const a = researchOff, b = researchOn, c = researchBack;
       const clear = (x, y) => !x || !y || x.r <= y.l || y.r <= x.l || x.b <= y.t || y.b <= x.t;
       const inView = (x) => !!x && x.l >= 0 && x.r <= b.innerW + 1 && x.t >= 0 && x.b <= b.innerH;
-      check(`${label}: Researcher mode is off by default; Settings › Research's Expert research switch shows the RESEARCHER label and the research it holds back, is remembered, and turns off again (T-2657); no "Why?" lines or essays in either mode (T-3445)`,
+      check(`${label}: Researcher mode turns off (T-3897: off by default; this page runs in Expert mode); Settings › Expert's Expert mode switch shows the EXPERT label and the research it holds back, is remembered, and turns off again (T-2657); no "Why?" lines or essays in either mode (T-3445)`,
         a.inAbout && !a.attr && a.apiOn === false && a.checked === false && a.stored === null && !a.badge
         && a.researchAll > 0 && a.researchShown === 0 && a.standShown === a.standAll && a.whys === 0 && a.hints === 0
         && !researchClick && b.attr && b.apiOn === true && b.checked === true && b.stored === 'on'
-        && b.badge && b.badgeText === 'RESEARCHER' && inView(b.badgeBox) && clear(b.badgeBox, b.year) && clear(b.badgeBox, b.instrument)
+        && b.badge && b.badgeText === 'EXPERT' && inView(b.badgeBox) && clear(b.badgeBox, b.year) && clear(b.badgeBox, b.instrument)
         && b.researchShown === b.researchAll && b.standShown === 0 && b.whys === 0 && b.hints === 0
         && !researchClick2 && !c.attr && c.apiOn === false && c.checked === false && c.stored === null && !c.badge
         && c.researchShown === 0 && c.standShown === c.standAll && c.whys === 0 && c.hints === 0,
@@ -17616,7 +17723,9 @@ for (const [label, viewport, touch] of [
     check(`${label}: Full Ghost40% triangles stay inside the declared view budget (T-2981)`,
       rowLookStats.detail !== 'full' || rowLookStats.triangles <= rowLookStats.budget.triangles, JSON.stringify(rowLookStats));
     // The sweep: five opacities, three swatches and two looks already drawn, then one frame.
-    const rowSweep = await page.evaluate(() => {
+    await holdHumanResources();
+    let rowSweep;
+    try { rowSweep = await page.evaluate(() => {
       const a = window.__chicago4d;
       const before = a.stats();
       const t0 = performance.now();
@@ -17632,7 +17741,7 @@ for (const [label, viewport, touch] of [
       a.step();
       const after = a.stats();
       return { ms: Math.round(ms), programs: [before.programs, after.programs], geometries: [before.geometries, after.geometries] };
-    });
+    }); } finally { await releaseHumanResources(); }
     check(`${label}: ten row changes add no shader program and no geometry (T-2648)`,
       rowSweep.programs[0] === rowSweep.programs[1] && rowSweep.geometries[0] === rowSweep.geometries[1],
       JSON.stringify(rowSweep));
@@ -17687,29 +17796,12 @@ for (const [label, viewport, touch] of [
           streetSetting: a.hud.settings.streetNames, readoutHidden: document.getElementById('street-readout')?.hidden ?? null };
       });
       const ovStats = () => page.evaluate(() => { const a = window.__chicago4d; a.step(); const st = a.stats(); return { programs: st.programs, geometries: st.geometries, calls: st.drawCalls }; });
-      // T-3613: the town is held STILL across the two readings, not waited on. T-3556 waited for
-      // no figure to have a level in flight and then held `humans.update`, and dev stayed red on
-      // it (+19 geometries and +19 draws desktop, every content build from f90dc7d7d on): a level
-      // already asked for lands from its own promise (Actor.setLod -> show), not from `update`,
-      // and that wait gave up silently after 20 s on a slow runner, holding nothing. So from the
-      // first reading to the second: the people's layer is not drawn at all (a figure that lands
-      // or comes out meanwhile is never uploaded, so it cannot be counted as the overlays'), its
-      // `update` is held (no level is asked for or let go), and the frame clock is held
-      // (setAnimationHold: traffic, the sun and every walk stand where they are). The overlays
-      // are a DOM layer with their own frame loop and read none of it. Held only after the
-      // teleport has settled, so the camera is already where the labels are read from.
-      const townHeld = () => page.evaluate(() => {
-        const a = window.__chicago4d, h = a.humans;
-        a.setAnimationHold(true);
-        if (h && !h.heldBySmoke) { h.heldBySmoke = h.update; h.update = () => {}; }
-        if (h?.group && h.hiddenBySmoke == null) { h.hiddenBySmoke = h.group.visible; h.group.visible = false; }
-      }).catch(() => {});
-      const townLetGo = () => page.evaluate(() => {
-        const a = window.__chicago4d, h = a.humans;
-        a.setAnimationHold(false);
-        if (h?.heldBySmoke) { h.update = h.heldBySmoke; delete h.heldBySmoke; }
-        if (h?.group && h.hiddenBySmoke != null) { h.group.visible = h.hiddenBySmoke; delete h.hiddenBySmoke; }
-      }).catch(() => {});
+      // T-3613 / T-3747 integration: hold the clock and the people's update,
+      // and finish already-requested levels before sampling renderer resources.
+      // Their group stays hidden for this DOM-only overlay check, as before;
+      // the ordinary renderer is restored and warmed before the first reading.
+      const townHeld = () => holdHumanResources(true);
+      const townLetGo = () => releaseHumanResources(true);
       // What each top-level layer of the scene draws, read beside the stats, so a red reading
       // names the layer whose geometry it was instead of leaving it to be guessed.
       const sceneCensus = () => page.evaluate(() => {
@@ -17974,6 +18066,10 @@ for (const [label, viewport, touch] of [
           // the visitor has turned the Confidence view on, so like the street readout it is left
           // out of the budget, and its share is measured and reported (confLegend).
           if (el.closest('#conf-legend')) continue;
+          // T-3897: the EXPERT label shows only while the visitor has turned Expert mode on
+          // (this page runs in it); the default, simple HUD has none. Left out like the legend
+          // above, and its share measured and reported (researchBadge).
+          if (el.closest('#research-badge')) continue;
           // The target tag (T-2627) is a glance, not the HUD's steady state: since T-2736 it
           // holds 3 s and fades, and whether it is up depends on where the reticle happens to
           // rest. A run measured 10.96 % at 390x844 with it up (5,923 px2) and 9.83 % without.
@@ -18003,7 +18099,8 @@ for (const [label, viewport, touch] of [
       const streetReadout = +(share('street-readout') + share('street-toggle')).toFixed(2);
       const confLegend = +share('conf-legend').toFixed(2);
       const targetTag = +share('target-tag').toFixed(2);
-      return { viewport: `${W}x${H}`, pct: +pct.toFixed(2), boxes: boxes.length, biggest, streetReadout, confLegend, targetTag,
+      const researchBadge = +share('research-badge').toFixed(2);
+      return { viewport: `${W}x${H}`, pct: +pct.toFixed(2), boxes: boxes.length, biggest, streetReadout, confLegend, targetTag, researchBadge,
         navigatorDock, controls: window.__chicago4d.controlBackend, lookTag: !document.getElementById('look-tag')?.hidden, hintUp };
     });
     await page.evaluate(() => { window.__chicago4d.navigator?.dock?.(); window.__chicago4d.popup?.close?.(); window.__chicago4d.hud.dismissControlHelp?.({ remember: false }); });
@@ -18122,7 +18219,7 @@ for (const [label, viewport, touch] of [
     // leaves #conf-legend out, and this holds the HUD to the budget with the legend showing.
     // Its own share is still measured (confLegend) and printed. The first local reading had
     // the HUD at 10.46 % of 390x780 with the legend counted (0.59 % of it), 9.81 % without.
-    const legendVerdict = legendFoot.map((f) => `${f.viewport} ${f.pct} % with the legend on and left out (the legend ${f.confLegend} %)`).join('; ');
+    const legendVerdict = legendFoot.map((f) => `${f.viewport} ${f.pct} % with the legend on and left out (the legend ${f.confLegend} %, the EXPERT label ${f.researchBadge} %)`).join('; ');
     console.log(`        T-2649 HUD footprint: ${legendVerdict}`);
     check(`${label}: with the legend chip showing (and left out, by the owner's ruling), the HUD covers ${HUD_BUDGET_PCT} % of the screen or less (T-2649, T-2628)`,
       legendFoot.every((f) => f.pct <= HUD_BUDGET_PCT && f.boxes > 0 && f.confLegend > 0 && f.legend > 0),
@@ -18263,6 +18360,9 @@ for (const [label, viewport, touch] of [
     // page stays (part 15 makes a real jump and lands).
     await page.evaluate(() => { window.__chicago4d.navigator.dock(); window.__chicago4d.hud.setPanel(false); });
     await clickChrome('#year-badge .badge-year');
+    // T-3893: through the time navigator's Other years.
+    await page.waitForSelector('#time-nav:not([hidden])', { timeout: 20_000 }).catch(() => {});
+    await clickChrome('#time-nav .tn-sect .tn-link');
     await page.waitForFunction(() => window.__chicago4d.navigator.app === 'jump'
       && !!document.querySelector('#nav-app-jump .nav-jump'), null, { timeout: 10_000, polling: 100 }).catch(() => {});
     const jumpScreen = await page.evaluate(() => {
@@ -19028,6 +19128,13 @@ for (const [label, viewport, touch] of [
     await page.evaluate(async () => { const n = window.__chicago4d.navigator; await n.select('home'); n.dock(); document.activeElement?.blur?.(); });
     // <<< T-2649
 
+    // T-3762: these feed checks read only DOM and storage. QA-11 reloaded the
+    // page after the earlier draw hold; software world draws can now starve the
+    // lazy changelog import past its readiness wait (desktop 13: zero entries,
+    // then the returning-visitor reload renders the same feed). Keep the tick,
+    // layout, hit tests and every feed assertion; hold only the unused draws.
+    await holdDraws(true);
+    try {
     const unread = await page.evaluate(() => ({
       chip: !document.getElementById('help-dot')?.hasAttribute('hidden'),
       tab: !document.getElementById('whatsnew-dot')?.hasAttribute('hidden'),
@@ -19038,24 +19145,36 @@ for (const [label, viewport, touch] of [
     await openSection('whatsnew');
     // The tab imports the changelog when it opens (T-1973), so wait for the feed
     // to paint and the marker to clear rather than a fixed beat; the checks below
-    // still judge what arrived.
+    // still judge what arrived. T-3813: 120 s, not 20. Measured in a cloud container
+    // drawing the town on a software renderer: the tab's import request sat about 50 s
+    // behind the town's own downloads, and the 4.5 MB changelog arrived and painted
+    // some 10 s after that. The same first open failed on dev's own renderer
+    // (2026-11-26, PR 2356) and on PR 2381's runners at 20 s.
     await page.waitForFunction(() => document.querySelector('#whatsnew .wn-entry')
-      && document.getElementById('help-dot')?.hasAttribute('hidden'), null, { timeout: 20000 })
+      && document.getElementById('help-dot')?.hasAttribute('hidden'), null, { timeout: 120000 })
       .catch(() => {});
     const wn = await page.evaluate(() => {
       const host = document.getElementById('whatsnew');
       return {
         entries: host.querySelectorAll('.wn-entry').length,
         items: host.querySelectorAll('.wn-items li').length,
+        folded: host.querySelectorAll('.wn-latest .wn-entry > details.wn-fold:not([open])').length,
+        history: !!document.getElementById('wn-history-toggle'),
+        fourth: host.querySelectorAll('.wn-entry')[3]?.dataset.v ?? '',
+        tab: window.__chicago4d.hud.tab,
+        busy: host.getAttribute('aria-busy'),
+        said: host.textContent.slice(0, 60),
         newest: host.querySelector('.wn-title')?.textContent || '',
         dated: /CT$/.test(host.querySelector('.wn-meta')?.textContent || ''),
         cleared: document.getElementById('help-dot')?.hasAttribute('hidden'),
         seen: window.localStorage.getItem('chicago4d.whatsnew.seen'),
       };
     });
-    check(`${label}: the what's-new tab renders every release`,
-      wn.entries >= 5 && wn.items >= wn.entries,
-      `${wn.entries} entries, ${wn.items} items`);
+    // T-3813: the tab opens on the latest release days, one line a release (its notes a
+    // tap away), with every older release behind the Full history button.
+    check(`${label}: the what's-new tab renders the latest releases, the rest behind Full history`,
+      wn.entries >= 5 && wn.items >= wn.entries && wn.folded === wn.entries && wn.history,
+      `${wn.entries} entries, ${wn.items} items, ${wn.folded} folded, history ${wn.history}; tab ${wn.tab}, busy ${wn.busy}, "${wn.said}"`);
     check(`${label}: entries carry a title and a stamped date`,
       wn.newest.length > 4 && wn.dated, `"${wn.newest}", dated ${wn.dated}`);
     check(`${label}: opening the tab clears the unread marker`,
@@ -19063,12 +19182,15 @@ for (const [label, viewport, touch] of [
     check(`${label}: a first visit flags nothing (no "last time" to differ from)`,
       await page.evaluate(() => document.querySelectorAll('#whatsnew .wn-entry.is-new').length) === 0);
 
-    // A RETURNING visitor is the case the marker exists for: pin `seen` one
-    // release back and exactly the newer entries should carry it.
-    await page.evaluate(() => window.localStorage.setItem('chicago4d.whatsnew.seen', '3'));
+    // A RETURNING visitor is the case the marker exists for: pin `seen` to the fourth
+    // release shown and exactly the three newer ones should carry it (T-3813: the tab
+    // shows the latest days, so a `seen` of 3 would flag history it does not paint).
+    await page.evaluate((v) => window.localStorage.setItem('chicago4d.whatsnew.seen', v), wn.fourth);
     await page.reload({ waitUntil: 'domcontentloaded' });
     // A reload is a full boot: the same measured budget as the first (T-1279, T-2899).
     await bootReady(page);
+    // A new document has a new renderer, so reacquire the DOM-only hold.
+    await holdDraws(true);
     await untilLanded();
     await clickChrome('#home-roam');
     await page.waitForTimeout(150);
@@ -19076,9 +19198,13 @@ for (const [label, viewport, touch] of [
     await openSection('whatsnew');
     // The tab imports the changelog when it opens (T-1973), so wait for the feed
     // to paint and the marker to clear rather than a fixed beat; the checks below
-    // still judge what arrived.
+    // still judge what arrived. T-3813: 120 s, not 20. Measured in a cloud container
+    // drawing the town on a software renderer: the tab's import request sat about 50 s
+    // behind the town's own downloads, and the 4.5 MB changelog arrived and painted
+    // some 10 s after that. The same first open failed on dev's own renderer
+    // (2026-11-26, PR 2356) and on PR 2381's runners at 20 s.
     await page.waitForFunction(() => document.querySelector('#whatsnew .wn-entry')
-      && document.getElementById('help-dot')?.hasAttribute('hidden'), null, { timeout: 20000 })
+      && document.getElementById('help-dot')?.hasAttribute('hidden'), null, { timeout: 120000 })
       .catch(() => {});
     const ret = await page.evaluate(() => ({
       flagged: [...document.querySelectorAll('#whatsnew .wn-entry.is-new .wn-title')]
@@ -19086,8 +19212,11 @@ for (const [label, viewport, touch] of [
       total: document.querySelectorAll('#whatsnew .wn-entry').length,
     }));
     check(`${label}: a returning visitor sees only what shipped since last time`,
-      ret.flagged.length === ret.total - 3 && ret.flagged.length > 0,
+      Number(wn.fourth) > 0 && ret.flagged.length === 3,
       `${ret.flagged.length} of ${ret.total} flagged: ${ret.flagged.join(' | ')}`);
+    } finally {
+      await holdDraws(false);
+    }
 
     inStageWork = false;
     } // end PART 13 (T-0060 stage 4b-i, cut by T-0121, halved by T-0167; renumbered by T-0346, T-0173, T-0170 and T-2337)
@@ -21244,6 +21373,9 @@ for (const [label, viewport, touch] of [
           'livery_2129_indiana',
           // T-3130: the ice-cream works rising on 1605-1613 Indiana.
           'ice_cream_works_1605_indiana',
+          // T-3840: the 2133 Indiana corner at 22nd Street, the one seen lot no sheet census read.
+          'corner_block_2133_indiana',
+          'house_212_e22nd',
           // T-3151: Indiana Avenue's east frontage 18th-20th and the row at 213-217 E. 18th, off sheet 27
           // (T-3011's background row, which they replace, is gone).
           'house_1801_indiana',
@@ -22303,9 +22435,24 @@ for (const [label, viewport, touch] of [
     await atStop();
     check(`${label}: the Jaunts menu pauses the outing and Resume returns to the same stop`,
       (await jaunt()).stopIndex === 1);
-    const endMs = await p14.evaluate(() => {
-      const t0 = performance.now();
+    // The owner, 2026-11-27: End asks first; Cancel leaves the outing at its stop.
+    const asked = await p14.evaluate(() => {
       document.querySelector('#jaunt-panel [data-action="end"]').click();
+      const shade = document.querySelector('.recall-confirm');
+      return { open: !!shade, modal: shade?.getAttribute('aria-modal'), focus: document.activeElement?.className ?? '',
+        text: shade?.textContent ?? '' };
+    });
+    const keptAt = (await jaunt()).stopIndex;
+    const shut = await p14.evaluate(() => { document.querySelector('.recall-confirm .recall-cancel').click(); return !document.querySelector('.recall-confirm'); });
+    const kept = await jaunt();
+    check(`${label}: End asks first (Cancel focused) and Cancel keeps the outing at its stop`,
+      asked.open && asked.modal === 'true' && asked.focus === 'recall-cancel' && /End this jaunt\?/.test(asked.text)
+      && keptAt === 1 && kept.stopIndex === 1 && kept.id !== null && shut,
+      JSON.stringify({ asked, keptAt, kept: kept.stopIndex }));
+    const endMs = await p14.evaluate(() => {
+      document.querySelector('#jaunt-panel [data-action="end"]').click();
+      const t0 = performance.now();
+      document.querySelector('.recall-confirm .recall-go').click();
       const shown = !document.getElementById('gate').hidden;
       return shown ? performance.now() - t0 : null;
     });
@@ -22341,6 +22488,8 @@ for (const [label, viewport, touch] of [
       // view app: Attested's opacity to 30 % (which turns the colouring on) and Reconstructed's
       // Show off — QA-11's two choices; after the landing in the far year, walking in, both are
       // in force and the legend shows. (Part 13 takes the same two across a reload.)
+      // T-3897: the Confidence view is Expert mode's; the switch is remembered across the Jump.
+      await p14.evaluate(() => window.__chicago4d.researcher?.set(true));
       await p14.evaluate(() => window.__chicago4d.navigator.select('confidence'));
       await until(() => !!document.getElementById('cm-opacity-attested') && !!document.getElementById('cm-reconstructed'));
       const carryBefore = await p14.evaluate(() => {
@@ -22410,8 +22559,9 @@ for (const [label, viewport, touch] of [
           && JSON.stringify(carryAfter.hidden) === '["reconstructed"]' && JSON.stringify(carryAfter.hide) === '[0,0,1]'
           && carryAfter.attested === 30 && carryAfter.mode === 'tint' && carryAfter.legend && carryAfter.dots === 'tint,tint,hidden',
         JSON.stringify({ before: carryBefore, after: carryAfter }));
-      // Leave the next load as a first visit found it: Normal.
+      // Leave the next load as a first visit found it: Normal, and the simple Navigator (T-3897).
       await p14.evaluate(() => { localStorage.removeItem('chicago4d.confidence'); localStorage.removeItem('chicago4d.confidence.hidden'); });
+      await p14.evaluate(() => window.__chicago4d.researcher?.set(false));
       // <<< T-2649
     }
     // --- a shared screen: ?nav=jump opens after the landing, Back closes it (T-2621) ----

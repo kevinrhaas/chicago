@@ -727,8 +727,21 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1150 -> 1151 on 2026-11-21 (T-3688): Court House Square, open ground round the Court
 # House with its kerb and iron fence, on the same archetype (its photograph shows no
 # other building in the square).
+# 1151 -> 1162 on 2026-11-28 (T-3831): St. Paul's church, priest's house and school,
+# Bateham's two mills, match factory and kindling yard, Roelle's works, Huntoon's house,
+# Parmelee's stable and Wright's livery stable, on the same archetype, restaling on none
+# of the shared rows.
+# 1162 -> 1164 on 2026-11-28 (T-3840): the five-storey corner block at 2133 Indiana and
+# the frame house at 212 E. 22nd, two `prairie_draft` site records of the district
+# background (draft_emit.py, pure Python), restaling on none of the shared rows.
+# 1164 -> 1167 on 2026-11-28 (T-3846): the drug store at Clinton and Mather, the row north of
+# it and the frame row on the south-east corner, on the 1871 landmark archetype.
+# 1167 -> 1177 on 2026-11-29 (T-3886): the ten downtown buildings Davis's bird's-eye view
+# numbers (the Post Office, First National Bank, Drake Block, Booksellers' Row, Terrace Row,
+# Bigelow and Briggs Houses, Times building, Michigan Avenue Hotel and the Merchants'
+# Insurance Building), on the same archetype, restaling on none of the shared rows.
 STATED = {
-    "assets": 1151,
+    "assets": 1177,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

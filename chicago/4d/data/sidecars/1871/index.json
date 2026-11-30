@@ -103,6 +103,48 @@
   "streets": [],
   "structures": [
     {
+      "id": "batehams_match_factory_1871",
+      "name": "The match factory behind Bateham's mills",
+      "sidecar": "sidecars/1871/batehams_match_factory_1871.json",
+      "asset": "gltf/batehams_match_factory_1871__factory_1871.glb"
+    },
+    {
+      "id": "batehams_mill_1871",
+      "name": "Bateham's shingle and planing mill, Canal Street",
+      "sidecar": "sidecars/1871/batehams_mill_1871.json",
+      "asset": "gltf/batehams_mill_1871__mill_1871.glb"
+    },
+    {
+      "id": "batehams_west_mill_1871",
+      "name": "Bateham's west mill, between Canal and Clinton Streets",
+      "sidecar": "sidecars/1871/batehams_west_mill_1871.json",
+      "asset": "gltf/batehams_west_mill_1871__mill_1871.glb"
+    },
+    {
+      "id": "batehams_yard_1871",
+      "name": "Bateham's yard: kindling wood and furniture lumber",
+      "sidecar": "sidecars/1871/batehams_yard_1871.json",
+      "asset": "gltf/batehams_yard_1871__yard_1871.glb"
+    },
+    {
+      "id": "bigelow_house_1871",
+      "name": "The Bigelow House, Dearborn and Adams Streets",
+      "sidecar": "sidecars/1871/bigelow_house_1871.json",
+      "asset": "gltf/bigelow_house_1871__hotel_1871.glb"
+    },
+    {
+      "id": "booksellers_row_1871",
+      "name": "Booksellers' Row, State Street",
+      "sidecar": "sidecars/1871/booksellers_row_1871.json",
+      "asset": "gltf/booksellers_row_1871__row_1869_1871.glb"
+    },
+    {
+      "id": "briggs_house_1871",
+      "name": "The Briggs House, Randolph Street and Fifth Avenue",
+      "sidecar": "sidecars/1871/briggs_house_1871.json",
+      "asset": "gltf/briggs_house_1871__hotel_1853_1871.glb"
+    },
+    {
       "id": "cemetery_dead_house_1871",
       "name": "The cemetery's dead-house",
       "sidecar": "sidecars/1871/cemetery_dead_house_1871.json",
@@ -121,10 +163,34 @@
       "asset": "gltf/chicago_pumping_station_1871__works_1869_1871.glb"
     },
     {
+      "id": "chicago_times_building_1871",
+      "name": "The Chicago Times building, Dearborn Street",
+      "sidecar": "sidecars/1871/chicago_times_building_1871.json",
+      "asset": "gltf/chicago_times_building_1871__office_1871.glb"
+    },
+    {
       "id": "chicago_water_tower_1871",
       "name": "The Water Tower (W. W. Boyington, 1869), Chicago Avenue at Pine Street",
       "sidecar": "sidecars/1871/chicago_water_tower_1871.json",
       "asset": "gltf/chicago_water_tower_1871__tower_1869_1871.glb"
+    },
+    {
+      "id": "clinton_mather_drug_store_1871",
+      "name": "The drug store at the north-west corner of Clinton and Mather Streets",
+      "sidecar": "sidecars/1871/clinton_mather_drug_store_1871.json",
+      "asset": "gltf/clinton_mather_drug_store_1871__store_1871.glb"
+    },
+    {
+      "id": "clinton_mather_se_row_1871",
+      "name": "Frame stores and cottages at the south-east corner of Clinton and Mather Streets",
+      "sidecar": "sidecars/1871/clinton_mather_se_row_1871.json",
+      "asset": "gltf/clinton_mather_se_row_1871__row_1871.glb"
+    },
+    {
+      "id": "clinton_street_row_1871",
+      "name": "The row north of the drug store, Clinton Street west side, north of Mather",
+      "sidecar": "sidecars/1871/clinton_street_row_1871.json",
+      "asset": "gltf/clinton_street_row_1871__row_1871.glb"
     },
     {
       "id": "cook_county_court_house_1871",
@@ -157,10 +223,22 @@
       "asset": "gltf/dalton_shed_1871__shed_1871.glb"
     },
     {
+      "id": "drake_block_1871",
+      "name": "The Drake Block, Wabash Avenue and Washington Street",
+      "sidecar": "sidecars/1871/drake_block_1871.json",
+      "asset": "gltf/drake_block_1871__block_1871.glb"
+    },
+    {
       "id": "field_leiter_1871",
       "name": "Field, Leiter & Co., State and Washington Streets",
       "sidecar": "sidecars/1871/field_leiter_1871.json",
       "asset": "gltf/field_leiter_1871__store_1868_1871.glb"
+    },
+    {
+      "id": "first_national_bank_1871",
+      "name": "The First National Bank, State and Washington Streets",
+      "sidecar": "sidecars/1871/first_national_bank_1871.json",
+      "asset": "gltf/first_national_bank_1871__bank_1868_1871.glb"
     },
     {
       "id": "forbes_cottage_1871",
@@ -169,10 +247,28 @@
       "asset": "gltf/forbes_cottage_1871__cottage_1871.glb"
     },
     {
+      "id": "huntoon_house_1871",
+      "name": "The Huntoon Place, Harrison and Clinton Streets",
+      "sidecar": "sidecars/1871/huntoon_house_1871.json",
+      "asset": "gltf/huntoon_house_1871__house_1838_1871.glb"
+    },
+    {
       "id": "lake_shore_sands_1871",
       "name": "The lake shore sands",
       "sidecar": "sidecars/1871/lake_shore_sands_1871.json",
       "asset": "gltf/lake_shore_sands_1871__shore_1860_1871.glb"
+    },
+    {
+      "id": "merchants_insurance_building_1871",
+      "name": "The Merchants' Insurance Company's Building, LaSalle and Washington Streets",
+      "sidecar": "sidecars/1871/merchants_insurance_building_1871.json",
+      "asset": "gltf/merchants_insurance_building_1871__office_1870_1871.glb"
+    },
+    {
+      "id": "michigan_avenue_hotel_1871",
+      "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street",
+      "sidecar": "sidecars/1871/michigan_avenue_hotel_1871.json",
+      "asset": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.glb"
     },
     {
       "id": "ogden_house_1871",
@@ -205,10 +301,28 @@
       "asset": "gltf/palmer_house_1871__hotel_1870_1871.glb"
     },
     {
+      "id": "parmelee_stables_1871",
+      "name": "The Parmelee Omnibus and Stage Company's new stable, Jackson and Franklin Streets",
+      "sidecar": "sidecars/1871/parmelee_stables_1871.json",
+      "asset": "gltf/parmelee_stables_1871__stable_1871.glb"
+    },
+    {
+      "id": "post_office_custom_house_1871",
+      "name": "The Post Office and Custom House, Dearborn and Monroe Streets",
+      "sidecar": "sidecars/1871/post_office_custom_house_1871.json",
+      "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb"
+    },
+    {
       "id": "pumping_works_grounds_1871",
       "name": "The pumping works' grounds",
       "sidecar": "sidecars/1871/pumping_works_grounds_1871.json",
       "asset": "gltf/pumping_works_grounds_1871__grounds_1867_1871.glb"
+    },
+    {
+      "id": "roelle_works_1871",
+      "name": "The Roelle furniture-finishing works, Mather Street",
+      "sidecar": "sidecars/1871/roelle_works_1871.json",
+      "asset": "gltf/roelle_works_1871__works_1871.glb"
     },
     {
       "id": "sherman_house_1871",
@@ -223,10 +337,34 @@
       "asset": "gltf/st_michaels_church_1871__church_1869_1871.glb"
     },
     {
+      "id": "st_pauls_church_1871",
+      "name": "St. Paul's Church (Catholic), Clinton and Mather Streets",
+      "sidecar": "sidecars/1871/st_pauls_church_1871.json",
+      "asset": "gltf/st_pauls_church_1871__church_1868_1871.glb"
+    },
+    {
+      "id": "st_pauls_priests_house_1871",
+      "name": "St. Paul's priest's house, Clinton Street",
+      "sidecar": "sidecars/1871/st_pauls_priests_house_1871.json",
+      "asset": "gltf/st_pauls_priests_house_1871__house_1868_1871.glb"
+    },
+    {
+      "id": "st_pauls_school_1871",
+      "name": "St. Paul's parish school, Clinton Street",
+      "sidecar": "sidecars/1871/st_pauls_school_1871.json",
+      "asset": "gltf/st_pauls_school_1871__school_1868_1871.glb"
+    },
+    {
       "id": "sullivan_house_1871",
       "name": "Dennis Sullivan's house, 134 DeKoven Street",
       "sidecar": "sidecars/1871/sullivan_house_1871.json",
       "asset": "gltf/sullivan_house_1871__house_1871.glb"
+    },
+    {
+      "id": "terrace_row_1871",
+      "name": "Terrace Row, Michigan Avenue",
+      "sidecar": "sidecars/1871/terrace_row_1871.json",
+      "asset": "gltf/terrace_row_1871__terrace_1856_1871.glb"
     },
     {
       "id": "tremont_house_1871",
@@ -251,6 +389,12 @@
       "name": "The Water Tower's grounds",
       "sidecar": "sidecars/1871/water_tower_grounds_1871.json",
       "asset": "gltf/water_tower_grounds_1871__grounds_1867_1871.glb"
+    },
+    {
+      "id": "wrights_stable_1871",
+      "name": "Wright's livery stable, State and Kinzie Streets",
+      "sidecar": "sidecars/1871/wrights_stable_1871.json",
+      "asset": "gltf/wrights_stable_1871__stable_1871.glb"
     }
   ],
   "excluded_by_date": [],
@@ -282,6 +426,7 @@
     "coleman_ames_house_1811_prairie",
     "coleman_ames_house_1811_prairie_coach_house",
     "cook_county_courthouse_1835",
+    "corner_block_2133_indiana",
     "council_house",
     "coursoll_field_1812",
     "dearborn_street_drawbridge",
@@ -554,6 +699,7 @@
     "house_2125_prairie_coach_house",
     "house_2128_calumet",
     "house_2128_calumet_coach_house",
+    "house_212_e22nd",
     "house_213_e18th",
     "house_213_e20th",
     "house_2140_calumet",
