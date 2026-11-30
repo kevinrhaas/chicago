@@ -2858,6 +2858,16 @@ async function boot() {
   });
   scene3d.add(streetFurniture.group);
   api.streetFurniture = streetFurniture;
+  // T-3895 — the 1871 house lots (data/lots/1871.json): fences, gardens, privies, sheds, wood
+  // piles, clothes lines, the rigs in the yards and the alleys behind, instanced and dealt
+  // round the eye. Only a scene listing `lots` downloads it.
+  const lots1871 = draws('lots')
+    ? await import('./lots-1871.js').then((m) => m.createLots1871({
+      dataBase: layerBase('lots'), terrain, problems: layerProblems('lots'), ...detailOpts(),
+      season: seasonPref.season, floorAt: (e, n) => api.contextCity?.floorHeight?.(e, n) ?? null,
+    })).catch((err) => { problems.push(`lots: ${err?.message ?? err}`); return null; })
+    : null;
+  if (lots1871) { scene3d.add(lots1871.group); api.lots1871 = lots1871; }
   // T-3488 — the house lots' back and side yards (data/back_yards/<scene>.json): the paved
   // terraces by the rear doors, the walks to the coach houses and round to the front steps,
   // the gangways, drying yards and kitchen gardens, as textured ground decals on the
@@ -3097,6 +3107,8 @@ async function boot() {
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
     engine.onFire((iso) => { try { streetTrees.setBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] trees', err); } });
+    // T-3895: a lot the fire has reached chars; once it has passed, its wood is gone.
+    engine.onFire((iso) => { try { lots1871?.setFire(iso ? engine : null); } catch (err) { console.warn('[fire] lots', err); } });
     // T-3885: the downtown name boards outside the stops go with their fronts, by the trees' clock.
     engine.onFire((iso) => { try { contextCity?.setSignsBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] signs', err); } });
     return fireState.engine;
@@ -3226,6 +3238,8 @@ async function boot() {
     api.humans?.setSeason?.(s);
     // T-3460: the kitchen garden's crops and its snow.
     gardens.setSeason?.(s);
+    // T-3895: the 1871 lots' gardens, beds and bushes.
+    lots1871?.setSeason(s);
     // T-3488: the back yards' kitchen rows replanted for the day (their paving's snow is a uniform).
     backYards.setSeason?.(s);
     await seasonPlants(s, checkpoint);
@@ -4202,6 +4216,7 @@ async function boot() {
       const streetsRebuilt = streets.setDetail?.(level);
       void streetTrees.setDetail(level);
       streetFurniture.setDetail(level);
+      lots1871?.setDetail(level);
       frontYards.setDetail(level);
       backYards.setDetail(level);
       gardens.setDetail(level);
@@ -4271,6 +4286,7 @@ async function boot() {
     // T-2473: the parkway elms rebuild their dozen crowns at the new spray count.
     void streetTrees.setDetail(level);
     streetFurniture.setDetail(level);
+    lots1871?.setDetail(level);
     frontYards.setDetail(level);
     backYards.setDetail(level);
     gardens.setDetail(level);
@@ -9083,6 +9099,7 @@ async function boot() {
     trees.update(dt, camera, scene3d.fog?.color);
     streetTrees.update(dt, camera);
     streetFurniture.update(dt, camera);
+    lots1871?.update(dt, camera);
     frontYards.update(dt, camera);
     backYards.update(dt, camera);
     gardens.update(dt, camera);
