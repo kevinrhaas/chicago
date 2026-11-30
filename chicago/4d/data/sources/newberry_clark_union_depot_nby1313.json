@@ -1,0 +1,29 @@
+{
+  "id": "newberry_clark_union_depot_nby1313",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Union Depot', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 80; digital item nby_chicago 1313.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "[1860-1869] (the Newberry's date)",
+  "describes_date": "1860-1871",
+  "repository": "The Newberry Library (CARLI Digital Collections, collection nby_chicago, item 1313; also on Wikimedia Commons as 'Chicago pre-fire, Union Depot (NBY 1313).jpg'). The image is committed at data/sources/assets/landmarks_1871_t3879/newberry_clark_nby1313_union_depot.jpg.",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_chicago/id/1313",
+  "locator": "The whole print: a three-storey building of rock-faced stone, its long front of about thirteen bays running away to the left with arched doorways at the ground storey and a crenellated parapet, small corner turrets at its far end, and at its near corner a square tower of five stages with round windows and a battlemented top. A street with wagons, a dray and barrels in the foreground; a lower building behind the tower's right-hand side.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made before 1871 and published in the album; the Newberry marks the digital item public domain and permits its use for any lawful purpose.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3879) from the CARLI image service (collections.carli.illinois.edu/digital/api/singleitem/image/nby_chicago/1313/default.jpg), 767 x 900 px, sha256 ae3df33ecde2a56937efaa9724d1eb811a0cc9ac3888ee9109be9604714183ba. The Commons record gives the master as 3071 x 3600 px; it was not opened. The album's caption is the only identification: no street sign is legible.",
+  "note": "The one picture found of the West Side Union Depot before the fire. Andreas (vol. 2 p. 100) says the great Union Depot was 'then in course of construction' in March 1862, which this masonry building fits; his p. 148 calls the station that served until 1881 the repaired temporary depot, so which of the two buildings this is, and whether both stood, is not settled by the sources read.",
+  "what_it_supplies": [
+    "the depot's material (rock-faced stone), its three storeys and crenellated parapet",
+    "the square corner tower of five stages with a battlemented top, and the far corner's turrets",
+    "the long front's bay count (about thirteen) and its arched ground-storey doorways"
+  ],
+  "what_it_does_not_supply": [
+    "which street the long front faces, or which corner the tower stands at",
+    "the train shed and the tracks behind it",
+    "measured heights or lengths (the camera is not solved)",
+    "colour"
+  ]
+}

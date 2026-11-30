@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1306,
+  "count": 1310,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -54,12 +54,24 @@
       "name": "Col. Jean Baptiste Beaubien's Trading Post"
     },
     {
+      "id": "bigelow_house_1871",
+      "name": "The Bigelow House, Dearborn and Adams Streets"
+    },
+    {
       "id": "blacksmith_shop_state_st",
       "name": "Government Blacksmith Shop"
     },
     {
+      "id": "booksellers_row_1871",
+      "name": "Booksellers' Row, State Street"
+    },
+    {
       "id": "brickyard_north_side",
       "name": "Blodgett's Brickyard"
+    },
+    {
+      "id": "briggs_house_1871",
+      "name": "The Briggs House, Randolph Street and Fifth Avenue"
     },
     {
       "id": "brown_boarding_house",
@@ -116,6 +128,10 @@
     {
       "id": "chicago_pumping_station_1871",
       "name": "The Water Works engine house (W. W. Boyington, 1869), Pine Street at Chicago Avenue"
+    },
+    {
+      "id": "chicago_times_building_1871",
+      "name": "The Chicago Times building, Dearborn Street"
     },
     {
       "id": "chicago_water_tower_1871",
@@ -220,6 +236,10 @@
     {
       "id": "dole_warehouse_south",
       "name": "George W. Dole's Warehouse"
+    },
+    {
+      "id": "drake_block_1871",
+      "name": "The Drake Block, Wabash Avenue and Washington Street"
     },
     {
       "id": "edson_keith_house_1906_prairie",
@@ -384,6 +404,10 @@
     {
       "id": "first_fort_wharf",
       "name": "First Fort Dearborn — the wharf"
+    },
+    {
+      "id": "first_national_bank_1871",
+      "name": "The First National Bank, State and Washington Streets"
     },
     {
       "id": "first_presbyterian_church",
@@ -1678,8 +1702,16 @@
       "name": "David McKee's log house"
     },
     {
+      "id": "merchants_insurance_building_1871",
+      "name": "The Merchants' Insurance Company's Building, LaSalle and Washington Streets"
+    },
+    {
       "id": "miami_escort_camp_1812",
       "name": "The Miami escort's camp, August 1812"
+    },
+    {
+      "id": "michigan_avenue_hotel_1871",
+      "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street"
     },
     {
       "id": "miller_house",
@@ -1828,6 +1860,10 @@
     {
       "id": "pierce_blacksmith_shop",
       "name": "Asahel Pierce's Blacksmith Shop"
+    },
+    {
+      "id": "post_office_custom_house_1871",
+      "name": "The Post Office and Custom House, Dearborn and Monroe Streets"
     },
     {
       "id": "potawatomi_camp_1812_far_west",
@@ -3676,6 +3712,10 @@
     {
       "id": "temple_lake_st_building",
       "name": "Dr Temple's Building, Lake Street"
+    },
+    {
+      "id": "terrace_row_1871",
+      "name": "Terrace Row, Michigan Avenue"
     },
     {
       "id": "thomas_church_store",
@@ -18509,14 +18549,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 136
+        "count": 138
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 136 structures (135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 138 structures (136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18544,6 +18584,7 @@
         }
       ],
       "work_refs": [
+        "T-3886",
         "T-3688",
         "T-2485",
         "T-2497",
@@ -82856,6 +82897,10 @@
           "text": "beyond each stop's staged figures, the streets round the front carry the night's crowd, drawn far off by the crowd layer (the walkthrough's fire crowd code). Attested: that the streets ahead of the fire were crowded with people carrying what they could, bundles, bedding and trunks dragged on cords (\"The sidewalks were crowded with men, women and children, all carrying something\", A p. 734; A p. 746), that people ran near the fire (Frear, A p. 736), and that sightseers went the other way toward it (\"a continual stream of curious people... crowding eagerly forward\", Goodspeed 1871 pp. 292-293). Reconstructed: who is in which street and where (a seeded draw over the 1871 streets, wearing the dresses and looks of the scene's own carded townspeople); how many a metre of street and their shares fleeing, running and laden, by the minutes until the fire reaches that part of the street (`BANDS`: thickest in the half hour before it, none in its burnt district); their paces (a laden walk 1.0-1.45 m/s, a trunk 0.8-1.1, a hurry 1.5-2.1, a run 2.8-4.0, slowed by Weidmann's 1993 speed-density relation); that each stream keeps to the walk on its right, so the two take opposite walks (lanes in counterflow, Helbing and Molnár 1995), with runners and trunks at the roadway's edge and its middle left to the teams; that sightseers stop a quarter hour short of the heat; that Saturday's burnt ground is safe ground; each walker's 150-320 m stretch walked one way and begun again; the loads as plain shapes on them; the run as the gait layer's measured run baked on each dress's far body; and the burning district's glow on them, an even orange light on their own colours (strongest by night and near the fire), not lit from where each fire stands. **The scenes about the visitor in free roam (third part, 2026-11-29):** the owner, 2026-11-28: \"you can do things like this on a loop through the blocks, and duplicate those scenes as appropriate in the city... So you could stand and see them pass\". With the fire clock open, the street the visitor stands in has whole figures passing on it, from the same accounts: a trunk dragged on its cord with a boy beside the man (A p. 734), bundles on a shoulder and in a woman's arms (A pp. 729, 734), a feather bed on a man's back and a canary in its cage (A p. 746), the sick woman borne in her doubled mattress by two men (A p. 734), papers and a basket (A pp. 729, 732), people running from the fire where it has come to the street (Frear, A p. 736), sightseers going toward it (Goodspeed pp. 292-293), a mother and child resting at the walk's edge by their goods (A p. 746: \"Every block or two we would sit down on the edge of the sidewalk\"), and, far off, three people watching it (\"Very little was said by anyone\", A p. 746). Reconstructed: that these groups, and no others, are the ones on every street; their makeup, dresses and paces; which group comes to which street by the minutes until the fire reaches it (the walkthrough's fire scenes code `streetKind`: ahead within two hours, running within its first three quarters of an hour there, watching beyond); that they walk an 80 m stretch of the walk on their right past the visitor, away from the fire, and begin it again out of sight, on a loop (a device of the reconstruction, not a claim that the same family went by twice). **The street's traffic in free roam (last part, 2026-11-29):** the owner, 2026-11-28: \"lots of things could do that and then you would have chaotic traffic the way I imagine it is\". In the same plan, the street's roadway carries wagons and a rider, from the same accounts: express wagons with a household's goods (\"Expressmen... asking from twenty to fifty dollars for conveying a small load a few blocks\", A p. 729), a dray with a store's goods (\"The draymen and expressmen... hurried their heavy teams\", A p. 756; \"A large truck, loaded with ready-made clothing\", A p. 725), loads alight on their wagons (Frear, A p. 736), and the one runaway (White, A p. 730). Reconstructed: the empty wagon going back toward the fire for another load (the carters' load after load at a price, A pp. 729, 757, read as an inference); the man riding his horse out of it (the accounts have horses in the streets, \"Droves of horses... moving under some sort of guidance\", A p. 734, but no rider described there); his saddle (the 1835 English hunting saddle, still the common one) and his dress (the 1904 working driver's); which town team stands for which wagon, their loads, paces (a trot 3.0 m/s, a dray's walk 1.7, a rider's canter 4.2, the runaway's gallop 9.5) and lanes; which come to which street by its minutes (the walkthrough's fire scenes code `TRAFFIC`: the load alight only within a quarter hour of the fire, the runaway only where it has come, once a loop); and their 150 m way past the visitor, begun again out of sight, on a loop, as the people's is."
         },
         {
+          "label": "The jaunt's scenes in free roam (2026-11-29)",
+          "text": "the owner: \"is there anything from the jaunts... that should also be in the great fire roaming? please add anything you may have had there that is not already in free roam\". The fire itself, its timed landmarks, the goods heaps, the burnt trees and the night's crowd were already the same in both; what only the jaunt had was each stop's staged scene. In free roam, within 90 m of a stop's stand from ten minutes before its hour (never before the barn catches) to three quarters of an hour after, that stop's scene (the student telling's, under `“The Great Chicago Fire jaunt: where you stand at each hour, and the crowd in the street”`) plays at its place, held at its end and played again when the visitor comes back (the walkthrough's fire scenes code `stopAt`). That the scene goes on that long about its hour is a device of free roam, not a claim that it did."
+        },
+        {
           "label": "Review",
           "text": "the research notes on jaunt great fire (`crowd`, `mattress`, `loaders`, the stops' `carry`, `teams`, `props`; `runaway`, burning load, give way), the walkthrough's stage props code (GOODS), the walkthrough's jaunt stage code (`take`, `goodsFrame`, `loadFrame`, `lightLoad`), the walkthrough's city fire code (`alight`), the walkthrough's town transport code (`createTeamsterAssembly` `loose`), the walkthrough's fire crowd code (`BANDS`, `PACES`, load shares), the walkthrough's crowd code (`LOADS`, the run frames, `placeRoute`), the walkthrough's fire scenes code (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), the walkthrough's transport loop code (`stageHide`), the saddle horses data (stage scenes, tack `1871`)."
         },
@@ -84470,6 +84515,36 @@
       ]
     },
     {
+      "id": "L-fleet-1871-3877",
+      "title": "The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the port of Chicago's vessels in the 1871 scene: 250 hulls of six kinds (two- and three-masted lake schooners, barks, propellers, harbour tugs and Illinois and Michigan Canal boats), moored along the quays of the main river and both branches (thickest on the main river and near the forks, thinning upstream, now and then two abreast), at anchor in the outer basin inside the 1870 breakwater and in the offing head to the south-west wind, and under way by day: two tugs and a third with a schooner on her line steaming a round out between the piers and in again, and four schooners reaching across the wind in the offing. At night nothing moves and the canvas is furled; in winter only the moored hulls stay, laid up under snow. On the fire clock the nine vessels Andreas lists as destroyed burn where they lie when the fire reaches their quay and are left black hulks; every other hull on a quay the fire reached is gone before it comes. Each hull opens a card with its sources. Each kind is one template drawn as instances (the walkthrough's fleet model code, the walkthrough's fleet code), on the 1835 schooners' planking and canvas shader. On Balanced and Light detail hulls past 4.2 km and 2.8 km are left out; Full draws every one."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 2, p. 73 (12,330 arrivals in 1871; owned at Chicago that year 84 steam vessels, 333 sail and 233 canal boats; the harbour shut at least three months a year) and p. 77 (\"Losses of Vessels in the Great Fire\": \"A number of vessels in the Chicago River, at the time of the fire, escaped by being towed up the North Branch, but the following were destroyed\": the propeller Navarino, the schooners N. C. Ford, Stampede, Ellington and Eclipse, the barks Fontenelle, Glen Beulah and Valetta, the barge Green Bay); Colbert and Chamberlin, pp. 130-131 (over fifty arrivals a day in 1870), p. 232 (a schooner waiting for a tug in the South Branch), p. 259 (a large propeller burning at a dock a short way up from the light-house), p. 260 (the tug Clifford in the river on the Monday), p. 280 (\"black hulks of vessels\" in the river); the Ruger view of 1868 for the crowding of masts along the river and the kinds in the offing."
+        },
+        {
+          "label": "Limits",
+          "text": "No source puts any hull at a quay, so every berth, every count by reach, every kind by reach, every heading, every paint and the working routes are this project's (the lay fleet 1871 tool, seeded), graded `reconstructed` on the card. The nine named losses' presence is attested; where each lay is ours, on a quay the fire reached, and the Navarino's spot follows Colbert's burning propeller, which neither book says was she. The barge Green Bay is drawn as a three-masted schooner (lake barges of 1871 were sailing hulls towed in consort: our reading). The tug Clifford's presence on the Sunday is inferred from the Monday. The hulls' sizes are within the run of their kinds, not any vessel's register; the side-wheel steamers the Ruger view also draws are not built. No crews are aboard, and none can be boarded or steered."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3877"
+      ]
+    },
+    {
       "id": "L-working-ground-3871",
       "title": "The depots, docks, yards, beach and made land of the 1871 and 1904 context cities are working ground, not lawn",
       "section": "per_subject",
@@ -84488,7 +84563,7 @@
         },
         {
           "label": "Limits",
-          "text": "The outlines of the yards and fills, the width of the Sands (95 m), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The context's generic stand-ins still stand where a yard's ground runs under them."
+          "text": "The outlines of the yards and fills, the width of the Sands (up to 95 m, stopping 6 m short of the North Side's houses, which stand on ordinary ground), the dock band behind each quay (22 m) and which of dock, lumber, coal or cord wood each stretch carries (a seeded mix), the number and spacing of the tracks, the sheds' sizes and exact spots, the piers' lengths beyond the figures cited, and the lumber yards' extent are this project's reading, graded `inferred` or `reconstructed` on each card. The lumber district's slips are not cut into the bank, and the Union Depot and the Fort Wayne freight house on Canal Street are not drawn (the plan puts Canal Street on the river bank there). The lumber district, the Sands, the Michigan Southern and Wells Street yards and the 1904 terminal lands fray at their dry edges over 15 to 130 m (the lumber district reaching across its north street into the lots of workers' cottages) instead of ending on a ruled line; that margin is drawn, not surveyed. The context's generic stand-ins still stand where a yard's ground runs under them."
         },
         {
           "label": "Recorded",
@@ -84497,6 +84572,36 @@
       ],
       "work_refs": [
         "T-3871"
+      ]
+    },
+    {
+      "id": "L-union-depot-3879",
+      "title": "The 1871 Union Depot, its passenger shed, the Fort Wayne freight house and their yard between Canal Street and the river",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the West Side Union Depot on the east side of Canal Street at Madison as a three-storey stone house with a battlemented corner tower, a timber passenger shed behind its Canal Street front to Monroe Street, the Pittsburgh, Fort Wayne & Chicago freight house along the South Branch's west bank from Madison Street to Adams Street (in two lengths either side of Monroe Street, which the 1870 plan draws through to the river), a cinder yard with tracks between Canal Street and the quays, and the line's two tracks through the lots east of Canal Street from Adams Street to Van Buren Street. The context city's generic stand-ins give way to the depot, the sheds and the yard. The Oriental Mills move to the north side of Madison Street at the bridge's west end, because the freight house held the bank south of it."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 2, p. 148 (the union depot on Canal Street near Madison, ground broken in 1861; the freight house extended \"from Madison Street, along the river bank, to Adams Street\"), p. 100 (the temporary depot on Canal near Madison struck by lightning in March 1862, \"the great Union Depot was then in course of construction\"), pp. 705-706 (the tracks across the lots east of Canal Street to the passenger and freight depots south of Madison Street; the coach-yard north of Adams Street; the depots saved on the Saturday night), p. 728 (the baggage at the Union depot saved in the great fire), and p. 738 (the Oriental Mills directly across Madison Street bridge); C. R. Clark's pre-fire photograph \"Union Depot\" (the Newberry Library, NBY 1313) for the stone house, its storeys, parapet and tower."
+        },
+        {
+          "label": "Limits",
+          "text": "The photograph names no street, so the long front on Canal Street and the tower at the Madison corner are this project's; its length and heights are read from the print by eye, its camera not solved. Andreas's p. 148 says the repaired temporary depot served until 1881 while p. 100 has a great depot building in 1862; which building the photograph shows is not settled. The passenger shed, its size and place, the freight house's width and height, the yard's tracks and the line's place in the lots are this project's, graded `reconstructed` on each card. The 1870 plan's Monroe Street is kept through to the river."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3879"
       ]
     },
     {
@@ -84729,6 +84834,228 @@
       ],
       "work_refs": [
         "T-3885"
+      ]
+    },
+    {
+      "id": "L-work-tools-3553",
+      "title": "Work tools held as photographed: a broom's head on the ground, both hands on the handle, a box carried from one pile to another",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, of a maid sweeping before a Prairie Avenue stoop in 1904: *\"their brooms disappear into the ground if people are working the tools they are using should be photographic match and they should not disappear while using it\"*; *\"that does not look like realistic sweeping she is not holding the broom correctly and it sometimes disappears. work sequences must look photographic video realistic\"*; and of a cook lifting a box out of nothing: *\"she should either be carrying it between places or picking up and putting down or moving it from one place to another\"*. Added to “People at work do the work their day names, with its tools”, which stands as written. A broom, a hoe and a rake are keyed by where the head is (on the ground, or lifted off it), not by where the hand is: the upper hand is put on the handle on the line from the head to where that hand is asked to be, the lower hand down the same handle where its shoulder reaches it best, and the tool is laid from the head to the upper fist (the walkthrough's task props code `lineFrame`), so the head stands on the ground there and both hands are on the handle in every frame. Every tool stays in the hand from the moment the work is given until its worker goes indoors or is given other work: carried at the side on the walk between the work's places (a broom, hoe or rake by the handle with the head down clear of the ground, a pail by its bail, plumb), and carried off when the work ends. A box, an armful of wood or a pail is a haul: at each place the walk stops, a load in the hands is set down on the pile there (a new pile begun where there is none), empty hands take one up off the pile there, and at the first place there is a pile waiting (the delivery, the woodpile); the body stoops as low as the pile is, the knees bent, and the thing changes hands at the bottom of the stoop. **What is read, not invented.** The sweep's grip and stroke from Eadweard Muybridge's *Animal Locomotion* plate of a woman sweeping (1887; Library of Congress 92502831): the broom across the body, the left hand high on the handle before the chest, the right hand lower down it, the head out to the right on the ground, the stroke drawn round toward the feet with the body bending into it. The broom from Lewis Hine's photograph of sweepers in the Bennett Mill, 1912 (Library of Congress 2018676934), and the Midvale Steel works, 1914 (92522617): a long thin turned handle, a long fan of broomcorn wider at its foot than its shoulder, sewn through in rows below a bound shoulder, ragged at the ends. **What is reconstructed.** Every key, timing and amplitude; that the head is lifted about an inch on the broom's return; the hoe's and rake's make; how high piles stack (three boxes, five layers of wood) and how many a first pile holds; the box's make; that a haul's piles stay where they were set while the worker keeps at the work. Seeded per person."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or a film of the period's household or yard work showing a grip or a stroke otherwise; a record of a particular house's deliveries."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-1871-davis-landmarks-3886",
+      "title": "The downtown buildings Davis's bird's-eye view names (the Post Office and Custom House, the First National Bank, the Drake Block, Booksellers' Row, Terrace Row, the Bigelow House, the Briggs House, the Chicago Times building, the Michigan Avenue Hotel, the Merchants' Insurance Company's Building): what their pictures and texts do not say",
+      "section": "per_subject",
+      "subjects": [
+        "bigelow_house_1871",
+        "booksellers_row_1871",
+        "briggs_house_1871",
+        "chicago_times_building_1871",
+        "drake_block_1871",
+        "first_national_bank_1871",
+        "merchants_insurance_building_1871",
+        "michigan_avenue_hotel_1871",
+        "post_office_custom_house_1871",
+        "terrace_row_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "bigelow_house_1871",
+          "phase": "hotel_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "bigelow_house_1871",
+          "phase": "hotel_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "booksellers_row_1871",
+          "phase": "row_1869_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "booksellers_row_1871",
+          "phase": "row_1869_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "briggs_house_1871",
+          "phase": "hotel_1853_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "briggs_house_1871",
+          "phase": "hotel_1853_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "briggs_house_1871",
+          "phase": "hotel_1853_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_times_building_1871",
+          "phase": "office_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "drake_block_1871",
+          "phase": "block_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "drake_block_1871",
+          "phase": "block_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "first_national_bank_1871",
+          "phase": "bank_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "first_national_bank_1871",
+          "phase": "bank_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "merchants_insurance_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "merchants_insurance_building_1871",
+          "phase": "office_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "merchants_insurance_building_1871",
+          "phase": "office_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "michigan_avenue_hotel_1871",
+          "phase": "hotel_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "post_office_custom_house_1871",
+          "phase": "government_building_1855_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "terrace_row_1871",
+          "phase": "terrace_1856_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "terrace_row_1871",
+          "phase": "terrace_1856_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "ten more of the pre-fire city's named buildings stand in the 1871 scene on the landmark 1871 archetype, the ones Theodore R. Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871, LOC 74693213) numbers in its key and the scene lacked: The Post Office and Custom House, Dearborn and Monroe Streets (key no. 9), Booksellers' Row, State Street (4), The Bigelow House, Dearborn and Adams Streets (19), The Michigan Avenue Hotel, Michigan Avenue and Congress Street (23), Terrace Row, Michigan Avenue (24), The Drake Block, Wabash Avenue and Washington Street (25), The Chicago Times building, Dearborn Street (26), The Merchants' Insurance Company's Building, LaSalle and Washington Streets (27, 'Sheridan's Head-quarters'), The Briggs House, Randolph Street and Fifth Avenue (48), and The First National Bank, State and Washington Streets. Five are built to Andreas's engravings of them (vol. 2, pp. 385, 484, 574, 626 and 738), each through a fitted camera; the Merchants' Insurance Company's Building to the engraving in its own advertisement in Edwards's 1871 directory, without a camera; four have no picture of them standing. **What the sources give** — each building's corner or frontage, its use, and where given its size (the Post Office's 80 by 150 feet, the Bigelow House's 178 by 110 feet, Booksellers' Row's 190 feet of depth), storeys, stone, builder and the hour or the account of its burning — is cited attribute by attribute in its record. - **Places.** Each stands at the corner its texts name, its fronts on the 1871 scene's building lines. Booksellers' Row's place along State Street is read from the 1871 directory's numbers (113-123 State, odd numbers on the east side, 129 on the south-east corner of Madison), which disagrees with the scene's own street-number model (the directory fronts data, Madison at 142 by spacing, not read); the directory's corner listing is followed here. The Briggs House is set on the north-east corner of Randolph and Fifth Avenue; the directory says only \"cor.\" The Chicago Times building stands on the north side of the alley between Washington and Madison Streets, west of Dearborn, its alley set midway between them. Terrace Row's north end is on Van Buren Street, leaving the vacant ground Andreas names at its south end. The Merchants' Insurance Company's Building is on the north-west corner of LaSalle and Washington Streets, as its advertisement and the directory give it. - **Sizes.** The First National Bank's fronts (about 25 m on Washington by 16 m on State), the Drake Block's (about 29 m each way), Booksellers' Row's front (56 m) and Terrace Row's front and depth (110 by 19 m) are read through each engraving's camera against its storeys; an engraving's perspective is drawn, not optical, so these are reconstructions. The Briggs House (80 by 160 feet), the Chicago Times building (60 by 100 feet) the Michigan Avenue Hotel (80 by 100 feet) and the Merchants' Insurance Company's Building (100 feet square, its engraving drawing eight like bays on each front) have no size in any text read and are this project's. - **Heights.** Read through each picture's camera; the Bigelow House's 76 feet to the cornice and 115 to the middle tower's top are the Tribune's. The unpictured buildings' storey heights, and the Merchants' Insurance Company's Building's, are this project's. - **Forms with no picture.** The Bigelow House is built to the Tribune's words (four storeys and basement, Athens stone, mansard with towers): the towers' number, places and shapes and the window rhythm are this project's, the rhythm checked against the ruins engraving. The Briggs House's front follows the part Leslie's cut of 28 October 1871 shows (five storeys, an arched ground storey), its dome is Sheahan and Upton's named dome at a size and place of our choosing. The Chicago Times building and the Michigan Avenue Hotel are generic fronts of their years. - **The Drake Block in 1871.** Andreas's engraving shows the seven-storey block finished in the spring of 1870, which burned on 4 September 1870; that it stood again by October 1871 rests on Sheahan and Upton's 'Drake and Farwell Block, Wabash avenue, before the fire' and Colbert and Chamberlin's losses. It is built as the 1870 engraving draws it. - **Walls no picture shows.** Every rear and party wall is built blank in the front's material, except the Post Office's north and west walls on its open courts, given the same windows as its fronts. - **Detail.** Ornament is simplified to the archetype's vocabulary: carved crests and gables are plain pediments, scrolls or segmental crests; the First National Bank's lettered corner pediment is a low hipped attic; lettered and painted signs are left out; window awnings are left out. - **Dates.** The Chicago Times building's and the Merchants' Insurance Company's Building's years of building are not found: 1865 and 1870 are this project's, the Times standing from 1865 only so that it stands in October 1871, where Nash saw it. - **Tones.** The pictures are monochrome. The Post Office and the Chicago Times building are the K02 kit's Lemont limestone; the First National Bank, Terrace Row and the Bigelow House the pale limestone (the Bigelow's 'Athens stone' is that stone) and the Merchants' Insurance Company's Building, Colbert and Chamberlin's 'stone palace'; Booksellers' Row's fronts and the Drake Block the 1904 kit's marble; the Briggs House and the Michigan Avenue Hotel the K03 kit's red brick. - **The fire.** The Post Office (burning by 02:45), the Chicago Times building (03:00) and the Bigelow House (03:55) burn at the hours their accounts give; the others at the fire map's own hours for their places (the Merchants' Insurance Company's Building at a quarter past one, as its telegraph operators left with the Court House under attack). Each but the Michigan Avenue Hotel leaves its walls standing, as their ruins pictures and accounts show; the hotel survives."
+        },
+        {
+          "label": "Covers",
+          "text": "`first_national_bank_1871.bank_1868_1871.footprint`, `drake_block_1871.block_1871.footprint`, `booksellers_row_1871.row_1869_1871.footprint`, `terrace_row_1871.terrace_1856_1871.footprint`, `briggs_house_1871.hotel_1853_1871.footprint`, `chicago_times_building_1871.office_1871.footprint`, `michigan_avenue_hotel_1871.hotel_1870_1871.footprint`, `first_national_bank_1871.bank_1868_1871.form.wall_material`, `drake_block_1871.block_1871.form.wall_material`, `terrace_row_1871.terrace_1856_1871.form.wall_material`, `briggs_house_1871.hotel_1853_1871.form.wall_material`, `chicago_times_building_1871.office_1871.form.wall_material`, `michigan_avenue_hotel_1871.hotel_1870_1871.form.wall_material`, `merchants_insurance_building_1871.office_1870_1871.footprint`, `chicago_times_building_1871.built`, `chicago_times_building_1871.office_1871.documented_range`, `merchants_insurance_building_1871.built`, `post_office_custom_house_1871.government_building_1855_1871.form.wall_material`, `booksellers_row_1871.row_1869_1871.form.wall_material`, `bigelow_house_1871.hotel_1871.form.wall_material`, `merchants_insurance_building_1871.office_1870_1871.form.wall_material`, `bigelow_house_1871.hotel_1871.form.composition`, `briggs_house_1871.hotel_1853_1871.form.composition`, `chicago_times_building_1871.office_1871.form.composition`, `michigan_avenue_hotel_1871.hotel_1870_1871.form.composition`"
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Sanborn or Rascher sheet of the business district for 1870-1871, a photograph of any of these buildings before the fire, or a building notice giving their sizes, replaces the parts above."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on photo match, the research notes on photo match, the research notes on photo match, the research notes on photo match, the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3886)."
+        }
+      ],
+      "work_refs": [
+        "T-3886"
       ]
     },
     {

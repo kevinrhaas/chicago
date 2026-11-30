@@ -1,0 +1,455 @@
+{
+  "id": "merchants_insurance_building_1871",
+  "phase": "office_1870_1871",
+  "name": "The Merchants' Insurance Company's Building, LaSalle and Washington Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/merchants_insurance_building_1871__office_1870_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1870-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "colbert_chamberlin_1871_chicago_great_conflagration"
+    ],
+    "note": "Standing in the 1871 directory; burned 9 October 1871 (Colbert and Chamberlin, pp. 207-208)."
+  },
+  "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype.",
+  "placement": {
+    "local_e": 416.506,
+    "local_n": -384.117,
+    "rotation_deg": 358.46,
+    "position_confidence": "attested",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its LaSalle Street front on the west building line of LaSalle Street and its Washington Street front on Washington Street's north building line, at the corner the 1871 directory gives ('LaSalle, nw. cor. Washington'). LaSalle Street's plan line runs 1.5 degrees west of north here, and the building is turned with it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 9 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3886; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's west building line; the 1871 scene draws the plan's street, and moving the building 9 m west to clear the older line would leave it standing back from the walk its neighbours front. The footprint's origin is local E 416.50 N -384.12.",
+    "symbolic_location": "North-west corner of LaSalle and Washington Streets, across LaSalle Street from the Court House square.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        30.5,
+        0
+      ],
+      [
+        30.5,
+        30.5
+      ],
+      [
+        0,
+        30.5
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_1871_merchants_insurance_advertisement"
+    ],
+    "note": "No size was found. The engraving draws eight bays on each front at about the same spacing, so the plan is square; 100 feet each way is this project's."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "colbert_chamberlin_1871_chicago_great_conflagration",
+            "andreas_1885_v2"
+          ],
+          "note": "Its operators left 'about the time the Court-house was attacked' (Colbert and Chamberlin, p. 207), half-past one; the powder in its basement opened 'a broad, black chasm' and the fire crossed it (Andreas vol. 2, p. 721, quoting). The fire map's own hour for the corner, a quarter past one, agrees."
+        },
+        "blocks": [
+          {
+            "name": "the building",
+            "box": [
+              0,
+              0,
+              30.5,
+              30.5
+            ],
+            "storeys": [
+              1.6,
+              5.0,
+              4.2,
+              4.0,
+              3.9
+            ],
+            "wall": "limestone_pale",
+            "belts": [
+              1,
+              2
+            ],
+            "water_table": 0.4,
+            "rustic_storeys": 2,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 8,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.8,
+                    "sill": 0.35,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.8,
+                    "h": 3.6,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 2.0,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 2.0,
+                    "h": 2.5,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 7.678,
+                    "w": 0.8,
+                    "proj": 0.25
+                  },
+                  {
+                    "s": 11.464,
+                    "w": 0.8,
+                    "proj": 0.25
+                  },
+                  {
+                    "s": 19.036,
+                    "w": 0.8,
+                    "proj": 0.25
+                  },
+                  {
+                    "s": 22.822,
+                    "w": 0.8,
+                    "proj": 0.25
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2,
+                      5
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 2.4,
+                    "h": 4.4,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 8,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.8,
+                    "sill": 0.35,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.8,
+                    "h": 3.6,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 2.0,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 2.0,
+                    "h": 2.5,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "N": "blank",
+              "W": "blank"
+            },
+            "confidence": "inferred",
+            "note": "A basement, an arched ground storey, three storeys of paired round-headed windows and a bracketed cornice, eight bays to each front, the LaSalle Street front's two doors framed by piers, as the directory's engraving draws it."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "E",
+            "s": 9.571,
+            "w": 4.2,
+            "h": 1.5,
+            "kind": "pediment",
+            "depth": 0.5,
+            "confidence": "inferred",
+            "sources": [
+              "edwards_1871_merchants_insurance_advertisement"
+            ],
+            "note": "A pediment over the cornice above each LaSalle Street door, as the engraving draws them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s": 20.929,
+            "w": 4.2,
+            "h": 1.5,
+            "kind": "pediment",
+            "depth": 0.5,
+            "confidence": "inferred",
+            "sources": [
+              "edwards_1871_merchants_insurance_advertisement"
+            ],
+            "note": "A pediment over the cornice above each LaSalle Street door, as the engraving draws them."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 8.171,
+            "s1": 10.971,
+            "n": 6,
+            "rise": 0.27,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_1871_merchants_insurance_advertisement"
+            ],
+            "note": "Steps up to each LaSalle Street door over the basement; the engraving's crowd hides them."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 19.529,
+            "s1": 22.329,
+            "n": 6,
+            "rise": 0.27,
+            "tread": 0.3,
+            "confidence": "reconstructed",
+            "sources": [
+              "edwards_1871_merchants_insurance_advertisement"
+            ],
+            "note": "Steps up to each LaSalle Street door over the basement; the engraving's crowd hides them."
+          }
+        ],
+        "flagpoles": [
+          {
+            "at": [
+              27.5,
+              3.0,
+              18.7
+            ],
+            "h": 6.0
+          }
+        ],
+        "note": "The fronts read off the company's advertisement in Edwards's 1871 directory (opposite the title page): Washington Street at left, LaSalle Street at right. No camera was fitted; the plan size is this project's."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "edwards_1871_merchants_insurance_advertisement",
+        "colbert_chamberlin_1871_chicago_great_conflagration"
+      ],
+      "note": "The fronts read off the company's advertisement in Edwards's 1871 directory (opposite the title page): Washington Street at left, LaSalle Street at right. No camera was fitted; the plan size is this project's."
+    },
+    "wall_material": {
+      "value": "Stone",
+      "confidence": "inferred",
+      "sources": [
+        "edwards_1871_merchants_insurance_advertisement",
+        "colbert_chamberlin_1871_chicago_great_conflagration"
+      ],
+      "note": "'stone palaces of trade' (Colbert and Chamberlin, p. 208); the engraving's dressed stone fronts. The K02 kit's pale limestone.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "office_building",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "colbert_chamberlin_1871_chicago_great_conflagration"
+      ],
+      "note": "The Merchants' Insurance Company's offices and lettable rooms: in 1871 the headquarters of the Military Division of the Missouri (Lieutenant General P. H. Sheridan) and the Western Union telegraph offices (Edwards's 1871 directory; Colbert and Chamberlin, pp. 207-208)."
+    },
+    "built": {
+      "value": 1870,
+      "confidence": "reconstructed",
+      "sources": [
+        "harpers_weekly_1871_davis_birds_eye_view"
+      ],
+      "note": "No building date was found; the company's own building stood by the 1871 directory's issue."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "colbert_chamberlin_1871_chicago_great_conflagration",
+      "citation": "Colbert, Elias, and Everett Chamberlin. Chicago and the Great Conflagration. Cincinnati and New York: C. F. Vent; Chicago: J. S. Goodman & Co., 1871.",
+      "url": "https://archive.org/details/cu31924028806814",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Crosby's Opera House as built (1865, 2,500 seats) and its fall after the Court House",
+        "the fall of the Tribune building and of Potter Palmer's marble store leased to Field, Leiter & Co.",
+        "thirty thousand people in the old cemetery on Monday night; 17,450 buildings destroyed, 98,500 homeless, more than 250 dead"
+      ],
+      "what_it_does_not_supply": [
+        "exact times for most of the South Side's buildings"
+      ]
+    },
+    {
+      "source_id": "edwards_1871_merchants_insurance_advertisement",
+      "citation": "Advertisement of the Merchants' Insurance Company of Chicago, with a wood engraving of the 'Merchants Insurance Company Building', opposite the title page of Edwards' Annual Directory of the City of Chicago, 1871 (Chicago: Richard Edwards, 1871).",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the building's two street fronts, storeys, bays, window forms, pediments and corner flagstaff",
+        "the company's name along the parapet",
+        "its corner, in the caption"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the back walls",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "harpers_weekly_1871_davis_birds_eye_view",
+      "citation": "Theodore R. Davis, 'Bird's-eye view of Chicago as it was before the Great Fire', Harper's Weekly, vol. 15 (1871), pp. 984-985, wood engraving with a numbered key. Library of Congress, Geography and Map Division, item 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "which named buildings stood downtown before the fire, numbered in its key",
+        "their rough places in the city"
+      ],
+      "what_it_does_not_supply": [
+        "any building's exact place, size or form"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE MERCHANTS' INSURANCE COMPANY'S BUILDING, built by T-3886 from Davis's bird's-eye view (key no. 27, 'Sheridan's Head-quarters'): the company's building on the north-west corner of LaSalle and Washington Streets ('Merchants Ins. Co. Building, LaSalle, nw. cor. Washington'; the 'Headquarters Military Division of the Missouri - Offices, LaSalle, Northwest cor. Washington', Lieutenant General P. H. Sheridan commanding; Edwards's 1871 directory). Colbert and Chamberlin (pp. 207-208) name it among LaSalle Street's 'stone palaces of trade', 'the Merchants' Insurance building, where were General Sheridan's headquarters and the offices of the Western Union Telegraph', and say the telegraph operators there, 'opposite' the Court House, left when it was attacked. Andreas (vol. 2, p. 721, quoting) has kegs of powder thrown into the basement of 'the grand business palace of the Merchants' Insurance Company' to stop the fire, without effect. The company's advertisement opposite the directory's title page engraves the building: four storeys of stone over a basement, an arched ground storey, paired round-headed windows above, a pedimented LaSalle Street front, the company's name along the Washington Street parapet and a flag at the corner.",
+  "research_doc": "",
+  "review_required": false
+}

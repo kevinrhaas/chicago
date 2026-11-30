@@ -12,6 +12,19 @@
  * standing on its own origin, its front toward +Z (the worker). Plain shapes of the period's
  * ordinary kinds, one geometry and material set shared by every copy; their make is reconstructed
  * (liberty L-human-tasks-3553).
+ *
+ * The owner, 2026-11-29: *"their brooms disappear into the ground if people are working the tools
+ * they are using should be photographic match and they should not disappear while using it"*. The
+ * long-handled tools (a broom, a hoe, a rake) are built from their HEAD instead: the origin where
+ * the handle's line starts, +Y up the handle toward the hands, `LONG_TOOLS[kind].contact` the point
+ * of the head that meets the ground; `lineFrame` lays one between a head on the ground and the
+ * upper fist, so the head stands on the ground and both hands are on its handle. The broom is the
+ * flat-sewn corn broom of the period's photographs (Lewis Hine's mill sweepers, 1912, and the
+ * Midvale works, 1914; Library of Congress 2018676934 and 92522617): a long thin turned handle, a
+ * long fan of broomcorn wider at its foot than at its shoulder, sewn through in rows of twine
+ * below a bound shoulder, the fibres ragged at their ends.
+ * The things carried (a box, an armful of wood, a pail) are made in `HAUL` with their piles, so a
+ * box is taken up off a pile and set down on one, never out of nothing (humans.js).
  */
 import * as THREE from 'three';
 
@@ -31,6 +44,38 @@ function parts() {
     mat[k].name = `task_${k}`;
   }
   mat.ember.emissive = new THREE.Color(0x6a1f05); mat.ember.emissiveIntensity = 0.7;
+  // Broomcorn and plank, drawn once: the straw's fibres run along the head; a box's boards across it.
+  const tex = (draw, w, h) => {
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  };
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const straw = tex((g, w, h) => {
+    g.fillStyle = '#b39a5e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 520; i++) {
+      const x = rnd() * w, l = 0.4 + 0.6 * rnd(), y = rnd() * h * (1 - l);
+      const t = rnd();
+      g.strokeStyle = t < 0.2 ? 'rgba(120,96,52,0.8)' : t < 0.35 ? 'rgba(150,128,70,0.7)' : t < 0.45 ? 'rgba(128,118,70,0.6)' : 'rgba(214,190,128,0.55)';
+      g.lineWidth = 0.6 + rnd() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 3, y + l * h); g.stroke();
+    }
+  }, 128, 256);
+  const plank = tex((g, w, h) => {
+    g.fillStyle = '#8a6a44'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(${70 + rnd() * 40},${48 + rnd() * 30},${26 + rnd() * 20},0.35)`; g.lineWidth = 0.5 + rnd(); const y = rnd() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + (rnd() - 0.5) * 4, w * 0.7, y + (rnd() - 0.5) * 4, w, y + (rnd() - 0.5) * 3); g.stroke(); }
+    g.fillStyle = 'rgba(40,26,14,0.75)'; for (const y of [0, h / 3, (2 * h) / 3]) g.fillRect(0, y, w, 2);
+  }, 128, 128);
+  mat.broomcorn = new THREE.MeshStandardMaterial({ color: 0xffffff, map: straw, roughness: 0.95, side: THREE.DoubleSide });
+  if (!straw) mat.broomcorn.color.set(0xb59b5a);
+  mat.broomcorn.name = 'task_broomcorn';
+  mat.plank = new THREE.MeshStandardMaterial({ color: 0xffffff, map: plank, roughness: 0.9 });
+  if (!plank) mat.plank.color.set(0x8a6a44);
+  mat.plank.name = 'task_plank';
+  mat.twine = new THREE.MeshStandardMaterial({ color: 0x3f3a30, roughness: 0.9 }); mat.twine.name = 'task_twine';
+  mat.turned = new THREE.MeshStandardMaterial({ color: 0xa88a5f, roughness: 0.55 }); mat.turned.name = 'task_turned';
   shared = { mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10),
     cyl6: new THREE.CylinderGeometry(0.5, 0.5, 1, 6), ball: new THREE.IcosahedronGeometry(0.5, 1),
     cone: new THREE.CylinderGeometry(0.3, 0.5, 1, 10), tube: new THREE.CylinderGeometry(0.5, 0.42, 1, 12, 1, true) };
@@ -47,23 +92,79 @@ function P(g, geo, mat, [w, h, d], [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
 /** A handle along +Y from `y0` to `y1`, `r` thick. */
 const handle = (g, y0, y1, r = 0.016, mat = 'ash') => P(g, 'cyl6', mat, [r * 2, y1 - y0, r * 2], [0, (y0 + y1) / 2, 0]);
 
-/** The tools, each built in its grip frame. */
+/**
+ * A flat fan of fibres from `y0` (width `w0`, thickness `t0`) up to `y1` (`w1`, `t1`), its two
+ * faces, its edges and its foot, the foot's fibres `ragged` metres uneven (the longest at y0).
+ */
+function fan(mat, { y0, y1, w0, w1, t0, t1, ragged = 0, v0 = 0, v1 = 1, cols = 14, rows = 6 }) {
+  const pos = [], uv = [], idx = [];
+  let r = 11;
+  const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  const foot = Array.from({ length: cols + 1 }, (_, i) => (i === 0 || i === cols ? 0.6 : 1) * ragged * rnd() * rnd());
+  const at = (i, j) => {
+    const t = j / rows, y = y0 + (y1 - y0) * t, w = w0 + (w1 - w0) * t, th = t0 + (t1 - t0) * t;
+    const x = (i / cols - 0.5) * w;
+    // The face bellies a little across its width, as a sewn broom's does.
+    const belly = 1 - Math.pow(2 * i / cols - 1, 2) * 0.55;
+    return [x, j === 0 ? y + foot[i] : y, th * 0.5 * belly];
+  };
+  for (const side of [1, -1]) {
+    const base = pos.length / 3;
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+      const [x, y, z] = at(i, j); pos.push(x, y, z * side); uv.push(i / cols, v0 + (v1 - v0) * (j / rows));
+    }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const a = base + j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1;
+      if (side > 0) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d);
+    }
+  }
+  // The two edges and the foot, closing the faces.
+  const n = (cols + 1) * (rows + 1);
+  for (const i of [0, cols]) for (let j = 0; j < rows; j++) { const a = j * (cols + 1) + i, c = a + cols + 1; idx.push(a, c, a + n, c, c + n, a + n); }
+  for (let i = 0; i < cols; i++) idx.push(i, i + n, i + 1, i + 1, i + n, i + 1 + n);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+/** The tools, each built in its grip frame (the long-handled ones from their head: LONG_TOOLS). */
 export const TOOLS = Object.freeze({
-  // A garden hoe: a 1.4 m ash handle, the right fist near its top, an iron blade at its foot
-  // turned back toward the worker (+Z) as a hoe's is.
-  hoe(g) { handle(g, -0.18, 1.2); P(g, 'box', 'iron', [0.17, 0.012, 0.13], [0, 1.2, 0.06], [0.3, 0, 0]); },
-  // A wooden rake: the handle, and a head across it with its teeth down toward the ground (+Z).
-  rake(g) {
-    handle(g, -0.18, 1.25);
-    P(g, 'box', 'oak', [0.42, 0.035, 0.035], [0, 1.25, 0]);
-    for (let i = 0; i < 9; i++) P(g, 'cyl6', 'oak', [0.008, 0.07, 0.008], [-0.18 + i * 0.045, 1.25, 0.04], [Math.PI / 2, 0, 0]);
+  // A garden hoe, built from its head (LONG_TOOLS): a 1.45 m ash handle up +Y, the iron blade on a
+  // short neck turned back toward the worker (-Z), its edge the point that meets the ground.
+  hoe(g) {
+    handle(g, 0, 1.45, 0.016);
+    P(g, 'cyl6', 'iron', [0.012, 0.09, 0.012], [0, -0.005, -0.04], [-1.0, 0, 0]);
+    P(g, 'box', 'iron', [0.17, 0.11, 0.005], [0, -0.012, -0.11], [-0.25, 0, 0]);
+    P(g, 'box', 'edge', [0.17, 0.012, 0.006], [0, -0.012, -0.165], [-0.25, 0, 0]);
   },
-  // A corn broom: the handle and its flat bundle of straw, bound, at the foot.
+  // A wooden garden rake: the handle up +Y, a head bar across it, and its teeth turned down and
+  // back toward the worker (-Z), their points meeting the ground.
+  rake(g) {
+    handle(g, 0, 1.5, 0.016);
+    P(g, 'box', 'oak', [0.44, 0.04, 0.035], [0, 0, 0]);
+    for (const x of [-0.12, 0.12]) P(g, 'cyl6', 'oak', [0.012, 0.2, 0.012], [x * 0.55, 0.08, 0], [0, 0, x > 0 ? 0.55 : -0.55]);
+    for (let i = 0; i < 12; i++) P(g, 'cyl6', 'oak', [0.009, 0.085, 0.009], [-0.198 + i * 0.036, 0, -0.045], [Math.PI / 2, 0, 0]);
+  },
+  // The corn broom of the period's photographs, built from its head: the fibres' ends at the
+  // origin, the fan of broomcorn 0.46 m up to a bound shoulder, sewn through in three rows, and a
+  // thin turned handle on up to 1.42 m. The fan's lower part is its own group (`userData.flex`),
+  // which humans.js leans as the head is dragged, as the fibres bend on the ground.
   broom(g) {
-    handle(g, -0.2, 0.95, 0.014);
-    P(g, 'box', 'straw', [0.24, 0.36, 0.06], [0, 1.12, 0]);
-    P(g, 'box', 'bark', [0.2, 0.025, 0.065], [0, 0.96, 0]);
-    P(g, 'box', 'bark', [0.21, 0.02, 0.065], [0, 1.03, 0]);
+    const p = parts();
+    const flex = new THREE.Group(); flex.name = 'broom-flex'; flex.matrixAutoUpdate = false;
+    const upper = new THREE.Group(); upper.name = 'broom-upper';
+    g.add(flex, upper);
+    flex.add(fan(p.mat.broomcorn, { y0: 0, y1: 0.24, w0: 0.34, w1: 0.27, t0: 0.034, t1: 0.05, ragged: 0.03, v0: 0, v1: 0.52 }));
+    upper.add(fan(p.mat.broomcorn, { y0: 0.24, y1: 0.47, w0: 0.27, w1: 0.07, t0: 0.05, t1: 0.05, v0: 0.52, v1: 1 }));
+    for (const [y, w] of [[0.27, 0.252], [0.315, 0.205], [0.36, 0.158]]) P(upper, 'box', 'twine', [w + 0.004, 0.009, 0.056], [0, y, 0]);
+    P(upper, 'cyl', 'twine', [0.062, 0.05, 0.062], [0, 0.455, 0]);
+    P(upper, 'cyl', 'iron', [0.05, 0.014, 0.05], [0, 0.488, 0]);
+    handle(upper, 0.46, 1.42, 0.0135, 'turned');
+    P(upper, 'cyl6', 'turned', [0.03, 0.02, 0.03], [0, 1.42, 0]);
+    g.userData.flex = flex;
   },
   // A felling axe: a 0.8 m handle held at its end, the head with its edge in the line of the swing (+Z).
   axe(g) {
@@ -93,16 +194,22 @@ export const TOOLS = Object.freeze({
   brush(g) { P(g, 'box', 'oak', [0.03, 0.08, 0.18], [0.02, 0, 0]); P(g, 'box', 'bristle', [0.025, 0.075, 0.17], [0.045, 0, 0]); },
   // A hide scraper: an iron blade set in a wooden grip, its edge down.
   scraper(g) { P(g, 'box', 'oak', [0.03, 0.14, 0.05], [0.02, 0, 0]); P(g, 'box', 'edge', [0.012, 0.16, 0.02], [0.045, 0, 0.02]); },
-  // A wooden box carried in both hands, the right palm against its side (+X toward its middle).
+  // A wooden box of goods, built about its own middle (+X across the body, +Y up, +Z ahead): held
+  // before the body between the two palms (humans.js), stacked on its pile (HAUL).
   crate(g) {
-    P(g, 'box', 'oak', [0.38, 0.3, 0.34], [0.19, 0.02, 0.04]);
-    P(g, 'box', 'dark', [0.39, 0.02, 0.35], [0.19, 0.12, 0.04]);
+    const [w, h, d] = HAUL.crate.size;
+    P(g, 'box', 'plank', [w, h, d], [0, 0, 0]);
+    for (const x of [-1, 1]) P(g, 'box', 'dark', [0.012, h + 0.004, d + 0.004], [x * (w / 2 - 0.004), 0, 0]);
+    P(g, 'box', 'dark', [w + 0.006, 0.014, d + 0.006], [0, h / 2 - 0.004, 0]);
   },
-  // An armful of split wood across both forearms, along the axis toward the left hand.
+  // An armful of split wood across both forearms: five pieces along the arms' line (+X).
   armful(g) {
-    for (const [x, z] of [[0.05, -0.02], [0.05, 0.09], [0.13, 0.03], [0.13, 0.14], [0.2, 0.08]]) P(g, 'cyl6', 'bark', [0.09, 0.48, 0.09], [x, 0.2, z]);
+    for (const [y, z, r] of [[-0.05, -0.05, 0.2], [-0.05, 0.05, -0.4], [0.03, -0.075, 1.1], [0.03, 0.02, 0.3], [0.1, -0.025, -0.9]]) {
+      P(g, 'cyl6', 'bark', [0.09, 0.5, 0.09], [0, y, z], [r, 0, Math.PI / 2]);
+      P(g, 'cyl6', 'cut', [0.086, 0.004, 0.086], [0.25, y, z], [r, 0, Math.PI / 2]);
+    }
   },
-  // A wooden pail hanging from the fist by its iron bail.
+  // A wooden pail hanging from the fist by its iron bail (origin at the fist, the pail below it).
   pail(g) {
     P(g, 'box', 'hoop', [0.006, 0.006, 0.26], [0, -0.02, 0]);
     for (const s of [-1, 1]) P(g, 'box', 'hoop', [0.006, 0.18, 0.006], [0, -0.1, s * 0.13]);
@@ -128,6 +235,106 @@ export const TOOLS = Object.freeze({
   // A horn or wooden spoon.
   spoon(g) { P(g, 'cyl6', 'oak', [0.012, 0.16, 0.012], [0, 0.06, 0]); P(g, 'ball', 'oak', [0.04, 0.02, 0.05], [0, 0.14, 0.01]); },
 });
+
+/**
+ * The long-handled tools, built from their head (see the head of this file): `contact` the point of
+ * the head that meets the ground (tool frame), `end` the handle's end up +Y, `low` the lowest the
+ * lower hand goes on the handle (above the head), `gap` how far below the upper hand the lower one
+ * may be [nearest, furthest].
+ */
+export const LONG_TOOLS = Object.freeze({
+  broom: Object.freeze({ contact: [0, 0, 0], end: 1.42, low: 0.56, gap: [0.24, 0.6] }),
+  hoe: Object.freeze({ contact: [0, -0.012, -0.168], end: 1.45, low: 0.3, gap: [0.3, 0.7] }),
+  rake: Object.freeze({ contact: [0, -0.002, -0.088], end: 1.5, low: 0.3, gap: [0.3, 0.7] }),
+});
+
+const LX = new THREE.Vector3(), LY = new THREE.Vector3(), LZ = new THREE.Vector3(), LUP = new THREE.Vector3(0, 1, 0), LC = new THREE.Vector3();
+/**
+ * The frame of a long tool (LONG_TOOLS) whose head meets the ground at `head` (world) and whose handle
+ * runs up toward `top` (world): `origin`, and the axes `x` (the head's width, level), `y` (up the
+ * handle) and `z`; `scale` the figure's. Written into `out`, which is returned.
+ */
+export function lineFrame(kind, head, top, scale = 1, out = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() }) {
+  const spec = LONG_TOOLS[kind];
+  const c = spec?.contact ?? [0, 0, 0];
+  out.origin.copy(head);
+  for (let i = 0; i < 3; i++) {
+    LY.copy(top).sub(out.origin);
+    if (LY.lengthSq() < 1e-8) LY.set(0, 1, 0);
+    LY.normalize();
+    LX.copy(LY).cross(LUP);
+    if (LX.lengthSq() < 1e-6) LX.set(1, 0, 0);
+    LX.normalize();
+    LZ.copy(LX).cross(LY).normalize();
+    LC.set(0, 0, 0).addScaledVector(LX, c[0] * scale).addScaledVector(LY, c[1] * scale).addScaledVector(LZ, c[2] * scale);
+    out.origin.copy(head).sub(LC);
+  }
+  out.x.copy(LX); out.y.copy(LY); out.z.copy(LZ); out.scale = scale;
+  return out;
+}
+
+/** Lay `group` in a frame from lineFrame, under its parent's own transform. */
+export function placeLine(group, f) {
+  if (!group || !f) return;
+  basis.makeBasis(f.x, f.y, f.z).setPosition(f.origin).scale(S.setScalar(f.scale || 1));
+  const parent = group.parent;
+  if (parent) { parent.updateWorldMatrix(true, false); basis.premultiply(inv.copy(parent.matrixWorld).invert()); }
+  basis.decompose(group.position, group.quaternion, group.scale);
+}
+
+/**
+ * The things hauled from one place to another (human-tasks.js `haul`), and their piles: `size` the
+ * thing's own (w across, h up, d ahead), `hold` where it is held before the body [left, up from the
+ * hip, ahead], `grip` where the palms close on it [half across, up from its middle], `fresh` how many
+ * a new pile has [least, most], `layer` how high each one stacks.
+ */
+export const HAUL = Object.freeze({
+  crate: Object.freeze({ size: [0.4, 0.28, 0.32], hold: [0, 0.1, 0.34], grip: [0.205, -0.06], fresh: [2, 5], layer: 0.28 }),
+  armful: Object.freeze({ size: [0.5, 0.2, 0.22], hold: [0, 0.16, 0.3], grip: [0.16, -0.08], fresh: [2, 6], layer: 0.13 }),
+  pail: Object.freeze({ size: [0.26, 0.45, 0.26], hold: null, grip: null, fresh: [1, 1], layer: 0 }),
+});
+
+/**
+ * A pile of `kind` (HAUL), standing on its own origin, its front toward +Z: `set(n)` shows `n` of
+ * them, `slot(i)` is the middle of the i-th (0 the lowest), in the pile's frame.
+ */
+export function createPile(kind) {
+  const spec = HAUL[kind];
+  if (!spec || kind === 'pail') return null;
+  const g = new THREE.Group();
+  g.name = `task-pile:${kind}`;
+  const items = [];
+  // Stacked no higher than a person lifts from: three boxes, five layers of wood, then a new stack
+  // beside the first.
+  const high = kind === 'crate' ? 3 : 5;
+  const slot = (i) => {
+    const col = Math.floor(i / high), lvl = i % high, x = (col % 2 ? -1 : 1) * Math.ceil(col / 2) * (spec.size[0] + 0.06);
+    if (kind === 'crate') return [x + ((i % 2) - 0.5) * 0.02, spec.size[1] / 2 + lvl * spec.layer, ((i * 7) % 3 - 1) * 0.015];
+    return [x * 1.1, 0.1 + lvl * spec.layer, 0];
+  };
+  const make = (i) => {
+    const m = new THREE.Group();
+    TOOLS[kind](m);
+    m.position.set(...slot(i));
+    // A pile laid crosswise, as wood is stacked; boxes squared, a little out of true.
+    m.rotation.y = kind === 'armful' ? (i % 2 ? Math.PI / 2 : 0) + 0.08 * Math.sin(i * 2.3) : 0.05 * Math.sin(i * 1.7);
+    g.add(m);
+    return m;
+  };
+  let count = 0;
+  const api = {
+    group: g, kind,
+    get count() { return count; },
+    set(n) {
+      count = Math.max(0, Math.round(n));
+      while (items.length < count) items.push(make(items.length));
+      items.forEach((m, i) => { m.visible = i < count; });
+      return api;
+    },
+    slot,
+  };
+  return api;
+}
 
 /** The things the work stands on the ground, each built on its own origin facing +Z. */
 export const GROUND = Object.freeze({
