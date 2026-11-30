@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="./css/card.css">
 <link rel="stylesheet" href="./css/recall.css">
 <link rel="stylesheet" href="./css/skins.css">
+<link rel="stylesheet" href="./css/time-nav.css">
 <link rel="stylesheet" href="./css/time-portal.css">
 <link rel="stylesheet" href="./css/signin.css">
 <script src="./js/skin.js"></script>
@@ -233,11 +234,14 @@
 <div id="hud" class="hud" role="main" aria-label="Town" hidden>
   <div class="hud-top">
     <div class="hud-chips">
-    <!-- T-2626 (§10): the year chip — amber LED digits, 1904 · 07.01. A tap opens Jump. -->
-    <button type="button" class="badge year-chip" id="year-badge" aria-label="Jump to another year or place"><span
+    <!-- T-2626 (§10): the year chip — amber LED digits, 1904 · 07.01. T-3893: and the time,
+         4:20 PM, with a tag while something drives the clock; a tap opens the time navigator
+         (js/time-nav-view.js), where Other years opens Jump. -->
+    <button type="button" class="badge year-chip" id="year-badge" aria-label="Open the time navigator" aria-haspopup="dialog" aria-expanded="false" aria-controls="time-nav"><span
       class="badge-year">1835</span><span class="badge-dot" aria-hidden="true">·</span><span class="badge-sub">07.01</span><span
+      class="badge-time" id="badge-time" hidden></span><span class="badge-state" id="badge-state" hidden></span><span
       class="badge-alt" id="badge-alt" hidden></span><span
-      class="badge-version" id="badge-version" role="note" hidden></span></button>
+      class="badge-version" id="badge-version" role="note" hidden></span><span class="badge-caret" aria-hidden="true">▾</span></button>
     <!-- T-2649 (§09, §10): the Confidence view's legend, under the year chip while the view
          is not Normal — a dot per grade in the colour it wears, then CONF. A tap opens the
          Confidence view (js/confidence-legend.js fills its label). -->
@@ -247,7 +251,7 @@
     </div>
     <!-- T-2657: Researcher mode's label, in the row between the year chip and the instrument,
          shown only while it is on (css/skins.css). -->
-    <span class="research-badge" id="research-badge" data-researcher data-str="research.badge">RESEARCHER</span>
+    <span class="research-badge" id="research-badge" data-researcher data-str="research.badge">EXPERT</span>
     <div class="hud-actions">
       <!-- T-2625 (§10 "In-world HUD"): Start / Jaunts, the pace chip and the light / dark
            switch left this row. Start / Jaunts's three choices are the Navigator's Jaunts app
@@ -951,10 +955,10 @@
            folded into the Navigator. T-3563 (the owner, 2026-11-12: "the research mode should be
            at the end") makes it the Settings card's last tab. -->
       <div class="settings-group" id="s-research" data-set-pane="research">
-        <h4 data-str="settings.research">Research</h4>
-        <label class="field row check-field"><span data-str="research.switch">Expert research</span>
+        <h4 data-str="settings.research">Expert mode</h4>
+        <label class="field row check-field"><span data-str="research.switch">Expert mode</span>
           <input type="checkbox" id="s-researcher"></label>
-        <p class="legend-note" id="s-researcher-note" data-str="research.switch.note">Adds a Research tab to every building.</p>
+        <p class="legend-note" id="s-researcher-note" data-str="research.switch.note">Brings back Confidence and all the tabs and settings.</p>
         <!-- T-3750 (the owner, 2026-11-26: "expose the architecture site and building kit to expert
              users, separate link/site"): the Architecture site's link sits with Expert research. -->
         <div class="field row"><span data-str="research.architecture.line">Building kits</span>
@@ -995,6 +999,7 @@
         <dt><kbd>G</kbd></dt><dd>go to a viewpoint, a building, a corner or a photo</dd>
         <dt><kbd>M</kbd></dt><dd>the whole map</dd>
         <dt><kbd>P</kbd></dt><dd>change your pace</dd>
+        <dt><kbd>T</kbd></dt><dd>the time: set the hour, run the clock faster or slower</dd>
         <dt><kbd>N</kbd></dt><dd>open or close the Navigator</dd>
         <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>open a Navigator app, in the order of its rail</dd>
         <dt><kbd>H</kbd></dt><dd>the Navigator</dd>

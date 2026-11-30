@@ -21,6 +21,45 @@ Colbert and Chamberlin, Edwards 1871. Liberties under `L-1871-lots-3895`.
 Left over: the animals themselves; wells and cisterns; stables beyond the city's own `_yard` buildings; the
 lots of the north streets being extended (their writer re-runs this tool when it lands).
 
+## T-3906 — Street names on the corner gas lamps, 1871 and 1904 (30 November 2026)
+
+The owner, 2026-11-30: "What about street signs in 1871 and 1904? I have t necessarily seen any but if they
+existed we should include them". They did: Chicago's street signs were the corner lamps. The ordinance of
+15 October 1865 had the names "painted on the corner street lamps"; the Board of Public Works reported for
+its year to March 1871 that its plan "of placing the names of streets upon the lamps of the city" gave
+"general satisfaction"; the codes of 1881 and 1905 keep the rule ("painted on such street lamps, or on tin,
+glass or metallic strips or plates firmly attached"). So every corner lamp whose own street the data can tell
+(2,241 of 1871's 2,312, all 28 of 1904's) carries its two names on a white band across the top of its
+lantern's panes, each name on the panes parallel to its street, so a walker reads the cross street ahead
+(`tools/lay_street_signs.py`, `data/street_furniture/<scene>.signs.json`, street-furniture.js). One atlas
+and one instanced draw, dealt within 60 / 45 / 28 m by tier; lit softly from behind at night; the lamp's
+card names the streets and cites the records. Attested in 1871, inferred in 1904; the lettering is
+reconstructed (L-street-signs-3906): no photograph found reads it.
+Left over: the 71 unlettered 1871 corners; no mid-block or building-painted names (the ordinance names
+only the lamps in the lamp districts); the unlit outer streets have no lamps to letter.
+
+## T-3870 — 1871 streets and walls finished: painted wall signs, yards lot by lot, the Water Works ground, Lake Street west of Clark (29 November 2026)
+
+Leftovers of T-3843 and T-3845, on the owner's "Ok fix them then". **Wall signs**: the bare party walls
+`city-fronts.js` builds above lower neighbours (now `coverIndex`, `sideRuns`, `partyWallAd`, shared with the
+sign planner) carry painted advertisements near the stops, as Carbutt's "Lake street, East from Clark" shows:
+the firm's name, trade and number in black on whitewash or white on a dark ground, flaked and streaked, painted
+at runtime into the existing sign atlas. Every name is a firm Edwards' 1871 directory lists on that block face
+(the front's own, or the nearest listed firm no other wall carries); a wall no listed firm reaches stays bare.
+At most 18 walls on full, 14 on balanced and 8 on light, two to a 100 m cell, nearest the stops first
+(`L-1871-wall-ads-3870`). **Yards**: the yard ground is cut lot by lot at runtime (a 2 m lot map, 3 m on light,
+one RGBA texture of about 2.4 MB on full and 1.1 MB on light, no new geometry): each building's lot runs back
+from it to the street, the next building or the lot behind; each lot has its own ground and a fence line
+round it, and the earth is warmed (`L-1871-yard-lots-3870`). **Water Works**: C. R. Clark's photograph of
+about 1869 (Newberry, NBY 1382) shows the ground graded and bare, so the two grounds are drawn so, with flag
+walks from the gates to the doors and dressed stone at the kerb (`L-1871-water-works-ground-3870`). **Lake
+Street west of Clark**: the Council's 1870-71 proceedings still list its repaving as proposed in April 1871 and
+pass no order for it before the fire, so it stays worn, holed with muck and patched (`L-1871-lake-worn-3870`).
+**Walls**: `build_1871_street_walls.py` keeps every added front behind the walk line where the walks are
+skewed (17 stood up to 0.38 m on the walk; 79 added fronts, was 81) and its `--check` refuses one on a walk;
+it and `build_1871_directory_fronts.py` have measured rows in `tools/writer_inventory.json`. **Not lettered**:
+the Clinton and Mather drug store and rows: neither Edwards' 1871 directory nor his 1871 census directory
+lists a druggist or a numbered occupant there.
 ## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
 
 The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt
@@ -28291,3 +28330,16 @@ The existing Charles1904 coat is the only proposed visible adoption. Four valida
 **Covered wagons v2.** The Western Hotel and Wolf Point covered wagons stand on the photographic farm-box master (desktop near, phones mid), painted in their own seeded colours, each carrying its own v1 cover with seeded weathering and a skirt fitted to the master's uneven boards (`tools/transport/wagon_covered/upgrade_v2.py`; identity checks now also refuse a swapped cover, swapped paint or the plain W01 gear). `parked-transport.js` now decodes meshopt, caches ordinary models by file and takes an optional `file_light` and `paint`. The v1 covered GLBs stay published and gate-checked as the covers' source.
 **Farm box qualified.** `farm-box-master/QUALIFICATION.json` holds the matched views, ground and tree clearance (1812 routes: no trunk within 60 m of the fort loop, 33.6 m at the nearest on the shore road; 1835 stands: none within 30 m, 4.1 m), the levels and their costs; `check_farm_box_master.py` now ties `photographic_acceptance` to it.
 **Measured in the published site, swiftshader, same pose before/after** (frames also hold moving people): 1904 desktop quarter 1,054 → 1,052 draws; 1904 phone 480 → 491 draws, 731k → 666k triangles; 1835 desktop Wolf Point 825 → 844 draws, 1.08M → 1.15M triangles; 1835 phone 612 → 610 draws. **Not measured here:** the resident-memory gate (`measure_memory.mjs`) was not re-run in this container; the parked layer does not load at spawn. Pictures: kevinrhaas/chicago-evidence `evidence/T-3558-wagons-brougham-2026-11-17/`.
+
+### 2026-11-29 — T-3864 shared facial-hair balance and eyelid thickness
+
+Photographed moustaches and beards now use smooth, balanced envelopes in the native mouth frame, with bounded edge variation, mouth/lip clearance and directional fine detail. McKinlock and Charles retain the owner-preferred viewer-right coarse guide. Explicitly reviewed colour-library facial hair keeps its actual pigments and grey/stubble detail; sources, head fits and labels remain intact. Procedural moustaches, beards and sideburns pair roots on the two real cheek surfaces, keep fine strand differences and retain the previous per-style card ceiling. Eyelid outer rims no longer rotate through the lower lid during closure; original rest geometry, morph slots and texture sizes remain exact. Reviewed photo hair has a bounded near-only strand layer following the same UV envelope, with a CPU bit mask, its own hair palette and all triangles charged to shared admission; Light keeps the photographic undercoat. Pale-strand sky fill matches the skin through the shared r185 environment bridge; no per-person environment texture is allocated.
+
+Focused source checks and front/profile/blink review precede the complete unchanged native gate and published desktop/mobile release qualification. Those release results and the final dev deployment are recorded in the PR and T-3864 evidence; this paragraph does not claim unrun hardware performance or perfect photographic identity. See L-facial-hair-balance-3864.
+
+
+### 2026-11-29 — T-3881 photographic skin and neck/body continuity
+
+Arthur George Parker's assigned fictional reference (`ref_european_02_03`) exposed coarse skin mottling beside a smoother, differently coloured neck. The shared adult-library bake now moderates skin-only contrast while preserving registered facial features and reviewed facial hair. Each colour reference's native neck, ears, hands and unpictured tile margins share its measured skin hue with bounded native value variation. Children retain their existing age-dependent pigment treatment; monochrome and full-head personal-reference paths retain their existing palette treatment. Source portraits, seeded selection-tone anchors, fitted heads and original page/geometry limits are retained.
+
+All 43 focused photo-boundary/preservation checks and the complete native skin-module tests pass. The reviewed Arthur front/oblique/neck prototype informs this correction; it is labelled diagnostic and is not release qualification. T-3881 joins T-3864 in the same dev PR. The earlier reviewed candidate and partial CI are retained as baseline; the complete unchanged native and published desktop/mobile release gates must qualify the final updated source. Actual final app and dev-deployment evidence is recorded with the PR.

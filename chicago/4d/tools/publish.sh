@@ -737,6 +737,15 @@ if [ -d data/landmarks ]; then
   cp -a data/landmarks/1871.json data/landmarks/1904.json "$SITE/data/landmarks/"
 fi
 
+# T-3887: the 1871 river tunnels, the Lake Tunnel and the water crib, laid by
+# tools/build_tunnels_1871.py and drawn by renderers/web/js/tunnels-1871.js (research.json,
+# their authored sources, stays home).
+if [ -f data/tunnels/1871.json ]; then
+  rm -rf "$SITE/data/tunnels"
+  mkdir -p "$SITE/data/tunnels"
+  cp -a data/tunnels/1871.json "$SITE/data/tunnels/"
+fi
+
 # The Great Fire's map and clock (T-3687): where and when the 1871 city burned, read by
 # renderers/web/js/city-fire.js the first time a jaunt stop (or api.fire.set) names an hour.
 if [ -d data/fire ]; then
@@ -793,6 +802,17 @@ dst="$SITE/data/textures/prairie_1904_stone/foundation_rubble"
 mkdir -p "$dst"
 cp -f "$src/material.json" "$src/foundation_rubble_basecolor_web.jpg" \
       "$src/foundation_rubble_normal_gl_web.jpg" "$src/foundation_rubble_orm_web.jpg" "$dst/"
+
+# The 1871 Union Depot's stone (T-3879): renderers/web/js/landmark-dress.js builds a landmark
+# dressed to its photograph of the K02 Lemont walling and dressed trim, their web base colour
+# and normal maps and material.json (no ORM: the dress sets one roughness), under the same
+# data/ rename; it loads only in a scene whose landmarks carry a `dress`.
+for fabric in limestone_lemont dressed_trim; do
+  src="assets/textures/prairie_1904_stone/$fabric"
+  dst="$SITE/data/textures/prairie_1904_stone/$fabric"
+  mkdir -p "$dst"
+  cp -f "$src/material.json" "$src/${fabric}_basecolor_web.jpg" "$src/${fabric}_normal_gl_web.jpg" "$dst/"
+done
 
 # The yard woodpiles' wood (T-3474): one atlas of six cells yard.js binds on the woodpile
 # mesh, the same six web files and its material.json, under the same data/ rename.

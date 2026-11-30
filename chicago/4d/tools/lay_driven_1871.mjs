@@ -16,7 +16,8 @@
  * 1835 teamsters do. Phones and Light take its far level, and every row is `streamed`
  * (town-transport.js): only the teams near the visitor are built.
  *
- * WHERE. data/transport/driven/drivers_1871.json: each team a round of four platted streets,
+ * WHERE. data/transport/driven/drivers_1871.json: each team a round of four platted streets
+ * (one, T-3887, through both river tunnels and back, its corners moved into their roadways),
  * clockwise, so its corners are right turns about its own block. It keeps LANE_M right of the
  * crown where the carriageway allows, and less on a narrower one (the row's `lanes_m`: half the
  * carriageway less 5.5 m), so its 17 m turn (the wagon steers to 8 degrees) stays on the roadway
@@ -107,12 +108,17 @@ export function buildRows() {
     const shift = Number(who.shift) || 0;
     const first = who.name.split(' ')[0];
     const called = firsts.get(first) > 1 ? `${who.name.split(' ').at(-1)}` : first;
-    const note = `${who.name} drives ${d.words} round ${d.streets[0].replace(/ Street| Avenue/, '')}, ${d.streets[2].replace(/ Street| Avenue/, '')}, ${d.streets[1].replace(/ Street| Avenue/, '')} and ${d.streets[3].replace(/ Street| Avenue/, '')} on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see ${LIBERTY}).`;
+    const round = d.round ?? `round ${d.streets[0].replace(/ Street| Avenue/, '')}, ${d.streets[2].replace(/ Street| Avenue/, '')}, ${d.streets[1].replace(/ Street| Avenue/, '')} and ${d.streets[3].replace(/ Street| Avenue/, '')}`;
+    const note = `${who.name} drives ${d.words} ${round} on the Sunday afternoon. No source names him or his round: he, his trade, his team, its wagon and its hours are reconstructed for the 1871 city's Sunday traffic (see ${LIBERTY}).`;
     return {
       ...VEHICLE,
       id: d.row, name: `${d.name}, ${who.name} at the horses' heads`, ride_name: `${called}'s wagon`, scene: '1871',
       driver_mode: 'on_foot', streamed: true,
       route: spec, stops: [],
+      // T-3887: a round through the river tunnels reads their roadway (tunnels-1871-walk.js
+      // roadFloor) and rides its ramps' grade as the 1835 wagons ride their ruts (plane of the
+      // wheels, hooves on their own plane, leaning at most 4 degrees: 1 in 16 is 3.6).
+      ...(d.tunnel_floor ? { tunnel_floor: d.tunnel_floor, rough_road: true } : {}),
       initial_distance_m: Math.round(route.length * ((k * 0.37) % 1) * 4) / 4,
       hours: [OUT_FROM + shift, OUT_TO + shift],
       vehicle_file: CART.file, vehicle_glb_sha256: CART.sha256,

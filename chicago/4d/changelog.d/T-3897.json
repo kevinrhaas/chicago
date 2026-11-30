@@ -1,0 +1,9 @@
+{
+  "title": "A cleaner Navigator, with Expert mode for everything else",
+  "kind": "change",
+  "items": [
+    "The Navigator now shows Home, Jaunts, People, Map, Guide and Settings; the key on the right names what you look at.",
+    "A building's card opens on Overview, People, Photos and Sources.",
+    "Settings › Expert › Expert mode brings back the Confidence view, every tab and every setting."
+  ]
+}

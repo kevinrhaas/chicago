@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_modern_streets as modern  # noqa: E402
 
 OUT = ROOT / "data" / "context" / "1871" / "modern_clip.json"
-BOX = (-900.0, -3900.0, 2700.0, 2800.0)
+BOX = (-2900.0, -3900.0, 2700.0, 4400.0)
 
 
 def build(source: Path) -> dict:
