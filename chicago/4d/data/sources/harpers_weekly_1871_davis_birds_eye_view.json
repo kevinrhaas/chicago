@@ -1,0 +1,25 @@
+{
+  "id": "harpers_weekly_1871_davis_birds_eye_view",
+  "type": "illustration",
+  "citation": "Theodore R. Davis, 'Bird's-eye view of Chicago as it was before the Great Fire', Harper's Weekly, vol. 15 (1871), pp. 984-985, wood engraving with a numbered key. Library of Congress, Geography and Map Division, item 74693213.",
+  "author": "Theodore R. Davis (drawn); Harper & Brothers",
+  "date": "1871",
+  "describes_date": "1871-10-08",
+  "repository": "Library of Congress, Geography and Map Division; a copy is on disk at chicago/pre_fire_v1/maps/images/1871_pre_fire_birds_eye.jpg.",
+  "url": "https://www.loc.gov/item/74693213/",
+  "locator": "The key's numbers: 4 Booksellers' Row, 9 Post-office, 19 Bigelow House, 23 Michigan-avenue Hotel, 24 Terrace Row, 25 Drake Block, 26 Chicago Times, 27 Sheridan's Head-quarters (the Merchants' Insurance Company's Building), 48 Briggs House.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1871 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3886) for its key, the list of the city's buildings Davis drew and numbered.",
+  "note": "A depiction drawn from memory and earlier views within weeks of the fire: which buildings stood and roughly where, not their forms.",
+  "what_it_supplies": [
+    "which named buildings stood downtown before the fire, numbered in its key",
+    "their rough places in the city"
+  ],
+  "what_it_does_not_supply": [
+    "any building's exact place, size or form"
+  ]
+}
