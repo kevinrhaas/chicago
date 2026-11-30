@@ -1,0 +1,7 @@
+{
+  "title": "1871 loads without a long pause for its map",
+  "kind": "fix",
+  "items": [
+    "1871's map draws its streets and houses in moments, so arriving no longer stops for seconds on everyday computers."
+  ]
+}
