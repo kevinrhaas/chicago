@@ -207,7 +207,7 @@ export class TreeInstances {
         // T-3223: an evergreen (the front yards' arborvitae) keeps its summer crown in every Season.
         // T-3399: a plant that names its own crown for the Season (`seasonCrown`: a lilac
         // holds its leaf into late October, a hydrangea is cut back to stubs in April) has it.
-        const o = { conf: spec.conf ?? 0.5, ...datedTreeCrown(spec, seed, season), coarse: light };
+        const o = { conf: spec.conf ?? 0.5, ...datedTreeCrown(spec, seed, season), coarse: light, season };
         const first = buildTreeTemplate(spec, seed, light ? 'mid' : 'near', o);
         const close = this.level === 'full'
           ? buildTreeTemplate(spec, seed, 'near', { ...o, skeleton: first.skeleton, fullSprays: true }) : null;

@@ -1777,7 +1777,10 @@ async function loadTimberZones(dataBase, problems = [], sceneId = null) {
           conf: Math.max(0.5, CONFIDENCE_VALUE[sp.confidence] ?? 0.5),
           july: sp.july?.appearance ?? null,
           head: null,
-          berries: sp.july?.phenology === 'fruiting' ? sp.july?.inflorescence ?? null : null,
+          // These are the record's hard green JULY grapes, not fruit asserted
+          // for every seasonal view. Yard plants supply their own seasonal fruit.
+          berries: sp.july?.phenology === 'fruiting' && sp.july?.inflorescence
+            ? { ...sp.july.inflorescence, season: 'summer' } : null,
           fromRecord: true,
         };
         continue;
@@ -3930,7 +3933,8 @@ export async function createTrees({
       continue;
     }
     prairieSpecs[id] = loneIds.has(id) ? rec
-      : { ...rec, form: 'edge_shrub', bark: PW.bark[id] ?? rec.bark, bloom: rec.flower ?? null };
+      : { ...rec, form: 'edge_shrub', bark: PW.bark[id] ?? rec.bark,
+        bloom: rec.flower ? { ...rec.flower, season: 'summer' } : null };
   }
   const sampleStand = (kind, id, e, n) => {
     const list = stats.prairie.samples[kind];
