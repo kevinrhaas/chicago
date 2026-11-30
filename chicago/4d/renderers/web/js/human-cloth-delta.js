@@ -185,6 +185,10 @@ export function applyCloth(gltf, delta) {
     if (!o.isMesh) continue;
     old.add(o.geometry);
     o.geometry = made[n.geometry];
+    // A pass that gave a mesh its first morph (human-pits.js PIT_OPEN) set the worker's own
+    // influences and names; the page's mesh takes them from the geometry, named as it was.
+    const targets = Object.values(o.geometry.morphAttributes ?? {})[0]?.length ?? 0;
+    if (targets && (o.morphTargetInfluences?.length ?? 0) !== targets) o.updateMorphTargets();
     const wear = n.wear.map((k) => mats[k]);
     o.material = Array.isArray(o.material) ? wear : wear[0];
   }
