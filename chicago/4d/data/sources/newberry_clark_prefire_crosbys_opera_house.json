@@ -5,21 +5,22 @@
   "author": "Charles R. Clark, compiler of the album; the photographer is not named",
   "date": "1865-1869 (the Newberry gives 1860-1869; the house opened in 1865)",
   "describes_date": "1865-1871",
-  "repository": "The Newberry Library digital collections (collections.newberry.org, identifier NL111HJQ; file name 998222728805867_mms_clark_bx_1_fl_094.tif). Not committed.",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifier NL111HJQ; file name 998222728805867_mms_clark_bx_1_fl_094.tif). The print, cropped from its mount, is committed as data/sources/assets/landmarks_1871_t3926/newberry_clark_prefire_crosbys_opera_house.jpg (T-3926).",
   "locator": "The whole print: the opera house's Washington Street front from the east, receding to the left: the arched entrance, the shops' name boards, the round-arched storeys, the dormered mansard, and a board lettered ART GALLERY hung out from the front over the entrance at the top storey.",
   "tier": 1,
   "rights_status": "public_domain",
   "rights_note": "A photograph made before 1872 and mounted in the album; the Newberry's rights statement for the digital item is 'No Copyright - United States'.",
   "asset_use": "cross_check",
   "verified": true,
-  "access_notes": "Read 2026-11-30 (T-3919) through the Newberry's search API at 1861 x 2000 px. Not solved as a camera: it is read for the Art Gallery's hanging board.",
+  "access_notes": "Read 2026-11-30 (T-3919) through the Newberry's search API at 1861 x 2000 px, for the Art Gallery's hanging board. T-3926 crops the print, commits it as the image gate's view and solves its camera (data/reference_views/crosbys_west_neighbour_1871/newberry_clark_prefire.json) to build the brick block west of the opera house; forms are read from it, no texture is taken from its pixels.",
   "note": "A second photograph of the front; it agrees with Carbutt's stereograph and adds the Art Gallery's board, which the 1871 directory places in the house ('Art Gallery, Crosby Opera House').",
   "what_it_supplies": [
     "the ART GALLERY board hung out over the entrance",
-    "a second view of the front's shop boards and mansard"
+    "a second view of the front's shop boards and mansard",
+    "the west neighbour's front, measured through its solved camera (T-3926)"
   ],
   "what_it_does_not_supply": [
-    "measured heights (no camera solved)",
-    "colour"
+    "colour",
+    "the opera house's own heights (its camera is solved in the neighbour's frame and reads about 1.3 m lower than Carbutt's)"
   ]
 }

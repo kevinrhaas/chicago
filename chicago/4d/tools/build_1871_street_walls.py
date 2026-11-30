@@ -20,7 +20,7 @@ faces round the jaunt stops (the faces `directory_fronts.json` already calibrate
     to the gap and set on the face's own front line, never into a row or a landmark;
   * `buildings`, the named buildings these faces held in 1871 that the stops look at
     (the St. James Hotel, the long marble block facing the Court House
-    square on Clark Street, Crosby's neighbour to the west), each on the rows that stand
+    square on Clark Street), each on the rows that stand
     where the sources put it and built to its picture.
 
 Every number here is a reconstruction bounded by those views (docs/LIBERTIES.md
@@ -121,17 +121,6 @@ BUILDINGS = [
         "identity": "Edwards' 1871 directory: 'St. James Hotel, Washington Libbey propr. State, nw. cor. Washington'. Andreas (vol. 2, p. 508): the Stewart House at the corner of State and Washington, 'including Nos. 92, 94, 96 and 98' State, reopened as the Merchants' Hotel, burnt, 're-built on a larger scale' and opened in January 1868 as the St. James, kept by Libby & Harlow until the fire.",
         "place": "The State Street front from the Washington corner north over the three generated rows there (about 41 m, the corner and Nos. 92-98 at the directory's spacing), and its Washington Street front from the corner west to Crosby's.",
         "form": "Carbutt's card of Crosby's Opera House shows the corner building beside it before 1868: five storeys of brick, paired round-arched windows in hooded surrounds on three upper storeys, an arcaded attic of small arched windows under a bracketed cornice with blocks along its parapet, a shop storey under awnings. The St. James that replaced it in 1867-68 is not pictured; it is built in the same form at the same height, which is reconstructed.",
-    },
-    {
-        "id": "crosbys_west_neighbour_1871", "name": "Brick block west of Crosby's Opera House",
-        "rows": ["context1871_core_0210_004_n_r06"],
-        "storeys": 5, "facade": "brick", "tone": 0,
-        "style": {"heads": "segmental", "top": True, "ground": "house", "cornice": "heavy", "awning": False},
-        "grade": "reconstructed",
-        "sources": ["loc_stereo_1s47902_crosbys_opera_house"],
-        "identity": "Unnamed: the front standing against Crosby's west wall in Carbutt's card. Its owner and firms are not identified.",
-        "place": "The first generated row west of the opera house on Washington Street, as the card shows it.",
-        "form": "The card shows five storeys of red brick, plain segmental-headed sash windows on stone sills, round-headed windows in the top storey, a heavy cornice on large scroll brackets, and a ground storey of windows and an arched door over an areaway rather than a shop front.",
     },
     {
         "id": "clark_street_marble_block_1871", "name": "Marble front facing the Court House square",
