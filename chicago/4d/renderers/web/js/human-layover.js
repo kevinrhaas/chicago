@@ -40,6 +40,10 @@ export const NECK = /(_tie(_|$)|four_in_hand|cravat|neckcloth|kerchief|stock(?!i
 /** The room left between a piece and what it is worn over; how far the cloth round a lifted
  * point eases up with it; the largest lift made; the passes (a lift can meet a third piece). */
 export const GAP_M = 0.0015, EASE_M = 0.02, REACH_M = 0.012, PASSES = 2;
+/** Braces stand clear of the shirt by more: a strap across the chest rides where the shirt bends
+ * most as the arms move, and at GAP_M the shirt came through it in nicks (T-3553, the owner
+ * 2026-11-29: "his suspenders ... are not contingous they are split"). */
+export const BRACES_GAP_M = 0.004;
 const LOOK = /^(garment_(upper|lower|outer)|accessory|footwear)__/;
 const opaque = (m) => !m.material?.transparent && !(m.material?.alphaTest > 0) && m.material?.opacity !== 0;
 
@@ -107,8 +111,15 @@ export function* layOverSteps(root) {
   const report = { laid: [], evened: [] };
   root.userData.chicagoLayover = report;
   if (skinned.length < 2) return report;
-  // Outlines first.
-  const garments = skinned.filter((m) => overRank(m) > 0);
+  // Braces laid flat on the cloth under them first, their sides run straight.
+  for (const mesh of skinned.filter((m) => BRACES.test(m.name ?? ''))) {
+    yield;
+    const under = skinned.filter((u) => u !== mesh && overRank(u) < overRank(mesh));
+    const r = under.length ? layBraces(mesh, under) : 0;
+    if (r) (report.braces ??= []).push({ mesh: mesh.name, points: r });
+  }
+  // Outlines.
+  const garments = skinned.filter((m) => overRank(m) > 0 && !BRACES.test(m.name ?? ''));
   const grids = new Map(skinned.map((o) => { const P = kit.bindPositions(o); return [o, { P, near: pointGrid(P, 0.01) }]; }));
   for (const mesh of garments) {
     yield;
@@ -137,7 +148,7 @@ export function* layOverSteps(root) {
   for (let pass = 0; pass < PASSES; pass++) {
     for (const mesh of order) {
       yield;
-      const rank = overRank(mesh);
+      const rank = overRank(mesh), gap = BRACES.test(mesh.name) ? BRACES_GAP_M : GAP_M;
       const under = skinned.filter((u) => u !== mesh && overRank(u) < rank);
       if (!under.length) continue;
       const W = weldMeshes([mesh]), N = graphNormals(W.P, W.tris, W.G);
@@ -150,9 +161,9 @@ export function* layOverSteps(root) {
         if ((g & 1023) === 1023) yield;
         const nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
         // start just behind the point, look out along its normal
-        const x = W.P[g * 3] - nx * GAP_M, y = W.P[g * 3 + 1] - ny * GAP_M, z = W.P[g * 3 + 2] - nz * GAP_M;
+        const x = W.P[g * 3] - nx * gap, y = W.P[g * 3 + 1] - ny * gap, z = W.P[g * 3 + 2] - nz * gap;
         for (const c of casts) {
-          const d = c.cast(x, y, z, nx, ny, nz, REACH_M + GAP_M);
+          const d = c.cast(x, y, z, nx, ny, nz, REACH_M + gap);
           if (!Number.isFinite(d)) continue;
           // Only from behind: the point is inside the piece under it (the ray leaves that piece
           // through its outer face). A ray that meets a face from the front is a lining facing
@@ -164,7 +175,8 @@ export function* layOverSteps(root) {
         }
         if (lift[g] > 0) any++;
       }
-      if (!any) continue;
+      // A rider goes where the cloth it lies on goes, lifted or not.
+      if (!any) { if (rank === 5 || BRACES.test(mesh.name)) rideOn(mesh, W, N, casts); continue; }
       const ease = easeOut(W, lift);
       let points = 0, max = 0;
       for (let g = 0; g < W.G; g++) {
@@ -182,7 +194,114 @@ export function* layOverSteps(root) {
       else report.laid.push({ mesh: mesh.name, over, points, max });
     }
   }
+  // The cloth under each strap pressed under it, the strap now where it stays.
+  for (const mesh of skinned.filter((m) => BRACES.test(m.name ?? ''))) {
+    yield;
+    const under = skinned.filter((u) => u !== mesh && overRank(u) < overRank(mesh));
+    const n = under.length ? pressUnder(mesh, under) : 0;
+    const b = report.braces?.find((r) => r.mesh === mesh.name); if (b) b.pressed = n;
+  }
   return report;
+}
+
+/** Braces as a strap lies: the exporter left them crumpled (folds standing off the shirt, sides
+ * wavering by a centimetre: "and they are highly ragged", the owner 2026-11-29). Their sides are
+ * run straight along their line (each side point to the middle of its two neighbours, the strap's
+ * ends and corners held), BRACES_STRAIGHTEN times, and every point is then laid on the outermost
+ * cloth under it, BRACES_GAP_M over it, looking in along that cloth's own normal. Twice, so a
+ * point straightened off the curve of the chest is laid back on it. Returns the points moved. */
+export const BRACES_STRAIGHTEN = 40, BRACES_REACH_M = 0.03;
+function layBraces(mesh, under) {
+  const W = weldMeshes([mesh]), { P, G, nb, edgeNb } = W;
+  const casts = under.map((u) => { const U = weldMeshes([u]); return { cast: triangleGrid(U.P, U.tris, 0.03), N: graphNormals(U.P, U.tris, U.G), near: pointGrid(U.P, 0.02) }; });
+  // Held: a side point where the outline turns sharply (an end, a corner), or where sides meet.
+  const held = new Uint8Array(G);
+  for (let g = 0; g < G; g++) {
+    const l = edgeNb[g];
+    if (l.length === 0) continue;
+    if (l.length !== 2) { held[g] = 1; continue; }
+    const ax = P[l[0] * 3] - P[g * 3], ay = P[l[0] * 3 + 1] - P[g * 3 + 1], az = P[l[0] * 3 + 2] - P[g * 3 + 2];
+    const bx = P[l[1] * 3] - P[g * 3], by = P[l[1] * 3 + 1] - P[g * 3 + 1], bz = P[l[1] * 3 + 2] - P[g * 3 + 2];
+    const c = (ax * bx + ay * by + az * bz) / ((Math.hypot(ax, ay, az) * Math.hypot(bx, by, bz)) || 1);
+    if (c > -0.5) held[g] = 1;   // turning by more than 60 degrees
+  }
+  const start = Float64Array.from(P);
+  const lay = () => {
+    for (let g = 0; g < G; g++) {
+      const x = P[g * 3], y = P[g * 3 + 1], z = P[g * 3 + 2];
+      let best = Infinity, bn = null;
+      for (const c of casts) {
+        const h = c.near(x, y, z); if (h < 0) continue;
+        const nx = c.N[h * 3], ny = c.N[h * 3 + 1], nz = c.N[h * 3 + 2];
+        const d = c.cast(x + nx * BRACES_REACH_M, y + ny * BRACES_REACH_M, z + nz * BRACES_REACH_M, -nx, -ny, -nz, BRACES_REACH_M * 2);
+        if (d < best) { best = d; bn = [nx, ny, nz]; }
+      }
+      if (!bn) continue;
+      const k = BRACES_REACH_M - best + BRACES_GAP_M;
+      P[g * 3] += bn[0] * k; P[g * 3 + 1] += bn[1] * k; P[g * 3 + 2] += bn[2] * k;
+    }
+  };
+  for (let round = 0; round < 2; round++) {
+    for (let it = 0; it < BRACES_STRAIGHTEN; it++) {
+      const Q = Float64Array.from(P);
+      for (let g = 0; g < G; g++) {
+        if (held[g]) continue;
+        const l = edgeNb[g].length === 2 ? edgeNb[g] : nb[g]; if (!l.length) continue;
+        for (let d = 0; d < 3; d++) { let m = 0; for (const h of l) m += P[h * 3 + d]; Q[g * 3 + d] = 0.5 * P[g * 3 + d] + 0.5 * m / l.length; }
+      }
+      P.set(Q);
+    }
+    lay();
+  }
+  let moved = 0;
+  for (let g = 0; g < G; g++) if (Math.hypot(P[g * 3] - start[g * 3], P[g * 3 + 1] - start[g * 3 + 1], P[g * 3 + 2] - start[g * 3 + 2]) > 1e-5) moved++;
+  // its normals now those of the strap as laid (the exporter's crumpled ones shaded it in dark bands)
+  if (moved) writeBack(W, graphNormals(P, W.tris, G));
+  return moved;
+}
+
+/** Cloth under a laid strap kept under it. A shirt's crest (its shoulder seam) can stand higher
+ * than the strap's gap over it between the strap's points, and showed through the strap as a white
+ * mark over each shoulder ("little marks up here", the owner 2026-11-29). Every point of the cloth
+ * under the strap (found looking out along the cloth's normal, within BRACES_REACH_M, and standing
+ * no more than BRACES_THROUGH_M through it) that is less
+ * than BRACES_UNDER_M beneath the strap is pressed in to that depth. The crest itself came from
+ * the skinning (the cloth's points and the strap's weighted apart across the shoulder), so cloth
+ * within BRACES_SHARE_M of a strap point takes the strap's weights there. The cloth's normals are
+ * left as they were. Returns the points pressed. */
+export const BRACES_UNDER_M = 0.002, BRACES_THROUGH_M = 0.008, BRACES_SHARE_M = 0.02;
+function pressUnder(mesh, under) {
+  const B = weldMeshes([mesh]), cast = triangleGrid(B.P, B.tris, 0.03), R = BRACES_REACH_M;
+  const strap = { u: mesh, U: B, near: pointGrid(B.P, 0.02) };
+  let pressed = 0;
+  for (const u of under) {
+    if (u.material?.name === 'skin') continue;
+    const U = weldMeshes([u]), N = graphNormals(U.P, U.tris, U.G);
+    const si = u.geometry.attributes.skinIndex, sw = u.geometry.attributes.skinWeight;
+    const local = new Map(u.skeleton.bones.map((b, i) => [b.name, i])), full = sw?.normalized ? 255 : 1;
+    let any = false;
+    for (let g = 0; g < U.G; g++) {
+      const x = U.P[g * 3], y = U.P[g * 3 + 1], z = U.P[g * 3 + 2], nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
+      // no deeper than BRACES_THROUGH_M through the strap: farther is other cloth (a sleeve)
+      const d = cast(x + nx * R, y + ny * R, z + nz * R, -nx, -ny, -nz, R + BRACES_THROUGH_M);
+      const h = R - d;   // the strap's height over this point (negative: the point stands through it)
+      // The strap's own weights, under it and a little beyond its sides (a coarse level's cloth
+      // points are far apart), so cloth and strap bend as one over a shoulder.
+      if (si && sw) {
+        const q = strap.near(x, y, z, 1), at = d < R + BRACES_THROUGH_M ? [x + nx * h, y + ny * h, z + nz * h] : [x, y, z];
+        if (q >= 0 && Math.hypot(B.P[q * 3] - at[0], B.P[q * 3 + 1] - at[1], B.P[q * 3 + 2] - at[2]) < BRACES_SHARE_M) {
+          const w = weightsAt(strap, at); if (w && setWeights(si, sw, U.members[g], w, local, full)) any = true;
+        }
+      }
+      if (!(d < R + BRACES_THROUGH_M)) continue;
+      pressed++;
+      if (h >= BRACES_UNDER_M) continue;
+      const k = BRACES_UNDER_M - h;
+      U.P[g * 3] -= nx * k; U.P[g * 3 + 1] -= ny * k; U.P[g * 3 + 2] -= nz * k; any = true;
+    }
+    if (any) { writeBack(U, null); if (si) { si.needsUpdate = true; sw.needsUpdate = true; } }
+  }
+  return pressed;
 }
 
 /** A rider's points within reach of the cloth under them take that cloth's weights there. */
@@ -202,13 +321,20 @@ function rideOn(mesh, W, N, casts) {
     if (!bc) continue;
     const p = [W.P[g * 3] - nx * (best - 0.002), W.P[g * 3 + 1] - ny * (best - 0.002), W.P[g * 3 + 2] - nz * (best - 0.002)];
     const w = weightsAt(bc, p); if (!w) continue;
-    const top = [...w].filter(([b]) => local.has(b)).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    const sum = top.reduce((a, [, x]) => a + x, 0); if (!(sum > 0)) continue;
-    let q = top.map(([b, x]) => [local.get(b), x / sum]);
-    if (full === 255) { const ints = q.map(([, x]) => Math.floor(x * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let k = 0; rest > 0; k = (k + 1) % ints.length, rest--) ints[k]++; q = q.map(([b], k) => [b, ints[k] / 255]); }
-    for (const [part, i] of W.members[g]) { void part; for (let k = 0; k < 4; k++) { si.setComponent(i, k, q[k] ? q[k][0] : 0); sw.setComponent(i, k, q[k] ? q[k][1] : 0); } }
+    setWeights(si, sw, W.members[g], w, local, full);
   }
   si.needsUpdate = true; sw.needsUpdate = true;
+}
+
+/** A point's (welded members') weights set from bone-name weights: the top four, summing to one
+ * (to 255 in whole steps when stored as bytes). */
+function setWeights(si, sw, members, w, local, full) {
+  const top = [...w].filter(([b]) => local.has(b)).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const sum = top.reduce((a, [, x]) => a + x, 0); if (!(sum > 0)) return false;
+  let q = top.map(([b, x]) => [local.get(b), x / sum]);
+  if (full === 255) { const ints = q.map(([, x]) => Math.floor(x * 255)); let rest = 255 - ints.reduce((a, b) => a + b, 0); for (let k = 0; rest > 0; k = (k + 1) % ints.length, rest--) ints[k]++; q = q.map(([b], k) => [b, ints[k] / 255]); }
+  for (const [, i] of members) for (let k = 0; k < 4; k++) { si.setComponent(i, k, q[k] ? q[k][0] : 0); sw.setComponent(i, k, q[k] ? q[k][1] : 0); }
+  return true;
 }
 
 /** The cloth's weights (by bone name) at a point on it, blended over the triangle it lies on. */
