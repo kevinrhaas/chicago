@@ -247,6 +247,15 @@ rider. A staged team is put out of sight between its passes (`transport-loop.js`
 1871 has saddles for its scenes' riders only (`saddle_horses.json` `stage_scenes`, the 1835 hunting
 saddle). `tools/test_fire_scenes.mjs` holds the lanes apart and every pass inside its loop.
 
+**The jaunt's own scenes in free roam (2026-11-29).** The owner asked for anything the jaunt has that
+free roam lacks. The city fire (its timed landmarks, goods heaps, burnt trees, the crowd) is one engine
+for both; the stops' staged scenes were the jaunt's alone. Now each stop's scene (the student telling's)
+plays in free roam at its stand from ten minutes before its hour to 45 minutes after, for a visitor
+within 90 m, in a stage of its own; the stop's caption is said as it begins. Where the stop brings its
+own teams (the Court House, the Sherman House, State Street) they are the street's only traffic;
+elsewhere the traffic goes on and the plan's walking groups give way (`fire-scenes.js` `stopScenes`,
+`stopAt`, `planScenes` `only`).
+
 The near tier is what T-3814 does now: the staged figures each stop holds (whole people, picked and
 named), carrying their goods with a held arm and a prop, loading a wagon, bearing a sick neighbour in a
 mattress. A `tier: "desktop"` castmate is left out at Light, so a phone keeps the scene with fewer.
