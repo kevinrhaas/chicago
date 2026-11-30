@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="./css/card.css">
 <link rel="stylesheet" href="./css/recall.css">
 <link rel="stylesheet" href="./css/skins.css">
+<link rel="stylesheet" href="./css/time-nav.css">
 <link rel="stylesheet" href="./css/signin.css">
 <script src="./js/skin.js"></script>
 
@@ -219,11 +220,14 @@
 <div id="hud" class="hud" role="main" aria-label="Town" hidden>
   <div class="hud-top">
     <div class="hud-chips">
-    <!-- T-2626 (§10): the year chip — amber LED digits, 1904 · 07.01. A tap opens Jump. -->
-    <button type="button" class="badge year-chip" id="year-badge" aria-label="Jump to another year or place"><span
+    <!-- T-2626 (§10): the year chip — amber LED digits, 1904 · 07.01. T-3893: and the time,
+         4:20 PM, with a tag while something drives the clock; a tap opens the time navigator
+         (js/time-nav-view.js), where Other years opens Jump. -->
+    <button type="button" class="badge year-chip" id="year-badge" aria-label="Open the time navigator" aria-haspopup="dialog" aria-expanded="false" aria-controls="time-nav"><span
       class="badge-year">1835</span><span class="badge-dot" aria-hidden="true">·</span><span class="badge-sub">07.01</span><span
+      class="badge-time" id="badge-time" hidden></span><span class="badge-state" id="badge-state" hidden></span><span
       class="badge-alt" id="badge-alt" hidden></span><span
-      class="badge-version" id="badge-version" role="note" hidden></span></button>
+      class="badge-version" id="badge-version" role="note" hidden></span><span class="badge-caret" aria-hidden="true">▾</span></button>
     <!-- T-2649 (§09, §10): the Confidence view's legend, under the year chip while the view
          is not Normal — a dot per grade in the colour it wears, then CONF. A tap opens the
          Confidence view (js/confidence-legend.js fills its label). -->
@@ -981,6 +985,7 @@
         <dt><kbd>G</kbd></dt><dd>go to a viewpoint, a building, a corner or a photo</dd>
         <dt><kbd>M</kbd></dt><dd>the whole map</dd>
         <dt><kbd>P</kbd></dt><dd>change your pace</dd>
+        <dt><kbd>T</kbd></dt><dd>the time: set the hour, run the clock faster or slower</dd>
         <dt><kbd>N</kbd></dt><dd>open or close the Navigator</dd>
         <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>open a Navigator app, in the order of its rail</dd>
         <dt><kbd>H</kbd></dt><dd>the Navigator</dd>

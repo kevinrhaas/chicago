@@ -184,7 +184,7 @@ export function createHud({
   // to a screen reader, with what a tap does.
   if (badgeSub) badgeSub.textContent = (/^\d{4}-(\d{2})-(\d{2})/.exec(scene?.target_date ?? '') ?? []).slice(1).join('.');
   $('year-badge')?.setAttribute('aria-label',
-    `${[formatSceneDate(scene?.target_date), scene?.id].filter(Boolean).join(' ')}. Open Jump`);
+    `${[formatSceneDate(scene?.target_date), scene?.id].filter(Boolean).join(' ')}. Open the time navigator`);
 
   // Theme: dark by default — this is a walkthrough, and a bright interface over
   // a daylight scene is the one combination that reads as neither.
