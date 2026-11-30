@@ -4995,6 +4995,13 @@ step "1871 city, infrastructure and terrain are reproducible" \
 step "1871 street furniture and street trees re-lay from the city (T-3686)" \
   python3 tools/lay_1871_street_furniture.py --check
 
+# T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
+# and furniture all over the city is missing"): every house's fences, yards, outbuildings,
+# gardens, rigs and alley are laid from the city above and its households; the committed file
+# is what the tool writes, and none of it stands on a building or a named structure.
+step "1871 house lots re-lay from the city and its households (T-3895)" \
+  python3 tools/lay_1871_lots.py --check
+
 # T-3805: the street dress round the jaunt stops is laid clear of doorways, board crossings,
 # carriage ways and the walk's through-path; the furniture check refuses each of those.
 # T-3740: and the street trees' boxes clear of the houses' doors, gates and steps, the board

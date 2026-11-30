@@ -2501,6 +2501,13 @@
       "finding": "Reproduces: hashed the 249 overlay files under data/sidecars/{1812,1835,1904}/jaunts/es/, ran the bare writer twice, hashes identical. Appended a byte to 1835/a-decent-coat.json: --check exited 1 naming it; the bare writer restored the identical bytes (T-3681).",
       "placed": "after compile_jaunts.py (it reads the same data/jaunts/*.json the compiler does, and the words files in data/jaunts/_es/); writes only jaunts/es/ under each scene's sidecars, which compile_jaunts leaves alone (T-3681)"
     },
+    "lay_1871_lots.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-11-29",
+      "finding": "Reproduces: two bare runs on the working tree wrote data/lots/1871.json byte for byte and changed no other byte; --check writes nothing and fails when the file is stale (T-3895).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's output), data/context/1871/detail-rings.json, data/landmarks/1871.json, data/sidecars/1871 footprints, data/residents_1871/households, data/humans/inside_1871.json, data/scenes/1871.json and, when present, data/street_trees/1871.json's yard trees. Its slot is after city_1871_emit.py and tools/lay_1871_street_furniture.py; placing it waits on the 1871 city writer's own placement."
+    },
     "lay_1871_street_furniture.py": {
       "placement": "pending",
       "write_mode": "(bare)",
