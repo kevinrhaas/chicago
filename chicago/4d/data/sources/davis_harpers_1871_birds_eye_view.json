@@ -1,0 +1,26 @@
+{
+  "id": "davis_harpers_1871_birds_eye_view",
+  "type": "map",
+  "citation": "Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire. Harper's Weekly, 1871, pp. 984-985. Library of Congress 74693213.",
+  "author": "Theodore R. Davis; Harper's Weekly",
+  "date": "1871",
+  "describes_date": "1871",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/74693213/",
+  "locator": "Existing local surrogate chicago/pre_fire_v1/maps/images/1871_pre_fire_birds_eye.jpg, 1569 × 1175 pixels. The double-page engraving looks west from over the lake; its printed key numbers 49 places.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "An 1871 United States periodical engraving, public domain by publication age; the LOC surrogate is Free to Use and Reuse.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Local image inspected 2026-11-29 (T-3885). The printed title, artist, pages and key read on the sheet.",
+  "what_it_supplies": [
+    "The pre-fire city as one picture: the North Side and the West Side beyond the business district drawn as streets lined with dense trees, the business district without them.",
+    "A keyed list of 49 places the engraver judged landmarks."
+  ],
+  "what_it_does_not_supply": [
+    "Any single tree's place, kind or size; lot-by-lot buildings; measured heights.",
+    "A surveyed perspective: it is an artist's view drawn after the fire of the city before it."
+  ],
+  "note": "An artist's bird's-eye engraving of the city before the fire, published after it. It is cited for what a district looked like from above (built up, planted), never for a measured position."
+}

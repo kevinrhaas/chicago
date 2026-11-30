@@ -41,6 +41,7 @@ import { createFireFx } from './fort-fire.js';
 import { onDaylight } from './time-of-day.js';
 import { createFireMap, burnState, minutesOf, isoOf, hash01 } from './fire-map.js';
 import { createFireGoods } from './fire-goods.js';
+import { createCollapse, collapsePlan, progressOf, classifyKit, sectionsAlong, sectionOrder, stumpOf, seedOf, STEPS, SECTION_M, MODE } from './fire-collapse.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -72,15 +73,6 @@ const GLOW_K = 2.2;
 const SHELL_OPENING = ['0.09', '-0.025'];
 /** T-3863: the share of the burnt-out stone and brick blocks whose walls stood whole to the eave. */
 export const SHELL_WHOLE_SHARE = 0.4;
-/**
- * T-3869: a burnt-out block's shell as the shader reads it (teachNear), one code for its kit
- * stand-in and its detail front alike, so the two stand as one ruin: 0 not a shell, 15 standing
- * whole to the eave (SHELL_WHOLE_SHARE of them), 1..11 broken off at 0.42..0.82 of it.
- */
-function shellCode(rec) {
-  if (shellOf(rec) === 2) return 15;
-  return 1 + Math.round(hash01(`${rec.key}:shell-level`) * 10);
-}
 const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 } };
 
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
@@ -92,6 +84,43 @@ export function cityFireBudget(tier = 'full') {
       : { flames: 360, smoke: 360, sparks: 300, plume: 140, octaves: 4, spacing: 1, nearR: 250, midR: 950, perBuilding: 18, chimneys: 1100, chimneyR: 560, cell: 110 };
 }
 
+/**
+ * T-3891: what a near kit instance packs for its collapse, read in both its colour pass and its
+ * shadow: g's whole part = mode + 4 open + 8 roof gone + 16 progress (fire-collapse.js MODE,
+ * STEPS), b's = its eave in metres. A fragment's part (aFirePart: 1..4 the walls, 5 the roof and
+ * what stands over the eave, 6 a chimney) and its place on the instance in metres say which
+ * section it is in; a section whose place in the fall (sectionOrder) is passed stands only to its
+ * ragged stump (stumpOf). The same arithmetic is fire-collapse.js's, which draws what fell.
+ */
+const COLLAPSE_VARYINGS = 'varying float vFireG;\nvarying float vFireEave;\nvarying float vFirePart;\nvarying vec3 vFireLocal;\nvarying float vFireSeedB;\nvarying float vFireDetail;';
+const COLLAPSE_VERTEX = `
+        vFireG = 0.0; vFireEave = 0.0; vFirePart = aFirePart; vFireLocal = position; vFireSeedB = 0.0; vFireDetail = 0.0;
+        #ifdef USE_INSTANCING_COLOR
+          vFireG = floor(instanceColor.g * 0.5); vFireEave = floor(instanceColor.b * 0.5);
+        #endif
+        #ifdef USE_INSTANCING
+          vFireLocal = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+          vFireSeedB = fract(instanceMatrix[3].x * 0.0173 + instanceMatrix[3].z * 0.0071);
+        #endif`;
+const COLLAPSE_CUT = `{
+          // The packed word rounded first: interpolated, 652.0 can arrive as 651.9999 and flip every bit.
+          float fgG = floor(vFireG + 0.5);
+          float fgMode = mod(fgG, 4.0), fgRoof = mod(floor(fgG / 8.0), 2.0), fgP = floor(fgG / 16.0) / ${STEPS}.0;
+          float fgPart = floor(vFirePart + 0.5);
+          // T-3869: a detail front (vFireDetail) loses what stands over its eave with its stand-in's roof.
+          if (fgRoof > 0.5 && (fgPart > 4.5 || ((fgPart < 0.5 || vFireDetail > 0.5) && vFireLocal.y > vFireEave + 0.02))) discard;
+          if (fgPart > 0.5 && fgPart < 4.5 && fgMode > 0.5 && fgP > 0.0) {
+            float fgAlong = fgPart < 2.5 ? vFireLocal.z : vFireLocal.x;
+            float fgJ = floor((fgAlong + 64.0) / ${SECTION_M});
+            float fgOrd = 0.04 + 0.9 * (0.66 * fract(vFireSeedB * 7.31 + fgPart * 0.381966) + 0.34 * fract(vFireSeedB * 13.7 + fgPart * 0.7071 + fgJ * 0.618034));
+            if (fgOrd < fgP) {
+              float fgJag = fract(vFireSeedB * 5.3 + fgPart * 0.29 + fgJ * 0.4142);
+              float fgStump = fgMode < 1.5 ? 0.3 + 0.55 * fgJag : fgMode < 2.5 ? vFireEave * (0.1 + 0.25 * fgJag)
+                : vFireEave * min(1.0, 0.42 + 0.4 * fract(vFireSeedB * 3.71) + 0.24 * fgJag);
+              if (vFireLocal.y > fgStump) discard;
+            }
+          }
+        }`;
 /** The near kit material learns the heat packed in each instance's colour (see `pack`). */
 const patched = new WeakSet();
 function teachNear(material) {
@@ -102,41 +131,44 @@ function teachNear(material) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
     shader.uniforms.uFireTime = FIRE_UNIFORMS.uFireTime;
     shader.uniforms.uFireGain = FIRE_UNIFORMS.uFireGain;
-    shader.vertexShader = shader.vertexShader
+    shader.vertexShader = 'attribute float aFirePart;\nattribute vec3 aFireDetail;\n' + shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;
-        varying float vFireShell;\nvarying float vFireEave;\nvarying float vFireH;\nvarying float vFireAlong;`)
+        ${COLLAPSE_VARYINGS}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         vFireHeat = 0.0; vFireSeed = 0.0; vFireY = position.y;
-        vFireShell = 0.0; vFireEave = 0.0; vFireH = 0.0; vFireAlong = 0.0;
-        float fireBase = 0.0;
+        ${COLLAPSE_VERTEX}
         #ifdef USE_INSTANCING_COLOR
           { float hq = floor(vColor.r * 0.5); vFireHeat = hq / 15.0; vColor.r -= hq * 2.0; }
-          { float sq = floor(vColor.g * 0.5); vFireShell = sq; vColor.g -= sq * 2.0; }
-          { float eq = floor(vColor.b * 0.5); vFireEave = eq; vColor.b -= eq * 2.0; }
+          vColor.g -= vFireG * 2.0; vColor.b -= vFireEave * 2.0;
         #elif defined( USE_COLOR )
           // T-3869: a detail front's fire rides in its vertex colour in steps of 4 (its paint runs
-          // past 1 under the atlas match, never to 4): heat in red, its shell code and its
-          // building's foot (decimetres over -50 m) in green, its eave in blue.
+          // past 1 under the atlas match, never to 4): heat in red, its stand-in's collapse word in
+          // green, its eave in blue; and where it stands on its stand-in, per vertex (aFireDetail:
+          // the wall it fronts x 1000 + its place along that wall + 128, its height over the
+          // stand-in's foot, the stand-in's seed), so the cut is the stand-in's, section by section.
           { float hq = floor(vColor.r * 0.25); vFireHeat = hq / 15.0; vColor.r -= hq * 4.0; }
-          { float gq = floor(vColor.g * 0.25); vColor.g -= gq * 4.0; vFireShell = mod(gq, 16.0); fireBase = floor(gq / 16.0) * 0.1 - 50.0; }
-          { float eq = floor(vColor.b * 0.25); vFireEave = eq; vColor.b -= eq * 4.0; }
+          { float gq = floor(vColor.g * 0.25); vColor.g -= gq * 4.0; vFireG = gq; }
+          { float eq = floor(vColor.b * 0.25); vColor.b -= eq * 4.0; vFireEave = eq; }
+          if (aFireDetail.x > 0.5) {
+            float fdPart = floor((aFireDetail.x + 0.5) / 1000.0), fdAlong = aFireDetail.x - fdPart * 1000.0 - 128.0;
+            vFirePart = fdPart; vFireDetail = 1.0; vFireSeedB = aFireDetail.z;
+            vFireLocal = fdPart < 2.5 ? vec3(0.0, aFireDetail.y, fdAlong) : vec3(fdAlong, aFireDetail.y, 0.0);
+          }
         #endif
         #ifdef USE_INSTANCING
-          vFireSeed = fract(instanceMatrix[3].x * 0.0173 + instanceMatrix[3].z * 0.0071) * 6.2831;
-          vFireH = position.y * length(instanceMatrix[1].xyz);
-          { vec4 fw = instanceMatrix * vec4(position, 1.0); vFireAlong = fw.x * 0.83 + fw.z * 1.21; }
+          vFireSeed = vFireSeedB * 6.2831;
         #else
           vFireSeed = fract(position.x * 0.0173 + position.z * 0.0071) * 6.2831;
-          { vec4 fw = modelMatrix * vec4(position, 1.0); vFireH = fw.y - fireBase; vFireAlong = fw.x * 0.83 + fw.z * 1.21; }
         #endif`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform float uFireTime;\nuniform float uFireGain;\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;
-        varying float vFireShell;\nvarying float vFireEave;\nvarying float vFireH;\nvarying float vFireAlong;`)
+        ${COLLAPSE_VARYINGS}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // T-3863: a stone or brick block burnt out is a shell (the 1871 photographs: the Court
         // House, the Tribune, the Post Office): no roof, the openings empty to the sky, and,
-        // unless it stood whole, the walls broken off in steps below the eave.
-        if (vFireShell > 0.5) {
+        // unless it stood whole, the walls broken off below the eave. T-3891: and while it burns,
+        // its roof falls in and its walls come down section by section (COLLAPSE_CUT).
+        if (vFireG > 0.5) {
           #ifdef USE_MAP
             // The glass: dark and cool (the brick and stone round it are warm).
             float shellOpen = step(dot(sampledDiffuseColor.rgb, vec3(0.3, 0.59, 0.11)), ${SHELL_OPENING[0]})
@@ -144,14 +176,8 @@ function teachNear(material) {
           #else
             float shellOpen = 0.0;
           #endif
-          // T-3869: the level is the building's own (shellCode), so its detail front breaks off
-          // where its stand-in does; the openings blaze while it still burns, and are empty after.
-          float shellWhole = step(14.5, vFireShell);
-          float shellSeg = floor(vFireAlong / 1.7);
-          float shellJag = fract(sin(shellSeg * 12.9898 + vFireShell * 7.13) * 43758.5453);
-          float shellLvl = shellWhole > 0.5 ? 1.0 : 0.42 + 0.04 * (vFireShell - 1.0);
-          float shellCut = vFireEave * min(1.0, shellLvl + 0.24 * shellJag * (1.0 - shellWhole));
-          if (vFireH > shellCut + 0.02 || (shellOpen > 0.5 && vFireHeat < 0.001)) discard;
+          if (shellOpen > 0.5 && mod(floor(floor(vFireG + 0.5) / 4.0), 2.0) > 0.5) discard;
+          ${COLLAPSE_CUT}
         }
         if (vFireHeat > 0.001) {
           #ifdef USE_MAP
@@ -167,7 +193,29 @@ function teachNear(material) {
         }`);
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v3`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v5`;
+  // A kit the fire has not classified (or a tree) reads part 0: nothing of it is cut; T-3869: and
+  // anything not a detail front reads no place on a stand-in.
+  material.defaultAttributeValues = { ...(material.defaultAttributeValues ?? {}), aFirePart: [0], aFireDetail: [0, 0, 0] };
+  material.needsUpdate = true;
+}
+/** T-3891: the near kit's shadow follows its fallen roof and walls (the depth pass reads the same cut). */
+function teachDepth(material) {
+  if (!material || patched.has(material)) return;
+  patched.add(material);
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function cityFireDepth(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = 'attribute float aFirePart;\n' + shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${COLLAPSE_VARYINGS}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${COLLAPSE_VERTEX}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${COLLAPSE_VARYINGS}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (vFireG > 0.5) { ${COLLAPSE_CUT} }`);
+  };
+  const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-depth-v2`;
+  material.defaultAttributeValues = { ...(material.defaultAttributeValues ?? {}), aFirePart: [0] };
   material.needsUpdate = true;
 }
 
@@ -213,6 +261,15 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   const map = createFireMap(doc);
   const group = new THREE.Group(); group.name = 'city-fire'; parent?.add?.(group);
   const treeCatch = new Map();
+  const kitCache = new WeakMap();
+  // T-3891: the pieces that fall (fire-collapse.js), and what is heard of them (`heard().falls`).
+  let collapse = null, fallId = 0;
+  const falls = [], eye = new THREE.Vector3(Infinity, 0, Infinity);
+  const heardFall = (kind, at, size) => {
+    const now = performance.now();
+    falls.push({ id: ++fallId, kind, x: at.x, y: at.y, z: at.z, size, t: now });
+    while (falls.length && (falls.length > 24 || now - falls[0].t > 4000)) falls.shift();
+  };
   let minute = null, rate = 0, budget = cityFireBudget(tier()), budgetTier = tier();
   let fx = null, plume = null, sky = null, lights = [], chimneys = null, goods = null, glowLight = null;
   let city = null, recs = [], nearEntries = [], farEntries = [], detailEntries = [], named = [], namedLayer = null;
@@ -268,9 +325,18 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     chimneys.frustumCulled = false;
     group.add(chimneys);
     try { goods = createFireGoods({ doc, map, parent: group, groundAt }); } catch (error) { goods = null; console.warn('[fire] goods', error); }
+    collapse = createCollapse({ parent: group, fx, tier: () => budgetTier, onFall: heardFall });
   }
 
   // ── the city's buildings ───────────────────────────────────────────────────────────────────
+  /** T-3891: the kit's parts per vertex (fire-collapse.js classifyKit), set on its geometry once. */
+  function kitParts(geometry, t) {
+    const pos = geometry.getAttribute('position');
+    let k = kitCache.get(pos);
+    if (!k) { try { k = classifyKit(geometry, t); } catch { k = null; } kitCache.set(pos, k); }
+    if (k && geometry.getAttribute('aFirePart')?.array !== k.part) geometry.setAttribute('aFirePart', new THREE.BufferAttribute(k.part, 1));
+    return k;
+  }
   function kindOf(r) {
     const m = String(r.row?.construction ?? r.row?.material ?? r.t?.material ?? '');
     return /brick|stone|masonry|iron/.test(m) ? 'masonry' : 'frame';
@@ -301,12 +367,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     c.group.traverse((o) => {
       const tierName = o.userData?.contextTier;
       if (tierName === 'near' && o.isInstancedMesh && o.instanceColor && Array.isArray(o.userData.rows)) {
-        teachNear(o.material);
+        teachNear(o.material); teachDepth(o.customDepthMaterial);
+        // T-3891: which wall, roof or chimney each of the kit's faces is (once a kit).
+        const t0 = o.userData.rows[0]?.t, kit = t0 && !t0.vegetation ? kitParts(o.geometry, t0) : null;
         o.userData.rows.forEach((r, i) => {
           const rec = recordOf(r, byRow);
           if (!rec) return;
-          nearEntries.push({ mesh: o, i, rec, m0: o.instanceMatrix.array.slice(i * 16, i * 16 + 16),
-            c0: o.instanceColor.array.slice(i * 3, i * 3 + 3), code: -1 });
+          const en = { mesh: o, i, rec, m0: o.instanceMatrix.array.slice(i * 16, i * 16 + 16),
+            c0: o.instanceColor.array.slice(i * 3, i * 3 + 3), code: -1, kit, t: r.t, P: 0, roof: false };
+          rec.entry ??= en;
+          nearEntries.push(en);
         });
       } else if (tierName === 'detail' && o.isMesh && Array.isArray(o.userData.ranges)) {
         // T-3869: a detail front (city-fronts.js) burns with its stand-in: the street walls round
@@ -338,6 +408,51 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         }
       }
     });
+    placeDetail();
+  }
+  /**
+   * T-3869: where each detail front stands on its stand-in, per vertex, in the stand-in's own
+   * frame as the shader's cut reads it (COLLAPSE_CUT): the wall it fronts (1..4, by its face's
+   * normal; a sill, cornice top or awning the front's own wall), its place along that wall and its
+   * height over the stand-in's foot, and the stand-in's seed (fire-collapse.js seedOf). Only a
+   * front whose stand-in has a classified kit is placed; the rest burn uncut.
+   */
+  function placeDetail() {
+    const byMesh = new Map(), qi = new THREE.Quaternion(), v3 = new THREE.Vector3(), n3 = new THREE.Vector3();
+    for (const en of detailEntries) {
+      const sEn = en.rec.entry;
+      if (!en.c0 || !sEn?.kit) continue;
+      const geo = en.mesh.geometry, nor = geo.getAttribute('normal');
+      let attr = byMesh.get(en.mesh);
+      if (!attr) {
+        attr = new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count * 3), 3);
+        geo.setAttribute('aFireDetail', attr); byMesh.set(en.mesh, attr);
+      }
+      const fr = frameOf(sEn), hw = en.rec.w / 2, hd = en.rec.d / 2, seed = seedOf(sEn.m0[12], sEn.m0[14]);
+      qi.copy(fr.quat).invert();
+      const n = en.v1 - en.v0 + 1, parts = new Uint8Array(n), local = new Float32Array(n * 3), count = [0, 0, 0, 0, 0];
+      for (let i = 0; i < n; i++) {
+        v3.set(en.p0[i * 3], en.p0[i * 3 + 1], en.p0[i * 3 + 2]).sub(fr.pos).applyQuaternion(qi);
+        local[i * 3] = v3.x; local[i * 3 + 1] = v3.y; local[i * 3 + 2] = v3.z;
+        if (!nor) continue;
+        n3.fromBufferAttribute(nor, en.v0 + i).applyQuaternion(qi);
+        if (Math.abs(n3.y) > 0.7) continue;
+        parts[i] = Math.abs(n3.x) >= Math.abs(n3.z) ? (n3.x > 0 ? 1 : 2) : (n3.z > 0 ? 3 : 4);
+        count[parts[i]]++;
+      }
+      let own = count.indexOf(Math.max(...count.slice(1)), 1);
+      if (!count[own]) {
+        let mx = 0, mz = 0;
+        for (let i = 0; i < n; i++) { mx += local[i * 3] / n; mz += local[i * 3 + 2] / n; }
+        own = Math.abs(mx) / hw >= Math.abs(mz) / hd ? (mx > 0 ? 1 : 2) : (mz > 0 ? 3 : 4);
+      }
+      for (let i = 0; i < n; i++) {
+        const part = parts[i] || own, along = clamp(part <= 2 ? local[i * 3 + 2] : local[i * 3], -120, 860);
+        attr.setXYZ(en.v0 + i, part * 1000 + along + 128, local[i * 3 + 1], seed);
+      }
+      en.placed = true;
+    }
+    for (const attr of byMesh.values()) attr.needsUpdate = true;
   }
 
   // T-3802: the named structures' records, fetched as the fire is first drawn (a few small
@@ -410,16 +525,50 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     }
   }
   const m4 = new THREE.Matrix4(), s4 = new THREE.Matrix4(), col = new THREE.Color();
-  function poseNamed(nb) {
-    const st = nb.rec.st;
+  /** T-3891: when a named structure's parts go: its roof (all but the collapsing), each piece of
+   *  one brought down (its upper parts first), and when what fell has settled to a heap. */
+  function namedPlan(nb) {
+    if (nb.plan) return nb.plan;
+    const rec = nb.rec, h = (s) => hash01(`${rec.key}:collapse:${s}`);
+    if (rec.fate === 'collapses') {
+      const p = { fall_start_min: 20, fall_min: 10, ...(map.model.frame ?? {}) };
+      for (const piece of nb.pieces) piece.at = p.fall_start_min + p.fall_min * (0.05 + 0.6 * (1 - piece.hfrac) + 0.3 * hash01(`${rec.key}:${piece.i}:at`));
+      return nb.plan = { roof: p.fall_start_min, heap: p.fall_start_min + p.fall_min + 0.5 };
+    }
+    const p = { roof_fall_min: 40, ...(map.model.masonry ?? {}) };
+    return nb.plan = { roof: p.roof_fall_min + 14 * h('roof'), heap: Infinity };
+  }
+  /** A named piece seen to fall: high up it drops, at the foot it goes over away from the middle. */
+  function spawnNamed(nb, p, color) {
+    if (!collapse) return;
+    const b = p.box, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, sx = b.max.x - b.min.x, sy = b.max.y - b.min.y, sz = b.max.z - b.min.z;
+    if ((cx - eye.x) ** 2 + (cz - eye.z) ** 2 > collapse.budget.reach ** 2) return;
+    const kind = nb.rec.kind === 'masonry' ? 'masonry' : 'frame';
+    if (b.min.y > nb.ground + 1.2) {
+      const t = Math.min(sy, 1.2);
+      collapse.drop({ at: { x: cx, y: (b.min.y + b.max.y) / 2, z: cz }, w: sx, d: sz, h: t, floor: nb.ground + t / 2, color, kind });
+      return;
+    }
+    // Its face toward the street goes over in panels; the rest goes down in its dust.
+    const dx = cx - nb.cx, dz = cz - nb.cz, xs = Math.abs(dx) * sz >= Math.abs(dz) * sx;
+    const dir = xs ? { x: Math.sign(dx) || 1, z: 0 } : { x: 0, z: Math.sign(dz) || 1 };
+    const w = xs ? sz : sx, depth = xs ? sx : sz, n = clamp(Math.ceil(w / 6), 1, 3);
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / n - 0.5;
+      const at = xs ? { x: cx + dir.x * depth / 2, z: cz + f * w } : { x: cx + f * w, z: cz + dir.z * depth / 2 };
+      collapse.wall({ foot: { x: at.x, y: b.min.y, z: at.z }, along: xs ? { x: 0, z: 1 } : { x: 1, z: 0 }, out: dir, w: w / n, h: sy,
+        t: Math.min(depth, kind === 'frame' ? 0.3 : 0.6), dir: 1, color, kind, burning: nb.rec.st.heat });
+    }
+    if (depth > 1.5) collapse.dust({ x: cx, y: b.min.y + 0.5, z: cz }, Math.sqrt(sx * sz) / 3, { n: 3, dark: 0.3, sparks: 10 });
+  }
+  function poseNamed(nb, spawn = false) {
+    const st = nb.rec.st, plan = namedPlan(nb), m = nb.rec.m;
     for (const p of nb.pieces) {
       const roofPiece = p.hfrac > 0.72;
-      let charK = st.char, k = 0;
-      if (nb.rec.fate === 'collapses') k = st.fall;
-      else if (roofPiece) k = st.roof;
+      let charK = st.char;
       if (nb.rec.fate === 'roof_burns' && !roofPiece) charK *= 0.5;
+      const s2 = { char: charK, ash: st.ash ?? 0 };
       if (p.paint) {
-        const s2 = { char: charK, ash: st.ash ?? 0 };
         col.setRGB(p.paint.r * burntMult(nb.rec.kind, s2, 0), p.paint.g * burntMult(nb.rec.kind, s2, 1), p.paint.b * burntMult(nb.rec.kind, s2, 2));
         // T-3869: a frame structure brought down glows dull red through its char while it smoulders.
         if (nb.rec.fate === 'collapses' && st.embers > 0.05) {
@@ -431,42 +580,122 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // T-3863: burnt out and cold, its walls standing: the glass is gone from its windows.
       if (p.shellGone && nb.rec.fate !== 'collapses' && nb.rec.fate !== 'roof_burns' && st.roof >= 0.999
         && Math.max(st.heat, st.embers * 0.55) < 1 / 30) {
-        if (p.k !== 'gone') { p.k = 'gone'; p.batch.setMatrixAt(p.i, m4.makeScale(0, 0, 0)); }
+        if (p.k !== 'glass') { p.k = 'glass'; p.batch.setMatrixAt(p.i, m4.makeScale(0, 0, 0)); }
         continue;
       }
-      const kk = k >= 0.999 ? 1 : k <= 0.001 ? 0 : Math.round(k * 40) / 40;
-      if (kk === p.k) continue;
-      p.k = kk;
-      if (kk === 0) { p.batch.setMatrixAt(p.i, p.matrix); continue; }
-      // A roof burned through is gone; a frame structure brought down is a black heap, not nothing.
-      if (kk === 1 && roofPiece && nb.rec.fate !== 'collapses') { p.batch.setMatrixAt(p.i, m4.makeScale(0, 0, 0)); continue; }
-      // Brought down where it stood: crushed onto its sills, sinking. World metres about the
-      // building's foot, then into the batch's own frame.
-      const squash = nb.rec.fate === 'collapses' ? lerp(1, 0.12, kk) : lerp(1, 0.3, kk);
+      // T-3891: a piece stands until it falls (seen falling where the eye is near), and a
+      // structure brought down settles, every piece, to a black heap where it stood.
+      const state = nb.rec.fate === 'collapses' ? (m >= plan.heap ? 'heap' : m >= p.at ? 'gone' : 'stand')
+        : roofPiece && m >= plan.roof ? 'gone' : 'stand';
+      if (state === p.k) continue;
+      if (spawn && state === 'gone' && p.k === 'stand') {
+        spawnNamed(nb, p, p.paint ? [col.r * 0.6, col.g * 0.6, col.b * 0.6] : [0.03, 0.025, 0.02]);
+        if (roofPiece && nb.rec.fate !== 'collapses') heardFall('whoosh', { x: nb.cx, y: (p.box.min.y + p.box.max.y) / 2, z: nb.cz }, 0.8);
+      }
+      p.k = state;
+      if (state === 'stand') { p.batch.setMatrixAt(p.i, p.matrix); continue; }
+      if (state === 'gone') { p.batch.setMatrixAt(p.i, m4.makeScale(0, 0, 0)); continue; }
+      // The heap: crushed onto its sills where it stood. World metres about the foot, then into
+      // the batch's own frame.
       m4.makeTranslation(-nb.cx, -nb.ground, -nb.cz)
-        .premultiply(s4.makeScale(1, squash, 1))
-        .premultiply(s4.makeTranslation(nb.cx, nb.ground - (roofPiece && nb.rec.fate !== 'collapses' ? nb.H * 0.25 * kk : 0), nb.cz));
+        .premultiply(s4.makeScale(1, 0.12, 1))
+        .premultiply(s4.makeTranslation(nb.cx, nb.ground, nb.cz));
       if (!p.batch.matrixWorld.equals(IDENTITY)) m4.premultiply(s4.copy(p.batch.matrixWorld).invert()).multiply(p.batch.matrixWorld);
       p.batch.setMatrixAt(p.i, m4.multiply(p.matrix));
     }
   }
   function restoreNamed() {
-    for (const nb of named) for (const p of nb.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, p.paint); p.k = -1; }
+    for (const nb of named) for (const p of nb.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, p.paint); p.k = 'stand'; }
     for (const nb of named) nb.rec.code = -1;
   }
 
-  /** T-3869: a building's shell code at the fire time (shellCode), 0 until its roof is gone. */
-  const shellAt = (rec) => (rec.kind === 'masonry' && Math.round(rec.st.roof * 4) === 4 ? shellCode(rec) : 0);
   // ── the state of every building at the fire time ──────────────────────────────────────────
-  function codeOf(st) {
+  function codeOf(st, rec) {
     return Math.round(clamp(Math.max(st.heat, st.embers * 0.55), 0, 1) * 15)
       + 16 * Math.round(st.char * 12) + 16 * 13 * Math.round(st.fall * 20) + 16 * 13 * 21 * Math.round(st.roof * 4)
-      + 16 * 13 * 21 * 5 * Math.round((st.ash ?? 0) * 6);
+      + 16 * 13 * 21 * 5 * Math.round((st.ash ?? 0) * 6)
+      + 16 * 13 * 21 * 5 * 7 * ((rec?.cP ?? 0) * 2 + (rec?.cRoof ? 1 : 0));
   }
-  function stateAll() {
+  // ── T-3891: the collapse ──────────────────────────────────────────────────────────────────
+  /** A building's fall (fire-collapse.js collapsePlan): its roof, its walls in order, its chimney. */
+  function planOf(rec) {
+    return rec.cplan ??= collapsePlan(rec.kind, map.model, rec.key, { wallsFall: rec.wallsFall, shell: rec.kind === 'masonry' ? shellOf(rec) : 2 });
+  }
+  /** A frame house brought down is a heap about a metre high (its kit squashed to it). */
+  const heapYs = (rec) => clamp(1 / Math.max(1, rec.top - rec.base), 0.06, 0.3);
+  const q4 = new THREE.Quaternion(), p4 = new THREE.Vector3(), sc4 = new THREE.Vector3(), lv = new THREE.Vector3(), ov = new THREE.Vector3(), av = new THREE.Vector3();
+  /** An instance's place, turn and scale (world), once. */
+  function frameOf(en) {
+    if (en.frame) return en.frame;
+    m4.fromArray(en.m0).decompose(p4, q4, sc4);
+    const fwd = new THREE.Vector3(1, 0, 0).applyQuaternion(q4);
+    return en.frame = { pos: p4.clone(), quat: q4.clone(), scale: sc4.clone(), yaw: Math.atan2(-fwd.z, fwd.x) };
+  }
+  /** A near building's wall sections, in metres on its own faces: { face, j, lo, hi, ord, stump }. */
+  function sectionsOf(en) {
+    if (en.sections) return en.sections;
+    const rec = en.rec, plan = planOf(rec), seed = seedOf(en.m0[12], en.m0[14]), out = [];
+    for (const face of [1, 2, 3, 4]) {
+      const len = face <= 2 ? rec.d : rec.w;
+      for (const s of sectionsAlong(len)) out.push({ face, ...s, ord: sectionOrder(seed, face, s.j), stump: stumpOf(plan.mode, seed, face, s.j, rec.h) });
+    }
+    return en.sections = out;
+  }
+  const near2 = (rec, R) => (rec.x - eye.x) ** 2 + (rec.z - eye.z) ** 2 < R * R;
+  /** What of a near building has just fallen (its progress `P` from `en.P`, its roof): the pieces. */
+  function spawnFalls(en, P, roofGone, color) {
+    const rec = en.rec, plan = planOf(rec);
+    if (!collapse || !near2(rec, collapse.budget.reach)) return;
+    const fr = frameOf(en);
+    if (roofGone && !en.roof && rec.m - plan.roof < 3) {
+      collapse.roof({ at: { x: rec.x, y: rec.base + rec.h, z: rec.z }, w: rec.w, d: rec.d, yaw: fr.yaw, floor: rec.base + 0.5, color, kind: rec.kind });
+      fx.sparks({ x: rec.x, y: rec.base + rec.h, z: rec.z }, Math.round(clamp(rec.area / 6, 12, 40)), { up: 9, spread: Math.min(rec.w, rec.d) * 0.5 });
+    }
+    if (P > en.P && plan.mode !== MODE.none && en.kit) {
+      const lo = en.P / STEPS, hi = P / STEPS, rise = (en.t?.rise_m ?? 0) * rec.h / (en.t?.eave_m || rec.h), gable = en.t?.roof === 'gable';
+      for (const s of sectionsOf(en)) {
+        if (s.ord < lo || s.ord >= hi) continue;
+        const xFace = s.face <= 2, sign = s.face % 2 === 1 ? 1 : -1, c = (s.lo + s.hi) / 2;
+        lv.set(xFace ? sign * rec.w / 2 : c, 0, xFace ? c : sign * rec.d / 2).applyQuaternion(fr.quat).add(fr.pos);
+        ov.set(xFace ? sign : 0, 0, xFace ? 0 : sign).applyQuaternion(fr.quat);
+        av.set(xFace ? 0 : 1, 0, xFace ? 1 : 0).applyQuaternion(fr.quat);
+        const top = rec.h + (!xFace && gable ? rise * Math.max(0, 1 - Math.abs(c) / (rec.w / 2)) * 0.8 : 0);
+        let dir = hash01(`${rec.key}:out:${s.face}`) < 0.6 ? 1 : -1;
+        if (hash01(`${rec.key}:out:${s.face}:${s.j}`) < 0.15) dir = -dir;
+        collapse.wall({ foot: { x: lv.x, y: rec.base + s.stump, z: lv.z }, along: av, out: ov, w: s.hi - s.lo, h: top - s.stump,
+          t: rec.kind === 'frame' ? 0.22 : 0.5, dir, color, kind: rec.kind, burning: rec.st.heat });
+      }
+    }
+    if (rec.kind === 'frame' && P >= STEPS && en.P < STEPS) collapse.dust({ x: rec.x, y: rec.base + 0.4, z: rec.z }, Math.sqrt(rec.area) / 3, { n: 4, dark: 0.35, sparks: 16 });
+  }
+  /** A frame house's chimney, standing on its own once the house is down (the kit's, where it has one). */
+  function chimneyMatrix(rec) {
+    if (rec.chimney) return rec.chimney;
+    const en = rec.entry, ch = en?.kit?.chimney;
+    if (ch && en.t) {
+      const fr = frameOf(en), sx = fr.scale.x, sy = fr.scale.y, sz = fr.scale.z;
+      lv.set(ch.x * sx, 0, ch.z * sz).applyQuaternion(fr.quat).add(fr.pos);
+      return rec.chimney = new THREE.Matrix4().compose(new THREE.Vector3(lv.x, rec.base - 0.1, lv.z), fr.quat.clone(),
+        new THREE.Vector3(clamp(ch.w * sx, 0.55, 1.1), Math.max(3.5, ch.top * sy + 0.1), clamp(ch.w * sz * 0.85, 0.5, 1)));
+    }
+    const r = stream(`chimney:${rec.key}`), pts = cornersOf(rec);
+    const u = r() < 0.5 ? 0.18 + 0.15 * r() : 0.67 + 0.15 * r(), v = 0.3 + 0.4 * r();
+    const e = lerp(lerp(pts[0][0], pts[1][0], u), lerp(pts[3][0], pts[2][0], u), v), nn = lerp(lerp(pts[0][1], pts[1][1], u), lerp(pts[3][1], pts[2][1], u), v);
+    return rec.chimney = new THREE.Matrix4().compose(new THREE.Vector3(e, rec.base - 0.1, -nn), new THREE.Quaternion(), new THREE.Vector3(0.75, clamp((rec.top - rec.base) * 0.85, 3.5, 11), 0.6));
+  }
+  const BRICK = [0.07, 0.035, 0.025];
+  function dropChimney(rec) {
+    if (!collapse || !near2(rec, collapse.budget.reach)) return;
+    chimneyMatrix(rec).decompose(p4, q4, sc4);
+    const a = hash01(`${rec.key}:chimney-dir`) * Math.PI * 2;
+    collapse.topple({ foot: { x: p4.x, y: p4.y + 0.1, z: p4.z }, dir: { x: Math.cos(a), z: Math.sin(a) }, w: sc4.x, h: sc4.y, t: sc4.z, color: BRICK, kind: 'chimney' });
+  }
+
+  function stateAll({ spawn = false } = {}) {
     const rainAfter = Number.isFinite(map.rain) ? minute - map.rain : null;
     active = [];
     for (const rec of recs) {
+      const was = rec.m;
       rec.m = minute - rec.tc;
       if (rec.kind === 'tree') {
         const c = smooth((rec.m - 2) / 20);
@@ -479,7 +708,13 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         const c = cellarSmoke(rec);
         if (c > rec.st.smoke) rec.st.smoke = c;
       }
-      rec.code = codeOf(rec.st);
+      // T-3891: how far its fall has come (roof, wall sections), and a frame chimney dropping.
+      if (rec.kind !== 'tree' && !rec.named) {
+        const pl = planOf(rec);
+        rec.cP = progressOf(pl, rec.m); rec.cRoof = rec.m >= pl.roof;
+        if (spawn && rec.kind === 'frame' && pl.chimney !== null && was < pl.chimney && rec.m >= pl.chimney && rec.m - pl.chimney < 3) dropChimney(rec);
+      }
+      rec.code = codeOf(rec.st, rec);
       if (rec.kind !== 'tree' && (rec.st.heat > 0.02 || rec.st.embers > 0.04 || (rec.m >= 0 && rec.st.smoke > 0.05))) active.push(rec);
     }
     // T-3751: the families' goods, each heap its own small fire once it is on the ground.
@@ -493,26 +728,55 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const en of nearEntries) {
       if (en.code === en.rec.code) continue;
       en.code = en.rec.code; dirty.add(en.mesh);
-      const st = en.rec.st, a = en.mesh.instanceMatrix.array, c = en.mesh.instanceColor.array, o = en.i * 16;
+      const rec = en.rec, st = rec.st, a = en.mesh.instanceMatrix.array, c = en.mesh.instanceColor.array, o = en.i * 16;
+      const building = rec.kind !== 'tree', P = building ? rec.cP : 0, roofGone = building && rec.cRoof;
+      // T-3891: a house no longer sinks as it falls: it stands, cut down section by section in the
+      // shader, until its walls are all down and it is a heap.
+      const heap = rec.kind === 'frame' && P >= STEPS;
       for (let k = 0; k < 16; k++) a[o + k] = en.m0[k];
-      const ys = en.rec.kind === 'frame' ? 1 - 0.94 * st.fall : en.rec.kind === 'tree' ? 1 - st.fall : 1 - 0.68 * st.fall;
+      const ys = rec.kind === 'tree' ? 1 - st.fall : heap ? heapYs(rec) : 1;
       if (ys !== 1) { a[o + 4] *= ys; a[o + 5] *= ys; a[o + 6] *= ys; }
-      const heatQ = en.rec.kind === 'tree' ? 0 : Math.round(clamp(Math.max(st.heat, st.embers * 0.55), 0, 1) * 15);
-      for (let k = 0; k < 3; k++) c[en.i * 3 + k] = ashOver(en.rec.kind, st, en.c0[k] * burntMult(en.rec.kind, st, k), k);
+      const heatQ = rec.kind === 'tree' ? 0 : Math.round(clamp(Math.max(st.heat, st.embers * 0.55), 0, 1) * 15);
+      const burnt = [0, 1, 2].map((k) => ashOver(rec.kind, st, en.c0[k] * burntMult(rec.kind, st, k), k));
+      for (let k = 0; k < 3; k++) c[en.i * 3 + k] = burnt[k];
       c[en.i * 3] = Math.min(c[en.i * 3], 0.999) + 2 * heatQ;
-      // T-3863: its roof gone, a stone or brick block stands as a shell (see teachNear); T-3869:
-      // from the hour its roof is gone, its openings blazing while its embers last.
-      const shell = shellAt(en.rec);
-      c[en.i * 3 + 1] = Math.min(c[en.i * 3 + 1], 0.999) + 2 * shell;
-      c[en.i * 3 + 2] = Math.min(c[en.i * 3 + 2], 0.999) + 2 * (shell ? Math.round(clamp(en.rec.h, 1, 60)) : 0);
+      // T-3863: burnt out (its roof gone, its embers dead), a stone or brick block stands as a
+      // shell, its glass gone (see teachNear); while it still burns its openings blaze instead.
+      const open = rec.kind === 'masonry' && heatQ === 0 && roofGone ? 1 : 0;
+      const mode = !building || heap ? 0 : rec.kind === 'frame' ? (P > 0 ? MODE.frame : 0) : planOf(rec).mode;
+      const G = building && !heap ? mode + 4 * open + 8 * (roofGone ? 1 : 0) + 16 * P : 0;
+      c[en.i * 3 + 1] = Math.min(c[en.i * 3 + 1], 0.999) + 2 * G;
+      c[en.i * 3 + 2] = Math.min(c[en.i * 3 + 2], 0.999) + 2 * (G ? Math.round(clamp(rec.h, 1, 60)) : 0);
+      // T-3869: its detail front reads the same word (and so the same cut).
+      if (rec.entry === en) rec.G = G;
+      if (building) {
+        if (spawn) spawnFalls(en, P, roofGone, burnt.map((x) => x * 0.6));
+        en.P = P; en.roof = roofGone;
+      }
     }
     for (const mesh of dirty) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; }
+    // T-3891: the heaps inside the walls of the nearest buildings whose roofs are in.
+    if (collapse) {
+      const list = [], R = collapse.budget.reach;
+      for (const en of nearEntries) {
+        const rec = en.rec;
+        if (rec.kind === 'tree' || !rec.cRoof || rec.entry !== en || !near2(rec, R)) continue;
+        let h;
+        if (rec.kind === 'frame') { if (rec.cP >= STEPS) continue; h = 0.35 + 0.65 * rec.cP / STEPS; }
+        else { if (rec.m > 720) continue; h = 0.5 + 0.8 * clamp((rec.m - planOf(rec).roof) / 40, 0, 1); }
+        const k = [0, 1, 2].map((i) => en.c0[i] * burntMult(rec.kind, rec.st, i) * 0.5);
+        list.push({ x: rec.x, y: rec.base, z: rec.z, w: rec.w * 0.82, d: rec.d * 0.82, h, yaw: frameOf(en).yaw, color: k,
+          dist: (rec.x - eye.x) ** 2 + (rec.z - eye.z) ** 2 });
+      }
+      list.sort((p, q) => p.dist - q.dist);
+      collapse.setMounds(list.slice(0, 40));
+    }
     const farDirty = new Set();
     for (const en of farEntries) {
       if (en.code === en.rec.code) continue;
       en.code = en.rec.code; farDirty.add(en.mesh);
       const st = en.rec.st, pos = en.mesh.geometry.getAttribute('position').array, cl = en.mesh.geometry.getAttribute('color').array;
-      const ys = en.rec.kind === 'frame' ? 1 - 0.94 * st.fall : en.rec.kind === 'tree' ? 1 - st.fall : 1 - 0.68 * st.fall;
+      const ys = en.rec.kind === 'frame' ? 1 - (1 - heapYs(en.rec)) * st.fall : en.rec.kind === 'tree' ? 1 - st.fall : 1 - 0.68 * st.fall;
       const base = en.rec.base;
       // A far building burning is lit from within: a little of the fire's colour in its paint.
       const hot = Math.max(st.heat, st.embers * 0.5) * (0.35 + 0.65 * night);
@@ -530,16 +794,18 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     }
     for (const mesh of farDirty) { mesh.geometry.getAttribute('position').needsUpdate = true; mesh.geometry.getAttribute('color').needsUpdate = true; }
     // T-3869: the detail fronts, as their stand-ins: charred and glowing at their openings while
-    // they burn, weathered and ashen in the days after, a frame front brought down, their painted
-    // signs and awnings burned away; and a stone or brick front a shell with its stand-in, broken
-    // off at the same level by the same shader (shellCode, teachNear).
+    // they burn, weathered and ashen in the days after, their painted signs and awnings burned
+    // away; and cut by the same shader as their stand-in, by its own word (rec.G: its roof in,
+    // its walls down section by section, its openings empty once cold) at their own place on it
+    // (aFireDetail, placeDetail), so a front breaks off where the wall behind it does. A frame
+    // front brought down goes to its stand-in's heap.
     const detailDirty = new Set();
     for (const en of detailEntries) {
       if (en.code === en.rec.code) continue;
       en.code = en.rec.code; detailDirty.add(en.mesh);
-      const st = en.rec.st, kind = en.rec.kind, base = en.rec.base;
+      const rec = en.rec, st = rec.st, kind = rec.kind, base = rec.base;
       const pos = en.mesh.geometry.getAttribute('position').array;
-      const ys = kind === 'frame' ? 1 - 0.94 * st.fall : 1 - 0.68 * st.fall;
+      const ys = kind === 'frame' && rec.cP >= STEPS ? heapYs(rec) : 1;
       const gone = en.sign && st.char > 0.3;
       for (let v = en.v0, j = 0; v <= en.v1; v++, j += 3) {
         if (gone) { pos[v * 3] = en.p0[0]; pos[v * 3 + 1] = en.p0[1]; pos[v * 3 + 2] = en.p0[2]; continue; }
@@ -548,17 +814,19 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (en.c0) {
         const cl = en.mesh.geometry.getAttribute('color').array;
         const heatQ = Math.round(clamp(Math.max(st.heat, st.embers * 0.55), 0, 1) * 15);
-        const shell = shellAt(en.rec);
-        const gPack = shell ? shell + 16 * Math.round(clamp((base + 50) * 10, 0, 4095)) : 0;
-        const bPack = shell ? Math.round(clamp(en.rec.h, 1, 60)) : 0;
+        const G = en.placed ? rec.G ?? 0 : 0, E = G ? Math.round(clamp(rec.h, 1, 60)) : 0;
         for (let v = en.v0, j = 0; v <= en.v1; v++, j += 3) {
           for (let k = 0; k < 3; k++) cl[v * 3 + k] = Math.min(ashOver(kind, st, en.c0[j + k] * burntMult(kind, st, k), k), 3.99);
-          cl[v * 3] += 4 * heatQ; cl[v * 3 + 1] += 4 * gPack; cl[v * 3 + 2] += 4 * bPack;
+          cl[v * 3] += 4 * heatQ; cl[v * 3 + 1] += 4 * G; cl[v * 3 + 2] += 4 * E;
         }
       }
     }
     for (const mesh of detailDirty) { mesh.geometry.getAttribute('position').needsUpdate = true; mesh.geometry.getAttribute('color') && (mesh.geometry.getAttribute('color').needsUpdate = true); }
-    for (const nb of named) if (nb.code !== nb.rec.code) { nb.code = nb.rec.code; poseNamed(nb); }
+    // Named structures: posed when their state moves, and every tick while they come down.
+    for (const nb of named) {
+      const st = nb.rec.st, falling = st && ((st.fall > 0 && st.fall < 1) || (nb.rec.m > 0 && nb.rec.m < (nb.plan?.roof ?? 0) + 3));
+      if (nb.code !== nb.rec.code || falling) { nb.code = nb.rec.code; poseNamed(nb, spawn); }
+    }
   }
   function restoreCity() {
     for (const en of nearEntries) {
@@ -855,15 +1123,12 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     const R2 = budget.chimneyR ** 2;
     for (const rec of recs) {
       if (n >= budget.chimneys) break;
-      if (rec.kind !== 'frame' || rec.named || !rec.st || rec.st.fall < 0.85) continue;
+      // T-3891: a frame house's chimney stands on its own from when its roof falls in (the kit's
+      // own is gone with the roof), until, for some, it drops in its turn.
+      if (rec.kind !== 'frame' || rec.named || !rec.st || !rec.cRoof) continue;
+      if (rec.cplan?.chimney != null && rec.m >= rec.cplan.chimney) continue;
       if ((rec.x - v3.x) ** 2 + (rec.z - v3.z) ** 2 > R2) continue;
-      if (!rec.chimney) {
-        const r = stream(`chimney:${rec.key}`), pts = cornersOf(rec);
-        const u = r() < 0.5 ? 0.18 + 0.15 * r() : 0.67 + 0.15 * r(), v = 0.3 + 0.4 * r();
-        const e = lerp(lerp(pts[0][0], pts[1][0], u), lerp(pts[3][0], pts[2][0], u), v), nn = lerp(lerp(pts[0][1], pts[1][1], u), lerp(pts[3][1], pts[2][1], u), v);
-        rec.chimney = new THREE.Matrix4().compose(new THREE.Vector3(e, rec.base - 0.1, -nn), new THREE.Quaternion(), new THREE.Vector3(0.75, clamp((rec.top - rec.base) * 0.85, 3.5, 11), 0.6));
-      }
-      chimneys.setMatrixAt(n++, rec.chimney);
+      chimneys.setMatrixAt(n++, chimneyMatrix(rec));
     }
     chimneys.count = n;
     if (n) chimneys.instanceMatrix.needsUpdate = true;
@@ -891,6 +1156,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           if (glowLight) glowLight.intensity = 0;
           if (sky) sky.visible = false;
           if (chimneys) chimneys.count = 0;
+          collapse?.clear(); falls.length = 0;
           goods?.pose(null);
           group.visible = false;
           for (const fn of listeners) { try { fn(null); } catch { /* the listener's own */ } }
@@ -900,7 +1166,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       build();
       group.visible = true;
       // A jump in the fire time (a new stop, a QA stand) starts the drawn fire afresh.
-      if (minute === null || Math.abs(m - minute) > 2) { fx.clear(); plume.clear(); }
+      if (minute === null || Math.abs(m - minute) > 2) { fx.clear(); plume.clear(); collapse?.clear(); }
       if (tier() !== budgetTier) api.retier();
       bindCity(); bindNamed();
       minute = m; stateClock = Infinity;
@@ -954,6 +1220,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (tc === undefined) { tc = map.catchAt(e, n, null); treeCatch.set(k, tc); }
       return tc !== null && minute - tc >= TREE_BARE_MIN;
     },
+    /**
+     * T-3816: has the fire burned a named structure's front away (its charring past half)? Its door's
+     * painted number goes with it (house-numbers.js setGone); before the fire, or where it never burned, no.
+     */
+    structureBurnt(id) {
+      if (minute === null) return false;
+      const nb = named.find((x) => x.id === id);
+      if (!nb) return false;
+      return burnState(nb.rec.kind, minute - nb.rec.tc, map.model).char > 0.5;
+    },
     /** The same, as 'YYYY-MM-DDTHH:MM'. */
     catchTime(e, n) { const m = map.catchAt(e, n); return m === null ? null : isoOf(m); },
     /** T-3816: the minute (fire-map.js's clock) the fire reaches a place, or null where it never burned. */
@@ -981,6 +1257,17 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       }
       return best;
     },
+    /** T-3816: metres from (e, n) to the nearest heap of the families' goods alight (fire-goods.js), or Infinity. */
+    nearestGoodsAlight(e, n) {
+      if (minute === null) return Infinity;
+      let best = Infinity;
+      for (const h of goods?.heaps ?? []) {
+        if (!(h.st?.heat > 0.05) || minute < h.appear) continue;
+        const d = Math.max(0, Math.hypot(h.e - e, h.n - n) - 1.6);
+        if (d < best) best = d;
+      }
+      return best;
+    },
     /**
      * T-3865: what of the fire is heard from (e, n): the `n` nearest buildings alight within `reach`
      * metres, nearest first, each { x, y, z, heat, area, d } (world metres, d to its nearest side,
@@ -990,7 +1277,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
      * `smoulderReach`, each { x, y, z, glow, d } (glow from embers and smoke, 0..1), low on the ruin.
      */
     heard(e, n, { reach = 1500, count = 6, near = 25, size = 300, smoulderReach = 60, smoulderCount = 3 } = {}) {
-      const out = { minute, sources: [], far: 0, nearest: Infinity, smoulder: [] };
+      const out = { minute, sources: [], far: 0, nearest: Infinity, smoulder: [], falls: [] };
       if (minute === null) return out;
       const all = [], cold = [];
       for (const rec of recs) {
@@ -1009,6 +1296,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         else out.far += rec.st.heat * Math.min(4, Math.max(0.25, rec.area / size)) / (1 + (d / near) ** 2);
       }
       out.nearest = all.length ? all[0].d : Infinity;
+      // T-3891: the pieces that fell lately, each once (by id): { id, kind, x, y, z, size, d, ageMs }.
+      const now = performance.now();
+      out.falls = falls.map((f) => ({ id: f.id, kind: f.kind, x: f.x, y: f.y, z: f.z, size: f.size,
+        d: Math.hypot(f.x - e, -f.z - n), ageMs: now - f.t }));
       return out;
     },
     /** Rebuild the drawn fire for the current detail tier. */
@@ -1021,6 +1312,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       sky?.removeFromParent(); sky?.geometry.dispose(); sky?.material.dispose(); sky = null;
       chimneys?.removeFromParent(); chimneys?.geometry.dispose(); chimneys?.material.dispose(); chimneys = null;
       goods?.dispose(); goods = null;
+      collapse?.dispose(); collapse = null;
       for (const rec of recs) rec.emit = null;
       build();
     },
@@ -1033,11 +1325,14 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (context() !== city || buildings() !== namedLayer) { bindCity(); bindNamed(); lastMinute = null; }
       stateClock += step;
       if (lastMinute === null || (minute !== lastMinute && stateClock > 0.25)) {
-        stateAll(); stateClock = 0;
+        // T-3891: the pieces that fall are drawn as the clock runs on through them, not on a jump.
+        if (camera) camera.getWorldPosition(eye);
+        stateAll({ spawn: lastMinute !== null && minute > lastMinute && minute - lastMinute < 6 }); stateClock = 0;
         if (Math.floor(minute) !== Math.floor(lastMinute ?? -1)) for (const fn of listeners) { try { fn(api.iso); } catch { /* its own */ } }
         lastMinute = minute;
       }
       if (camera) { draw(step, camera); placeChimneys(camera); }
+      if (collapse) { collapse.setNight(night); collapse.update(step); }
     },
     /** Run the drawn fire on for `seconds` (the smoke and sparks fill in) without moving the fire time. */
     warm(seconds = 8, camera = null) {
@@ -1062,14 +1357,15 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         }),
         ...counts, active: active.length, ...(fx ? { fx: fx.counts, plume: plume.counts.smoke } : {}),
         goods: goods?.counts() ?? null,
-        lights: lights.filter((l) => l.visible && l.intensity > 0).length, chimneys: chimneys?.count ?? 0, sky: sky?.visible ? +sky.material.uniforms.uK.value.toFixed(3) : 0 };
+        lights: lights.filter((l) => l.visible && l.intensity > 0).length, chimneys: chimneys?.count ?? 0,
+        collapse: collapse?.counts ?? null, falls: fallId, sky: sky?.visible ? +sky.material.uniforms.uK.value.toFixed(3) : 0 };
     },
     dispose() {
       api.set(null); unDaylight();
       fx?.dispose(); plume?.dispose();
       sky?.geometry.dispose(); sky?.material.dispose();
       chimneys?.geometry.dispose(); chimneys?.material.dispose();
-      goods?.dispose();
+      goods?.dispose(); collapse?.dispose();
       group.removeFromParent();
     },
   };

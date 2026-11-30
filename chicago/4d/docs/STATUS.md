@@ -29,10 +29,12 @@ twisted iron or wire in the streets; the fire-night roam still draws the detaile
   were merged meshes the fire never touched, so they stood clean over their burning stand-ins. Each
   front now records its vertex ranges per cell buffer (`userData.ranges`), and city-fire.js binds
   them like the far tier: charred (soot or char), glowing at its openings while it burns (the heat
-  rides in the vertex colour in steps of 4), brought down with a frame front, its signs burned
-  away, and once a masonry roof has burned through, a broken shell: each front's wall top falls
-  away from one end to the other between 0.74 and 1.0 of its eave (one line for all its parts,
-  so no cornice bracket is left in the air), the stand-in lowered to 0.74 under it.
+  rides in the vertex colour in steps of 4), weathered and ashen in the days after, its signs
+  burned away. Its cut is its stand-in's (T-3863 shells, T-3891 collapse): the front reads the
+  stand-in's collapse word in its vertex colour and its own place on the stand-in per vertex
+  (`aFireDetail`: the wall it fronts, its place along it, its height, the stand-in's seed), so
+  the same shader takes its cornice and mansard with the roof, brings it down section by section
+  where the wall behind it comes down, and empties its openings once cold.
 - **Fire light.** One directional light from the burning district (strength the sky glow's
   `glowNear`, x night), and ember fires and a red char on a fallen named frame structure. The
   church is down at the stop's hour by the account (Andreas p. 717), so it is its smouldering ruin

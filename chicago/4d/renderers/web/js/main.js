@@ -3092,6 +3092,8 @@ async function boot() {
     // T-3751: a tree the fire has been through stands bare and charred; the city before it, none.
     const engine = fireState.engine, burntTree = (e, n) => engine.treeBurnt(e, n);
     engine.onFire((iso) => { try { streetTrees.setBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] trees', err); } });
+    // T-3885: the downtown name boards outside the stops go with their fronts, by the trees' clock.
+    engine.onFire((iso) => { try { contextCity?.setSignsBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] signs', err); } });
     return fireState.engine;
   }).catch((err) => { fireState.loading = null; console.warn('[fire] not drawn:', err?.message ?? err); return null; });
   api.fire = {
@@ -3504,7 +3506,7 @@ async function boot() {
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
     detail: detailLevel, coarse: coarse || lowMem, humans: () => api.humans ?? null,
     getPeople: () => peopleDirectory.load(), hour: sunHourNow, season: () => api.season?.current ?? 'summer',
-    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null, fire: () => api.fire ?? null,
+    pilot: () => api.pilot ?? helmUnloaded, date: () => world.sunDate ?? null,
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -4693,6 +4695,9 @@ async function boot() {
       residentsNear: ['1835', '1871'].includes(daysScene) ? ({ full: 8, balanced: 6 }[detailLevel] ?? 4) : 3,
       // T-3555: of those who may step out near the visitor, one the crowd draws out here first.
       prefer: (id) => api.crowd?.draws?.(id) ?? false,
+      // T-3553: where the crowd draws someone now ({ e, n, heading_deg }), so a figure built for
+      // them stands there, already out, and is never a second of them come out of their door.
+      drawnAt: (id) => api.crowd?.placeOf?.(id) ?? null,
       // T-3555: how many people the crowd may hand over as whole figures at once, as the visitor
       // walks up to them (human-days.js `materialize`); fewer on a lighter detail, never none.
       crowdNear: ({ full: 12, balanced: 10 }[detailLevel] ?? 8),
@@ -6730,56 +6735,45 @@ async function boot() {
     const [{ createJauntStage }, { createBier, createGoods, createCord, createMattress, GOODS }, scenesMod] = await Promise.all([
       import('./jaunt-stage.js'), import('./stage-props.js'), import('./fire-scenes.js')]);
     if (fireRoam.scenes || !api.humans) return;
-    const made = () => createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+    const makeStage = () => createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
       eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, bier: createBier,
       goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
-      doors: () => api.houseDoors ?? null,
       // T-3816, the last part: the street's traffic, the town's teams and a rider (fire-scenes.js MOVERS).
       ...stageTown() });
-    // The street's scenes, and (the owner, 2026-11-29: "add anything you may have had there that
-    // is not already in free roam") the Great Fire jaunt's own scene at a stop's place in its hour,
-    // in a stage of its own (fire-scenes.js stopAt): the student telling's, read once.
-    const stage = made(), stopStage = made();
-    const jauntDoc = fetch(new URL('sidecars/1871/jaunts/the-great-fire.json', resolveBases().dataBase))
-      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const anchorOf = (id) => (Array.isArray(loaded.scene.anchors) ? loaded.scene.anchors.find((a) => a.id === id) : null) ?? null;
-    const fs = { stage, stopStage, plan: null, seq: 0, since: 0, finder: null, stops: null, stop: null,
-      release() { stage.release(); stopStage.release(); fs.plan = null; fs.stop = null; },
+    // T-3553 (the owner, 2026-11-29, at the fire's edge: people "materialize and fade in and out in
+    // front of me"): a plan made again lets the last one's stage go as its people go (`drain`:
+    // those out walk on in at a front, the rest stay until out of sight), beside the new one's;
+    // only a jump, or leaving the roam, takes them away at once.
+    const fs = { stage: makeStage(), plan: null, seq: 0, since: 0, finder: null, draining: [], from: null,
+      release() { fs.stage.release(); for (const d of fs.draining) d.release(); fs.draining = []; fs.plan = null; },
       update(dt) {
         const engine = fireState.engine;
-        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan) fs.release(); return; }
+        if (!fireRoam.bar || !engine || jauntRuntime?.state.jaunt) { if (fs.plan || fs.draining.length) fs.release(); return; }
         fs.since += dt;
         if (fs.since >= 1) {
           fs.since = 0;
           fs.finder ??= typeof contextCity?.streetRows === 'function' ? scenesMod.createStreetFinder(contextCity.streetRows()) : null;
           const at = { visitor: { e: walker.state.e, n: walker.state.n }, minute: engine.minute, catchAt: (e, n) => engine.catchMinute(e, n), finder: fs.finder };
-          if (!fs.stops) void jauntDoc.then((doc) => { fs.stops ??= scenesMod.stopScenes(doc, anchorOf); });
-          const stop = scenesMod.stopAt(fs.stops, { visitor: at.visitor, minute: at.minute, current: fs.stop?.id ?? null });
-          if ((stop?.id ?? null) !== (fs.stop?.id ?? null)) {
-            fs.stop = stop; fs.plan = null;
-            if (stop) {
-              stopStage.sync({ id: `fire-stop:${stop.id}:${++fs.seq}`, stage: stop.stage }, { arrived: true });
-              if (stop.caption) hud.say(stop.caption, 6000);
-            } else stopStage.release();
-          }
-          const only = fs.stop ? (fs.stop.teams ? 'none' : 'traffic') : null;
-          if (!scenesMod.planHolds(fs.plan, { ...at, clock: stage.clock }) || (fs.plan.only ?? null) !== only) {
-            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq, only });
-            if (fs.plan.stage) stage.sync(fs.plan, { arrived: true }); else stage.release();
+          const jumped = !fs.from || Math.hypot(at.visitor.e - fs.from.e, at.visitor.n - fs.from.n) > 40;
+          fs.from = at.visitor;
+          if (jumped) { for (const d of fs.draining) d.release(); fs.draining = []; }
+          if (!scenesMod.planHolds(fs.plan, { ...at, clock: fs.stage.clock })) {
+            fs.plan = scenesMod.planScenes({ ...at, seq: ++fs.seq });
+            if (fs.stage.active && !jumped) { fs.stage.drain(); fs.draining.push(fs.stage); fs.stage = makeStage(); }
+            if (fs.plan.stage) fs.stage.sync(fs.plan, { arrived: true }); else fs.stage.release();
           }
         }
-        stage.update(dt);
-        stopStage.update(dt);
+        fs.stage.update(dt);
+        for (const d of fs.draining) d.update(dt);
+        if (fs.draining.length) fs.draining = fs.draining.filter((d) => d.active);
       },
     };
     fireRoam.scenes = fs;
     api.fireScenes = {
-      pick: (ray) => { const a = stage.pick(ray), b = stopStage.pick(ray); return a && b ? (a.distance <= b.distance ? a : b) : a ?? b; },
-      meet: (hit, v) => stage.meet(hit, v) || stopStage.meet(hit, v),
-      get named() { return [...stage.named, ...stopStage.named]; }, get plan() { return fs.plan; },
+      pick: (ray) => fs.stage.pick(ray), meet: (hit, v) => fs.stage.meet(hit, v),
+      get named() { return fs.stage.named; }, get plan() { return fs.plan; },
       snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
-        only: fs.plan.only ?? null, movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...stage.snapshot(),
-        stop: fs.stop ? { id: fs.stop.id, ...stopStage.snapshot() } : null }),
+        movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...fs.stage.snapshot(), draining: fs.draining.length }),
       update: (dt) => fs.update(dt),
     };
   }
@@ -7408,8 +7402,11 @@ async function boot() {
             // T-3553: a stop with no stage or hosts keeps the people about its stand.
             const target = locals ? resolveJaunt(locals.destination) : null;
             const stand = target ? travel.destinationOf(target, { mode: 'walk', card: false }) : null;
+            // T-3553 (the owner, 2026-11-29: people "disappearing and reappearing" on the flowers
+            // jaunt): OPEN, the whole town about its day as in free roam, so nobody blinks out
+            // for walking past a ring about the stand; `r` is only how near the stand they are called out.
             const area = stand && Number.isFinite(stand.e) && Number.isFinite(stand.n)
-              ? { e: stand.e, n: stand.n, r: JAUNT_LOCALS.r_m, structure: target.kind === 'structure' ? target.id : null } : null;
+              ? { e: stand.e, n: stand.n, r: JAUNT_LOCALS.r_m, structure: target.kind === 'structure' ? target.id : null, open: true } : null;
             api.humans?.holdCrowd?.(ids, { area }); gateFrame.invalidate();
           },
           restore: () => { api.humans?.releaseCrowd?.(); gateFrame.invalidate(); },
