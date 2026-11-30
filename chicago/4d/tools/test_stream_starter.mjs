@@ -144,6 +144,8 @@ ok(lib.siteFor('https://dev.chicago.polecat.live') === 'https://dev.chicago.pole
   const srv = fs.readFileSync(path.join(STREAM, 'starter/server.mjs'), 'utf8');
   const awsSrc = fs.readFileSync(path.join(STREAM, 'starter/aws.mjs'), 'utf8');
   ok(/AWS_DEMAND = env\.AWS_DEMAND === '1'/.test(srv) && /demand: AWS_DEMAND/.test(srv) && /const onDemand = admin \|\| demand/.test(awsSrc), 'players get on demand on AWS only when the starter says so; admins always');
+  ok(/AWS_GPU_LIST = env\.AWS_GPUS \? gpusFrom\(env\.AWS_GPUS\) : null/.test(srv) && /gpus: AWS_GPU_LIST \|\| set\.gpuList/.test(srv) && /AWS_GPUS:=l4,t4/.test(fs.readFileSync(path.join(STREAM, 'aws/starter.env'), 'utf8'))
+    && /AWS_GPUS=\$\{AWS_GPUS:-\$\(kept AWS_GPUS\)\}/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'AWS has its own GPU list (L4 then T4); Google keeps its own');
   ok(/a && p\.admin && body\.cloud === 'aws'/.test(srv), 'only an admin may ask for Amazon straight away');
   const env = fs.readFileSync(path.join(STREAM, 'aws/starter.env'), 'utf8');
   ok(/:= *arn:aws:iam::\d{12}:role\//.test(env) && /AWS_SG:=sg-/.test(env) && /\[ -f "\$\(dirname "\$0"\)\/aws\/starter\.env" \]/.test(fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8')), 'setup.sh reads the AWS settings file, command line first');
@@ -443,6 +445,14 @@ ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly')
   runs.length = 0;
   q = await aws.startOnAws(spotDenied, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
   ok(!q.ok && runs.length === 1, 'without on demand, a barred Spot is one try and a plain no');
+  runs.length = 0;
+  // The owner, 2026-11-30: Ohio's L4s were sold out in every zone, so the T4 may stand in on AWS.
+  const l4Gone = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, RunInstances: (p) => { runs.push(p); return p.get('InstanceMarketOptions.MarketType') ? { error: 'UnauthorizedOperation' } : p.get('InstanceType') === 'g6.xlarge' ? { error: 'InsufficientInstanceCapacity' } : { xml: '<r><instancesSet><item><instanceId>i-t</instanceId></item></instancesSet></r>' }; } }) });
+  q = await aws.startOnAws(l4Gone, { year: '1904', player: 'p', demand: true, gpus: lib.gpusFrom('l4,t4'), url: 'u' });
+  ok(q.ok && q.gpu === 't4' && !q.spot && runs.at(-1).get('InstanceType') === 'g4dn.xlarge' && runs.filter((p) => p.get('InstanceType') === 'g6.xlarge' && !p.get('InstanceMarketOptions.MarketType')).length === 2, 'with AWS_GPUS=l4,t4: every Ohio zone tries the L4 first, then the T4 stands in');
+  runs.length = 0;
+  q = await aws.startOnAws(l4Gone, { year: '1904', player: 'p', demand: true, gpus: lib.gpusFrom('l4'), url: 'u' });
+  ok(!q.ok && runs.every((p) => p.get('InstanceType') === 'g6.xlarge'), 'L4 only: never a T4');
   ok(aws.awsRefusal('UnauthorizedOperation') === 'denied' && aws.awsRefusal('InvalidParameterValue') === 'error', 'a policy refusal is told from a plain error');
   const noImage = aws.amazon({ role: 'r', sg: 'sg-1', idToken: async () => 't', fetchFn: fakeAws({ ...answers, DescribeImages: { xml: '<r><imagesSet/></r>' } }) });
   q = await aws.startOnAws(noImage, { year: '1904', player: 'p', gpus: lib.gpusFrom('l4'), url: 'u' });
@@ -454,7 +464,7 @@ ok(!r.ok && r.title === 'Every cloud machine is in use', 'busy is said plainly')
   ok(/env\.AWS_ROLE \? amazon\(/.test(srv) && /cloud: out\.cloud \|\| 'google'/.test(srv), 'AWS is off until its role is set; the ledger names each session\'s cloud');
   ok(/over\(m\)/.test(srv) && /7500e3/.test(srv), 'the sweep ends an AWS machine five minutes past its two hours');
   const setupSh = fs.readFileSync(path.join(STREAM, 'setup.sh'), 'utf8');
-  ok(/AWS_ROLE=\$AWS_ROLE,AWS_SG=\$AWS_SG,AWS_REGION=\$AWS_REGION/.test(setupSh) && /MAX=2/.test(setupSh) && /kept AWS_ROLE/.test(setupSh), 'setup.sh hands the starter the AWS settings and keeps them on later runs');
+  ok(/AWS_ROLE=\$AWS_ROLE;AWS_SG=\$AWS_SG;AWS_REGION=\$AWS_REGION/.test(setupSh) && /--set-env-vars "\^;\^/.test(setupSh) && /MAX=2/.test(setupSh) && /kept AWS_ROLE/.test(setupSh), 'setup.sh hands the starter the AWS settings and keeps them on later runs');
 
   // The machine: one script for both clouds.
   const sess = fs.readFileSync(path.join(STREAM, 'machine/session.sh'), 'utf8');

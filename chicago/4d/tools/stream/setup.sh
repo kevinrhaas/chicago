@@ -113,6 +113,7 @@ AWS_SG=${AWS_SG:-$(kept AWS_SG)}
 AWS_REGION=${AWS_REGION:-$(kept AWS_REGION)}
 AWS_REGION=${AWS_REGION:-us-east-2}
 AWS_DEMAND=${AWS_DEMAND:-$(kept AWS_DEMAND)}
+AWS_GPUS=${AWS_GPUS:-$(kept AWS_GPUS)}
 MAX=1
 if [ -n "$AWS_ROLE" ]; then
   [[ "$AWS_ROLE" =~ ^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9_+=,.@-]+$ ]] || { echo "AWS_ROLE is not a role ARN: $AWS_ROLE"; exit 1; }
@@ -120,9 +121,10 @@ if [ -n "$AWS_ROLE" ]; then
   MAX=2
   echo "second cloud: AWS $AWS_REGION, role $AWS_ROLE"
 fi
+# The settings go ";"-separated (gcloud's ^;^ form): a GPU list such as l4,t4 holds commas.
 gc run deploy "$SERVICE" --source "$HERE/starter" --region "$REGION" --service-account "$STARTER" \
   --allow-unauthenticated --max-instances 2 --memory 256Mi --cpu 1 --timeout 600 --quiet \
-  --set-env-vars "LEDGER_BUCKET=$BUCKET,MACHINE_SA=$MACHINE,MAX_MACHINES=$MAX,BUDGET_SECRET=$SECRET,GPUS=${GPUS:-l4},FIREBASE_SA=$FIREBASE_SA,PLAY_ZONE=$PLAY_ZONE,PLAY_DOMAIN=$PLAY_DOMAIN,AWS_ROLE=$AWS_ROLE,AWS_SG=$AWS_SG,AWS_REGION=$AWS_REGION,AWS_DEMAND=${AWS_DEMAND:-0}"
+  --set-env-vars "^;^LEDGER_BUCKET=$BUCKET;MACHINE_SA=$MACHINE;MAX_MACHINES=$MAX;BUDGET_SECRET=$SECRET;GPUS=${GPUS:-l4};FIREBASE_SA=$FIREBASE_SA;PLAY_ZONE=$PLAY_ZONE;PLAY_DOMAIN=$PLAY_DOMAIN;AWS_ROLE=$AWS_ROLE;AWS_SG=$AWS_SG;AWS_REGION=$AWS_REGION;AWS_DEMAND=${AWS_DEMAND:-0};AWS_GPUS=${AWS_GPUS:-}"
 URL=$(gc run services describe "$SERVICE" --region "$REGION" --format "value(status.url)")
 
 echo "== budget stop"

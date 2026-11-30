@@ -119,6 +119,9 @@ AWS for one in Ohio (us-east-2, about as near Chicago as Iowa). Two sessions can
   (on in `aws/starter.env`: Amazon granted the on-demand GPU room on 2026-11-30, the Spot room is
   still asked for, and the account's organization policy denies Spot launches anyway: a Spot try
   refused that way moves on to on demand). An admin can try Amazon alone with `POST /start {"year":…, "cloud":"aws"}`.
+* When no Ohio zone has an L4, a **g4dn.xlarge** (one NVIDIA T4) stands in, with `AWS_GPUS=l4,t4`
+  in `aws/starter.env` (the owner, 2026-11-30: the account is held to Ohio, and Ohio's L4s ran out).
+  The L4 is always tried first, the launch page names a T4 plainly, and Google stays L4 only (`GPUS`).
 * The same `machine/session.sh` runs on both clouds. On AWS the session is JSON in the user-data,
   the steps go in the machine's own tags (`chicago:stage`, `chicago:ready`, `chicago:host`), and it
   ends itself by powering off: at ten idle minutes, or at two hours (`shutdown -P +120`; the starter

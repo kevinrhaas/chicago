@@ -55,6 +55,10 @@ const settings = settingsReader(g, BUCKET, defaultsFrom(env));
 // The second cloud: on only once setup-aws.sh has made its role (and build-ami.sh its image).
 // AWS_DEMAND=1: players may have an on-demand machine on AWS too (Spot first), as admins always may.
 const AWS_DEMAND = env.AWS_DEMAND === '1';
+// AWS_GPUS: the GPUs an AWS machine may have, when it differs from Google's list (the owner,
+// 2026-11-30: the T4 may stand in on AWS, whose account is held to Ohio, while Google stays L4 only).
+// Unset: the same list as Google's.
+const AWS_GPU_LIST = env.AWS_GPUS ? gpusFrom(env.AWS_GPUS) : null;
 const a = env.AWS_ROLE ? amazon({ role: env.AWS_ROLE, region: env.AWS_REGION || AWS_REGION, sg: env.AWS_SG, profile: env.AWS_PROFILE || 'chicago-stream-machine', idToken: cloudRunIdToken }) : null;
 const providers = [{ cloud: 'google', list: () => g.machines(), remove: (m) => g.remove(m.zone, m.name) },
   ...(a ? [{ cloud: 'aws', list: () => a.machines(), remove: (m) => a.remove(m) }] : [])];
@@ -174,7 +178,7 @@ const routes = {
       : await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site, gpus: set.gpuList, maxSeconds: set.maxSeconds, idleSeconds: set.idleSeconds, pass, starter: starterURL(req.headers.host), play });
     // No GPU free from Google near Chicago, or its one GPU already holds a session: Amazon's turn.
     if (!out.ok && a) {
-      const aws = await startOnAws(a, { year, player: p.label, admin: p.admin, demand: AWS_DEMAND, gpus: set.gpuList, url: townURL(year, site), pass, starter: starterURL(req.headers.host), play })
+      const aws = await startOnAws(a, { year, player: p.label, admin: p.admin, demand: AWS_DEMAND, gpus: AWS_GPU_LIST || set.gpuList, url: townURL(year, site), pass, starter: starterURL(req.headers.host), play })
         .catch((err) => ({ ok: false, why: 'no capacity', detail: `aws: ${err.message}` }));
       if (aws.ok) out = aws;
       else console.error(JSON.stringify({ severity: 'WARNING', message: `no machine: google ${out.why} (${out.detail}); aws ${aws.why} (${aws.detail})` }));
