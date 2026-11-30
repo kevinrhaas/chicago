@@ -14,7 +14,8 @@
 //  - the last part, the street's traffic: town teams (express wagons, a dray, a load alight, an
 //    empty wagon going back, the one runaway) and a rider, in the roadway's lane on their right,
 //    on a loop, none running into the one ahead in its lane, the kinds by the street's minutes,
-//    and a phone keeping fewer.
+//    and a phone keeping fewer;
+//  - the jaunt's own scene at each stop's place in its hour, the street's own giving way to it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -202,6 +203,40 @@ ok(kinds.has('ahead') && kinds.has('fleeing'), `ahead of it and running from it 
   const sick = p.stage.cast.find((x) => x.bier === 'mattress');
   ok(sick && sick.beats[0].borne?.length === 2 && sick.beats[0].borne.every((id) => p.stage.cast.some((x) => x.extra === id)), 'a sick woman borne in her mattress by two men');
   ok(sick.tier === 'desktop', 'the mattress is the desktop\'s');
+}
+
+// ── the jaunt's own scenes, at their stops in their hours (the owner, 2026-11-29) ───────────────
+{
+  const doc = read('data/sidecars/1871/jaunts/the-great-fire.json');
+  const stops = fsc.stopScenes(doc, (id) => anchors.get(id) ?? null);
+  ok(stops.length === doc.stops.filter((s) => s.stage?.cast?.length).length && stops.length >= 10, `every staged stop of the student telling (${stops.length})`);
+  ok(doc.id === 'the-great-fire' && !/adult/.test(doc.id), 'the student telling, never the 18+ one');
+  for (const st of stops) {
+    const v = { ...st.anchor };
+    ok(fsc.stopAt(stops, { visitor: v, minute: st.m })?.id === st.id, `${st.id}: its scene plays at its stand at its hour`);
+    ok(fsc.stopAt(stops, { visitor: v, minute: st.m - fsc.STOP_BEFORE_MIN - 1 })?.id !== st.id, `${st.id}: not before its hour`);
+    ok(fsc.stopAt(stops, { visitor: v, minute: st.m + fsc.STOP_AFTER_MIN + 1 })?.id !== st.id, `${st.id}: not long after it`);
+    const off = { e: v.e + fsc.STOP_NEAR_M + 10, n: v.n };
+    ok(fsc.stopAt(stops, { visitor: off, minute: st.m })?.id !== st.id, `${st.id}: not from far off`);
+    ok(fsc.stopAt(stops, { visitor: off, minute: st.m, current: st.id })?.id === st.id, `${st.id}: held while the visitor steps off a little`);
+    // The street beside it: traffic only, or none where the stop has its own teams.
+    const only = st.teams ? 'none' : 'traffic';
+    const p = fsc.planScenes({ visitor: v, minute: st.m, catchAt, finder, seq: 1, only });
+    if (st.teams) ok(!p.stage, `${st.id}: the stop's own teams are the street's traffic (${p.why})`);
+    else if (p.stage) ok(p.stage.cast.every((x) => x.mount) && !p.stage.props.length, `${st.id}: beside the scene, only the street's traffic (${p.stage.cast.length} riders, ${p.stage.teams.length} teams)`);
+    // No team taken twice: the stop's and the traffic's.
+    const ids = [...(st.stage.teams ?? []).map((t) => t.team), ...(p.stage?.teams ?? []).map((t) => t.team)];
+    ok(new Set(ids).size === ids.length, `${st.id}: no team taken twice`);
+  }
+  const barnStop = stops.find((s) => s.id === 'oleary-barn');
+  ok(!fsc.stopAt(stops, { visitor: barnStop.anchor, minute: minutesOf('1871-10-08T20:57') }) && fsc.stopAt(stops, { visitor: barnStop.anchor, minute: minutesOf('1871-10-08T21:00') })?.id === 'oleary-barn',
+    'the barn\'s neighbours come out once it has caught, not as free roam opens three minutes before');
+  ok(fsc.planScenes({ visitor: { e: barn.local_e, n: barn.local_n }, minute: minutesOf('1871-10-09T01:00'), catchAt, finder, only: 'none' }).kind === 'none', 'only none: nothing of the street\'s');
+  {
+    const at = { visitor: { e: barn.local_e, n: barn.local_n }, minute: minutesOf('1871-10-09T01:00'), catchAt, finder };
+    const p = fsc.planScenes({ ...at, only: 'none' });
+    ok(p.only === 'none' && fsc.planHolds(p, at), 'a jaunt scene\'s street plan is held while the visitor stays, not planned again each frame');
+  }
 }
 
 // ── the plan holds, and is made again ────────────────────────────────────────────────────────
