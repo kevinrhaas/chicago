@@ -16,6 +16,11 @@ fruit ripe. Every crop here is reconstructed: no source names what any household
 town grew. docs/LIBERTIES.md L-t3476-dooryard-gardens.
 
 Called by tools/plant_gardens.py (which writes and checks both scenes).
+
+T-3866 also plants the doctor's garden in Wabansia, which is a separate accepted
+enclosure and was therefore missed by the town-dooryard loop. Its garden exists in
+the newspaper; its beds and every crop are reconstructed. The old enclosure,
+ground, gate and path stay where they are. L-wabansia-garden-3866.
 """
 from __future__ import annotations
 
@@ -28,6 +33,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RECORD = ROOT / "data" / "enclosures" / "town_dooryard_pickets.json"
 TICKET = "T-3476"
 LIBERTY = "L-t3476-dooryard-gardens"
+DOCTOR_RECORD = ROOT / "data" / "enclosures" / "wabansia_doctors_garden.json"
+DOCTOR_TICKET = "T-3866"
+DOCTOR_LIBERTY = "L-wabansia-garden-3866"
 FT = 0.3048
 SOURCES = ["mmahon_1857_american_gardeners_calendar"]
 
@@ -170,6 +178,74 @@ def plant_bed(plan, poly, rng, grid, inside, edge_dist):
     return out
 
 
+def doctors_garden(grid, inside, edge_dist) -> dict:
+    """Plant the accepted enclosure, leaving its west gate's straight path clear.
+
+    Four narrow beds occupy its north-east corner. Their 0.9 m width, 0.45 m
+    alleys, 0.6 m fence inset and 7 m maximum length are the existing yards.js
+    kitchen-patch dimensions, adopted as reconstruction rather than a claim that
+    anybody measured these beds. The newspaper states only that a garden existed.
+    """
+    rec = json.loads(DOCTOR_RECORD.read_text())
+    ring = rec["ground"]["interior_local_enu_m"]
+    e0, e1 = min(p[0] for p in ring), max(p[0] for p in ring)
+    n0, n1 = min(p[1] for p in ring), max(p[1] for p in ring)
+    gate = next(o for o in rec["openings"] if o["id"] == "house_gate")
+    ge, gn = gate["at_local_enu_m"]
+    # The accepted ring is an axis-aligned rectangle, entered from the house on
+    # its west. A changed enclosure needs a new reading, not a silent new layout.
+    if set(map(tuple, ring)) != {(e0, n0), (e1, n0), (e1, n1), (e0, n1)} or ge != e0:
+        raise ValueError("the Wabansia garden's accepted rectangle or west gate changed")
+    inset, width, alley, length = 0.6, 0.9, 0.45, min(7.0, n1 - n0 - 1.2)
+    plans = ["potato", "cabbage", "roots", "bushes"]
+    west = e1 - inset - len(plans) * (width + alley) + alley
+    south = n1 - inset - length
+    # yards.js draws the existing gateway's path straight east across the plot.
+    # An extra half metre beyond that path leaves leaves clear as well as roots.
+    path_half = max(0.4, gate.get("width_m", 1.07) * 0.42)
+    if south <= gn + path_half + 0.5 or west <= e0 + inset or length < 2:
+        raise ValueError("the Wabansia garden's north-east beds no longer clear its path")
+    beds, plants = [], {}
+    sources = ["chicago_democrat_1833_1835", *SOURCES]
+    for i, plan in enumerate(plans):
+        left = west + i * (width + alley)
+        poly = [[round(e - e0, 2), round(n - n0, 2)] for e, n in
+                ((left, south), (left + width, south), (left + width, south + length), (left, south + length))]
+        name, crop = PLANS[plan]
+        bid = f"bed{i + 1}"
+        beds.append({"id": bid, "name": name, "crop": crop, "grade": "reconstructed", "sources": sources,
+                     "note": ("The 16 July 1834 advertisement (claim chicago_democrat_1834_07_16#c017) "
+                              "states a garden attached to the doctor's house, not these beds or crops. "
+                              "Four beds within its accepted enclosure, clear of the existing gate path; "
+                              "their dimensions, crops, counts and places are reconstructed from the ordinary "
+                              "kitchen-garden practice already used for the town, read in M'Mahon's later "
+                              f"1857 printing. {DOCTOR_LIBERTY}."), "poly": poly})
+        rng = random.Random(f"{DOCTOR_TICKET}:{rec['id']}:{bid}")
+        grown = plant_bed(plan, poly, rng, grid, inside, edge_dist)
+        if plan == "roots" and grown:
+            # A narrow bed has room for one drill. Name the root actually dealt
+            # to it instead of labelling a carrot-only drill as onions.
+            kinds = sorted({p[0] for p in grown})
+            beds[-1]["crop"] = kinds[0]
+            beds[-1]["name"] = ", ".join(CROPS[k][0] for k in kinds) + " in drills"
+        for kind, u, v, yaw, scale in grown:
+            plants.setdefault(kind, []).append([round(e0 + u, 2), round(n0 + v, 2), round(yaw % 360, 1),
+                                                round(scale, 3), rng.randrange(3)])
+    return {
+        "id": rec["id"], "structure_id": rec["belongs_to"][0], "name": rec["name"],
+        "where": "Inside the doctor's existing garden fence in Wabansia, north of its gate path",
+        "frame": {"origin": [e0, n0], "u": [1, 0], "v": [0, 1]},
+        "size_m": [round(e1 - e0, 2), round(n1 - n0, 2)], "ground": "beds",
+        "walk_grade": "reconstructed", "paling_inset_m": inset,
+        "existence": {"confidence": rec["existence"]["confidence"],
+                      "sources": rec["existence"]["sources"],
+                      "note": ("The garden alone is attested in the 1834 advertisement; its continuation to "
+                               "1 July 1835 follows the accepted enclosure's inferred documented_range. "
+                               "No source names its crops or bed layout.")},
+        "beds": beds, "plants": {k: plants[k] for k in sorted(plants)},
+    }
+
+
 def build(grid, inside, edge_dist) -> dict:
     rec = json.loads(RECORD.read_text())
     gardens = []
@@ -209,10 +285,13 @@ def build(grid, inside, edge_dist) -> dict:
             "beds": beds,
             "plants": {k: plants[k] for k in sorted(plants)},
         })
+    gardens.append(doctors_garden(grid, inside, edge_dist))
     return {
         "_doc": ("The 1835 town's dooryard gardens (T-3476): what grows in the beds of each run of "
                  "data/enclosures/town_dooryard_pickets.json, whose fence, size, layout and beds are that "
-                 "record's; yards.js lays the beds and walks, this file only plants them. GENERATED by "
+                 "record's; yards.js lays the walks, and the gardens layer lays and plants the beds. "
+                 "T-3866 adds the separately enclosed doctor's garden in Wabansia; its garden existence "
+                 "is attested, its crops and beds are reconstructed. GENERATED by "
                  "tools/plant_gardens.py (tools/plant_dooryards_1835.py) -- do not hand-edit; re-run the tool. "
                  "Beds are in each garden's frame (u across, v back from the house, metres); plants are "
                  "[e, n, yaw_deg, scale, variant] in local ENU. Drawn by renderers/web/js/gardens.js."),
@@ -223,10 +302,15 @@ def build(grid, inside, edge_dist) -> dict:
         # garden is behind its fence and among houses, and ninety of them reach a kilometre
         "reach_m": 160,
         "ticket": TICKET,
+        "tickets": [TICKET, DOCTOR_TICKET],
         "generated_by": "tools/plant_gardens.py",
         "liberty": LIBERTY,
+        "liberties": [LIBERTY, DOCTOR_LIBERTY],
         "layout_note": ("Each garden's size, place, layout and fence follow its house's class, read off a hash "
-                        "of its lot (tools/generate_dooryard_pickets.py); none is attested."),
+                        "of its lot (tools/generate_dooryard_pickets.py); none of those is attested. "
+                        "The doctor's garden instead uses its existing accepted enclosure and gate path; "
+                        "four reconstructed beds lie north-east of the path, leaving the old ground and "
+                        "walk in place. The newspaper attests the garden alone, not its planting."),
         "crops": {**{k: {"name": v[0], "grade": "reconstructed", "sources": SOURCES, "note": v[1]}
                      for k, v in CROPS.items()}},
         "gardens": gardens,

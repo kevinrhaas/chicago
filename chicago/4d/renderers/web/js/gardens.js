@@ -39,6 +39,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
 import { patchLeafLight } from './leaf-light.js';
+import { packGardenWind, patchGardenWind } from './garden-wind.js';
 
 const CONF = { attested: 0, inferred: 0.5, reconstructed: 1 };
 
@@ -52,6 +53,11 @@ const LEVELS = {
 };
 const LODS = ['near', 'mid', 'far'];
 const STEP_M = 2.5;
+const HYSTERESIS_M = 2;
+const LEVEL_ORDER = Object.freeze({ near: 0, mid: 1, far: 2, none: 3 });
+function cropLevelAt(range, near, mid, far, lowSpec) {
+  return range < near ? (lowSpec ? 'mid' : 'near') : range < mid ? 'mid' : range < far ? 'far' : 'none';
+}
 /** Shadows: the near set casts in full and balanced; a phone casts none. */
 const CAST = { full: true, balanced: true, light: false };
 
@@ -572,18 +578,19 @@ class Buf {
   /** `recolour(c)` (optional) moves every colour written: a season's leaf tint or its dry
    *  stalks. `skip()` (optional) drops a whole leaf card: the leaves a season has not
    *  put out yet, or has let fall. */
-  constructor({ recolour = null, skip = null } = {}) {
-    this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.idx = [];
-    this.recolour = recolour; this.skip = skip;
+  constructor({ recolour = null, skip = null, bend = true } = {}) {
+    this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.idx = []; this.wind = [];
+    this.recolour = recolour; this.skip = skip; this.bend = bend;
   }
   get count() { return this.pos.length / 3; }
-  v(p, n, uv, c) {
+  v(p, n, uv, c, tip = 0, bend = true) {
     if (this.recolour) c = this.recolour(c);
     this.pos.push(p[0], p[1], p[2]);
     const l = Math.hypot(n[0], n[1], n[2]) || 1;
     this.nrm.push(n[0] / l, n[1] / l, n[2] / l);
     this.uv.push(uv[0], uv[1]);
     this.col.push(c[0], c[1], c[2]);
+    this.wind.push(packGardenWind(this.bend && bend, tip));
     return this.count - 1;
   }
   t(a, b, c) { this.idx.push(a, b, c); }
@@ -597,9 +604,14 @@ class Buf {
     const lin = this.col.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     g.setAttribute('color', new THREE.Float32BufferAttribute(lin, 3));
     g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(n).fill(conf), 1));
+    g.setAttribute('aGardenWind', new THREE.Uint8BufferAttribute(this.wind, 1));
     g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingBox();
     g.computeBoundingSphere();
+    // The rooted bend stays inside this envelope; CPU culling sees its motion.
+    const windReach = 0.022 * Math.max(0, g.boundingBox.max.y) ** 2 + 0.028;
+    g.boundingBox.expandByScalar(windReach);
+    g.boundingSphere.radius += windReach;
     return g;
   }
 }
@@ -644,9 +656,10 @@ function leafCard(b, { base, dir, side, len, wid, tile, rise = 0.2, droop = 0.4,
     const c = tint(col, shade);
     const leftNormal = norm(add(n, mul(sv, fold * 0.6)));
     const rightNormal = norm(add(n, mul(sv, -fold * 0.6)));
-    const l = b.v(add(add(p, mul(sv, -half)), [0, 0, 0]), leftNormal, atlasUV(tile, 0, t), c);
-    const m = b.v(add(p, mul(lift, -1)), n, atlasUV(tile, 0.5, t), tint(c, 0.92));
-    const r = b.v(add(p, mul(sv, half)), rightNormal, atlasUV(tile, 1, t), c);
+    const tip = t * t * Math.min(1, len);
+    const l = b.v(add(add(p, mul(sv, -half)), [0, 0, 0]), leftNormal, atlasUV(tile, 0, t), c, tip);
+    const m = b.v(add(p, mul(lift, -1)), n, atlasUV(tile, 0.5, t), tint(c, 0.92), tip);
+    const r = b.v(add(p, mul(sv, half)), rightNormal, atlasUV(tile, 1, t), c, tip);
     ids.push([l, m, r]);
   }
   for (let i = 0; i < segs; i += 1) {
@@ -694,7 +707,7 @@ function polyTube(b, pts, r0, r1, col, k = 4) {
 
 /** An ellipsoid (a melon, a cabbage's head, a hill of earth), with a colour function
  *  over its surface (lat -1..1, lon 0..1) so a rind can be striped or netted. */
-function ellipsoid(b, c, rx, ry, rz, colorAt, { lat = 6, lon = 10, yaw = 0, cutBelow = -1 } = {}) {
+function ellipsoid(b, c, rx, ry, rz, colorAt, { lat = 6, lon = 10, yaw = 0, cutBelow = -1, bend = false } = {}) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const rows = [];
   for (let i = 0; i <= lat; i += 1) {
@@ -708,7 +721,7 @@ function ellipsoid(b, c, rx, ry, rz, colorAt, { lat = 6, lon = 10, yaw = 0, cutB
       const p = [c[0] + lx * cy - lz * sy, c[1] + ly, c[2] + lx * sy + lz * cy];
       const nl = [lx / (rx * rx), ly / (ry * ry), lz / (rz * rz)];
       const n = [nl[0] * cy - nl[2] * sy, nl[1], nl[0] * sy + nl[2] * cy];
-      ring.push(b.v(p, n, [0, 0], colorAt(sinP, j / lon)));
+      ring.push(b.v(p, n, [0, 0], colorAt(sinP, j / lon), 0, bend));
     }
     rows.push(ring);
   }
@@ -813,7 +826,7 @@ export const CROPS = {
       const pumpkin = r() < 0.34;
       for (const [du, dv] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         const off = [du * S / 2 + (r() - 0.5) * 0.1, 0, dv * S / 2 + (r() - 0.5) * 0.1];
-        const at = (b) => ({ v: (p, n, uv, c) => b.v([off[0] + p[0], p[1] * hgt, off[2] + p[2]], n, uv, c),
+        const at = (b) => ({ v: (p, n, uv, c, tip, bend) => b.v([off[0] + p[0], p[1] * hgt, off[2] + p[2]], n, uv, c, tip, bend),
           t: (x, y, z) => b.t(x, y, z), skip: b.skip });
         CROPS.corn(at(lb), at(sb), r, hillLod, null, look);
       }
@@ -945,7 +958,7 @@ export const CROPS = {
       }
     }
     // the odd white flower left late
-    if (near && r() < 0.4) ellipsoid(sb, [0.05, 0.62, 0.02], 0.025, 0.012, 0.025, () => [0.9, 0.88, 0.82], { lat: 2, lon: 5 });
+    if (near && r() < 0.4) ellipsoid(sb, [0.05, 0.62, 0.02], 0.025, 0.012, 0.025, () => [0.9, 0.88, 0.82], { lat: 2, lon: 5, bend: true });
   },
 
   /** Melon or cucumber hill: vines running out over the bed, leaves held up off it, and
@@ -1113,7 +1126,7 @@ export const CROPS = {
       if (near && r() < 0.35 && !look.stage) {
         const p = mul(mid, 1.1);
         const red = kind === 'gooseberry' ? [0.5, 0.55, 0.25] : [0.55, 0.06, 0.06];
-        for (let k = 0; k < 4; k += 1) ellipsoid(sb, add(p, [0, -0.02 - k * 0.018, 0.01 * k]), 0.008, 0.008, 0.008, () => red, { lat: 2, lon: 4 });
+        for (let k = 0; k < 4; k += 1) ellipsoid(sb, add(p, [0, -0.02 - k * 0.018, 0.01 * k]), 0.008, 0.008, 0.008, () => red, { lat: 2, lon: 4, bend: true });
       }
     }
   },
@@ -1400,8 +1413,10 @@ export function growTemplate(kind, variant, lod, conf, season = 'summer') {
   const lb = new Buf({
     recolour: tintBy ? (c) => [c[0] * tintBy[0], c[1] * tintBy[1], c[2] * tintBy[2]] : null,
     skip: drop ? () => drop() >= keep : null,
+    // The bean's leaves move on their petioles, not off their rigid pole.
+    bend: kind !== 'pole_bean',
   });
-  const sb = new Buf({ recolour: look.dry ? recolourDry(look.dry) : null });
+  const sb = new Buf({ recolour: look.dry ? recolourDry(look.dry) : null, bend: kind !== 'pole_bean' });
   CROPS[builder](lb, sb, rng(strSeed(`${kind}:${variant}`)), lod, arg, look);
   return { leaves: lb.count ? lb.geometry(conf) : null, solid: sb.count ? sb.geometry(conf) : null,
     tris: (lb.idx.length + sb.idx.length) / 3 };
@@ -1589,6 +1604,7 @@ export async function createGardens({
   const summerAs = SEASON_CROPS[doc.summer_stage] ? doc.summer_stage : 'summer';
   const lookSeason = () => (seasonNow === 'summer' ? summerAs : seasonNow);
   const cropDisposers = [];
+  const flutter = { value: detail === 'light' ? 0 : 1 };
 
   /** T-3460: the walks and beds take the season's snow as the yards' do (main.js
    *  YARD_SEASON_KIND): a bed's loam as a garden bed, a walk as trodden earth. */
@@ -1723,7 +1739,16 @@ export async function createGardens({
           && vMapUv.y > ${(fv0 - 0.001).toFixed(4)} && vMapUv.y < ${(fv1 + 0.001).toFixed(4)}) discard;`);
     };
     leafDepth.customProgramCacheKey = () => 'garden-leaf-depth-t3498';
-    cropDisposers.push(() => { leafMat.dispose(); solidMat.dispose(); leafDepth.dispose(); });
+    const leafDistance = new THREE.MeshDistanceMaterial({ map: atlas, alphaTest: LEAF_CUTOFF, side: THREE.DoubleSide });
+    leafDistance.onBeforeCompile = leafDepth.onBeforeCompile;
+    leafDistance.customProgramCacheKey = () => 'garden-leaf-distance-t3866';
+    const solidDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    const solidDistance = new THREE.MeshDistanceMaterial();
+    for (const mat of [leafMat, leafDepth, leafDistance]) patchGardenWind(mat, { leaves: true, flutter });
+    for (const mat of [solidMat, solidDepth, solidDistance]) patchGardenWind(mat);
+    cropDisposers.push(() => {
+      for (const mat of [leafMat, solidMat, leafDepth, leafDistance, solidDepth, solidDistance]) mat.dispose();
+    });
 
     // every plant that stands in this season, in world space
     for (const g of gardens) {
@@ -1764,6 +1789,9 @@ export async function createGardens({
     solids = new THREE.BatchedMesh(Math.max(1, n), Math.max(3, solidV), Math.max(3, solidI), solidMat);
     leaves.name = 'garden-crops:leaves'; solids.name = 'garden-crops:solid';
     leaves.customDepthMaterial = leafDepth;
+    leaves.customDistanceMaterial = leafDistance;
+    solids.customDepthMaterial = solidDepth;
+    solids.customDistanceMaterial = solidDistance;
     for (const b of [leaves, solids]) { b.receiveShadow = true; b.perObjectFrustumCulled = true; b.sortObjects = false; }
     for (const [key, t] of templates) {
       geoIds.set(key, {
@@ -1854,7 +1882,9 @@ export async function createGardens({
       // garden's single plant does, so the forks field grows its hills only round the eye)
       const nearR = pl.rings ? Math.min(L.near, pl.rings.near) : L.near;
       const midR = pl.rings ? Math.min(L.mid, pl.rings.mid) : L.mid;
-      const level = d < nearR ? (lowSpec ? 'mid' : 'near') : d < midR ? 'mid' : d < L.far ? 'far' : 'none';
+      let level = cropLevelAt(d, nearR, midR, L.far, lowSpec);
+      if (LEVEL_ORDER[level] > LEVEL_ORDER[pl.level])
+        level = cropLevelAt(Math.max(0, d - HYSTERESIS_M), nearR, midR, L.far, lowSpec);
       if (level !== pl.level) {
         const ids = level === 'none' ? null : geoIds.get(`${pl.kind}:${pl.variant}:${level}`);
         if (pl.leafId >= 0) {
@@ -1904,6 +1934,7 @@ export async function createGardens({
   out.setDetail = (d) => {
     if (!LEVELS[d] || d === current) return;
     current = d; stats.detail = d;
+    flutter.value = d === 'light' ? 0 : 1;
     if (!lowSpec && leaves?.material) {
       const m=leaves.material, bump=d==='light'?null:m.map;
       if (m.bumpMap!==bump) { m.bumpMap=bump; m.needsUpdate=true; }

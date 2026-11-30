@@ -60,6 +60,13 @@ skewed (17 stood up to 0.38 m on the walk; 79 added fronts, was 81) and its `--c
 it and `build_1871_directory_fronts.py` have measured rows in `tools/writer_inventory.json`. **Not lettered**:
 the Clinton and Mather drug store and rows: neither Edwards' 1871 directory nor his 1871 census directory
 lists a druggist or a numbered occupant there.
+## T-3866 — Living gardens, seasonal vines and coherent wind (29 November 2026)
+
+Existing kitchen gardens, fields and backyard crops join the same traveling gust as the trees, with rooted soil/supports and cheaper fine motion on Light. Grown trees use a consistent world wind direction despite their planting rotation and scale; attached wall vines retain their wall-clearance rule. Wild grape and creeper follow seasonal crown coverage rather than retaining July leaves and fruit. The accepted Wabansia doctor's garden receives declared reconstructed period crops, preserving existing gardens, fences and paths.
+
+The reported green globe at 1824 Prairie exposed a clipped shrub's opaque, flat-colored crown body in the wood mesh. Clipped ornamentals now use masked leaf sprays for that interior, retaining their supporting branches and clipped envelope. Their foliage shares the existing color/shadow, seasonal and fire/reset paths; close review of both actual shrubs across seasons and graphics tiers is required before merge.
+
+K13 conservatory foliage retains its indoor exposure through batching and stays free of outdoor winter snow; matching outdoor materials retain their season treatment. The [coverage dossier](RESEARCH/flora-living-3866/README.md) inventories all four supported years, including deadwood, horizon timber, tubs, turf and fire scorch, and records the missing Water Tower shrub beds, orchard growth, lawn/understory, architectural ivy, weather and close-detail gaps. Existing 1871 fire/rewind behavior, dated tree phenology, evergreen crowns, and seasonal ornamental recipes remain part of qualification. Complete original Native, published desktop/phone smoke, unchanged performance policies and source-bound walking-height review are required; the PR and evidence repository record their results. No claim of perfect detail or a completed period-photo placement audit is made.
 ## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
 
 The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt
