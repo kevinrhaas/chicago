@@ -188,6 +188,8 @@ const COVERAGE = [
   ['renderers/web/js/costs-data.js', NONE, 'the admin console\'s cost and keys data: test_console_costs.mjs'],
   ['renderers/web/js/console-archive.js', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/js/console-report.js', NONE, 'the admin console\'s archive and report numbers: test_console_archive.mjs'],
+  ['renderers/web/js/console-audit.js', NONE, 'the admin console\'s audit log: test_console_control.mjs'],
+  ['renderers/web/js/control-store.js', NONE, 'the admin console\'s blocks, erasures and audit rows: test_console_control.mjs'],
   ['renderers/web/js/visitors.js', NONE, 'the admin console\'s data helpers: test_console.mjs'],
   ['renderers/web/css/console.css', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/vendor/MANIFEST', NONE, 'the vendored-code register: prose, never fetched'],
