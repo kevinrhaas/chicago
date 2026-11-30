@@ -71,6 +71,7 @@
  * L-frockcoat-3553).
  */
 import * as THREE from 'three';
+import { cutGeometry } from './human-cut.js';
 
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const materialName = (m) => (Array.isArray(m.material) ? m.material[0] : m.material)?.name ?? '';
@@ -91,7 +92,7 @@ export const WAIST = Object.freeze({ squeeze: 0.5, up: 0.12, down: 0.08, gap: 0.
  * over the foot of the shirt front, `slope` out per metre up, `showWaistcoat` inside the coat's
  * edge at least; cloth inside an opening folded `sink` behind what lies under it, its edge
  * turning over `band`; the lapels kept `lift` over the coat they are moved onto. */
-export const FRONT = Object.freeze({ widen: 0.006, apexAboveShirt: 0.012, slope: 0.9, showWaistcoat: 0.006, sink: 0.008, band: 0.008, rise: 0.08, collarFade: 0.06, lift: 0.005 });
+export const FRONT = Object.freeze({ inShirt: 0.01, widen: 0.006, apexAboveShirt: 0.012, slope: 0.9, showWaistcoat: 0.006, sink: 0.008, band: 0.008, rise: 0.08, collarFade: 0.06, lift: 0.005 });
 /** 4. The collar raised `raise` behind and at the sides, nothing within `frontDeg` of the
  * front (the jaw), in full past `fullDeg`; the band under the top edge that stretches. */
 export const COLLAR = Object.freeze({ raise: 0.018, frontDeg: 35, fullDeg: 75, band: 0.035, colour: Object.freeze([0.8, 0.8, 0.78]) });
@@ -252,6 +253,25 @@ function surfaceField(ly, keep, cell = 0.008) {
     return sw > 1e-6 ? sz / sw : NaN;
   };
 }
+/** Whether a layer's front (its faces at Z > 0) covers (x, y) seen from in front: its faces
+ * rasterised into `cell` squares. */
+function frontCover(ly, cell) {
+  const a = ly.mesh.geometry.index.array, cells = new Set(), key = (ix, iy) => ix * 100003 + iy;
+  for (let t = 0; t < a.length; t += 3) {
+    const i = a[t], j = a[t + 1], k = a[t + 2];
+    if (ly.Z[i] <= 0 || ly.Z[j] <= 0 || ly.Z[k] <= 0) continue;
+    const x0 = Math.floor(Math.min(ly.X[i], ly.X[j], ly.X[k]) / cell), x1 = Math.floor(Math.max(ly.X[i], ly.X[j], ly.X[k]) / cell);
+    const y0 = Math.floor(Math.min(ly.Y[i], ly.Y[j], ly.Y[k]) / cell), y1 = Math.floor(Math.max(ly.Y[i], ly.Y[j], ly.Y[k]) / cell);
+    const ax = ly.X[i], ay = ly.Y[i], ux = ly.X[j] - ax, uy = ly.Y[j] - ay, vx = ly.X[k] - ax, vy = ly.Y[k] - ay, den = ux * vy - vx * uy;
+    if (Math.abs(den) < 1e-12) continue;
+    for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+      const px = (cx + 0.5) * cell - ax, py = (cy + 0.5) * cell - ay;
+      const b1 = (px * vy - vx * py) / den, b2 = (ux * py - px * uy) / den, m = 0.5 * cell / Math.sqrt(Math.abs(den));
+      if (b1 >= -m && b2 >= -m && b1 + b2 <= 1 + m) cells.add(key(cx, cy));
+    }
+  }
+  return (x, y) => cells.has(key(Math.floor(x / cell), Math.floor(y / cell)));
+}
 /** Open (boundary) edges of a mesh, by welded group, as pairs of a representative vertex. */
 function openEdges(ly) {
   const { gid } = groupsOf(ly), a = ly.mesh.geometry.index.array, W = 4194304, edges = new Map();
@@ -370,19 +390,22 @@ function openFront({ body, lapels, waistcoat, shirt }, fr) {
   for (let i = 0; i < shirt.n; i++) if (shirt.Z[i] > 0 && Math.abs(shirt.X[i]) < 0.03 * s && shirt.Y[i] > 0.25 * s) shirtFoot = Math.min(shirtFoot, shirt.Y[i]);
   const apex = shirtFoot + FRONT.apexAboveShirt * s;
   const WE = (y) => Math.min(FRONT.slope * (y - apex), NE(y) - FRONT.showWaistcoat * s);
-  const shirtTop = heightField([shirt], (ly, i) => ly.Z[i] > 0);
-  // The waistcoat's V: what lies inside it folds back behind the shirt.
-  let wcMoved = 0;
-  for (let i = 0; i < waistcoat.n; i++) {
-    const y = waistcoat.Y[i], x = Math.abs(waistcoat.X[i]);
-    if (waistcoat.Z[i] <= 0 || y < apex || y > topFront + 0.02 * s) continue;
-    const e = WE(y); if (!(e > 0)) continue;
-    const w = 1 - smooth((x - (e - band)) / band); if (!(w > 1e-3)) continue;
-    const h = shirtTop(waistcoat.X[i], y); if (!(h > -Infinity)) continue;
-    const z = Math.min(waistcoat.Z[i], h - sink);
-    if (!(z < waistcoat.Z[i] - 1e-5)) continue;
-    waistcoat.Z[i] += (z - waistcoat.Z[i]) * w; waistcoat.moved[i] = 1; wcMoved++;
+  // The waistcoat's V: cut clean along its line after the write-back (human-cut.js). Folded
+  // back behind the shirt, as it was, its edge showed where the two surfaces crossed, face by
+  // face, in teeth ("the collar of the coats often have a jagged end", the owner, 2026-11-29).
+  // ...never wider than the shirt front under it (it ends short of the coat's edge under the
+  // collar, and the skin showed there in a notch each side): the shirt's front, rasterised in
+  // front view, read out from the middle at each height, the narrower side, evened up the V.
+  const cover = frontCover(shirt, 0.002 * s), rows = [];
+  for (let y = apex - 0.01 * s; y <= topFront + 0.06 * s; y += 0.004 * s) {
+    let w = Infinity;
+    for (const side of [1, -1]) { let x = 0; while (x < 0.2 * s && cover(side * x, y)) x += 0.002 * s; w = Math.min(w, x); }
+    rows.push([y, w]);
   }
+  for (let it = 0; it < 4; it++) { const T = rows.map((r) => r[1]); for (let k = 1; k + 1 < rows.length; k++) rows[k][1] = Math.min(T[k], 0.25 * T[k - 1] + 0.5 * T[k] + 0.25 * T[k + 1]); }
+  const shirtHalf = table(rows), VE = (y) => Math.min(WE(y), shirtHalf(y) - FRONT.inShirt * s);
+  const vOf = (i) => (waistcoat.Z[i] <= 0 || waistcoat.Y[i] < apex - 0.01 * s ? 1 : (() => { const e = VE(waistcoat.Y[i]); return Number.isFinite(e) ? Math.abs(waistcoat.X[i]) - e : 1; })());
+  const wcMoved = 0;
   // The coat's widened opening: what lies inside the new edge folds back behind the waistcoat or shirt.
   const under = heightField([shirt, waistcoat], (ly, i) => ly.Z[i] > 0);
   const coatFront = surfaceField(body, (i) => body.Z[i] > 0.05 * s && Math.abs(body.X[i]) < 0.2 * s);
@@ -411,7 +434,7 @@ function openFront({ body, lapels, waistcoat, shirt }, fr) {
     if (top > -Infinity) lapels.Z[i] = Math.max(lapels.Z[i], top + FRONT.lift * s);
     lapels.moved[i] = 1; lapMoved++;
   }
-  return { button, topFront, shirtFoot, apex, widen_m: FRONT.widen * s, moved: { waistcoat: wcMoved, coat: coatMoved, lapels: lapMoved } };
+  return { button, topFront, shirtFoot, apex, widen_m: FRONT.widen * s, moved: { waistcoat: wcMoved, coat: coatMoved, lapels: lapMoved }, vOf };
 }
 
 // ---- 4. collar ------------------------------------------------------------------------------
@@ -726,6 +749,7 @@ export function fitFrockCoatLevel(meshes, assetId = null, lod = 0) {
   report.front = openFront(L, fr);
   report.collar = standCollar(L.shirt, fr);
   for (const k of ['skirts', 'body', 'lapels', 'waistcoat', 'shirt', 'trousers']) if (L[k]) writeBack(L[k], fr);
+  if (report.front?.vOf) { const { vOf } = report.front; delete report.front.vOf; report.front.cut = cutGeometry(by.waistcoat.geometry, vOf); }
   report.whitened = whiten(by.shirt);
   // 6, 7. In silk, appended to the silk tie's own mesh (same skeleton, its bones by name if not the same object).
   report.facing = null; report.buttons = null;

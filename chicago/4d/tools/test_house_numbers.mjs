@@ -32,7 +32,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
 }`)}`, import.meta.url);
 
 const THREE = await import('three');
-const { createHouseNumbers, numberQuads, drawAtlas, REACH_M, EMISSIVE } = await import('../renderers/web/js/house-numbers.js');
+const { createHouseNumbers, numberQuads, drawAtlas, REACH_M, EMISSIVE, emissiveAt } = await import('../renderers/web/js/house-numbers.js');
 
 // A canvas that measures each figure 0.55 of the font's size and paints nothing.
 const fakeDocument = {
@@ -157,6 +157,26 @@ check('each hand its own atlas row; a number samples only its own; not lamp-brig
   const used = new Set(doc.numbers.map((r) => r.hand));
   assert.ok(used.size >= 4, `only ${used.size} hands used on the street`);
   assert.ok(layer.census.hands && Object.keys(layer.census.hands).length === used.size, 'census counts each hand');
+});
+
+// T-3816 (the owner, 2026-11-29): white figures glowed on a dark door at night, and a burnt house's
+// number hung in the air over its ashes.
+check('by night the figures have no light of their own: only a lamp or a fire shows them', () => {
+  assert.equal(emissiveAt(1), EMISSIVE, 'by day, the trace');
+  assert.ok(emissiveAt(0) === 0, 'by night, none');
+  assert.ok(emissiveAt(0.5) < emissiveAt(0.8), 'it fades with the light');
+});
+check('a house the fire has burned takes its number with it; null puts them back', () => {
+  const pos = layer.mesh.geometry.getAttribute('position');
+  const before = Float32Array.from(pos.array);
+  const first = doc.numbers.find((r) => buildings.matrixOf(r.structure)).structure;
+  assert.equal(layer.setGone((id) => id === first), doc.numbers.filter((r) => r.structure === first).length);
+  let folded = 0;
+  for (let i = 0; i < pos.array.length; i += 3) if (pos.array[i] === 0 && pos.array[i + 1] === 0 && pos.array[i + 2] === 0 && before[i + 1] !== 0) folded++;
+  assert.ok(folded > 0 && folded < pos.array.length / 3, 'its figures fold away, the others stay');
+  layer.setGone(null);
+  assert.deepEqual(Array.from(pos.array), Array.from(before), 'every figure back where it was');
+  assert.equal(layer.census.gone, 0);
 });
 
 const empty = await createHouseNumbers({ buildings });

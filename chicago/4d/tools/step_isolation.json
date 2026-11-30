@@ -6038,6 +6038,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fire_collapse.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fire_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7362,6 +7366,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_street_canopy_t3885.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_street_confidence.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7479,6 +7487,10 @@
       "wrote_ignored": []
     },
     "tools/test_today_view.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_touch_release.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
