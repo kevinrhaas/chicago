@@ -1,6 +1,6 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-3889: host the five time-portal cues' deliveries (2026-11-29); clear host after the run",
+  "request": "T-3889: host the five time-portal cues' deliveries, re-encoded to loop from full strength (2026-11-30); clear host after the run",
   "cues": "",
   "max_usd": 0,
   "host": [

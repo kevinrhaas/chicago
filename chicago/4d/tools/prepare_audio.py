@@ -145,12 +145,16 @@ def score_jaunts(encode=True):
             secs = np.sqrt(np.mean(pcm[:len(pcm) // sr * sr].reshape(-1, sr, 2) ** 2, axis=(1, 2))) + 1e-9
             level = 20 * np.log10(secs)
             body_end = (int(np.flatnonzero(level >= np.median(level) - 8)[-1]) + 1) * sr
-            body = pcm[:body_end]
+            # T-3889: a cue that leads rather than sits under a voice can open on a quiet build;
+            # looped, that build would be a lull every pass, so it starts at its first whole
+            # second within 8 dB of the median, as its end is cut.
+            body_start = int(np.flatnonzero(level >= np.median(level) - 8)[0]) * sr if cue.get('loop_from_full') else 0
+            body = pcm[body_start:body_end]
             seam = int(SCORE_SEAM_S * sr)
             t = np.linspace(0, np.pi / 2, seam, dtype=np.float32)[:, None]
             pcm = body[seam:].copy()
             pcm[-seam:] = body[-seam:] * np.cos(t) + body[:seam] * np.sin(t)
-            shape = f'leading silence and closing fade cut ({len(body) / sr:.1f} s body); tail crossfaded {SCORE_SEAM_S:.0f} s equal-power into the head for a seamless loop'
+            shape = f'leading silence{" and quiet opening build" if body_start else ""} and closing fade cut ({len(body) / sr:.1f} s body); tail crossfaded {SCORE_SEAM_S:.0f} s equal-power into the head for a seamless loop'
         else:
             pcm = pcm[:min(len(pcm), int(loud[-1] - loud[0]) + 1 + int(SCORE_TAIL_S * sr))].copy()
             fade = int(.25 * sr)

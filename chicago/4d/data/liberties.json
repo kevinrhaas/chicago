@@ -80896,7 +80896,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-20",
-      "revised": "2026-11-27",
+      "revised": "2026-11-29",
       "fields": [
         {
           "label": "Decision",
@@ -80905,6 +80905,10 @@
         {
           "label": "Every jaunt (revised 2026-11-27, and)",
           "text": "the owner: *\"every jaunt should have music, pull from the existing library and let me know if you need anything to fill in\"*, then, of thirteen new cues made for 1835, 1871 and the scandal jaunts, *\"These are all fine\"*. Every jaunt of every year now has music. 1835 has its own opening and closing (the fixed fanfare phrase and cadence around a fiddle, fife and keyed-bugle bed) and three beds, for the town, the river and the trades; 1871 has its own opening and closing, a bed for the wooden city and one for the inquiry into the fire's start, and the Great Fire three movements of its own (rising from the barn to the river, the inferno through the business district and the North Side, the ruins at the last refuges), closing on the 1812 Remembrance theme as the battle does. The scandal jaunts have their own bed. Like the rest, these are newly made, not period music; which movement plays at which stop of the fire is ours."
+        },
+        {
+          "label": "The time portal (revised 2026-11-29)",
+          "text": "the owner asked for *\"dramatic and exciting music for the time travel sequences based on year\"*, chose to have it made, and of the five cues made said *\"go ahead and implement them\"*. The arrival's trip plays five cues of its own (`score-portal-now`, `-1904`, `-1871`, `-1835`, `-1812`), one for each stretch of years the ticker passes (the walkthrough's time portal code era bands), each the Portage hook driven hard in that stretch's instrument colours: a modern orchestra for the present, ragtime piano for the Avenue years, a saxhorn band and bells for the wooden city, fiddle, fife and keyed bugle for the river town, and for the fort a Métis fiddle, harp and cedar flute, written as wonder and open water and never a battle. They are generated whole from their plans; no part is cut from the owner's fixed recording. Like the rest, they are newly made, not period music; which cue plays over which years is ours."
         },
         {
           "label": "Re-opens on",
@@ -80916,12 +80920,13 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-27."
+          "text": "2026-11-29."
         }
       ],
       "work_refs": [
         "T-3809",
         "T-3811",
+        "T-3889",
         "T-3710"
       ]
     },

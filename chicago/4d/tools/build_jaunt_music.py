@@ -61,7 +61,8 @@ CUES = {
     'fire-3-ruins': ('61-fire-3-ruins.mp3', '1871', 'The Fire III: Ruins', 'bed', -23),
     # T-3889 (the owner, 2026-11-29: "go ahead and implement them"): the arrival's time portal,
     # one cue per stretch of the trip (js/transit-music.js). Not under a voice, so they lead at
-    # an opening's level; each loops seamlessly, as a bed does, for a load longer than a minute.
+    # an opening's level; each loops seamlessly, as a bed does, for a load longer than a minute,
+    # from its first full-strength second, so a pass never dips back into the opening build.
     'portal-now': ('62-portal-now.mp3', 'now', 'Time Portal: the Present', 'bed', -20),
     'portal-1904': ('63-portal-1904.mp3', '1904', 'Time Portal: the Avenue Years', 'bed', -20),
     'portal-1871': ('64-portal-1871.mp3', '1871', 'Time Portal: the Wooden City', 'bed', -20),
@@ -148,7 +149,7 @@ def build():
         cues[cid] = {'file': ORIGINALS + file, 'era': era, 'title': title, 'role': role, 'lufs': lufs,
             'loop': role == 'bed', **({'keep_last_s': tail[0]} if tail else {}),
             **({'selected': '2026-11-27 (T-3811)'} if cid in T3811 else {}),
-            **({'selected': '2026-11-29 (T-3889)', 'provenance': PORTAL_PROVENANCE} if cid in T3889 else {})}
+            **({'selected': '2026-11-29 (T-3889)', 'provenance': PORTAL_PROVENANCE, 'loop_from_full': True} if cid in T3889 else {})}
     rows = []
     for jid, plan in PLANS.items():
         doc = docs.get(jid)
