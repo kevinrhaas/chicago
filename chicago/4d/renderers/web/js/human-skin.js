@@ -77,7 +77,7 @@ export function surfaceFor(material) {
   return null;
 }
 
-const KEY = { skin: 'chicago-skin-v3', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
+const KEY = { skin: 'chicago-skin-v4', hair: 'chicago-hair-v1', sclera: 'chicago-sclera-v2', eyeEnvironment: 'chicago-eye-environment-v1', iris: 'chicago-iris-v1' };
 
 // three r185 uses scene.environmentIntensity instead of a material's intensity
 // when its environment comes from the scene. Preserve our skin/eye fill without
@@ -102,6 +102,22 @@ function watchEnvironment(mesh) {
     if (uniform) uniform.value = material.envMap === null && scene?.environment && Number.isFinite(material.envMapIntensity)
       ? material.envMapIntensity : 1;
   };
+}
+
+/** Give an added photographic hair layer the same sky-fill policy as its skin.
+ * r185 otherwise substitutes scene intensity for the material's own scale. The
+ * shared sky texture stays scene-owned; no per-person environment is allocated. */
+export function bindEnvironmentFill(mesh, scale = SKIN.environment) {
+  const material=mesh?.material;
+  if(!material?.isMeshStandardMaterial||material.userData.chiHumanEnvironment)return;
+  const uniforms={chiEnvironmentScale:{value:1}};
+  material.envMapIntensity=scale;
+  chain(material,'chicago-photo-hair-environment-v1',uniforms,shader=>{
+    shader.fragmentShader=ENVIRONMENT_DECLARE+shader.fragmentShader
+      .replace('#include <envmap_physical_pars_fragment>',environmentLighting);
+  });
+  patched.set(material,uniforms);material.userData.chiHumanEnvironment=uniforms;
+  watchEnvironment(mesh);
 }
 
 // Shared: the bind pose in metres, and a small value noise.
@@ -301,6 +317,7 @@ uniform vec4 chiLikeFrontTo;    // toward where the picture was taken from (bind
 uniform sampler2D chiFaceLib;   // the library's sheet of faces (FACE_LIBRARY), or nothing
 uniform vec4 chiFaceLibAt;      // this person's face on it: where its box's corner lies (xy), and the sheet's share for one unit of the body's map (zw)
 uniform vec4 chiFaceLibGain;    // RGB gain; w: 0 waiting, 1 stock face, 2 photograph
+uniform vec4 chiFaceLibTone;    // colour photo's own skin albedo; w: use for native exposed skin
 uniform vec4 chiFaceLibMask;    // centre.xy, half extent.zw, in the body's UVs
 uniform vec2 chiFaceLibEdge;    // rounded corner radius, feather
 uniform vec3 chiSkinEven;       // what the body's skin is multiplied by to be the skin the person wears on every body (skinEven)
@@ -359,6 +376,16 @@ const SKIN_COLOR = `
     float spot = smoothstep( 0.80, 0.93, chiSkinNoise( p * 420.0 + 7.7 ) ) * clamp( 1.5 - pix * 420.0, 0.0, 1.0 );
     // T-3553: a person drawn on bodies of more than one skin wears one of them on all (skinEven).
     vec3 c = diffuseColor.rgb * chiSkinEven;
+    // T-3881: the native neck/hands must not keep the stock map's orange hue
+    // beside a pinker or deeper colour reference. Keep bounded native value
+    // variation in the photograph's own measured complexion. Geometry and
+    // ordinary scene lighting still supply shadows; no texture is added.
+    if ( chiFaceLibTone.w > 0.5 ) {
+      vec3 target = chiFaceLibTone.rgb * diffuse;
+      vec3 luminance = vec3( 0.2126, 0.7152, 0.0722 );
+      float value = dot( c, luminance ) / max( dot( target, luminance ), 1e-4 );
+      c = target * clamp( value, 0.85, 1.15 );
+    }
     // T-3553: a face from the library in place of the body's own (FACE_LIBRARY), in the
     // person's complexion. First of all, so the lips, the age and the brows below work on it.
     float photoCoverage = 0.0;
@@ -714,6 +741,7 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLib: { value: null },
     chiFaceLibAt: { value: new THREE.Vector4() },
     chiFaceLibGain: { value: new THREE.Vector4(1, 1, 1, 0) },
+    chiFaceLibTone: { value: new THREE.Vector4() },
     chiFaceLibMask: { value: new THREE.Vector4(...FACE_LIBRARY.centre, ...FACE_LIBRARY.half) },
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
@@ -993,11 +1021,9 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
     };
     const x0 = Math.min(U[0][0], D[0][0]), x1 = Math.max(U[U.length - 1][0], D[D.length - 1][0]);
     const c = eye(side > 0 ? 'eye_l' : 'eye_r');
-    // The angle about the eye's centre, in the plane of up and forward.
-    const angle = (y, z) => Math.atan2(y - c[1], z - c[2]);
     for (let i = 0; i < n; i++) {
       const x = L[3 * i], y = L[3 * i + 1], z = L[3 * i + 2], ax = Math.abs(x);
-      let d = [0, 0, 0], th = 0;
+      let d = [0, 0, 0];
       if (Math.sign(x) === side && ax > x0 - BLINK.corner_cm && ax < x1 + BLINK.corner_cm && z > c[2] - .2 && Math.abs(y - c[1]) < 2.5) {
         const u = at(U, ax), l = at(D, ax), meetY = l[1] + BLINK.meet * (u[1] - l[1]);
         const wc = 1 - smooth(0, BLINK.corner_cm, Math.max(x0 - ax, ax - x1, 0));
@@ -1005,12 +1031,16 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
         const edge = upper ? u : l, h = upper ? y - u[1] : l[1] - y;
         const w = (1 - smooth(0, upper ? BLINK.upper_cm : BLINK.lower_cm, Math.max(0, h))) * wc;
         if (w > 0) {
-          const r = Math.hypot(edge[1] - c[1], edge[2] - c[2]);
-          const shut = Math.atan2(meetY - c[1], Math.sqrt(Math.max(0, r * r - (meetY - c[1]) ** 2))) - angle(edge[1], edge[2]);
-          // Turned about the eye's centre by the edge's own turn, scaled down away from it.
-          th = shut * w;
-          const cs = Math.cos(th), sn = Math.sin(th), dy = y - c[1], dz = z - c[2];
-          d = [0, dz * sn + dy * cs - dy, dz * cs - dy * sn - dz];
+          // T-3864: the lid has thickness. Turning its outer rim by the
+          // inner margin's angle drives the upper rim through the lower one.
+          // Move every depth of the margin to one seam, retaining each
+          // vertex's own radius about the globe. Rows above/below remain
+          // ordered; the small overhanging rim cannot cross the seam.
+          const dy = y - c[1], dz = z - c[2];
+          const marginY = meetY + (upper ? 1 : -1) * Math.max(0, h);
+          const moveY = (marginY - y) * w, nextY = dy + moveY;
+          const nextZ = Math.sign(dz || 1) * Math.sqrt(Math.max(0, dy * dy + dz * dz - nextY * nextY));
+          d = [0, moveY, nextZ - dz];
         }
       }
       v.copy(f.y).multiplyScalar(d[1] / 100).addScaledVector(f.z, d[2] / 100).applyMatrix3(back);
@@ -1351,6 +1381,12 @@ function lookOf(mesh, root, { age = null, person = null, year = null } = {}) {
   // ...or, for a person with none, the face the library gave them (FACE_LIBRARY); it keeps
   // only `lines` of the drawn age lines, an older atlas having painted its own.
   const lib = like ? null : libraryFaceLayout(root.userData?.chiFaceSkin);
+  const photo = root.userData?.chiPhotoFace;
+  const tone = photo && !photo.historical?.monochrome ? photo.tone_rgb : null;
+  if (lib && Array.isArray(tone) && tone.length === 3 && tone.every(v => Number.isFinite(v) && v > 0)) {
+    lib.bodyTone = tone.slice();
+    lib.key += `|tone:${tone.join(',')}`;
+  }
   const a = (Number.isFinite(age) ? Math.min(1, Math.max(0, (age - AGE.from) / (AGE.full - AGE.from))) : 0) * (lib?.lines ?? 1);
   const style = person || year ? hairFor(person, year) : null;
   const fine = !root.userData?.chiPhotoFace && style?.facial?.some(k => BROW.pieces.includes(k));
@@ -1619,6 +1655,7 @@ export function libraryFaceLayout(face) {
 function setLibraryFace(uniforms, lib) {
   const gain = uniforms.chiFaceLibGain.value;
   gain.set(...(lib?.gain ?? [1, 1, 1]), 0);
+  uniforms.chiFaceLibTone.value.set(...(lib?.bodyTone ?? [0, 0, 0]), lib?.bodyTone ? 1 : 0);
   uniforms.chiFaceLibAt.value.set(...(lib?.at ?? [0, 0, 0, 0]));
   uniforms.chiFaceLib.value = null;
   const mask = lib?.mask ?? FACE_LIBRARY;

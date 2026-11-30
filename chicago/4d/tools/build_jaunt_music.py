@@ -59,6 +59,15 @@ CUES = {
     'fire-1-rising': ('59-fire-1-rising.mp3', '1871', 'The Fire I: Rising', 'bed', -23),
     'fire-2-inferno': ('60-fire-2-inferno.mp3', '1871', 'The Fire II: Inferno', 'bed', -23),
     'fire-3-ruins': ('61-fire-3-ruins.mp3', '1871', 'The Fire III: Ruins', 'bed', -23),
+    # T-3889 (the owner, 2026-11-29: "go ahead and implement them"): the arrival's time portal,
+    # one cue per stretch of the trip (js/transit-music.js). Not under a voice, so they lead at
+    # an opening's level; each loops seamlessly, as a bed does, for a load longer than a minute,
+    # from its first full-strength second, so a pass never dips back into the opening build.
+    'portal-now': ('62-portal-now.mp3', 'now', 'Time Portal: the Present', 'bed', -20),
+    'portal-1904': ('63-portal-1904.mp3', '1904', 'Time Portal: the Avenue Years', 'bed', -20),
+    'portal-1871': ('64-portal-1871.mp3', '1871', 'Time Portal: the Wooden City', 'bed', -20),
+    'portal-1835': ('65-portal-1835.mp3', '1835', 'Time Portal: the River Town', 'bed', -20),
+    'portal-1812': ('66-portal-1812.mp3', '1812', 'Time Portal: the Fort', 'bed', -20),
 }
 
 # The battle: April to the eve of the march builds; the march out of the gate; the fight at
@@ -71,6 +80,14 @@ O12, C12, O04, C04 = 'jaunt-opening-1812', 'jaunt-closing-1812', 'jaunt-opening-
 T3811 = {'bed-1904-scandal', 'jaunt-opening-1835', 'jaunt-closing-1835', 'bed-1835-town', 'bed-1835-river',
     'bed-1835-trades', 'jaunt-opening-1871', 'jaunt-closing-1871', 'bed-1871-city', 'bed-1871-inquiry',
     'fire-1-rising', 'fire-2-inferno', 'fire-3-ruins'}
+T3889 = {c for c in CUES if c.startswith('portal-')}
+# They are generated whole from data/music/score.json's plans: nothing in them is cut from the
+# owner's fixed recording, so their provenance says so rather than the jaunts' cues' line.
+PORTAL_PROVENANCE = ('Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in '
+    'data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and '
+    'chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme\'s Portage hook in the horns; no '
+    'part is cut from the owner\'s fixed recording. Instrumental; a modern score in period colours, not a period '
+    'composition or performance.')
 O35, C35, O71, C71 = 'jaunt-opening-1835', 'jaunt-closing-1835', 'jaunt-opening-1871', 'jaunt-closing-1871'
 # The 1835 beds' jaunts, as data/music/score.json's cue plans list them (tools/build_music_score.py J35).
 J35 = {g: next(c['jaunts'] for c in json.loads((ROOT / 'data/music/score.json').read_text())['cues'] if c['id'] == f'bed-1835-{g}')
@@ -131,7 +148,8 @@ def build():
         file, era, title, role, lufs, *tail = row
         cues[cid] = {'file': ORIGINALS + file, 'era': era, 'title': title, 'role': role, 'lufs': lufs,
             'loop': role == 'bed', **({'keep_last_s': tail[0]} if tail else {}),
-            **({'selected': '2026-11-27 (T-3811)'} if cid in T3811 else {})}
+            **({'selected': '2026-11-27 (T-3811)'} if cid in T3811 else {}),
+            **({'selected': '2026-11-29 (T-3889)', 'provenance': PORTAL_PROVENANCE, 'loop_from_full': True} if cid in T3889 else {})}
     rows = []
     for jid, plan in PLANS.items():
         doc = docs.get(jid)

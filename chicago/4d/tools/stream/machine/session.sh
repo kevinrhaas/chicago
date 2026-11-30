@@ -216,10 +216,14 @@ STARTER=$(attr starter-url || true)
 [[ "$STARTER" =~ ^https://[a-z0-9.-]+\.run\.app$ ]] || STARTER=""
 idle=0
 connected=0
+# The idle limit the starter passes from the console's settings (five to thirty minutes); ten
+# without one.
+IDLE=$(md instance/attributes/idle-seconds 2>/dev/null || true)
+[[ "$IDLE" =~ ^[0-9]+$ ]] && [ "$IDLE" -ge 300 ] && [ "$IDLE" -le 1800 ] || IDLE=600
 while sleep 30; do
   if [ "$(ss -Htn state established '( sport = :443 )' | wc -l)" -gt 0 ]; then idle=0; connected=$((connected + 30)); else idle=$((idle + 30)); fi
-  if [ "$idle" -ge 600 ]; then
-    echo "idle ten minutes: ending the session"
+  if [ "$idle" -ge "$IDLE" ]; then
+    echo "idle $((IDLE / 60)) minutes: ending the session"
     guest ready 0
     if [ -n "$STARTER" ]; then
       curl -sf -m 15 -X POST -H 'Content-Type: application/json' \

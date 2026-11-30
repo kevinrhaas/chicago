@@ -287,7 +287,9 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   const candidates=catalog.assets.filter(a=>a.kind==='candidate');
   assert(candidates.length>=17,'expanded library includes the acquired recordings');
   assert.deepEqual(candidates.filter(a=>a.runtime_enabled).map(a=>a.id).sort(),
-    ['coyote-distant','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','summer-cicada-proxy','summer-crickets','wood-wagon']);
+    // T-3865: 1871's fire, crowd and bell, and the campfire crackle placed on its fire clock.
+    // T-3891: the Great Fire's falling roofs, walls and chimneys.
+    ['bell-strike-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon']);
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -296,6 +298,9 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     if (['moving-transport','hoof-contact'].includes(p?.mode)) {
       assert(p.bindings.length > 0 && p.bindings.every(b => asset.approved_eras.includes(b.scene)
         && b.scene_date.startsWith(b.scene+'-') && b.actor_ids.length > 0));
+    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh'].includes(p?.mode)) {
+      // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs).
+      assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (p?.mode === 'visible-work') {
       assert.deepEqual(asset.approved_eras, ['1812']);
       assert(p.bindings.length > 0 && p.bindings.every(b => b.scene === '1812'

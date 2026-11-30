@@ -1,0 +1,29 @@
+{
+ "structure_id": "terrace_row_1871",
+ "view": "andreas_p738",
+ "glb": "assets/gltf/terrace_row_1871__terrace_1856_1871.glb",
+ "glb_sha256": "4d488df618f017a75df31e689ee45bc372615a0db7b7a1446c848013e5fe9355",
+ "camera_sha256": "a49c79403f098617e0e8958fbd41400765e7c05b622572bd0c5f65eebc2765d3",
+ "photo_sha256": "6988f3470e5502b4b0fc99e389affe9384c728e96671450a0027d9536f03d4cf",
+ "side_by_side": "docs/RESEARCH/photo-match/terrace_row_1871/andreas_p738-side-by-side.jpg",
+ "verdict": "matches",
+ "differences": [
+  {
+   "what": "Four storeys over a low basement, eleven houses of three bays with their doors and stoops, the long Michigan Avenue front running north at right and the south end at left, the bracketed cornice, where the engraving shows them",
+   "status": "fixed"
+  },
+  {
+   "what": "The tall chimneys on the south end",
+   "status": "fixed"
+  },
+  {
+   "what": "The window awnings, the south end's bay window and the cornice's small crests are not drawn",
+   "status": "within tolerance"
+  },
+  {
+   "what": "The garden, fence and trees in front are not part of this building",
+   "status": "not shown"
+  }
+ ],
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

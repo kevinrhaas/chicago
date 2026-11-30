@@ -90,6 +90,47 @@ TREE_END_CLEAR_M = 9.0        # clear of the corner
 TREE_REACH_M = 3200.0         # from State and Madison: the residential streets a visitor walks to
 STATE_MADISON = (837.9, -525.7)
 HOUSE_DISTRICTS = ("south_residential", "north_residential", "west_residential", "mixed_neighborhood")
+# T-3885 (owner, 2026-11-29, against Davis's 1871 and Ruger's 1868 bird's-eye views, which draw the
+# North and West Sides as streets lined with trees): the house streets beyond the core polygon
+# are planted by the same rule, one file a side in boxes at the kerb, a share of the places empty
+# by how long the district had been built up (the outer settlement's streets least planted).
+# Drawn by street-trees.js as a canopy far off and as grown elms near the eye (street-canopy.js).
+OUTER_GAP_SHARE = {"north_residential": 0.3, "west_residential": 0.35, "south_residential": 0.3,
+                   "mixed_neighborhood": 0.45, "outer_settlement": 0.6, "river_industry": 0.35}
+# T-3885 (owner, 2026-11-29, on the blocks across the South Branch from the lumber district: "again
+# strange to me there are no trees or foliage here"): the river districts' small frame buildings (the
+# workers' cottages, shops, stables and frame sheds among the yards) get a thin planting along their
+# faces; a face whose nearest building is a warehouse, factory or commercial block gets none.
+RIVER_SMALL_KITS = ("frame_shop", "stable")
+RIVER_STREET_KITS = RIVER_SMALL_KITS + ("industrial_shed",)  # a frame shed's face and lot are planted too
+# (a second look at the same blocks, the owner's two pins: still too bare at a half-planting of the faces
+# and a fifth of the yards, so the faces are planted nearly as the house streets are, and a frame shed's lot can have a tree);
+# a river street's trees run more to the cottonwood, the river bottom's own tree.
+RIVER_SHED_YARD_SHARE = 0.6   # of the river district's yard share, behind a frame shed
+RIVER_SPECIES = (0.3, 0.25, 0.45)
+OUTER_YOUNG_SHARE = {"outer_settlement": 0.4}
+OUTER_YOUNG_DEFAULT = 0.25
+OUTER_DISTRICT_REACH_M = 80.0
+# T-3885 (owner, 2026-11-29: "make sure there is some correct tree variation as you plant so it does not
+# look oddly uniform"). Three native shade trees chosen as likely for a new prairie town's walks and yards
+# (a reconstruction, L-1871-outer-street-trees-3885; no source here names the kinds): the American elm,
+# the soft (silver) maple and the cottonwood, in about these shares; each face mostly of one kind, a quarter of its trees another;
+# some faces full and some thin about their district's share; a tree up to 1.5 m off its spacing.
+OUTER_SPECIES = (("ulmus_americana", 0.5), ("acer_saccharinum", 0.3), ("populus_deltoides", 0.2))
+OUTER_MIX_SHARE = 0.25
+OUTER_FACE_SPREAD = 0.5
+OUTER_JITTER_M = 3.0
+OUTER_SPECIES_CODE = 24   # the packed variant is species * this + (yard ? YARD_VARIANT : 0) + variant
+# T-3885 (owner, 2026-11-29, on an aerial past the river forks: "this area out here seems oddly regular
+# and devoid of foliage"): the views draw trees in the back yards as well as on the walks, which is what
+# breaks the house grid into a wood. A share of the free-standing houses beyond the core's planting have
+# one in the yard behind them, the newer the district the fewer.
+YARD_SHARE = {"north_residential": 0.5, "west_residential": 0.45, "south_residential": 0.45,
+              "mixed_neighborhood": 0.3, "outer_settlement": 0.3, "river_industry": 0.45}
+YARD_CLEAR_M = 2.5        # from any house's walls
+YARD_STREET_CLEAR_M = 4.0  # from any walk, and from a roadway's edge
+YARD_VARIANT = 12          # a yard tree's packed variant is its variant plus this  # a long face whose middle is 30 m from any house takes the nearest within this
+OUTER_LIBERTY = "L-1871-outer-street-trees-3885"
 
 # T-3846: the trees of a named ground an account says was planted, scattered in the ground's own
 # footprint (its structure record) clear of its buildings and its edges, and drawn by the street
@@ -254,6 +295,16 @@ def build() -> dict:
     allcells = defaultdict(list)
     for b in ctx["buildings"]:
         allcells[(int(b["e"] // 50), int(b["n"] // 50))].append(b)
+
+    def nearest_kit(p, reach=30.0):
+        best = None
+        for i in range(int((p[0] - reach) // 50), int((p[0] + reach) // 50) + 1):
+            for j in range(int((p[1] - reach) // 50), int((p[1] + reach) // 50) + 1):
+                for b in allcells[(i, j)]:
+                    d = math.hypot(b["e"] - p[0], b["n"] - p[1])
+                    if d < reach and (best is None or d < best[0]):
+                        best = (d, b.get("kit"))
+        return best[1] if best else None
 
     def house_district(p, reach=30.0):
         best = None
@@ -438,8 +489,68 @@ def build() -> dict:
                                   "scale": r2((0.55 if young else 0.78) + phase("sc" + key) * 0.25)})
             t += TREE_SPACING_M
             k += 1
-    bad = check_trees(trees, walks, ways, ccell, solid)
-    LAST.update(trees=[dict(tr) for tr in trees], ways=ways, ccell=ccell, solid=solid)
+    # T-3885: the house streets beyond the core's planting, by the same rule (box, spacing, clearances):
+    # those outside the core polygon, and those inside it the core's rule passed over (beyond its
+    # reach, or with no house within 30 m of the walk's middle: a long face of half-built lots).
+    def core_planted(w):
+        mid = ((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)
+        return inside(mid, core) and math.hypot(mid[0] - STATE_MADISON[0], mid[1] - STATE_MADISON[1]) <= TREE_REACH_M \
+            and house_district(mid) is not None
+    outer_walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
+    outer_walks = [w for w in outer_walks if w.L > 2 and not core_planted(w)]
+    outer_walks.sort(key=lambda w: w.id)
+    oways = house_ways(ctx, outer_walks, landmarks)
+
+    def outer_blocked(w, t, p):
+        if tree_in_way(w, t, oways) or on_crossing(p, TREE_BOX_R_M, ccell):
+            return True
+        return any(math.hypot(q[0] - p[0], q[1] - p[1]) < TREE_BOX_R_M + q[2] + 0.3
+                   for i in range(int(p[0] // 5) - 1, int(p[0] // 5) + 2)
+                   for j in range(int(p[1] // 5) - 1, int(p[1] // 5) + 2) for q in scell[(i, j)])
+    outer = []
+    for w in outer_walks:
+        mid = ((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)
+        district = house_district(mid) or house_district(mid, OUTER_DISTRICT_REACH_M)
+        if district not in OUTER_GAP_SHARE or shop_district(mid) is not None:
+            continue
+        if district == "river_industry" and nearest_kit(mid) not in RIVER_STREET_KITS:
+            continue
+        gap, young_share = OUTER_GAP_SHARE[district], OUTER_YOUNG_SHARE.get(district, OUTER_YOUNG_DEFAULT)
+        # A face planted by its own householders: some full, some thin (OUTER_FACE_SPREAD), mostly
+        # of one kind with others among them (outer_species).
+        gap = min(0.92, max(0.05, gap + (phase("wg" + w.id) - 0.5) * OUTER_FACE_SPREAD))
+        face_kind = outer_species("sp" + w.id, district)
+        t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
+        k = 0
+        while t < w.L - TREE_END_CLEAR_M:
+            key = f"{w.id}#{k}"
+            if phase("gap" + key) >= gap:
+                tt = min(max(t + (phase("jit" + key) - 0.5) * OUTER_JITTER_M, TREE_END_CLEAR_M), w.L - TREE_END_CLEAR_M)
+                p = w.at(tt, TREE_KERB_INSET_M)
+                if outer_blocked(w, tt, p):
+                    for dt in (0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4, 3.0, -3.0, 3.6, -3.6, 4.2, -4.2):
+                        q = w.at(tt + dt, TREE_KERB_INSET_M)
+                        if TREE_END_CLEAR_M <= tt + dt <= w.L - TREE_END_CLEAR_M and not outer_blocked(w, tt + dt, q):
+                            p = q
+                            moved += 1
+                            break
+                    else:
+                        p = None
+                        dropped += 1
+                if p is not None:
+                    young = phase("young" + key) < young_share
+                    kind = face_kind if phase("mix" + key) >= OUTER_MIX_SHARE else outer_species("ks" + key, district)
+                    outer.append({"id": key, "face": w.id, "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
+                                  "variant": int(phase("var" + key) * 12) % 12, "species": kind,
+                                  "scale": (0.5 if young else 0.72) + phase("sc" + key) * 0.33, "young": young})
+            t += TREE_SPACING_M
+            k += 1
+    yard = yard_trees(ctx, core, house_district)
+    bad = check_trees(trees, walks, ways, ccell, solid) + check_trees(outer, outer_walks, oways, ccell, solid) \
+        + check_yard_trees(yard, ctx)
+    outer += yard
+    LAST.update(trees=[dict(tr) for tr in trees], ways=ways, ccell=ccell, solid=solid,
+                outer=[dict(tr) for tr in outer], outer_walks=outer_walks, outer_ways=oways)
     if bad:
         raise SystemExit("TREE CHECK refuses the planting:\n  " + "\n  ".join(bad[:40]))
     LAST.update(trees_moved=moved, trees_dropped=dropped)
@@ -466,10 +577,12 @@ def build() -> dict:
         "placement": {"tier": "reconstructed", "liberty": LIBERTY, "spacing_ft": 30, "variants": 12,
                       "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740). Reconstructed."},
         "summary": {"trees": len(trees), "young": sum(1 for t in trees if t["kind"] == "young"),
-                    "ground_trees": len(grounds_trees)},
+                    "ground_trees": len(grounds_trees), "outer_trees": len(outer),
+                    "outer_young": sum(1 for t in outer if t["young"])},
         "trees": trees,
         "grounds": grounds_cards,
         "ground_trees": grounds_trees,
+        "outer_trees": outer_pack(outer),
     }
 
     items.sort(key=lambda it: it["id"])
@@ -1221,7 +1334,7 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core):
             tc = t + sgn * size / 2
             depth = {"packing_case": 0.32, "crate": 0.27, "barrel": 0.32, "sack": 0.26}[kind]
             p = w.at(tc, w.w - depth - 0.06)
-            if not (lo <= tc <= hi) or not door_free(w, tc, size / 2) or not clear(p, r, group=key) or near_landmark(p):
+            if not (lo <= tc <= hi) or not door_free(w, tc, max(size / 2, r)) or not clear(p, r, group=key) or near_landmark(p):
                 break
             it = {"id": f"goods.{key}.{i}", "kind": kind, "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y,
                   "heading_deg": r2(w.heading + (phase(f"yaw{key}{i}") - 0.5) * (40 if kind in ("barrel", "sack") else 8)),
@@ -1434,6 +1547,152 @@ def dress_placement() -> dict:
         "carriage_block": {"liberty": lib, "note": "At the kerb before about half the houses round the stops. Reconstructed."},
         **{k: {"liberty": lib, "note": "As the packing case."} for k in ("crate", "barrel", "sack")},
     }
+
+
+def outer_species(key: str, district: str | None = None) -> int:
+    u, acc = phase(key), 0.0
+    shares = RIVER_SPECIES if district == "river_industry" else [share for _, share in OUTER_SPECIES]
+    for i, share in enumerate(shares):
+        acc += share
+        if u < acc:
+            return i
+    return len(OUTER_SPECIES) - 1
+
+
+def _house_box(b):
+    t = math.radians(b["bearing_deg"])
+    return (math.cos(t), -math.sin(t)), (-math.sin(t), -math.cos(t))
+
+
+def _in_house(p, b, margin):
+    u, v = _house_box(b)
+    dx, dy = p[0] - b["e"], p[1] - b["n"]
+    return abs(dx * u[0] + dy * u[1]) < b["width_m"] / 2 + margin and abs(dx * v[0] + dy * v[1]) < b["depth_m"] / 2 + margin
+
+
+def _yard_index(ctx):
+    bcell = defaultdict(list)
+    for b in ctx["buildings"]:
+        bcell[(int(b["e"] // 40), int(b["n"] // 40))].append(b)
+    scell = defaultdict(list)
+    for sf in ctx["walk_surfaces"]:
+        if sf["kind"] not in ("walk", "road"):
+            continue
+        a, c = sf["a"], sf["b"]
+        clear = (sf["width_m"] / 2 + (YARD_STREET_CLEAR_M if sf["kind"] == "walk" else YARD_STREET_CLEAR_M - 1.0))
+        L = math.hypot(c[0] - a[0], c[1] - a[1])
+        for k in range(int(L // 20) + 2):
+            f = min(1.0, k * 20 / L) if L else 0.0
+            q = (a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f)
+            key = (int(q[0] // 40), int(q[1] // 40))
+            if not scell[key] or scell[key][-1][0] is not sf:
+                scell[key].append((sf, a, c, clear))
+    return bcell, scell
+
+
+def _yard_blocked(p, bcell, scell):
+    i, j = int(p[0] // 40), int(p[1] // 40)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            for b in bcell[(i + di, j + dj)]:
+                if _in_house(p, b, YARD_CLEAR_M):
+                    return f"in the walls of {b['id']}"
+            for sf, a, c, clear in scell[(i + di, j + dj)]:
+                if seg_dist(p, a, c) < clear:
+                    return f"on {sf['kind']} {sf['id']}"
+    return None
+
+
+def yard_trees(ctx, core, house_district):
+    """T-3885: one tree behind a share of the free-standing houses beyond the core's planting, in the
+    yard on the side of the house away from its nearest walk, clear of every house and street."""
+    bcell, scell = _yard_index(ctx)
+    out = []
+    for b in sorted(ctx["buildings"], key=lambda x: x["id"]):
+        share = YARD_SHARE.get(b.get("district"))
+        if share is None or b.get("row") == "attached" or b.get("kit") in ("warehouse", "mill", "factory"):
+            continue
+        if b.get("district") == "river_industry":
+            if b.get("kit") not in RIVER_STREET_KITS:
+                continue
+            if b.get("kit") == "industrial_shed":
+                share *= RIVER_SHED_YARD_SHARE
+        p0 = (b["e"], b["n"])
+        if inside(p0, core) and math.hypot(p0[0] - STATE_MADISON[0], p0[1] - STATE_MADISON[1]) <= TREE_REACH_M:
+            continue
+        if phase("yard" + b["id"]) >= share:
+            continue
+        u, v = _house_box(b)
+        best = None
+        for sgn in (1, -1):
+            back = b["depth_m"] / 2 + YARD_CLEAR_M + 1.5 + phase("yb" + b["id"]) * 5
+            side = (phase("ys" + b["id"]) - 0.5) * b["width_m"] * 0.7
+            p = (p0[0] + v[0] * back * sgn + u[0] * side, p0[1] + v[1] * back * sgn + u[1] * side)
+            if _yard_blocked(p, bcell, scell):
+                continue
+            # The side away from the street: the farther of the two from any walk or roadway.
+            i, j = int(p[0] // 40), int(p[1] // 40)
+            near = min((seg_dist(p, a, c) for di in (-1, 0, 1) for dj in (-1, 0, 1)
+                        for _, a, c, _ in scell[(i + di, j + dj)]), default=99.0)
+            if best is None or near > best[0]:
+                best = (near, p)
+        if best is None:
+            continue
+        p = best[1]
+        young = phase("yy" + b["id"]) < 0.3
+        out.append({"id": f"yard.{b['id']}", "face": b["id"], "e": r2(p[0]), "n": r2(p[1]), "y_m": 3.38,
+                    "variant": int(phase("yv" + b["id"]) * 12) % 12 + YARD_VARIANT, "species": outer_species("yk" + b["id"], b.get("district")),
+                    "scale": (0.5 if young else 0.72) + phase("yz" + b["id"]) * 0.36, "young": young})
+    return out
+
+
+def check_yard_trees(yard, ctx):
+    """No yard tree in a house's walls or on a walk or roadway."""
+    bcell, scell = _yard_index(ctx)
+    bad = []
+    for t in yard:
+        why = _yard_blocked((t["e"], t["n"]), bcell, scell)
+        if why:
+            bad.append(f"{t['id']}: {why}")
+    return bad
+
+
+def outer_pack(outer: list) -> dict:
+    """T-3885: the outer house streets' trees, packed (tens of thousands of them; the core's
+    object rows would be several megabytes): e and n in centimetres, the variant, and the scale
+    in hundredths, negative for a young tree; a yard tree's variant is YARD_VARIANT more. Every walk
+    beyond the core stands at one height, and a yard tree is stood at it (the yards are 0.18 m below,
+    inside the trunk's sink)."""
+    ys = {t["y_m"] for t in outer}
+    if len(ys) > 1:
+        raise SystemExit(f"OUTER TREES: the outer walks stand at {sorted(ys)}; the packing holds one height")
+    rows = []
+    for t in sorted(outer, key=lambda x: (x["e"], x["n"])):
+        rows += [int(round(t["e"] * 100)), int(round(t["n"] * 100)), t["variant"] + t.get("species", 0) * OUTER_SPECIES_CODE,
+                 -int(round(t["scale"] * 100)) if t["young"] else int(round(t["scale"] * 100))]
+    return {"tier": "reconstructed", "liberty": OUTER_LIBERTY, "ticket": "T-3885",
+            "card": {"name": "A street tree", "young_name": "A young street tree",
+                     "note": "A tree in a box at the edge of the plank walk on a house street beyond the business "
+                             "district. Davis's 1871 bird's-eye view and Ruger's 1868 view draw the North and West "
+                             "Sides' streets lined with trees; this tree's spot, and the kind it is drawn as, are our "
+                             "reconstruction."},
+            "yard_card": {"name": "A yard tree", "young_name": "A young yard tree",
+                          "note": "A tree in the yard behind a house beyond the business district. Davis's 1871 "
+                                  "bird's-eye view draws the North and West Sides' yards in trees as well as their "
+                                  "streets; this tree's spot, and the kind it is drawn as, are our reconstruction."},
+            "yard_note": "In the yard behind about half the free-standing houses beyond the core's planting (three in "
+                         "ten in the mixed neighbourhoods and the outer settlement, one in five of the river districts' "
+                         "frame shops and stables), on the side away from the street, clear of every house and street. "
+                         "Reconstructed.",
+            "sources": ["davis_harpers_1871_birds_eye_view", "ruger_1868_chicago_panorama"],
+            "note": "On the house streets beyond the core's planting (and the river districts' faces of small frame buildings, seven places in ten empty), by the core's rule (one file a side about 30 ft "
+                    "apart, 0.55 m in from the kerb, clear of the corners, the houses' ways in and the board "
+                    "crossings), with more places empty the newer the district: about three in ten on the North, "
+                    "West and South Sides' house streets, nearly half in the mixed neighbourhoods and six in ten "
+                    "in the outer settlement. Reconstructed.",
+            "species": [sp for sp, _ in OUTER_SPECIES], "species_code": OUTER_SPECIES_CODE, "yard_code": YARD_VARIANT,
+            "y_m": ys.pop() if ys else None, "fields": ["e_cm", "n_cm", "species_yard_variant", "scale_pct_neg_young"],
+            "rows": rows}
 
 
 def encode(doc: dict) -> str:

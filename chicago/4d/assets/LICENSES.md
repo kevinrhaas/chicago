@@ -2795,6 +2795,7 @@ files; originals are never copied to the published site. The app's Audio library
 | `audio/originals/1904-ragtime/Brass-Trolley.mp3`, `audio/originals/1904-ragtime/Main-Street-Trot.mp3`, `audio/originals/1904-ragtime/Nickel-Stroll.mp3`, `audio/originals/1904-ragtime/Patent-Leather.mp3`, `audio/originals/1904-ragtime/Pocket-Change.mp3`, `audio/originals/1904-ragtime/Ragtime-Avenue.mp3`, `audio/originals/1904-ragtime/Sidewalk-Ticker.mp3`, `audio/originals/1904-ragtime/Sunday-Best.mp3`, `audio/originals/1904-ragtime/Tin-Pan-Stroll.mp3`, `audio/originals/1904-ragtime/Trolley-Hop.mp3` | Owner-supplied ragtime (file tags: artist Kevin R Haas, album "Made with Mozart"), the 1904 playlist since 2026-11-12 (T-3569). Owner asked for them in the app in chat that day. No open asset license or archival performance is asserted. |
 | `audio/originals/score-v1/23-theme-remembrance.mp3`, `audio/originals/score-v1/30-jaunt-opening-1812.mp3`, `audio/originals/score-v1/30-jaunt-opening-1904.mp3`, `audio/originals/score-v1/31-jaunt-closing-1812.mp3`, `audio/originals/score-v1/31-jaunt-closing-1904.mp3`, `audio/originals/score-v1/40-bed-1812-fort.mp3`, `audio/originals/score-v1/41-bed-1812-mystery.mp3`, `audio/originals/score-v1/42-battle-1-buildup.mp3`, `audio/originals/score-v1/43-battle-2-march.mp3`, `audio/originals/score-v1/44-battle-3-fight.mp3`, `audio/originals/score-v1/45-battle-4-aftermath.mp3`, `audio/originals/score-v1/46-bed-1904-places.mp3`, `audio/originals/score-v1/47-bed-1904-household.mp3`, `audio/originals/score-v1/48-bed-1904-people.mp3`, `audio/originals/score-v1/49-bed-1904-stories.mp3`, `audio/originals/score-v1/50-bed-1904-architecture.mp3`, `audio/originals/score-v1/51-bed-1904-ghosts.mp3`, `audio/originals/score-v1/52-bed-1904-bronze.mp3` | The jaunts' score, set v1 (T-3710): generated for the app on the owner's fal account (ElevenLabs Music; Stable Audio 2.5 inpainting for joins) from the cue plans in `data/music/score.json`, and selected by the owner on 2026-11-20, who asked for it in the jaunts that day. The main theme's phrases are cut from his fixed recording. Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
 | `audio/originals/score-v1/32-jaunt-opening-1835.mp3`, `audio/originals/score-v1/32-jaunt-opening-1871.mp3`, `audio/originals/score-v1/33-jaunt-closing-1835.mp3`, `audio/originals/score-v1/33-jaunt-closing-1871.mp3`, `audio/originals/score-v1/53-bed-1904-scandal.mp3`, `audio/originals/score-v1/54-bed-1835-town.mp3`, `audio/originals/score-v1/55-bed-1835-river.mp3`, `audio/originals/score-v1/56-bed-1835-trades.mp3`, `audio/originals/score-v1/57-bed-1871-city.mp3`, `audio/originals/score-v1/58-bed-1871-inquiry.mp3`, `audio/originals/score-v1/59-fire-1-rising.mp3`, `audio/originals/score-v1/60-fire-2-inferno.mp3`, `audio/originals/score-v1/61-fire-3-ruins.mp3` | The jaunts' score, the 1835, 1871 and scandal cues (T-3811): generated for the app on the owner's fal account (ElevenLabs Music) from the cue plans in `data/music/score.json`, and approved by the owner on 2026-11-27. The openings' fanfare phrase and the closings' cadence are cut from his fixed recording. Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
+| `audio/originals/score-v1/62-portal-now.mp3`, `audio/originals/score-v1/63-portal-1904.mp3`, `audio/originals/score-v1/64-portal-1871.mp3`, `audio/originals/score-v1/65-portal-1835.mp3`, `audio/originals/score-v1/66-portal-1812.mp3` | The arrival's time-portal cues (T-3889): generated whole for the app on the owner's fal account (ElevenLabs Music) from the cue plans in `data/music/score.json`, made in run 46316220622 of the music workflow (fal's receipt: `audio/originals/score-v1/receipts/run-46316220622.json`), and chosen by the owner on 2026-11-29. Nothing in them is cut from his fixed recording. Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
 | `audio/originals/4-Reel-of-the-Frontier.m4a`, `audio/originals/6-Reel-of-the-Frontier-2.m4a`, `audio/originals/7-Reel-of-the-Frontier-3.m4a` | Same owner authorization; assigned to 1812. Separate collection from 1835, per owner. |
 | `audio/originals/475448_7009965-hq.mp3` | o_ciz, Wind(leaves).WAV, https://freesound.org/people/o_ciz/sounds/475448/ — CC0 1.0; HQ preview acquired 2026-11-10. |
 | `audio/originals/577323_97550-hq.mp3` | TRP, Waves, gentle lapping, river, water, close, PEI, 2011.wav, https://freesound.org/people/TRP/sounds/577323/ — CC0 1.0; HQ preview acquired 2026-11-10. |
@@ -2887,6 +2888,33 @@ audio/evidence/steam-whistle-proxy.json
 audio/evidence/horse-harness.json
 audio/evidence/dirt-footstep.json
 audio/evidence/church-bell-proxy.json
+```
+
+1871 city and Great Fire recordings (T-3865):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/196619_3184722-hq.mp3` | 7778 — https://freesound.org/people/7778/sounds/196619/ | CC0-1.0 |
+| `audio/originals/intake/675047_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675047/ | CC0-1.0 |
+| `audio/originals/intake/491405_9616576-hq.mp3` | IENBA — https://freesound.org/people/IENBA/sounds/491405/ | CC0-1.0 |
+| `audio/originals/intake/438222_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438222/ | CC0-1.0 |
+| `audio/originals/intake/487541_10432520-hq.mp3` | tbsound101 — https://freesound.org/people/tbsound101/sounds/487541/ | CC0-1.0 |
+| `audio/originals/intake/675899_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675899/ | CC0-1.0 |
+| `audio/originals/intake/675900_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675900/ | CC0-1.0 |
+| `audio/originals/intake/244926_3983630-hq.mp3` | hnhnh — https://freesound.org/people/hnhnh/sounds/244926/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/fire-roar-1871.json
+audio/evidence/crowd-walla-1871.json
+audio/evidence/crowd-panic-1871.json
+audio/evidence/bell-strike-1871.json
+audio/evidence/wind-open-1871.json
+audio/evidence/wall-fall-1871.json
+audio/evidence/chimney-fall-1871.json
+audio/evidence/frame-fall-1871.json
+audio/evidence/roof-whoosh-1871.json
 ```
 
 
@@ -3501,6 +3529,7 @@ humans/web/photo_faces/historical/page_01_hair_full.png
 humans/web/photo_faces/historical/page_01_hair_light.png
 humans/web/photo_faces/historical/recipe.json
 humans/web/photo_faces/historical/review.json
+humans/web/photo_faces/historical/runtime.json
 ```
 
 ## T-3762 additional fictional reference pools
@@ -3692,3 +3721,7 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_portrait.j
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.jpg
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 ```
+
+## 1871 landmark painted sheets (T-3888)
+
+`textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.jpg` and its layout record `textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.json`: original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/white_stockings_ball_grounds_1871.json` (the ball grounds' fascia, entrance board, scoreboard and advertisers' boards). Lettering in a system font and flat paint; no third-party image pixels are embedded or sampled. The firms named on the boards are read from the 1871 city directory; that they advertised at the ball grounds is reconstructed (L-1871-birdseye-edges-3888).

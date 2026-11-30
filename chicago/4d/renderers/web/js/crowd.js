@@ -124,6 +124,17 @@ export const RUN_FROM_M_S = 2.4;
 /** T-3816: a walker on a one-way loop (a path walked and begun again) dissolves out and in over this, at each end (s). */
 export const LOOP_FADE_S = 1.2;
 /**
+ * T-3553 (the owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin
+ * air"; at the fire's edge: "watch people materialize and fade in and out in front of me ... they
+ * should not disappear or fade in and out to nothing"). A walker on a loop keeps the lap they are
+ * on: a new stretch the source gives them (the fire moved on) is taken at its end; one the source
+ * no longer lists walks their lap out and is gone at its end; one newly listed starts at its start.
+ * A source whose stretches end in a building's face (`ends_m`: the length of each end inside it)
+ * has them dissolve in and out there, in the building, never in the open street. Only at a cut, or
+ * a jump of the source's clock (`minute`) of more than ROUTE_CUT_MIN, is everyone simply placed.
+ */
+export const ROUTE_CUT_MIN = 5;
+/**
  * T-3816: what a far person carries, drawn as one instanced piece a kind (one draw each, for
  * everyone carrying it), placed on them from their place and heading: a bundle on the right
  * shoulder, a feather bed rolled across the back, a trunk dragged on its cord behind. Sizes are
@@ -147,6 +158,23 @@ export const SORT_MOVE_M = 4;
 /** How far a person may go before their ground is read again (m): a middle body, a card. */
 export const GROUND_MID_M = 0.6;
 export const GROUND_CARD_M = 3;
+/**
+ * T-3553 (the owner, 2026-11-29, the flowers jaunt at 1801 Prairie: people "disappearing and
+ * reappearing ... pixely apparitions and sometimes people just appear. if they are from the
+ * house they should walk out the front door or from the rear door and around the house instead
+ * of just appearing on scene"). IN AND OUT BY THE DOOR. Someone whose hour takes them out of
+ * doors while the visitor looks on is drawn from their own door (`days.doorFor`), down its step
+ * and on to where their hour stands them (`lead`); one whose hour takes them in walks to it and
+ * is gone in its doorway (`going`). A figure let go out of doors is drawn on from where it stood
+ * (`days.lastOut`), at once. Only at a cut (the first read, a jump of more than CUT_M, a new hour
+ * or date) is everyone simply where their hour has them; and within EDGE_M of the far edge, or
+ * with their door more than DOOR_WALK_M off, they come and go there by the far fade, as before.
+ */
+export const CUT_M = 40;
+/** T-3553: a change of the hour of more than this between reads is a cut too (h): a clock set, not one running. */
+export const CUT_H = 0.25;
+export const EDGE_M = 30;
+export const DOOR_WALK_M = 90;
 
 const DRAW_ORDER = [/garment_outer/, /headwear/, /garment_upper/, /^accessory/, /garment_lower/, /footwear/, /^hair/, /^skin/];
 const priorityOf = (name) => { const i = DRAW_ORDER.findIndex((re) => re.test(name ?? '')); return i < 0 ? 4 : i; };
@@ -303,7 +331,7 @@ function measuringStage(renderer) {
 }
 
 /** fabric.js's mean cover of each pattern (its far fade), so a crowd figure is the cloth's mean. */
-const PATTERN_MEAN = Object.freeze({ stripe: 0.5, check: 0.5, dot: 0.13, sprig: 0.16, damask: 0.3, plaid: 0.45, pinstripe: 0.12 });
+const PATTERN_MEAN = Object.freeze({ stripe: 0.5, check: 0.5, dot: 0.13, sprig: 0.16, damask: 0.3, plaid: 0.45, pinstripe: 0.12, herringbone: 0.5, windowpane: 0.28 });
 const rgbOk = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
 
 /**
@@ -777,7 +805,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // along it, begun again at its start: a one-way loop), `pace` (m/s), `far` (drawn only past
   // the near edge, never handed over: nobody's whole figure) and `load` (LOADS).
   const sources = new Set();
-  let readAt = 0, readFrom = null, clock = 0, handedBack = 0;
+  let readAt = 0, readFrom = null, clock = 0, handedBack = 0, readWhen = null, routeMinute = null;
 
   // T-3643: COMPILED OFF THE FRAME. The crowd's three programs (the middle body, the card,
   // the bake) were each compiled by the first draw that used them, a blocking compile in the
@@ -1032,6 +1060,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   /** Read who is out: the day's people not built, and built figures past their range. */
   function read(v) {
+    // T-3553: a cut (the first read, a jump, a new hour or date) puts everyone where their hour
+    // has them; between cuts people come and go by their doors.
+    const when = days?.when ?? null;
+    const cut = !readFrom || Math.hypot(v.e - readFrom.e, v.n - readFrom.n) > CUT_M || (when?.date ?? null) !== (readWhen?.date ?? null)
+      || (Number.isFinite(when?.hour) && Number.isFinite(readWhen?.hour) && Math.abs(when.hour - readWhen.hour) > CUT_H);
+    readWhen = when;
     readAt = clock; readFrom = { e: v.e, n: v.n }; stats.reads++;
     const far = FAR[tier] ?? FAR.full;
     const seen = new Set();
@@ -1053,6 +1087,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (all.length > limit) all.length = limit;
       outdoors = all.filter((o) => !o.path);
       extra = all.filter((o) => o.path);
+      // T-3553: the source's clock jumped (a fire time set, not one running): a cut for its walkers.
+      const m = extra.find((o) => Number.isFinite(o.minute))?.minute ?? null;
+      const routeCut = cut || m === null || routeMinute === null || Math.abs(m - routeMinute) > ROUTE_CUT_MIN;
+      if (m !== null) routeMinute = m;
       for (const o of extra) {
         const p = keep(`d:${o.person}`, () => ({ key: o.person, assetId: o.asset_id, built: false, e: o.path[0][0], n: o.path[0][1],
           heading: o.at?.heading_deg ?? 0, y: null, phase: hash01(`p:${o.person}`), walk: 1 }));
@@ -1061,11 +1099,27 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.lookKey = o.dress_of ?? null;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
+        p.kind = o.kind ?? null;
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
-        if (p.route !== o.path) setRoute(p, o.path);
+        p.ends = Number.isFinite(o.ends_m) && o.ends_m > 0 ? o.ends_m : 0;
+        // T-3553: listed again while walking their last lap out: on with their laps.
+        p.ending = false; p.gone = false;
+        if (!p.route) {
+          // New: placed along it at a cut; between cuts, from its start (out of the building).
+          setRoute(p, o.path);
+          p.s = routeCut ? p.phase * p.cum[p.cum.length - 1] : 0;
+        } else if (p.route !== o.path) {
+          // A new stretch for one drawn: taken at the end of the lap they are on.
+          if (routeCut || !(p.v > 0)) { setRoute(p, o.path); p.s = p.phase * p.cum[p.cum.length - 1]; p.nextRoute = null; }
+          else p.nextRoute = o.path;
+        }
       }
     }
     stats.outdoors = outdoors.length + extra.length;
+    // T-3553: how far the listing reaches: the far edge, or nearer where the cap cut it short, so
+    // one crossing that edge as the visitor walks comes and goes there, never by a door.
+    const cap = (CAPS[tier] ?? CAPS.full).far + (CAPS[tier] ?? CAPS.full).mid;
+    const reach = outdoors.length >= cap ? Math.min(far, outdoors[outdoors.length - 1]?.d ?? far) : far;
     stats.paths = extra.length;
     // A household out at its door together shares one point (their day's `front`): stood in a
     // ring about it, turned in, as human-days.js stands a talk's company (ringAbout), not in
@@ -1086,14 +1140,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const de = r * Math.sin(b), dn = r * Math.cos(b);
         const from = { e: o.at.e + de, n: o.at.n + dn };
         const heading = k < 2 ? o.at.heading_deg : ((b * 180) / Math.PI + 180) % 360;
-        const p = keep(`d:${o.person}`, () => ({ key: o.person, assetId: o.asset_id, built: false, e: from.e, n: from.n,
-          heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }));
+        let fresh = false;
+        const p = keep(`d:${o.person}`, () => { fresh = true; return { key: o.person, assetId: o.asset_id, built: false, e: from.e, n: from.n,
+          heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }; });
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
-        // A new place (the hour moved them): there at once; they are far off.
-        if (!p.from || p.from.e !== from.e || p.from.n !== from.n) {
-          p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.len = null;
+        if (p.going) {
+          // T-3553: on their way in, their hour has them out again: back out from where they are.
+          p.going = null; p.gone = false;
+          if (!cut) setLead(p, [{ e: p.e, n: p.n }]);
         }
+        // A new place (the hour moved them): there at once if far off or at a cut; else they
+        // walk there from where they are (T-3553).
+        if (!p.from || p.from.e !== from.e || p.from.n !== from.n) {
+          const was = p.from ? { e: p.e, n: p.n } : null;
+          p.from = from; p.e = from.e; p.n = from.n; p.heading = heading; p.rest = heading; p.y = null; p.len = null; p.leadCum = null;
+          if (was && !cut && p.v > 0 && Math.hypot(was.e - v.e, was.n - v.n) < reach - EDGE_M) setLead(p, [was]);
+        }
+        if (fresh) arrive(p, o, v, reach, cut);
         const to = o.activity === 'walk' && o.to ? { e: o.to.e + de, n: o.to.n + dn } : null;
         if ((to?.e ?? null) !== (p.to?.e ?? null) || (to?.n ?? null) !== (p.to?.n ?? null)) {
           p.to = to; p.len = null;
@@ -1113,14 +1177,95 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (a.inRange && humans.external?.(a.personId) === a) continue;     // a driver on his seat
       if (Math.hypot(a.e - v.e, a.n - v.n) > far) continue;
       if (!a.inRange) built++;
-      const p = keep(`a:${a.id}`, () => ({ key: a.personId ?? a.id, dressOf: a.instance.appearance.dress_of ?? a.personId ?? a.id,
-        assetId: a.instance.appearance.asset_id, built: true, actor: a, phase: hash01(`p:${a.id}`), y: null, yAt: null }));
+      const p = keep(`a:${a.id}`, () => {
+        // T-3553: a figure just built where this layer drew them (`summon` at the crowd's place)
+        // takes over the drawing as it stood: no dissolve in after the street one is gone.
+        // (Not one the day lists out again this read: that figure is being let go, and the
+        // street one is theirs from here.)
+        const dk = `d:${a.personId ?? a.id}`, was = seen.has(dk) ? null : people.get(dk);
+        const inherit = was && !was.handing && was.v > 0 ? { v: was.v, t: was.t, snap: true } : {};
+        if (was && !was.handing) people.delete(dk);
+        return { key: a.personId ?? a.id, dressOf: a.instance.appearance.dress_of ?? a.personId ?? a.id,
+          assetId: a.instance.appearance.asset_id, built: true, actor: a, phase: hash01(`p:${a.id}`), y: null, yAt: null, ...inherit };
+      });
       p.actor = a;
     }
     stats.built = built;
     // Someone being handed over is no longer the day's to list (they are built): kept here until
     // their figure stands.
-    for (const [k, p] of [...people]) if (!seen.has(k) && !(p.handing && !p.handing.disposed)) people.delete(k);
+    const builtNow = new Set();
+    for (const a of humans?.actors ?? []) if (a && !a.disposed && a.personId) builtNow.add(a.personId);
+    for (const [k, p] of [...people]) {
+      if (seen.has(k) || (p.handing && !p.handing.disposed)) continue;
+      // T-3553: one drawn whose hour takes them in (or a jaunt's hold out) walks to their door
+      // and is gone in its doorway, not taken away where they stand. One now built is their
+      // figure's (it stands where they were); one gone at the far edge, or at a cut, just goes.
+      if (!p.built && !p.route && !cut && !builtNow.has(p.key) && (p.going || leave(p, v, reach))) {
+        if (p.gone && !(p.v > 0)) people.delete(k);
+        continue;
+      }
+      // T-3553: a walker on a loop no longer listed walks the lap they are on out, and is gone at
+      // its end (in the building their stretch ends in), not taken away where they are.
+      if (p.route && !cut && (p.ending || p.v > 0) && !(p.gone && !(p.v > 0)) && !(p.d >= far - EDGE_M)) {
+        p.ending = true;
+        continue;
+      }
+      people.delete(k);
+    }
+  }
+
+  /** T-3553: walk `p` along `points` (then on to `p.from`) from now, at a walker's pace. */
+  function setLead(p, points) {
+    p.lead = points.filter((q) => q && Number.isFinite(q.e) && Number.isFinite(q.n));
+    p.leadT0 = clock; p.leadCum = null;
+    if (!p.lead.length) p.lead = null;
+  }
+  /**
+   * T-3553: someone new to the layer. Let go by their figure just now: drawn on from where it
+   * stood, at once. Else, between cuts and well inside the far edge, out of their own door: from
+   * its leaf, down its step, on to their place, dissolving in on the doorstep.
+   */
+  function arrive(p, o, v, far, cut) {
+    const last = days?.lastOut?.(o.person) ?? null;
+    if (last && Number.isFinite(last.e) && Number.isFinite(last.n)) {
+      p.e = last.e; p.n = last.n; p.heading = last.heading_deg ?? p.heading; p.snap = true;
+      if (Math.hypot(last.e - p.from.e, last.n - p.from.n) > 0.3) setLead(p, [{ e: last.e, n: last.n }]);
+      return;
+    }
+    if (cut || Math.hypot(p.from.e - v.e, p.from.n - v.n) >= far - EDGE_M) return;
+    const door = days?.doorFor?.(o.person, p.from) ?? null;
+    if (!door || Math.hypot(door.step.e - p.from.e, door.step.n - p.from.n) > DOOR_WALK_M) return;
+    p.e = door.leaf.e; p.n = door.leaf.n;
+    setLead(p, [door.leaf, door.step]);
+    p.door = door;
+  }
+  /** T-3553: one no longer listed walks to their door and in, if it is near and in sight: true if so. */
+  function leave(p, v, far) {
+    if (!(p.v > 0) || Math.hypot(p.e - v.e, p.n - v.n) >= far - EDGE_M) return false;
+    const door = p.door ?? days?.doorFor?.(p.key, { e: p.e, n: p.n }) ?? null;
+    if (!door || Math.hypot(door.step.e - p.e, door.step.n - p.n) > DOOR_WALK_M) return false;
+    p.door = door; p.lead = null; p.gone = false;
+    p.going = { points: [{ e: p.e, n: p.n }, door.step, door.leaf], t0: clock }; p.goingCum = null;
+    return true;
+  }
+  /** T-3553: where along `points` one walking from `t0` at PACE_M_S is: false once at the end. */
+  function along(p, points, t0, cumKey) {
+    let cum = p[cumKey];
+    if (!cum) {
+      cum = [0];
+      for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i].e - points[i - 1].e, points[i].n - points[i - 1].n));
+      p[cumKey] = cum;
+    }
+    const s = (clock - t0) * PACE_M_S, len = cum[cum.length - 1];
+    if (s >= len) { const q = points[points.length - 1]; p.e = q.e; p.n = q.n; return false; }
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < s) i++;
+    const a = points[i - 1], b = points[i], seg = cum[i] - cum[i - 1];
+    const k = seg > 0 ? (s - cum[i - 1]) / seg : 1;
+    p.e = a.e + (b.e - a.e) * k; p.n = a.n + (b.n - a.n) * k;
+    if (seg > 0.05) p.heading = ((Math.atan2(b.e - a.e, b.n - a.n) * 180) / Math.PI + 360) % 360;
+    p.walk = 1;
+    return true;
   }
 
   /**
@@ -1129,11 +1274,27 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
    */
   function placeWalker(p, t) {
     if (p.route) { placeRoute(p, t); return; }
+    // T-3553: on the way in at their door; then gone in its doorway (`gone`: dissolved out there).
+    if (p.going) {
+      if (!along(p, p.going.points, p.going.t0, 'goingCum')) { p.walk = 0; p.gone = true; }
+      return;
+    }
+    // T-3553: on the way to their place (out of their door, or on from where they were).
+    if (p.lead && p.from) {
+      if (along(p, [...p.lead, p.from], p.leadT0, 'leadCum')) return;
+      p.lead = null; p.leadCum = null;
+      // Their walk to and fro takes up from its start here, not from where the clock had it.
+      if (p.to) {
+        const len = p.len ?? (p.len = Math.hypot(p.to.e - p.from.e, p.to.n - p.from.n));
+        const period = 2 * (len / PACE_M_S + 3 + p.phase * 5);
+        p.shift = ((-(t + p.phase * period)) % period + period) % period;
+      }
+    }
     if (!p.to || !p.from) { p.walk = 0; if (p.rest != null) p.heading = p.rest; return; }
     const len = p.len ?? (p.len = Math.hypot(p.to.e - p.from.e, p.to.n - p.from.n));
     if (len < 0.5) { p.walk = 0; return; }
     const go = len / PACE_M_S, rest = 3 + p.phase * 5, period = 2 * (go + rest);
-    let x = (t + p.phase * period) % period;
+    let x = (t + (p.shift ?? 0) + p.phase * period) % period;
     let a = p.from, b = p.to;
     if (x >= go + rest) { x -= go + rest; a = p.to; b = p.from; }
     if (x >= go) { p.e = b.e; p.n = b.n; p.walk = 0; return; }
@@ -1148,19 +1309,31 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.route = path;
     const cum = new Float32Array(path.length);
     for (let i = 1; i < path.length; i++) cum[i] = cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-    p.cum = cum; p.leg = 0; p.from = null; p.to = null; p.y = null;
+    p.cum = cum; p.leg = 0; p.from = null; p.to = null; p.y = null; p.s = 0; p.sAt = null;
   }
   /**
-   * Where a walker on a one-way loop is at `t`: along their path at their pace from where their
-   * phase puts them, begun again at the start once at its end, dissolved out and in over
-   * LOOP_FADE_S at the ends (`loopFade`), so nobody turns about and nobody pops.
+   * Where a walker on a one-way loop is at `t`: on along their path at their pace from where they
+   * were (`s`, the ground covered this lap), begun again at the start once at its end (on a new
+   * stretch, if one waits: `nextRoute`), or gone there on their last lap (`ending`). Dissolved out
+   * and in at the ends (`loopFade`): over the stretch's ends inside a building (`ends`), else
+   * over LOOP_FADE_S; so nobody turns about and nobody pops. T-3553.
    */
   function placeRoute(p, t) {
-    const path = p.route, cum = p.cum, len = cum[cum.length - 1];
+    let len = p.cum[p.cum.length - 1];
     if (!(len > 1)) { p.walk = 0; p.loopFade = 1; return; }
-    const go = len / p.pace;
-    const x = (t + p.phase * go) % go;
-    const s = x * p.pace;
+    const step = p.sAt == null ? 0 : Math.max(0, t - p.sAt);
+    p.sAt = t;
+    p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace;
+    if (p.s >= len) {
+      if (p.ending) { p.s = len; p.gone = true; }
+      else {
+        p.s -= len;
+        if (p.nextRoute) { const at = p.s; setRoute(p, p.nextRoute); p.nextRoute = null; p.s = at; p.sAt = t; len = p.cum[p.cum.length - 1]; }
+        if (!(len > 1)) { p.walk = 0; p.loopFade = 0; return; }
+        p.s %= len;
+      }
+    }
+    const path = p.route, cum = p.cum, s = p.s;
     // The leg they are on, from the last frame's (forward a frame, or round to the start); its
     // heading worked out once a leg, not a frame.
     let i = p.leg > 0 && cum[p.leg - 1] <= s ? p.leg : 1;
@@ -1168,9 +1341,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const a = path[i - 1], b = path[i], seg = cum[i] - cum[i - 1];
     const k = seg > 0 ? (s - cum[i - 1]) / seg : 0;
     p.e = a[0] + (b[0] - a[0]) * k; p.n = a[1] + (b[1] - a[1]) * k;
+    // T-3887: a path under the street (the river tunnels) carries its own floor as a third
+    // coordinate, which the ground under the same e, n (the street over it) is not.
+    p.yPath = a.length > 2 && b.length > 2 ? a[2] + (b[2] - a[2]) * k : null;
     if (i !== p.leg) { p.leg = i; p.heading = ((Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI + 360) % 360; }
-    p.walk = 1;
-    p.loopFade = Math.max(0, Math.min(1, x / LOOP_FADE_S, (go - x) / LOOP_FADE_S));
+    p.walk = p.gone ? 0 : 1;
+    const edge = Math.min(s, len - s);
+    p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
   // T-3816: the loads, one instanced piece a kind, made when first wanted.
@@ -1238,10 +1415,30 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     },
     /** Whether person `id` (a carded person not built) is drawn by this layer now. */
     draws(id) { const p = people.get(`d:${id}`); return !!p && p.v > 0; },
+    /**
+     * T-3553: where this layer draws person `id` now ({ e, n, heading_deg }), or null when it
+     * does not (not drawn, or on their way in at their door): a figure built for them stands here.
+     */
+    placeOf(id) {
+      const p = people.get(`d:${id}`);
+      return p && p.v > 0 && !p.going && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
+    },
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
     sample(n = 5) {
       return order.slice(0, n).map((p) => ({ key: p.key, e: +p.e.toFixed(1), n: +p.n.toFixed(1), y: p.y == null ? null : +p.y.toFixed(2), d: +(p.d ?? -1).toFixed(1),
         wm: +(p.wm ?? 0).toFixed(2), wf: +(p.wf ?? 0).toFixed(2), body: p.body?.status ?? null, baked: !!p.body?.baked, fade: p.loopFade ?? null }));
+    },
+    /** T-3865: the people this layer draws within `radius` m of the eye, each counted 1 - d/radius
+     *  (`people`), and of those the ones running (`runners`), for the crowd's sound (city-audio.js). */
+    heard(radius = 40) {
+      let people = 0, runners = 0;
+      for (const p of order) {
+        if (!(p.d < radius)) break;
+        if (!(p.v > 0)) continue;
+        const w = 1 - p.d / radius;
+        people += w; if (p.kind === 'run') runners += w;
+      }
+      return { people, runners };
     },
     /** What the crowd holds now, for the smoke and the measurements. */
     census() {
@@ -1295,8 +1492,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.d = d;
           // T-3553: one a jaunt holds out of the scene (humans.keeps), inside the near edge.
           // T-3816: one of a crowd source's (nobody's whole figure) is drawn only past the near edge.
-          const held = !p.built && (p.farOnly || (keeping && !humans.keeps(p.key, p.e, p.n)));
+          // T-3553: one already drawn walking in at their door is not taken out of sight for it.
+          // T-3553 (the owner, 2026-11-29, at the fire's edge: people "fade in and out in front of
+          // me"): a walker on a source's loop (the fire night's crowd) is never held: drawn however
+          // near, coming and going only at their stretch's ends.
+          const held = !p.built && !p.route && keeping && !p.going && !humans.keeps(p.key, p.e, p.n);
           const goal = tierTargets(d, tier, { built: p.built && !waiting, drawM, was: { v: p.tv ?? 0, t: p.tt ?? 0 }, held });
+          // T-3553: gone in at their door: dissolved out in its doorway.
+          if (p.gone) goal.v = 0;
+          // T-3553: drawn on from a figure let go (or taken over from the street one): at once.
+          if (p.snap) { p.snap = false; p.v = goal.v; p.t = goal.t; }
           // T-3553: the figure just let go (out of its range) is the same person, in place: the
           // card is there at once, not dissolved in after a gap.
           if (p.byFigure) { p.byFigure = false; p.v = goal.v; p.t = goal.t; }
@@ -1321,14 +1526,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           let asked = 0;
           for (const p of order) {
             if (p.d >= m0 || asked >= HAND_PER_SORT) break;
-            if (p.built || p.handing || p.farOnly || p.tv <= 0 || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            if (p.built || p.handing || p.farOnly || p.going || p.tv <= 0 || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             // T-3553 (owner, 2026-11-23, flying 12 ft up on a MacBook: "the people near look very
             // bad"): flying low over a street, those near the eye are built as on foot.
             if (visitor?.flying && !(Number.isFinite(p.y) && Math.hypot(p.d, eye.y - p.y) < FLY_HAND_M)) continue;
             let actor = null;
             asked++;
             try { actor = days.materialize(p.key, { e: p.e, n: p.n, heading_deg: p.heading }); } catch (err) { problems.push(`crowd: ${p.key} could not be handed over (${err?.message ?? err})`); }
-            if (actor) { p.handing = actor; stats.handed = (stats.handed ?? 0) + 1; } else p.refused = clock;
+            if (actor) { p.handing = actor; p.handAt = clock; stats.handed = (stats.handed ?? 0) + 1; } else p.refused = clock;
           }
         }
       }
@@ -1356,7 +1561,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // this layer lets them go (no fade: the same person, in place).
           const a = p.handing;
           if (a.disposed) p.handing = null;
-          else if (a.body || a.indoors) { p.tv = 0; p.v = 0; people.delete(`d:${p.key}`); continue; }
+          // T-3553: let go once the figure is drawn (its body made and shown, which humans.js
+          // does on the frame after the body lands), so for no frame is neither there.
+          else if ((a.body && (a.root?.visible !== false || clock - (p.handAt ?? clock) > 2)) || a.indoors) { p.tv = 0; p.v = 0; people.delete(`d:${p.key}`); continue; }
           else {
             // T-3553 (owner, 2026-11-23, 1729 Prairie: the coachman's stand-in stood inside Emma
             // Scott): drawn where the figure is, with the room the others make it (spaceE/N,
@@ -1383,7 +1590,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // Height on the ground: read again only once they have moved a little (a card's
         // further: GROUND_CARD_M is under a pixel of it at the middle tier's far edge).
-        if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
+        if (p.route && p.yPath != null) p.y = p.yPath;
+        else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
           const h = heightAt(p.e, p.n);
           groundMs += performance.now() - g0;
@@ -1400,7 +1608,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : STRIDE_M * Math.sqrt(pace / PACE_M_S);
         p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (step + (p.lag ?? 0))) / stride : 0)) % 1;
         p.lag = 0;
-        if (p.wm > 0 && nMid < caps.mid && b.mesh && b.mesh.count < b.attrs.cap) {
+        // T-3553: past the middle tier's cap, one who would be a middle body is a card, not nobody.
+        let wf = p.wf;
+        if (p.wm > 0 && !(nMid < caps.mid && b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
+        else if (p.wm > 0) {
           const i = b.mesh.count++;
           w3.set(p.e, p.y, -p.n);
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
@@ -1417,11 +1628,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
         }
-        if (!half && p.wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
+        if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.y, -p.n, yaw);
           const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
-          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(p.assetId) * cardCols + pose * CARD_YAWS, p.wf, p.look.shade);
+          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(p.assetId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
           const dc = p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);

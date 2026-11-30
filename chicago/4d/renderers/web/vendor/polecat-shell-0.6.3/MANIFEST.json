@@ -1,0 +1,14 @@
+{
+  "version": "0.6.3",
+  "source": "kevinrhaas/polecat-platform lib/ (read-only copy; fonts, views and the rest left out)",
+  "files": {
+    "VERSION": "2368e634a41997fb424fcf3126b6e07f28a4cf3ffbde79c9725766a31d7f3ba8",
+    "catalog.js": "1505f2312d97c0538d8f11afb7a687224e4cf7df4289dc88352b97a0b3676895",
+    "icons.js": "335e4130273927bc999e33716eac4b3485a5f432010269ea81ed584a70458b83",
+    "shell.css": "f45dec15334f0cbbb8de8cfee6c24c92e3f592f4263d80c1c9b22303cc948a35",
+    "shell.js": "1b9ab57c872df292bd83a1c7b2192843cde1061ed1cb9b8f1e591e34bc798ead",
+    "theme.js": "90fb0d150e30bd5949ac085d9e85addd582a61d4ae00ea848f7265be00b8841e",
+    "tokens.css": "0c153e3b4f8e372546e18d757c09331045dcd2b32d24b3ef057242bc9cd71777",
+    "ui.js": "29f074d443b4c9d4a5ae9fa9f7810dfc85195c029fe5e58b14b10f888e2d357f"
+  }
+}

@@ -69,6 +69,11 @@ image from before stages still works: the screen folds the machine's steps into 
   machine as the starter would (and on demand only if none), in the same zones, deletes it at
   once, and logs what was free. At most one machine-minute an hour, about $1 for the week. The
   tally is at `<starter>/probe`.
+* Every five minutes Cloud Scheduler calls `/sweep`: a session whose machine is gone before its
+  two hours (Spot took it back, or it died) is closed and filed as `bugs/machine-<name>` in
+  Firestore, written as the Firebase admin account through the sign-in pass's own grant. It shows
+  in the console's inbox as "Cloud machine lost", counts as a crash, and the `chicagoBug` function
+  emails the owner (the automatic cap: 3 a person a day).
 * The $100 budget's 100 % alert reaches `/budget`, which deletes every machine and stops the starter
   until next month or until an admin calls `/resume`.
 * The starter reads rights in the Firebase project (chicago-61643) with the player's own token, as
@@ -83,6 +88,15 @@ image from before stages still works: the screen folds the machine's steps into 
   ends itself after ten idle minutes first tells the starter (`POST /ended`, proven by its session
   token); one that Google takes at two hours, or that Spot reclaims, is closed by the starter's
   next sweep.
+* **The console's Cost and keys page (phase 3, 2026-11-30):** `starter/admin.mjs` adds, admins
+  only, `GET /admin/machines` (every live machine on every cloud: cloud, year, GPU, region, stage,
+  Spot, whose session, age), `POST /admin/stop-all`, `GET /admin/ledgers?months=6` (each month's
+  sessions, hours, dollars, stopped) and `GET|POST /admin/settings`. The settings live in the
+  ledger bucket as `settings.json` and are read at most once a minute: machines at once (1 to 4),
+  GPUs (`l4` or `l4,t4`), the monthly cap ($10 to $500; past 95 % of the $100 budget only with an
+  explicit yes), the longest session (one to two hours, Google's own run limit) and the idle
+  minutes (5 to 30, passed as `idle-seconds` metadata; an image built before this ends at ten).
+  Without the object the environment (`MAX_MACHINES`, `GPUS`) and the defaults stand.
 * **Clean addresses (the owner, 2026-11-28):** a session lands at
   `<year>-<four letters>.play.chicago.polecat.live`. `play.chicago.polecat.live` is a Cloud DNS
   zone in chicago-stream (`play-chicago`), delegated from polecat.live's GoDaddy DNS by four NS

@@ -1,0 +1,26 @@
+{
+  "id": "uchicago_apf2_05358_old_university",
+  "type": "photograph",
+  "citation": "'Old University of Chicago', Douglas Hall view 5, photographic print 19.3 x 24.2 cm, undated (Oscar and Associates). University of Chicago Photographic Archive, apf2-05358, Special Collections Research Center, University of Chicago Library.",
+  "author": "unknown (credited to Oscar and Associates)",
+  "date": "undated (the building stood 1866-1886)",
+  "describes_date": "the University building after its observatory tower, 1866-1886",
+  "repository": "University of Chicago Library, Special Collections Research Center (Archival Photographic Files). Committed at data/sources/assets/landmarks_1871_t3888/uchicago_apf2_05358_old_university.jpg.",
+  "url": "https://photoarchive.lib.uchicago.edu/db.xqy?one=apf2-05358.xml",
+  "locator": "The building from the south-east over the picket fence on Cottage Grove Avenue: Jones Hall's front and south side at left, the link, the main building's front, the entrance tower, the north wing and its spired turret; the observatory's drum behind; lawns, paths and trees; a plank walk across the ditch at lower right.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "asset_use": "cross_check",
+  "verified": true,
+  "rights_note": "A nineteenth-century photograph of a building demolished in 1887; public domain by age. The archive's own rights page asks for credit, given here.",
+  "access_notes": "Read 2026-11-30 (T-3888): the archive's record and its 1000 px image (sha256 eb48776a4b2b267133a4d6fe4f9d3867e828abfdf63d91c27b610efc8482154d).",
+  "what_it_supplies": [
+    "The building's parts, storeys, bays, battlements, turrets and the entrance tower's form",
+    "The front lawn, paths, picket fence and plank walk"
+  ],
+  "what_it_does_not_supply": [
+    "A date of exposure",
+    "Colour",
+    "The rear"
+  ]
+}

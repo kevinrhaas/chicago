@@ -28,6 +28,8 @@
 #                     /budget, which stops every machine at 100 % (T-3795)
 #   chicago-stream-probe  an hourly Cloud Scheduler call to the starter's /probe: for a week it
 #                     asks Google for a GPU machine (deleted at once) and logs whether one was free
+#   chicago-stream-sweep  a call to the starter's /sweep every five minutes: a session whose
+#                     machine went early is closed and reported to the owner (console inbox + email)
 # and prints the starter's address for js/sign-in-config.js (streamStarter).
 set -euo pipefail
 PROJECT=${1:-chicago-stream}
@@ -147,6 +149,14 @@ else
     --uri "$URL/probe?secret=$SECRET" --http-method POST --attempt-deadline 540s --max-retry-attempts 0
 fi
 echo "the week's tally: $URL/probe"
+
+echo "== sweep (every five minutes: a machine that goes early is reported)"
+if gc scheduler jobs describe chicago-stream-sweep --location "$REGION" >/dev/null 2>&1; then
+  gc scheduler jobs update http chicago-stream-sweep --location "$REGION" --uri "$URL/sweep?secret=$SECRET" >/dev/null
+else
+  gc scheduler jobs create http chicago-stream-sweep --location "$REGION" --schedule "*/5 * * * *" --time-zone America/Chicago \
+    --uri "$URL/sweep?secret=$SECRET" --http-method POST --attempt-deadline 120s --max-retry-attempts 0
+fi
 
 echo
 echo "starter: $URL"

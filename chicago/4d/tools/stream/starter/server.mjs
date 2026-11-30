@@ -15,7 +15,12 @@
  *   POST /resume               an admin turns the starter back on after a budget stop
  *   POST /probe?secret=…       Cloud Scheduler, hourly for a week: is a GPU machine to be had?
  *   GET  /probe                that week's tally (no names, no addresses)
+ *   POST /sweep?secret=…       Cloud Scheduler, every five minutes: sessions whose machine went early
+ *                              are closed and filed as bugs/machine-<name> (the console's inbox, and
+ *                              an email to the owner through the chicagoBug function)
  *   GET  /health
+ *   GET  /admin/machines, POST /admin/stop-all, GET /admin/ledgers, GET|POST /admin/settings
+ *                              the console's Cost and keys page, admins only (admin.mjs)
  *
  * With AWS_ROLE set (tools/stream/aws/setup-aws.sh), a player whom Google cannot give a GPU near
  * Chicago gets one from AWS in Ohio instead (aws.mjs): the same machine, the same steps, the same
@@ -24,7 +29,8 @@
  * Every player call carries `Authorization: Bearer <Firebase ID token>`.
  */
 import http from 'node:http';
-import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf, townURL } from './lib.mjs';
+import { verifyIdToken, rightsOf, google, usage, sessionsReport, goneEnding, starterURL, sameToken, startMachine, gpusFrom, signInPass, siteFor, DEV_ORIGIN, playerLabel, emailId, monthKey, playHost, streamHost, staleRecords, reportLost, probe, probeRow, probeSummary, PROBE_DAYS, SPEND_CAP, HOUR_COST, YEARS, stageOf, townURL } from './lib.mjs';
+import { adminRoutes, settingsReader, defaultsFrom, withCap, SETTINGS_PATH } from './admin.mjs';
 import { amazon, startOnAws, cloudRunIdToken, AWS_REGION } from './aws.mjs';
 
 const env = process.env;
@@ -43,10 +49,15 @@ const ORIGINS = (env.ALLOWED_ORIGINS || 'https://chicago.polecat.live,https://de
 const PLAY_ZONE = env.PLAY_ZONE || '';
 const PLAY_DOMAIN = PLAY_ZONE ? (env.PLAY_DOMAIN || 'play.chicago.polecat.live') : '';
 const g = google({ project: PROJECT });
+// Console phase 3: the console's settings (settings.json in the ledger bucket) over the
+// environment's, read at most once a minute; and the clouds the console lists.
+const settings = settingsReader(g, BUCKET, defaultsFrom(env));
 // The second cloud: on only once setup-aws.sh has made its role (and build-ami.sh its image).
 // AWS_DEMAND=1: players may have an on-demand machine on AWS too (Spot first), as admins always may.
 const AWS_DEMAND = env.AWS_DEMAND === '1';
 const a = env.AWS_ROLE ? amazon({ role: env.AWS_ROLE, region: env.AWS_REGION || AWS_REGION, sg: env.AWS_SG, profile: env.AWS_PROFILE || 'chicago-stream-machine', idToken: cloudRunIdToken }) : null;
+const providers = [{ cloud: 'google', list: () => g.machines(), remove: (m) => g.remove(m.zone, m.name) },
+  ...(a ? [{ cloud: 'aws', list: () => a.machines(), remove: (m) => a.remove(m) }] : [])];
 /** Every session machine, Google's and Amazon's. Amazon not answering only hides its machines
  * for that call (the sweep's two-hour stop on AWS waits for the next). */
 async function machines() {
@@ -97,13 +108,22 @@ async function sweep() {
   const over = (m) => m.cloud === 'aws' && Date.now() - Date.parse(m.created) > 7500e3;
   for (const m of all) if (m.status === 'TERMINATED' || m.status === 'STOPPED' || over(m)) { await removeMachine(m); m.status = 'TERMINATED'; }
   const live = new Set(all.filter((m) => m.status !== 'TERMINATED' && m.status !== 'STOPPED').map((m) => m.name));
+  // The sessions this sweep closed as gone early (not at the two-hour limit): each becomes a
+  // report in the console's inbox and an email to the owner (reportLost). Reset on each try,
+  // since withLedger runs again when another write got there first.
+  let lost = [];
   await withLedger((d) => {
     let changed = false;
+    lost = [];
     for (const [name, s] of Object.entries(d.sessions ?? {})) {
-      if (!s.end && !live.has(name)) { s.end = new Date(Math.min(Date.now(), Date.parse(s.start) + 7200e3)).toISOString(); s.ended = goneEnding(s); changed = true; }
+      if (!s.end && !live.has(name)) {
+        s.end = new Date(Math.min(Date.now(), Date.parse(s.start) + 7200e3)).toISOString(); s.ended = goneEnding(s); changed = true;
+        if (s.ended === 'gone') lost.push({ name, s: { ...s } });
+      }
     }
     return changed ? d : null;
   });
+  if (lost.length) await reportLost(g, { sa: FIREBASE_SA, lost });
   const running = all.filter((m) => live.has(m.name));
   await tidyNames(running);
   return running;
@@ -127,6 +147,7 @@ const routes = {
   'GET /health': async () => [200, { ok: true }],
   'POST /start': async (req) => {
     const p = await player(req);
+    if (p.blocked) return [403, { ok: false, why: 'blocked', message: 'This account cannot start a cloud machine.' }];
     if (!p.cloud) return [403, { ok: false, why: 'no cloud play' }];
     if (!p.open && !p.admin) return [409, { ok: false, why: 'closed' }];
     const body = await readBody(req);
@@ -134,12 +155,14 @@ const routes = {
     const { data } = await g.ledger(BUCKET, monthKey());
     if (data.stopped) return [503, { ok: false, why: 'budget', message: 'Cloud play has stopped for this month: the spending limit was reached.' }];
     const used = usage(data);
-    // A new session may run two hours: start one only if that still fits under the cap.
-    if (used.dollars + 2 * HOUR_COST.spot > SPEND_CAP) return [503, { ok: false, why: 'hours', message: `This month's cloud hours are used ($${used.dollars.toFixed(0)} of $${SPEND_CAP}).` }];
+    // The console's settings (cap, machines, GPUs, hours, idle minutes) over the defaults.
+    const set = await settings.get();
+    // A new session may run its full length: start one only if that still fits under the cap.
+    if (used.dollars + (set.maxSeconds / 3600) * HOUR_COST.spot > set.spendCap) return [503, { ok: false, why: 'hours', message: `This month's cloud hours are used ($${used.dollars.toFixed(0)} of $${set.spendCap}).` }];
     const live = await sweep();
     const mine = live.find((m) => m.labels.player === p.label);
     if (mine) return [200, { ok: true, already: true, ...(await describe(mine)) }];
-    if (live.length >= MAX_MACHINES) return [429, { ok: false, why: 'busy', message: `All ${MAX_MACHINES} cloud machine${MAX_MACHINES === 1 ? ' is' : 's are'} in use. Try again in a few minutes.` }];
+    if (live.length >= set.maxMachines) return [429, { ok: false, why: 'busy', message: `All ${set.maxMachines} cloud machine${set.maxMachines === 1 ? ' is' : 's are'} in use. Try again in a few minutes.` }];
     const t0 = Date.now();
     // A pass that cannot be made only means signing in once more, inside the stream.
     const pass = await signInPass(g, { sa: FIREBASE_SA, uid: p.uid }).catch(() => '');
@@ -148,10 +171,10 @@ const routes = {
     // An admin may ask for Amazon straight away ({ cloud: 'aws' }), to try the second cloud.
     const awsOnly = !!(a && p.admin && body.cloud === 'aws');
     let out = awsOnly ? { ok: false, why: 'no capacity', detail: 'aws asked for' }
-      : await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site, gpus: PLAYER_GPUS, pass, starter: starterURL(req.headers.host), play });
+      : await startMachine(g, { year, player: p.label, machineSA: MACHINE_SA, admin: p.admin, site, gpus: set.gpuList, maxSeconds: set.maxSeconds, idleSeconds: set.idleSeconds, pass, starter: starterURL(req.headers.host), play });
     // No GPU free from Google near Chicago, or its one GPU already holds a session: Amazon's turn.
     if (!out.ok && a) {
-      const aws = await startOnAws(a, { year, player: p.label, admin: p.admin, demand: AWS_DEMAND, gpus: PLAYER_GPUS, url: townURL(year, site), pass, starter: starterURL(req.headers.host), play })
+      const aws = await startOnAws(a, { year, player: p.label, admin: p.admin, demand: AWS_DEMAND, gpus: set.gpuList, url: townURL(year, site), pass, starter: starterURL(req.headers.host), play })
         .catch((err) => ({ ok: false, why: 'no capacity', detail: `aws: ${err.message}` }));
       if (aws.ok) out = aws;
       else console.error(JSON.stringify({ severity: 'WARNING', message: `no machine: google ${out.why} (${out.detail}); aws ${aws.why} (${aws.detail})` }));
@@ -161,7 +184,7 @@ const routes = {
     // well before the machine has booted and asks for its certificate.
     const made = (await machines().catch(() => [])).find((m) => m.name === out.name);
     if (made) await nameMachine(made);
-    await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, cloud: out.cloud || 'google', uid: p.uid, by: p.admin ? 'admin' : 'player' }; return d; });
+    await withLedger((d) => { d.sessions ??= {}; d.sessions[out.name] = { start: new Date(t0).toISOString(), year, spot: out.spot, gpu: out.gpu, zone: out.zone, cloud: out.cloud || 'google', uid: p.uid, by: p.admin ? 'admin' : 'player', site: req.headers.origin === DEV_ORIGIN ? 'dev' : 'live' }; return d; });
     return [200, { ok: true, name: out.name, year, status: 'STARTING', ready: false, spot: out.spot, gpu: out.gpu, zone: out.zone, cloud: out.cloud || 'google', spentThisMonth: Number(used.dollars.toFixed(2)) }];
   },
   'GET /status': async (req, url) => {
@@ -207,7 +230,7 @@ const routes = {
     // This month's open sessions whose machine is gone are closed first, so "live" is live.
     if (month === monthKey()) await sweep();
     const { data } = await g.ledger(BUCKET, month);
-    return [200, { ok: true, ...sessionsReport(data) }];
+    return [200, { ok: true, ...withCap(sessionsReport(data), await settings.get()) }];
   },
   'POST /budget': async (req, url) => {
     if (!env.BUDGET_SECRET || url.searchParams.get('secret') !== env.BUDGET_SECRET) return [403, { ok: false }];
@@ -243,6 +266,13 @@ const routes = {
     }
     return [200, { ok: true, ...row }];
   },
+  // Every five minutes (Cloud Scheduler, setup.sh): close the sessions whose machine is gone, so
+  // a machine that dies is reported within minutes even when nobody opens the console.
+  'POST /sweep': async (req, url) => {
+    if (!env.BUDGET_SECRET || url.searchParams.get('secret') !== env.BUDGET_SECRET) return [403, { ok: false }];
+    const live = await sweep();
+    return [200, { ok: true, live: live.length }];
+  },
   'GET /probe': async () => {
     const { data: log } = await g.object(BUCKET, 'probe/log.json', { rows: [] });
     return [200, { ok: true, ...probeSummary(log), last: (log.rows ?? []).slice(-6) }];
@@ -254,6 +284,13 @@ const routes = {
     return [200, { ok: true }];
   },
 };
+// Console phase 3: the Cost and keys page's calls (admin.mjs), each answering admins only.
+Object.assign(routes, adminRoutes({
+  player, readBody, providers, describe, unname, withLedger, settings,
+  ledger: (month) => g.ledger(BUCKET, month),
+  readSettings: () => g.object(BUCKET, SETTINGS_PATH, {}),
+  saveSettings: (generation, data) => g.saveObject(BUCKET, SETTINGS_PATH, generation, data),
+}));
 
 http.createServer(async (req, res) => {
   const origin = req.headers.origin || '';

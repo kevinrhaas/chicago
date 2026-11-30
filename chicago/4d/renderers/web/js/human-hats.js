@@ -124,6 +124,9 @@ export function hatSpec(hat) {
     cock: lady ? clamp(hat.cock, -1, 1, 0) : 0,
     finish: lady ? clamp(hat.finish, .3, 1, kind === 'sailor' ? .7 : kind === 'toque' ? .55 : .8) : null,
     trim: lady ? trimSpec(hat.trim, clamp) : null,
+    // T-3553 (men's hats): what a man's made hat is made of where its kind does not say (a silk
+    // hat's plush on the round lathe); fabric.js HATS.
+    stuff: ['felt', 'plush', 'straw'].includes(hat.stuff) ? hat.stuff : null,
   };
 }
 
@@ -440,7 +443,7 @@ export function dressHat(root, hat, { person = null, lod = 0 } = {}) {
   // T-3553 round 8: what it is made of, for its surface (fabric.js HATS): a summer picture hat in
   // a straw's colour is straw (tools/finery_1904.py), every other made hat by its kind.
   const STRAWS = [[.5, .42, .25], [.62, .58, .48]];
-  materials[0].userData.chiHat = spec.kind === 'picture' && STRAWS.some((c) => c.every((v, i) => Math.abs(v - spec.rgb[i]) < .03)) ? 'straw' : null;
+  materials[0].userData.chiHat = spec.stuff ?? (spec.kind === 'picture' && STRAWS.some((c) => c.every((v, i) => Math.abs(v - spec.rgb[i]) < .03)) ? 'straw' : null);
   const m = wear(entry.geometry, materials[0]);
   // The band is named so the hair's cut passes over it (human-hair.js skips /band/): the crown is the hat.
   if (entry.band) {

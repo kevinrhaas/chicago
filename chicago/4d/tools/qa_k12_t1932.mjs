@@ -28,6 +28,7 @@
 //   QA_TARGET=2109 node tools/qa_k12_t1932.mjs       T-1938: 2109's stable between two party walls and 2123's (mirror, open south gable) on the east alley, 21st-22nd (sheet 35)
 //   QA_TARGET=2125 node tools/qa_k12_t1932.mjs       T-1938: 2125's frame stable on the east alley, 21st-22nd (sheet 35), the kit's first in frame, free at both gables
 //   QA_TARGET=2021 node tools/qa_k12_t1932.mjs       T-1938: 2021's brick garage on the east alley, 20th-21st (sheet 35): free at both gables, its one-storey south end the kit's range, the gable over it tin-clad
+//   QA_TARGET=2101 node tools/qa_k12_t1932.mjs       T-1938: 2101's brick garage on the 21st Street corner of the east alley, 21st-22nd (sheet 35): free at its north gable on the street, its one-storey south end the kit's range against 2109's stable
 //   QA_TARGET=shed node tools/qa_k12_t1932.mjs       T-1935: the open frame shed on the strip between 1834 and 1900 (K16, open on its dashed north and east sides)
 import fs from 'node:fs';
 import http from 'node:http';
@@ -148,6 +149,12 @@ const TARGETS={
   ['tin-gable-south-west',[1452,-3566,1.7],[1464,-3555,4.5]],
   ['yard-west',[1449,-3548,1.7],[1460,-3550,4]],
   ['air',[1490,-3572,30],[1465,-3550,0]]]},
+ '2101':{dir:'k12-2101-garage-range-1938',ids:['house_2101_prairie_coach_house','house_2101_prairie','roloson_house_2109_prairie_coach_house'],glb:'house_2101_prairie_coach',stands:[
+  ['street-21st-north-east',[1479,-3607,1.7],[1467,-3619,4]],
+  ['alley-from-north',[1474,-3606,1.7],[1470,-3626,4]],
+  ['range-from-alley-north-east',[1476,-3627,1.7],[1468,-3639,2]],
+  ['yard-west',[1449,-3627,1.7],[1462,-3627,4]],
+  ['air',[1492,-3652,30],[1466,-3627,0]]]},
  '2109':{dir:'k12-2109-2123-stables-1938',ids:['roloson_house_2109_prairie_coach_house','house_2123_prairie_coach_house','roloson_house_2109_prairie','house_2123_prairie'],glb:['roloson_house_2109_prairie_coach','house_2123_prairie_coach'],stands:[
   ['alley-from-north',[1474,-3628,1.7],[1470,-3647,4]],
   ['alley-from-south',[1474,-3702,1.7],[1470,-3680,4]],

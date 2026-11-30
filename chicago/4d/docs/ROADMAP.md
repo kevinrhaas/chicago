@@ -7031,3 +7031,17 @@ published desktop/phone and original performance gates before
 merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
 No production promotion is part of this pass.
 
+
+### T-3864 — Shared natural facial hair and smooth eyelid closure
+
+Owner-requested implementation: balanced photographed moustache/beard envelopes, paired procedural roots with natural fine variation, protected lips and thick eyelid closure. Original identities, head fits, photo-page residency and Light floor retained. Release qualification and dev deployment are tracked on T-3864 and its PR; see STATUS and L-facial-hair-balance-3864.
+
+
+### T-3881 — Moderate photo skin and join exposed-skin tone
+
+Owner-requested shared correction for Arthur George Parker's mottled face and differently coloured neck: moderate fictional-adult skin pigment, protect facial features/facial hair, and carry each colour reference's own complexion through the native neck, ears and hands and unpictured tile margins. Preserve original references, identity/head fits, selection-tone anchors, child treatment and Light/page/geometry limits. Complete current-source qualification, actual app review and dev verification accompany T-3864 in the same PR; see STATUS and L-photo-skin-continuity-3881.
+
+
+## T-3866 - Living flora coverage and first integration (2026-11-29)
+
+Owner-requested garden, wind and seasonal-vine implementation, continuing merged PR #2443. The coverage inventory, condition boundaries, graphics behavior, evidence requirements and remaining realism gaps are recorded in docs/RESEARCH/flora-living-3866/README.md. Ticket state remains in the separate canonical tickets repository. The bounded K13 indoor-foliage snow defect is included in this batch. Next planting work starts with a period-picture reading for Water Tower shrub beds; orchard blossom/fruit, stable short turf/lawns, old wild heads, baked ivy/rail tufts and broader exposure/weather treatment remain explicit follow-ups.

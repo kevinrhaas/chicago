@@ -113,7 +113,8 @@ HUBS = [
      {"german": 52, "yankee": 18, "irish": 12, "scandinavian": 10, "british": 6, "french": 2}, {"genteel": .2, "trade": .5, "labour": .3}),
     ("water_works", "on the North Side near the Water Works", (1120, 1100), 320, 4,
      {"yankee": 50, "german": 20, "irish": 18, "british": 12}, {"genteel": .45, "trade": .35, "labour": .2}),
-    ("lincoln_park", "on the North Side near Lincoln Park", (520, 3000), 520, 4,
+    # T-3896: west of Clark Street, where the 1870 map platted streets; east of it was the park.
+    ("lincoln_park", "on the North Side near Lincoln Park", (60, 3050), 360, 4,
      {"german": 60, "yankee": 15, "irish": 10, "scandinavian": 10, "british": 5}, {"genteel": .15, "trade": .45, "labour": .4}),
     ("lake_shore_north", "on the North Side near the lake shore", (1250, 700), 300, 2,
      {"yankee": 40, "german": 30, "irish": 20, "british": 10}, {"genteel": .4, "trade": .4, "labour": .2}),

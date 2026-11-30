@@ -484,6 +484,7 @@ function materialKey(m) {
     m.userData.roofFilter ?? '-',
     m.userData.glassPanes ?? '-',
     m.userData.nightWindows ?? '-', // T-3332: a pane that glows by night is its own batch
+    m.userData.seasonExposure ?? '-', // sheltered foliage cannot share an outdoor snow material
     m.side, m.transparent ? 't' : 'o', m.alphaTest ?? 0, m.flatShading ? 'f' : 's', offset,
   ].join('|');
 }
@@ -784,10 +785,15 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       // Keep early masonry's native role and colour immutable too: a later detail
       // build must not inherit a whitened/renamed source or an uncloneable hook.
       const vineLeaves = isWallVineMaterial(sourceMaterial);
-      const ownMaterial = preserveMaterials || vineLeaves || (!masonry.off && masonrySubstrate(bodyRole,
+      // K13 reserves this material role for its bench plants and interior palm
+      // fronds. Preserve that precise meaning before batching renames it; floors,
+      // outdoor planting and an unrelated asset with the same paint stay outdoors.
+      const shelteredFoliage = record.sidecar?.archetype === 'k13_conservatories' && bodyRole === 'k13_foliage';
+      const ownMaterial = preserveMaterials || vineLeaves || shelteredFoliage || (!masonry.off && masonrySubstrate(bodyRole,
         record.sidecar, !!sourceMaterial.map, sourceMaterial.userData?.chiMasonryFabric) !== null);
       let material = preserveMaterials ? sourceMaterial.clone() : sourceMaterial;
       if (ownMaterial && !preserveMaterials) material = sourceMaterial.clone();
+      if (shelteredFoliage) material.userData.seasonExposure = 'sheltered-foliage';
       // T-2109: a transmissive pane costs a second draw of every opaque thing
       // behind it. The replacement is a fresh material, so a clone it replaces
       // is ours to free; a shared source material is left alone.

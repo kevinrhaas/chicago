@@ -1,0 +1,154 @@
+/* T-3889 — the time portal (owner, 2026-11-29: "the background should be a cool modern swirling
+   time travel color changing sequence that lasts the duration").
+
+   One portal, three pages: the launch page's departure veil (portal/index.html), the cloud launch
+   (portal/cloud-boot.css sits over it) and the arrival (index.html, behind the device). The same
+   layers and the same colours on each, so going from one to the next reads as one trip.
+
+   Built for a page that is busy: the arrival is parsing a town while this runs, so every moving
+   part is a transform or an opacity on its own layer, which the compositor animates without the
+   main thread. Each layer is a small square scaled up (soft gradients lose nothing), so a phone
+   rasterises a few small textures rather than several screen-sized ones.
+
+   Colour: three registered colours (--tp-a, --tp-b, --tp-c) that ease from one era's palette to
+   the next as js/time-portal.js sets data-era from the ticker year; each era is mixed with the
+   chosen machine's own accent (css/skins.css), so Precision Brass travels in brass and Deep Space
+   in ice. The second arm layer breathes in and out over the first, so the colour keeps moving
+   between era changes too. */
+
+@property --tp-a { syntax: '<color>'; inherits: true; initial-value: #39d0ff; }
+@property --tp-b { syntax: '<color>'; inherits: true; initial-value: #8a5cff; }
+@property --tp-c { syntax: '<color>'; inherits: true; initial-value: #ff5fa8; }
+
+.time-portal {
+  /* The present: electric, cool. */
+  --tp-era-a: #39d0ff; --tp-era-b: #8a5cff; --tp-era-c: #ff5fa8;
+  --tp-skin: var(--accent, #8CF5A8);
+  --tp-a: color-mix(in oklab, var(--tp-era-a) 78%, var(--tp-skin));
+  --tp-b: color-mix(in oklab, var(--tp-era-b) 78%, var(--tp-skin));
+  --tp-c: color-mix(in oklab, var(--tp-era-c) 82%, var(--tp-skin));
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--tp-b) 34%, #05040c) 0, transparent 46%),
+    radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--tp-a) 12%, #03040a) 30%, #010105 78%);
+  transition: --tp-a 1.6s ease, --tp-b 1.6s ease, --tp-c 1.6s ease, opacity 1.1s ease, visibility 0s linear 0s;
+}
+/* The eras the ticker passes (js/time-portal.js ERA_BANDS). */
+.time-portal[data-era="1904"] { --tp-era-a: #2fd3c3; --tp-era-b: #d9a441; --tp-era-c: #4f7dff; }
+.time-portal[data-era="1871"] { --tp-era-a: #ff9a3c; --tp-era-b: #d8343c; --tp-era-c: #ffd36a; }
+.time-portal[data-era="1835"] { --tp-era-a: #6fd58f; --tp-era-b: #c9925a; --tp-era-c: #3fa5c4; }
+.time-portal[data-era="1812"] { --tp-era-a: #5a7dff; --tp-era-b: #a8673a; --tp-era-c: #c9b38a; }
+
+.time-portal > i {
+  position: absolute; left: 50%; top: 50%; width: 48vmax; height: 48vmax; margin: -24vmax 0 0 -24vmax;
+  border-radius: 50%; will-change: transform, opacity; backface-visibility: hidden;
+}
+/* The swirl: two sets of arms turning against each other, so their crossing reads as a twist. */
+.tp-arms {
+  background: conic-gradient(from 0deg, var(--tp-a) 0deg, transparent 38deg, var(--tp-b) 90deg, transparent 128deg,
+    var(--tp-c) 180deg, transparent 218deg, var(--tp-a) 270deg, transparent 308deg, var(--tp-a) 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 5%, #000 20%, rgba(0, 0, 0, .55) 46%, transparent 70%);
+  mask: radial-gradient(circle, transparent 0 5%, #000 20%, rgba(0, 0, 0, .55) 46%, transparent 70%);
+  opacity: .62; animation: tp-spin 9s linear infinite;
+}
+.tp-arms.tp-arms-b {
+  background: conic-gradient(from 60deg, var(--tp-c) 0deg, transparent 50deg, var(--tp-a) 120deg, transparent 170deg,
+    var(--tp-b) 240deg, transparent 290deg, var(--tp-c) 360deg);
+  mix-blend-mode: screen; animation: tp-spin-back 14s linear infinite, tp-breathe-colour 7s ease-in-out infinite alternate;
+}
+/* Rings rushing outward: the tunnel's walls going by. Two sets half a beat apart, so it never empties. */
+.tp-rings {
+  background: repeating-radial-gradient(circle, transparent 0 6.5%, color-mix(in oklab, var(--tp-c) 60%, transparent) 7.2%, transparent 8.6%);
+  -webkit-mask: radial-gradient(circle, transparent 0 8%, #000 26%, #000 46%, transparent 68%);
+  mask: radial-gradient(circle, transparent 0 8%, #000 26%, #000 46%, transparent 68%);
+  opacity: 0; animation: tp-rush 2.6s cubic-bezier(.4, 0, .9, .6) infinite;
+}
+.tp-rings.tp-rings-b { animation-delay: -1.3s; }
+/* Fine streaks of light, as stars smeared by the speed. */
+.tp-streaks {
+  background: repeating-conic-gradient(from 0deg, transparent 0deg 4.6deg, rgba(255, 255, 255, .2) 5deg 5.4deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 10%, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, transparent 0 10%, #000 30%, transparent 70%);
+  opacity: .5; animation: tp-spin 40s linear infinite reverse;
+}
+/* The machine you chose dresses the tunnel (Settings › Look): Precision Brass turns it into
+   clockwork — two rings of cog teeth turning against each other, the steampunk machine's own —
+   and Retro Future into an exposition sunburst. Control Room and Deep Space keep the starlight. */
+html[data-skin="brass"] .tp-streaks {
+  background: repeating-conic-gradient(from 0deg, transparent 0deg 6deg, color-mix(in oklab, var(--brass, #D4A85A) 80%, transparent) 6deg 11deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 15%, #000 15.5% 18%, transparent 18.5% 29%, #000 29.5% 31%, transparent 31.5%);
+  mask: radial-gradient(circle, transparent 0 15%, #000 15.5% 18%, transparent 18.5% 29%, #000 29.5% 31%, transparent 31.5%);
+  opacity: .55; animation: tp-spin 24s linear infinite;
+}
+html[data-skin="brass"] .tp-rings { background: repeating-radial-gradient(circle, transparent 0 6.5%, color-mix(in oklab, var(--brass, #D4A85A) 70%, transparent) 7%, transparent 7.8%); }
+html[data-skin="worlds-fair"] .tp-streaks {
+  background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--tp-b) 40%, transparent) 0deg 7.5deg, transparent 7.5deg 15deg);
+  opacity: .32; animation: tp-spin 60s linear infinite;
+}
+/* The far end of the tunnel: where you are going, glowing. */
+.tp-core {
+  background: radial-gradient(circle, #fff 0, color-mix(in oklab, var(--tp-b) 55%, #fff) 6%, color-mix(in oklab, var(--tp-a) 50%, transparent) 16%, transparent 34%);
+  animation: tp-core 3.4s ease-in-out infinite alternate;
+}
+@keyframes tp-spin { from { transform: scale(3) rotate(0deg); } to { transform: scale(3) rotate(360deg); } }
+@keyframes tp-spin-back { from { transform: scale(2.2) rotate(360deg); } to { transform: scale(2.2) rotate(0deg); } }
+@keyframes tp-breathe-colour { from { opacity: .18; } to { opacity: .7; } }
+@keyframes tp-rush {
+  0% { transform: scale(.7); opacity: 0; }
+  30% { opacity: .55; }
+  100% { transform: scale(3.6); opacity: 0; }
+}
+@keyframes tp-core { from { transform: scale(1.05); opacity: .72; } to { transform: scale(1.45); opacity: 1; } }
+
+/* A caption passing: the portal swells for a moment, in time with the music's swell. */
+.time-portal[data-pulse] .tp-core { animation: tp-pulse .9s ease-out, tp-core 3.4s ease-in-out .9s infinite alternate; }
+@keyframes tp-pulse { 0% { transform: scale(1.3); opacity: .9; } 35% { transform: scale(2.1); opacity: 1; } 100% { transform: scale(1.2); opacity: .8; } }
+/* Landing: a white-out at the far end, then the portal lets go of the town. */
+.time-portal[data-phase="landing"] .tp-core { animation: tp-land .7s ease-in forwards; }
+@keyframes tp-land { to { transform: scale(5); opacity: 1; } }
+
+/* ---- The arrival (index.html): the portal behind the device for the whole load ---------------- */
+.gate > .time-portal { opacity: 1; }
+.gate > .gate-card { position: relative; z-index: 1; }
+/* Home: the portal lets go and the town it was hiding shows through the gate's own veil. */
+.gate[data-state="welcome"] > .time-portal { opacity: 0; visibility: hidden; transition: opacity 1.1s ease, visibility 0s linear 1.1s; }
+
+/* The device comes out of the portal: it spins in edge-on from the far end, then unfolds down from
+   its top hinge (owner: "flip open down like an iphone duo"). Every arrival, from the launch page
+   or not; the town behind it is not waiting on it. */
+.gate:not([data-state="welcome"]) > .gate-card:not([data-landing]) { transform-origin: 50% 0; animation: tp-device-in .95s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes tp-device-in {
+  0% { opacity: 0; transform: perspective(900px) translateY(18vh) scale(.18) rotateZ(-220deg) rotateX(84deg); }
+  42% { opacity: 1; transform: perspective(900px) translateY(0) scale(.92) rotateZ(0deg) rotateX(84deg); }
+  78% { transform: perspective(900px) scale(1) rotateX(-6deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ---- The launch page (portal/index.html): the departure ------------------------------------------ */
+/* The chosen tile spins away into the portal as the veil (the portal itself) opens from its middle. */
+.year-tile.is-departing { z-index: 5; animation: tp-tile-out .8s cubic-bezier(.5, 0, .75, .2) forwards; }
+@keyframes tp-tile-out {
+  0% { transform: none; }
+  35% { transform: perspective(800px) scale(1.06) rotateY(180deg); opacity: 1; }
+  100% { transform: perspective(800px) scale(.2) rotateY(540deg) rotateZ(160deg); opacity: 0; }
+}
+body.is-departing :is(.year-tile:not(.is-departing), .hero-words, .check, header) { transition: opacity .5s ease, filter .5s ease, transform .6s ease; opacity: 0; filter: blur(6px); transform: scale(.96); }
+.launching > .time-portal { z-index: -1; }
+.launching.is-opening { animation: tp-iris .75s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes tp-iris { from { clip-path: circle(0 at var(--tp-x, 50%) var(--tp-y, 50%)); } to { clip-path: circle(150vmax at var(--tp-x, 50%) var(--tp-y, 50%)); } }
+.launching.is-closing { animation: tp-fade-out .45s ease both; }
+@keyframes tp-fade-out { to { opacity: 0; } }
+
+/* Cross-document view transitions, where a browser has them: the launch page and the year hand
+   over with a crossfade between the two portals rather than a cut. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .time-portal > i, .year-tile.is-departing, .gate:not([data-state="welcome"]) > .gate-card:not([data-landing]),
+  .launching.is-opening, .time-portal[data-pulse] .tp-core, .time-portal[data-phase="landing"] .tp-core { animation: none !important; }
+  .tp-rings { opacity: .25; transform: scale(2); }
+  .time-portal > i:not(.tp-rings) { transform: scale(3); }
+  @view-transition { navigation: none; }
+}
+html[data-motion="reduce"] .time-portal > i { transform: scale(3); }

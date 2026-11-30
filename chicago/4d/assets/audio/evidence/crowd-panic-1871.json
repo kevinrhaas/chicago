@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/IENBA/sounds/491405/",
+  "creator": "IENBA",
+  "description": "Medium sized, mixed male and female, crowd yelling and screaming in panic.\n\nRecorded (and featured) by students of Video Games and Animation from the National School of Arts of Uruguay, during the Sound Design Workshop.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "ae5adda701e197c31b131bb76a76f729f73d6b591ba6ba72fd695b713182957c",
+  "download_url": "https://cdn.freesound.org/previews/491/491405_9616576-hq.mp3",
+  "file_sha256": "995217e66185ee85649b940dd9bdd99206f9a9339d224e0ac6bfa8abf34293dc",
+  "file_bytes": 829296,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

@@ -35,17 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1100,
-    "structures_reached": 136,
+    "structures_placed": 1115,
+    "structures_reached": 141,
     "structures_reached_by_grade": {
-      "inferred": 30,
-      "reconstructed": 106
+      "inferred": 33,
+      "reconstructed": 108
     },
     "structures_unreached_by_section": {
-      "09": 602,
+      "09": 606,
       "10": 1,
-      "16": 63,
-      "outside the four sections": 298
+      "15": 2,
+      "16": 65,
+      "outside the four sections": 300
     },
     "school_section": {
       "parcels": {
@@ -2225,6 +2226,10 @@
       "note": null,
       "structures": [
         {
+          "id": "chicago_historical_society_1871",
+          "margin_m": 196.0
+        },
+        {
           "id": "recon_1835_north_a1_036",
           "margin_m": 60.4
         },
@@ -2343,6 +2348,10 @@
         {
           "id": "recon_1835_north_t1_061",
           "margin_m": 3.2
+        },
+        {
+          "id": "rush_medical_college_1871",
+          "margin_m": 142.9
         }
       ]
     },
@@ -2574,12 +2583,20 @@
           "margin_m": 71.8
         },
         {
+          "id": "booksellers_row_1871",
+          "margin_m": 12.2
+        },
+        {
           "id": "chicago_lighthouse_1832",
           "margin_m": 40.9
         },
         {
           "id": "chicago_lighthouse_keepers_quarters",
           "margin_m": 20.7
+        },
+        {
+          "id": "drake_block_1871",
+          "margin_m": 91.4
         },
         {
           "id": "emigrant_camp_shore",
@@ -2680,6 +2697,10 @@
         {
           "id": "land_sale_camp_shore",
           "margin_m": 117.4
+        },
+        {
+          "id": "white_stockings_ball_grounds_1871",
+          "margin_m": 29.8
         }
       ]
     },
@@ -39966,6 +39987,7 @@
       "bates_auction_room",
       "blacksmith_shop_state_st",
       "brickyard_north_side",
+      "briggs_house_1871",
       "brown_boarding_house",
       "caldwell_agency_log_house",
       "carpenter_south_water_store",
@@ -39973,6 +39995,7 @@
       "chappel_infant_school",
       "chicago_american_office",
       "chicago_democrat_office",
+      "chicago_times_building_1871",
       "clybourn_cabins",
       "cobweb_castle",
       "cook_county_court_house_1871",
@@ -39986,6 +40009,7 @@
       "estray_pen",
       "exchange_coffee_house",
       "exchange_coffee_house_stable",
+      "first_national_bank_1871",
       "first_presbyterian_church",
       "frederick_thomas_shop",
       "goss_cobb_saddlery",
@@ -40038,6 +40062,7 @@
       "mansion_house_stable",
       "mason_blacksmith_shop",
       "mckee_log_house",
+      "merchants_insurance_building_1871",
       "miller_house",
       "miller_tannery",
       "miller_tanyard_bark_shed",
@@ -40568,11 +40593,16 @@
     "10": [
       "south_pier"
     ],
+    "15": [
+      "michigan_avenue_hotel_1871",
+      "terrace_row_1871"
+    ],
     "16": [
       "batehams_match_factory_1871",
       "batehams_mill_1871",
       "batehams_west_mill_1871",
       "batehams_yard_1871",
+      "bigelow_house_1871",
       "clinton_mather_drug_store_1871",
       "clinton_mather_se_row_1871",
       "clinton_street_row_1871",
@@ -40585,6 +40615,7 @@
       "oleary_cottage_1871",
       "palmer_house_1871",
       "parmelee_stables_1871",
+      "post_office_custom_house_1871",
       "recon_1835_blk_school_section_tier_118_d2_01",
       "recon_1835_blk_school_section_tier_118_d3_05",
       "recon_1835_blk_school_section_tier_118_d4_03",
@@ -40924,6 +40955,8 @@
       "tucker_smith_house_2140_prairie",
       "tucker_smith_house_2140_prairie_alley_building",
       "tucker_smith_house_2140_prairie_coach_house",
+      "university_grounds_1871",
+      "university_of_chicago_1871",
       "walker_house_1720_prairie",
       "walker_house_1720_prairie_coach_house",
       "washington_square_1871",

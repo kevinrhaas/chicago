@@ -1,0 +1,25 @@
+{
+ "id": "met_ci_1890_1900_tweed_check_suit",
+ "type": "photograph",
+ "citation": "Suit, British, 1890–1900, wool. The Metropolitan Museum of Art, The Costume Institute, 1986.106.4a–c, Purchase, Irene Lewisohn Trust Gift, 1986; the museum's open-access object photograph.",
+ "author": "The Metropolitan Museum of Art (object photograph)",
+ "date": "1890–1900",
+ "describes_date": "1890–1900",
+ "repository": "The Metropolitan Museum of Art, The Costume Institute; object 84311 in the museum's collection API (isPublicDomain: true), images at images.metmuseum.org.",
+ "url": "https://www.metmuseum.org/art/collection/search/84311",
+ "locator": "The full-length view on a mannequin.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Met's Open Access images of public-domain works are released CC0. Used only as a reference for the kinds of men's clothing dealt to the town's men (T-3553, L-menswear-3553); nothing is traced or sampled from it.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Viewed 2026-11-29 (T-3553) from the museum's open-access image. The full-length view on a mannequin. A brown wool tweed suit of the 1890s in a check of lighter and darker browns with a red-brown overcheck: a belted jacket with pleated pockets, breeches, a cloth cap and leather gaiters; a sporting or country suit, not town dress. British, in colour.",
+ "note": "One of the men's clothing references of docs/RESEARCH/menswear-3553/README.md (T-3553).",
+ "what_it_supplies": [
+  "a brown tweed check of the decade, the figure a man's country or working coat might be cut from"
+ ],
+ "what_it_does_not_supply": [
+  "anything about Chicago or anyone drawn in the town",
+  "how often such a garment was worn, or by whom"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "structure_id": "university_of_chicago_1871",
+ "source_id": "uchicago_apf2_05358_old_university",
+ "photo": "../../sources/assets/landmarks_1871_t3888/uchicago_apf2_05358_old_university.jpg",
+ "image_px": [
+  1000,
+  789
+ ],
+ "principal_px": [
+  500.0,
+  192.0
+ ],
+ "focal_px": 3500.0,
+ "eye": [
+  -229.24,
+  -222.72,
+  30.85
+ ],
+ "yaw_deg": 49.36,
+ "solve": "Solved by T-3888 (2026-11-30) on the archive's 1000 x 789 px copy of apf2-05358, in the footprint frame (u along the front, north; v back from it, west; the front of the main building at v 0). A level camera (the towers' verticals are vertical in the print), its principal point kept on the print's centre line. READ OFF THE PRINT: the tops of Jones Hall's south-west and south-east turrets at (136, 275) and (255, 250), the south-east turret's foot at (250, 530); the main building's corner turret's top and foot at (510, 197.5) and (510, 522); the spired turret's finial at (771.5, 179); the entrance tower's oculus at (697.5, 397.5); the link's front at its south end and wall head at (397.5, 372.5). FITTED, least squares with the focal length held at 3500 px: left free it runs to ever longer lenses farther off (1500 px gives 25.5 px rms, 2000 px 22.4, 3500 px 19.0), because Jones Hall's south face and the long front read at almost the same scale, which a near camera cannot do; the archive's copy is a crop of a larger plate taken with a long lens from well off. Eye u -229.2, v -222.7, 30.9 m up, heading 49.4 degrees, principal point y 192.0; 19.0 px rms, the largest residual 27 px at Jones Hall's south-west turret. So the camera stands some 320 m south-east of the building and high, looking down on the picket fence and the walks. HEIGHTS were read through it: the main building and the north wing stand about 18 m to their battlements (three tall storeys over a basement, taller than Jones Hall's storeys), the main building's corner turret about 28 m and the link's square turret about 27 m; the record's storeys were set to them. LIGHT: the south and east faces both lit, the turrets' shadows falling north-west on the walls: a morning sun from the south-east.",
+ "sun_uvy": [
+  -0.6,
+  -0.5,
+  0.6
+ ]
+}

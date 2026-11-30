@@ -577,6 +577,12 @@ export const LEFT_OFF = new RegExp(`(^|_)(${HIDDEN_PIECES.join('|')})(_lod\\d+)?
  * sleeve's end) whole however close the cloth lies across them; the margin keeps a band under
  * every edge for the cloth to lift off as the figure moves. */
 export const COVERED_M = 0.08, LIFT_M = 0.0006, CONE_DEG = 50, CONE_N = 6, MARGIN_M = 0.02, FAR_WAISTCOAT_LOD = 2;
+/** Skin under cloth lying close on it (the cloth within TIGHT_M along the skin's normal: a shirt
+ * stands up to 3 cm off the shoulder) asks a narrower cone, TIGHT_CONE_DEG: a shirt over the
+ * shoulders, near the neck, failed the wide cone (its tilted rays leave by the collar) and the
+ * skin kept there came through it as the arms swung (T-3553, 2026-11-29: once laid flat, a
+ * working man's braces no longer hid it). */
+export const TIGHT_M = 0.03, TIGHT_CONE_DEG = 20;
 /** Which pieces may cover which: a mesh is covered only by a piece of a higher rank (skin under
  * shirts, shirts under trousers and braces, those under waistcoats, waistcoats under coats,
  * aprons, belts and wraps). Read from the piece's own name first (an 1812 coat is cut from a
@@ -607,11 +613,14 @@ export function* cullHiddenSteps(root) {
   const skinned = []; root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.attributes?.position && o.geometry.index && layerRank(o) >= 0) skinned.push(o); });
   const opaque = (m) => !m.material?.transparent && !(m.material?.alphaTest > 0) && m.material?.opacity !== 0;
-  const canCover = (m) => layerRank(m) > 0 && !HIDEABLE.test(m.name) && opaque(m);
+  // Braces are a narrow strap laid over the shirt (human-layover.js): the shirt under one is kept,
+  // so no hole opens beside it as the figure moves (T-3553, the owner 2026-11-29).
+  const canCover = (m) => layerRank(m) > 0 && !HIDEABLE.test(m.name) && !/(braces|suspenders)/.test(m.name) && opaque(m);
   const bind = new Map(skinned.map((m) => [m, bindPositions(m)]));
   const castOf = (m) => triangleGrid(bind.get(m), Int32Array.from(m.geometry.index.array), 0.03);
   const report = { culled: [] }, casts = new Map();
   const cos = Math.cos(CONE_DEG * Math.PI / 180), sin = Math.sin(CONE_DEG * Math.PI / 180), far = COVERED_M / cos;
+  const tCos = Math.cos(TIGHT_CONE_DEG * Math.PI / 180), tSin = Math.sin(TIGHT_CONE_DEG * Math.PI / 180);
   const order = skinned.filter((m) => layerRank(m) < 4).sort((p, q) => layerRank(q) - layerRank(p));
   for (const mesh of order) {
     yield;
@@ -620,6 +629,7 @@ export function* cullHiddenSteps(root) {
     if (!others.length) continue;
     for (const c of others) if (!casts.has(c)) casts.set(c, castOf(c));
     const hit = (x, y, z, dx, dy, dz, reach) => { for (const c of others) if (Number.isFinite(casts.get(c)(x, y, z, dx, dy, dz, reach))) return true; return false; };
+    const skin = mesh.material?.name === 'skin';
     yield;
     const W = weldMeshes([mesh]), N = graphNormals(W.P, W.tris, W.G), covered = new Uint8Array(W.G);
     yield;
@@ -628,6 +638,7 @@ export function* cullHiddenSteps(root) {
       const nx = N[g * 3], ny = N[g * 3 + 1], nz = N[g * 3 + 2];
       const x = W.P[g * 3] + nx * LIFT_M, y = W.P[g * 3 + 1] + ny * LIFT_M, z = W.P[g * 3 + 2] + nz * LIFT_M;
       if (!hit(x, y, z, nx, ny, nz, COVERED_M)) continue;
+      const tight = skin && hit(x, y, z, nx, ny, nz, TIGHT_M), cc = tight ? tCos : cos, ss = tight ? tSin : sin, ff = tight ? COVERED_M / tCos : far;
       // Tangent frame about the normal, for the cone.
       let tx = Math.abs(nx) < 0.9 ? 1 : 0, ty = tx ? 0 : 1, tz = 0;
       const d = tx * nx + ty * ny + tz * nz; tx -= d * nx; ty -= d * ny; tz -= d * nz;
@@ -635,8 +646,8 @@ export function* cullHiddenSteps(root) {
       const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
       let all = true;
       for (let k = 0; k < CONE_N && all; k++) {
-        const a = (k / CONE_N) * Math.PI * 2, ca = Math.cos(a) * sin, sa = Math.sin(a) * sin;
-        all = hit(x, y, z, nx * cos + tx * ca + bx * sa, ny * cos + ty * ca + by * sa, nz * cos + tz * ca + bz * sa, far);
+        const a = (k / CONE_N) * Math.PI * 2, ca = Math.cos(a) * ss, sa = Math.sin(a) * ss;
+        all = hit(x, y, z, nx * cc + tx * ca + bx * sa, ny * cc + ty * ca + by * sa, nz * cc + tz * ca + bz * sa, ff);
       }
       covered[g] = all ? 1 : 0;
     }
@@ -729,7 +740,10 @@ export function* bindLayersSteps(root) {
   const report = { bound: [] };
   if (!skinned.some((m) => bindsUnder(m))) { root.userData.chicagoBind = report; return report; }
   const opaque = (m) => !m.material?.transparent && !(m.material?.alphaTest > 0) && m.material?.opacity !== 0;
-  const canCover = (m) => layerRank(m) > 0 && !HIDEABLE.test(m.name) && opaque(m);
+  // Braces lie on the shirt and take its weights (human-layover.js rideOn); a shirt that took the
+  // braces' weights back would go its own way beside the strap and come through it as the figure
+  // moves (T-3553, the owner 2026-11-29: "his suspenders ... are not contingous they are split").
+  const canCover = (m) => layerRank(m) > 0 && !HIDEABLE.test(m.name) && !/(braces|suspenders)/.test(m.name) && opaque(m);
   // One bone table by name: every piece's skeleton is the body's, but index by name to be sure.
   const boneIds = new Map(), boneOf = (m) => m.skeleton.bones.map((b) => { if (!boneIds.has(b.name)) boneIds.set(b.name, boneIds.size); return boneIds.get(b.name); });
   const weightsOf = (m) => {

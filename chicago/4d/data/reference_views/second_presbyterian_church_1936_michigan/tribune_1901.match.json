@@ -1,0 +1,43 @@
+{
+  "structure_id": "second_presbyterian_church_1936_michigan",
+  "view": "tribune_1901",
+  "glb": "assets/gltf/second_presbyterian_church_1936_michigan__draft_1904.glb",
+  "glb_sha256": "9f358df8c57aae6676a87483aa01adc0523a142a792e1a87a8b6f4324a4a8a32",
+  "camera_sha256": "6ab4c85f84155d6df7dc1e6a5fe639ad757cca8be3882f539372c23f031c5150",
+  "photo_sha256": "d96293cdee07974f48384221988cc0f24d2075ee84a6c8ad154fe16bb02972bc",
+  "side_by_side": "docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/tribune_1901-side-by-side.jpg",
+  "verdict": "differs",
+  "differences": [
+    {
+      "what": "tower and spire: parapet, belfry, buttresses and spire to the finial",
+      "status": "within tolerance",
+      "how": "T-3837's tower, unchanged by T-3838 (its heights now stand over the lowered aisle eave by the same 37.7 m); through this view's compromise camera the parapet lands 10-20 px right of the cut's, the cut's own drawing (the camera's solve)"
+    },
+    {
+      "what": "south flank: buttressed bays with tall pointed windows, under a roof that carries a band of clerestory windows",
+      "status": "fixed",
+      "how": "T-3838: five stepped buttresses and six bays, the aisle wall to 11.8 m, the clerestory's long dormer with eighteen lights; the cut draws the 32 m flank shorter than any camera sees it (see the camera's solve), so its bays read about 20 px closer together than the render's"
+    },
+    {
+      "what": "parish hall: its gable to 20th Street with a pinnacle at its south-west corner and a dark slate roof, and a small gabled projection in front of the flank's west end",
+      "status": "fixed",
+      "how": "T-3838: the hall's gable re-centred on the plan's doorway with sheet 4's rose, five lancets, door between paired lancets, pinnacled corners, clipped slate peak and stack; the chancel and stair range's lower roof stands where the cut's projection is"
+    },
+    {
+      "what": "east front, south half: the great window, the doorway and the gable's south slope",
+      "status": "within tolerance",
+      "how": "T-3837's front through this view's compromise camera: the apex 20 px right of the cut's and the great window within about 15 px"
+    },
+    {
+      "what": "east front, north half: the cut draws a tall pinnacle turret at the gable's north foot (back-projected to about v 15, rising to about 31 m) and a lower bay beyond it to the north corner with its own gable and pinnacle; the model carries the one gable on over the whole 21.84 m front with a kneeler at the north corner",
+      "status": "open",
+      "how": "not built by T-3838: the north half needs the front re-proportioned (the cut's gable foot near v 14 against the model's 21.84), and that reopens T-3837's front fit on Sloan's photograph; left to the next piece"
+    },
+    {
+      "what": "walling: rock-faced ashlar; the cut renders it dark",
+      "status": "within tolerance",
+      "how": "a halftone's tone, not the stone's; the material is right"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
