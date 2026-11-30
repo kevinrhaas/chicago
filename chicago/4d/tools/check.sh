@@ -9221,6 +9221,11 @@ selftest "…and each planted fault (no grade, no source, an invented source, to
   python3 tools/check_timestream.py --self-test
 step "time-stream: shown only as the ticker passes, about 2 s each, 3 fast and 8 slow, once each (T-2611)" \
   node tools/test_time_stream.mjs
+# T-3889. The arrival as a time portal: the ticker's year sets the portal's era colours, the
+# stream's NOW row and the era themes from the score (opt-in, held against a fast trip's
+# stutter, let go on landing); a passed caption moves onto the tape, so there is one stream.
+step "time portal: era colours and themes off the ticker, one stream, opt-in music (T-3889)" \
+  node tools/test_time_portal.mjs
 # T-2612. The arrival telemetry: YEARS TO GO, the four lamps named for what a visitor sees
 # (STREETS, BUILDINGS, TREES, PEOPLE) on the real boot phases, and the log's lines from the
 # destination's deck — held against the real boot controller for all three destinations.

@@ -7514,6 +7514,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_time_portal.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_time_stream.mjs": {
       "wrote": [],
       "wrote_ignored": []
