@@ -909,6 +909,8 @@ step "The 1904 lady's skirt is close at the hips and flares from the knee, with 
   node tools/test_human_gown.mjs
 step "Clothing preparation preserves nearest points and releases loader scratch while retaining live assets (T-3747 integration)" \
   node tools/test_human_preparation_memory.mjs
+step "Clothes are worked as cloth in background workers on a computer, the same passes in the same order as the page, laid onto the page's parse exactly, and the page works any source a worker cannot (T-3553)" \
+  node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
 step "Each man of the 1812 garrison has his own complexion, hair, eyes and height from the period's registers, drawn on clones, on his card with a stand-in portrait (T-3491)" \
