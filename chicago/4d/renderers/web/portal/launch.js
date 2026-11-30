@@ -93,12 +93,12 @@ function crossfadeHero(year) {
   hero.classList.add('is-changing');
   heroTimer = setTimeout(() => { writeHero(year); requestAnimationFrame(() => hero.classList.remove('is-changing')); }, 200);
 }
-function choose(year) {
+function choose(year, { now = false } = {}) {
   if (year === chosen) return;
   chosen = year;
   state.year = year;
   for (const t of tiles) { const on = t.dataset.year === year; t.classList.toggle('is-selected', on); if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }
-  crossfadeHero(year);
+  if (now) { clearTimeout(heroTimer); writeHero(year); } else crossfadeHero(year);
   if (year) showStill(year);
 }
 // A resting mouse previews a year in the backdrop only, after a short pause so a sweep across
@@ -167,6 +167,18 @@ for (const tile of tiles) {
   tile.querySelector('.depart-cloud').addEventListener('click', () => { if (year !== chosen) choose(year); void cloudClick(tile); });
   tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); tile.classList.add('is-peek'); } });
   tile.addEventListener('pointerleave', () => tile.classList.remove('is-peek'));
+}
+// T-3912 (owner, 2026-11-30: "everyone should go through the launcher"): the public site's year
+// links come here as /4d/#1904 instead of into the year. That year arrives already chosen, its
+// ways in open on its tile, nothing launched: the visitor picked it on the site, so the page
+// still never picks a year by itself. The hash leaves the address at once, so a reload or a
+// later visit opens on no year, as before.
+{
+  const asked = decodeURIComponent(location.hash.slice(1));
+  if (tiles.some((t) => t.dataset.year === asked)) {
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
+    choose(asked, { now: true });
+  }
 }
 $('#year-rail').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; preview(''); } });
 addEventListener('keydown', (e) => {
