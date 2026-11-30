@@ -355,6 +355,7 @@
     "street_furniture",
     "street_trees",
     "parked_transport",
+    "lots",
     "humans",
     "house_numbers",
     "vessels"

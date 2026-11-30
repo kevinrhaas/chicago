@@ -1,3 +1,26 @@
+## T-3895 — The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys (29 November 2026)
+
+The owner, 2026-11-29: "alleys and front yards and fences and gardens and furniture all over the city is
+missing ... make people's places look more accurate and diverse ... using parameterized options like fences
+and gardens and carriages parked". `tools/lay_1871_lots.py` carves a lot for each of the context city's
+24,315 houses and house-shops (front at the plank walk's edge, sides halfway to the next house on the face,
+back at the block's middle less half an alley) and furnishes it from tables weighted by house form, district
+and the class and community of the households living round it (`data/residents_1871`; the 357 lots a
+household's door is found on take that household's own): front fences of nine kinds or none, tall board back
+and side fences with a gate to the alley, plank or flagged walks, flower beds and bushes, a privy on every
+lot, wood and coal sheds, wood piles, hen houses with runs, cow sheds and pig pens (most in the West Division
+and the outer settlements), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the
+wagon, dray, buggy or carriage of a household whose trade kept one; 346 km of alley. `data/lots/1871.json`
+(5.8 MB). `renderers/web/js/lots-1871.js` draws it instanced round the eye: fences as cut-out quads
+repeated along each run, items as small models near and boxes far, ground as textured quads, plants as
+cut-outs that follow the Season (bare in winter); about 27 draws and 30,000 triangles at a residential
+stand, re-dealt every 12 m. The fire burns what it reaches (wood gone, iron railings black). Inside the
+detail rings city-fronts.js's own front fence is the one drawn. Sources: the O'Leary stereograph, Andreas
+vol. 2 pp. 707-715, the Board's report, Ruger 1868, the Tribune 1869 (Thompson's lot "to the alley"),
+Colbert and Chamberlin, Edwards 1871. Liberties under `L-1871-lots-3895`.
+Left over: the animals themselves; wells and cisterns; stables beyond the city's own `_yard` buildings; the
+lots of the north streets being extended (their writer re-runs this tool when it lands).
+
 ## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
 
 The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt

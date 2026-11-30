@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1316,
+  "count": 1317,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -85249,6 +85249,44 @@
       ],
       "work_refs": [
         "T-3905"
+      ]
+    },
+    {
+      "id": "L-1871-lots-3895",
+      "title": "The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: *\"in general i was looking around 1871 and i think that things like alleys and front yards and fences and gardens and furniture all over the city is missing... make people's places look more accurate and diverse... using parameterized options like fences and gardens and carriages parked and everyting\"*. The context city (`“A complete context city on the afternoon before the Great Fire”`) stood its 38,598 buildings on bare grass. the lay 1871 lots tool now carves a lot for each of its 24,315 houses and house-shops (from the 1871 context data alone: the front at the plank walk's outer edge, the sides halfway to the next house on the face, the back at the block's middle less half an alley, or the period's 125 ft where no house backs onto it; nothing crosses a building, a named structure, a landmark, a street or another lot) and furnishes it; the walkthrough's lots 1871 code draws them, instanced and dealt round the eye (about 27 draws)."
+        },
+        {
+          "label": "Read, not invented",
+          "text": "that a West Division worker's lot had a tall upright-board fence between lots, frame cottages one behind another and a plank walk (Mountford's stereograph of the O'Leary cottages, J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great…); that it ran back to an alley, with a small barn on it holding cows and a horse and wagon behind a yard of about forty feet (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time pp. 707-715; Board of Police and Fire Commissioners of the City of Chicago); that the residential blocks of all three divisions had back yards with trees, garden ground and small outbuildings, and lanes down their middles (A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…); that a fine South Division lot ran back to its alley ('A Private Palace. Daniel Thompson's $100,000 Dwelling, \"175 ft to the alley\"); that the city was overwhelmingly frame (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration pp. 146-147); the trades, communities and households of the residents 1871 data (Edwards’ Annual Directory of the City of Chicago, 1871, United States Census Office, Ninth Census, Volume I: The Statistics of the…)."
+        },
+        {
+          "label": "Reconstructed",
+          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter."
+        },
+        {
+          "label": "Left out",
+          "text": "stables as buildings in their own right (the context city's `_yard` outbuildings stand for them); the animals themselves; wells and cisterns; the sheds' and fences' repair and paint, one house to the next; lots on the far side of the north streets until that map is extended."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a fire-insurance atlas or a photograph of a particular 1871 block's backs; a lot-by-lot account of a street (the O'Leary inquiry gives one lot)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3895"
       ]
     },
     {
