@@ -37,7 +37,7 @@
    "white_block": 3,
    "white_roman": 1
   },
-  "skipped": 35
+  "skipped": 45
  },
  "numbers": [
   {
@@ -156,6 +156,18 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "bigelow_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "booksellers_row_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "briggs_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "cemetery_dead_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -165,6 +177,10 @@
   },
   {
    "structure": "chicago_pumping_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "chicago_times_building_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -200,7 +216,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "drake_block_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "field_leiter_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "first_national_bank_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -209,6 +233,14 @@
   },
   {
    "structure": "lake_shore_sands_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "merchants_insurance_building_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "michigan_avenue_hotel_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -229,6 +261,10 @@
   },
   {
    "structure": "parmelee_stables_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "post_office_custom_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -257,6 +293,10 @@
   },
   {
    "structure": "st_pauls_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "terrace_row_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

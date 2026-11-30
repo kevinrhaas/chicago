@@ -1,0 +1,23 @@
+{
+ "structure_id": "terrace_row_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_davis_landmark_plates",
+ "photo": "../../sources/assets/landmarks_1871_t3886/andreas_v2_p738_terrace_row.jpg",
+ "image_px": [
+  1100,
+  890
+ ],
+ "principal_px": [
+  550.0,
+  596.91
+ ],
+ "focal_px": 994.49,
+ "eye": [
+  48.82,
+  -35.14,
+  0.5
+ ],
+ "yaw_deg": 329.37,
+ "sky": "sun",
+ "solve": "Fitted by T-3886 to the engraving 'Terrace Row, Michigan Avenue' in Andreas, History of Chicago, vol. 2, p. 738, cropped from the Internet Archive's page image and committed at 1100 x 890 px. The draughtsman stood on Michigan Avenue south-east of the terrace, at about street level, looking north-west: the south end wall at left, the Michigan Avenue front running north at right. Six points (the corner, the south wall's far end and the front's far end, at foot and cornice) were solved with the depth and front length against an 18.5 m cornice read from the basement and four storeys. Residuals are under 6 px; the feet are behind the trees and fence and estimated, so the fitted eye (at the ground) is raised to 0.5 m. UNCERTAINTY: high; the lengths are reconstructed from a drawn perspective."
+}
