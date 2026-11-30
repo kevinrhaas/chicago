@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3436, ts: '2026-11-30T21:00:27.892Z', date: 'Nov 30, 2026, 3:00 PM CT', title: 'Google sign-in names chicago.polecat.live', kind: 'improvement',
+    items: [
+      'Signing in with Google or Microsoft now happens on chicago.polecat.live, not a firebaseapp.com project address.',
+      'Sign-in is also steadier in Safari and on iPhones.',
+    ] },
   { v: 3435, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: '1871: a real ballpark, its depot yard, the old University', kind: 'add',
     items: [
       'The White Stockings\' ballpark has its board fence, grandstand, seats, scoreboard, painted ads and a diamond you can see.',

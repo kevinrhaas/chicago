@@ -1,8 +1,0 @@
-{
-  "title": "Google sign-in names chicago.polecat.live",
-  "kind": "improvement",
-  "items": [
-    "Signing in with Google or Microsoft now happens on chicago.polecat.live, not a firebaseapp.com project address.",
-    "Sign-in is also steadier in Safari and on iPhones."
-  ]
-}
