@@ -814,6 +814,8 @@ export default {
  "research": {
   "switch": "Investigación experta",
   "switch.note": "Agrega una pestaña Investigación a cada edificio.",
+  "clouds": "Nubes en el cielo",
+  "clouds.note": "Activadas por defecto. Apagadas dejan el cielo despejado a toda hora.",
   "badge": "INVESTIGACIÓN",
   "link.decided": "Cómo se decidió esto",
   "link.record": "El registro del trabajo"

@@ -5130,6 +5130,8 @@ async function boot() {
         navigation.setCompassVisible(value);
       } else if (key === 'bugKey') {
         api.bugKey?.setShown(value);
+      } else if (key === 'clouds') {
+        if (world.clouds) world.clouds.enabled = value !== false;
       } else if (key === 'overviewMap') {
         navigation.setMapVisible(value);
       } else if (key === 'streetNames') {
@@ -5172,6 +5174,8 @@ async function boot() {
       }
     },
   });
+  // T-3900: Settings › Expert research › Clouds in the sky, remembered off.
+  if (hud.settings.clouds === false && world.clouds) world.clouds.enabled = false;
 
   // Carry an arrival choice even when browser storage is unavailable.
   if (arrivalSoundSettings) {
