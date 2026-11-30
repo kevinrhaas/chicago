@@ -913,6 +913,22 @@ body:is(.is-touch, .touch-first) .vr-key.icon-key::before { content: ""; positio
 .bug-key:disabled { cursor: progress; opacity: .6; }
 body:is(.is-touch, .touch-first) .bug-key::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 .bug-key svg { width: 15px; height: 15px; }
+/* T-3890 follow-up: the steady pill is as wide as "SSE 166°" at every heading, which widened
+   the compass row, and the round face, centred over the row, walked 33 px in from a phone's
+   right edge (T-2626 wants 24 at most). The face now hangs a fixed 8 px in from the row's
+   right end, whatever the fonts measure, which is within a few px of centre; and on a phone
+   the row tightens (26 px keys, all one size, a 3 px gap, a slimmer pill) so it stays so.
+   Touch keeps its 44 px floor. */
+.hud-instrument > .overview-map { justify-self: end; margin-right: 8px; }
+@media (max-width: 520px) {
+  .compass-row { gap: 3px; }
+  .hud-instrument .compass { padding: 3px 6px; gap: 4px; min-height: 26px; }
+  .compass-row :is(.fly-key, .street-toggle), .instrument-keys :is(.bug-key, .vr-key.icon-key) {
+    width: 26px; min-width: 26px; height: 26px;
+  }
+  .instrument-keys .vr-key { height: 26px; }
+  body:is(.is-touch, .touch-first) :is(.compass-row .fly-key, .compass-row .street-toggle, .instrument-keys .bug-key, .instrument-keys .vr-key.icon-key)::before { inset: -9px; }
+}
 /* T-2741: where you stand, then and today, hung under the instrument's right edge so its
    width never shifts the round face. Terse machine status: a year tag, the era street;
    a TODAY tag, today's street, corner or house number. */
