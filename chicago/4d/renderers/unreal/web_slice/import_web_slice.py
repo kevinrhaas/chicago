@@ -78,6 +78,15 @@ for glb in sorted(SLICE.glob('*.glb')):
     if not meshes:
         report['errors'].append({'layer': layer, 'error': 'no static mesh imported'})
         continue
+    # Interchange builds Nanite by default. On this Mac's render path Nanite drew its
+    # coarse fallback meshes instead (bare stick trees, torn window reveals), so the
+    # slice keeps ordinary meshes.
+    for mesh in meshes:
+        ns = mesh.get_editor_property('nanite_settings')
+        if ns.get_editor_property('enabled'):
+            ns.set_editor_property('enabled', False)
+            mesh.set_editor_property('nanite_settings', ns)
+            unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False)
     folder = unreal.Name(f'WebSlice/{layer}')
     for mesh in meshes:
         actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0))
@@ -93,6 +102,17 @@ for glb in sorted(SLICE.glob('*.glb')):
                              'textures': len([o for o in objects if isinstance(o, unreal.Texture)])})
     unreal.log(f'CHICAGO_SLICE imported {layer}: {len(meshes)} meshes')
 
+# The ground's colour tile, laid over the baked ground as detail by materials.py.
+gd = stamp.get('ground_detail')
+if gd and (SLICE / gd['file']).exists():
+    t = unreal.AssetImportTask()
+    t.filename = str(SLICE / gd['file'])
+    t.destination_path = f'/Game/WebSlice/{year}/ground_detail'
+    t.automated = True
+    t.save = True
+    t.replace_existing = True
+    tools.import_asset_tasks([t])
+
 # Daylight from the web scene's own sun.
 sun_dir = stamp['pose'].get('sun') or [0.3, 0.8, 0.5]   # renderer: toward the sun
 sun = actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 10000),
@@ -100,16 +120,31 @@ sun = actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0,
 sun.set_actor_label('Slice_Sun')
 light = sun.light_component
 light.set_mobility(unreal.ComponentMobility.MOVABLE)
-light.set_intensity(10.0)
+# Physical daylight: a clear-sky sun of about 75,000 lux, with exposure held at
+# EV100 13 below (a shaded street under a clear sky), so shade reads as deep as it does outdoors instead of
+# auto-exposure lifting it.
+light.set_intensity(75000.0)
+light.set_editor_property('light_source_angle', 0.53)
 light.set_editor_property('atmosphere_sun_light', True)
 actors.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0)).set_actor_label('Slice_Sky')
 fill = actors.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 1000))
 fill.set_actor_label('Slice_SkyLight')
 fill.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 fill.light_component.set_editor_property('real_time_capture', True)
+actors.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0)).set_actor_label('Slice_Clouds')
 fog = actors.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, 0))
 fog.set_actor_label('Slice_Haze')
-fog.component.set_editor_property('fog_density', 0.004)
+fog.component.set_editor_property('fog_density', 0.0015)
+post = actors.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0))
+post.set_actor_label('Slice_Exposure')
+post.set_editor_property('unbound', True)
+pp = post.get_editor_property('settings')
+for k, v in (('override_auto_exposure_method', True), ('auto_exposure_method', unreal.AutoExposureMethod.AEM_HISTOGRAM),
+             ('override_auto_exposure_min_brightness', True), ('auto_exposure_min_brightness', 13.0),
+             ('override_auto_exposure_max_brightness', True), ('auto_exposure_max_brightness', 13.0),
+             ('override_auto_exposure_bias', True), ('auto_exposure_bias', 0.0)):
+    pp.set_editor_property(k, v)
+post.set_editor_property('settings', pp)
 
 # The web still's camera: same position, heading and horizontal field of view.
 pose = stamp['pose']

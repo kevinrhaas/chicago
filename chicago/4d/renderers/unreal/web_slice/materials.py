@@ -68,7 +68,7 @@ def make_master(name, blend, two_sided):
     m.set_editor_property('blend_mode', blend)
     m.set_editor_property('two_sided', two_sided)
     if blend == unreal.BlendMode.BLEND_MASKED:
-        m.set_editor_property('opacity_mask_clip_value', 0.4)
+        m.set_editor_property('opacity_mask_clip_value', 0.35)
     vc = MEL.create_material_expression(m, unreal.MaterialExpressionVertexColor, -700, -300)
     base = _tex(m, 'BaseColorTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, _uv(m, 'BaseColorTexture', 0), -900, 0)
     fac = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -900, 250)
@@ -121,15 +121,78 @@ def reparent(mi):
     master = MASTERS[(kind, pname.endswith('_DS'))]
     mi.modify()
     MEL.set_material_instance_parent(mi, master)
+    # Say two-sidedness on the instance too: leaf cards seen from below are back faces,
+    # and an instance that does not override it showed the elms' crowns only edge-on.
+    ds = pname.endswith('_DS')
+    over = mi.get_editor_property('base_property_overrides')
+    over.set_editor_property('override_two_sided', True)
+    over.set_editor_property('two_sided', ds)
+    mi.set_editor_property('base_property_overrides', over)
+    MEL.update_material_instance(mi)
     unreal.EditorAssetLibrary.save_loaded_asset(mi, only_if_is_dirty=False)
     return kind
 
 
 
+
+def make_ground_master():
+    """Baked ground colour (UV0) times the web's 11 m colour tile, laid in world space
+    and divided by its own mean, so the bake keeps the colour and the tile adds grain."""
+    path = f'{MASTER_DIR}/M_WebSlice_Ground'
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        return unreal.load_asset(path)
+    m = tools.create_asset('M_WebSlice_Ground', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+    m.set_editor_property('opacity_mask_clip_value', 0.5)
+    tc = MEL.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -1200, 0)
+    base = _tex(m, 'BaseColorTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, tc, -900, 0)
+    wp = MEL.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -1500, 300)
+    xy = MEL.create_material_expression(m, unreal.MaterialExpressionComponentMask, -1300, 300)
+    xy.set_editor_property('r', True); xy.set_editor_property('g', True)
+    xy.set_editor_property('b', False); xy.set_editor_property('a', False)
+    MEL.connect_material_expressions(wp, '', xy, '')
+    tile = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -1300, 420)
+    tile.set_editor_property('parameter_name', 'DetailTileCm'); tile.set_editor_property('default_value', 1100.0)
+    duv = MEL.create_material_expression(m, unreal.MaterialExpressionDivide, -1100, 300)
+    MEL.connect_material_expressions(xy, '', duv, 'A'); MEL.connect_material_expressions(tile, '', duv, 'B')
+    det = _tex(m, 'DetailTexture', WHITE, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, duv, -900, 300)
+    mean = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -900, 520)
+    mean.set_editor_property('parameter_name', 'DetailMean'); mean.set_editor_property('default_value', unreal.LinearColor(1, 1, 1, 1))
+    ratio = MEL.create_material_expression(m, unreal.MaterialExpressionDivide, -600, 300)
+    MEL.connect_material_expressions(det, 'RGB', ratio, 'A'); MEL.connect_material_expressions(mean, '', ratio, 'B')
+    out = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -350, 100)
+    MEL.connect_material_expressions(base, 'RGB', out, 'A'); MEL.connect_material_expressions(ratio, '', out, 'B')
+    MEL.connect_material_property(out, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(base, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
+    rough = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -350, 300)
+    rough.set_editor_property('r', 0.95)
+    MEL.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    MEL.recompile_material(m)
+    unreal.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
+stamp = json.loads((Path(os.environ['SLICE_DIR']) / 'export.json').read_text())
+gd = stamp.get('ground_detail')
+detail_paths = unreal.EditorAssetLibrary.list_assets(f'/Game/WebSlice/{year}/ground_detail', recursive=True, include_folder=False) \
+    if unreal.EditorAssetLibrary.does_directory_exist(f'/Game/WebSlice/{year}/ground_detail') else []
+detail = next((t for t in (unreal.load_asset(p) for p in detail_paths) if isinstance(t, unreal.Texture2D)), None)
+ground_master = make_ground_master() if detail else None
+
 done = {}
-for path in unreal.EditorAssetLibrary.list_assets(f'/Game/WebSlice/{year}', recursive=True, include_folder=False):
+roots = [f'/Game/WebSlice/{year}'] + (['/Game/WebSlice/Masters'] if unreal.EditorAssetLibrary.does_directory_exist('/Game/WebSlice/Masters') else [])
+for path in [p for root in roots for p in unreal.EditorAssetLibrary.list_assets(root, recursive=True, include_folder=False)]:
     o = unreal.load_asset(path)
-    if isinstance(o, unreal.MaterialInstanceConstant):
+    if isinstance(o, unreal.MaterialInstanceConstant) and ground_master and o.get_name().startswith('terrain') and 'baked_from_above' in o.get_name():
+        o.modify()
+        MEL.set_material_instance_parent(o, ground_master)
+        MEL.set_material_instance_texture_parameter_value(o, 'DetailTexture', detail)
+        MEL.set_material_instance_vector_parameter_value(o, 'DetailMean', unreal.LinearColor(*gd['mean_linear'], 1.0))
+        MEL.set_material_instance_scalar_parameter_value(o, 'DetailTileCm', gd['tile_m'] * 100)
+        MEL.update_material_instance(o)
+        unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
+        done['Ground'] = done.get('Ground', 0) + 1
+    elif isinstance(o, unreal.MaterialInstanceConstant):
         kind = reparent(o)
         done[kind] = done.get(kind, 0) + 1
 (Path(os.environ['SLICE_DIR']) / 'unreal_materials.json').write_text(json.dumps(done, indent=2))

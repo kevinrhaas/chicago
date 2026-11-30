@@ -104,6 +104,24 @@ console.log('pose', JSON.stringify(pose));
 if (CE == null) CE = pose.position[0];
 if (CN == null) CN = -pose.position[2];
 
+// The structures in the slice, as the web places them (buildings.js matrixOf), so
+// an engine can stand the committed full-detail masters where the web stands its
+// lighter copies.
+const structures = await page.evaluate(({ CE, CN, HALF }) => {
+  const a = window.__chicago4d, out = [];
+  for (const [id, rec] of a.registry) {
+    const m = a.buildings?.matrixOf?.(id);
+    const asset = rec.sidecar?.asset;
+    if (!m || !asset || rec.drawnBy) continue;
+    const x = m.elements[12], z = m.elements[14];
+    if (Math.abs(x - CE) > HALF + 40 || Math.abs(-z - CN) > HALF + 40) continue;
+    out.push({ id, asset, web_asset_url: rec.assetUrl ?? null, matrix: Array.from(m.elements) });
+  }
+  return out;
+}, { CE, CN, HALF });
+fs.writeFileSync(path.join(OUT, 'structures.json'), JSON.stringify({ frame: 'renderer world, column-major THREE.Matrix4', structures }, null, 1));
+console.log('structures in slice', structures.length);
+
 const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER }) => {
   const THREE = await import('three');
   const { GLTFExporter } = await import(EXPORTER);
@@ -164,7 +182,10 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     if (!pageRenderer) return null;
     const w0 = t.image?.width || t.source?.data?.width, h0 = t.image?.height || t.source?.data?.height;
     if (!w0 || !h0) return null;
-    const k = Math.min(1, 2048 / Math.max(w0, h0)); const w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+    // Power-of-two sides (at most 2048), so Unreal builds mips and streams it: an NPOT
+    // texture imports uncompressed with no mips (the 1365x2048 leaf atlas did).
+    const pot = (v) => Math.min(2048, 2 ** Math.round(Math.log2(Math.max(1, v))));
+    const w = pot(w0), h = pot(h0);
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: false });
     readQuad.material.uniforms.map.value = t;
     readQuad.material.uniforms.srgb.value = t.colorSpace === THREE.SRGBColorSpace ? 1 : 0;
@@ -234,7 +255,11 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     s.metalness = m.metalness ?? 0;
     if (m.emissiveIntensity != null) s.emissiveIntensity = m.emissiveIntensity;
     if (m.type === 'MeshBasicMaterial') { s.emissive.copy(m.color ?? new THREE.Color(1, 1, 1)); s.emissiveIntensity = 0.0; }
-    s.transparent = !!m.transparent; s.opacity = m.opacity ?? 1; s.alphaTest = m.alphaTest ?? 0;
+    // The web flags many solid surfaces `transparent` only so they can fade in; a
+    // surface at full opacity with no transmission is exported solid.
+    const reallySeeThrough = m.transparent && ((m.opacity ?? 1) < 0.99 || (m.transmission ?? 0) > 0 || !!m.alphaMap);
+    s.transparent = reallySeeThrough; s.opacity = m.opacity ?? 1; s.alphaTest = m.alphaTest ?? 0;
+    if (m.transparent && !reallySeeThrough) notes.solidified = (notes.solidified || 0) + 1;
     s.side = m.side ?? THREE.FrontSide;
     s.vertexColors = !!(vertexColors || m.vertexColors);
     matCache.set(key, s);
@@ -325,7 +350,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
       if (o.isBatchedMesh) {
         if (!visibleUp(o)) return;
         const info = o._instanceInfo; const count = info ? info.length : (o.instanceCount ?? 0);
-        const m = new THREE.Matrix4(), w = new THREE.Matrix4(), c = new THREE.Color(), rng = {};
+        const m = new THREE.Matrix4(), w = new THREE.Matrix4(), c = new THREE.Color(), c4 = new THREE.Vector4(), rng = {};
         const sph = new THREE.Sphere();
         for (let i = 0; i < count; i++) {
           if (info && !info[i].active) continue;
@@ -338,7 +363,15 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
             if (sph.center.x < x0 - sph.radius || sph.center.x > x1 + sph.radius || sph.center.z < z0 - sph.radius || sph.center.z > z1 + sph.radius) continue;
           }
           const r = o.getGeometryRangeAt(gid, rng);
-          let col = null; if (o._colorsTexture) { o.getColorAt(i, c); col = [c.r, c.g, c.b]; }
+          let col = null;
+          if (o._colorsTexture) {
+            // The batch colour's alpha is a per-instance fade (tree-instances.js patchFade:
+            // two detail levels of one tree cross-fade by it). Keep the level that is
+            // mostly drawn from this camera, so a tree is exported once, whole.
+            o.getColorAt(i, c4);
+            if (Math.abs(c4.w) < 0.5) { notes.fadedOut = (notes.fadedOut || 0) + 1; continue; }
+            col = [c4.x, c4.y, c4.z];
+          }
           add(layer, bake(o, w, o.material, col, r), (o.name || layer) + `#${i}`);
           notes.batchedBaked = (notes.batchedBaked || 0) + 1;
         }
@@ -373,77 +406,144 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
   // into one texture over the slice: colour divided by the light a flat white
   // surface receives (so the sun is not baked in), alpha 0 where the shader
   // discards (the 1904 roadway sits below the ground it cuts away).
-  if (layers.has('terrain') && pageRenderer) {
-    const L = layers.get('terrain');
-    const terrainTop = scene.children.find((c) => c.name === 'terrain');
-    // Near tiles and the far base overlap where the base is cut by a hole in its
-    // shader; a slice keeps the finer one only.
-    const byMat = new Map();
-    for (const c of L.chunks) byMat.set(c.material.uuid, (byMat.get(c.material.uuid) || 0) + c.geometry.index.count);
-    const keepMat = [...byMat.entries()].sort((p, q) => q[1] - p[1])[0][0];
-    const kept = L.chunks.filter((c) => c.material.uuid === keepMat);
-    notes.terrainChunksDropped = L.chunks.length - kept.length;
-    const N = 2048, span = 2 * HALF;
+  let groundLight = null;
+  /** Render the meshes of `top` whose source material is in `srcs` (all, if null)
+   *  from straight above, divide by the light, and return a material whose map is
+   *  that picture over the slice, with planar UVs set on `chunks`. */
+  async function bakeSet(layerName, top, chunks, srcs, N, label) {
+    const span = 2 * HALF;
     const hidden = [];
-    for (const c of scene.children) if (c !== terrainTop && c.visible && !c.isLight) { hidden.push(c); c.visible = false; }
-    // Only the kept ground draws in the bake, so a cut-out (the sunk 1904 roadway)
-    // stays transparent instead of showing the base that the slice dropped.
-    const keepSrc = kept[0]?.material?.userData?.srcUuid;
-    terrainTop.traverse((o) => { if (o.isMesh && o.visible && keepSrc && [].concat(o.material).every((m) => m.uuid !== keepSrc)) { hidden.push(o); o.visible = false; } });
+    for (const c of scene.children) if (c !== top && c.visible && !c.isLight) { hidden.push(c); c.visible = false; }
+    if (srcs) top.traverse((o) => { if (o.isMesh && o.visible && [].concat(o.material).every((m) => !srcs.has(m.uuid))) { hidden.push(o); o.visible = false; } });
     const fog = scene.fog, bg = scene.background; scene.fog = null; scene.background = null;
-    const cam = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 1, 5000);
-    cam.position.set(CE, 2000, -CN); cam.up.set(0, 0, -1); cam.lookAt(CE, 0, -CN); cam.updateMatrixWorld(true);
+    // Low over the ground: the web's ground shader fades its near substrate (1835's
+    // trodden sand) into a far sward by distance from the camera, so a camera 2 km up
+    // bakes the far look everywhere. 40 m up reads every pixel as near ground.
+    const cam = new THREE.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.5, 400);
+    cam.position.set(CE, 40, -CN); cam.up.set(0, 0, -1); cam.lookAt(CE, 0, -CN); cam.updateMatrixWorld(true);
     const rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.FloatType });
     const read = () => { const px = new Float32Array(N * N * 4); pageRenderer.readRenderTargetPixels(rt, 0, 0, N, N, px); return px; };
     const prevRT = pageRenderer.getRenderTarget(), prevClear = pageRenderer.getClearColor(new THREE.Color()), prevAlpha = pageRenderer.getClearAlpha();
     pageRenderer.setClearColor(0x000000, 0);
     pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
     const color = read();
-    // The light the same ground receives if it were white and fully rough: the
-    // ground's own meshes (already known to the page's culling) with a plain
-    // material swapped in for one render.
-    const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
-    const swapped = [];
-    terrainTop.traverse((o) => { if (o.isMesh) { swapped.push([o, o.material]); o.material = white; } });
-    // The page warms a new program before it draws with it (programWarm), so the
-    // first renders can skip the swapped material: render until it lands.
-    let light = null;
-    for (let tries = 0; tries < 40; tries++) {
-      pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
-      light = read();
-      let sum = 0; for (let i = 0; i < N * N; i += 997) sum += light[i * 4 + 1];
-      if (sum > 0) break;
-      await new Promise((r) => setTimeout(r, 250));
+    // The light a white, fully rough ground receives under the same sky: the ground's
+    // own meshes (known to the page's culling) with a plain material swapped in. The
+    // page warms a new program before drawing with it, so render until it lands. A
+    // layer over the ground (streets, yard ground) reuses the ground's light.
+    let light = (groundLight && groundLight.length === N * N * 4) ? groundLight : null;
+    if (!light) {
+      const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
+      const swapped = [];
+      top.traverse((o) => { if (o.isMesh) { swapped.push([o, o.material, o.visible]); o.material = white; o.visible = true; } });
+      for (let tries = 0; tries < 40 && !light; tries++) {
+        pageRenderer.setRenderTarget(rt); pageRenderer.clear(); pageRenderer.render(scene, cam);
+        const got = read();
+        let sum = 0; for (let i = 0; i < N * N; i += 997) sum += got[i * 4 + 1];
+        if (sum > 0) light = got; else await new Promise((r) => setTimeout(r, 250));
+      }
+      for (const [o, m, v] of swapped) { o.material = m; o.visible = v; }
+      white.dispose();
+      if (layerName === 'terrain') groundLight = light;
     }
-    for (const [o, m] of swapped) o.material = m;
-    white.dispose();
     pageRenderer.setRenderTarget(prevRT); pageRenderer.setClearColor(prevClear, prevAlpha); rt.dispose();
-    terrainTop.visible = true; for (const c of hidden) c.visible = true; scene.fog = fog; scene.background = bg;
+    top.visible = true; for (const c of hidden) c.visible = true; scene.fog = fog; scene.background = bg;
     { let cs = 0, ls = 0, as = 0; for (let i = 0; i < N * N; i += 97) { cs += color[i * 4 + 1]; ls += light[i * 4 + 1]; as += color[i * 4 + 3]; }
-      const m = N * N / 97; notes.bakeStats = { colorG: cs / m, lightG: ls / m, alpha: as / m }; }
+      const m = N * N / 97; notes.bakeStats = notes.bakeStats || {}; notes.bakeStats[label] = { colorG: cs / m, lightG: ls / m, alpha: as / m }; }
     const enc = (v) => 255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
     const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
     const ctx = cv.getContext('2d'); const id = ctx.createImageData(N, N);
     for (let i = 0; i < N * N; i++) {
-      const a4 = color[i * 4 + 3];
       for (let k = 0; k < 3; k++) id.data[i * 4 + k] = enc(Math.max(0, color[i * 4 + k]) / Math.max(1e-4, light[i * 4 + k]));
-      id.data[i * 4 + 3] = a4 > 0.5 ? 255 : 0;
+      id.data[i * 4 + 3] = color[i * 4 + 3] > 0.5 ? 255 : 0;
     }
     ctx.putImageData(id, 0, 0);
     const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.userData = { mimeType: 'image/png' };
-    const mat = new THREE.MeshStandardMaterial({ name: 'terrain_baked_ground', map: tex, roughness: 1, metalness: 0, alphaTest: 0.5 });
+    const mat = new THREE.MeshStandardMaterial({ name: `${label}_baked_from_above`, map: tex, roughness: 1, metalness: 0, alphaTest: 0.5 });
     // Render-target row 0 is the slice's south edge (+z); it becomes the image's top row.
     const x0s = CE - HALF, z1s = -CN + HALF;
-    for (const c of kept) {
+    for (const c of chunks) {
       const p = c.geometry.attributes.position, uv = new Float32Array(p.count * 2);
       for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - x0s) / span; uv[i * 2 + 1] = (z1s - p.getZ(i)) / span; }
       c.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       if (c.geometry.attributes.color) c.geometry.deleteAttribute('color');
       c.material = mat;
     }
-    L.chunks = kept;
-    notes.terrainBaked = N;
+    (notes.bakedFromAbove = notes.bakedFromAbove || []).push(label);
+  }
+
+  // Draped layers lie ON the ground and the web lifts them with a polygon offset in
+  // the depth test; geometry carries no such thing, so lift them a few centimetres.
+  for (const name of ['streets', 'yard-ground']) {
+    for (const c of layers.get(name)?.chunks ?? []) {
+      const p = c.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.04);
+    }
+  }
+  async function bakeFromAbove(layerName) {
+    const L = layers.get(layerName);
+    const top = scene.children.find((c) => c.name === layerName);
+    if (!L || !top) return;
+    if (layerName !== 'terrain') return bakeSet(layerName, top, L.chunks, null, 2048, layerName);
+    // The ground is two overlapping sets: fine near tiles (the town's own substrate,
+    // with the 1904 roadway cut out of it) and a coarse base under and beyond them,
+    // holed by its shader where the tiles stand. Keep both, each with its own bake,
+    // and drop the base wherever a near tile covers it so the two never overlap.
+    const tri = new THREE.Triangle(), byMat = new Map();
+    for (const c of L.chunks) {
+      const g = c.geometry, p = g.attributes.position, ix = g.index.array, n = ix.length / 3, step = Math.max(1, Math.floor(n / 2000));
+      const e = byMat.get(c.material.uuid) || { area: 0, samples: 0, src: c.material.userData.srcUuid };
+      for (let t = 0; t < n; t += step) {
+        tri.a.fromBufferAttribute(p, ix[t * 3]); tri.b.fromBufferAttribute(p, ix[t * 3 + 1]); tri.c.fromBufferAttribute(p, ix[t * 3 + 2]);
+        e.area += tri.getArea(); e.samples++;
+      }
+      byMat.set(c.material.uuid, e);
+    }
+    const ranked = [...byMat.entries()].sort((p, q) => p[1].area / p[1].samples - q[1].area / q[1].samples);
+    const fineKey = ranked[0][0];
+    const fine = L.chunks.filter((c) => c.material.uuid === fineKey);
+    const base = L.chunks.filter((c) => c.material.uuid !== fineKey);
+    const CELL = 4, cells = new Set(), key = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    for (const c of fine) {
+      const p = c.geometry.attributes.position, ix = c.geometry.index.array;
+      for (let t = 0; t < ix.length; t += 3) cells.add(key((p.getX(ix[t]) + p.getX(ix[t + 1]) + p.getX(ix[t + 2])) / 3, (p.getZ(ix[t]) + p.getZ(ix[t + 1]) + p.getZ(ix[t + 2])) / 3));
+    }
+    let dropped = 0;
+    for (const c of base) {
+      const p = c.geometry.attributes.position, ix = c.geometry.index.array, keep = [];
+      for (let t = 0; t < ix.length; t += 3) {
+        const k = key((p.getX(ix[t]) + p.getX(ix[t + 1]) + p.getX(ix[t + 2])) / 3, (p.getZ(ix[t]) + p.getZ(ix[t + 1]) + p.getZ(ix[t + 2])) / 3);
+        if (cells.has(k)) { dropped++; continue; }
+        keep.push(ix[t], ix[t + 1], ix[t + 2]);
+      }
+      c.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(keep), 1));
+    }
+    notes.terrainBaseTrianglesDropped = dropped;
+    await bakeSet('terrain', top, fine, new Set([byMat.get(fineKey).src]), 4096, 'terrain');
+    // The ground's colour tile (11 m, terrain.js PRAIRIE_FRAGMENT: vChiWorld.xz * 0.0909)
+    // carries the grain a 10 cm bake cannot; an engine lays it over the bake as detail.
+    let srcMat = null;
+    top.traverse((o) => { if (!srcMat && o.isMesh) for (const m of [].concat(o.material)) if (m.uuid === byMat.get(fineKey).src && m.userData?.groundTex) srcMat = m; });
+    const detail = srcMat && gpuRead(srcMat.userData.groundTex);
+    if (detail) {
+      const cv = detail.image, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const mean = [0, 0, 0]; let k = 0;
+      for (let i = 0; i < d.length; i += 4 * 7) { for (let c = 0; c < 3; c++) mean[c] += lin(d[i + c]); k++; }
+      notes.groundDetail = { file: 'ground_detail.png', tile_m: 11.0, mean_linear: mean.map((v) => v / k), size: [cv.width, cv.height] };
+      const url = cv.toDataURL('image/png');
+      await window.__sliceChunk('ground_detail.png', url.slice(url.indexOf(',') + 1));
+    }
+    const baseKept = base.filter((c) => c.geometry.index.count > 0);
+    if (baseKept.length) await bakeSet('terrain', top, baseKept, new Set(ranked.slice(1).map(([, e]) => e.src)), 2048, 'terrain_base');
+    L.chunks = [...fine, ...baseKept];
+  }
+  if (pageRenderer) {
+    // Ground-hugging layers whose colour is shader work: the ground, the earth
+    // streets of the early years, the trodden yard ground.
+    await bakeFromAbove('terrain');
+    for (const name of ['streets', 'yard-ground']) await bakeFromAbove(name);
   }
 
   // One GLB per layer; one node per material (geometry merged per material so an
@@ -492,12 +592,13 @@ const stamp = {
   schema: 'chicago4d-web-slice/1', exporter_version: VERSION, url: u.href, year: YEAR,
   slice: { center_e: CE, center_n: CN, half_m: HALF, frame: 'renderer world: x=east, y=up, z=-north, metres' },
   pose, layers: report.summary,
+  ground_detail: report.notes.groundDetail ?? null,
   unsupported: {
     shader_patches_not_carried: report.notes.shaderPatched,
     skipped: report.notes.skippedTypes,
     animation: 'figures and instances baked at the pose they held at export',
   },
-  bake_stats: report.notes.bakeStats ?? null, baked: { terrain_bake_px: report.notes.terrainBaked ?? 0, terrain_chunks_dropped: report.notes.terrainChunksDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
+  bake_stats: report.notes.bakeStats ?? null, baked: { solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
   exported_at: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(OUT, 'export.json'), JSON.stringify(stamp, null, 2));

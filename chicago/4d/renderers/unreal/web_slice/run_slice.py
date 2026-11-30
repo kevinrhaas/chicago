@@ -52,6 +52,7 @@ def main():
     p.add_argument('--map', default=None, help='level path, default /Game/WebSlice/Maps/Slice<year>')
     p.add_argument('--render-only', action='store_true')
     p.add_argument('--import-only', action='store_true')
+    p.add_argument('--masters', action='store_true', help='stand the full-detail building masters in place of the web copies')
     p.add_argument('--wait', default='120')
     a = p.parse_args()
     slice_dir = a.slice_dir.resolve()
@@ -66,11 +67,12 @@ def main():
         (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
     scripts = project / 'Scripts'
     scripts.mkdir(exist_ok=True)
-    for f in ('import_web_slice.py', 'materials.py', 'make_shot.py'):
+    for f in ('import_web_slice.py', 'import_masters.py', 'materials.py', 'make_shot.py'):
         shutil.copy2(HERE / f, scripts / f)
     editor = a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
     env = dict(__import__('os').environ, SLICE_DIR=str(slice_dir), SLICE_MAP=level,
-               SLICE_RES='1600x900')
+               SLICE_RES='1600x900',
+               CHICAGO_SOURCE=str(HERE.parents[2]))
 
     def run(label, cmd):
         log = slice_dir / f'unreal-{label}.log'
@@ -91,6 +93,9 @@ def main():
         shutil.rmtree(project / 'Content/WebSlice/Materials', ignore_errors=True)
         run('import', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_web_slice.py"}',
                        '-unattended', '-nullrhi', '-nosplash'])
+        if a.masters:
+            run('masters', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_masters.py"}',
+                            '-unattended', '-nullrhi', '-nosplash'])
         run('materials', [editor, uproject, '-run=pythonscript', f'-script={scripts / "materials.py"}',
                           '-unattended', '-nullrhi', '-nosplash'])
         rep = json.loads((slice_dir / 'unreal_import.json').read_text())

@@ -29,6 +29,16 @@ unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(LEVEL)
 world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
 cam = next(a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.CameraActor)
            if a.get_actor_label() == 'Slice_WebView')
+# SLICE_CAM="e,n,height_m,yaw_deg,pitch_deg" renders another view (renderer frame,
+# yaw as a compass bearing), for close looks and debugging.
+if os.environ.get('SLICE_CAM'):
+    e, n, h, bearing, pitch = (float(v) for v in os.environ['SLICE_CAM'].split(','))
+    cam = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(
+        unreal.CameraActor, unreal.Vector(e * 100, -n * 100, h * 100),
+        unreal.Rotator(pitch=pitch, yaw=bearing - 90, roll=0))
+    cam.set_actor_label('Slice_DebugView')
+    cam.camera_component.set_editor_property('field_of_view', 85.6)
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
 
 for suffix in ('_Seq', '_Render'):
     if lib.does_asset_exist(f'{folder}/{name}{suffix}'):
