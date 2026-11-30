@@ -2,7 +2,7 @@
   "structure_id": "marshall_field_jr_house_1919_prairie",
   "view": "blue_book_1912",
   "glb": "assets/gltf/marshall_field_jr_house_1919_prairie__as_mapped_1904.glb",
-  "glb_sha256": "634a1d1ed99a1c15016ef60393780ad118d8310767a3ddac417427d92af2ffee",
+  "glb_sha256": "49268a321b8396cf8b353ec0ce5181078d2883c3b174c90fb046626186bdece8",
   "camera_sha256": "43f9767ba9b3148d7c572de09d0d2de25a4fc87fe0fe9d4c0df8edd01c25f689",
   "photo_sha256": "c3491ed0b74e34bb08921b79398d06efd3aefb00ff685b3d8fe3c54a332623c5",
   "side_by_side": "docs/RESEARCH/photo-match/marshall_field_jr_house_1919_prairie/blue_book_1912-side-by-side.jpg",
@@ -51,6 +51,18 @@
     {
       "what": "the south neighbour (1923, the mansard at the plate's right edge), the parkway trees, the lamp post and the fence's pattern: not part of this record",
       "status": "not shown"
+    },
+    {
+      "what": "the round tower's join to the main roof (T-3882, the owner's report): the plates draw the north tower rising out of the main hip's slope with the roof carried up to its back, where the build stood the tower proud of a hip that fell away behind it, so it read as a separate shaft beside the roof; T-3882 carries the main roof up to the tower's back in a steep saddle (a K05 gable, its ridge run in from the wall plane at the tower's wall top, its slopes falling across the tower's chord to the eave, buried in the hip) and bonds the north-east stack to the tower's shoulder (u 14.8 m, v 0.75 m, where it stood 1.5 m clear at u 16.3 m), so the tower, saddle and stack read as one mass in the roof, as all three plates draw them",
+      "status": "fixed"
+    },
+    {
+      "what": "the round tower's width: the plates draw the tower broader than the 2.6 m built (T-3280); T-3882 widens it to 3.1 m (radius 1.55 m), its face 1.65 m proud of the flank, within about 10-20 px of the plates' edges",
+      "status": "fixed"
+    },
+    {
+      "what": "the main hip's apex: through this camera the plate's apex stands about 50 px (about 3 m) further toward the street than the build's, at the edge of what the coarse halftone and the camera fit resolve; the other two plates read it nearer, so it is a gap the fits disagree about; kept",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

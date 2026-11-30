@@ -135,7 +135,10 @@ for (const mo of fc.MOMENTS) {
       const first = xs[0], walk = first.beats.find((b) => Array.isArray(b.walk));
       const path = [first.at, ...walk.walk];
       const offs = path.map(([e, n]) => toLine(c.pts, e, n));
-      ok(offs.every((d) => d >= c.width / 2 - 0.2 && d <= c.width / 2 + Math.max(2.4, c.walk) + 1.2), `${tag}: ${g} keeps to the walk (${offs.map((d) => d.toFixed(1)).slice(0, 3)})`);
+      const line = offs.slice(2, -2), ends = [offs[0], offs.at(-1)];
+      ok(line.every((d) => d >= c.width / 2 - 0.2 && d <= c.width / 2 + Math.max(2.4, c.walk) + 1.2), `${tag}: ${g} keeps to the walk (${line.map((d) => d.toFixed(1)).slice(0, 3)})`);
+      // T-3553: shown and hidden inside the building line, out of a front and in at another.
+      ok(ends.every((d) => d >= c.width / 2 + Math.max(0.5, c.walk || 2.4) + fsc.INSIDE_M - 0.3), `${tag}: ${g} comes out of and goes in at a front (${ends.map((d) => d.toFixed(1))})`);
       const cAt = (pt) => { const m = catchAt(pt[0], pt[1]); return m === null ? Infinity : m; };
       const toward = !!fsc.GROUPS[g.replace('fire_roam_', '')]?.toward;
       const c0 = cAt(path[0]), c1 = cAt(path.at(-1));

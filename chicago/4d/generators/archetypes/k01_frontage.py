@@ -339,6 +339,9 @@ MATERIALS["shutter"] = {"color": (0.045, 0.08, 0.05), "roughness": 0.7}
 # its roof's K04 covering. A came is a leaded light's, which no K01 bay glazes.
 #: T-2964: a mansard bay's cresting stops this far short of each corner of its curb
 CREST_STOP_M = 0.2
+#: T-3882: how far a tower's saddle runs out past its wall plane, inside the tower's ring, so its
+#: end is enclosed by the tower and no slot opens between the two
+SADDLE_PAST_M = 0.05
 K08_ROLES = {"wall": "body", "masonry_relief": "body", "reveal": "body", "mullion": "body", "roof_back": "body",
              "plinth": "bay_stone", "band": "bay_stone", "corbel": "bay_stone", "apron": "bay_apron",
              "sill": "bay_stone", "head": "bay_stone", "soffit": "fascia", "fascia": "fascia",
@@ -4983,6 +4986,31 @@ class Assembly:
                                         zc + a - sw / 2, zc + a + sw / 2, P,
                                         lambda i, p_, q_: "window" if i == 3 else "reveal", "reveal", "reveal")
                              for a in e["sash"]["at_m"]]
+        for b in p.bays:
+            sd = b.get("saddle")
+            if not sd:
+                continue
+            # T-3882: a round tower's saddle (1919's): the main roof carried up to the tower's
+            # back, a K05 gable whose ridge runs in from the wall plane at the tower's wall top,
+            # its slopes falling across the tower's chord to the eave datum on the wall line,
+            # run in until its ridge is buried in the hip's slope; its end stands just past the
+            # wall plane, inside the tower's ring, behind the tower's own back over the eave
+            if m or gb or p.hip_deck or p.roof_form != "hip":
+                raise ValueError(f"{b['id']}: a tower's saddle is carried up out of a plain hip")
+            south = b["wall"] == "k01.wall.side.south"
+            sc, h = (b["s_m"], sd["half_m"]) if south else (D - b["s_m"], sd["half_m"])
+            st_ = (sd["ridge_m"] - E) / h
+            L = (sd["ridge_m"] - E) / tp + 0.3
+            if L > W / 2 - 0.1:
+                raise ValueError(f"{b['id']}: its saddle's ridge ({sd['ridge_m']} m) is not buried short of the "
+                                 f"hip's ridge")
+            z0, z1 = (-L, SADDLE_PAST_M) if south else (-W - SADDLE_PAST_M, -W + L)
+            if b["variant"]["plan"]["centre_proud_m"] < SADDLE_PAST_M:
+                raise ValueError(f"{b['id']}: its saddle's end stands inside the tower's ring, its centre "
+                                 f"{SADDLE_PAST_M} m or more out of the wall")
+            g, _, _, _ = k5.gable_element(z0, z1, sc - h, sc + h, E, st_, 0.0, 0.0, f, hs - 1.0, "z",
+                                          verge_ends=(), end_role="wall", body_end_role="wall")
+            solids += g
         if p.rear_section:   # T-2820: the rear section's attic, its end parapets and dormers
             from . import k01_rear_section
             more, cut = k01_rear_section.elements(self, k5, f)

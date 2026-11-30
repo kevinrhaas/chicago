@@ -26,8 +26,11 @@ on:
       - 'chicago/4d/data/music/make.json'
   workflow_dispatch:
 
+# One run at a time per branch (T-3891): a single group for every branch kept one pending run,
+# so each dev merge pushed elsewhere cancelled the request waiting before it. Deliveries are
+# content-addressed and each request carries its own max_usd, so branches need not wait on each other.
 concurrency:
-  group: chicago-4d-music
+  group: chicago-4d-music-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
