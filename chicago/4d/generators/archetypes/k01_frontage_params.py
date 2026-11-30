@@ -3530,6 +3530,26 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     or not 0.05 <= float(up["ledge_m"]) <= 0.4 or not 0.5 <= float(up["pitch"]) <= 4.0:
                 raise ParamError(f"bays: {e['id']}'s roof.upper is a round tower's cone's upper stage: "
                                  f"from_m 0.3-3 m, out_m 0.05-0.6 m, ledge_m 0.05-0.4 m, pitch 0.5-4, not {up}")
+        # T-3801: a round tower's cap lathed from a measured profile (2140 Prairie's corner tower:
+        # a tall concave cap from inside its cornice to a moulded ring and a crested deck in all
+        # four pictures of its 1904 state), points (radius, rise over the eaves) from the foot up
+        # (k08_bays._profile_cap); a whole cap only, across its corner or a corner turret's
+        if v["roof"].get("profile") is not None:
+            pf = v["roof"]["profile"]
+            pts = pf.get("points") if isinstance(pf, dict) else None
+            ok = v["kind"] == "tower" and v["roof"].get("kind") == "cone" and v["roof"].get("upper") is None \
+                and (v.get("cap_whole") or v["plan"].get("across_corner")) and set(pf) <= {"points", "cresting"} \
+                and isinstance(pts, list) and 3 <= len(pts) <= 24 \
+                and all(isinstance(q, list) and len(q) == 2 and 0.2 <= float(q[0]) <= 4.5 and 0.0 <= float(q[1]) <= 8.0
+                        for q in pts) \
+                and float(pts[0][1]) == 0.0 and all(float(b[1]) >= float(a[1]) for a, b in zip(pts, pts[1:]))
+            cr = pf.get("cresting") if isinstance(pf, dict) else None
+            if ok and cr is not None:
+                ok = isinstance(cr, dict) and set(cr) == {"height_m", "thickness_m"}
+            if not ok:
+                raise ParamError(f"bays: {e['id']}'s roof.profile is a whole round tower cap's lathed profile: "
+                                 f"3-24 [radius_m 0.2-4.5, rise_m 0-8] points from a rise of 0 upward, and an "
+                                 f"optional cresting {{height_m, thickness_m}}, not {pf}")
         # T-1881: a pavilion's mansard slated as the house's own lower faces (1729's: each
         # forward section carries the main roof's slate round its own curb in every photograph)
         # T-1890: and a tower's or corner turret's cone (1801's two, slated as the mansard in the
