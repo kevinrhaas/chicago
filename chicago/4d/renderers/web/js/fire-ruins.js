@@ -16,11 +16,15 @@
  *   COAL    a mile of coal heaps along the South Branch, still alight, "a mountain-range of flame
  *           along the river" at the Tuesday's dawn and burning for nearly a week (C&C pp. 282-283,
  *           324): black mounds with low flames and their smoke, through city-fire.js's `alight`;
+ *   GROUND  every burnt lot black with soot and charcoal, grey ash drifted in it, ragged past the
+ *           lot's edge (the owner, 2026-11-29: "more soot ... blacker covered with soot"; the
+ *           photographs of the burnt district show no yard or lawn left);
  *   KERFOOT W. D. Kerfoot's board shanty in Washington Street, 12 by 16 feet, "W.D. KERFOOT'S
  *           BLOCK - FIRST IN THE BURNT DISTRICT" along its roof, built to the engraving of it
  *           (Andreas vol. 3 p. 62), up from the Tuesday morning.
  *
- * Rubble and safes are instanced (one draw each), within a radius of the visitor by detail
+ * Rubble is smoked (its brick or stone a third to two thirds showing through the soot).
+ * Rubble, safes and ground are instanced (one draw each), within a radius of the visitor by detail
  * (`ruins.radius_m`), placed again when they have walked a stretch or the clock has moved an hour.
  * The shanty is a handful of meshes and three painted signs. Nothing here is solid to walk into
  * (left over). How big, where and how many is reconstructed (L-1871-after-fire-3863).
@@ -36,7 +40,37 @@ const COAL = [0.03, 0.029, 0.03];
 const SAFE = [0.06, 0.058, 0.055];
 /** The places are placed again when the eye has moved this far (m), or the clock an hour. */
 export const REPLACE_M = 50;
-export const CAP = Object.freeze({ rubble: 700, safes: 260, coal: 24 });
+export const CAP = Object.freeze({ rubble: 700, safes: 260, coal: 24, ground: 900 });
+/** The share of a ruin's own colour its smoked rubble keeps, least to most (the rest is soot). */
+const RUBBLE_SOOT = [0.32, 0.62];
+/** How far past its lot a ruin's ground is sooted, as a share of its sides. */
+export const GROUND_SPREAD = 1.22;
+
+/** The ground of a burnt lot: soot and charcoal black at the middle, ash in grey drifts, ragged to
+ *  nothing at its edge (the photographs of the burnt district: every lot black, the ash blown into
+ *  the angles of the walls). A canvas: alpha in the edge, the drifts in its colour. */
+function groundTexture() {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.fillStyle = '#121110'; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 160; i++) {
+    const r = (k) => hash01(`ground:${i}:${k}`);
+    const v = r('v') < 0.7 ? Math.round(8 + r('d') * 22) : Math.round(70 + r('d') * 60);
+    g.fillStyle = `rgba(${v},${v - 2},${Math.max(0, v - 5)},${0.25 + r('a') * 0.5})`;
+    g.beginPath(); g.ellipse(r('x') * N, r('y') * N, 4 + r('w') * 30, 2 + r('h') * 12, r('t') * Math.PI, 0, Math.PI * 2); g.fill();
+  }
+  // The ragged edge: alpha falls off from the middle, broken by noise.
+  const img = g.getImageData(0, 0, N, N), d = img.data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = (x + 0.5) / N * 2 - 1, v = (y + 0.5) / N * 2 - 1;
+    const edge = Math.max(Math.abs(u), Math.abs(v)) + 0.14 * (hash01(`ge:${x >> 3},${y >> 3}`) - 0.5);
+    d[(y * N + x) * 4 + 3] = Math.round(255 * clamp((0.98 - edge) / 0.2, 0, 1));
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
 
 /** A low irregular heap, unit footprint (radius 1) and height 1, its base at y = 0. */
 function heapGeometry(seed, detail = 2) {
@@ -67,10 +101,10 @@ function rubbleTexture() {
     g.fillStyle = `rgb(${v},${v - 4},${v - 9})`; g.fillRect(-w / 2, -h / 2, w, h);
     g.restore();
   }
-  // Soot and ash in streaks.
-  for (let i = 0; i < 90; i++) {
+  // Soot and ash in streaks: the heaps came down blackened (the owner, 2026-11-29: "more soot").
+  for (let i = 0; i < 260; i++) {
     const r = (k) => hash01(`soot:${i}:${k}`);
-    g.fillStyle = `rgba(30,28,26,${0.15 + r('a') * 0.3})`;
+    g.fillStyle = `rgba(14,13,12,${0.3 + r('a') * 0.45})`;
     g.beginPath(); g.ellipse(r('x') * N, r('y') * N, 6 + r('w') * 26, 3 + r('h') * 10, r('t') * Math.PI, 0, Math.PI * 2); g.fill();
   }
   const t = new THREE.CanvasTexture(c);
@@ -159,7 +193,15 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
     emissive: new THREE.Color(0.35, 0.09, 0.01), emissiveMap: rubbleMap, emissiveIntensity: 0 });
   const coal = new THREE.InstancedMesh(heapGeometry('coal', 2), coalMat, CAP.coal);
   coal.name = 'fire-ruins:coal'; coal.count = 0; coal.frustumCulled = false;
-  group.add(rubble, safes, coal);
+  // The burnt lots' ground (the owner, 2026-11-29): black under every ruin, frame or stone, so no
+  // lawn or yard shows green in the burnt district.
+  const groundGeo = new THREE.PlaneGeometry(1, 1); groundGeo.rotateX(-Math.PI / 2);
+  const groundMat = new THREE.MeshStandardMaterial({ map: groundTexture(), color: 0xffffff, roughness: 1, metalness: 0,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  groundMat.name = 'fire-ruins:ground';
+  const ground = new THREE.InstancedMesh(groundGeo, groundMat, CAP.ground);
+  ground.name = 'fire-ruins:ground'; ground.count = 0; ground.frustumCulled = false; ground.renderOrder = 1; ground.receiveShadow = false;
+  group.add(ground, rubble, safes, coal);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 
   // The South Branch's east bank, read off the coal heaps' line (each 16 m east of it): a ruin east
@@ -192,13 +234,20 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
   }
 
   let placedAt = null, placedMin = null, on = false;
-  const stats = { rubble: 0, safes: 0, coal: 0, ruins: 0 };
+  const stats = { rubble: 0, safes: 0, coal: 0, ground: 0, ruins: 0 };
   function place(v) {
     const radius = (R.radius_m ?? {})[tier()] ?? (R.radius_m?.full ?? 320);
     const list = engine.ruins?.(v.e, v.n, radius) ?? [];
-    let nr = 0, ns = 0;
+    let nr = 0, ns = 0, ng = 0;
     const col = new THREE.Color();
     for (const r of list) {
+      if (ng < CAP.ground && Array.isArray(r.pts) && r.pts.length >= 4) {
+        const P = r.pts, gl1 = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), gl2 = Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]);
+        const ga = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
+        const gb = Number.isFinite(r.base) ? r.base : groundAt(r.e, r.n);
+        pos.set(r.e, gb + 0.05, -r.n); q.setFromAxisAngle(up, ga); scl.set(gl1 * GROUND_SPREAD + 1, 1, gl2 * GROUND_SPREAD + 1);
+        m4.compose(pos, q, scl); ground.setMatrixAt(ng++, m4);
+      }
       if (r.kind !== 'masonry') continue;
       if (nr >= CAP.rubble - 2) break;
       const rr = (k) => hash01(`ruin:${r.key}:${k}`);
@@ -209,7 +258,7 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
       const put = (e, n, sx, h, sz, yaw, k) => {
         pos.set(e, base - 0.15, -n); q.setFromAxisAngle(up, yaw); scl.set(sx, h, sz);
         m4.compose(pos, q, scl); rubble.setMatrixAt(nr, m4);
-        const j = 0.82 + 0.3 * rr(`j${k}`);
+        const j = RUBBLE_SOOT[0] + (RUBBLE_SOOT[1] - RUBBLE_SOOT[0]) * rr(`j${k}`);
         col.setRGB(tone[0] * j, tone[1] * j, tone[2] * j); rubble.setColorAt(nr, col); nr++;
       };
       if (r.wallsFall) {
@@ -248,10 +297,10 @@ export function createFireRuins({ parent, engine, doc, rows = () => [], groundAt
         }
       }
     }
-    rubble.count = nr; safes.count = ns;
+    rubble.count = nr; safes.count = ns; ground.count = ng; ground.instanceMatrix.needsUpdate = true;
     rubble.instanceMatrix.needsUpdate = true; if (rubble.instanceColor) rubble.instanceColor.needsUpdate = true;
     safes.instanceMatrix.needsUpdate = true;
-    stats.rubble = nr; stats.safes = ns; stats.ruins = list.length;
+    stats.rubble = nr; stats.safes = ns; stats.ground = ng; stats.ruins = list.length;
   }
 
   // The coal heaps: each its mound, and its fire through the engine's `alight`.

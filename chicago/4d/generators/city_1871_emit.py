@@ -18,6 +18,7 @@ import json
 import math
 from pathlib import Path
 import random
+import re
 import struct
 import sys
 import zlib
@@ -574,7 +575,10 @@ class Mesh:
                 materials.append({"name":"1871_"+mat,"pbrMetallicRoughness":{"baseColorFactor":col,"roughnessFactor":rough,"metallicFactor":.45 if mat=="iron" else 0},"doubleSided":False})
                 if mat in ("woodblock","plank","dirt","ballast","timber","charred","setts"):
                     pbr=materials[-1]["pbrMetallicRoughness"];pbr["baseColorTexture"]={"index":texture(mat)};pbr["baseColorFactor"]=[1,1,1,1]
-            primitive={"attributes":{"POSITION":acc(q["p"],"VEC3",3),"NORMAL":acc(q["n"],"VEC3",3),"TEXCOORD_0":acc(q["uv"],"VEC2",2),"_CONFIDENCE":acc([1.]*len(q["p"]),"SCALAR",1)},"indices":acc(q["i"],"SCALAR",1,"I"),"material":matids[mat]}
+            # T-3896: normals to a millionth (and no -0.0), so a cross product of two nearly
+            # parallel edges cannot leave a last-bit residue that differs from one libm to another
+            # (a truss normal's -2.4992573e-13 vs -2.4993129e-13 on ubuntu-26.04).
+            primitive={"attributes":{"POSITION":acc(q["p"],"VEC3",3),"NORMAL":acc([[round(t,6)+0. for t in n] for n in q["n"]],"VEC3",3),"TEXCOORD_0":acc(q["uv"],"VEC2",2),"_CONFIDENCE":acc([1.]*len(q["p"]),"SCALAR",1)},"indices":acc(q["i"],"SCALAR",1,"I"),"material":matids[mat]}
             name=f"{self.name}__{layer}__{tx}_{ty}"
             if self.name in ("terrain__e1871_prefire","water__e1871_prefire"):name=self.name
             meshes.append({"name":name,"primitives":[primitive]})
@@ -587,9 +591,12 @@ class Mesh:
 
 
 class City:
-    def __init__(self, plan):
+    def __init__(self, plan, north=True):
         global ANCHOR,ANGLE,C,S
         self.plan=plan
+        # T-3896: north=False is the city as it stood before the North Division
+        # was platted; generate() lays it only to read its random draws back.
+        self.north_enabled=north
         grid=plan["grid"]
         ANCHOR=tuple(grid["anchor"]);ANGLE=math.radians(grid["angle_deg"])
         C,S=math.cos(ANGLE),math.sin(ANGLE)
@@ -768,6 +775,8 @@ class City:
     # ---- T-3684: names -------------------------------------------------
     def division(self,p):
         """South, West or North Division, the three sides of 1871's river."""
+        # T-3896: the North Division polygon lies wholly east of the North Branch.
+        if getattr(self,"north_polygon",None) and inside(p,self.north_polygon):return "north"
         e,n=p
         def across(river,n):
             pts=self.river_points[river]
@@ -832,6 +841,10 @@ class City:
         halsted=[p for p in edge("S Halsted St","ns")+edge("N Halsted St","ns")]
         division=edge("W Division St","ew")+edge("E Division St","ew")
         cermak=edge("W Cermak Rd","ew")+edge("E Cermak Rd","ew")
+        # T-3896: the clip now runs west to the North Branch; the inner city's
+        # corners are still read from the first block west of Halsted, as before.
+        division_all=division
+        division=[p for p in division if p[0]>-1000];cermak=[p for p in cermak if p[0]>-1000]
         def at(pts,value,axis):
             k=1 if axis=="ns" else 0
             for a,b in zip(pts,pts[1:]):
@@ -846,9 +859,23 @@ class City:
         self.core_polygon=west+north+[(east,north[-1][1]),(east,south[-1][1])]+list(reversed(south))
         # Junction ends on these edges are anchored: the lattice meets them.
         self.core_edges=[west,north,south]
+        # T-3896: the North Division above Division Street, the North Branch to
+        # the lake and up to Fullerton Avenue, the city's northern limit, is
+        # platted too (Mitchell 1870 draws every block of it). It is its own
+        # polygon, laid after the inner city, so nothing south of Division moves.
+        river=[tuple(p) for p in self.river_points["north_branch"]]
+        hits=[(i,x) for i,(a,b) in enumerate(zip(river,river[1:])) for c,d in zip(division_all,division_all[1:]) for x in [intersection(a,b,c,d)] if x]
+        ri,rd=min(hits,key=lambda h:h[1][1])
+        division=division_all
+        fullerton=sorted({p for name in ("W Fullerton Ave","W Fullerton Pkwy") for g in chains[name] for p in g})
+        top=[p for p in fullerton if p[0]>river[-1][0]]
+        top=[river[-1]]+top+[(east,top[-1][1])]
+        bottom=[rd]+[p for p in division if p[0]>rd[0]]+[(east,division[-1][1])]
+        self.north_polygon=bottom+list(reversed(top))+list(reversed(river[ri+1:-1])) if self.north_enabled else []
+        if self.north_polygon:self.core_edges.append(self.north_polygon+[self.north_polygon[0]])
         out=[];missing=set();bases=collections.defaultdict(set);pending=[]
         def in_core(p):
-            return inside(p,self.core_polygon) or min(distance(p,e) for e in self.core_edges)<3
+            return inside(p,self.core_polygon) or min(distance(p,e) for e in self.core_edges[:3])<3
         for name,segs in sorted(chains.items()):
             for g in segs:
                 mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
@@ -882,6 +909,28 @@ class City:
         place=min((q for g in chains.get("E Wacker Pl",[]) for q in g),key=lambda q:q[0],default=None)
         if place:line.append(place)
         pending.append((sw_rule,"South Water Street (1835 record)",line,tuple(line[-1]),"ew"))
+        out=self.merge_streets(pending,"")
+        # T-3896: the North Division's platted streets, read the same way and
+        # appended, so the inner city's streets and their lots keep their ids.
+        north=[];missing=set()
+        for name,segs in sorted(chains.items()) if self.north_polygon else ():
+            for g in segs:
+                mid=g[len(g)//2] if len(g)>2 else ((g[0][0]+g[-1][0])/2,(g[0][1]+g[-1][1])/2)
+                if in_core(mid) or not self.in_north(mid):continue
+                rule=self.name_rule(name,mid)
+                if rule is None:missing.add(name);continue
+                # The 1871 shore: east of it is today's made land and park.
+                if mid[0]>self.shore_e(mid[1])-5:continue
+                if rule["name"] is None and rule["basis"] in ("later","made_land"):continue
+                (a,b)=(g[0],g[-1]);axis="ns" if abs(b[1]-a[1])>abs(b[0]-a[0])*2 else "ew" if abs(b[0]-a[0])>abs(b[1]-a[1])*2 else "diag"
+                north.append((rule,name,g,mid,axis))
+        if missing:raise ValueError("T-3896: modern streets in the North Division with no 1871 name rule: "+", ".join(sorted(missing)))
+        self.north_core_count=len(out)
+        out+=self.merge_streets(north,"nside_")
+        return out
+
+    def merge_streets(self,pending,prefix):
+        out=[]
         # Merge each name's blocks into continuous lines.
         groups=collections.defaultdict(list)
         for rule,modern,g,mid,axis in pending:
@@ -925,13 +974,17 @@ class City:
             for k,line in enumerate(sorted(kept)):
                 if polyline_length(line)<4:continue
                 slug=("".join(ch if ch.isalnum() else "_" for ch in (rule["name"] or "unnamed").lower())).strip("_")
-                out.append({"id":f"{slug}" if not k and name else f"{slug}_{len(out):04}","name":name,"points":[tuple(round(v,3) for v in p) for p in line],
+                out.append({"id":f"{prefix}{slug}" if not k and name else f"{prefix}{slug}_{len(out):04}","name":name,"points":[tuple(round(v,3) for v in p) for p in line],
                             "width_m":width,"walk_m":walk,"alignment":"core_platted","name_basis":basis,
                             "modern_names":sorted({m for _,_,m,_ in items}),"name_note":rule["note"]})
         ids=collections.Counter(r["id"] for r in out)
         for r in out:
             if ids[r["id"]]>1:r["id"]=f"{r['id']}_{out.index(r):04}"
         return out
+
+    def in_north(self,p):
+        if not self.north_polygon:return False
+        return inside(p,self.north_polygon) or distance(p,self.north_polygon+[self.north_polygon[0]])<3
 
     def prune_stubs(self,core,arterials):
         """A platted street piece that stops short on open ground, where no
@@ -1130,7 +1183,10 @@ class City:
             lines=[x for k,x in enumerate(lines) if k not in (i,j)]+[a+b]
 
     def in_core(self,p):
-        return inside(p,self.core_polygon)
+        return inside(p,self.core_polygon) or (bool(self.north_polygon) and inside(p,self.north_polygon))
+
+    def core_rings(self):
+        return [ring+[ring[0]] for ring in (self.core_polygon,self.north_polygon) if ring]
 
     # ---- T-3684: arterials outside the inner city ---------------------
     def arterial_pieces(self,core):
@@ -1152,14 +1208,14 @@ class City:
             return False
         for r in self.arterials:
             pts=catmull(r["points"])
-            edge=self.core_polygon+[self.core_polygon[0]]
+            rings=self.core_rings()
             runs=[];prev=self.in_core(pts[0]);run=[] if prev else [pts[0]]
             for a,b in zip(pts,pts[1:]):
                 now=self.in_core(b)
                 if now==prev:
                     if not now:run.append(b)
                 else:
-                    hits=[x for c,d in zip(edge,edge[1:]) for x in [intersection(a,b,c,d)] if x]
+                    hits=[x for edge in rings for c,d in zip(edge,edge[1:]) for x in [intersection(a,b,c,d)] if x]
                     cut=min(hits,key=lambda x:math.dist(x,a)) if hits else (a if now else b)
                     if now:run.append(cut);runs.append(run);run=[]
                     else:run=[cut,b]
@@ -1285,7 +1341,7 @@ class City:
         for i,v in enumerate(vs):
             lines.append(("ew",i,v,-8500.,3100.,14 if -1400<v<1200 else 12))
         art_uv=[[uv(*q) for q in r["points"]] for r in arterials]
-        edge_uv=[[uv(*q) for q in e] for e in [self.core_polygon+[self.core_polygon[0]]]]
+        edge_uv=[[uv(*q) for q in e] for e in self.core_rings()]
         pieces=[]
         for axis,i,c,lo,hi,width in lines:
             k=0 if axis=="ns" else 1   # the line's fixed coordinate index in (u,v)
@@ -1377,7 +1433,10 @@ class City:
                     if abs(street_u-u)<45:found.append((abs(street_u-u),street_u,r.get("width_m",14)/2+r.get("walk_m",2.3)+5))
         return min(found)[1:] if found else (u,14)
 
-    def buildings(self,us,vs):
+    def buildings(self,us,vs,record=None,replay=None):
+        """record/replay (T-3896): the random draws each lattice block and each
+        curving street began with in the city laid without the North Division,
+        so that platting it moves no lot outside it."""
         out=[];rng=self.rng
         occupied=collections.defaultdict(list)
         self.placement_overlap_omissions=0
@@ -1489,10 +1548,12 @@ class City:
             for lot in lots:lot[0]*=scale
             return lots
         # Platted frontage first: a generic lattice lot never takes its place.
-        self.core_lots(place,recipes,heights,fronts,strip)
-        self.curve_lots(place,recipes,heights)
+        self.core_lots(place,recipes,heights,fronts,strip,record,replay)
+        self.curve_lots(place,recipes,heights,record,replay)
         for bi,(u0,u1) in enumerate(zip(us,us[1:])):
             for bj,(v0,v1) in enumerate(zip(vs,vs[1:])):
+                if record is not None and (bj==0 or en(u0,v0)[1]>1000):record["block",bi,bj]=rng.getstate()
+                if replay and ("block",bi,bj) in replay:rng.setstate(replay["block",bi,bj])
                 if u1-u0<45 or v1-v0<75:continue
                 e,n=en((u0+u1)/2,(v0+v1)/2)
                 if not self.town((e,n)) or self.park((e,n)):continue
@@ -1590,12 +1651,19 @@ class City:
                                 e2,n2=en(u,v2);place(dict({k:v for k,v in rec.items() if k!="yard_m"},id=rec["id"]+"_yard",e=round(e2,2),n=round(n2,2),width_m=round(w2,2),depth_m=d2,eave_m=round(rng.uniform(2.8,4.0),2),kit="stable"))
         return out
 
-    def curve_lots(self,place,recipes,heights):
+    def curve_lots(self,place,recipes,heights,record=None,replay=None):
         """T-3684: lots along a curving or diagonal street (Clybourn, Milwaukee,
         Blue Island, Ogden, Archer, North Clark) face it, turned to its local
         line, before the lattice fills the blocks behind them."""
         rng=random.Random(18711885)
         for si,street in enumerate(self.arterial_runs+self.core):
+            key=("curve",street.get("alignment"),street["id"])
+            if record is not None:record[key]=(si,rng.getstate())
+            if replay:
+                # A street of the city before T-3896 keeps its number and draws;
+                # a North Division street draws its own, numbered after them.
+                if key in replay:si,state=replay[key];rng.setstate(state)
+                else:si=5000+si;rng=random.Random(f"1871-curve-{street['id']}")
             pts=street["points"]
             if len(pts)<2:continue
             straight=all(abs(uv(*b)[1]-uv(*a)[1])<=math.dist(a,b)*.07 or abs(uv(*b)[0]-uv(*a)[0])<=math.dist(a,b)*.07 for a,b in zip(pts,pts[1:]))
@@ -1612,6 +1680,8 @@ class City:
                 a,b=pts[-2],pts[-1];seg=math.dist(a,b) or 1e-9
                 return b,((b[0]-a[0])/seg,(b[1]-a[1])/seg)
             for side in (-1,1):
+                if record is not None:record[key+(side,)]=rng.getstate()
+                if replay and key+(side,) in replay:rng.setstate(replay[key+(side,)])
                 s0=12.;k=0
                 while s0<L-12:
                     (p,t)=at(s0)
@@ -1640,7 +1710,7 @@ class City:
                     h=heights[kit]*rng.uniform(.91,1.09)
                     place({"id":f"context1871_curve_{si:04}_{'l' if side>0 else 'r'}_{k:03}","e":round(e,2),"n":round(n,2),"width_m":round(w,2),"depth_m":round(depth,2),"eave_m":round(h,2),"bearing_deg":round(bearing,2),"kit":kit,"tone":rng.randrange(12),"district":district,"base_m":GRADE})
 
-    def core_lots(self,place,recipes,heights,fronts,strip):
+    def core_lots(self,place,recipes,heights,fronts,strip,record=None,replay=None):
         """T-3684: inside the platted city, lots front the streets themselves.
 
         Each straight block face of a grid-aligned street is divided into
@@ -1652,6 +1722,10 @@ class City:
         """
         rng=random.Random(18711884)
         for si,street in enumerate(self.core):
+            if record is not None:record["core",street["id"]]=rng.getstate()
+            if replay:
+                if ("core",street["id"]) in replay:rng.setstate(replay["core",street["id"]])
+                else:rng=random.Random(f"1871-core-{street['id']}")
             pts=street["points"];edge=street.get("width_m",14)/2+street.get("walk_m",2.3)+5
             for gi,(a,b) in enumerate(zip(pts,pts[1:])):
                 (ua,va),(ub,vb)=uv(*a),uv(*b);du,dv=ub-ua,vb-va;L=math.hypot(du,dv)
@@ -1840,6 +1914,7 @@ class City:
             return None
         crossing_w=2.4
         seg_no=len(segments);self.slip_extra_segments=0     # T-3880: one number per drawn segment, however a slip cuts it
+        self.segment_surf=list(range(len(segments)))        # each segment's number in its surfaces' ids
         for ri,(r,run) in enumerate(runs):
             width=r.get("width_m",14);walk=r.get("walk_m",2.3);half=width/2;along=0.
             bend=[(0.,0)]*len(run)
@@ -1896,6 +1971,7 @@ class City:
                 total+=L*sum(k1-k0 for k0,k1 in keep);along+=L;seg_no+=1
                 self.slip_extra_segments+=len(keep)-1
                 for k0,k1 in keep:
+                    self.segment_surf.append(seg_no-1)
                     pa=a if k0==0 else (a[0]+(b[0]-a[0])*k0,a[1]+(b[1]-a[1])*k0);pb=b if k1==1 else (a[0]+(b[0]-a[0])*k1,a[1]+(b[1]-a[1])*k1)
                     segments.append({"street_id":r["id"],"name":r.get("name"),"alignment":r.get("alignment","reconstructed_grid"),"name_basis":r.get("name_basis","reconstructed"),"run":ri,"a":[round(t,2) for t in pa],"b":[round(t,2) for t in pb],"width_m":width,"walk_m":walk,"surface":mat,"surface_basis":basis,**({"source_name":r["source_name"],"trace_id":r["source_id"]} if r.get("source_name") else {})})
         bridge_records=self.plan.get("bridges",[])
@@ -2225,6 +2301,7 @@ class City:
             a=tuple(round(v,3) for v in a);b=tuple(round(v,3) for v in b)
             roads.strip("dirt",a,b,carriage,ROAD_Y,"streets",0.)
             self.walk_surfaces.append({"id":f"{sid}__{len(segments)-self.slip_extra_segments}_road","kind":"road","a":a,"b":b,"width_m":carriage,"y":ROAD_Y})
+            self.segment_surf.append(len(segments)-self.slip_extra_segments)
             segments.append({"street_id":sid,"name":None,"alignment":"bridge_approach","name_basis":"reconstructed","run":run_base+len(self.approaches),"a":[round(t,2) for t in a],"b":[round(t,2) for t in b],"width_m":carriage,"walk_m":0,"surface":"dirt","surface_basis":"unpaved"})
             self.approaches.append((a,b,carriage));drawn+=1
         return drawn
@@ -2250,10 +2327,19 @@ class City:
         c,d=min(zip(river["points"],river["points"][1:]),key=lambda s:segdist(p,*s))
         L=math.dist(c,d);return ((d[0]-c[0])/L,(d[1]-c[1])/L)
 
-    def trees(self):
+    def trees(self,record=None,replay=None):
+        """record/replay (T-3896): each draw's place, and the sizes of the trees
+        the city without the North Division kept, so that only trees there change."""
         rng=random.Random(18711009);out=[]
+        drawn=[] if record is not None else None
         for i in range(17000):
-            e=rng.uniform(BOUNDS[0],BOUNDS[1]);n=rng.uniform(BOUNDS[2],BOUNDS[3]);p=(e,n)
+            if replay:
+                e,n,size=replay["trees"][i]
+                rng=random.Random(f"1871-tree-{i}") if size is None else None
+            else:
+                e,n=rng.uniform(BOUNDS[0],BOUNDS[1]),rng.uniform(BOUNDS[2],BOUNDS[3])
+                if drawn is not None:drawn.append([e,n,None])
+            p=(e,n)
             if not self.town(p,15):continue
             if self.field_height(*p)<GRADE-.01:continue
             if any(inside(p,x["polygon"]) for x in self.exclusions):continue
@@ -2264,7 +2350,11 @@ class City:
             # additionally reject canopies in actual contextual footprints.
             if min(min(abs(v-v0) for v0 in self.grid_vs),min(abs(u-u0) for u0 in self.grid_us))<18:continue
             if not self.rail_index.clear(p,10) or not self.mapped_index.clear(p,8):continue
-            out.append({"id":f"tree1871_{i}","e":round(e,2),"n":round(n,2),"height_m":round(rng.uniform(6,15),2),"crown_m":round(rng.uniform(3.5,7.5),2),"kind":"deciduous","base_m":GRADE})
+            if replay and replay["trees"][i][2] is not None:h,c=replay["trees"][i][2]
+            else:h,c=rng.uniform(6,15),rng.uniform(3.5,7.5)
+            if drawn is not None:drawn[i][2]=(h,c)
+            out.append({"id":f"tree1871_{i}","e":round(e,2),"n":round(n,2),"height_m":round(h,2),"crown_m":round(c,2),"kind":"deciduous","base_m":GRADE})
+        if record is not None:record["trees"]=drawn
         return out
 
 
@@ -2353,10 +2443,69 @@ def terrain(city,digest):
     return {EPOCH/"heightfield.json":encoded(meta),EPOCH/"heightfield.bin":struct.pack("<"+str(len(field))+"h",*field),EPOCH/"terrain_spec.json":encoded(spec),EPOCH/"shoreline.geojson":encoded(shore),EPOCH/"river.geojson":encoded(river),ROOT/"assets/gltf/terrain__e1871_prefire.glb":ground.glb(digest),ROOT/"assets/gltf/water__e1871_prefire.glb":water.glb(digest)}
 
 
+def keep_street_ids(segments,walks,base_segments,surf=None,base_surf=None):
+    """T-3896: renumber `segments` (and the walk surfaces cut from them, `<street>__<n>_...`)
+    onto the base city's ids wherever a segment is unchanged; a new one is numbered after them.
+    T-3880: `surf` / `base_surf` give each segment's number in its surfaces' ids, which is not
+    its index once a slip has cut a drawn segment into pieces (`<street>__<n>s<k>_road`)."""
+    surf=surf if surf is not None else list(range(len(segments)))
+    base_surf=base_surf if base_surf is not None else list(range(len(base_segments)))
+    at={(tuple(x["a"]),tuple(x["b"]),x["name"]):(j,x) for j,x in enumerate(base_segments)}
+    votes=collections.defaultdict(collections.Counter);runs=collections.defaultdict(collections.Counter);hits={}
+    for i,x in enumerate(segments):
+        hit=at.get((tuple(x["a"]),tuple(x["b"]),x["name"]))
+        if hit:hits[i]=hit;votes[x["street_id"]][hit[1]["street_id"]]+=1;runs[x["run"]][hit[1]["run"]]+=1
+    street={sid:votes[sid].most_common(1)[0][0] for sid in dict.fromkeys(x["street_id"] for x in segments) if votes[sid]}
+    claimed=set(street.values())
+    for sid in dict.fromkeys(x["street_id"] for x in segments):
+        if sid in street:continue
+        # a street with no unchanged segment keeps its own id unless a kept street now holds it
+        new,k=sid,0
+        while new in claimed:k+=1;new=f"{sid}_n{k}"
+        street[sid]=new;claimed.add(new)
+    run_of={};nxt=max((x["run"] for x in base_segments),default=-1)+1
+    for r in dict.fromkeys(x["run"] for x in segments):
+        if runs[r]:run_of[r]=runs[r].most_common(1)[0][0]
+        else:run_of[r]=nxt;nxt+=1
+    number={};fresh={};nxt=max(base_surf,default=-1)+1
+    for i,x in enumerate(segments):
+        if i in hits:number[i]=base_surf[hits[i][0]]
+        else:
+            if (x["street_id"],surf[i]) not in fresh:fresh[x["street_id"],surf[i]]=nxt;nxt+=1
+            number[i]=fresh[x["street_id"],surf[i]]
+    prefix={}
+    for i,x in enumerate(segments):
+        prefix.setdefault(f"{x['street_id']}__{surf[i]}",f"{street[x['street_id']]}__{number[i]}")
+    for w in walks:
+        left,sep,rest=w["id"].rpartition("__")
+        if not sep:continue
+        n,_,tail=rest.partition("_")
+        cut=re.match(r"(\d+)(s\d+)?$",n)
+        if not cut:continue
+        key=f"{left}__{cut.group(1)}"
+        if key in prefix:w["id"]=f"{prefix[key]}{cut.group(2) or ''}_{tail}"
+    for i,x in enumerate(segments):
+        x["street_id"]=street[x["street_id"]];x["run"]=run_of[x["run"]]
+    ids=[w["id"] for w in walks]
+    if len(ids)!=len(set(ids)):raise ValueError("T-3896: two walk surfaces share an id after keeping the base ids")
+
+
 def generate():
     plan=json.loads(PLAN.read_text());digest=inputs_sha();city=City(plan)
-    us,vs=city.grid();buildings=city.buildings(us,vs)
+    us,vs=city.grid()
+    # T-3896: the North Division's platted streets replace the lattice there;
+    # every lot outside it keeps the draws it had before, read from the city
+    # laid without them.
+    base=City(plan,north=False);bus,bvs=base.grid()
+    if (bus,bvs)!=(us,vs):raise ValueError("T-3896: the North Division moved the lattice lines")
+    draws={};base.buildings(bus,bvs,record=draws)
+    buildings=city.buildings(us,vs,replay=draws)
     roads,bridges,rail,segments,length=city.infrastructure()
+    # T-3896: a street, segment, walk or crossing the North Division leaves where it was keeps
+    # the id (and run) it had in the city laid without it; the street furniture and trees are
+    # phased off those ids, so they stay where they stood outside the North Side.
+    bsegments=base.infrastructure()[3]
+    keep_street_ids(segments,city.walk_surfaces,bsegments,city.segment_surf,base.segment_surf)
     # T-3751: a generic building never stands on a bridge's deck or its landing.
     def in_approach(b):
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
@@ -2366,7 +2515,7 @@ def generate():
     on_deck=[b for b in buildings if city.under_bridge(corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])[:4],.5) or in_approach(b)]
     city.bridge_clearance_omissions=len(on_deck)
     buildings=[b for b in buildings if b not in on_deck]
-    trees=city.trees()
+    base.trees(record=draws);trees=city.trees(replay=draws)
     # T-3880: a lot or a tree a slip's water or its bank takes is dropped.
     def in_slip(b):
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])

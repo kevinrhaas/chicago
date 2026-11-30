@@ -70,10 +70,18 @@ const BARE = [
   { letter: 'gilt', shade: '#2a1a08' }, { letter: '#f3efe4', shade: '#1a1a1a' },
   { letter: '#141414', shade: null }, { letter: '#efe8d6', shade: '#5a1a12' },
 ];
+// T-3870: the painted wall advertisements, as Carbutt's Lake Street view shows two: black
+// letters on a whitewashed ground, and white letters on a dark one (reconstructed colours).
+const WALLS = [
+  { ground: '#e6dcc4', letter: '#1c1915', shade: null },
+  { ground: '#e9e1cb', letter: '#1c1915', shade: '#7c2a1e' },
+  { ground: '#2b2622', letter: '#ece3cc', shade: null },
+  { ground: '#3a1d17', letter: '#eee5cf', shade: null },
+];
 const TIER = {
-  full: { pages: 2, w: 2048, h: 2048, density: 110, secondaries: true },
-  balanced: { pages: 2, w: 2048, h: 2048, density: 90, secondaries: true },
-  light: { pages: 1, w: 2048, h: 1024, density: 64, secondaries: false },
+  full: { pages: 2, w: 2048, h: 2048, density: 110, secondaries: true, wallAds: 18 },
+  balanced: { pages: 2, w: 2048, h: 2048, density: 90, secondaries: true, wallAds: 14 },
+  light: { pages: 1, w: 2048, h: 1024, density: 64, secondaries: false, wallAds: 8 },
 };
 
 /** T-3843: the light tier's deeper name board over a stop's storefront, its foot just clear of
@@ -151,8 +159,29 @@ export function planSigns(doc, fronts, detail, { matched = false } = {}) {
   // these, so a firm is lettered on one front of its block face, never on two.
   const unplacedCount = matched ? fronts.filter(fr => !fr.face).length : matchFronts(doc, fronts);
   const plans = new Map();
-  const census = { fronts: fronts.length, firms: 0, upstairs: 0, trades: 0, unplaced: unplacedCount, signs: 0 };
-  return planForms(fronts, tier, plans, census);
+  const census = { fronts: fronts.length, firms: 0, upstairs: 0, trades: 0, unplaced: unplacedCount, signs: 0, wallAds: 0 };
+  const firmsByFace = new Map();
+  for (const firm of doc.firms) {
+    if (!firmsByFace.has(firm.face)) firmsByFace.set(firm.face, []);
+    firmsByFace.get(firm.face).push(firm);
+  }
+  // T-3870: the walls lettered are the stops' own, nearest first, so many to a tier: the
+  // painters' walls stood among bare ones, and the atlas spends no more than it must on them.
+  // The advertisement painted on a front's bare party wall (city-fronts.js partyWallAd) is for
+  // the firm on the front or, where the front has none, the listed street-floor firm nearest it
+  // on the same block face that no other wall carries. A wall no listed firm reaches stays bare:
+  // no name is made up. A name the OCR has cut short ("Machine Co.", "Stand") is not lettered.
+  const adFirm = new Map(), adFirms = new Set(), perCell = new Map();
+  const whole = f => f && !adFirms.has(f.id) && f.name.split(/\s+/).length >= 2 && !/^(machine|stand)\b/i.test(f.name);
+  for (const fr of fronts.filter(f => f.wallAd && f.face).sort((p, q) => (p.near ?? 99) - (q.near ?? 99))) {
+    if (adFirm.size >= tier.wallAds || (perCell.get(fr.cell) ?? 0) >= 2) continue; // spread over the stops
+    const firm = whole(fr.firm) ? fr.firm
+      : (firmsByFace.get(fr.face.id) ?? []).filter(f => f.floor === 'street' && whole(f))
+        .sort((p, q) => Math.abs(p.along - fr.t) - Math.abs(q.along - fr.t))[0];
+    if (!firm || Math.abs(firm.along - fr.t) >= 0.35) continue;
+    adFirm.set(fr, firm); adFirms.add(firm.id); perCell.set(fr.cell, (perCell.get(fr.cell) ?? 0) + 1);
+  }
+  return planForms(fronts, tier, plans, census, adFirm);
 }
 
 /**
@@ -239,7 +268,7 @@ function fitBoard(full, hM, ls, pad = 0.6) {
   return Math.max(Math.min(full, 1.6), Math.min(full, want));
 }
 
-function planForms(fronts, tier, plans, census) {
+function planForms(fronts, tier, plans, census, adFirm = new Map()) {
   for (const fr of fronts) {
     const h0 = hash(String(fr.r.id));
     const pick = (n, salt) => (hash(`${fr.r.id}:${salt}`) % n);
@@ -305,6 +334,15 @@ function planForms(fronts, tier, plans, census) {
       for (let i = signs.length - 1; i >= 0; i--) if (signs[i].kind === 'frieze') signs.splice(i, 1);
       add('frieze', fr.w - 0.6, 0.46, { lines: [{ text: bld.lettering, face: 'roman', size: 1 }], bare: BARE[0] });
     }
+    // T-3870: the front's party-wall advertisement, its firm chosen above.
+    const firm = adFirm.get(fr);
+    if (firm) {
+      const where = `${firm.numbers.join(' & ')} ${String(fr.face.street ?? '').toUpperCase()}`.trim();
+      signs.push({ kind: 'wall', wM: fr.wallAd.wM, hM: fr.wallAd.hM, firm: firm.id, board: WALLS[pick(WALLS.length, 'wall')], wall: true,
+        lines: [{ text: firm.name.toUpperCase(), face: ['egyptian', 'roman', 'fat', 'condensed'][pick(4, 'wallface')], size: 1 },
+          ...(firm.trade ? [{ text: tradeWords(firm.trade), face: 'trade', size: 0.62 }] : []), { text: where, face: 'roman', size: 0.42 }] });
+      census.wallAds++;
+    }
     census.signs += signs.length;
     plans.set(fr.r.id, { firm: fr.firm ?? null, upper: fr.upper ?? null, trade, face: fr.face?.id ?? null, signs, focus: fr.focus, near: fr.near ?? null });
   }
@@ -359,7 +397,41 @@ function drawLine(ctx, f, px, text, cx, base, maxW, letter, shade, inline) {
   }
 }
 
+/** T-3870: a sign painted on brick, after the lettering: the paint thinned and flaked off
+ * the wall in a few years' weather (holes the brick shows through, by the sign material's
+ * alpha test), streaked down by rain, the mortar courses reading through the ground. */
+function weatherWall(ctx, s, x, y, w, h) {
+  let seed = hash(`${s.firm}:${w}x${h}`);
+  const R = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const course = Math.max(2, h / (s.hM / 0.075)); // a brick course is 75 mm
+  ctx.save();
+  ctx.globalAlpha = 0.16; ctx.fillStyle = '#5b4434';
+  for (let yy = y + course * R(); yy < y + h; yy += course * 4) ctx.fillRect(x, yy, w, Math.max(1, course * 0.18));
+  ctx.globalAlpha = 0.14; ctx.fillStyle = '#3d3029';
+  for (let k = 0; k < Math.round(w / 9); k++) { const sx = x + R() * w; ctx.fillRect(sx, y + R() * h * 0.3, Math.max(1, w * 0.004), h * (0.3 + R() * 0.7)); }
+  // flaked off: cut through to the brick (alpha below the material's test)
+  ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+  const flakes = Math.round(w * h / 260);
+  for (let k = 0; k < flakes; k++) {
+    const edge = R() < 0.55, fx = x + R() * w, fy = edge ? (R() < 0.5 ? y + R() * h * 0.12 : y + h - R() * h * 0.12) : y + R() * h;
+    const r = (edge ? 0.6 + R() * 2.2 : 0.4 + R() * 1.2) * Math.max(1, course * 0.6);
+    ctx.beginPath(); ctx.ellipse(fx, fy, r * (1 + R()), r, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 function paintSign(ctx, s, x, y, w, h) {
+  if (s.wall) {
+    // the ground stops short of a ragged edge; the lettering wants the whole board
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.fillStyle = s.board.ground; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    paintSign(ctx, { ...s, wall: false, board: { ...s.board, ground: 'transparent' }, framed: false }, x, y, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    weatherWall(ctx, s, x, y, w, h);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   const bare = !!s.bare;
@@ -482,7 +554,8 @@ function pack(order, cells, tier, density) {
       // spent by distance from the stop's line: the fronts a phone can read (within 30 m) at
       // over twice the texels of those past 60 m, which it cannot read at any density.
       const share = !tier.secondaries && Number.isFinite(near) ? (near < 30 ? 2.2 : near < 60 ? 1 : 0.3) : focus ? 1.25 : 0.7;
-      const d = density * share * (s.kind === 'pier' || s.kind === 'hanging' ? 0.9 : 1);
+      // T-3870: a wall's letters are a metre high, read from across the street: a third the texels
+      const d = density * share * (s.kind === 'pier' || s.kind === 'hanging' ? 0.9 : s.kind === 'wall' ? (tier.secondaries ? 0.2 : 0.16) : 1);
       const w = Math.max(8, Math.round(s.wM * d)), h = Math.max(6, Math.round(s.hM * d));
       return { s, w: Math.min(w, tier.w - gap), h };
     }).sort((a, b) => b.h - a.h);

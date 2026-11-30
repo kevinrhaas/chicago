@@ -2098,7 +2098,7 @@
      0.1193332884303889
     ]
    },
-   "fit_signature": "4755f8e9e692e8b8280bb761ebd8a3787bc1e551d40851ba048eb2b73c2db128"
+   "fit_signature": "6058fa41ee0a2a400797dade95c8d88fc57e742d11983ac8ff9766c052e21956"
   },
   {
    "id": "glessner_john_j",
@@ -4106,7 +4106,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. The source shows a white moustache. Its reviewed source silhouette uses the existing grey hair palette; scan shadows outside it are reconstructed as surrounding skin.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. The source shows a white moustache. Its reviewed source silhouette uses the existing grey hair palette; scan shadows outside it are reconstructed as surrounding skin. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        270,
@@ -4252,7 +4252,7 @@
      0.1278108228838507
     ]
    },
-   "fit_signature": "dc6408a91dba3ebc56ded169c6e27b0237922d94f320802e3c78cc03f43d9b34"
+   "fit_signature": "d9a4807abc2b73061d1fc87429890058d1a657a3aed2a4cf9ac2f312c45ca99c"
   },
   {
    "id": "glessner_williamson_martha_l",
@@ -6336,7 +6336,7 @@
      0.1122823491530852
     ]
    },
-   "fit_signature": "0309e1e665359bbb48adb7711661e4886f9e8313ff2d9299ebd9000bd6725c44"
+   "fit_signature": "751027e9e80e8e2e4b300e655d70ba72b7f167304e5f89e4443e28e60f15498a"
   },
   {
    "id": "pa1904_buckingham_e",
@@ -8344,7 +8344,105 @@
      "facial_hair": [
       "beard"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3864: silhouette reviewed from this retained portrait; balanced coarse contour is reconstructed for rendering. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
+     "facial_hair_polygon": [
+      [
+       50,
+       238
+      ],
+      [
+       65,
+       254
+      ],
+      [
+       73,
+       277
+      ],
+      [
+       85,
+       301
+      ],
+      [
+       130,
+       308
+      ],
+      [
+       154,
+       299
+      ],
+      [
+       162,
+       273
+      ],
+      [
+       179,
+       250
+      ],
+      [
+       199,
+       225
+      ],
+      [
+       217,
+       213
+      ],
+      [
+       235,
+       211
+      ],
+      [
+       238,
+       239
+      ],
+      [
+       223,
+       268
+      ],
+      [
+       221,
+       300
+      ],
+      [
+       219,
+       331
+      ],
+      [
+       211,
+       355
+      ],
+      [
+       196,
+       377
+      ],
+      [
+       163,
+       397
+      ],
+      [
+       122,
+       401
+      ],
+      [
+       90,
+       396
+      ],
+      [
+       66,
+       380
+      ],
+      [
+       52,
+       347
+      ],
+      [
+       44,
+       314
+      ],
+      [
+       44,
+       277
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -8424,7 +8522,7 @@
      0.12516054068738489
     ]
    },
-   "fit_signature": "25950705316835055d240de3a43987d6f7c610e1672517ccc5e1f68defeed60a"
+   "fit_signature": "9685f2ffd80b987c24431c5eee15cfc702c189045a75e13a6190be5757e45f35"
   },
   {
    "id": "pa1904_clark_john_m",
@@ -10432,7 +10530,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        72,
@@ -10586,7 +10684,7 @@
      0.1271001200031114
     ]
    },
-   "fit_signature": "937f76e00607ad7d2039f16bef7b6ea1a0ef1ba29fa29e10882dc52a8c1abd6c"
+   "fit_signature": "92049686ed3a7295f280f05646eb28d9e831788cacd3479399aed7530ad79413"
   },
   {
    "id": "pa1904_field_marshall",
@@ -12594,7 +12692,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        166,
@@ -12764,7 +12862,7 @@
      0.12691310061400599
     ]
    },
-   "fit_signature": "0ead4ffbbf4aeae53a50d2a524b923a6d78f53872ad4ef214b86bdd06cb9e9b9"
+   "fit_signature": "dcdc87aa4286f59b92a74b93a78e201a4d4128e9c85c41188c97eef69bfe9145"
   },
   {
    "id": "pa1904_field_mrs_marshall_jr",
@@ -14848,7 +14946,7 @@
      0.1058603182447278
     ]
    },
-   "fit_signature": "e5ccc7a0833adac926ec9eb51b2298fe28a88db366b7b9afd289cc7bc43755a8"
+   "fit_signature": "71b1aa2253504e84487c277e16e71df7a15b4b64e06f254143aadfe0fc01c66c"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_august_billings",
@@ -16859,7 +16957,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed source portrait: the cap hides the forehead. Original detector brow points follow its brim. Texture-only brow correspondences were redetected with an analysis-only cap mask and checked on the untouched portrait; original head-fit landmarks and head shape remain pinned. Preserve the photographed curled moustache. The curled moustache silhouette is reviewed separately from the scan shadow and rendered in the existing hair palette.",
+     "basis": "Reviewed source portrait: the cap hides the forehead. Original detector brow points follow its brim. Texture-only brow correspondences were redetected with an analysis-only cap mask and checked on the untouched portrait; original head-fit landmarks and head shape remain pinned. Preserve the photographed curled moustache. The curled moustache silhouette is reviewed separately from the scan shadow and rendered in the existing hair palette. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "forehead_unpictured": true,
      "landmark_overrides": {
       "70": [
@@ -17097,7 +17195,7 @@
      0.13386374060085013
     ]
    },
-   "fit_signature": "790d23f613e3cff41e74f0d8c28eb8a8afb8c29baf309ed8e9c10d0ce9f167a8"
+   "fit_signature": "6ed7988d5f7f9e0ae5bea905354a665a858dc2229a9a08817255938ad39e0a19"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_charles_nelson",
@@ -19106,7 +19204,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Owner's cloud screenshot shows disconnected stains around the nose, mouth and chin (T-3860). Reviewed on the retained Kal\u00e9n stand-in photograph: bound the curled moustache separately from scan shadows, restore surrounding skin from the calibrated body, and use the existing hair palette. The source is unchanged and monochrome; no skin or hair hue is attested, and this remains a labelled stand-in for Charles Nelson. The lower boundary follows the upper lip and the narrow curled ends; lip and chin pixels are excluded rather than broadened into a beard. Floating curled tips outside the facial surface are simplified at their contact edge, rather than stretched across unobserved cheek skin; the original photograph retains the full curl.",
+     "basis": "Owner's cloud screenshot shows disconnected stains around the nose, mouth and chin (T-3860). Reviewed on the retained Kal\u00e9n stand-in photograph: bound the curled moustache separately from scan shadows, restore surrounding skin from the calibrated body, and use the existing hair palette. The source is unchanged and monochrome; no skin or hair hue is attested, and this remains a labelled stand-in for Charles Nelson. The lower boundary follows the upper lip and the narrow curled ends; lip and chin pixels are excluded rather than broadened into a beard. Floating curled tips outside the facial surface are simplified at their contact edge, rather than stretched across unobserved cheek skin; the original photograph retains the full curl. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        98,
@@ -19188,7 +19286,8 @@
        106,
        197
       ]
-     ]
+     ],
+     "facial_hair_guide": "right"
     },
     "source_describes_date": "undated",
     "photo_age_basis": "The record gives no date and no age; he looks to be in his fifties, so 55 is a reading of the picture. The renderer's ageing pair takes the face to Charles Nelson's own 56 at the scene date.",
@@ -19269,7 +19368,7 @@
      0.12892012159210345
     ]
    },
-   "fit_signature": "8b1ab06f245c73a115fefe018dfd09e176a6b8062cfab072afe0b083ce176835"
+   "fit_signature": "67c836669445810ecbc109f93b17dcc98839dbbebb67db8b1b918608a5952401"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_christine_nelson",
@@ -21357,7 +21456,7 @@
      0.10572271017860828
     ]
    },
-   "fit_signature": "f4be91e3976dec3aa23778deae4f3ef0ae6cf35b066143fbd38652225d2ac208"
+   "fit_signature": "33169ba0b3fff4776e8a4057e727ac62ddf17527b948b67f58cce066d1a5e8f8"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_kate_ryan",
@@ -23445,7 +23544,7 @@
      0.11743971589865415
     ]
    },
-   "fit_signature": "aa7fe17b90264ee85e91e6bd0b11a1ef1969de24e5f6bd693f046b7f92dee0d9"
+   "fit_signature": "81e012aeef906eb88a7a51d25ce48f4c6ab01d464b0b9e88a436606798f0b7e0"
   },
   {
    "id": "pa1904_glessner_john_j_c1900_mary_reynolds",
@@ -25533,7 +25632,7 @@
      0.10643955665057954
     ]
    },
-   "fit_signature": "3ed91cd16e9f13f7c658089981ff9b57a6dda6a9f271e4a934589742d5617270"
+   "fit_signature": "cc0b864b263a86d70088c66c535ed99bd1fb29d56b0cddb61815d213a7263caa"
   },
   {
    "id": "pa1904_gorton_frank_s",
@@ -27541,7 +27640,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        120,
@@ -27707,7 +27806,7 @@
      0.12907246871438485
     ]
    },
-   "fit_signature": "9c114fe302d916e94dbe91f39f1fd7e8c5218c96f2d78107a006ccf712e2cd91"
+   "fit_signature": "2d93122b6e6683dc25baafa1ae7770b9285aa79743664581a725b6b91644b4f7"
   },
   {
    "id": "pa1904_keith_elbridge_g",
@@ -29715,7 +29814,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860 final cohort review: bound the photographed moustache separately from nasal and cheek scan shadows. Reconstruct adjacent skin with the existing calibrated body palette; retain the original source, head fit and existing chosen hair colour. The walrus moustache conceals the lips and the automatic detector located them inside the hair. Texture-only mouth anchors use a reconstructed position 40 source pixels lower, beneath the observed hair edge. Canonical detected landmarks and the fitted head remain unchanged. The texture adjustment moves all intervening lower-face marks with a monotone piecewise-linear vertical warp, fixed at the nose and chin and shifted 40 pixels at the hidden mouth. Moving only lip marks would cross unchanged chin marks and duplicate the mouth texture.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860 final cohort review: bound the photographed moustache separately from nasal and cheek scan shadows. Reconstruct adjacent skin with the existing calibrated body palette; retain the original source, head fit and existing chosen hair colour. The walrus moustache conceals the lips and the automatic detector located them inside the hair. Texture-only mouth anchors use a reconstructed position 40 source pixels lower, beneath the observed hair edge. Canonical detected landmarks and the fitted head remain unchanged. The texture adjustment moves all intervening lower-face marks with a monotone piecewise-linear vertical warp, fixed at the nose and chin and shifted 40 pixels at the hidden mouth. Moving only lip marks would cross unchanged chin marks and duplicate the mouth texture. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        166,
@@ -30531,7 +30630,7 @@
      0.12802745096170395
     ]
    },
-   "fit_signature": "90d42618321277f8fe2d4427e942b143f51b72c8208cd6e7e9d2592407564117"
+   "fit_signature": "8c6149f0af4de50f63d04f0058ff9edb1cbb551305bb7debc7dd46bd8353bb7f"
   },
   {
    "id": "pa1904_kimball_william_w",
@@ -32539,7 +32638,57 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3864: silhouette reviewed from this retained portrait; balanced coarse contour is reconstructed for rendering. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
+     "facial_hair_polygon": [
+      [
+       202,
+       216
+      ],
+      [
+       211,
+       206
+      ],
+      [
+       225,
+       201
+      ],
+      [
+       237,
+       198
+      ],
+      [
+       249,
+       200
+      ],
+      [
+       258,
+       209
+      ],
+      [
+       266,
+       225
+      ],
+      [
+       260,
+       230
+      ],
+      [
+       246,
+       234
+      ],
+      [
+       228,
+       236
+      ],
+      [
+       213,
+       240
+      ],
+      [
+       202,
+       236
+      ]
+     ]
     },
     "source_describes_date": "1896",
     "photo_age_basis": "Undated portrait; age is an approximate modelling estimate from the period of the plate. Scene age uses the separately sourced birth date. The printed presidency year for Keith is not a photographic date.",
@@ -32619,7 +32768,7 @@
      0.1260008270312
     ]
    },
-   "fit_signature": "75662f2f64010555650a97840396896ab4618acbe48ce1ed933f6c84df1376e2"
+   "fit_signature": "68fa3d245937bf61300a2a4f2ed44e5b8946fc523c0b7bb7cbdeb5c0b7f2eed5"
   },
   {
    "id": "pa1904_lowden_frank_orren",
@@ -34703,7 +34852,7 @@
      0.13149032801086877
     ]
    },
-   "fit_signature": "b98b7ddb201176aaf4257ebd6ed71e44e6cccc05e55187e9cb0da53e1249d102"
+   "fit_signature": "f5ee93593032d49c60fad5cec3478a4a9b3b2579809361567f6c99efbbae05bd"
   },
   {
    "id": "pa1904_mckinlock_george_a",
@@ -36711,7 +36860,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        174,
@@ -36785,7 +36934,8 @@
        176,
        267
       ]
-     ]
+     ],
+     "facial_hair_guide": "right"
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -36865,7 +37015,7 @@
      0.13392895359788842
     ]
    },
-   "fit_signature": "8fa7d053b4546b4b1531be704095ba4345914363bb3f9987457ebacd0dd25333"
+   "fit_signature": "ff11aa69cd9cf96581f630b4b1a9470245430562657250aab7f4a492bd2aac7c"
   },
   {
    "id": "pa1904_meeker_mrs_arthur",
@@ -38949,7 +39099,7 @@
      0.10746285199078154
     ]
    },
-   "fit_signature": "b60320350c5581332a0d9ba94999518ba04437ae6245bcfd17067e8eff9fbe72"
+   "fit_signature": "991412e1e413b75f2ccb4d2f9bdcbf6f36127aae671cba888f2b4c48310f96b3"
   },
   {
    "id": "pa1904_otis_f_r",
@@ -40957,7 +41107,105 @@
      "facial_hair": [
       "beard"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue."
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3864: silhouette reviewed from this retained portrait; balanced coarse contour is reconstructed for rendering. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
+     "facial_hair_polygon": [
+      [
+       56,
+       225
+      ],
+      [
+       65,
+       241
+      ],
+      [
+       77,
+       257
+      ],
+      [
+       91,
+       270
+      ],
+      [
+       115,
+       274
+      ],
+      [
+       143,
+       281
+      ],
+      [
+       161,
+       276
+      ],
+      [
+       169,
+       260
+      ],
+      [
+       180,
+       242
+      ],
+      [
+       193,
+       232
+      ],
+      [
+       212,
+       224
+      ],
+      [
+       224,
+       227
+      ],
+      [
+       222,
+       249
+      ],
+      [
+       215,
+       274
+      ],
+      [
+       213,
+       301
+      ],
+      [
+       202,
+       326
+      ],
+      [
+       187,
+       348
+      ],
+      [
+       162,
+       365
+      ],
+      [
+       132,
+       375
+      ],
+      [
+       103,
+       367
+      ],
+      [
+       82,
+       347
+      ],
+      [
+       67,
+       317
+      ],
+      [
+       56,
+       285
+      ],
+      [
+       49,
+       253
+      ]
+     ]
     },
     "source_describes_date": "1902",
     "photo_age_basis": "Undated photograph published 1902. Fit uses estimated age at publication; scene age is driven separately by the person record. For an undated or uncertain birth this is a modelling estimate, not an archival photographic date.",
@@ -41037,7 +41285,7 @@
      0.12481010828945982
     ]
    },
-   "fit_signature": "f2970ba1434242054b9828f61449d74cfc19aff43e84d4fcaa241b302ce37bb6"
+   "fit_signature": "e51f657dcff611d1cac707e5304af9d0cba6e738f460d54bc60dffa9259ee155"
   },
   {
    "id": "pa1904_pike_eugene_s",
@@ -43045,7 +43293,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        165,
@@ -43195,7 +43443,7 @@
      0.12688339277161462
     ]
    },
-   "fit_signature": "83c7c6179002d897e631606de79a28d139877636f4ab16c8d95f27318ad0856b"
+   "fit_signature": "b216121299990803c25784a61d8a35c487c2285d0736961a0675e3a661a3ff57"
   },
   {
    "id": "pa1904_pullman_mrs_george_m",
@@ -45279,7 +45527,7 @@
      0.1217253342682572
     ]
    },
-   "fit_signature": "9670d989b612da8f46178d107c15b149e98eec862bb1845f2a29cb16cf9e94e7"
+   "fit_signature": "f5b6a6ab5124b4c806060a6b9703de7c94bc1c770eaad83b35883c3e450715c7"
   },
   {
    "id": "pa1904_shipman_daniel_b",
@@ -47363,7 +47611,7 @@
      0.12576129551216014
     ]
    },
-   "fit_signature": "4c9018543983274e8d50fc045ac97e8302c6fc909f89f1f6a22fcfba55e4ff0f"
+   "fit_signature": "1946050261fdf81cd9e4baa1830c776f2397f434db9c4c50ac692c62b699f558"
   },
   {
    "id": "pa1904_shortall_john_g",
@@ -49371,7 +49619,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860 final cohort review: bound the photographed moustache separately from nasal and cheek scan shadows. Reconstruct adjacent skin with the existing calibrated body palette; retain the original source, head fit and existing chosen hair colour. T-3860 profile review: trace the full photographed moustache tail. The former broad whisker-preservation region retained cheek illumination as a dark patch; retain the moustache only through its reviewed silhouette, including its long tail, and restore surrounding cheek skin.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860 final cohort review: bound the photographed moustache separately from nasal and cheek scan shadows. Reconstruct adjacent skin with the existing calibrated body palette; retain the original source, head fit and existing chosen hair colour. T-3860 profile review: trace the full photographed moustache tail. The former broad whisker-preservation region retained cheek illumination as a dark patch; retain the moustache only through its reviewed silhouette, including its long tail, and restore surrounding cheek skin. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        126,
@@ -49545,7 +49793,7 @@
      0.12731455475536188
     ]
    },
-   "fit_signature": "586ee839d55c85bda4beeca8f2bd70cc948b30d86d71fabd17106b50500d91bc"
+   "fit_signature": "303d960403f15318e7e71981e627c16a108b2b0e99e7dfc97557d0ea7097f432"
   },
   {
    "id": "pa1904_walker_henry_h",
@@ -51553,7 +51801,7 @@
      "facial_hair": [
       "moustache"
      ],
-     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome.",
+     "basis": "Reviewed against the existing source portrait: preserve only its photographed facial hair while removing scan illumination and skin grain. The monochrome photograph supplies no skin hue. T-3860: silhouette reviewed on the untouched retained portrait. Keep the moustache as one bounded photographed layer; reconstruct adjacent scan shadows as calibrated skin, without changing the head fit or asserting colour from monochrome. T-3864: coarse contours are smoothed and balanced in anatomical UV space; small strand/edge differences remain. This grooming is a rendering liberty, not an attested perfectly symmetrical likeness.",
      "facial_hair_polygon": [
       [
        134,
@@ -51711,7 +51959,7 @@
      0.12906561992669546
     ]
    },
-   "fit_signature": "ad4aa29ea5c51dd336e926a64768fe4b6c4e3de70d471f91572a69fe176c1e1c"
+   "fit_signature": "821bc81e12c2e3ceccf44713affb0f3e2f9726f816a2cb4ef9bc0fbe8e5fc188"
   },
   {
    "id": "pa1904_young_lawrence_a",
@@ -53795,7 +54043,7 @@
      0.13314451741213176
     ]
    },
-   "fit_signature": "921221964b92de15ec56281dfacaf7f3b1669181046353d362051401b361ccce"
+   "fit_signature": "6f62ebc3bf191e72719e3ae250943379c406af5942cc6d7cea102ff8071c05e3"
   },
   {
    "id": "pa1904_stirling_william_r_c1900_dorothy_sterling",
@@ -55907,7 +56155,7 @@
      0.09645152732098072
     ]
    },
-   "fit_signature": "e57c3db8d798b5ee1a35a7ee35f908fe874229670aaac94b5d82504c68692755"
+   "fit_signature": "a3e07b6a08e81753aea329a8b6ae0c3a858bb41327488eda7308ced50479e1a9"
   },
   {
    "id": "pa1904_stirling_william_r_c1900_alice_m_sterling",
@@ -58025,7 +58273,7 @@
      0.09704068407541194
     ]
    },
-   "fit_signature": "409545c911c27c0d9342b20b6b75177e36fa53072986fc91517f2c0c0909bce3"
+   "fit_signature": "1e184f51a09afe1bf29bd7211f9426c1f9d69cc9e984484244e5d3f91d57f9d1"
   }
  ]
 }

@@ -1,4 +1,36 @@
 export const CHANGELOG = [ // newest first
+  { v: 3403, ts: '2026-11-30T13:29:40.709Z', date: 'Nov 30, 2026, 7:29 AM CT', title: 'The arrival is a time portal you travel through', kind: 'feature',
+    items: [
+      'Play here spins the tile into a swirling portal, coloured by the eras you pass and your machine.',
+      'One time stream: each landmark year sits behind a live Now row; the machine\'s readings crawl on a green screen.',
+      'With sound on, the trip has its own dramatic music, a theme per era crossfading as you pass.',
+    ] },
+  { v: 3402, ts: '2026-11-30T12:52:28.569Z', date: 'Nov 30, 2026, 6:52 AM CT', title: '1871 houses no longer stand on the docks', kind: 'fix',
+    items: [
+      'The 1871 house lots now keep clear of the newly drawn docks and coal, cordwood and lumber yards.',
+    ] },
+  { v: 3401, ts: '2026-11-30T10:59:14.706Z', date: 'Nov 30, 2026, 4:59 AM CT', title: '1871 houses get fences, yards, gardens and alleys', kind: 'feature',
+    items: [
+      'Every 1871 house lot now has its fences, front walk, back yard, privy, sheds, wood pile, garden and the alley behind.',
+      'Each lot is furnished for its neighbourhood and household: hedges and iron railings on fine streets, cow sheds and pig pens in the West Division.',
+      'Gardens change with the season, and the fire burns the yards it reaches.',
+    ] },
+  { v: 3400, ts: '2026-11-30T09:57:04.211Z', date: 'Nov 30, 2026, 3:57 AM CT', title: 'Switch roams in 1871, and the ruins blackened with soot', kind: 'improvement',
+    items: [
+      'The Navigator\'s Free roam tab lists Before the fire, The Great Fire and After the fire, the one you are in marked Now.',
+      'Burnt walls are smoked black, heaviest at their broken tops, and every burnt lot\'s ground is black with soot and ash.',
+    ] },
+  { v: 3399, ts: '2026-11-30T09:05:21.875Z', date: 'Nov 30, 2026, 3:05 AM CT', title: 'The phone\'s walking stick always stops when you let go', kind: 'fix',
+    items: [
+      'A lifted thumb stops the walk even when the phone loses the lift.',
+      'Touching the stick again always takes it back, so it can never stay stuck at full speed.',
+    ] },
+  { v: 3398, ts: '2026-11-30T09:05:21.875Z', date: 'Nov 30, 2026, 3:05 AM CT', title: 'The 1871 river\'s docks run along both banks', kind: 'improvement',
+    items: [
+      'The docks join the quays to the buildings behind them, and their edges fray instead of ending on a ruled line.',
+      'The bank below is dirty and darkens to the water.',
+      'Coal, cord wood and lumber lie in heaps along the docks.',
+    ] },
   { v: 3397, ts: '2026-11-30T06:18:00.938Z', date: 'Nov 30, 2026, 12:18 AM CT', title: 'A lighter first visit: portraits load only what is drawn', kind: 'fix',
     items: [
       'The first visit skips the residents\' portrait records and loads only what the street draws; a person\'s card still opens the full record.',

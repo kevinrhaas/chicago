@@ -266,6 +266,61 @@
       "lufs": -23,
       "loop": true,
       "selected": "2026-11-27 (T-3811)"
+    },
+    "portal-now": {
+      "file": "assets/audio/originals/score-v1/62-portal-now.mp3",
+      "era": "now",
+      "title": "Time Portal: the Present",
+      "role": "bed",
+      "lufs": -20,
+      "loop": true,
+      "selected": "2026-11-29 (T-3889)",
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "loop_from_full": true
+    },
+    "portal-1904": {
+      "file": "assets/audio/originals/score-v1/63-portal-1904.mp3",
+      "era": "1904",
+      "title": "Time Portal: the Avenue Years",
+      "role": "bed",
+      "lufs": -20,
+      "loop": true,
+      "selected": "2026-11-29 (T-3889)",
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "loop_from_full": true
+    },
+    "portal-1871": {
+      "file": "assets/audio/originals/score-v1/64-portal-1871.mp3",
+      "era": "1871",
+      "title": "Time Portal: the Wooden City",
+      "role": "bed",
+      "lufs": -20,
+      "loop": true,
+      "selected": "2026-11-29 (T-3889)",
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "loop_from_full": true
+    },
+    "portal-1835": {
+      "file": "assets/audio/originals/score-v1/65-portal-1835.mp3",
+      "era": "1835",
+      "title": "Time Portal: the River Town",
+      "role": "bed",
+      "lufs": -20,
+      "loop": true,
+      "selected": "2026-11-29 (T-3889)",
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "loop_from_full": true
+    },
+    "portal-1812": {
+      "file": "assets/audio/originals/score-v1/66-portal-1812.mp3",
+      "era": "1812",
+      "title": "Time Portal: the Fort",
+      "role": "bed",
+      "lufs": -20,
+      "loop": true,
+      "selected": "2026-11-29 (T-3889)",
+      "provenance": "Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme's Portage hook in the horns; no part is cut from the owner's fixed recording. Instrumental; a modern score in period colours, not a period composition or performance.",
+      "loop_from_full": true
     }
   },
   "jaunts": [

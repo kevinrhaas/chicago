@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1313,
+  "count": 1327,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -76415,6 +76415,40 @@
       ]
     },
     {
+      "id": "L-menswear-3553",
+      "title": "The men's suits, shirts, ties and hats of every year, dealt by each man's id",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The owner asked, 2026-11-29, for more varied men's clothing (\"vary the tie patterns, the shirt color or pattern if you can and the same with the jackets... maybe even some cut differences\"). At load, every man is dealt by his own id (the walkthrough's human menswear code). A 1904 gentleman whose record names only a coat colour gets a frock coat or a sack coat; a suiting from twelve colour families in a plain, pinstripe, chalk-stripe, herringbone, check or windowpane cloth; silk lapel facings; often a waistcoat of his own; striped, grey or matching trousers; a white, cream, pale or striped shirt; a tie of ten colours in five figures; and, where the record names no hat, a derby, silk hat or summer boater. The townsmen of 1871 and 1835 keep their recorded colours and words, with a small shade, a woven figure and their own tie or stock colour. Working men get a striped, checked or chambray shirt only where the record's words give the shirt no colour or pattern. Servants stay in black. A portrait-chosen or visitor-chosen dress is drawn as recorded. Every choice for any named man is reconstructed; no garment of any resident is claimed."
+        },
+        {
+          "label": "Shape",
+          "text": "The sack coat is the frock coat's body with its skirts cut at the hip, 0.44 m below the waist seam (a per-asset copy of the skirt piece, shown only when worn). The silk facing of a frock coat's lapels is the part of the tie mesh that carries the lapel silk, split off at load into its own piece so it can take the coat's colour on a sack coat. Neither is a new canonical piece."
+        },
+        {
+          "label": "Basis",
+          "text": "Eleven dated Costume Institute garments of 1870–1901 (the Met, open access; the met ci data, listed in the research notes on menswear) with Underwood & Underwood, State St., Chicago, Ill. (N. from Adams): noonday crowds…, [William Howard Taft, full length, standing, facing slightly right, with Elihu…, Top hat, silk, ca. 1875, British. The Metropolitan Museum of Art, Brooklyn…, Boater, American, ca. 1890, straw and silk and 'The Great fire at Chicago. Scene in Wells Street - the terrified populace in…. None shows Chicago or anyone drawn here; they are cross-checks for the kinds of cut, cloth, tie and hat, never traced or sampled. How often each was worn is not read from them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph or record of a named man's dress replaces his dealt one. Bow ties, ascots, wing or turned-down collars and a true sack-coat front need new pieces."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
       "id": "L-glessner-coach-house-3557",
       "title": "The Glessner coach-house doors swing inward on their jambs, a dark carriage room behind them, and a carriage's way in off 18th Street",
       "section": "per_subject",
@@ -79781,8 +79815,8 @@
           "text": "the owner, 2026-11-19: *\"your then marker for this does not show the current intersection, and also many of the streets are janky and do not connect like that recent image and there are lots of places where they go around curves and they do not look like a reasonable curve\"*. This work rebuilds the 1871 street network in three parts. **The platted core** (Halsted Street to the lake, Twenty-second Street to Division Street, street names core polygon in the 1871 context data): every street is drawn on the City of Chicago's present centreline (City of Chicago, Department of Innovation and Technology, clipped by the streets 1871 generator into the modern clip data), because the platted lines of the original town and its additions have not moved since they were surveyed; what the 1870-71 sources settle is each line's name and whether it existed. the street names 1871 data carries each modern name to its 1871 one, rule by rule, with its basis: printed in the 1871 directory (edwards 1871: Fifth Avenue, Market, Griswold, Third and Fourth Avenues, Sherman, Peck Court, Pine, Cass, Michigan Street, Indiana Street, Hinsdale, Whiting...), lettered on the 1870 map (mitchell 1870), the plat's name unchanged (`plat`), or drawn on the 1870 map with its name not legible at the scan's resolution (`unread`, drawn and left unnamed, never given a guessed name). Lines the 1870 map does not draw (later streets, expressways, drives on made land, the vacant tract the map labels only \"18 Wd\") are dropped. A street that today's map breaks (an expressway, a superblock) runs on through where its two pieces face each other in line across under 160 m of dry ground; a piece that stops short on open ground with no street meeting it within 150 m is trimmed back to its last crossing. South Water Street west of State is the 1835 record's line (the 1835 streets data, Thompson's plat), stepped south at most 12 m where the 1871 bank would put its walk on the slope. The division prefix (West Lake, North Clark, South Canal) follows the directory's usage. **The arterials** beyond the core keep their Mitchell 1870 traces (the plan data) but are drawn on a centripetal Catmull-Rom spline through the traced points, and where an arterial leaves the core it is eased, over its last 300 m and by at most 70 m (declared in arterial easing), onto the end of the platted street of its own name; a stretch running alongside a platted street of its own name is that street and is not drawn twice. Corners of platted streets are filleted (30 m radius at most). **The lattice** of reconstructed blocks beyond the core is cut into whole blocks between crossings, never doubles a mapped street, and loses every block that dead-ends on open ground; its streets are unnamed (name basis \"reconstructed\"). The old straight \"continuation\" connectors are gone. Walks stop at the kerb of every street they meet, so a junction is one carriageway with the walks around its corners. Generic lots inside the core front the platted streets themselves, and lots along a curving or diagonal street face it, turned to its local line."
         },
         {
-          "label": "What is reconstructed",
-          "text": "each line's exact 1871 position to the metre (today's centreline, not a survey of 1871), carriageway and walk widths, the fillets, the spline between traced points, the eased ends, every unnamed lattice block, and the extent of the \"unread\" names."
+          "label": "The North Division",
+          "text": "the owner, 2026-11-29, standing on North Clark Street in the Great Fire roam: *\"we are here and i see no map of the city in the upper right can you add the streets correctly to this? in 1871\"*. North of Division Street the city had been the reconstructed lattice. From Division Street to Fullerton Avenue, the lake to the North Branch (street names north core polygon), the streets are now drawn the same way as the core: today's centrelines (the clip box of the streets 1871 generator widened to reach Fullerton), each named from the 1870 map (S. Augustus Mitchell, Jr. Chicago. 1870, its labels read through the plan data map control) by the rules at the head of the street names 1871 data: Franklin, Wolcott, Hurlbut, Church, Fabius, Racine Road, Vedder, Granger, Rees, Sigel, Kerr, Starr, Linden, Florimond, Loewe, Clay, Clybourn Place, Center, Grape, Sophia and Asylum Place among them, with Mitchell's spelling. A line the map shows unnamed is drawn with no name; one the map does not show (the Lincoln Park drives, State Parkway and Astor Street north of the cemetery, the later courts) is left out. Mitchell's North Grove, Thorn, Gardner, Nursery and Crooked streets, which today's file does not carry, are not drawn. The generic lots that stood there are laid again along the new streets; every lot, block and tree outside the North Division keeps its place (the emitter replays the base city's draws). 's exact 1871 position to the metre (today's centreline, not a survey of 1871), carriageway and walk widths, the fillets, the spline between traced points, the eased ends, every unnamed lattice block, and the extent of the \"unread\" names."
         },
         {
           "label": "The THEN line",
@@ -79802,7 +79836,8 @@
         }
       ],
       "work_refs": [
-        "T-3684"
+        "T-3684",
+        "T-3896"
       ]
     },
     {
@@ -80941,7 +80976,7 @@
       "subjects": [],
       "covers": [],
       "recorded": "2026-11-20",
-      "revised": "2026-11-27",
+      "revised": "2026-11-29",
       "fields": [
         {
           "label": "Decision",
@@ -80950,6 +80985,10 @@
         {
           "label": "Every jaunt (revised 2026-11-27, and)",
           "text": "the owner: *\"every jaunt should have music, pull from the existing library and let me know if you need anything to fill in\"*, then, of thirteen new cues made for 1835, 1871 and the scandal jaunts, *\"These are all fine\"*. Every jaunt of every year now has music. 1835 has its own opening and closing (the fixed fanfare phrase and cadence around a fiddle, fife and keyed-bugle bed) and three beds, for the town, the river and the trades; 1871 has its own opening and closing, a bed for the wooden city and one for the inquiry into the fire's start, and the Great Fire three movements of its own (rising from the barn to the river, the inferno through the business district and the North Side, the ruins at the last refuges), closing on the 1812 Remembrance theme as the battle does. The scandal jaunts have their own bed. Like the rest, these are newly made, not period music; which movement plays at which stop of the fire is ours."
+        },
+        {
+          "label": "The time portal (revised 2026-11-29)",
+          "text": "the owner asked for *\"dramatic and exciting music for the time travel sequences based on year\"*, chose to have it made, and of the five cues made said *\"go ahead and implement them\"*. The arrival's trip plays five cues of its own (`score-portal-now`, `-1904`, `-1871`, `-1835`, `-1812`), one for each stretch of years the ticker passes (the walkthrough's time portal code era bands), each the Portage hook driven hard in that stretch's instrument colours: a modern orchestra for the present, ragtime piano for the Avenue years, a saxhorn band and bells for the wooden city, fiddle, fife and keyed bugle for the river town, and for the fort a Métis fiddle, harp and cedar flute, written as wonder and open water and never a battle. They are generated whole from their plans; no part is cut from the owner's fixed recording. Like the rest, they are newly made, not period music; which cue plays over which years is ours."
         },
         {
           "label": "Re-opens on",
@@ -80961,12 +81000,13 @@
         },
         {
           "label": "Revised",
-          "text": "2026-11-27."
+          "text": "2026-11-29."
         }
       ],
       "work_refs": [
         "T-3809",
         "T-3811",
+        "T-3889",
         "T-3710"
       ]
     },
@@ -84515,6 +84555,36 @@
       ]
     },
     {
+      "id": "L-stock-yards-3874",
+      "title": "The Union Stock Yards south of the 1871 and 1904 context cities",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Union Stock Yards beyond the context cities' south edge. In 1871: a hundred acres of planked pens in blocks between gravel and cinder alleys against Halsted Street, south of the city limit at Egan Avenue, a third of the blocks under long sheds, the main avenue in from Halsted Street, the Exchange near the middle, the Hough House on Halsted Street, the railways' tracks and unloading platform on the north side, the Morris slaughter-house to the south-west, and Halsted Street carried on south of the limit. In 1904: the Yards from Fortieth Street to Forty-seventh, Halsted Street to the packing houses, two pens in five under sheds, the Exchange west of the gate, the Transit House, the Exchange Pavilion at Dexter Park with its dome, tracks and platforms on the north and west sides, and ten packing houses, Armour's among them, between the Yards and Ashland Avenue. Past the terrain's grid the ground stands at the land grade the terrain's skirt carries on at. Every pen, ground and building opens a card naming its sources."
+        },
+        {
+          "label": "Evidence",
+          "text": "Andreas, vol. 3, pp. 334-335 (the north half of Section 5 bought from John Wentworth, the rectangular layout of streets and alleys, the planked pens, the alleys of gravel and cinders, the Exchange near the centre, the Transit House formerly the Hough House on Halsted Street near the entrance, the Morris slaughter-house just south-west of the Yards in October 1871, the platforms and chutes of every railway, twenty-nine packing houses in the vicinity); Colbert and Chamberlin, pp. 166-167 (345 acres, 100 acres in pens, 45 for the hotel and other buildings, seven miles of streets and alleys, 1,500 open and 800 covered pens, the Hough House adjacent) and pp. 122 and 176 (on Halsted Street near the city's southern limit); Rand McNally's 1893 guide, pp. 169-172 (the district's bounds, its 420 acres, the gate at Exchange and Dexter Park avenues, the Exchange west of it, the Exchange Pavilion of 185 by 530 feet under an iron dome, Armour's works one block south of the main avenue)."
+        },
+        {
+          "label": "Limits",
+          "text": "Where in the half-section the 1871 pens stand, the blocks' size, which blocks are covered, the sheds' and buildings' heights, the tracks' sides, count and spacing, the platforms' places, the packing houses' number, spots and sizes, and the Exchange's and hotel's sizes are this project's, graded `inferred` or `reconstructed` on each card. The 1904 Yards are the 1893 guide's carried forward; changes between 1893 and 1904, the stone gate, the elevated roadways, the water tower and the stock-yards slip are not drawn, nor where the Yards' tracks join the railways' main lines. Each pen's floor (planks, mud, wet ground or straw), the stock in about half the pens and their coats, the gates left open in the fences, the sheds' breaks, the ragged worn ground round the yards and the 1904 packing district, and its fraying into the grass are drawn by a seeded hand for the look of worked ground, not from any plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3874"
+      ]
+    },
+    {
       "id": "L-fleet-1871-3877",
       "title": "The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses",
       "section": "per_subject",
@@ -84610,6 +84680,66 @@
       ]
     },
     {
+      "id": "L-kinzie-depot-3892",
+      "title": "The 1871 Kinzie Street depot at Canal and the Pittsburgh, Cincinnati & St. Louis freight depot on Kinzie Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Pittsburgh, Cincinnati & St. Louis passenger depot (the \"Panhandle\", operating the Columbus, Chicago & Indiana Central) as a small frame depot at the south-west corner of Kinzie and Canal Streets, set along the North-Western's line as the 1870 plan draws it, and its freight depot as a long brick house on the north side of Kinzie Street between Union and Halsted."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards's 1871 directory, p. 720: \"Pittsburgh, Cincinnati & St. Louis Railway, piece of work and freight office 95 Randolph, passenger depot Kinzie, cor. Canal, freight depot Kinzie, bet. Union and Halsted\". Andreas, vol. 2, p. 157 (the company operated the Columbus, Chicago & Indiana Central in 1871) and p. 753 (the North-Western's train stopped at Canal and Kinzie the morning after the fire)."
+        },
+        {
+          "label": "Limits",
+          "text": "Which corner of Kinzie and Canal, which side of Kinzie Street, both houses' sizes, walls and roofs are this project's, graded `reconstructed` on their cards. No picture of either was found."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3892"
+      ]
+    },
+    {
+      "id": "L-union-depot-dress-3879",
+      "title": "The 1871 Union Depot built to C. R. Clark's photograph",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the depot to its one photograph instead of plain masses (the owner, 2026-11-29: \"you need to do photo matches here, the windows are definitely off... look at the 1904 architecture kit\"). Its walls are the 1904 kit's Lemont limestone (K02) laid in courses as geometry, each block its own length, tone and rock-faced projection; its openings are true holes with reveals, stone sills, voussoir rings or lintels, frames, sash and glass set back (K06); the front carries a plinth, a string course, pilaster strips, a corbel table and a crenellated parapet; the long front's bays are read off the print (an end pavilion with a carriage arch and grouped lights between two turrets, six round-headed bays, and two wide bays of grouped lights by the tower); the tower has an arched door, paired and single round-headed windows, an oculus on each face and a machicolated battlement; barrels, cases, crates and an eight-arm telegraph pole stand in front as in the print. The tower moves to the south end, beside the passenger shed, and the passenger shed starts a few metres clear of the depot's south face."
+        },
+        {
+          "label": "Evidence",
+          "text": "C. R. Clark's pre-fire photograph \"Union Depot\" (the Newberry Library, NBY 1313): the long front running away to the left of the tower with a lower roof behind the tower's right-hand side, which with the long front on Canal Street puts the tower at the south end."
+        },
+        {
+          "label": "Limits",
+          "text": "Every length, height and opening size is read from the print by eye; its camera is not solved. The stone's colour is not in a sepia print: the K02 Lemont fabric under a buff tint is this project's, and so are its course heights (0.26-0.46 m, a little deeper than K02's Lemont range, as the print lays them), block lengths and joints. The east face, the north (Madison Street) face and the pavilion's sides are not in the print and repeat the bays it shows. Sash patterns, paint and door leaves are the kit's, not read. The goods, their number and places are this project's, after the kinds the print shows."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3879"
+      ]
+    },
+    {
       "id": "L-lumber-slips-3880",
       "title": "The lumber district's six slips are cut into the South Branch's north bank in 1871",
       "section": "per_subject",
@@ -84688,7 +84818,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "how the ruins weather to grey ash and smoked stone over the ten hours after the rain (ash min in the walkthrough's fire map code); which quarter of the stone and brick ruins keep a cellar fire, its thin smoke full for a day after the building burned and gone by the fourth; where along the river each of twelve coal heaps lies (16 m east of the bank, 120 m apart), their size, and their flames lower by the Friday; each rubble heap's size, place and tone (two tones, red brick and buff limestone, not the ruin's own colour), over the whole footprint where the walls fell and spilled toward the nearest street where they stand; about one iron safe to each South Division ruin; the shanty's exact place (No. 89 on the old numbering read between Dearborn and Clark, a metre off the north curb), its facing south, and where Kerfoot's own line (\"Everything gone but wife, children, and energy\") hung on it; and who walks where: sightseers, people on errands and people carrying out what they saved on every burnt street both ways, two men met and talking, three gazing into a ruin, two boys crouched in a cellar, six men at the shanty's door, the crowd thinning by the Friday, the Sunday townspeople held out while the roam runs. How the ordinary burnt-out stone and brick blocks stand: roofless shells with their openings empty to the sky, two in five whole to the eave and the rest broken off in steps between about half and nine-tenths of it (shell whole share in the walkthrough's city fire code, seeded by the building), read from the after-fire photographs of the Court House, the Tribune and the business streets, not from a record of each block. The burnt district's wooden telegraph poles are gone, and while the roam runs no wires are strung anywhere, those of the unburnt West and South Sides included (a simplification of the street furniture's one set of wires)."
+          "text": "how the ruins weather over the ten hours after the rain (ash min in the walkthrough's fire map code), the frame heaps to charcoal and dark ash and the stone and brick walls staying smoked black, streaked in narrow runs and heaviest at their broken tops, and every burnt lot's ground black with soot and drifted ash past its edge (the owner, 2026-11-29: \"i would think there would be more soot and the buildings would be blacker covered with soot\"; `SOOT`, `ASH`, `WEATHERED` in the walkthrough's city fire code, ground spread in the walkthrough's fire ruins code, toned to the owner's word and the dark walls of the after-fire photographs, not measured from them); which quarter of the stone and brick ruins keep a cellar fire, its thin smoke full for a day after the building burned and gone by the fourth; where along the river each of twelve coal heaps lies (16 m east of the bank, 120 m apart), their size, and their flames lower by the Friday; each rubble heap's size, place and tone (two tones, red brick and buff limestone, not the ruin's own colour, a third to two thirds of it showing through the soot), over the whole footprint where the walls fell and spilled toward the nearest street where they stand; about one iron safe to each South Division ruin; the shanty's exact place (No. 89 on the old numbering read between Dearborn and Clark, a metre off the north curb), its facing south, and where Kerfoot's own line (\"Everything gone but wife, children, and energy\") hung on it; and who walks where: sightseers, people on errands and people carrying out what they saved on every burnt street both ways, two men met and talking, three gazing into a ruin, two boys crouched in a cellar, six men at the shanty's door, the crowd thinning by the Friday, the Sunday townspeople held out while the roam runs. How the ordinary burnt-out stone and brick blocks stand: roofless shells with their openings empty to the sky, two in five whole to the eave and the rest broken off in steps between about half and nine-tenths of it (shell whole share in the walkthrough's city fire code, seeded by the building), read from the after-fire photographs of the Court House, the Tribune and the business streets, not from a record of each block. The burnt district's wooden telegraph poles are gone, and while the roam runs no wires are strung anywhere, those of the unburnt West and South Sides included (a simplification of the street furniture's one set of wires)."
         },
         {
           "label": "Not drawn (left over)",
@@ -84887,6 +85017,52 @@
       ],
       "work_refs": [
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-1871-tunnels-crib-3887",
+      "title": "The 1871 river tunnels, the Lake Tunnel and the water crib: walls, lamps, the shore shaft's spot, the crib house, and a dry Lake Tunnel ridden by mule",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, against Davis's 1871 bird's-eye view: the LaSalle and Washington street tunnels \"with open ramps cut into the streets\", the crowds that fled the fire through the LaSalle Street tunnel, and the crib \"two miles out in the lake with the Lake Tunnel\"; then *\"we should be able to walk or ride the crib through the tunnel\"*. the tunnels 1871 generator lays all three from the research data on the 1870 plan (the 1871 tunnels data); the walkthrough's tunnels 1871 code draws them and the walkthrough's tunnels 1871 walk code walks them: down the open approaches, through the covered ways under the river, down the shore shaft by its cage, along the Lake Tunnel on foot or in an earth car behind a mule, and up the crib's shaft onto its deck."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "Washington Street's tunnel on the middle of the street from Franklin's centre to Clinton's, 1,605 ft, 1 in 16, the roadway 32.4 ft under the river, two roadways 11 ft by 15 ft with a 4 ft pier, arched over from Market Street to Canal (Andreas vol. 2 pp. 63-64; Colbert and Chamberlin pp. 152-153); LaSalle Street's 1,890 ft at 1 in 20 with \"a headway two feet higher\" (Andreas pp. 64-65); \"iron railings set on heavy stone copings\" (C&C p. 152); the Washington approach's rock-faced walls, end piers with lamps, two arches and the chamber over the east portal (Andreas's engraving, p. 64); LaSalle's two round arches (C&C plate p. 430); the Lake Tunnel's two miles in a straight line some two points north of east, 5 ft by 5 ft 2 in inside, brick in two rings, 66 ft under the water at the crib and falling 2 ft a mile to the shore (C&C pp. 155-158); the tunnel railway and its mules (Sheahan and Upton p. 33; Andreas pp. 67-68); the white marble \"Closed December 6, 1866\" a mile and a half out on the south side (Andreas p. 68); the crib's pentagon in a circle of 98 1/2 ft, 40 1/2 ft high and 12 ft out of the water (C&C p. 156), iron on each angle 2 ft each way and 12 ft down, and the house over it with its cupola, light and fog bell (Wing 1867 pp. 27-35); the gas going out in both tunnels on the fire night and the crowds through them, the LaSalle tunnel northward about 2 a.m. \"laden with furniture, household goods\" (C&C pp. 350-351; S&U pp. 222, 244-245)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "LaSalle Street's ends (its south end at Randolph Street's centre, as Washington's begins in a street's centre, its line 0.7 m east of the plan's centre line to split the plan's 1.6 m jog), and its floor two feet below Washington's (the crown kept under the river bed with the headway two feet higher); where a face wall stands without a record of it, where the grade first gives the arch its headway (both of LaSalle's: the north cut so crosses Kinzie Street, drawn with its railing unbroken)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the walls' thickness and the coping's, railing's and end piers' sizes, read off the two engravings against the people in them; the gas lamps every 50 ft on each roadway's outer wall and their light; the arches' brick lining; the pump chamber drawn at Washington's east portal only; the shore shaft's spot, inside the water works' ground on its lake side; which way the crib's angles point; the crib house's size, gable roof, windows and door; the cages, the shore headframe and its sheave; one earth car and one mule; the ride at 16 m/s, quicker than the opening day's canter. The Lake Tunnel is walked and ridden DRY: from 25 March 1867 it carried the city's water and was full of it, emptied only for repair by shutting the crib's gate; the visitor walks it as the guests did on 6 December 1866. The fire night's tunnel crowd: up to 90 people through LaSalle Street northward from 11:45 p.m. to 3:30 a.m., fullest at 2 a.m., up to 60 through Washington Street both ways from 12:30 to 4 a.m., each keeping to the right; the lamps go out ten minutes after the fire map reaches the South Side gas works (1:50 a.m. where it has no hour). The Sunday brewery wagon's round now runs by Madison Street, not Washington, whose middle west of Canal Street is the open approach. **Added on the owner's word, 2026-11-30** (*\"Do Washington Street's foot passage, the keeper at the crib, and teams driving through the tunnels\"*): Washington's foot passage, read as \"a twelve feet passage for pedestrians\" (S&U p. 40) on the south side \"reached by a winding stairway on Market and Canal Streets\" (C&C p. 153), is drawn beside the covered way's south wall from portal to portal on the roadway's floor; its 10 ft arched height, its lamps at the roadways' spacing, and each stair's form (a round brick shaft the passage's width from the south walk, the stair winding about a newel 16 steps a turn, its head a round brick house with a conical roof and a door to the walk, a landing inside the door) are reconstructed. The Man at the Crib (C&C p. 351) stands on the crib's deck by the house door looking toward the city, an anonymous figure (the anonymous adult 1871 data), since no record names him; his stand, his hours (always), his looks and his dress (a North Side workman's colours) are reconstructed. One team, the Sunday hotel baggage wagon, now drives out of LaSalle Street west down Washington Street's approach and through its tunnel, round the Desplaines Street block and back, then north through the LaSalle Street tunnel, round the North Wells Street block and back, keeping each covered way's right-hand roadway; its wheels and hooves read the roadway's floor through a 2 m vertical curve at each change of grade (within 16 mm of the drawn floor); the wagon, its round and its hours are reconstructed (“Thirteen wagons on the 1871 city's Sunday streets”)."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the railing twisted and the stone chipped by the fire (C&C p. 363; Andreas p. 65); the crib's light seen from the shore at night beyond its own glass; the keeper putting out the fire's brands on the fire night (he stands as on any night)."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a plan or section of either tunnel's approaches (the walls, the railing, where LaSalle's north face wall stood and how Kinzie Street crossed); a picture of the shore shaft's house at the water works; a drawing of the crib house as it stood in 1871."
+        },
+        {
+          "label": "Review",
+          "text": "node the tunnels 1871 test; node the tunnel shots 1871 tool (renders)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3887)."
+        }
+      ],
+      "work_refs": [
+        "T-3887"
       ]
     },
     {
@@ -85159,6 +85335,336 @@
       ],
       "work_refs": [
         "T-3886"
+      ]
+    },
+    {
+      "id": "L-facial-hair-balance-3864",
+      "title": "Balanced grooming and thick eyelid closure",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Smooth and balance reviewed photographed moustache/beard envelopes about the native mouth axis after photographic registration. McKinlock and Charles use the owner-preferred viewer-right half as the coarse guide; other reviewed contours average signed distances, retaining bounded small edge variation. Mouth/lip exclusion and drooping outer ends are anatomical rendering choices. Monochrome sources keep the existing chosen hair palette, bounded nonperiodic source fibre contrast. Five explicitly reviewed colour-library styles retain their photographed pigments and grey/stubble detail. Other clean-shaven and already natural photographic regions are retained. Paired procedural roots project onto each cheek's own triangles, with independent fine strands and the previous per-style card ceiling. This is a shared grooming reconstruction, not evidence that historical faces or facial hair were perfectly symmetrical."
+        },
+        {
+          "label": "Evidence",
+          "text": "The retained source portraits, photograph hashes, labelled owner models and controls in the person photo references data and the photo face pilot data. No source photograph, identity, scene date, head-fit value, camera or reading grade is replaced. The two newly traced pale beard envelopes and Kimball's moustache are reviewed from their existing portrait files; no new portrait or rights claim is introduced."
+        },
+        {
+          "label": "Limits",
+          "text": "Eyelid thickness closes by an ordered vertical displacement over each vertex's existing globe radius rather than applying the inner rim's rotation to the outer rim. Original rest positions, topology, morph slots and the Light floor stay unchanged. Near-grade growth adds load-time projection work and remains yielded. Reviewed photo envelopes also supply a 48 by 48 CPU-only root bit field (288 decoded bytes). One admitted facial-strand draw adds at most 220/100 moustache cards or 800/360 beard cards at Full/Balanced; every added triangle is charged to the existing shared hair admission. Light decodes no field and adds no cards or draw. The root mask adds no GPU texture; near geometry and morph bytes are recorded in qualification. Photo ribbons are.25 mm wide; their density keeps the former.65 mm allowance so slimming bright strand highlights adds no roots, buffers, triangles or draws. Strand lift/length and reviewed colour-photo strand palettes are rendering reconstructions. Photo strands share the skin’s existing r185 sky-fill bridge so pale fibres do not turn black under hats; the shared environment remains scene-owned. Dense pale facial hair keeps a continuous undercoat, with bounded photographed detail in pigment instead of scan-shadow holes. Photo pages keep their original dimensions and residency cap. These are visual and structural checks; no physical low-power GPU frame-rate is claimed."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3864"
+      ]
+    },
+    {
+      "id": "L-photo-skin-continuity-3881",
+      "title": "moderated fictional skin texture and one exposed-skin complexion",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Following the owner's app review of Arthur George Parker, moderate the skin-only pigment contrast of the 320 fictional adult photo references before mapping them. Reliable skin blends 65 percent toward a field and robust median measured from the same face; registered eyes, brows, nose, lips and reviewed facial-hair envelopes stay protected. Existing child pigment softening remains age-dependent. The native neck, ears and hands and each colour-reference tile's unpictured margins use that reference's measured skin hue, retaining native albedo value variation between 0.85 and 1.15 of it. Ordinary scene lighting and geometry provide the rendered shading."
+        },
+        {
+          "label": "Basis",
+          "text": "The owner reports Arthur's heavily mottled face and different neck colour. His assigned ref european 02 03 belongs to the existing fictional library (112 fictional period portrait references (64 adults, 48 children) generated for…), alongside the existing 240 additional fictional adult photographic-style portraits generated for the… and Sixteen fictional adult head portraits generated for the project owner's… sources. His appearance remains a seeded reconstruction, not a verified portrait. The correction addresses the displayed albedo and leaves the recorded person, head fit, photographic landmarks and source files intact."
+        },
+        {
+          "label": "Limits",
+          "text": "The smoothing and bounded native albedo are rendering reconstructions; the references do not establish historical skin condition. Each reference supplies its own complexion. Monochrome historical references retain their existing calibrated palette; the full-head Grey and Stirling mappings keep their existing path. Atlas dimensions, resident-page limits, geometry and draw counts stay fixed. The body correction adds one four-component uniform and bounded colour arithmetic to the existing skin program, with no additional sampler. No physical-GPU frame-rate claim is made."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3881"
+      ]
+    },
+    {
+      "id": "L-1871-lots-3895",
+      "title": "The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: *\"in general i was looking around 1871 and i think that things like alleys and front yards and fences and gardens and furniture all over the city is missing... make people's places look more accurate and diverse... using parameterized options like fences and gardens and carriages parked and everyting\"*. The context city (`“A complete context city on the afternoon before the Great Fire”`) stood its 38,598 buildings on bare grass. the lay 1871 lots tool now carves a lot for each of its 24,315 houses and house-shops (from the 1871 context data alone: the front at the plank walk's outer edge, the sides halfway to the next house on the face, the back at the block's middle less half an alley, or the period's 125 ft where no house backs onto it; nothing crosses a building, a named structure, a landmark, a street or another lot) and furnishes it; the walkthrough's lots 1871 code draws them, instanced and dealt round the eye (about 27 draws)."
+        },
+        {
+          "label": "Read, not invented",
+          "text": "that a West Division worker's lot had a tall upright-board fence between lots, frame cottages one behind another and a plank walk (Mountford's stereograph of the O'Leary cottages, J. Mountford, 'Mrs. O'Leary's residence, No. 137 DeKoven St., where the great…); that it ran back to an alley, with a small barn on it holding cows and a horse and wagon behind a yard of about forty feet (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time pp. 707-715; Board of Police and Fire Commissioners of the City of Chicago); that the residential blocks of all three divisions had back yards with trees, garden ground and small outbuildings, and lanes down their middles (A. Ruger. Chicago in 1868 from Schiller Street north side to 12th Street south…); that a fine South Division lot ran back to its alley ('A Private Palace. Daniel Thompson's $100,000 Dwelling, \"175 ft to the alley\"); that the city was overwhelmingly frame (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration pp. 146-147); the trades, communities and households of the residents 1871 data (Edwards’ Annual Directory of the City of Chicago, 1871, United States Census Office, Ninth Census, Volume I: The Statistics of the…)."
+        },
+        {
+          "label": "Reconstructed",
+          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter."
+        },
+        {
+          "label": "Left out",
+          "text": "stables as buildings in their own right (the context city's `_yard` outbuildings stand for them); the animals themselves; wells and cisterns; the sheds' and fences' repair and paint, one house to the next; lots on the far side of the north streets until that map is extended."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a fire-insurance atlas or a photograph of a particular 1871 block's backs; a lot-by-lot account of a street (the O'Leary inquiry gives one lot)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29."
+        }
+      ],
+      "work_refs": [
+        "T-3895"
+      ]
+    },
+    {
+      "id": "L-sky-clouds-3900",
+      "title": "Clouds in every sky: a season's typical cloud, never a record of that day's",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30: *\"We don't have clouds in the sky, I don't want to blow things up and make it look bad and jumpy and don't want them yet unless you can make them cinematic photographic match and still play ok on low power pcs\"*, and *\"They will need to look perfect at all times of day and all seasons\"*. Every year's sky carries a field of cloud drawn from the season of the date in force (the scene's own, or the one the Season setting or a jaunt chose): in summer fair-weather cumulus with flat bases near 1.5 km and tops to 3 km over about a third of the sky; in spring and fall a little more of the sky, lower, broken cumulus; in winter flatter stratocumulus near 1.2–2 km over half of it. They drift slowly with a wind from the west-south-west to west-north-west. The same field comes back on every visit to a year. They are lit by the town's own sun (its noon colour warming toward the low sun under 14°, as the street's key light does), a cloud seeing the sun a degree or so after the street has lost it, and by the sky's own light. The sun is always kept clear of them: the town is drawn in full sun with its shadows, so no cloud is ever drawn across the disc, and the street's lighting and haze are exactly what they were without them (the environment bake and the horizon sample read the clear sky). **What is read, not invented.** Nothing of any particular day: no weather record of the scene dates (14 August 1812, 1 July 1835, 8 October 1871, 1 July 1904) is drawn on. The kinds of cloud are the general climatology of the Chicago area by season (summer afternoons' fair-weather cumulus, winter's low stratocumulus decks); the heights are the usual condensation levels of such clouds, kept above the 900 m a visitor can fly to. **What is reconstructed.** The whole field: where each cloud stands, its size and shape, how much of the sky is covered, the wind's direction and speed, and that the sun is clear."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a weather observation for a scene's own day and hour (an observer's journal, a newspaper's weather column, a photograph of that day's sky) would set that day's cover and kind; for 8 October 1871 the accounts of the fire's smoke and the drought's clear dry air."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3900"
+      ]
+    },
+    {
+      "id": "L-street-signs-3906",
+      "title": "The street names lettered on the corner gas lamps' glass, 1871 and 1904",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30 (thread \"Add period street signs to 1871 and 1904\"): *\"What about street signs in 1871 and 1904? I have t necessarily seen any but if they existed we should include them\"*."
+        },
+        {
+          "label": "That they were there is the city's own word",
+          "text": "the ordinance of 15 October 1865 had the street names \"painted on the corner street lamps\" (Laws and Ordinances Governing the City of Chicago, January 1, 1873, ch. 54 sec. 9); the Board of Public Works reported for its year to 31 March 1871 that its plan \"of placing the names of streets upon the lamps of the city... seems to give general satisfaction\" (Chicago Board of Public Works. Tenth Annual Report to the Common Council, for…, p. 116), so 1871's lettered lamps are **attested**; the codes of 1881 (secs. 1552, 1556, 2005; Municipal Code of Chicago: comprising the laws of Illinois relating to the city…) and 1905 (secs. 818, 2126; The Revised Municipal Code of Chicago of 1905) keep the names on the corner lamps, \"painted on such street lamps, or on tin, glass or metallic strips or plates firmly attached\", so 1904's are **inferred** (a rule in force, read at no particular corner)."
+        },
+        {
+          "label": "The form (reconstructed)",
+          "text": "no picture found reads the lettering (the lanterns stand at the corners in Carbutt's 1860s stereographs and in Taylor's Glessner print at 18th and Prairie, a few pixels across), so the band, letter and colours are ours: dark Roman capitals on a white-painted band across the top of each pane, condensed to fit; the directories' abbreviations (av., st., ct., pl., rd.); numbered streets in figures (\"18TH ST.\"); the modern grid's North/South/East/West prefixes dropped (the 1909 renumbering's), save South, North and West Water Streets, which were three streets."
+        },
+        {
+          "label": "Which pane",
+          "text": "each street's name on the two panes parallel to it, so a person coming down a street reads the cross street ahead."
+        },
+        {
+          "label": "Which lamps",
+          "text": "every corner lamp whose own street (the one its heading runs along) the data can tell; 71 of 1871's 2,312 corner lamps cannot be told (the laying tool names a junction that is not on the lamp's own walk, or the two halves of one street) and carry no names, since lettering the wrong street is the 1871 report's one objection. The band is lit softly from behind by the gas at night."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a Chicago corner lamp near enough to read its glass replaces the band, letter, colours and pane rule; a Board of Public Works report or contract describing the signs (the 1875 ledger pays a \"royalty\" on new signs, a patented kind not yet identified) replaces the form; a junction record that names the lamp's own street letters the 71."
+        },
+        {
+          "label": "Review",
+          "text": "the lay street signs tool, the 1871 signs data, the 1904 signs data, the walkthrough's street furniture code (drawSignAtlas, signBandGeometry)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3906)."
+        }
+      ],
+      "work_refs": [
+        "T-3906"
+      ]
+    },
+    {
+      "id": "L-1871-yard-lots-3870",
+      "title": "The yard ground round the 1871 stops cut lot by lot, each lot its own ground, with a fence line round it, and the earth warmed",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29, on earlier work's yard ground (\"the bare yards are boxes, not lot by lot, and read cool grey-green in shade\"): \"Ok fix them then\". The yard ground inside yard ground's boxes is now cut at runtime into the lots of the buildings standing on it."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the buildings themselves (the context city's placements, the street walls' fronts and the landmark structures) and the 1871 plan's streets and walks, which bound the blocks; the cupola view of about 1858 (a visual reference only) for the backs of lots as bare yards and sheds, and the LOC stereographs of the business streets for board fences between lots."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every lot line. Each building's lot runs straight back from it, its own width, to the street, the next building, or the near half of the open ground behind it, where it meets the lot running back from the other side of the block; ground no lot reaches (the gaps and corners) goes to its nearest lot within 12 m. No survey or insurance atlas has been read for any block. Each lot's ground (trodden earth, cinders and ash, sand and gravel, a weedy patch) and tone is a hash of its building's id, not a record. A fence is drawn as a dark line on the ground along a lot's edges, not as boards standing up. The earth's colour is warmed to a brown loam and its weeds dried yellow (October), against earlier work's greyer tile; the photographs are monochrome."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a fire-insurance atlas of 1868-71 for any block round the stops settles its lot lines and what stood on them; a dated photograph over the backs of lots settles their grounds and fences."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's street surfaces 1871 code (`yardLotMap`, `addYardPatches`, yard lot cell m, yard lot reach m)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3870)."
+        }
+      ],
+      "work_refs": [
+        "T-3870",
+        "T-3845"
+      ]
+    },
+    {
+      "id": "L-1871-water-works-ground-3870",
+      "title": "The Water Works' ground drawn graded and bare, with flag walks from the gates to the doors and dressed stone lying at the kerb",
+      "section": "per_subject",
+      "subjects": [
+        "pumping_works_grounds_1871",
+        "water_tower_grounds_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: \"Ok fix them then\" — of earlier work's leftover, that the Water Works' ground (Chicago Avenue at Pine Street) was still lawn because no 1869-71 picture of it had been read."
+        },
+        {
+          "label": "What it stands on",
+          "text": "C. R. Clark's photograph of the works and the tower from Chicago Avenue (Clark, C. R. (Charles R.). Chicago pre-fire, Water Works; the Newberry catalogues it 1860/1869, and the tower stands finished in it): the ground before them flat, graded and bare to the stone kerb, dressed stone blocks lying at the kerb toward the corners, steps up to the doors, a hydrant and a few young trees. Greene's stereographs after the fire (P. B. Greene, 'Water Works', stereograph, [Chicago: P. B. Greene, 1871], P. B. Greene, 'Water Works', stereograph, [Chicago: P. B. Greene, 1871]) show a bare yard inside the railing too. Kurz's lithograph of 1866-67 shows the grounds as planned (lawn and shrub beds), and the photograph of about 1890 a later lawn."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the ground's colour (a pale sand and clay, made ground by the lake); the walks' lines (from each gate in 's kerbs to the tower's south door and the works' west front: the photograph sees the ground edge-on and shows no walk inside the kerb clearly); that they are flagged; the number, size and places of the eight stone blocks."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the grounds from above or along a walk, or the Board of Public Works' report on the grounds' laying out, settles the walks; a picture dated 1870-71 settles whether grass had been sown by October."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's street surfaces 1871 code (works ground), the record of The Water Tower's grounds, the record of The pumping works' grounds."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3870)."
+        }
+      ],
+      "work_refs": [
+        "T-3845",
+        "T-3689",
+        "T-3870"
+      ]
+    },
+    {
+      "id": "L-1871-lake-worn-3870",
+      "title": "Lake Street west of Clark drawn still worn out on 8 October 1871, holed, with a few patches of new block",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: \"Ok fix them then\" — of earlier work's leftover, that Andreas (vol. 2 p. 58) records Lake Street from Clark Street to the river relaid \"the same, 1871\" while the scene draws it worn: find a dated source and draw it accordingly."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the Board of Public Works' report to 31 March 1871 (Chicago Board of Public Works. Tenth Annual Report to the Common Council, for… p. 22): Lake Street from the river to Clark Street, laid about nine years, \"is now completely worn out in many places, and should be renewed at once\". The Council's proceedings of 1870-71 (Chicago Common Council. Proceedings of the Common Council of the City of…): the Board's estimates of April 1871 still list \"Repaving Lake street, whole length not repaved\" among improvements \"Proposed by the Board to be Improved, but not yet Submitted to Council\", and no ordinance, assessment roll or confirmation for that stretch appears in the volume through 27 November 1871, while Clark Street's oak-block repaving was confirmed only on 4 September 1871. Andreas's \"1871\" is read as the year the work was ordered, or done after the fire."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that the stretch was not relaid by October is inferred from an absence, not attested. Round the stops the roadway carries holes of muck in its lanes (about one each 6 m of street) and, here and there, a patch of new block (about one each 40 m), the Board's ordinary repairs: where they lie, their size and shape, and that any patch was new block rather than old."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a contract or a newspaper notice of the repaving in 1871, or a dated photograph of Lake Street west of Clark in 1870-71."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's street surfaces 1871 code (worn out blocks)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3870)."
+        }
+      ],
+      "work_refs": [
+        "T-3845",
+        "T-3870"
+      ]
+    },
+    {
+      "id": "L-1871-wall-ads-3870",
+      "title": "Painted advertisements on the bare party walls round the 1871 stops, lettered for firms of the same block face",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-29",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29: \"Ok fix them then\" — of earlier work's leftover, the painted advertisements Carbutt's \"Lake street, East from Clark\" shows on exposed party walls downtown."
+        },
+        {
+          "label": "What it stands on",
+          "text": "Carbutt's stereograph (John Carbutt, '70. Lake street, East from Clark.' Stereograph from Carbutt's…), whose party walls above lower neighbours carry painted signs: \"... & Co. / CAPS & FURS / 118\" in black on a whitewashed ground, and \"... FUR CO.... & FURS\" and \"... WATCHES & JEWELRY\" in white on a dark one; the firms of Edwards' 1871 directory on each block face (Edwards’ Annual Directory of the City of Chicago, 1871, the directory fronts data). Every name lettered is a firm the directory lists on the face the wall stands on: the firm of the front itself, or, where that front has none, the listed street-floor firm nearest along the same face that no other wall carries. A wall no listed firm reaches stays bare; no name is made up."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which walls carry an advertisement (the bare party-wall runs of at least 5.5 m by 3 m within 45 m of a stop's line, nearest first, at most 18 on the full row, 14 on balanced and 8 on the phone's light row); that a firm advertised on its own or a neighbour's wall; the lettering (the firm's name, its trade and its numbers and street, in the period faces the shop boards use), the grounds and letter colours (whitewash, black, oxblood), the flaking, rain streaks and courses painted over them. The signs are painted at runtime into the shop-sign atlas; no texture is shipped."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of a given wall in 1870-71 settles its advertisement, its firm and its colours."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's city fronts code (`coverIndex`, `sideRuns`, `partyWallAd`), the walkthrough's city signs 1871 code (`WALLS`, `weatherWall`)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-29 (T-3870)."
+        }
+      ],
+      "work_refs": [
+        "T-3843",
+        "T-3870"
       ]
     },
     {

@@ -14,6 +14,10 @@ FARM_BOX = 'farm_box_w01'
 # catalogue Brougham, labelled as a stand-in. Only these five rows, at that stand, may do so.
 HACK_STAND = tuple(f'hack_stand_clark_court_house_{i}' for i in range(1, 6))
 HACK_SOURCES = ['loc_stereo_1s12371_sherman_house', 'studebaker_1893_illustrated_souvenir']
+# T-3879: the wagons C. R. Clark's photograph shows before the 1871 Union Depot, the project's
+# photographic types standing in for them at the Canal Street kerb (L-union-depot-dress-3879).
+DEPOT_STAND = ('union_depot_canal_wagon_1', 'union_depot_canal_wagon_2')
+DEPOT_SOURCES = ['newberry_clark_union_depot_nby1313']
 
 
 def validate(record):
@@ -28,12 +32,20 @@ def validate(record):
             assert len(row['at_local_enu_m']) == 2 and all(math.isfinite(x) for x in row['at_local_enu_m'])
             assert math.isfinite(row['bearing_deg'])
             stand_in = year == '1871' and row['id'] in HACK_STAND
-            assert row['liberty'] == ('L-1871-streetscape' if stand_in else 'L-brougham-parked-2794' if row['model'] == 'studebaker_brougham_1893' else 'L-covered-wagons-2980' if row['model'] in COVERED_MODELS
+            depot = year == '1871' and row['id'] in DEPOT_STAND
+            assert row['liberty'] == ('L-1871-streetscape' if stand_in else 'L-union-depot-dress-3879' if depot else 'L-brougham-parked-2794' if row['model'] == 'studebaker_brougham_1893' else 'L-covered-wagons-2980' if row['model'] in COVERED_MODELS
                                       else 'L-1835-parked-farm-box' if row['model'] == FARM_BOX else 'L-parked-vehicles-2979')
             assert row['note'] and row['location']
             for source in row['source_ids']:
                 assert (ROOT/f'data/sources/{source}.json').is_file(), ('Missing source', source)
-            if row['model'] in ('wagon_w01', FARM_BOX) or row['model'] in COVERED_MODELS:
+            if depot:
+                assert row['model'] == FARM_BOX, 'The depot\'s wagons are the photographic farm-box type'
+                assert row.get('belongs_to') is None and not row.get('replaces'), 'A stand-in at the depot has no owner claim'
+                assert row['source_ids'] == DEPOT_SOURCES, 'The wagons are the photograph\'s; the form is the type\'s'
+                assert 'stand-in' in row['note'] and 'reconstructed' in row['note'], 'The stand-in says so on its card'
+                e, n = row['at_local_enu_m']
+                assert -146 < e < -140 and -610 < n < -570, 'Canal Street, at the kerb before the Union Depot'
+            elif row['model'] in ('wagon_w01', FARM_BOX) or row['model'] in COVERED_MODELS:
                 assert year == '1835' and row['replaces'] not in replaced, 'Wrong era or duplicate replacement'
                 replaced.add(row['replaces'])
                 old = originals[row['replaces']]

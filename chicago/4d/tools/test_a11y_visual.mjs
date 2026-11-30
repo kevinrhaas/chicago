@@ -235,7 +235,8 @@ try {
   for (const view of ['hud', 'gate', 'welcome']) {
     const page = await open(1280, `view=${view}`);
     const apps = view === 'hud' ? await page.evaluate(() => nav.apps) : [null];
-    check(view !== 'hud' || apps.length >= 6, `the fixture's Navigator has its apps (${apps})`);
+    // T-3897: the simple Navigator's five (Home, Jaunts, Map, Guide, Settings); Expert mode adds more.
+    check(view !== 'hud' || apps.length >= 5, `the fixture's Navigator has its apps (${apps})`);
     for (const skin of MACHINES) for (const theme of ['dark', 'light']) {
       await tone(page, skin, theme);
       const bad = new Set();

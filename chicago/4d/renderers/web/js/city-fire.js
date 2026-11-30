@@ -48,14 +48,16 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 const CHAR = [0.075, 0.064, 0.058];   // burnt timber, as a multiplier of the paint
-const SOOT = [0.2, 0.17, 0.155];      // stone and brick walls, smoked black but still brick
+const SOOT = [0.036, 0.032, 0.03];   // stone and brick walls, smoked black (the owner, 2026-11-29: "blacker covered with soot")
 const TREE = [0.16, 0.13, 0.1];       // a scorched tree
 // T-3863: what the ruins have weathered to by the Tuesday and Wednesday after (burnState `ash`):
-// a frame house's heap gone to grey ashes (linear colour, the paint no longer shows through), and
-// smoked stone and brick walls back toward their own colour, as the photographs of the days after
-// show them (the Water Works in its own stone, the Tribune building's walls light, the windows dark).
-const ASH = [0.3, 0.29, 0.275];
-const WEATHERED = [0.6, 0.56, 0.52];
+// a frame house's heap gone to charcoal and dark ashes (linear colour, the paint no longer shows
+// through), and the stone and brick walls still smoked black, the rain having streaked them a
+// little (the owner, 2026-11-29: "i would think there would be more soot and the buildings would be
+// blacker covered with soot"; the photographs of the ruins show the walls blackened above every
+// opening and along their broken tops, see the shell's streaks in teachNear).
+const ASH = [0.05, 0.048, 0.046];
+const WEATHERED = [0.055, 0.049, 0.045];
 /** A colour multiplier for a burnt building of `kind` with state `st` (char and ash), per channel. */
 function burntMult(kind, st, k) {
   if (kind === 'tree') return lerp(1, TREE[k], st.char);
@@ -71,7 +73,32 @@ const TREE_BARE_MIN = 12;             // T-3751: minutes after the front before 
 const SHELL_OPENING = ['0.09', '-0.025'];
 /** T-3863: the share of the burnt-out stone and brick blocks whose walls stood whole to the eave. */
 export const SHELL_WHOLE_SHARE = 0.4;
+/** T-3863: the light a sooted wall gives back, as a share of what it would (lightest run, blackest):
+ *  the colour multiplier alone leaves the sky's sheen, so a black wall still read mid-grey. */
+const SOOT_LIGHT = ['0.7', '0.3'];
+/** T-3863: a named building's burnt piece carries this alpha in its batch colour, so its shader
+ *  (teachNamed) knows it is sooted; any other piece keeps 1. */
+export const SOOT_ALPHA = 0.999;
 const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 } };
+
+/** T-3863: the named buildings' batch materials learn soot: a piece flagged by its colour's alpha
+ *  (SOOT_ALPHA) loses the sky's sheen too, as the near kit's shells do. Nothing else changes. */
+const patchedNamed = new WeakSet();
+function teachNamed(material) {
+  if (!material || patchedNamed.has(material) || material.isShaderMaterial) return;
+  patchedNamed.add(material);
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function cityFireNamed(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `#ifdef USE_BATCHING_COLOR
+        if (vColor.a < ${(1 + SOOT_ALPHA) / 2}) { outgoingLight *= ${SOOT_LIGHT[1]}; diffuseColor.a = 1.0; }
+      #endif
+      #include <opaque_fragment>`);
+  };
+  const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v1`;
+  material.needsUpdate = true;
+}
 
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
 export function cityFireBudget(tier = 'full') {
@@ -145,6 +172,7 @@ function teachNear(material) {
       .replace('#include <common>', `#include <common>\nuniform float uFireTime;\nuniform float uFireGain;\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;
         ${COLLAPSE_VARYINGS}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float fireSootLight = 1.0;
         // T-3863: a stone or brick block burnt out is a shell (the 1871 photographs: the Court
         // House, the Tribune, the Post Office): no roof, the openings empty to the sky, and,
         // unless it stood whole, the walls broken off below the eave. T-3891: and while it burns,
@@ -159,6 +187,18 @@ function teachNear(material) {
           #endif
           if (shellOpen > 0.5 && mod(floor(floor(vFireG + 0.5) / 4.0), 2.0) > 0.5) discard;
           ${COLLAPSE_CUT}
+          // The soot (the owner, 2026-11-29): on a burnt-out shell (its openings empty), black
+          // tongues up the wall in narrow runs, heavier toward the broken top, where the flames came
+          // out of the openings and over the cornice; between the runs a little of the wall's own
+          // colour shows (the instance colour is the soot's mean, so the runs swing either side of it).
+          if (mod(floor(floor(vFireG + 0.5) / 4.0), 2.0) > 0.5) {
+            float sootRun = fract(sin(floor((vFireLocal.x + vFireLocal.z) / 0.55) * 78.233 + vFireSeed * 3.1) * 24634.6345);
+            float sootTop = smoothstep(0.3, 0.95, vFireLocal.y / max(vFireEave, 1.0));
+            float sootK = clamp(0.35 + 0.45 * sootRun * sootRun + 0.5 * sootTop, 0.0, 1.0);
+            diffuseColor.rgb *= mix(2.4, 0.45, sootK);
+            // Soot is matte: the sky's sheen off the wall goes with it (see SOOT_LIGHT).
+            fireSootLight = mix(${SOOT_LIGHT[0]}, ${SOOT_LIGHT[1]}, sootK);
+          }
         }
         if (vFireHeat > 0.001) {
           #ifdef USE_MAP
@@ -171,10 +211,11 @@ function teachNear(material) {
           float fireWin = smoothstep(0.02, 0.004, fireTex);
           float fireFl = 0.72 + 0.28 * sin(uFireTime * 7.0 + vFireSeed + vFireY * 2.1) * sin(uFireTime * 2.9 + vFireSeed * 1.7);
           totalEmissiveRadiance += vec3(1.0, 0.3, 0.06) * vFireHeat * (0.02 + 0.45 * fireWin) * fireFl * uFireGain;
-        }`);
+        }`)
+      .replace('#include <opaque_fragment>', 'outgoingLight *= fireSootLight;\n#include <opaque_fragment>');
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v4`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v5`;
   // A kit the fire has not classified (or a tree) reads part 0: nothing of it is cut.
   material.defaultAttributeValues = { ...(material.defaultAttributeValues ?? {}), aFirePart: [0] };
   material.needsUpdate = true;
@@ -395,6 +436,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const batch of layer?.batches ?? []) {
       const idx = batch.userData?.batchIndex;
       if (!idx) continue;
+      for (const m of [].concat(batch.material)) if (!m?.transparent) teachNamed(m);
       for (let i = 0; i < idx.length; i++) {
         const id = idx[i];
         if (!id || map.fateOf(id) === 'survives') continue;
@@ -438,7 +480,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       recs.push(rec);
     }
   }
-  const m4 = new THREE.Matrix4(), s4 = new THREE.Matrix4(), col = new THREE.Color();
+  const m4 = new THREE.Matrix4(), s4 = new THREE.Matrix4(), col = new THREE.Color(), v4 = new THREE.Vector4();
   /** T-3891: when a named structure's parts go: its roof (all but the collapsing), each piece of
    *  one brought down (its upper parts first), and when what fell has settled to a heap. */
   function namedPlan(nb) {
@@ -484,7 +526,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const s2 = { char: charK, ash: st.ash ?? 0 };
       if (p.paint) {
         col.setRGB(p.paint.r * burntMult(nb.rec.kind, s2, 0), p.paint.g * burntMult(nb.rec.kind, s2, 1), p.paint.b * burntMult(nb.rec.kind, s2, 2));
-        p.batch.setColorAt(p.i, col);
+        // T-3863: smoked black as far as charred (a masonry piece past half charred carries the soot flag).
+        p.batch.setColorAt(p.i, v4.set(col.r, col.g, col.b, nb.rec.kind === 'masonry' && charK > 0.5 ? SOOT_ALPHA : 1));
       }
       // T-3863: burnt out and cold, its walls standing: the glass is gone from its windows.
       if (p.shellGone && nb.rec.fate !== 'collapses' && nb.rec.fate !== 'roof_burns' && st.roof >= 0.999
@@ -514,7 +557,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     }
   }
   function restoreNamed() {
-    for (const nb of named) for (const p of nb.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, p.paint); p.k = 'stand'; }
+    for (const nb of named) for (const p of nb.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, v4.set(p.paint.r, p.paint.g, p.paint.b, 1)); p.k = 'stand'; }
     for (const nb of named) nb.rec.code = -1;
   }
 
