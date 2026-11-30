@@ -619,11 +619,12 @@
       "tier_label": "period/eyewitness",
       "what_it_supplies": [
         "the ART GALLERY board hung out over the entrance",
-        "a second view of the front's shop boards and mansard"
+        "a second view of the front's shop boards and mansard",
+        "the west neighbour's front, measured through its solved camera (T-3926)"
       ],
       "what_it_does_not_supply": [
-        "measured heights (no camera solved)",
-        "colour"
+        "colour",
+        "the opera house's own heights (its camera is solved in the neighbour's frame and reads about 1.3 m lower than Carbutt's)"
       ]
     }
   ],

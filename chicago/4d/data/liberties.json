@@ -3,11 +3,19 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1341,
+  "count": 1342,
   "names": [
     {
       "id": "academy_of_design_1871",
       "name": "The Chicago Academy of Design, Adams Street"
+    },
+    {
+      "id": "adams_64_front_1871",
+      "name": "Brick front at 64 Adams Street, east of the Academy of Design"
+    },
+    {
+      "id": "adams_70_front_1871",
+      "name": "Brick front at 70 Adams Street, west of the Academy of Design"
     },
     {
       "id": "agency_striker_log_house",
@@ -206,12 +214,28 @@
       "name": "Crosby's Opera House, Washington Street"
     },
     {
+      "id": "crosbys_west_neighbour_1871",
+      "name": "Brick block west of Crosby's Opera House, Washington Street"
+    },
+    {
       "id": "dalton_cottage_1871",
       "name": "Dalton's cottage, 135 DeKoven Street"
     },
     {
       "id": "dalton_shed_1871",
       "name": "Dalton's shed"
+    },
+    {
+      "id": "dearborn_51_55_block_1871",
+      "name": "Bank and railroad-office block, 51 to 55 Dearborn Street"
+    },
+    {
+      "id": "dearborn_front_south_of_tribune_1871",
+      "name": "Three-storey front south of the Tribune, Dearborn Street"
+    },
+    {
+      "id": "dearborn_randolph_corner_1871",
+      "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)"
     },
     {
       "id": "dearborn_street_drawbridge",
@@ -580,6 +604,10 @@
     {
       "id": "grand_pacific_hotel_1871",
       "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets"
+    },
+    {
+      "id": "green_room_saloon_1871",
+      "name": "Frank Munroe's Green Room, 76 Madison Street"
     },
     {
       "id": "green_tree_tavern",
@@ -1660,6 +1688,18 @@
     {
       "id": "log_jail_keeper_house",
       "name": "John Beach’s house at the log jail"
+    },
+    {
+      "id": "madison_dearborn_sw_corner_block_1871",
+      "name": "Four-storey block, Madison and Dearborn Streets (south-west corner)"
+    },
+    {
+      "id": "madison_front_west_of_corner_block_1871",
+      "name": "Three-storey front west of Dearborn Street, Madison Street"
+    },
+    {
+      "id": "madison_low_front_east_of_green_room_1871",
+      "name": "One-storey shop east of the Green Room, Madison Street"
     },
     {
       "id": "madore_beaubien_house",
@@ -3574,6 +3614,10 @@
       "name": "a barn or carriage shed"
     },
     {
+      "id": "reeds_temple_of_music_1871",
+      "name": "Reed's Temple of Music, 47 and 49 Dearborn Street"
+    },
+    {
       "id": "rees_house_2110_prairie",
       "name": "2110 Prairie Avenue — the Harriet Rees house, a pale limestone front under a tall coped gable, its bow capped in copper below a five-arched loggia, the round-arched door at the head of a high stoop"
     },
@@ -3650,6 +3694,10 @@
       "name": "1936 S. Michigan Avenue — Second Presbyterian Church"
     },
     {
+      "id": "second_presbyterian_north_block_1871",
+      "name": "Brick block north of the Second Presbyterian Church, Wabash Avenue"
+    },
+    {
       "id": "shed_1834_1900_prairie",
       "name": "The strip between 1834 and 1900 Prairie Avenue: the one-storey open frame shed on the alley"
     },
@@ -3716,6 +3764,14 @@
     {
       "id": "st_pauls_school_1871",
       "name": "St. Paul's parish school, Clinton Street"
+    },
+    {
+      "id": "state_street_block_north_of_field_leiter_1871",
+      "name": "Brick store block north of Field, Leiter & Co., State Street"
+    },
+    {
+      "id": "state_street_block_north_of_palmer_house_1871",
+      "name": "Brick block north of the Palmer House, State Street"
     },
     {
       "id": "steamboat_hotel",
@@ -3818,8 +3874,16 @@
       "name": "Walker Meeting House"
     },
     {
+      "id": "washington_block_west_of_wabash_1871",
+      "name": "Brick block on Washington Street west of Wabash Avenue"
+    },
+    {
       "id": "washington_square_1871",
       "name": "Washington Square"
+    },
+    {
+      "id": "washington_street_block_east_of_field_leiter_1871",
+      "name": "Brick block east of Field, Leiter & Co., Washington Street"
     },
     {
       "id": "water_tower_grounds_1871",
@@ -86401,6 +86465,399 @@
       ],
       "work_refs": [
         "T-3920"
+      ]
+    },
+    {
+      "id": "L-1871-neighbours-3924",
+      "title": "The fronts beside the downtown landmarks, read from the edges of the same pictures",
+      "section": "per_subject",
+      "subjects": [
+        "adams_64_front_1871",
+        "adams_70_front_1871",
+        "crosbys_west_neighbour_1871",
+        "dearborn_51_55_block_1871",
+        "dearborn_front_south_of_tribune_1871",
+        "dearborn_randolph_corner_1871",
+        "field_leiter_1871",
+        "green_room_saloon_1871",
+        "madison_dearborn_sw_corner_block_1871",
+        "madison_front_west_of_corner_block_1871",
+        "madison_low_front_east_of_green_room_1871",
+        "palmer_house_1871",
+        "reeds_temple_of_music_1871",
+        "second_presbyterian_north_block_1871",
+        "state_street_block_north_of_field_leiter_1871",
+        "state_street_block_north_of_palmer_house_1871",
+        "washington_block_west_of_wabash_1871",
+        "washington_street_block_east_of_field_leiter_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "crosbys_west_neighbour_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "crosbys_west_neighbour_1871",
+          "phase": "block_1865_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_51_55_block_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_51_55_block_1871",
+          "phase": "block_1866_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_51_55_block_1871",
+          "phase": "block_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_randolph_corner_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_randolph_corner_1871",
+          "phase": "block_1866_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_randolph_corner_1871",
+          "phase": "block_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "green_room_saloon_1871",
+          "phase": "saloon_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "green_room_saloon_1871",
+          "phase": "saloon_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "reeds_temple_of_music_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "reeds_temple_of_music_1871",
+          "phase": "store_1866_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "reeds_temple_of_music_1871",
+          "phase": "store_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30: \"based on the building infer what the surrounding buildings were and photographic match, reconstruct the balance of buildings from the images\" (..). Sixteen fronts beside Field, Leiter & Co., the Palmer House, McVicker's, the Tribune, Crosby's, Second Presbyterian, the Tremont House and the Academy of Design are built where the landmarks' own pictures show them, each matched in its own reference view through the landmark's solved camera."
+        },
+        {
+          "label": "What is attested",
+          "text": "each front's storeys, bays, window heads, cornice, boards, awnings, railings, roof and chimneys, as far as the picture shows it, measured through the solved cameras: Andreas vol. 2, pp. 509, 563 and 598 and his Academy of Design plate (p. 558); the C. R. Clark album's photographs of Field, Leiter & Co., Crosby's and Second Presbyterian; Carbutt's stereographs of Crosby's (no. 139) and the Tremont House. The Green Room's frame front and lettering, with the 1871 directory's \"Munroe F. A., saloon, 76 Madison\"; the DENTAL and FLORIST boards on Washington Street west of Wabash."
+        },
+        {
+          "label": "What is inferred",
+          "text": "each front's place on the 1871 building lines against the landmark its picture fixes; numbers and occupants from the directory's numbers spaced between the cross streets (Edwards 1871: dentists on Washington Street; Marsh, Bowles & Co., Cleaver and the Congregational Publishing Society beside Crosby's; Reed's Temple of Music at 47-49 Dearborn); brick or frame walls; heights through the cameras where a picture shows only one face."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the lengths of the fronts beyond each picture's edge; every depth, rear and unseen side wall (the Adams Street end of the block north of the Palmer House, the Wabash block's front, the west part of the Washington block); the colours, red or cream brick, since every print is monochrome; built dates (1865-1870); that the pictures' 1857-1868 fronts still stood in 1871; the occupants of the unnamed fronts; the sign faces and colours; every fate but the Second Presbyterian block's (walls standing for brick, falling in for frame)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a wider pre-fire view of State, Washington, Madison or Dearborn Street; a fire-insurance atlas of 1867-1871 for the lot widths and depths; Andreas's lists of the burned buildings for the fates. The pale front at the right of the Clark Field & Leiter photograph, the \"…TEMPLE…\" building at the south-east corner of Dearborn and Randolph, the St. James Hotel and the nine-metre lot west of Crosby's neighbour are not built: no picture shows them."
+        },
+        {
+          "label": "Covers",
+          "text": "`state_street_block_north_of_field_leiter_1871.store_block_1868_1871.documented_range`, `state_street_block_north_of_field_leiter_1871.store_block_1868_1871.footprint`, `state_street_block_north_of_field_leiter_1871.store_block_1868_1871.form.wall_material`, `washington_street_block_east_of_field_leiter_1871.block_1868_1871.documented_range`, `washington_street_block_east_of_field_leiter_1871.block_1868_1871.footprint`, `washington_street_block_east_of_field_leiter_1871.block_1868_1871.form.wall_material`, `state_street_block_north_of_palmer_house_1871.block_1868_1871.documented_range`, `state_street_block_north_of_palmer_house_1871.block_1868_1871.footprint`, `state_street_block_north_of_palmer_house_1871.block_1868_1871.form.wall_material`, `dearborn_front_south_of_tribune_1871.function`, `dearborn_front_south_of_tribune_1871.front_by_1871.documented_range`, `dearborn_front_south_of_tribune_1871.front_by_1871.footprint`, `dearborn_front_south_of_tribune_1871.front_by_1871.form.wall_material`, `green_room_saloon_1871.saloon_by_1871.documented_range`, `green_room_saloon_1871.saloon_by_1871.form.wall_material`, `madison_dearborn_sw_corner_block_1871.block_by_1871.documented_range`, `madison_dearborn_sw_corner_block_1871.block_by_1871.footprint`, `madison_dearborn_sw_corner_block_1871.block_by_1871.form.wall_material`, `madison_front_west_of_corner_block_1871.function`, `madison_front_west_of_corner_block_1871.front_by_1871.documented_range`, `madison_front_west_of_corner_block_1871.front_by_1871.footprint`, `madison_front_west_of_corner_block_1871.front_by_1871.form.wall_material`, `madison_low_front_east_of_green_room_1871.function`, `madison_low_front_east_of_green_room_1871.shop_by_1871.documented_range`, `madison_low_front_east_of_green_room_1871.shop_by_1871.footprint`, `madison_low_front_east_of_green_room_1871.shop_by_1871.form.wall_material`, `crosbys_west_neighbour_1871.built`, `crosbys_west_neighbour_1871.block_1865_1871.form.wall_material`, `second_presbyterian_north_block_1871.function`, `second_presbyterian_north_block_1871.built`, `second_presbyterian_north_block_1871.block_1865_1871.footprint`, `second_presbyterian_north_block_1871.block_1865_1871.documented_range`, `second_presbyterian_north_block_1871.block_1865_1871.form.wall_material`, `washington_block_west_of_wabash_1871.built`, `washington_block_west_of_wabash_1871.block_1865_1871.footprint`, `washington_block_west_of_wabash_1871.block_1865_1871.documented_range`, `washington_block_west_of_wabash_1871.block_1865_1871.form.wall_material`, `adams_64_front_1871.built`, `adams_64_front_1871.store_1870_1871.documented_range`, `adams_64_front_1871.store_1870_1871.footprint`, `adams_64_front_1871.store_1870_1871.form.wall_material`, `adams_70_front_1871.built`, `adams_70_front_1871.store_1870_1871.documented_range`, `adams_70_front_1871.store_1870_1871.footprint`, `adams_70_front_1871.store_1870_1871.form.wall_material`, `dearborn_51_55_block_1871.built`, `dearborn_51_55_block_1871.block_1866_1871.documented_range`, `dearborn_51_55_block_1871.block_1866_1871.form.wall_material`, `dearborn_randolph_corner_1871.built`, `dearborn_randolph_corner_1871.block_1866_1871.documented_range`, `dearborn_randolph_corner_1871.block_1866_1871.form.wall_material`, `reeds_temple_of_music_1871.built`, `reeds_temple_of_music_1871.store_1866_1871.documented_range`, `reeds_temple_of_music_1871.store_1866_1871.form.wall_material`."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only <id> for each id above, then node the photo match tool on each the data; the side-by-sides are in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3924..T-3927)."
+        }
+      ],
+      "work_refs": [
+        "T-3924",
+        "T-3927",
+        "T-3925",
+        "T-3926"
       ]
     },
     {
