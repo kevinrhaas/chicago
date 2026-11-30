@@ -317,7 +317,7 @@ function hitchGeometry(m) {
  * crossarm lies along local z. `m` is one class of the data file's `model_m`. Returns
  * { near: { wood, glass }, far: { wood, glass: null } }; glass is null on a pole with no arm.
  */
-function poleGeometry(m) {
+export function poleGeometry(m) {
   const H = m.height_m ?? 9.5;
   const rb = (m.butt_d_m ?? 0.28) / 2;
   const rt = (m.top_d_m ?? 0.18) / 2;
@@ -426,7 +426,7 @@ const C = {
 };
 
 /** A goods packing case: nailed pine, battened at the ends; 0.9 along the front, 0.6 deep, 0.6 high. */
-function packingCaseGeometry() {
+export function packingCaseGeometry() {
   const L = 0.9, D = 0.6, H = 0.6;
   return mergePainted([
     box3(L, H, D, 0, H / 2, 0, C.pine),
@@ -436,7 +436,7 @@ function packingCaseGeometry() {
 }
 
 /** An open crate: corner posts, rails and slats, a board floor; 0.72 by 0.5 by 0.5. */
-function crateGeometry() {
+export function crateGeometry() {
   const L = 0.72, D = 0.5, H = 0.5, t = 0.035;
   const parts = [box3(L, 0.02, D, 0, 0.01, 0, C.pineDark)];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(box3(0.05, H, 0.05, sx * (L / 2 - 0.025), H / 2, sz * (D / 2 - 0.025), C.pineDark));
@@ -448,7 +448,7 @@ function crateGeometry() {
 }
 
 /** A hooped barrel standing on end, 0.86 m, bellied, four iron hoops and its head. */
-function barrelGeometry() {
+export function barrelGeometry() {
   const H = 0.86, rEnd = 0.25, rMid = 0.29;
   const r = (y) => rEnd + (rMid - rEnd) * Math.sin(Math.PI * y / H);
   const prof = [[0, 0], [rEnd - 0.01, 0]];

@@ -30,12 +30,14 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import statistics as st
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+STONE_DIR = ROOT / "assets" / "textures" / "prairie_1904_stone"
 RESEARCH = ROOT / "data/landmarks/research.json"
 OUT = {"1871": ROOT / "data/landmarks/1871.json", "1904": ROOT / "data/landmarks/1904.json"}
 
@@ -742,6 +744,40 @@ def place_1871(L, plan, problems):
             "top": round(top, 2), "pts": pts, "parts": parts, "placed_by": basis, "_anchor": anchor}
 
 
+DRESS_SIDES = {"+x", "-x", "+z", "-z"}
+DRESS_TOKEN = re.compile(r"^(?:-|o|c|d|df|s|w[23]?|f[23]?)$")
+DRESS_YARD = {"barrel", "crate", "packing_case", "pole"}
+
+
+def check_dress(lid, D):
+    """T-3879: a landmark dressed to its picture (renderers/web/js/landmark-dress.js): its
+    masses, faces, bay tokens and yard goods are ones the builder knows."""
+    bad = []
+    if D.get("stone") and not (STONE_DIR / D["stone"] / "material.json").exists():
+        bad.append(f"{lid}: dress stone {D['stone']} is not a K02 fabric")
+    if D.get("trim") and not (STONE_DIR / D["trim"] / "material.json").exists():
+        bad.append(f"{lid}: dress trim {D['trim']} is not a K02 fabric")
+    for m in D.get("masses", []):
+        if not (len(m.get("x", [])) == 2 and len(m.get("z", [])) == 2 and m["x"][0] < m["x"][1] and m["z"][0] < m["z"][1]):
+            bad.append(f"{lid}: dress mass {m.get('id')} has no x/z extent"); continue
+        if not isinstance(m.get("top"), (int, float)) or m["top"] <= m.get("y0", 0):
+            bad.append(f"{lid}: dress mass {m.get('id')} has no top above its foot")
+        n = len(m.get("storeys", []))
+        for f in m.get("faces", []):
+            if f.get("side") not in DRESS_SIDES:
+                bad.append(f"{lid}: dress face {f.get('side')} on {m.get('id')} is not a side")
+            for b in f.get("bays", []):
+                for t in b.get("s", []):
+                    if not DRESS_TOKEN.match(t or "-"):
+                        bad.append(f"{lid}: dress bay token {t!r} on {m.get('id')} {f.get('side')}")
+                if len(b.get("s", [])) > n:
+                    bad.append(f"{lid}: a bay on {m.get('id')} {f.get('side')} names more storeys than the mass has")
+    for g in D.get("yard", []):
+        if g.get("kind") not in DRESS_YARD or len(g.get("at", [])) != 2:
+            bad.append(f"{lid}: dress yard item {g}")
+    return bad
+
+
 def nearest_clear(p, on_road, limit_m):
     """The nearest spot (2 m rings, 16 bearings) where the footprint is off every carriageway."""
     if not on_road(p["pts"]):
@@ -1355,7 +1391,8 @@ def build(check=False):
             name = L.get("names", {}).get(year, L["name"])
             says = (f"{KIND_WORDS[L['kind']]} {GRADE_WORDS[L['position_grade']]}: {L['where']}. "
                     + (L.get("form_note", "") + " " if L.get("form_note") else "")
-                    + "Drawn as a few plain masses at the period's common heights, not a model of it.")
+                    + (L["dress"].get("says", "") if L.get("dress")
+                       else "Drawn as a few plain masses at the period's common heights, not a model of it."))
             p.pop("_anchor", None)
             row = {"id": L["id"], "name": name, "kind": L["kind"], **p,
                    "grade": L["grade"], "position_grade": L["position_grade"], "form_grade": L["form_grade"],
@@ -1366,6 +1403,9 @@ def build(check=False):
                 row["beyond_context"] = True
             if L.get("liberty"):          # a record under its own ticket's liberty (T-3874)
                 row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
+            if L.get("dress"):
+                problems.extend(check_dress(L["id"], L["dress"]))
+                row["dress"] = L["dress"]
             rows.append(row)
             placed[L["id"]] = (row, L["form"])
         grounds, tracks = build_grounds(R, year, plan, rail04, None if year == "1871" else g04.box, src_ids, problems, placed)

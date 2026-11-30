@@ -2952,20 +2952,20 @@
       ],
       "w": 18,
       "d": 52,
-      "h": 15,
+      "h": 13.6,
       "mat": "stone_grey",
       "storeys": 3,
       "bays": 13,
-      "parapet": 1.2
+      "parapet": 1.9
      }
     ],
     "tower": {
      "at": [
       3.8,
-      -21.5
+      21.5
      ],
      "s": 11,
-     "h": 25,
+     "h": 24.4,
      "mat": "stone_grey",
      "battlement": true,
      "stages": [
@@ -2976,20 +2976,20 @@
     },
     "turrets": [
      [
-      -7.6,
-      24.6,
-      2.6,
-      18.5
+      9.4,
+      -24.8,
+      2.4,
+      17.6
      ],
      [
-      7.6,
-      24.6,
-      2.6,
-      18.5
+      -9.1,
+      -24.8,
+      2.4,
+      17.6
      ]
     ]
    },
-   "form_note": "Three storeys of rock-faced stone under a crenellated parapet, a long front of about thirteen bays, and a square tower of five stages with a battlemented top, as C. R. Clark's pre-fire photograph shows it; its length and heights are read from the print by eye.",
+   "form_note": "Three storeys of rock-faced stone in courses under a corbel table and a crenellated parapet: a long front of round-headed windows between pilaster strips, arched doors and carriage arches at the ground, an end pavilion flanked by turrets, and a square tower of four stages with an oculus on each face and a machicolated battlement, as C. R. Clark's pre-fire photograph shows it; its lengths and heights are read from the print by eye.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -3015,7 +3015,1021 @@
    "grade": "documented",
    "position_grade": "inferred",
    "form_grade": "inferred",
-   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither."
+   "note": "Which corner the tower stands at and which street the long front faces are this project's: the photograph names neither. The print's long front runs away to the left of the tower with a lower roof behind the tower's right-hand side, so with the long front on Canal Street the tower stands at its south end, beside the passenger shed, and the turreted pavilion at Madison Street.",
+   "dress": {
+    "says": "Built to C. R. Clark's photograph: rock-faced stone laid in courses, its round-headed windows, arched doors, string course, corbel table and battlements as the print shows them; the faces the print does not show repeat the ones it does.",
+    "liberty": "L-union-depot-dress-3879",
+    "stone": "limestone_lemont",
+    "trim": "dressed_trim",
+    "stone_tint": [
+     0.76,
+     0.72,
+     0.64
+    ],
+    "trim_tint": [
+     0.8,
+     0.76,
+     0.68
+    ],
+    "sash": [
+     0.4,
+     0.36,
+     0.3
+    ],
+    "frame": [
+     0.34,
+     0.31,
+     0.26
+    ],
+    "course_m": [
+     0.26,
+     0.46
+    ],
+    "block_m": [
+     0.5,
+     1.25
+    ],
+    "masses": [
+     {
+      "id": "main",
+      "x": [
+       -9,
+       9
+      ],
+      "z": [
+       -19,
+       26
+      ],
+      "top": 13.6,
+      "roof": 14.0,
+      "plinth": 0.85,
+      "string_courses": [
+       5.15
+      ],
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 5.15,
+        "sill": 1.1,
+        "crown": 4.45,
+        "light_w": 1.3,
+        "door_w": 1.7,
+        "door_crown": 4.55,
+        "door_h": 3.3,
+        "arch_w": 3.4,
+        "arch_crown": 4.7
+       },
+       {
+        "y0": 5.43,
+        "y1": 9.6,
+        "sill": 5.9,
+        "crown": 9.25,
+        "light_w": 1.35,
+        "group_w": 0.88,
+        "group_crown": 9.1,
+        "mullion": 0.3,
+        "head": 9.2
+       },
+       {
+        "y0": 9.6,
+        "y1": 13.6,
+        "sill": 10.05,
+        "crown": 12.95,
+        "light_w": 1.25,
+        "group_w": 0.8,
+        "group_crown": 12.8,
+        "mullion": 0.3,
+        "head": 12.9
+       }
+      ],
+      "parapet": {
+       "y0": 13.6,
+       "corbel": 0.55,
+       "out": 0.3,
+       "h": 1.15,
+       "merlon": 1.15,
+       "crenel": 0.62,
+       "crenel_h": 0.48,
+       "pitch": 0.75
+      },
+      "sides": [
+       "+x",
+       "-x",
+       "+z"
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "from": 0,
+        "to": 35,
+        "bays": [
+         {
+          "pier": 0.9,
+          "cap": 1.1
+         },
+         {
+          "w": 3.3,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.3,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "df",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "df",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "pier": 0.9,
+          "cap": 1.1
+         },
+         {
+          "w": 5.6,
+          "s": [
+           "d",
+           "f3",
+           "w2"
+          ]
+         },
+         {
+          "w": 5.6,
+          "s": [
+           "d",
+           "f3",
+           "w2"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "from": 0,
+        "to": 45,
+        "bays": [
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.46,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "from": 10.7,
+        "to": 18,
+        "bays": [
+         {
+          "w": 3.65,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.65,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "north_pavilion",
+      "x": [
+       -9.3,
+       9.6
+      ],
+      "z": [
+       -26,
+       -19
+      ],
+      "top": 14.3,
+      "roof": 14.7,
+      "plinth": 0.85,
+      "string_courses": [
+       5.15
+      ],
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 5.15,
+        "sill": 1.1,
+        "crown": 4.45,
+        "light_w": 1.3,
+        "door_w": 1.7,
+        "door_crown": 4.55,
+        "door_h": 3.3,
+        "arch_w": 3.4,
+        "arch_crown": 4.7
+       },
+       {
+        "y0": 5.43,
+        "y1": 9.6,
+        "sill": 5.9,
+        "crown": 9.25,
+        "light_w": 1.35,
+        "group_w": 0.88,
+        "group_crown": 9.1,
+        "mullion": 0.3,
+        "head": 9.2
+       },
+       {
+        "y0": 9.6,
+        "y1": 13.6,
+        "sill": 10.05,
+        "crown": 12.95,
+        "light_w": 1.25,
+        "group_w": 0.8,
+        "group_crown": 12.8,
+        "mullion": 0.3,
+        "head": 12.9
+       }
+      ],
+      "parapet": {
+       "y0": 14.3,
+       "corbel": 0.55,
+       "out": 0.3,
+       "h": 1.15,
+       "merlon": 1.15,
+       "crenel": 0.62,
+       "crenel_h": 0.48,
+       "pitch": 0.75
+      },
+      "sides": [
+       "+x",
+       "-x",
+       "-z"
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 7,
+          "s": [
+           "c",
+           "w3",
+           "w3"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 7,
+          "s": [
+           "c",
+           "w3",
+           "w3"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 5.3,
+          "s": [
+           "c",
+           "w3",
+           "w3"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "d",
+           "w",
+           "w"
+          ]
+         },
+         {
+          "w": 3.4,
+          "s": [
+           "w",
+           "w",
+           "w"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tower",
+      "x": [
+       -1.7,
+       9.3
+      ],
+      "z": [
+       16,
+       27
+      ],
+      "top": 21.8,
+      "roof": 22.7,
+      "plinth": 0.85,
+      "string_courses": [
+       5.15,
+       13.6
+      ],
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 5.15,
+        "sill": 1.1,
+        "crown": 4.45,
+        "light_w": 1.3,
+        "door_w": 1.7,
+        "door_crown": 4.55,
+        "door_h": 3.3,
+        "arch_w": 3.4,
+        "arch_crown": 4.7
+       },
+       {
+        "y0": 5.43,
+        "y1": 9.6,
+        "sill": 5.9,
+        "crown": 9.25,
+        "light_w": 1.35,
+        "group_w": 0.88,
+        "group_crown": 9.1,
+        "mullion": 0.3,
+        "head": 9.2
+       },
+       {
+        "y0": 9.6,
+        "y1": 13.6,
+        "sill": 10.05,
+        "crown": 12.95,
+        "light_w": 1.25,
+        "group_w": 0.8,
+        "group_crown": 12.8,
+        "mullion": 0.3,
+        "head": 12.9
+       },
+       {
+        "y0": 13.6,
+        "y1": 21.8,
+        "oculus": 18.0,
+        "oculus_r": 0.75
+       }
+      ],
+      "parapet": {
+       "y0": 21.8,
+       "corbel": 0.75,
+       "out": 0.5,
+       "h": 1.4,
+       "merlon": 1.0,
+       "crenel": 0.6,
+       "crenel_h": 0.55,
+       "pitch": 0.72
+      },
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "d",
+           "w2",
+           "w",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "d",
+           "w2",
+           "w",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       },
+       {
+        "side": "-x",
+        "y0": 13.6,
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "-",
+           "-",
+           "-",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       },
+       {
+        "side": "-z",
+        "y0": 13.6,
+        "bays": [
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         },
+         {
+          "w": 9.5,
+          "s": [
+           "-",
+           "-",
+           "-",
+           "o"
+          ]
+         },
+         {
+          "pier": 0.75,
+          "proud": 0.14
+         }
+        ],
+        "dentils": [
+         20.9,
+         0.22
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turret_nw",
+      "x": [
+       8.2,
+       10.6
+      ],
+      "z": [
+       -26.0,
+       -23.6
+      ],
+      "y0": 0,
+      "top": 16.0,
+      "roof": 16.6,
+      "parapet": {
+       "y0": 16.0,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 17.6,
+        "sill": 13.000000000000002
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turret_pavilion",
+      "x": [
+       8.4,
+       10.6
+      ],
+      "z": [
+       -20.4,
+       -18.2
+      ],
+      "y0": 0,
+      "top": 17.4,
+      "roof": 18.0,
+      "parapet": {
+       "y0": 17.4,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 19.0,
+        "sill": 14.4
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turret_ne",
+      "x": [
+       -10.3,
+       -7.9
+      ],
+      "z": [
+       -26.0,
+       -23.6
+      ],
+      "y0": 0,
+      "top": 16.0,
+      "roof": 16.6,
+      "parapet": {
+       "y0": 16.0,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 17.6,
+        "sill": 13.000000000000002
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bartizan_se",
+      "x": [
+       -9.3,
+       -7.3
+      ],
+      "z": [
+       24.3,
+       26.3
+      ],
+      "y0": 11.6,
+      "top": 14.6,
+      "roof": 15.2,
+      "parapet": {
+       "y0": 14.6,
+       "corbel": 0.4,
+       "out": 0.22,
+       "h": 0.9,
+       "merlon": 0.62,
+       "crenel": 0.4,
+       "crenel_h": 0.4,
+       "pitch": 0.5
+      },
+      "storeys": [
+       {
+        "y0": 0,
+        "y1": 16.2,
+        "sill": 11.6
+       }
+      ],
+      "faces": [
+       {
+        "side": "+x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-x",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "+z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       },
+       {
+        "side": "-z",
+        "bays": [
+         {
+          "w": 1,
+          "s": [
+           "s"
+          ]
+         }
+        ]
+       }
+      ],
+      "corbelled_from": 11.6
+     }
+    ],
+    "yard": [
+     {
+      "kind": "barrel",
+      "at": [
+       12.6,
+       21.5
+      ],
+      "n": 4,
+      "row": 0.62
+     },
+     {
+      "kind": "barrel",
+      "at": [
+       13.3,
+       22.9
+      ],
+      "n": 3,
+      "row": 0.62
+     },
+     {
+      "kind": "barrel",
+      "at": [
+       12.0,
+       9.0
+      ],
+      "n": 2,
+      "row": 0.62
+     },
+     {
+      "kind": "packing_case",
+      "at": [
+       12.3,
+       17.6
+      ],
+      "n": 2,
+      "row": 0.95
+     },
+     {
+      "kind": "crate",
+      "at": [
+       13.4,
+       18.9
+      ],
+      "n": 2,
+      "row": 0.8,
+      "rot": 10
+     },
+     {
+      "kind": "crate",
+      "at": [
+       12.4,
+       3.5
+      ],
+      "n": 1
+     },
+     {
+      "kind": "pole",
+      "at": [
+       11.2,
+       28.4
+      ],
+      "h": 12.6,
+      "arms": 8,
+      "arm": 2.1,
+      "pins": 6
+     }
+    ]
+   }
   },
   {
    "id": "union_depot_train_shed_1871",
@@ -3026,17 +4040,17 @@
    ],
    "at": {
     "local": [
-     -123.33,
-     -636.1
+     -114.38,
+     -642.92
     ],
     "bearing": 179.16,
-    "basis": "behind the Canal Street front south of the depot, to Monroe Street, the tracks running in from the south"
+    "basis": "behind the depot, south of it and set back from Canal Street, to Monroe Street, the tracks running in from the south"
    },
    "where": "the east side of Canal Street, the depot to Monroe Street",
    "form": {
     "w": 24,
-    "d": 64.8,
-    "eave": 9,
+    "d": 50.8,
+    "eave": 8,
     "rise": 6,
     "mat": "timber_grey",
     "lantern": true,
@@ -3127,6 +4141,81 @@
    "position_grade": "documented",
    "form_grade": "reconstructed",
    "note": "The 1870 plan draws Monroe Street through to the river, so the house is drawn in two lengths either side of it; whether the street was open there in 1871 is not settled by the sources read."
+  },
+  {
+   "id": "panhandle_kinzie_depot_1871",
+   "name": "The Kinzie Street depot",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -189.5,
+     226.5
+    ],
+    "bearing": 152.6,
+    "basis": "at the south-west corner of Kinzie and Canal Streets, beside the North-Western's line as the 1870 plan draws it"
+   },
+   "where": "Kinzie Street at Canal, the West Side",
+   "form": {
+    "w": 12,
+    "d": 40,
+    "eave": 6,
+    "rise": 3.5,
+    "mat": "timber_grey",
+    "lantern": true
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "p. 720, the general directory: 'Pittsburgh, Cincinnati & St. Louis Railway, ticket and freight office 95 Randolph, passenger depot Kinzie, cor. Canal, freight depot Kinzie, bet. Union and Halsted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "Railroad history, p. 157: in 1871 the Pittsburgh, Cincinnati & St. Louis operated the Columbus, Chicago & Indiana Central; The Burning of Chicago, p. 753: the North-Western's train 'stopped at the junction of Canal and Kinzie streets ... instead of crossing the North Branch as usual'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "note": "Which corner of Kinzie and Canal, and the depot's size and frame walls, are this project's."
+  },
+  {
+   "id": "panhandle_freight_kinzie_1871",
+   "name": "The Pittsburgh, Cincinnati & St. Louis freight depot",
+   "kind": "shed",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "ew": "Kinzie",
+    "between_ns": [
+     "Union",
+     "Halsted"
+    ],
+    "side": "n",
+    "division": "w",
+    "bearing": 90.0
+   },
+   "where": "Kinzie Street between Union and Halsted, the West Side",
+   "form": {
+    "w": 18,
+    "d": 110,
+    "eave": 7,
+    "rise": 3.5,
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "p. 720, the general directory: the Pittsburgh, Cincinnati & St. Louis Railway's 'freight depot Kinzie, bet. Union and Halsted'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "note": "The north side of Kinzie Street and the house's size are this project's."
   },
   {
    "id": "north_pier_1871",

@@ -794,6 +794,17 @@ mkdir -p "$dst"
 cp -f "$src/material.json" "$src/foundation_rubble_basecolor_web.jpg" \
       "$src/foundation_rubble_normal_gl_web.jpg" "$src/foundation_rubble_orm_web.jpg" "$dst/"
 
+# The 1871 Union Depot's stone (T-3879): renderers/web/js/landmark-dress.js builds a landmark
+# dressed to its photograph of the K02 Lemont walling and dressed trim, their web base colour
+# and normal maps and material.json (no ORM: the dress sets one roughness), under the same
+# data/ rename; it loads only in a scene whose landmarks carry a `dress`.
+for fabric in limestone_lemont dressed_trim; do
+  src="assets/textures/prairie_1904_stone/$fabric"
+  dst="$SITE/data/textures/prairie_1904_stone/$fabric"
+  mkdir -p "$dst"
+  cp -f "$src/material.json" "$src/${fabric}_basecolor_web.jpg" "$src/${fabric}_normal_gl_web.jpg" "$dst/"
+done
+
 # The yard woodpiles' wood (T-3474): one atlas of six cells yard.js binds on the woodpile
 # mesh, the same six web files and its material.json, under the same data/ rename.
 for sheet in assets/textures/yard_wood_pbr/*/material.json; do
