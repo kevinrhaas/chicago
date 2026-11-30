@@ -1,0 +1,287 @@
+{
+ "id": "briggs_house_1871",
+ "name": "The Briggs House, Randolph Street and Fifth Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "hotel",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2_buildings",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "William Briggs's hotel, kept in 1871 by Wentworth & Woolworth (Andreas vol. 2, p. 507; Edwards's 1871 directory, 'Randolph, cor. 5th av.')."
+ },
+ "built": {
+  "value": 1853,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2_buildings"
+  ],
+  "note": "Built in 1853 by William Briggs (Andreas vol. 2, p. 507)."
+ },
+ "research_note": "THE BRIGGS HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 48): William Briggs's hotel of 1853 on Randolph Street at the corner of Fifth Avenue (Andreas vol. 2, p. 507; Edwards's 1871 directory), burned in the night of 8-9 October 1871; 'the dome in the Briggs House caught fire' (Sheahan and Upton). Leslie's cut of the crowd in Wells Street in front of it (28 October 1871) shows part of its front, five storeys with an arched ground storey; no picture of the whole was found, so its size is this project's.",
+ "phases": [
+  {
+   "id": "hotel_1853_1871",
+   "documented_range": {
+    "from": "1853-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2_buildings"
+    ],
+    "note": "Built 1853; burned October 1871 (Andreas vol. 2, p. 507)."
+   },
+   "position": {
+    "utm_e": 447417.415,
+    "utm_n": 4637155.603,
+    "rotation_deg": 359.4,
+    "symbolic_location": "North-east corner of Randolph Street and Fifth Avenue (Wells Street).",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "The directory gives 'Randolph, cor. 5th av.' without the corner; it is set on the north-east corner, its Randolph Street front on the north building line and its Fifth Avenue front on the east building line. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 344.71 N -240.20.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      24.4,
+      0
+     ],
+     [
+      24.4,
+      48.8
+     ],
+     [
+      0,
+      48.8
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "harpers_weekly_1871_davis_birds_eye_view"
+    ],
+    "note": "No size was found; 80 feet on Randolph by 160 on Fifth Avenue is this project's, a large hotel's lot."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "sheahan_upton_1871_great_conflagration"
+       ],
+       "note": "'The dome in the Briggs House caught fire' (Sheahan and Upton). The hour is the fire map's own for the corner.",
+       "time": "1871-10-09T01:20"
+      },
+      "blocks": [
+       {
+        "name": "the hotel",
+        "box": [
+         0,
+         0,
+         24.4,
+         48.8
+        ],
+        "storeys": [
+         5.0,
+         4.2,
+         4.0,
+         3.8,
+         3.6
+        ],
+        "wall": "brick_red",
+        "belts": [
+         1
+        ],
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.9,
+         "brackets": 0.7
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 7,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.0,
+            "h": 3.6,
+            "sill": 0.3,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.8,
+            "hood": "pediment"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.4,
+            "sill": 0.8,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.1,
+            "sill": 0.7,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 2.4,
+            "h": 4.0,
+            "sill": 0.0
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 13,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.0,
+            "h": 3.6,
+            "sill": 0.3,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.8,
+            "hood": "pediment"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.4,
+            "sill": 0.8,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.1,
+            "sill": 0.7,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": "blank",
+         "E": "blank"
+        },
+        "confidence": "reconstructed",
+        "note": "Five storeys, an arched ground storey under hooded windows, as Leslie's cut shows part of the front; the rest this project's."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the dome",
+        "at": [
+         12.2,
+         24.4
+        ],
+        "z0": 20.68,
+        "plan": "octagon",
+        "wall": "brick_red",
+        "stages": [
+         {
+          "w": 6.0,
+          "h": 3.0,
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 1.8,
+           "sill": 0.6,
+           "hood": "arch"
+          },
+          "cornice": true,
+          "cornice_proj": 0.3
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 3.5,
+         "covering": "tin_dark"
+        },
+        "finial": 0.6,
+        "confidence": "reconstructed",
+        "sources": [
+         "sheahan_upton_1871_great_conflagration"
+        ],
+        "note": "'The dome in the Briggs House' (Sheahan and Upton); its size and place are this project's."
+       }
+      ],
+      "note": "Davis's key no. 48. Built to the texts and Leslie's partial view; size and form reconstructed."
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "andreas_1885_v2_buildings",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Davis's key no. 48. Built to the texts and Leslie's partial view; size and form reconstructed."
+    },
+    "wall_material": {
+     "value": "Brick",
+     "confidence": "reconstructed",
+     "sources": [
+      "loc_leslies_1871_wells_street_briggs_house"
+     ],
+     "note": "Leslie's cut draws a plain front with stone window heads; no text read names the material. The K03 kit's red brick.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
+  }
+ ]
+}

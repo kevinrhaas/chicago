@@ -1,0 +1,23 @@
+{
+ "structure_id": "drake_block_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_davis_landmark_plates",
+ "photo": "../../sources/assets/landmarks_1871_t3886/andreas_v2_p574_drake_block.jpg",
+ "image_px": [
+  1160,
+  940
+ ],
+ "principal_px": [
+  580.0,
+  627.58
+ ],
+ "focal_px": 1174.36,
+ "eye": [
+  -40.87,
+  82.56,
+  1.76
+ ],
+ "yaw_deg": 140.72,
+ "sky": "sun",
+ "solve": "Fitted by T-3886 to the engraving 'Drake Block and ruins' in Andreas, History of Chicago, vol. 2, p. 574 (the building, upper part of the plate), cropped from the Internet Archive's page image and committed at 1160 x 940 px. The draughtsman stood across Wabash Avenue and Washington Street to the north-west, looking south-east: the Washington Street front runs off to the left, the Wabash Avenue front to the right, to the break where the next block's mansard begins. Six points (the corner and both far ends at foot and cornice) were solved with both fronts' lengths against a 31 m cornice read from the seven storeys. Residuals are under 4 px. UNCERTAINTY: high; the lengths are reconstructed from a drawn perspective."
+}

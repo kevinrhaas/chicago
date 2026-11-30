@@ -1,0 +1,236 @@
+{
+ "id": "chicago_times_building_1871",
+ "name": "The Chicago Times building, Dearborn Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "printing_office",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The Chicago Times's office and press (Nash, in Andreas vol. 2, p. 731; Edwards's 1871 directory)."
+ },
+ "built": {
+  "value": 1865,
+  "confidence": "reconstructed",
+  "sources": [
+   "harpers_weekly_1871_davis_birds_eye_view"
+  ],
+  "note": "No building date was found."
+ },
+ "research_note": "THE CHICAGO TIMES BUILDING, built by T-3886 from Davis's bird's-eye view (key no. 26): 'the Chicago Times building was then on the northwest corner of this alley' (the alley between Madison and Washington Streets, at Dearborn Street; Henry H. Nash, in Andreas vol. 2, p. 731), where Nash passed it in the night and saw them 'printing the Monday morning paper, which was destroyed, with their office, a few hours later. (I think it was about half-past three or four o'clock a.m.)'. No picture of it was found; its size and form are this project's.",
+ "phases": [
+  {
+   "id": "office_1871",
+   "documented_range": {
+    "from": "1865-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Standing in October 1871 (Nash); burned 9 October 1871."
+   },
+   "position": {
+    "utm_e": 447736.736,
+    "utm_n": 4636937.121,
+    "rotation_deg": 359.47,
+    "symbolic_location": "West side of Dearborn Street, on the north corner of the alley between Washington and Madison Streets.",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its Dearborn Street front on the west building line of Dearborn Street and its south wall on the alley midway between Washington and Madison Streets, 'on the northwest corner of this alley' (Nash, in Andreas vol. 2, p. 731). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. IT LAPS THE 1835 PLAT'S DEARBORN STREET BY ABOUT 11 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3886; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose Dearborn Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's west building line; the 1871 scene draws the plan's street, and moving the building 11 m west to clear the older line would leave it standing back from the walk its neighbours front. The footprint's origin is local E 664.03 N -458.68.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      30.5,
+      0
+     ],
+     [
+      30.5,
+      18.3
+     ],
+     [
+      0,
+      18.3
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "harpers_weekly_1871_davis_birds_eye_view"
+    ],
+    "note": "No size was found; 60 feet on Dearborn by 100 feet deep is this project's."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2",
+        "colbert_chamberlin_1871_chicago_great_conflagration"
+       ],
+       "note": "Nash puts its destruction at 'about half-past three or four o'clock a.m.' (Andreas vol. 2, p. 731); Colbert and Chamberlin (p. 207) have it going soon after the Court House. Burning by three.",
+       "time": "1871-10-09T03:00"
+      },
+      "blocks": [
+       {
+        "name": "the office",
+        "box": [
+         0,
+         0,
+         30.5,
+         18.3
+        ],
+        "storeys": [
+         4.8,
+         4.0,
+         3.8,
+         3.6
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.9,
+         "brackets": 0.7
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 6,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.3,
+            "h": 3.8,
+            "sill": 0.2,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.5,
+            "sill": 0.8,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.7,
+            "hood": "segment"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 2.0,
+            "h": 3.6,
+            "sill": 0.0
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 9,
+           "margin": 2.0
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.0,
+            "sill": 1.2,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.5,
+            "sill": 0.8,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.2,
+            "sill": 0.7,
+            "hood": "segment"
+           }
+          ]
+         },
+         "N": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "note": "Four storeys of stone over shop fronts, segmental windows with hoods: a generic Dearborn Street front of the late 1860s, this project's."
+       }
+      ],
+      "note": "Davis's key no. 26; placed by Nash's words. No picture was found."
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "andreas_1885_v2"
+     ],
+     "note": "Davis's key no. 26; placed by Nash's words. No picture was found."
+    },
+    "wall_material": {
+     "value": "Stone",
+     "confidence": "reconstructed",
+     "sources": [
+      "harpers_weekly_1871_davis_birds_eye_view"
+     ],
+     "note": "No text read names the material; the K02 kit's Lemont limestone, as most of Dearborn Street's fronts were.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
+  }
+ ]
+}
