@@ -16,6 +16,11 @@ name: Chicago 4D — make and host score music
 # The takes come back as the run's artifact "music-takes" (with fal's receipt) for the owner
 # to hear; a chosen take goes through the music intake like any recording. Changing
 # make.json again makes again, so a request is written once and cleared after.
+#   "keep":    (T-3889) the takes the owner chose from an earlier run, without making them
+#              again: {"run": <run id>, "files": {"<take file>": "<name under
+#              assets/audio/originals/score-v1/>"}}. The run's music-takes artifact is read
+#              back and the files (and its receipt, beside them) are committed to the pushed
+#              branch, so a session that cannot download an artifact can still take them in.
 #
 # NEEDS the repository secret FAL_KEY (fal.ai/dashboard/keys) to make, and the narration
 # workflow's R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT to host.
@@ -26,12 +31,16 @@ on:
       - 'chicago/4d/data/music/make.json'
   workflow_dispatch:
 
+# One run at a time per branch (T-3891): a single group for every branch kept one pending run,
+# so each dev merge pushed elsewhere cancelled the request waiting before it. Deliveries are
+# content-addressed and each request carries its own max_usd, so branches need not wait on each other.
 concurrency:
-  group: chicago-4d-music
+  group: chicago-4d-music-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # "keep" commits the chosen takes to the pushed branch (never main)
+  actions: read     # and reads them back from the earlier run's artifact
 
 jobs:
   music:
@@ -51,6 +60,7 @@ jobs:
             /chicago/4d/tools/verify_audio_host.py
             /chicago/4d/tools/audio-hosting.json
             /chicago/4d/renderers/web/audio/
+            /chicago/4d/assets/audio/originals/score-v1/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -64,6 +74,9 @@ jobs:
             out.push('cues=' + String(r.cues ?? '').replace(/\s+/g, ''));
             out.push('max_usd=' + Number(r.max_usd ?? 0));
             out.push('host=' + (r.host ?? []).join(' '));
+            const k = r.keep ?? {};
+            out.push('keep_run=' + (/^\\d+$/.test(String(k.run ?? '')) ? k.run : ''));
+            out.push('keep=' + Object.entries(k.files ?? {}).map(([a, b]) => a + '=' + b).join(' '));
             require('fs').appendFileSync(process.env.GITHUB_OUTPUT, out.join('\n') + '\n');
             console.log(r);
           "
@@ -85,6 +98,32 @@ jobs:
           path: ${{ runner.temp }}/music-takes
           if-no-files-found: ignore
           retention-days: 30
+      - name: Keep the chosen takes on the branch
+        if: steps.req.outputs.keep_run != '' && steps.req.outputs.keep != '' && github.ref_name != 'main'
+        working-directory: chicago/4d
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP_RUN: ${{ steps.req.outputs.keep_run }}
+          KEEP: ${{ steps.req.outputs.keep }}
+        run: |
+          gh run download "$KEEP_RUN" -R "$GITHUB_REPOSITORY" -n music-takes -D "$RUNNER_TEMP/kept"
+          dest=assets/audio/originals/score-v1
+          mkdir -p "$dest/receipts"
+          for pair in $KEEP; do
+            src="${pair%%=*}"; dst="${pair#*=}"
+            case "$src$dst" in *..*|*/*) echo "::error::refused name $pair"; exit 1;; esac
+            case "$dst" in *.mp3) ;; *) echo "::error::$dst: an original is an .mp3"; exit 1;; esac
+            [ -f "$RUNNER_TEMP/kept/$src" ] || { echo "::error::run $KEEP_RUN has no take $src"; exit 1; }
+            cp "$RUNNER_TEMP/kept/$src" "$dest/$dst"
+            echo "kept $src as $dest/$dst ($(sha256sum "$dest/$dst" | cut -c1-16)…)"
+          done
+          [ -f "$RUNNER_TEMP/kept/receipt.json" ] && cp "$RUNNER_TEMP/kept/receipt.json" "$dest/receipts/run-$KEEP_RUN.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse "$dest"
+          if git diff --cached --quiet; then echo "already kept"; exit 0; fi
+          git commit -q -m "music: keep the chosen takes of run $KEEP_RUN" -m "From the run's music-takes artifact, as data/music/make.json \"keep\" asked."
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
       - name: Host the deliveries (content-addressed, immutable)
         if: steps.req.outputs.host != ''
         working-directory: chicago/4d

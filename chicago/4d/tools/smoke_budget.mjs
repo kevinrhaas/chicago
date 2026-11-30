@@ -747,10 +747,19 @@ const COVERAGE = [
   // stop dated in the fire, or api.fire.set); the smoke body walks 1835 and never sets one.
   // tools/qa_city_fire_1871.mjs drives it at both viewports; tools/fire_1871.py holds the data.
   ['renderers/web/js/city-fire.js', NONE, 'the 1871 Great Fire as drawn: qa_city_fire_1871.mjs'],
+  // T-3891: the burnt buildings coming down in pieces; city-fire.js alone imports it.
+  ['renderers/web/js/fire-collapse.js', NONE, 'the burnt buildings coming down (T-3891): qa_city_fire_1871.mjs, qa_fire_collapse_t3891.mjs, test_fire_collapse.mjs'],
   ['renderers/web/js/fire-map.js', NONE, 'the 1871 Great Fire\u2019s map and clock: qa_city_fire_1871.mjs, fire_1871.py --check'],
   ['renderers/web/js/fire-mass.js', NONE, 'where a named structure\u2019s flames may stand (T-3802): qa_city_fire_1871.mjs --self-test'],
   ['renderers/web/js/fire-goods.js', NONE, 'the 1871 families\u2019 goods the fire burns (T-3751): qa_city_fire_1871.mjs, check_fire_jaunt.mjs'],
   ['data/fire/', NONE, 'the 1871 Great Fire\u2019s district and hours: fire_1871.py --check'],
+  // T-3895: the 1871 house lots mount only where a scene lists `lots` (1871); the smoke body
+  // walks 1835 and never loads them. tools/lay_1871_lots.py --check (check.sh) holds the data,
+  // tools/lot_shots_1871.mjs is its before-and-after camera.
+  ['renderers/web/js/lots-1871.js', NONE, 'the 1871 house lots as drawn (T-3895): lot_shots_1871.mjs'],
+  ['data/lots/', NONE, 'the 1871 house lots: lay_1871_lots.py --check'],
+  ['tools/lay_1871_lots.py', NONE, 'the 1871 house lots writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/lot_shots_1871.mjs', NONE, 'the 1871 house lots\u2019 before-and-after camera (T-3895), a diagnostic'],
   // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
   // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
   // the laid data, the timetable, the hours, the track cells and the car.

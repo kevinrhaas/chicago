@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/hnhnh/sounds/244926/",
+  "creator": "hnhnh",
+  "description": "Fire whoosh. Deep fat rapid fire increase. (diesel thrown on fire + pitch n EQ)",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-11-29",
+  "source_page_sha256": "fe2f53557f3cec5f514c0174a0ffa75ae11816cabcf8f751bd8e43c649519d3b",
+  "download_url": "https://cdn.freesound.org/previews/244/244926_3983630-hq.mp3",
+  "file_sha256": "f7c5e6618b15c4f07502d3ceb9ce52a9146401ce0f5b8acbf8c41c51e8030bfa",
+  "file_bytes": 91488,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}
