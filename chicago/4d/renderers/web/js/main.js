@@ -110,6 +110,7 @@ import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
+import { mountRing } from './instrument-ring.js';
 import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
@@ -2004,6 +2005,7 @@ function paintSoundToggle() {
     soundToggle.setAttribute('aria-label', on ? 'Mute audio' : 'Enable audio');
     soundToggle.title = on ? 'Mute audio' : 'Enable audio';
   }
+  api.ring?.paint({ sound: !isMuted(current, MUTE_KEYS.all), music: !isMuted(current, MUTE_KEYS.music) && !isMuted(current, MUTE_KEYS.all) });
   for (const k of muteKeys) {
     const muted = isMuted(current, k.key);
     k.el.setAttribute('aria-pressed', String(muted));
@@ -5257,6 +5259,9 @@ async function boot() {
         navigation.setCompassVisible(value);
       } else if (key === 'bugKey') {
         api.bugKey?.setShown(value);
+        api.ring?.apply(hud.settings.ring, value);
+      } else if (key === 'ring') {
+        api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
       } else if (key === 'overviewMap') {
@@ -8946,6 +8951,18 @@ async function boot() {
   });
   api.bugKey = mountBugKey({ doc: document, reports: bugs, capture: bugShot, steps: () => blackbox.box,
     shown: hud.settings.bugKey !== false });
+  // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
+  // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
+  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+    act: (id, app) => {
+      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
+      else if (app && navigatorUi?.has?.(app)) {
+        if (navigatorUi.app === app && navigatorUi.level > 0) navigatorUi.close();
+        else void navigatorUi.select(app, { focus: true });
+      }
+    } });
+  paintSoundToggle();
   // Use the usual arrival gate. Scene coverage and collision checks reject stale views;
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
