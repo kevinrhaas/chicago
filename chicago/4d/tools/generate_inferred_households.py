@@ -1018,7 +1018,7 @@ def structure_record(b: dict, datum: dict, prose: dict, hh_by_building: dict) ->
         build = ("Raised by the inferred-household programme. A better-evidenced named building "
                  "substitutes for this roof rather than standing beside it.")
         change = ("A tradesman's building of July 1835, of a kind the town's households needed. "
-                  "No source names it or who worked in it.")
+                  "No source records the building itself.")
         history = None
 
     spec_note = (f"Type-level choice within the {b['family']} band in the reconstruction "
