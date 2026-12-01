@@ -548,6 +548,8 @@ step "Overlapping seasonal tree rebuilds retain independent templates and live i
   node tools/test_tree_rebuilds.mjs
 step "1871 context shadows use the same confidence controls as their surfaces (T-3654)" \
   node tools/test_city_context_depth.mjs
+selftest "1871 grounds stay over the terrain and under the streets; walks are one surface a spot (T-3951)" \
+  node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
 step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
@@ -803,6 +805,14 @@ step "1871's horse railways are what lay_horse_railways_1871.py writes from thei
   python3 tools/lay_horse_railways_1871.py --check
 step "1871's horse railways: the cars' runs, timetable, hours, track cells and car hold (T-3806)" \
   node tools/test_horse_railway_1871.mjs
+step "1871's railways re-lay from their spec; every track ends at a depot, yard, turntable, bumper or the city's edge, and no building stands on one (T-3944)" \
+  python3 tools/lay_railways_1871.py --check
+step "1871's State Street viaduct: its street goes on under the high deck, its posts solid, its ramp still climbs (T-3944)" \
+  node tools/test_viaduct_walk_1871.mjs
+step "1871's trains are what lay_trains_1871.py writes from their spec onto the 1871 track (T-3945)" \
+  python3 tools/lay_trains_1871.py --check
+step "1871's trains: ways past the edge, the timetable read, the stock, none appearing in view, solid to the walker (T-3945)" \
+  node tools/test_trains_1871.mjs
 step "The town's riders and stabled saddle horses are what their layer writes: rounds on the worked streets, hours, seasons and stables (T-3560)" \
   node tools/lay_town_riders.mjs --check
 step "The two more 1904 carriages' rows are what their layer writes: lanes off the street grid, counter-clockwise, their coachmen, stops and finishes (T-3555)" \
@@ -821,10 +831,16 @@ step "The vessels' rows are what their layer writes: the 1835 schooners of the M
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
   node tools/test_vessels.mjs
+step "The 1871 grain elevators are what their table builds: places, forms, grades and notes (T-3946)" \
+  python3 tools/elevators_1871.py --check
+step "The 1871 photographic surface library is the maps its material.json names, hashed (T-3951)" \
+  python3 tools/photo_1871_textures.py --check
 step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
   python3 tools/lay_fleet_1871.py --check
 step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
   node tools/test_fleet_1871.mjs
+step "The 1871 river front is what its tool writes from the laid-out city: South Water Street's commission houses, the bank warehouses on dry ground clear of streets, quays, bridges and track, their hoist doors, derricks and freight, and the work places along the quays (T-3947)" \
+  python3 tools/build_river_front_1871.py --check
 step "A seated driver breathes, looks round and holds his reins, bounded and deterministic, on the real 1904 driver (T-1790)" \
   node tools/test_driver_life.mjs
 step "People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)" \
@@ -5086,6 +5102,17 @@ step "1871 house lots re-lay from the city and its households (T-3895)" \
 # crossings, the corners and the posts; the trees' check refuses each of those.
 selftest "1871 street furniture check refuses doorways, crossings and the through-path (T-3805)" \
   python3 tools/lay_1871_street_furniture.py --self-test
+
+# T-3951 (owner, 2026-12-01: "electrical lines to and from nowhere, dont let this happen"). Every
+# 1871 telegraph wire runs pole to pole, or from the Court House cupola to a standing building's
+# cornice; no span, pole or guy stands in or crosses any footprint the city stands up NOW (the
+# context rows, street walls, river front, landmarks and named structures); every dead end is guyed
+# and raked back; no pole leans past 3 degrees. Red after another layer moved buildings: re-run
+# tools/lay_1871_street_furniture.py and commit its two files.
+step "1871 telegraph wires run pole to pole, clear of every building (T-3951)" \
+  python3 tools/check_1871_wires.py
+selftest "1871 wire check refuses a wire to nowhere, a span or guy through a building and an unguyed end (T-3951)" \
+  python3 tools/check_1871_wires.py --self-test
 
 # T-3803. The shop signs round the 1871 jaunt stops carry firms of Edwards' 1871 directory at
 # their listed numbers: every firm sits on its face's parity and number span, every street's

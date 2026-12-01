@@ -60,7 +60,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "longshoreman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -105,7 +105,7 @@
     },
     {
      "label": "Work",
-     "value": "Longshoreman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1846 in Bohemia and came to Chicago about 1864. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, the schooner Eclipse at her quay on the main river."
+     "He was born about 1846 in Bohemia and came to Chicago about 1864. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, the schooner Eclipse at her quay on the main river."
     ]
    }
   },
@@ -144,7 +144,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "longshoreman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -189,7 +189,7 @@
     },
     {
      "label": "Work",
-     "value": "Longshoreman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
@@ -205,13 +205,181 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, the bark Fontenelle at her quay on the main river."
+     "He was born about 1852 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, the bark Fontenelle at her quay on the main river."
     ]
    }
   },
   {
    "id": "hh_1871_river_lake_street_bohemian_01_3",
    "name": "Josef Marek",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "25-25",
+    "low": 25,
+    "high": 25,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "freight handler",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 25",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Bohemia",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Bohemian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Freight handler",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "The bark Fontenelle at her quay on the main river",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1846 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, the bark Fontenelle at her quay on the main river."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_bohemian_01_4",
+   "name": "Matěj Veselý",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "freight handler",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 28",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Bohemia",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Bohemian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Freight handler",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A propeller at her quay on the main river",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1843 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the main river."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_lake_street_bohemian_01_5",
+   "name": "Josef Pospíšil",
    "relationship": "boarder",
    "grade": "reconstructed",
    "sources": [
@@ -289,175 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1846 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the main river."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_lake_street_bohemian_01_4",
-   "name": "Matěj Veselý",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "28-28",
-    "low": 28,
-    "high": 28,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "longshoreman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 28",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bohemia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Longshoreman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A canal boat at her quay on the main river",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1843 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the main river."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_lake_street_bohemian_01_5",
-   "name": "Josef Pospíšil",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "25-25",
-    "low": 25,
-    "high": 25,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "longshoreman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 25",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bohemia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Longshoreman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A three-masted schooner at her quay on the main river",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1846 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a three-masted schooner at her quay on the main river."
+     "He was born about 1846 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the main river."
     ]
    }
   },
@@ -530,7 +530,7 @@
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the main river",
+     "value": "A canal boat at her quay on the main river",
      "grade": "reconstructed"
     }
    ],
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a three-masted schooner at her quay on the main river."
+     "He was born about 1841 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the main river."
     ]
    }
   },
@@ -564,7 +564,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "freight handler",
+    "value": "longshoreman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Freight handler",
+     "value": "Longshoreman",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the main river",
+     "value": "A bark at her quay on the main river",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a schooner at her quay on the main river."
+     "He was born about 1835 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a bark at her quay on the main river."
     ]
    }
   },
@@ -648,7 +648,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "longshoreman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -693,12 +693,12 @@
     },
     {
      "label": "Work",
-     "value": "Longshoreman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the main river",
+     "value": "A bark at her quay on the main river",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1837 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a schooner at her quay on the main river."
+     "He was born about 1837 in Bohemia. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a bark at her quay on the main river."
     ]
    }
   }

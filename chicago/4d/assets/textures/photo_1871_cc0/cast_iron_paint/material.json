@@ -1,0 +1,50 @@
+{
+  "id": "cast_iron_paint",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "painted cast iron: a pale paint coat chipped and rust-spotted at its edges",
+  "tile_m": [
+    1.0,
+    1.0
+  ],
+  "source": {
+    "site": "ambientcg",
+    "asset": "PaintedMetal012",
+    "url": "https://ambientcg.com/view?id=PaintedMetal012",
+    "license": "CC0 1.0",
+    "originals_sha256": {
+      "PaintedMetal012_1K-JPG_Color.jpg": "5bbf442ed1e1d9f825ed7794102f37d5a5a6e81c7cefd58c4300770c2b18339a",
+      "PaintedMetal012_1K-JPG_NormalGL.jpg": "c10fdf2ff3f34d0bb67eebf83f38c981178364cb70529f0354d3fc33997b0dea",
+      "PaintedMetal012_1K-JPG_Roughness.jpg": "4474096e77d3cb223cdaf7d7b4b4164ac193818ef74fd79dcceeb4ce3ee190e9"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.85, gain 1.0, contrast flattened 0.55, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    213.3,
+    212.9,
+    212.8
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "cast_iron_paint_basecolor.jpg",
+      "bytes": 130606,
+      "sha256": "2ce7a9727e84b53516c88c635917030b8833d00ba93de398263e7dc471cdbd48"
+    },
+    "normal_gl": {
+      "file": "cast_iron_paint_normal_gl.jpg",
+      "bytes": 197402,
+      "sha256": "c3cd1ce4d3abde628662846a64c400407abbec01c0f211b665ca5fa9481b061e"
+    },
+    "roughness": {
+      "file": "cast_iron_paint_roughness.jpg",
+      "bytes": 50239,
+      "sha256": "6a199a42db2bd0a19250fde9ad9c7c268ef25e7645aa08b56c558a6c43476e1e"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

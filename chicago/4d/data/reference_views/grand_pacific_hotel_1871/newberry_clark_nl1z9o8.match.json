@@ -1,0 +1,45 @@
+{
+  "structure_id": "grand_pacific_hotel_1871",
+  "view": "newberry_clark_nl1z9o8",
+  "glb": "assets/gltf/grand_pacific_hotel_1871__hotel_shell_1871.glb",
+  "glb_sha256": "fbdda24d8a129f4ae288ba3b62b2033348a923d81a3d605df0eb37ea56b04f6a",
+  "camera_sha256": "eff9529c5396a016bc66fb2ba50be22a31c10507c2a33de4e5427c92fb0b9cab",
+  "photo_sha256": "76f4f5bf54506402a9c05c1d300e211bb7d5309f5583ff22d90fdaba5d2b3ccd",
+  "side_by_side": "docs/RESEARCH/photo-match/grand_pacific_hotel_1871/newberry_clark_nl1z9o8-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The ground storey was a row of round arches; the photograph shows square stone piers carrying shop fronts, now built so",
+      "status": "fixed"
+    },
+    {
+      "what": "The Jackson Street entrance stood in the middle of the front; the photograph puts its pavilion, with three tall round arches in its second storey, about 18 m west of the Clark Street corner, where it now stands",
+      "status": "fixed"
+    },
+    {
+      "what": "Storey heights: the pavilion's broken top at about 28 m and the corner's ground-storey line at about 6 m read through the solved camera, which the model's 6.4 m ground storey and 28.2 m pavilion cornice meet",
+      "status": "fixed"
+    },
+    {
+      "what": "The pavilions' mansards drew as open wire outlines over the roof (each pavilion only 0.9 m deep, too shallow for its mansard); the pavilions now run 9.5 m back into the block and their mansards close",
+      "status": "fixed"
+    },
+    {
+      "what": "The corner and the pavilion sit up to about 20 px off their places in the print (the camera fits 1.8 px on six points, but the far ends are read through trees)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The corner pavilion's top: the photograph's corner stack is broken at about 25 m; the model's pavilion rises to 28.2 m and its mansard",
+      "status": "not shown"
+    },
+    {
+      "what": "The main block's upper storeys between the corner and the entrance pavilion, its roof, mansards, chimneys and the porches: fallen or burnt in the ruin",
+      "status": "not shown"
+    },
+    {
+      "what": "The bare trees, the rubble and the street in front",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

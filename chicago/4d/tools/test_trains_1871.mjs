@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+/** T-3945: the 1871 trains (renderers/web/js/trains-1871.js and data/transport/trains_1871.json,
+ * written by tools/lay_trains_1871.py from data/transport/trains_1871_spec.json).
+ *
+ * Holds: every source the file names resolves; every road with a way has the trains its time-table
+ * reads; each way starts at its depot's stop and ends past the terrain's edge; the run tables start
+ * and stop where they should; a mounted layer places its trains from the clock, shows none where the
+ * eye can see one appear, keeps the standing cars, and is solid to the walker; the stock's shapes are
+ * small enough to draw by the hundred. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { registerHooks } from 'node:module';
+
+const here = new URL('../', import.meta.url);
+const vendor = new URL('renderers/web/vendor/three-0.185.1/', here).href;
+registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: vendor + 'three.module.js', shortCircuit: true }
+  : s.startsWith('three/addons/') ? { url: vendor + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c) });
+const THREE = await import(vendor + 'three.module.js');
+const T = await import(new URL('renderers/web/js/trains-1871.js', here).href);
+
+const doc = JSON.parse(fs.readFileSync(new URL('data/transport/trains_1871.json', here), 'utf8'));
+const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', here), 'utf8'));
+
+// sources resolve
+for (const id of doc.sources) assert.ok(fs.existsSync(new URL(`data/sources/${id}.json`, here)), id);
+
+// every way runs from its depot's stop to past the terrain's edge
+const ext = ctx.extent;
+for (const [rid, r] of Object.entries(doc.routes)) for (const d of ['out', 'in']) {
+  const w = { ...r[d], ...doc.ways[r[d].way] }, end = w.pts.at(-1);
+  const outside = end[0] < ext.e[0] || end[0] > ext.e[1] || end[1] < ext.n[0] || end[1] > ext.n[1];
+  // a way the drawn track stops short of the city's edge ends at a portal, which the file reports
+  if (w.portal) assert.ok(doc.problems.some(p => p.startsWith(`${rid} ${d}:`)), `${rid} ${d}: its portal is reported`);
+  else {
+    assert.ok(outside, `${rid} ${d}: the way ends past the terrain's edge (${end})`);
+    assert.ok(w.city_end_s > 0 && w.city_end_s < w.length_m, `${rid} ${d}: it leaves the city limits on its way`);
+  }
+  assert.equal(w.pts.length, w.y.length, `${rid} ${d}: a height per point`);
+}
+// the trips: each road's read trains are there, each consist starts with a locomotive and its tender
+const read = doc.trips.filter(x => x.basis === 'read');
+assert.ok(read.length >= 8, 'the time-table read is laid');
+for (const x of doc.trips) {
+  assert.ok(doc.routes[x.road], `${x.id}: its road has a way`);
+  assert.deepEqual(x.consist.slice(0, 2), ['loco', 'tender'], `${x.id}: a locomotive and its tender lead`);
+  assert.ok(x.t >= 0 && x.t < 1440);
+}
+
+// run tables
+const tb = T.runTable(0, 1000, () => 5, { accel: 0.25, brake: 0.35, fromRest: true, toRest: true });
+assert.equal(tb.sAt(0), 0); assert.equal(tb.sAt(tb.T + 1), 1000);
+assert.ok(tb.T > 200 && tb.T < 260, `a 1 km run at 5 m/s takes ${tb.T.toFixed(0)} s`);
+assert.ok(Math.abs(tb.speedAt(tb.T / 2) - 5) < 0.01);
+assert.equal(T.daySpan(86000, 400), 800);
+
+// the stock
+const sizes = {};
+for (const [k, f] of Object.entries({ loco: T.locoGeometry, tender: T.tenderGeometry, coach: () => T.coachGeometry(), box: T.boxGeometry,
+  flat: () => T.flatGeometry('lumber'), driver: T.driverGeometry, far: T.locoFarGeometry })) {
+  const g = f();
+  const tris = g.getAttribute('position').count / 3;
+  sizes[k] = tris;
+  assert.ok(g.getAttribute('aLivery') && g.getAttribute('color') && g.getAttribute('_confidence'), `${k}: its attributes`);
+  g.computeBoundingBox();
+  if (k === 'loco') assert.ok(g.boundingBox.max.y > 4.2 && g.boundingBox.max.y < 4.8, `the stack's top ${g.boundingBox.max.y}`);
+  if (k === 'coach') assert.ok(Math.abs(g.boundingBox.max.z - doc.stock.coach.length_m / 2) < 0.2, 'the coach is its length');
+}
+assert.ok(sizes.loco < 4000 && sizes.coach < 2500 && sizes.box < 1500, `triangles ${JSON.stringify(sizes)}`);
+
+// a mounted layer, at 4 p.m., the eye over the Great Central Depot looking south
+const layer = await T.mountTrains1871({ dataBase: new URL('data/', here), doc, hour: () => 16, document: null });
+const cam = new THREE.PerspectiveCamera(60, 1.6, 0.5, 28000);
+const gc = doc.stations.find(s => s.id === 'great_central');
+cam.position.set(gc.e - 80, 40, -(gc.n + 120)); cam.lookAt(gc.e, 3, -(gc.n - 400)); cam.updateMatrixWorld();
+layer.update(0.016, cam);
+let snap = layer.snapshot();
+assert.ok(snap.shown.length > 0, 'trains are on the road at four o\'clock');
+assert.ok(snap.drawn['trains:far'] + snap.drawn['trains:box'] > 100, 'the standing cars are drawn');
+const before = new Set(snap.shown.map(x => x.id));
+// an hour on, a minute at a time: nothing new is shown where the eye looks
+const seen = [];
+for (let i = 0; i < 3600; i++) {
+  layer.update(1, cam);
+  const s = layer.snapshot();
+  for (const x of s.shown) if (!before.has(x.id)) {
+    before.add(x.id);
+    const v = new THREE.Vector3(x.at[0], 4, -x.at[1]).project(cam);
+    const d = Math.hypot(x.at[0] - cam.position.x, x.at[1] + cam.position.z);
+    seen.push({ id: x.id, inView: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 && d < T.VANISH_M });
+  }
+}
+assert.ok(seen.length > 0, 'more trains come on in an hour');
+assert.ok(seen.every(x => !x.inView), `no train appears in view: ${JSON.stringify(seen.filter(x => x.inView))}`);
+snap = layer.snapshot();
+const moving = snap.shown.filter(x => x.speed > 0.5);
+assert.ok(moving.length > 0, 'some are running');
+// solid: a standing car pushes the walker
+const car = doc.standing[0];
+assert.ok(layer.bodiesNear(car.e, car.n, 2.5, 3.2, 5).length > 0, 'a standing car is solid');
+assert.equal(layer.bodiesNear(car.e + 50, car.n + 50, 2.5, 3.2, 5).filter(b => Math.hypot(b.e - car.e - 50, b.n - car.n - 50) < 1).length, 0);
+// the switching engine under the State Street viaduct: always at work, and past the viaduct every few minutes
+for (const l of doc.locals ?? []) {
+  assert.ok(l.b_s - l.a_s > 20 && l.pts.length === l.y.length, `${l.id}: its beat`);
+  const passes = [];
+  for (let c = 16 * 3600; c < 16 * 3600 + 1200; c += 5) {
+    layer.setClock(c); layer.update(0, cam);
+    const x = layer.snapshot().shown.find(t => t.id === l.id);
+    assert.ok(x, `${l.id} is always shown`);
+    if (l.id === 'cnw_north_water' && Math.abs(x.at[0] - 824) < 30 && Math.abs(x.at[1] - 196) < 30) passes.push(c);
+  }
+  if (l.id === 'cnw_north_water') {
+    const gaps = passes.slice(1).map((c, i) => c - passes[i]).filter(g => g > 5);
+    assert.ok(passes.length > 0 && Math.max(0, ...gaps) <= 300, `${l.id}: its head is by the viaduct every few minutes (${gaps})`);
+  }
+}
+layer.dispose();
+console.log(`trains 1871: ${Object.keys(doc.routes).length} roads, ${doc.trips.length} trips (${read.length} read), ${doc.standing.length} standing cars, ${doc.locals?.length ?? 0} switching engines; `
+  + `${seen.length} trains came on unseen in an hour; triangles ${JSON.stringify(sizes)}`);

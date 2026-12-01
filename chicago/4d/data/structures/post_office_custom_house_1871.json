@@ -99,9 +99,9 @@
          45.72
         ],
         "storeys": [
-         5.6,
-         5.55,
-         7.7
+         5.85,
+         5.85,
+         7.1
         ],
         "wall": "limestone",
         "belts": [
@@ -114,7 +114,8 @@
         "cornice": {
          "kind": "bracketed",
          "proj": 1.2,
-         "brackets": 0.7
+         "brackets": 0.7,
+         "dentils": 0.32
         },
         "roof": {
          "kind": "flat",
@@ -179,9 +180,9 @@
          "E": {
           "bays": {
            "at": [
-            1.82,
-            5.49,
-            8.85,
+            2.45,
+            5.75,
+            9.05,
             14.24,
             19.5,
             25.0,
@@ -281,7 +282,7 @@
          }
         },
         "confidence": "inferred",
-        "note": "Three storeys of stone over a rusticated ground storey, round-arched windows with hoods above it, a bracketed cornice, the corner pavilion with the Monroe Street door, as Andreas's engraving shows it; the heights read through its camera. The north and west walls, which faced the open courts (Andreas vol. 2, p. 385), are not in the picture and are given the same windows."
+        "note": "Three storeys of stone over a rusticated ground storey, round-arched windows with hoods above it, a bracketed cornice, the corner pavilion with the Monroe Street door, as Andreas's engraving shows it; the heights read through its camera. The north and west walls, which faced the open courts (Andreas vol. 2, p. 385), are not in the picture and are given the same windows. T-3949: the storeys re-read off Carbutt's photograph No. 68 through its fitted camera (5.85, 5.85 and 7.1 m to the wall head, where the engraving had drawn the top storey taller), and the Dearborn Street front's first three bays moved to where it shows them."
        }
       ],
       "chimneys": [
@@ -294,29 +295,32 @@
         "h": 3.4,
         "w": 1.8,
         "d": 1.1,
-        "material": "stone_trim"
+        "material": "stone_trim",
+        "cap": true
        },
        {
         "at": [
-         18.6,
+         16.5,
          1.4
         ],
         "z0": 18.85,
         "h": 3.4,
         "w": 1.8,
         "d": 1.1,
-        "material": "stone_trim"
+        "material": "stone_trim",
+        "cap": true
        },
        {
         "at": [
          22.9,
-         13.5
+         8.6
         ],
         "z0": 18.85,
         "h": 3.4,
         "w": 1.1,
         "d": 1.8,
-        "material": "stone_trim"
+        "material": "stone_trim",
+        "cap": true
        },
        {
         "at": [
@@ -327,7 +331,8 @@
         "h": 3.4,
         "w": 1.1,
         "d": 1.8,
-        "material": "stone_trim"
+        "material": "stone_trim",
+        "cap": true
        },
        {
         "at": [
@@ -338,7 +343,8 @@
         "h": 3.4,
         "w": 1.1,
         "d": 1.8,
-        "material": "stone_trim"
+        "material": "stone_trim",
+        "cap": true
        },
        {
         "at": [
@@ -349,7 +355,8 @@
         "h": 3.4,
         "w": 1.1,
         "d": 1.8,
-        "material": "stone_trim"
+        "material": "stone_trim",
+        "cap": true
        }
       ],
       "flagpoles": [
@@ -362,12 +369,54 @@
         "h": 8.0
        }
       ],
-      "note": "The fronts read off the engraving in Andreas (vol. 2, p. 385): Monroe Street at left, five bays with the corner pavilion and its door; Dearborn Street at right, the pavilion's three bays and six more. 'Three stories and basement, built of Lemont stone' (Nash, p. 731)."
+      "note": "The fronts read off the engraving in Andreas (vol. 2, p. 385): Monroe Street at left, five bays with the corner pavilion and its door; Dearborn Street at right, the pavilion's three bays and six more. 'Three stories and basement, built of Lemont stone' (Nash, p. 731). T-3949, from Carbutt's stereograph No. 68 (LC-DIG-stereo-1s12362): the storey heights, the dentilled cornice, the chimneys' places and their capped tops, the steps at the Monroe Street door, the areaway railing and the gas lamp on the Dearborn Street walk.",
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 20.4,
+        "s1": 22.9,
+        "n": 4,
+        "rise": 0.17,
+        "tread": 0.32,
+        "confidence": "attested",
+        "note": "The four steps up to the Monroe Street door, in Carbutt's photograph No. 68.",
+        "sources": [
+         "loc_stereo_1s12362_post_office"
+        ]
+       }
+      ],
+      "railings": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 0.4,
+        "s1": 19.9,
+        "z": 0.0,
+        "h": 0.9,
+        "d": 1.4,
+        "kind": "iron",
+        "confidence": "inferred",
+        "note": "The iron railing round the areaway in front of the Monroe Street front's basement windows, which the photograph shows low along the walk; its line 1.4 m out is read through the camera."
+       }
+      ],
+      "lamps": [
+       {
+        "at": [
+         28.4,
+         3.6
+        ],
+        "h": 3.4,
+        "confidence": "inferred",
+        "note": "The gas lamp on the Dearborn Street walk in front of the Post Office, in Carbutt's photograph; its place on the walk is read through the camera to about a metre."
+       }
+      ]
      },
      "confidence": "inferred",
      "sources": [
       "andreas_1885_v2_davis_landmark_plates",
-      "andreas_1885_v2"
+      "andreas_1885_v2",
+      "loc_stereo_1s12362_post_office"
      ],
      "note": "The fronts read off the engraving in Andreas (vol. 2, p. 385): Monroe Street at left, five bays with the corner pavilion and its door; Dearborn Street at right, the pavilion's three bays and six more. 'Three stories and basement, built of Lemont stone' (Nash, p. 731)."
     },

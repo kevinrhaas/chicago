@@ -1488,9 +1488,7 @@
    "id": "central_elevator_a_1871",
    "name": "Illinois Central Elevator A",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1522,15 +1520,14 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/central_elevator_a_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "central_elevator_b_1871",
    "name": "Illinois Central Elevator B",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1562,15 +1559,14 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "form_note": "The one elevator spared in the burnt district (Andreas)."
+   "form_note": "The one elevator spared in the burnt district (Andreas).",
+   "note": "Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/central_elevator_b_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "galena_elevator_1871",
    "name": "Galena Elevator",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1599,15 +1595,13 @@
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "note": "Andreas puts it on North Water Street; the spot along the street is this project's choice."
+   "note": "Andreas puts it on North Water Street; the spot along the street is this project's choice. Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/galena_elevator_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "munger_armour_elevator_1871",
    "name": "Munger & Armour's Elevator",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1635,15 +1629,76 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/munger_armour_elevator_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
+  },
+  {
+   "id": "adams_mills_1871",
+   "name": "The Adams Mills (B. Adams & Co.)",
+   "kind": "building",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     658.2,
+     158.3
+    ],
+    "bearing": 0.0,
+    "basis": "between the river and North Water Street, 'about eighty feet west of Dearborn Avenue' (Andreas vol. 2, p. 333): its east wall 80 feet (24.4 m) west of North Dearborn's west line on the 1871 plan (the street's centre at e 698, 13 m wide), its 60-foot front on North Water Street's line (n 191 on the plan, at LaSalle) and its rear addition toward the river"
+   },
+   "where": "the river lot between North Water Street and the river, about eighty feet west of North Dearborn Street",
+   "kind_words": "A flour mill",
+   "form": {
+    "blocks": [
+     [
+      0,
+      12.19,
+      18.29,
+      27.43,
+      14.4
+     ],
+     [
+      0,
+      -13.72,
+      18.29,
+      24.38,
+      11.0
+     ]
+    ],
+    "mat": "brick",
+    "rise": 2.5,
+    "stacks": [
+     [
+      6.0,
+      -20.0,
+      24.0,
+      1.6
+     ]
+    ]
+   },
+   "form_note": "A four-storey brick mill sixty by ninety feet on North Water Street with an addition sixty by eighty feet behind it toward the river (Andreas); the addition's three storeys, the low roofs and the boiler stack are reconstructed.",
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Board of Trade, p. 333 (B. Adams & Co.): 'In 1852 ... the Adams Mills were erected between the river and North Water Street, and about eighty feet west of Dearborn Avenue. The buildings consisted of a four-story brick building, sixty by ninety feet in size, with an addition of sixty by eighty feet, in the rear. The mills were in close proximity to the track and the grain elevators of the Galena & Chicago Union Railroad. Their river front afforded equal advantages for receiving or shipping'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "The Board of Trade, p. 334: 'When that wide-spread calamity came upon them, these, with five other mills, were swept away ... During the last year of their existence, the Adams Mills manufactured 30,473 barrels of flour'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "inferred",
+   "burned_1871": true,
+   "note": "Placed by T-3946 (owner's report 2026-12-01: T-3859's Galena elevator massing had stood across North Dearborn's line to the river). The view down North Dearborn ends at North Water Street with the mill on its river lot beyond, west of the street's line. Its height to the eave (3.6 m a storey) and which end faces the street are this project's."
   },
   {
    "id": "wheeler_elevator_franklin_1871",
    "name": "Hiram Wheeler's Elevator",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "main_stem",
     "near": [
@@ -1671,15 +1726,14 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/wheeler_elevator_franklin_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "national_elevator_1871",
    "name": "National Elevator",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "south_branch",
     "near": [
@@ -1707,15 +1761,14 @@
    "grade": "inferred",
    "position_grade": "inferred",
    "form_grade": "reconstructed",
-   "burned_1871": true
+   "burned_1871": true,
+   "note": "Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/national_elevator_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "rock_island_elevator_a_1871",
    "name": "Rock Island Elevator A",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "south_branch",
     "near": [
@@ -1743,15 +1796,13 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "Andreas names the elevator, not its place; it is set on the South Branch as the elevators stood."
+   "note": "Andreas names the elevator, not its place; it is set on the South Branch as the elevators stood. Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/rock_island_elevator_a_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "rock_island_elevator_b_1871",
    "name": "Rock Island Elevator B",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "south_branch",
     "near": [
@@ -1779,15 +1830,13 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "Andreas names the elevator, not its place; it is set on the South Branch as the elevators stood."
+   "note": "Andreas names the elevator, not its place; it is set on the South Branch as the elevators stood. Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/rock_island_elevator_b_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "armour_dole_elevator_1871",
    "name": "Armour, Dole & Co.'s Elevator",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "south_branch",
     "near": [
@@ -1815,15 +1864,13 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "Andreas names the firm's elevators, not their place; set on the South Branch as the elevators stood."
+   "note": "Andreas names the firm's elevators, not their place; set on the South Branch as the elevators stood. Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/armour_dole_elevator_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "illinois_river_elevator_1871",
    "name": "Illinois River Elevator",
    "kind": "elevator",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "river": "south_branch",
     "near": [
@@ -1846,7 +1893,8 @@
    ],
    "grade": "inferred",
    "position_grade": "reconstructed",
-   "form_grade": "reconstructed"
+   "form_grade": "reconstructed",
+   "note": "Withdrawn from 1871 by T-3946 (2026-12-01): the elevator is built as its own structure, data/structures/illinois_river_elevator_1871.json (tools/elevators_1871.py), to the 1859 Harper's engraving of the Central elevators and Carbutt's photograph of the North-Western's; this generic massing is kept as the record of its first reading."
   },
   {
    "id": "oriental_mills_1871",
@@ -2652,8 +2700,12 @@
     "d": 110,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2686,8 +2738,12 @@
     "d": 110,
     "eave": 6.5,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2708,20 +2764,24 @@
    ],
    "at": {
     "local": [
-     1334.8,
-     36.3
+     1333.36,
+     36.72
     ],
     "bearing": 16.31,
     "basis": "on the depot grounds, west of the first, north of the passenger depot"
    },
    "where": "the depot grounds at the river's mouth",
    "form": {
-    "w": 20,
+    "w": 17,
     "d": 96,
     "eave": 6.5,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2789,8 +2849,12 @@
     "d": 130,
     "eave": 6.5,
     "rise": 3,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "ruger_1868_chicago_panorama",
@@ -2858,8 +2922,12 @@
     "d": 115,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": -1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2891,8 +2959,12 @@
     "d": 236.2,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": -1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -2924,8 +2996,12 @@
     "d": 231.3,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": -1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -4084,20 +4160,24 @@
    ],
    "at": {
     "local": [
-     -90.79,
-     -610.66
+     -89.31,
+     -610.44
     ],
     "bearing": 171.42,
     "basis": "along the South Branch's west bank from Madison Street to Monroe Street, 4.5 m back from the plan's quays"
    },
    "where": "the river bank, Madison Street to Adams Street, the West Side",
    "form": {
-    "w": 20,
+    "w": 17,
     "d": 114.3,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -4134,8 +4214,12 @@
     "d": 120.3,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -4213,8 +4297,12 @@
     "d": 110,
     "eave": 7,
     "rise": 3.5,
-    "mat": "brick"
+    "mat": "brick",
+    "freight": {
+     "track_side": 1
+    }
    },
+   "form_note": "Drawn as the type of the 1860s railway freight house (T-3947, L-1871-river-front-3947): one long house under a low gable with a ventilating monitor along its ridge, a row of great door openings over a car-floor platform on its track side, wagon doors over a raised platform under a pent roof on its team side, a wide door and a name board in each gable end. No picture of this house was found; its bays, doors and platforms are this project's.",
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
@@ -9107,313 +9195,573 @@
     "parts": [
      [
       "box",
-      2.5,
-      -17.5,
+      2.4,
+      -16.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
-      -17.5,
+      2.4,
+      -13.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      2.5,
-      -12.5,
+      2.4,
+      -10.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
-      -12.5,
-      0,
-      0.35,
-      4.2,
-      0.35,
-      "lumber"
-     ],
-     [
-      "box",
-      2.5,
+      2.4,
       -7.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
+      2.4,
+      -4.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      -1.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      1.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      4.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      7.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      10.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      13.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      2.4,
+      16.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      4.4,
+      -16.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      4.4,
+      -13.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      4.4,
+      -10.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      4.4,
       -7.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      2.5,
-      -2.5,
+      4.4,
+      -4.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
-      -2.5,
+      4.4,
+      -1.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      2.5,
-      2.5,
+      4.4,
+      1.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
-      2.5,
+      4.4,
+      4.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      2.5,
+      4.4,
       7.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
+      4.4,
+      10.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      4.4,
+      13.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      4.4,
+      16.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      -16.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      -13.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      -10.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      -7.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      -4.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      -1.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      1.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
+      4.5,
+      0,
+      0.3,
+      3.35,
+      0.3,
+      "lumber"
+     ],
+     [
+      "box",
+      6.4,
       7.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      2.5,
-      12.5,
+      6.4,
+      10.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
-      12.5,
+      6.4,
+      13.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      2.5,
-      17.5,
+      6.4,
+      16.5,
       0,
-      0.35,
-      4.2,
-      0.35,
+      0.3,
+      3.35,
+      0.3,
       "lumber"
      ],
      [
       "box",
-      5.5,
-      17.5,
+      2.4,
       0,
-      0.35,
-      4.2,
-      0.35,
+      3.05,
+      0.34,
+      0.3,
+      34.0,
+      "timber_grey"
+     ],
+     [
+      "box",
+      4.4,
+      0,
+      3.05,
+      0.34,
+      0.3,
+      34.0,
+      "timber_grey"
+     ],
+     [
+      "box",
+      6.4,
+      0,
+      3.05,
+      0.34,
+      0.3,
+      34.0,
+      "timber_grey"
+     ],
+     [
+      "box",
+      4.4,
+      0,
+      3.35,
+      4.9,
+      0.25,
+      36.0,
       "lumber"
      ],
      [
       "box",
-      4.0,
-      0.0,
-      4.2,
-      4.0,
-      0.35,
+      6.8,
+      0,
+      3.6,
+      0.12,
+      0.5,
       36.0,
       "timber_grey"
      ],
      [
       "box",
+      7.45,
+      -12,
+      3.2,
+      1.1,
+      0.12,
+      1.6,
+      "iron_dark"
+     ],
+     [
+      "box",
+      7.45,
+      -6,
+      3.2,
+      1.1,
+      0.12,
+      1.6,
+      "iron_dark"
+     ],
+     [
+      "box",
+      7.45,
+      0,
+      3.2,
+      1.1,
+      0.12,
+      1.6,
+      "iron_dark"
+     ],
+     [
+      "box",
+      7.45,
+      6,
+      3.2,
+      1.1,
+      0.12,
+      1.6,
+      "iron_dark"
+     ],
+     [
+      "box",
+      7.45,
+      12,
+      3.2,
+      1.1,
+      0.12,
+      1.6,
+      "iron_dark"
+     ],
+     [
+      "pyramid",
+      4.2,
+      -6.5,
+      3.6,
+      3.8,
+      1.5,
+      7.0,
+      "iron_dark"
+     ],
+     [
+      "pyramid",
+      4.2,
+      3.5,
+      3.6,
+      3.8,
+      1.7,
+      8.0,
+      "iron_dark"
+     ],
+     [
+      "pyramid",
+      4.2,
+      12.5,
+      3.6,
+      3.6,
+      1.3,
+      6.0,
+      "iron_dark"
+     ],
+     [
+      "box",
+      4.4,
+      -14.2,
+      3.6,
       4.0,
-      -6.0,
-      4.55,
-      4.0,
-      2.6,
-      10.0,
+      2.4,
+      3.6,
       "timber_grey"
      ],
      [
       "gable",
+      4.4,
+      -14.2,
+      6.0,
+      4.4,
+      1.1,
       4.0,
-      -6.0,
-      7.15,
-      4.0,
-      1.2,
-      10.0,
       "roof_dark"
      ],
      [
       "box",
-      -2.5,
-      -14.0,
-      0.0,
-      8.0,
-      0.6,
-      11.2,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -2.5,
-      -14.0,
-      0.6,
-      6.24,
-      0.6,
-      8.74,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -2.5,
-      -14.0,
+      4.4,
+      -14.2,
+      6.4,
+      0.3,
       1.2,
-      4.48,
-      0.6,
-      6.27,
+      0.3,
+      "brick_dark"
+     ],
+     [
+      "pyramid",
+      -2.6,
+      -12.0,
+      0,
+      7.5,
+      2.4,
+      10.0,
       "iron_dark"
      ],
      [
-      "box",
-      -2.5,
-      -14.0,
-      1.8,
-      2.72,
-      0.6,
-      3.81,
-      "iron_dark"
-     ],
-     [
-      "box",
+      "pyramid",
       -3.0,
-      0.0,
-      0.0,
-      9.0,
-      0.7,
-      12.6,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -3.0,
-      0.0,
-      0.7,
-      7.02,
-      0.7,
-      9.83,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -3.0,
-      0.0,
-      1.4,
-      5.04,
-      0.7,
-      7.06,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -3.0,
-      0.0,
-      2.1,
-      3.06,
-      0.7,
-      4.28,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -2.0,
-      13.0,
-      0.0,
-      7.0,
-      0.5,
-      9.8,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -2.0,
-      13.0,
-      0.5,
-      5.46,
-      0.5,
-      7.64,
-      "iron_dark"
-     ],
-     [
-      "box",
-      -2.0,
-      13.0,
       1.0,
-      3.92,
-      0.5,
-      5.49,
+      0,
+      8.5,
+      2.8,
+      12.0,
+      "iron_dark"
+     ],
+     [
+      "pyramid",
+      -2.2,
+      13.0,
+      0,
+      6.5,
+      2.0,
+      8.5,
       "iron_dark"
      ],
      [
       "box",
-      -2.0,
-      13.0,
-      1.5,
-      2.38,
-      0.5,
-      3.33,
-      "iron_dark"
+      1.6,
+      17.6,
+      0,
+      0.12,
+      3.6,
+      0.12,
+      "timber_grey"
+     ],
+     [
+      "box",
+      1.6,
+      18.6,
+      0,
+      0.12,
+      3.6,
+      0.12,
+      "timber_grey"
      ]
     ]
    },
@@ -9430,7 +9778,7 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "form_note": "A timber trestle with a deck along the track and a chute shed on it, and the coal heaped on the ground beside it.",
+   "form_note": "A raised coal platform of the period: a plank deck on three rows of posts at a tender's height beside the engine track, coal heaped on it and shovelled down over hinged iron aprons into the tenders, the stock pile on the ground behind, a coal-heavers' shanty at its south end (T-3944). Its size and the heaps are this project's.",
    "note": "Every engine terminal of the time kept coal for its locomotives at hand; the Illinois Central burned coal by the 1860s. Its place and size here are this project's.",
    "burned_1871": true
   },
@@ -9457,83 +9805,363 @@
     "parts": [
      [
       "box",
-      -2.2,
-      -2.2,
+      -2.5,
+      -2.5,
       0,
-      0.4,
+      0.36,
       6.0,
-      0.4,
+      0.36,
       "lumber"
      ],
      [
       "box",
-      -2.2,
-      2.2,
+      -2.5,
+      2.5,
       0,
-      0.4,
+      0.36,
       6.0,
-      0.4,
+      0.36,
       "lumber"
      ],
      [
       "box",
-      2.2,
-      -2.2,
+      2.5,
+      -2.5,
       0,
-      0.4,
+      0.36,
       6.0,
-      0.4,
+      0.36,
       "lumber"
      ],
      [
       "box",
-      2.2,
-      2.2,
+      2.5,
+      2.5,
       0,
-      0.4,
+      0.36,
       6.0,
-      0.4,
+      0.36,
       "lumber"
      ],
      [
       "box",
       0,
-      0,
-      6.0,
-      6.2,
-      0.3,
-      6.2,
+      -2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
       "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      1.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      1.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      -2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      2.5,
+      3.9,
+      5.36,
+      0.22,
+      0.22,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      2.5,
+      0,
+      3.9,
+      0.22,
+      0.22,
+      5.36,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      0,
+      5.6,
+      0.3,
+      5.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.7,
+      7.6,
+      0.3,
+      7.6,
+      "timber_grey"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      0.3,
+      0.3,
+      7.2,
+      "lumber"
+     ],
+     [
+      "box",
+      0,
+      0,
+      5.4,
+      7.2,
+      0.3,
+      0.3,
+      "lumber"
      ],
      [
       "cylinder",
       0,
       0,
-      6.3,
+      6.0,
       7.0,
-      4.6,
+      4.8,
       7.0,
-      "timber_grey"
+      "lumber"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      6.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      7.75,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      8.5,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      9.25,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.0,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.6,
+      7.1,
+      0.09,
+      7.1,
+      "iron_dark"
+     ],
+     [
+      "cylinder",
+      0,
+      0,
+      10.8,
+      7.5,
+      0.2,
+      7.5,
+      "roof_dark"
      ],
      [
       "pyramid",
       0,
       0,
-      10.9,
-      7.4,
-      1.4,
-      7.4,
+      11.0,
+      7.3,
+      1.9,
+      7.3,
       "roof_dark"
      ],
      [
       "box",
-      4.4,
       0,
-      6.6,
+      0,
+      12.9,
+      0.25,
+      0.6,
+      0.25,
+      "iron_dark"
+     ],
+     [
+      "box",
+      4.6,
+      0,
+      7.2,
       2.6,
+      0.42,
+      0.42,
+      "iron_dark"
+     ],
+     [
+      "box",
+      5.8,
+      0,
+      6.5,
+      0.36,
+      0.7,
+      0.36,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.6,
+      0.12,
+      2.4,
+      0.12,
+      "iron_dark"
+     ],
+     [
+      "box",
+      3.4,
+      0,
+      7.0,
       0.4,
+      0.6,
       0.4,
       "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -1.2,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -3.75,
+      -0.6,
+      0,
+      0.08,
+      10.8,
+      0.08,
+      "iron_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      0,
+      3.2,
+      2.6,
+      3.6,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      -1.0,
+      -6.0,
+      2.6,
+      3.2,
+      1.1,
+      3.6,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -1.0,
+      -6.0,
+      3.2,
+      0.3,
+      1.4,
+      0.3,
+      "brick_dark"
      ]
     ]
    },
@@ -9550,7 +10178,7 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "form_note": "A round wooden tank on a timber tower, under a low conical roof, its spout swung over the track.",
+   "form_note": "A tank of upright staves in iron hoops on a timber tower of four posts tied with girts, a low conical roof, its spout on a counterweighted arm swung over the track, a ladder up its side and a small pump house at its foot (T-3944). The period's water station in kind; its size, the hoops' spacing and the pump house are this project's.",
    "note": "A locomotive took water at every terminal; the tank's place and size here are this project's.",
    "burned_1871": true
   },
@@ -9580,8 +10208,28 @@
       -16.87,
       0.0,
       0,
-      2.4,
-      0.95,
+      2.6,
+      0.32,
+      62.0,
+      "lumber"
+     ],
+     [
+      "box",
+      -18.12,
+      0.0,
+      0,
+      0.14,
+      0.36,
+      62.0,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -15.620000000000001,
+      0.0,
+      0,
+      0.14,
+      0.36,
       62.0,
       "timber_grey"
      ],
@@ -9589,7 +10237,7 @@
       "box",
       -16.87,
       -24.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9599,17 +10247,27 @@
       "box",
       -16.87,
       -24.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      -16.87,
+      -24.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       -16.87,
       -4.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9619,17 +10277,27 @@
       "box",
       -16.87,
       -4.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      -16.87,
+      -4.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       -16.87,
       16.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9639,19 +10307,29 @@
       "box",
       -16.87,
       16.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      -16.87,
+      16.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       -16.57,
       -14.0,
-      0.95,
-      1.1,
-      0.7,
+      0.32,
+      1.0,
+      0.45,
       2.6,
       "lumber"
      ],
@@ -9659,9 +10337,9 @@
       "box",
       -16.57,
       8.0,
-      0.95,
-      1.1,
-      0.7,
+      0.32,
+      1.0,
+      0.45,
       2.6,
       "lumber"
      ],
@@ -9670,8 +10348,28 @@
       0.0,
       0.0,
       0,
-      2.4,
-      0.95,
+      2.6,
+      0.32,
+      62.0,
+      "lumber"
+     ],
+     [
+      "box",
+      -1.25,
+      0.0,
+      0,
+      0.14,
+      0.36,
+      62.0,
+      "timber_grey"
+     ],
+     [
+      "box",
+      1.25,
+      0.0,
+      0,
+      0.14,
+      0.36,
       62.0,
       "timber_grey"
      ],
@@ -9679,7 +10377,7 @@
       "box",
       0.0,
       -24.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9689,17 +10387,27 @@
       "box",
       0.0,
       -24.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      0.0,
+      -24.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       0.0,
       -4.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9709,17 +10417,27 @@
       "box",
       0.0,
       -4.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      0.0,
+      -4.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       0.0,
       16.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9729,19 +10447,29 @@
       "box",
       0.0,
       16.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      0.0,
+      16.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       0.3,
       -14.0,
-      0.95,
-      1.1,
-      0.7,
+      0.32,
+      1.0,
+      0.45,
       2.6,
       "lumber"
      ],
@@ -9749,9 +10477,9 @@
       "box",
       0.3,
       8.0,
-      0.95,
-      1.1,
-      0.7,
+      0.32,
+      1.0,
+      0.45,
       2.6,
       "lumber"
      ],
@@ -9760,8 +10488,28 @@
       16.87,
       0.0,
       0,
-      2.4,
-      0.95,
+      2.6,
+      0.32,
+      62.0,
+      "lumber"
+     ],
+     [
+      "box",
+      15.620000000000001,
+      0.0,
+      0,
+      0.14,
+      0.36,
+      62.0,
+      "timber_grey"
+     ],
+     [
+      "box",
+      18.12,
+      0.0,
+      0,
+      0.14,
+      0.36,
       62.0,
       "timber_grey"
      ],
@@ -9769,7 +10517,7 @@
       "box",
       16.87,
       -24.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9779,17 +10527,27 @@
       "box",
       16.87,
       -24.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      16.87,
+      -24.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       16.87,
       -4.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9799,17 +10557,27 @@
       "box",
       16.87,
       -4.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      16.87,
+      -4.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       16.87,
       16.0,
-      0.95,
+      0.32,
       0.12,
       3.4,
       0.12,
@@ -9819,19 +10587,29 @@
       "box",
       16.87,
       16.0,
-      4.35,
-      0.5,
-      0.6,
-      0.5,
+      3.72,
+      0.46,
+      0.55,
+      0.46,
       "glass_dark"
+     ],
+     [
+      "pyramid",
+      16.87,
+      16.0,
+      4.27,
+      0.56,
+      0.3,
+      0.56,
+      "iron_dark"
      ],
      [
       "box",
       17.17,
       -14.0,
-      0.95,
-      1.1,
-      0.7,
+      0.32,
+      1.0,
+      0.45,
       2.6,
       "lumber"
      ],
@@ -9839,9 +10617,9 @@
       "box",
       17.17,
       8.0,
-      0.95,
-      1.1,
-      0.7,
+      0.32,
+      1.0,
+      0.45,
       2.6,
       "lumber"
      ]
@@ -9860,7 +10638,7 @@
    "grade": "reconstructed",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "form_note": "Three low plank platforms running out of the arches between the pairs of tracks, with lamps on posts and baggage trucks.",
+   "form_note": "Low plank platforms between the shed's tracks, kerbed with a timber edge, gas lamps on iron posts and benches along them (T-3944: lowered from the earlier massing's waist-high blocks to the period's platforms a step above the rail).",
    "note": "Passengers walked out along the trains beyond a shed's end; these platforms' length and the trucks and lamps on them are this project's.",
    "burned_1871": true
   },
@@ -11869,6 +12647,12 @@
    "hex": "#e9e5d8",
    "jitter": 0.03,
    "what": "a chalk line on a ball field (a line, drawn over the ground in order)"
+  },
+  "flag_walk": {
+   "hex": "#9a948a",
+   "jitter": 0.05,
+   "layer": 1,
+   "what": "a flagged stone walk"
   }
  },
  "grounds": [
@@ -11938,3174 +12722,11 @@
      "locator": "the 1868 view draws the depot grounds at the river's mouth as bare yard ground with the train shed, long freight houses and tracks, no lawn"
     }
    ],
-   "tracks": [
-    {
-     "a": [
-      1310.66,
-      -252.82
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -77.9
-     ]
-    },
-    {
-     "a": [
-      1235.9,
-      -230.94
-     ],
-     "b": [
-      1236.28,
-      -233.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1236.28,
-      -233.0
-     ],
-     "b": [
-      1238.22,
-      -236.1
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1238.22,
-      -236.1
-     ],
-     "b": [
-      1241.47,
-      -240.56
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1241.47,
-      -240.56
-     ],
-     "b": [
-      1245.76,
-      -246.7
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1245.76,
-      -246.7
-     ],
-     "b": [
-      1250.85,
-      -254.84
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1250.85,
-      -254.84
-     ],
-     "b": [
-      1256.49,
-      -265.28
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1256.49,
-      -265.28
-     ],
-     "b": [
-      1262.41,
-      -278.35
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1262.41,
-      -278.35
-     ],
-     "b": [
-      1268.36,
-      -294.36
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1268.36,
-      -294.36
-     ],
-     "b": [
-      1274.1,
-      -313.63
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1274.1,
-      -313.63
-     ],
-     "b": [
-      1279.36,
-      -336.48
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1279.36,
-      -336.48
-     ],
-     "b": [
-      1283.9,
-      -363.23
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1283.9,
-      -363.23
-     ],
-     "b": [
-      1287.45,
-      -394.19
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1287.45,
-      -394.19
-     ],
-     "b": [
-      1289.77,
-      -429.67
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.77,
-      -429.67
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1310.66,
-      -252.82
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -71.9
-     ]
-    },
-    {
-     "a": [
-      1241.66,
-      -232.62
-     ],
-     "b": [
-      1241.96,
-      -234.66
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1241.96,
-      -234.66
-     ],
-     "b": [
-      1243.66,
-      -237.69
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1243.66,
-      -237.69
-     ],
-     "b": [
-      1246.54,
-      -242.05
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1246.54,
-      -242.05
-     ],
-     "b": [
-      1250.38,
-      -248.05
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1250.38,
-      -248.05
-     ],
-     "b": [
-      1254.93,
-      -256.03
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1254.93,
-      -256.03
-     ],
-     "b": [
-      1259.98,
-      -266.3
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1259.98,
-      -266.3
-     ],
-     "b": [
-      1265.29,
-      -279.19
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1265.29,
-      -279.19
-     ],
-     "b": [
-      1270.63,
-      -295.02
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1270.63,
-      -295.02
-     ],
-     "b": [
-      1275.78,
-      -314.13
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1275.78,
-      -314.13
-     ],
-     "b": [
-      1280.5,
-      -336.82
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1280.5,
-      -336.82
-     ],
-     "b": [
-      1284.58,
-      -363.43
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1284.58,
-      -363.43
-     ],
-     "b": [
-      1287.77,
-      -394.28
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1287.77,
-      -394.28
-     ],
-     "b": [
-      1289.85,
-      -429.7
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.85,
-      -429.7
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1310.66,
-      -252.82
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -61.0
-     ]
-    },
-    {
-     "a": [
-      1252.12,
-      -235.68
-     ],
-     "b": [
-      1252.26,
-      -237.68
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1252.26,
-      -237.68
-     ],
-     "b": [
-      1253.54,
-      -240.59
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1253.54,
-      -240.59
-     ],
-     "b": [
-      1255.77,
-      -244.75
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1255.77,
-      -244.75
-     ],
-     "b": [
-      1258.77,
-      -250.51
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1258.77,
-      -250.51
-     ],
-     "b": [
-      1262.34,
-      -258.2
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1262.34,
-      -258.2
-     ],
-     "b": [
-      1266.32,
-      -268.16
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1266.32,
-      -268.16
-     ],
-     "b": [
-      1270.52,
-      -280.72
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1270.52,
-      -280.72
-     ],
-     "b": [
-      1274.75,
-      -296.23
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1274.75,
-      -296.23
-     ],
-     "b": [
-      1278.83,
-      -315.02
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1278.83,
-      -315.02
-     ],
-     "b": [
-      1282.58,
-      -337.43
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1282.58,
-      -337.43
-     ],
-     "b": [
-      1285.81,
-      -363.79
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1285.81,
-      -363.79
-     ],
-     "b": [
-      1288.35,
-      -394.45
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1288.35,
-      -394.45
-     ],
-     "b": [
-      1290.01,
-      -429.74
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.01,
-      -429.74
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1310.66,
-      -252.82
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -55.0
-     ]
-    },
-    {
-     "a": [
-      1257.88,
-      -237.37
-     ],
-     "b": [
-      1257.94,
-      -239.34
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1257.94,
-      -239.34
-     ],
-     "b": [
-      1258.98,
-      -242.18
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1258.98,
-      -242.18
-     ],
-     "b": [
-      1260.85,
-      -246.24
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1260.85,
-      -246.24
-     ],
-     "b": [
-      1263.38,
-      -251.86
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1263.38,
-      -251.86
-     ],
-     "b": [
-      1266.42,
-      -259.39
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1266.42,
-      -259.39
-     ],
-     "b": [
-      1269.81,
-      -269.18
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1269.81,
-      -269.18
-     ],
-     "b": [
-      1273.4,
-      -281.56
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1273.4,
-      -281.56
-     ],
-     "b": [
-      1277.01,
-      -296.89
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1277.01,
-      -296.89
-     ],
-     "b": [
-      1280.51,
-      -315.51
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1280.51,
-      -315.51
-     ],
-     "b": [
-      1283.72,
-      -337.76
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1283.72,
-      -337.76
-     ],
-     "b": [
-      1286.49,
-      -363.99
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1286.49,
-      -363.99
-     ],
-     "b": [
-      1288.67,
-      -394.54
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1288.67,
-      -394.54
-     ],
-     "b": [
-      1290.09,
-      -429.76
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.09,
-      -429.76
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1310.66,
-      -252.82
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -44.2
-     ]
-    },
-    {
-     "a": [
-      1268.24,
-      -240.4
-     ],
-     "b": [
-      1268.15,
-      -242.33
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1268.15,
-      -242.33
-     ],
-     "b": [
-      1268.77,
-      -245.04
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1268.77,
-      -245.04
-     ],
-     "b": [
-      1269.99,
-      -248.91
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1269.99,
-      -248.91
-     ],
-     "b": [
-      1271.69,
-      -254.29
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1271.69,
-      -254.29
-     ],
-     "b": [
-      1273.77,
-      -261.54
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1273.77,
-      -261.54
-     ],
-     "b": [
-      1276.1,
-      -271.02
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1276.1,
-      -271.02
-     ],
-     "b": [
-      1278.58,
-      -283.08
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1278.58,
-      -283.08
-     ],
-     "b": [
-      1281.09,
-      -298.09
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1281.09,
-      -298.09
-     ],
-     "b": [
-      1283.53,
-      -316.39
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1283.53,
-      -316.39
-     ],
-     "b": [
-      1285.77,
-      -338.36
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1285.77,
-      -338.36
-     ],
-     "b": [
-      1287.72,
-      -364.35
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1287.72,
-      -364.35
-     ],
-     "b": [
-      1289.24,
-      -394.71
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.24,
-      -394.71
-     ],
-     "b": [
-      1290.24,
-      -429.81
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.24,
-      -429.81
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1310.66,
-      -252.82
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -38.2
-     ]
-    },
-    {
-     "a": [
-      1274.0,
-      -242.09
-     ],
-     "b": [
-      1273.83,
-      -243.99
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1273.83,
-      -243.99
-     ],
-     "b": [
-      1274.21,
-      -246.63
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1274.21,
-      -246.63
-     ],
-     "b": [
-      1275.07,
-      -250.4
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1275.07,
-      -250.4
-     ],
-     "b": [
-      1276.31,
-      -255.64
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1276.31,
-      -255.64
-     ],
-     "b": [
-      1277.85,
-      -262.74
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1277.85,
-      -262.74
-     ],
-     "b": [
-      1279.59,
-      -272.04
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1279.59,
-      -272.04
-     ],
-     "b": [
-      1281.46,
-      -283.92
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1281.46,
-      -283.92
-     ],
-     "b": [
-      1283.36,
-      -298.75
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1283.36,
-      -298.75
-     ],
-     "b": [
-      1285.21,
-      -316.89
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1285.21,
-      -316.89
-     ],
-     "b": [
-      1286.92,
-      -338.7
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1286.92,
-      -338.7
-     ],
-     "b": [
-      1288.4,
-      -364.55
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1288.4,
-      -364.55
-     ],
-     "b": [
-      1289.56,
-      -394.8
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.56,
-      -394.8
-     ],
-     "b": [
-      1290.33,
-      -429.83
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.33,
-      -429.83
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -17
-     ]
-    },
-    {
-     "a": [
-      1290.41,
-      -261.48
-     ],
-     "b": [
-      1290.0,
-      -263.1
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.0,
-      -263.1
-     ],
-     "b": [
-      1289.72,
-      -264.95
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.72,
-      -264.95
-     ],
-     "b": [
-      1289.54,
-      -267.5
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.54,
-      -267.5
-     ],
-     "b": [
-      1289.47,
-      -271.19
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.47,
-      -271.19
-     ],
-     "b": [
-      1289.47,
-      -276.47
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.47,
-      -276.47
-     ],
-     "b": [
-      1289.54,
-      -283.8
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.54,
-      -283.8
-     ],
-     "b": [
-      1289.66,
-      -293.62
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.66,
-      -293.62
-     ],
-     "b": [
-      1289.82,
-      -306.38
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.82,
-      -306.38
-     ],
-     "b": [
-      1289.99,
-      -322.54
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1289.99,
-      -322.54
-     ],
-     "b": [
-      1290.17,
-      -342.54
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.17,
-      -342.54
-     ],
-     "b": [
-      1290.33,
-      -366.84
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.33,
-      -366.84
-     ],
-     "b": [
-      1290.47,
-      -395.88
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.47,
-      -395.88
-     ],
-     "b": [
-      1290.57,
-      -430.12
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.57,
-      -430.12
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -12.4
-     ]
-    },
-    {
-     "a": [
-      1294.83,
-      -262.77
-     ],
-     "b": [
-      1294.35,
-      -264.37
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1294.35,
-      -264.37
-     ],
-     "b": [
-      1293.89,
-      -266.17
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1293.89,
-      -266.17
-     ],
-     "b": [
-      1293.44,
-      -268.64
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1293.44,
-      -268.64
-     ],
-     "b": [
-      1293.01,
-      -272.23
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1293.01,
-      -272.23
-     ],
-     "b": [
-      1292.6,
-      -277.39
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1292.6,
-      -277.39
-     ],
-     "b": [
-      1292.22,
-      -284.58
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1292.22,
-      -284.58
-     ],
-     "b": [
-      1291.87,
-      -294.26
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1291.87,
-      -294.26
-     ],
-     "b": [
-      1291.56,
-      -306.89
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1291.56,
-      -306.89
-     ],
-     "b": [
-      1291.28,
-      -322.92
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1291.28,
-      -322.92
-     ],
-     "b": [
-      1291.05,
-      -342.8
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1291.05,
-      -342.8
-     ],
-     "b": [
-      1290.86,
-      -366.99
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.86,
-      -366.99
-     ],
-     "b": [
-      1290.72,
-      -395.95
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.72,
-      -395.95
-     ],
-     "b": [
-      1290.63,
-      -430.13
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.63,
-      -430.13
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      -7.8
-     ]
-    },
-    {
-     "a": [
-      1299.24,
-      -264.06
-     ],
-     "b": [
-      1298.7,
-      -265.64
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1298.7,
-      -265.64
-     ],
-     "b": [
-      1298.06,
-      -267.39
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1298.06,
-      -267.39
-     ],
-     "b": [
-      1297.33,
-      -269.78
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.33,
-      -269.78
-     ],
-     "b": [
-      1296.55,
-      -273.26
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1296.55,
-      -273.26
-     ],
-     "b": [
-      1295.73,
-      -278.3
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.73,
-      -278.3
-     ],
-     "b": [
-      1294.9,
-      -285.37
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1294.9,
-      -285.37
-     ],
-     "b": [
-      1294.08,
-      -294.91
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1294.08,
-      -294.91
-     ],
-     "b": [
-      1293.29,
-      -307.4
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1293.29,
-      -307.4
-     ],
-     "b": [
-      1292.57,
-      -323.29
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1292.57,
-      -323.29
-     ],
-     "b": [
-      1291.92,
-      -343.05
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1291.92,
-      -343.05
-     ],
-     "b": [
-      1291.38,
-      -367.14
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1291.38,
-      -367.14
-     ],
-     "b": [
-      1290.96,
-      -396.02
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.96,
-      -396.02
-     ],
-     "b": [
-      1290.69,
-      -430.15
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.69,
-      -430.15
-     ],
-     "b": [
-      1290.6,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      0
-     ]
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1305.01,
-      -271.7
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1305.01,
-      -271.7
-     ],
-     "b": [
-      1303.44,
-      -276.11
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1303.44,
-      -276.11
-     ],
-     "b": [
-      1302.02,
-      -280.09
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1302.02,
-      -280.09
-     ],
-     "b": [
-      1300.76,
-      -284.25
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1300.76,
-      -284.25
-     ],
-     "b": [
-      1299.64,
-      -289.21
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1299.64,
-      -289.21
-     ],
-     "b": [
-      1298.65,
-      -295.56
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1298.65,
-      -295.56
-     ],
-     "b": [
-      1297.81,
-      -303.92
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.81,
-      -303.92
-     ],
-     "b": [
-      1297.08,
-      -314.91
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.08,
-      -314.91
-     ],
-     "b": [
-      1296.49,
-      -329.12
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1296.49,
-      -329.12
-     ],
-     "b": [
-      1296.01,
-      -347.18
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1296.01,
-      -347.18
-     ],
-     "b": [
-      1295.65,
-      -369.69
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.65,
-      -369.69
-     ],
-     "b": [
-      1295.4,
-      -397.25
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.4,
-      -397.25
-     ],
-     "b": [
-      1295.25,
-      -430.49
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.25,
-      -430.49
-     ],
-     "b": [
-      1295.2,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      4.6
-     ]
-    },
-    {
-     "a": [
-      1311.15,
-      -267.55
-     ],
-     "b": [
-      1309.36,
-      -272.98
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1309.36,
-      -272.98
-     ],
-     "b": [
-      1307.61,
-      -277.33
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1307.61,
-      -277.33
-     ],
-     "b": [
-      1305.92,
-      -281.23
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1305.92,
-      -281.23
-     ],
-     "b": [
-      1304.3,
-      -285.29
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1304.3,
-      -285.29
-     ],
-     "b": [
-      1302.77,
-      -290.12
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1302.77,
-      -290.12
-     ],
-     "b": [
-      1301.33,
-      -296.34
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1301.33,
-      -296.34
-     ],
-     "b": [
-      1300.01,
-      -304.57
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1300.01,
-      -304.57
-     ],
-     "b": [
-      1298.82,
-      -315.42
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1298.82,
-      -315.42
-     ],
-     "b": [
-      1297.78,
-      -329.5
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.78,
-      -329.5
-     ],
-     "b": [
-      1296.89,
-      -347.44
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1296.89,
-      -347.44
-     ],
-     "b": [
-      1296.17,
-      -369.84
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1296.17,
-      -369.84
-     ],
-     "b": [
-      1295.64,
-      -397.32
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.64,
-      -397.32
-     ],
-     "b": [
-      1295.31,
-      -430.5
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.31,
-      -430.5
-     ],
-     "b": [
-      1295.2,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1306.73,
-      -266.25
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      9.2
-     ]
-    },
-    {
-     "a": [
-      1315.56,
-      -268.84
-     ],
-     "b": [
-      1313.71,
-      -274.25
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1313.71,
-      -274.25
-     ],
-     "b": [
-      1311.78,
-      -278.55
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1311.78,
-      -278.55
-     ],
-     "b": [
-      1309.81,
-      -282.37
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1309.81,
-      -282.37
-     ],
-     "b": [
-      1307.84,
-      -286.33
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1307.84,
-      -286.33
-     ],
-     "b": [
-      1305.89,
-      -291.04
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1305.89,
-      -291.04
-     ],
-     "b": [
-      1304.01,
-      -297.13
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1304.01,
-      -297.13
-     ],
-     "b": [
-      1302.22,
-      -305.22
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1302.22,
-      -305.22
-     ],
-     "b": [
-      1300.56,
-      -315.93
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1300.56,
-      -315.93
-     ],
-     "b": [
-      1299.06,
-      -329.88
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1299.06,
-      -329.88
-     ],
-     "b": [
-      1297.76,
-      -347.69
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.76,
-      -347.69
-     ],
-     "b": [
-      1296.69,
-      -369.99
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1296.69,
-      -369.99
-     ],
-     "b": [
-      1295.89,
-      -397.39
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.89,
-      -397.39
-     ],
-     "b": [
-      1295.38,
-      -430.52
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.38,
-      -430.52
-     ],
-     "b": [
-      1295.2,
-      -470.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1321.9,
-      -214.43
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      40
-     ]
-    },
-    {
-     "a": [
-      1360.29,
-      -225.66
-     ],
-     "b": [
-      1354.67,
-      -243.51
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1354.67,
-      -243.51
-     ],
-     "b": [
-      1348.72,
-      -260.33
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1348.72,
-      -260.33
-     ],
-     "b": [
-      1342.57,
-      -276.59
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1342.57,
-      -276.59
-     ],
-     "b": [
-      1336.33,
-      -292.75
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1336.33,
-      -292.75
-     ],
-     "b": [
-      1330.12,
-      -309.27
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1330.12,
-      -309.27
-     ],
-     "b": [
-      1324.06,
-      -326.61
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1324.06,
-      -326.61
-     ],
-     "b": [
-      1318.26,
-      -345.22
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1318.26,
-      -345.22
-     ],
-     "b": [
-      1312.86,
-      -365.58
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1312.86,
-      -365.58
-     ],
-     "b": [
-      1307.96,
-      -388.13
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1307.96,
-      -388.13
-     ],
-     "b": [
-      1303.68,
-      -413.35
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1303.68,
-      -413.35
-     ],
-     "b": [
-      1300.15,
-      -441.68
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1300.15,
-      -441.68
-     ],
-     "b": [
-      1297.48,
-      -473.59
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.48,
-      -473.59
-     ],
-     "b": [
-      1295.79,
-      -509.55
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.79,
-      -509.55
-     ],
-     "b": [
-      1295.2,
-      -550.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1321.9,
-      -214.43
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      44.6
-     ]
-    },
-    {
-     "a": [
-      1364.7,
-      -226.96
-     ],
-     "b": [
-      1359.02,
-      -244.78
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1359.02,
-      -244.78
-     ],
-     "b": [
-      1352.89,
-      -261.55
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1352.89,
-      -261.55
-     ],
-     "b": [
-      1346.46,
-      -277.73
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1346.46,
-      -277.73
-     ],
-     "b": [
-      1339.87,
-      -293.79
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1339.87,
-      -293.79
-     ],
-     "b": [
-      1333.25,
-      -310.19
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1333.25,
-      -310.19
-     ],
-     "b": [
-      1326.73,
-      -327.39
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1326.73,
-      -327.39
-     ],
-     "b": [
-      1320.47,
-      -345.87
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1320.47,
-      -345.87
-     ],
-     "b": [
-      1314.6,
-      -366.09
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1314.6,
-      -366.09
-     ],
-     "b": [
-      1309.24,
-      -388.51
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1309.24,
-      -388.51
-     ],
-     "b": [
-      1304.56,
-      -413.6
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1304.56,
-      -413.6
-     ],
-     "b": [
-      1300.67,
-      -441.83
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1300.67,
-      -441.83
-     ],
-     "b": [
-      1297.72,
-      -473.66
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.72,
-      -473.66
-     ],
-     "b": [
-      1295.85,
-      -509.57
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.85,
-      -509.57
-     ],
-     "b": [
-      1295.2,
-      -550.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1321.9,
-      -214.43
-     ],
-     "b": [
-      1422.2359501308285,
-      128.38949628033083
-     ],
-     "offsets": [
-      49.2
-     ]
-    },
-    {
-     "a": [
-      1369.12,
-      -228.25
-     ],
-     "b": [
-      1363.37,
-      -246.06
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1363.37,
-      -246.06
-     ],
-     "b": [
-      1357.06,
-      -262.77
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1357.06,
-      -262.77
-     ],
-     "b": [
-      1350.36,
-      -278.87
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1350.36,
-      -278.87
-     ],
-     "b": [
-      1343.41,
-      -294.82
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1343.41,
-      -294.82
-     ],
-     "b": [
-      1336.37,
-      -311.1
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1336.37,
-      -311.1
-     ],
-     "b": [
-      1329.41,
-      -328.17
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1329.41,
-      -328.17
-     ],
-     "b": [
-      1322.68,
-      -346.52
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1322.68,
-      -346.52
-     ],
-     "b": [
-      1316.33,
-      -366.6
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1316.33,
-      -366.6
-     ],
-     "b": [
-      1310.53,
-      -388.89
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1310.53,
-      -388.89
-     ],
-     "b": [
-      1305.43,
-      -413.86
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1305.43,
-      -413.86
-     ],
-     "b": [
-      1301.19,
-      -441.98
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1301.19,
-      -441.98
-     ],
-     "b": [
-      1297.97,
-      -473.74
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1297.97,
-      -473.74
-     ],
-     "b": [
-      1295.92,
-      -509.58
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.92,
-      -509.58
-     ],
-     "b": [
-      1295.2,
-      -550.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1290.6,
-      -470.0
-     ],
-     "b": [
-      1290.6,
-      -610.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    },
-    {
-     "a": [
-      1295.2,
-      -470.0
-     ],
-     "b": [
-      1295.2,
-      -610.0
-     ],
-     "offsets": [
-      0
-     ],
-     "clip": false
-    }
-   ],
+   "tracks": [],
    "note": "Which track runs where, the freight houses' places and sizes and the train shed's size are this project's; the sources fix the grounds, their buildings in order and the depot's place at the foot of Lake Street. The ball ground's field is cut out of the yard's ground north of Randolph Street (T-3888). The six tracks that run into the train shed are spaced in pairs, one pair through each of its three arches (T-3888); which track runs where is still this project's. South of the yard every track leaves in a curve, through switches, and the curves gather onto the double main line on the breakwater south of the ball grounds, the station's tracks passing east of the grounds' fence (T-3888; the owner, 2026-11-29: the tracks must not just end at the ballpark). The curves and switches are this project's.",
    "feather_m": 15,
-   "lanes": true
+   "lanes": true,
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "ic_breakwater_1871",
@@ -17406,37 +15027,11 @@
      "locator": "the 1868 view draws long railway sheds and tracks on the North Side's bank by the river"
     }
    ],
-   "tracks": [
-    {
-     "a": [
-      0,
-      0
-     ],
-     "b": [
-      340,
-      0
-     ],
-     "offsets": [
-      -118,
-      -122.6,
-      -131,
-      -135.6,
-      -150,
-      -154.6,
-      -163,
-      -167.6,
-      -178,
-      -182.6,
-      -200,
-      -204.6,
-      -212,
-      -216.6
-     ]
-    }
-   ],
+   "tracks": [],
    "note": "The depot's and freight house's places on the ground and the tracks are this project's.",
    "feather_m": 15,
-   "lanes": true
+   "lanes": true,
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "michigan_southern_yard_1871",
@@ -17492,39 +15087,11 @@
      "locator": "The Burning of Chicago, p. 730, quoting an eye-witness: 'On the west of Sherman Street, running from Taylor to Polk, from Polk to Harrison, and terminating on VanBuren Street in the magnificent passenger depot, were the long freight houses of the Michigan Southern Railroad Company ... the massive stone passenger depot was toppling to ruin; yet these brick depots did save everything between them and the lake'"
     }
    ],
-   "tracks": [
-    {
-     "a": [
-      360,
-      -1100
-     ],
-     "b": [
-      360,
-      -1366
-     ],
-     "offsets": [
-      0,
-      -4.6
-     ]
-    },
-    {
-     "a": [
-      399,
-      -1366
-     ],
-     "b": [
-      399,
-      -1870
-     ],
-     "offsets": [
-      0,
-      -4.6
-     ]
-    }
-   ],
+   "tracks": [],
    "note": "The yard is drawn only as wide as the freight houses and their tracks; the blocks behind keep the plan's generic lots.",
    "feather_m": 20,
-   "lanes": true
+   "lanes": true,
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "fort_wayne_depot_yard_1871",
@@ -17609,27 +15176,9 @@
      "locator": "Railroad history, p. 148: the freight house 'from Madison Street, along the river bank, to Adams Street'"
     }
    ],
-   "tracks": [
-    {
-     "a": [
-      -85.88,
-      -546
-     ],
-     "b": [
-      -45.74,
-      -812
-     ],
-     "offsets": [
-      13.0,
-      17.6,
-      22.2,
-      26.8,
-      31.4,
-      36.0
-     ]
-    }
-   ],
-   "note": "The yard's tracks, their number and spacing, and the coach-yard's extent are this project's."
+   "tracks": [],
+   "note": "The yard's tracks, their number and spacing, and the coach-yard's extent are this project's.",
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "fort_wayne_line_canal_1871",
@@ -17675,23 +15224,9 @@
      "locator": "The Burning of Chicago, p. 705: between Jackson and Van Buren, 'Extensive coal and wood yards occupied most of the space between the river and Canal Street ... The Pittsburgh, Fort Wayne & Chicago Railroad tracks traversed the lots east of Canal Street'"
     }
    ],
-   "tracks": [
-    {
-     "a": [
-      -91.5,
-      -811.0
-     ],
-     "b": [
-      -97.0,
-      -1093.0
-     ],
-     "offsets": [
-      -2.3,
-      2.3
-     ]
-    }
-   ],
-   "note": "Where in the lots the line ran is this project's: the source says only that it crossed the lots east of Canal Street."
+   "tracks": [],
+   "note": "Where in the lots the line ran is this project's: the source says only that it crossed the lots east of Canal Street.",
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "lumber_district_1871",
@@ -17882,10 +15417,7 @@
      "southwest_rail_corridor"
     ],
     "width_m": 12,
-    "tracks": [
-     -2.3,
-     2.3
-    ]
+    "tracks": []
    },
    "where": "along each railway the 1870 plan draws",
    "surface": "the line's cinder bed, two tracks",
@@ -17899,7 +15431,8 @@
      "id": "mitchell_1870_chicago_map",
      "locator": "the railway lines printed on the plan, read as data/context/1871/plan.json railways"
     }
-   ]
+   ],
+   "tracks_note": "T-3944: its tracks are laid track by track in data/railway/1871.json (tools/lay_railways_1871.py) and drawn by renderers/web/js/railway.js; the ground keeps its yard surface and draws no track strips of its own."
   },
   {
    "id": "railway_lands_1904",
@@ -19793,6 +17326,124 @@
     }
    ],
    "note": "Round 5 (Kevin 2026-12-01): where the street ended at the park there must have been a way on to the gates; its line and surface are this project's."
+  },
+  {
+   "id": "court_house_square_walks_1871",
+   "name": "Court House Square's walks",
+   "years": [
+    "1871"
+   ],
+   "kind": "flag_walk",
+   "ticket": "T-3949",
+   "liberty": "L-1871-court-house-square-walks",
+   "where": "inside Court House Square's fence, between the Court House and Randolph and Washington Streets",
+   "surface": "flagged stone walks through the lawns: one from each street gate straight to the flight of steps before the north and south porticoes, and one along each front from wing to wing",
+   "says": "The square's walks as its pictures show them: Lovejoy & Foster's stereograph has a paved way inside the Randolph Street gate to the north steps, and Andreas's engraving a broad walk from the Washington Street gate across the lawn to the south steps, with people on a walk along the front.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "inferred",
+   "placed_by": "the square's own frame (the structure court_house_square_1871): each gate walk on its gate in the fence, ending at its flight (the structure cook_county_court_house_1871's steps); the front walks along the wings' fronts",
+   "sources": [
+    {
+     "id": "loc_stereo_1s12325_court_house",
+     "locator": "from Clark and Randolph: the north gate between its two lamps, a pale paved way inside it up to the north steps, the lawn behind the fence either side"
+    },
+    {
+     "id": "andreas_1885_v2_court_house_plate",
+     "locator": "vol. 2, p. 65, 'The Court-House before the fire': the Washington Street gate between two lamps, a broad walk from it across the lawn to the south flight, people walking along the front"
+    },
+    {
+     "id": "palmatary_1857_chicago_view",
+     "locator": "the square drawn round the 1853 house before the wings: walks through the lawn to the doors, trees in clumps, the fence round it"
+    }
+   ],
+   "note": "The pictures show the gates, the walks to the steps and the lawn; the walks' widths, the front walks' ends and their stone are reconstructed.",
+   "polys": [
+    {
+     "kind": "flag_walk",
+     "pts": [
+      [
+       517.59,
+       -383.5
+      ],
+      [
+       523.09,
+       -383.45
+      ],
+      [
+       522.84,
+       -352.9
+      ],
+      [
+       517.34,
+       -352.95
+      ]
+     ]
+    },
+    {
+     "kind": "flag_walk",
+     "pts": [
+      [
+       478.15,
+       -354.37
+      ],
+      [
+       561.75,
+       -353.68
+      ],
+      [
+       561.71,
+       -349.18
+      ],
+      [
+       478.12,
+       -349.87
+      ]
+     ]
+    },
+    {
+     "kind": "flag_walk",
+     "pts": [
+      [
+       510.24,
+       -303.1
+      ],
+      [
+       515.83,
+       -303.06
+      ],
+      [
+       515.59,
+       -273.11
+      ],
+      [
+       509.99,
+       -273.15
+      ]
+     ]
+    },
+    {
+     "kind": "flag_walk",
+     "pts": [
+      [
+       477.77,
+       -308.07
+      ],
+      [
+       561.37,
+       -307.38
+      ],
+      [
+       561.34,
+       -302.88
+      ],
+      [
+       477.74,
+       -303.57
+      ]
+     ]
+    }
+   ]
   }
  ]
 }

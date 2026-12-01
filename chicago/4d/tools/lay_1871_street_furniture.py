@@ -31,6 +31,11 @@ surfaces (each raised plank walk's centreline, width and height), its named junc
 core polygon, and its buildings (which walks front attached shop rows, and in which district).
 The source records the kinds cite are copied in from data/sources/, so a card can show them.
 
+WIRES (T-3951). A telegraph line is strung pole to pole only, along its street and across the
+junctions, never through a building (the solids of tools/check_1871_wires.py, read at laying
+time: the context rows, street walls, river front, landmarks and named structures); a line's
+end poles are guyed and raked back against the pull; the laying is refused if that gate fails.
+
 GRADES. The kinds' forms are inferred from the pictures (the lamp post is the 1904 layer's
 cast-iron post, the same pattern of post and lantern the 1860s pictures show at the corners);
 the hitching post's form is reconstructed. Every item's place is reconstructed: the pictures
@@ -47,6 +52,9 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_1871_wires as wire_check  # noqa: E402  (T-3951: the solids the wires keep clear of)
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
@@ -69,6 +77,12 @@ TELEGRAPH_STREETS = ("Lake Street", "Clark Street", "State Street", "Randolph St
 
 # T-3805: the late-1860s Lake Street stereoview's poles: tall, with eight crossarms of wires.
 TRUNK_STREETS = ("Lake Street",)
+# T-3951: the pictures that show telegraph poles standing on a street (their records' own locators).
+TELEGRAPH_PICTURES = {
+    "Clark Street": ["loc_stereo_1s12371_sherman_house"],
+    "Lake Street": ["loc_stereo_1s47905_tremont_house"],
+    "Washington Street": ["newberry_clark_prefire_second_presbyterian"],
+}
 LAMP_KERB_INSET_M = 0.45      # a lamp's centre in from the kerb edge of the walk
 LAMP_END_IN_M = 1.2           # a corner lamp's centre back from the walk's end at the corner
 LAMP_SPACING_M = 46.0         # between corners on a business street, both sides, staggered
@@ -77,6 +91,16 @@ CORNER_MERGE_M = 6.5          # two corner lamps nearer than this are one corner
 POLE_KERB_INSET_M = 0.3
 POLE_SPACING_M = 40.0
 WIRE_MAX_M = 62.0
+# T-3951 (owner, 2026-12-01: "electrical lines to and from nowhere, dont let this happen"). A line
+# is strung only pole to pole along its street, across the junctions, and a span whose wires would
+# touch a building is not strung; where a line cannot go on, its last pole is a dead end, raked
+# back against the pull and held by a guy wire to an anchor in the walk beyond it.
+TELE_END_IN_M = 3.2            # a walk's first and last poles stand this far in from its ends (past END_CLEAR_M)
+TELE_JOIN_GAP_M = 45.0        # walks of one street this near end to end carry one line between them
+GUY_LEADS_M = (4.5, 3.4, 2.4)  # a dead end's guy anchor, this far beyond it along the line (the first that is clear)
+LEAN_END_DEG = 1.8            # a dead end raked back against its span
+LEAN_JITTER_DEG = 0.9         # the most any other pole stands off the plumb
+TELE_LIBERTY = "L-1871-telegraph-lines-3951"
 HITCH_KERB_INSET_M = 0.28
 HITCH_SPACING_M = 7.5
 CLEAR_M = 1.6                 # a hitching post this near a lamp or pole gives way
@@ -191,7 +215,61 @@ def ground_trees():
     lp_trees, lp_card = lake_park_trees()
     trees += lp_trees
     cards[LAKE_PARK["id"]] = lp_card
+    ch_trees, ch_card = court_house_square_trees()
+    trees += ch_trees
+    cards[COURT_HOUSE_SQUARE["id"]] = ch_card
     return trees, cards
+
+
+# The owner, 2026-12-01, on the lawn before the Court House: "make it have paths and the other features
+# from the images". Lovejoy & Foster's stereograph from Clark and Randolph shows tall trees inside the
+# Randolph Street fence, a pair either side of the north gate before the portico and more before the east
+# wing; Andreas's engraving shows two large trees at the west end of the Washington Street lawn and the
+# lawn open before the south steps; Palmatary's 1857 view the square planted in clumps all round. The
+# trees stand in a file inside the fence of each lawn, a few in its corners, clear of the gate walks
+# (data/landmarks/research.json court_house_square_walks_1871) and of the front walks. Their spots are
+# given in the square's own frame (u east from its south-west corner, v north; the structure
+# court_house_square_1871), with the kind: mature, or young where a gap in the file was replanted.
+COURT_HOUSE_SQUARE = {
+    "id": "court_house_square", "structure": "court_house_square_1871", "y_m": 3.2,
+    "trees": (
+        # the Randolph Street lawn, a file inside the fence (the stereograph's side)
+        (7.5, 106.4, "mature"), (18.5, 106.8, "mature"), (29.5, 106.2, "mature"), (49.0, 106.5, "mature"),
+        (59.5, 106.0, "mature"), (70.5, 106.6, "mature"), (81.5, 106.2, "young"),
+        (5.5, 94.0, "mature"), (86.0, 93.5, "mature"), (22.0, 92.5, "young"), (62.0, 91.8, "young"),
+        # the Washington Street lawn: the engraving's two large trees at the west end, a file east of the
+        # open ground before the south steps
+        (5.5, 6.5, "mature"), (14.5, 4.6, "mature"), (6.5, 18.5, "mature"), (26.0, 4.8, "young"),
+        (65.0, 4.5, "mature"), (76.0, 4.9, "mature"), (86.0, 5.2, "young"), (85.5, 18.0, "mature"),
+    ),
+    "name": "A tree of Court House Square",
+    "note": "Lovejoy & Foster's stereograph of the Court House from Clark and Randolph shows tall trees inside the "
+            "fence on Randolph Street, two of them either side of the north gate, and Andreas's engraving (vol. 2, "
+            "p. 65) two large trees at the west end of the Washington Street lawn; Palmatary's 1857 view shows the "
+            "square planted round. Each tree's spot, how many there were and the kind it is drawn as (the street "
+            "trees' elm) are this project's.",
+    "sources": ["loc_stereo_1s12325_court_house", "andreas_1885_v2_court_house_plate", "palmatary_1857_chicago_view"],
+    "tier": "attested", "position_tier": "reconstructed", "liberty": "L-1871-court-house-square-walks"}
+
+
+def court_house_square_trees():
+    """Court House Square's trees (COURT_HOUSE_SQUARE), placed in the square's own frame."""
+    g = COURT_HOUSE_SQUARE
+    side = json.loads((SIDECARS / f"{g['structure']}.json").read_text())["placement"]
+    th = math.radians(side.get("rotation_deg", 0))
+    c, s = math.cos(th), math.sin(th)
+    out = []
+    for i, (u, v, kind) in enumerate(g["trees"]):
+        key = f"{g['id']}#{i}"
+        young = kind == "young"
+        out.append({"id": f"{g['id']}.{i:02}", "ground": g["id"],
+                    "e": r2(side["local_e"] + u * c + v * s), "n": r2(side["local_n"] - u * s + v * c), "y_m": g["y_m"],
+                    "kind": kind, "variant": int(phase("var" + key) * 12) % 12,
+                    "yaw_deg": r2(phase("yaw" + key) * 360),
+                    "scale": r2((0.6 if young else 1.1) + phase("sc" + key) * 0.3)})
+    card = {"name": g["name"], "note": g["note"], "structure": g["structure"], "sources": g["sources"], "tier": g["tier"],
+            "position_tier": g["position_tier"], "liberty": g["liberty"], "trees": len(out)}
+    return out, card
 
 
 # T-3915 (owner, 2026-11-30, on the lakefront east of Michigan Avenue: "wasn't this called lake park?
@@ -349,6 +427,167 @@ def with_street_walls(ctx: dict) -> dict:
     return {**ctx, "buildings": rows}
 
 
+def street_walks_in_order(ws):
+    """One street's walks (one side) in order along it: by how far along the street's first walk's
+    line each begins (the platted streets run straight; a jog or bend only breaks a span, which
+    the span's own tests then refuse)."""
+    f = min(ws, key=lambda w: w.id)
+    return sorted(ws, key=lambda w: ((w.a[0] + w.b[0]) / 2 - f.a[0]) * f.ue + ((w.a[1] + w.b[1]) / 2 - f.a[1]) * f.un)
+
+
+def lay_telegraph(walks, names, shop, near_taken, solids):
+    """T-3951. The telegraph lines: poles at the kerb of each principal business street (one side),
+    from its first shop walk to its last in each stretch, evenly about every POLE_SPACING_M with a
+    pole near each end of every walk so a line crosses the junctions; then strung pole to pole in
+    order along the street, a span only where it is no longer than WIRE_MAX_M and its band of wires
+    keeps off every building (check_1871_wires.Solids, the same solids the gate reads). A pole no
+    span reaches is not set up; each line's end poles are dead ends, raked back against the pull
+    and guyed to an anchor beyond them. Returns (pole items, wires)."""
+    half_arm = 2.2 / 2 + wire_check.BAND_PAD_M + 0.1
+    by_street = defaultdict(list)
+    for w in walks:
+        if names.get(w.run) in TELEGRAPH_STREETS and w.side == 1:
+            by_street[names[w.run]].append(w)
+    poles, wires = [], []
+    for name in sorted(by_street):
+        ws = street_walks_in_order(by_street[name])
+        # Stretches: walks that follow on end to end; each carries its line from its first shop
+        # walk to its last, through any plain walk between.
+        stretches, cur = [], [ws[0]]
+        for w0, w1 in zip(ws, ws[1:]):
+            if math.hypot(w1.a[0] - w0.b[0], w1.a[1] - w0.b[1]) <= TELE_JOIN_GAP_M:
+                cur.append(w1)
+            else:
+                stretches.append(cur)
+                cur = [w1]
+        stretches.append(cur)
+        for st in stretches:
+            shops = [i for i, w in enumerate(st) if shop[w.id] is not None]
+            if not shops:
+                continue
+            # Poles about every POLE_SPACING_M measured along the line, across the junctions too;
+            # one more at a walk's far end where the next walk's first pole would be out of a span's reach.
+            cands = []
+            seq = st[shops[0]:shops[-1] + 1]
+
+            def place(w, t0):
+                for dt in (0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8):
+                    t = t0 + dt
+                    if not END_CLEAR_M <= t <= w.L - END_CLEAR_M:
+                        continue
+                    p = w.at(t, POLE_KERB_INSET_M)
+                    if near_taken(p, CLEAR_M) or solids.at(p, wire_check.POLE_R_M + 0.1):
+                        continue
+                    cands.append((p, w, t))
+                    return p
+                return None
+
+            def span_lo_hi(w):
+                lo, hi = TELE_END_IN_M, w.L - TELE_END_IN_M
+                if hi < lo:
+                    return (w.L / 2, w.L / 2) if w.L > 2 * END_CLEAR_M + 1 else None
+                return lo, hi
+
+            for i, w in enumerate(seq):
+                lh = span_lo_hi(w)
+                if not lh:
+                    continue
+                lo, hi = lh
+                last = cands[-1][0] if cands else None
+                if last is None:
+                    t = lo
+                else:
+                    d0 = math.hypot(w.at(lo, POLE_KERB_INSET_M)[0] - last[0], w.at(lo, POLE_KERB_INSET_M)[1] - last[1])
+                    t = lo if d0 >= POLE_SPACING_M else lo + POLE_SPACING_M - d0
+                t_last = None
+                while t <= hi + 1e-6:
+                    if place(w, t):
+                        t_last = t
+                    t += POLE_SPACING_M
+                nxt = next((x for x in seq[i + 1:] if span_lo_hi(x)), None)
+                if nxt is not None and cands:
+                    q = nxt.at(span_lo_hi(nxt)[0], POLE_KERB_INSET_M)
+                    last = cands[-1][0]
+                    if (math.hypot(q[0] - last[0], q[1] - last[1]) > WIRE_MAX_M - 6
+                            and (t_last is None or hi - t_last >= 6)):
+                        place(w, hi)
+            # Lines: consecutive poles joined where the span may be strung.
+            lines, line = [], [cands[0]] if cands else []
+            for c0, c1 in zip(cands, cands[1:]):
+                p, q = c0[0], c1[0]
+                if (math.hypot(q[0] - p[0], q[1] - p[1]) <= WIRE_MAX_M
+                        and not solids.across(p, q, half_arm)):
+                    line.append(c1)
+                else:
+                    lines.append(line)
+                    line = [c1]
+            if line:
+                lines.append(line)
+            for line in lines:
+                # Each end needs a guy anchored clear of the buildings and the walk's posts; an end
+                # that cannot be guyed gives way to the pole before it.
+                guys = {}
+                for end in (0, -1):
+                    while len(line) >= 2:
+                        p, nb = line[end][0], line[1 if end == 0 else -2][0]
+                        d = math.hypot(p[0] - nb[0], p[1] - nb[1])
+                        u = ((p[0] - nb[0]) / d, (p[1] - nb[1]) / d)
+                        got = None
+                        for lead in GUY_LEADS_M:
+                            g = (p[0] + u[0] * lead, p[1] + u[1] * lead)
+                            mid = (p[0] + u[0] * lead * 0.6, p[1] + u[1] * lead * 0.6)
+                            if not solids.across(p, g, 0.3) and not near_taken(g, 0.7) and not near_taken(mid, 0.5):
+                                got = g
+                                break
+                        if got:
+                            guys[end] = (got, u)
+                            break
+                        line.pop(end)
+                if len(line) < 2:
+                    continue
+                ids = []
+                for k, (p, w, t) in enumerate(line):
+                    pid = f"pole.telegraph.{w.id}.{int(t)}"
+                    it = {"id": pid, "kind": "utility_pole",
+                          "class": "telegraph_trunk" if name in TRUNK_STREETS else "telegraph",
+                          "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y, "heading_deg": r2(w.heading), "place": "walk",
+                          "where": f"at the kerb of {name}", "face": w.id, "grade": "reconstructed",
+                          "sources": [], "liberty": LIBERTY}
+                    end = 0 if k == 0 else (-1 if k == len(line) - 1 else None)
+                    if end is not None:
+                        g, u = guys[end]
+                        it["lean_deg"] = LEAN_END_DEG
+                        it["lean_to_deg"] = r2((math.degrees(math.atan2(u[0], u[1])) + 360) % 360)
+                        it["dead_end"] = True
+                        wires.append({"from": pid, "to": [r2(g[0]), r2(g[1])], "kind": "guy"})
+                    else:
+                        it["lean_deg"] = r2(LEAN_JITTER_DEG * phase(pid + ".lean"))
+                        it["lean_to_deg"] = r2(360 * phase(pid + ".to"))
+                    poles.append(it)
+                    ids.append(pid)
+                for a, b in zip(ids, ids[1:]):
+                    wires.append({"from": a, "to": b, "kind": "line", "grade": "reconstructed"})
+    return poles, wires
+
+
+def telegraph_routes(rec) -> list:
+    """T-3951: what each telegraph street's line rests on. A picture that shows the poles on the
+    street attests it; a fire-alarm station Edwards' 1871 directory lists at one of its corners
+    infers that the alarm circuit, which ran overhead to its boxes (Andreas), reached the street;
+    a street with neither is the business street the lines are drawn on, reconstructed."""
+    stations = defaultdict(list)
+    for st in rec["fire_alarm"]["stations"]:
+        for s in st.get("streets") or []:
+            stations[s].append(st["box"])
+    out = []
+    for name in TELEGRAPH_STREETS:
+        pics = TELEGRAPH_PICTURES.get(name, [])
+        boxes = sorted(stations.get(name, []))
+        grade = "attested" if pics else ("inferred" if boxes else "reconstructed")
+        out.append({"street": name, "grade": grade, "pictures": pics, "fire_alarm_boxes": boxes})
+    return out
+
+
 def build() -> dict:
     ctx = with_street_walls(json.loads(CONTEXT.read_text()))
     lamp_kind = json.loads(LAMPS_1904.read_text())["kinds"]["gas_lamp"]
@@ -468,32 +707,42 @@ def build() -> dict:
                          "grade": "reconstructed", "sources": [], "liberty": LIBERTY}, p)
             t += LAMP_SPACING_M
 
-    # 3. Telegraph poles down the principal business streets, on one side, and their wires.
-    poles_by_run = defaultdict(list)
+    # 3. Telegraph poles down the principal business streets, on one side, and their wires: strung
+    # pole to pole only, clear of every building, each line's ends guyed (T-3951, lay_telegraph).
+    solids = wire_check.Solids()
+    # The river front's rows (T-3947, when laid) front South Water Street's walks as shops too:
+    # the line runs past them (they are not otherwise read here: the lamps, posts and dress keep the city's own rows).
+    # A long walk fronts shops if a shop row stands along any part of it, not only by its middle, on
+    # either side of the street (the line keeps one side, the street's trade both).
+    roads = {s["id"].rsplit("_road", 1)[0]: (s["a"], s["b"]) for s in ctx["walk_surfaces"] if s["kind"] == "road"}
+
+    def across(w, m):
+        a, b = roads.get(w.id.split("_walk")[0], (None, None))
+        if a is None:
+            return None
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dy * dy or 1.0
+        t = ((m[0] - a[0]) * dx + (m[1] - a[1]) * dy) / L2
+        f = (a[0] + dx * t, a[1] + dy * t)
+        return (2 * f[0] - m[0], 2 * f[1] - m[1])
+    rf = []
+    if wire_check.RIVER_FRONT.exists():
+        rf = [b for b in json.loads(wire_check.RIVER_FRONT.read_text()).get("buildings", []) if b.get("row") == "attached"]
+    tele_shop = dict(shop)
     for w in walks:
-        name = names.get(w.run)
-        if name not in TELEGRAPH_STREETS or shop[w.id] is None or w.side != 1:
+        if tele_shop[w.id] is not None or names.get(w.run) not in TELEGRAPH_STREETS or w.side != 1:
             continue
-        t = POLE_SPACING_M * phase(w.run)
-        while t < w.L:
-            if END_CLEAR_M < t < w.L - END_CLEAR_M:
-                p = w.at(t, POLE_KERB_INSET_M)
-                if not near_taken(p, CLEAR_M):
-                    it = {"id": f"pole.telegraph.{w.id}.{int(t)}", "kind": "utility_pole",
-                          "class": "telegraph_trunk" if name in TRUNK_STREETS else "telegraph",
-                          "e": r2(p[0]), "n": r2(p[1]), "y_m": w.y, "heading_deg": r2(w.heading), "place": "walk",
-                          "where": f"at the kerb of {name}", "face": w.id, "grade": "reconstructed",
-                          "sources": [], "liberty": LIBERTY}
-                    put(it, p)
-                    poles_by_run[w.run].append((p, w, it))
-            t += POLE_SPACING_M
-    wires = []
-    for run, poles in sorted(poles_by_run.items()):
-        w0 = poles[0][1]
-        poles.sort(key=lambda x: (x[0][0] - w0.a[0]) * w0.ue + (x[0][1] - w0.a[1]) * w0.un)
-        for (p, _, a), (q, _, b) in zip(poles, poles[1:]):
-            if math.hypot(q[0] - p[0], q[1] - p[1]) <= WIRE_MAX_M:
-                wires.append({"from": a["id"], "to": b["id"], "kind": "line", "grade": "reconstructed"})
+        for k in range(int(w.L // 20) + 1):
+            m = w.at(min(w.L, 10 + 20 * k), 0)
+            o = across(w, w.at(min(w.L, 10 + 20 * k), w.w))
+            got = (shop_district(m) or (shop_district(o) if o else None)
+                   or ("river_front" if any(math.hypot(b["e"] - m[0], b["n"] - m[1]) < SHOP_REACH_M for b in rf) else None))
+            if got:
+                tele_shop[w.id] = got
+                break
+    tele_poles, wires = lay_telegraph(walks, names, tele_shop, near_taken, solids)
+    for it in tele_poles:
+        put(it, (it["e"], it["n"]))
 
     # 4. Hitching posts along the shop walks.
     for w in walks:
@@ -512,7 +761,7 @@ def build() -> dict:
 
     # 4b. T-3805: the street dress round the jaunt stops (fire-alarm boxes, hydrants, goods ...).
     posts = [(it["e"], it["n"], {"gas_lamp": 0.15, "utility_pole": 0.2, "hitching_post": 0.08}[it["kind"]]) for it in items]
-    dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core)
+    dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core, solids)
     bad = check_dress(dress, ctx, walks, fronts, landmarks, posts)
     LAST.update(dress=[dict(it) for it in dress], ctx=ctx, walks=walks, fronts=fronts, landmarks=landmarks, posts=posts)
     if bad:
@@ -681,9 +930,11 @@ def build() -> dict:
         if it["kind"] == "hitching_post":
             it.pop("face", None)
     for w in wires:
-        w["from"], w["to"] = short[w["from"]], short[w["to"]]
+        w["from"] = short[w["from"]]
+        if w["kind"] == "line":
+            w["to"] = short[w["to"]]
         w.pop("grade", None)
-    wires.sort(key=lambda x: (x["from"], x["to"]))
+    wires.sort(key=lambda x: (x["from"], x["kind"], str(x["to"])))
     # The dress: numbered per kind (a fire-alarm box keeps its station's number); a pile of goods
     # shares a short group number. Each item states only what differs from its kind's defaults.
     dress.sort(key=lambda it: it["id"])
@@ -775,11 +1026,17 @@ def build() -> dict:
         "kinds": kinds,
         "placement": {
             "gas_lamp": {"liberty": LIBERTY, "note": f"A lamp at each corner of the platted city's named streets, on the walk {LAMP_KERB_INSET_M} m in from the kerb and {LAMP_END_IN_M} m back from the corner; on the business streets one about every {int(LAMP_SPACING_M)} m between, the two sides staggered. Reconstructed."},
-            "utility_pole": {"liberty": LIBERTY, "note": f"On one side of each principal business street where it fronts shops, about every {int(POLE_SPACING_M)} m, {POLE_KERB_INSET_M} m in from the kerb; wires join neighbouring poles. Reconstructed."},
+            "utility_pole": {"liberty": LIBERTY, "note": f"On one side of each principal business street, from its first shop front to its last, about every {int(POLE_SPACING_M)} m and near each end of every walk so the line crosses the junctions, {POLE_KERB_INSET_M} m in from the kerb; the wires run pole to pole along the street, never over a building, and where a line stops its last pole is raked back {LEAN_END_DEG} degrees against the pull and guyed (T-3951). Reconstructed."},
             "hitching_post": {"liberty": LIBERTY, "note": f"Along the walks that front shop rows, about every {HITCH_SPACING_M} m at the kerb, clear of the lamps and poles. Reconstructed."},
             **dress_placement(),
         },
-        "wire_model": {"sag_frac": 0.014, "radial": {"sag_frac": 0.02, "grade": "inferred", "sources": ["andreas_1885_v2"],
+        "wire_model": {"sag_frac": 0.014,
+                       "liberty": TELE_LIBERTY,
+                       "guy": {"grade": "reconstructed", "liberty": TELE_LIBERTY,
+                               "note": "A line's last pole is held against the pull of its wires by a guy (a stay) from under its top crossarm down to an anchor in the walk beyond it, and stands raked a little back against the pull, as linemen set a dead end. No picture here shows one; the practice is the trade's (T-3951)."},
+                       "routes": telegraph_routes(json.loads(RECORDS.read_text())),
+                       "routes_note": "What each telegraph street's line rests on (T-3951): `attested`, a picture of the street shows its poles; `inferred`, Edwards' 1871 directory lists a fire-alarm station at one of its corners ('Fire Alarm and Police Telegraph', printed pp. 34-35), and the boxes were 'communicated by insulated wires with the signal circuit overhead' (Andreas, vol. 2, pp. 92-94), so the circuit reached the street; `reconstructed`, a principal business street with neither. Which side, and every pole's place, are ours.",
+                       "radial": {"sag_frac": 0.02, "grade": "inferred", "sources": ["andreas_1885_v2"],
                                                        "note": "Andreas, vol. 2, 'Fire Alarm Telegraph' (pp. 92-94): the central office was in the dome of the Court House cupola, and 'old citizens and firemen can remember the network of wires that radiated thence to the tops of the buildings that surrounded the Court-house square.' Drawn from the cupola's drum to the cornices of the fronts that face the square; which roofs, and how many wires, are ours (T-3805)."}},
         "item_defaults": {"grade": "reconstructed", "sources": [], "liberty": LIBERTY},
         "kind_defaults": {k: {"grade": "reconstructed", "sources": [], "liberty": DRESS_LIBERTY,
@@ -789,6 +1046,7 @@ def build() -> dict:
         "unplaced": unplaced,
         "street_names": {},
         "sources": load_sources(sorted({s for k in kinds.values() for s in k.get("form_sources", [])}
+                                      | {s for v in TELEGRAPH_PICTURES.values() for s in v}
                                       | {s for it in items for s in it.get("sources", [])} | {"andreas_1885_v2"})),
         "summary": {"items": len(items), "gas_lamps": count["gas_lamp"], "telegraph_poles": count["utility_pole"],
                     "hitching_posts": count["hitching_post"], "wires": len(wires), "corner_lamps": len(corner_pts),
@@ -1169,7 +1427,7 @@ def corner_walks(walks_by_cell, J, quad, names, street_half):
     return out
 
 
-def build_dress(ctx, walks, names, street_half, taken_pts, core):
+def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     rings = json.loads(RINGS.read_text())["rings"]
     rec = json.loads(RECORDS.read_text())
     landmarks = landmark_footprints()
@@ -1469,11 +1727,16 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core):
     for ang, d, f in facing:
         if last is not None and abs(ang - last) < math.radians(9):
             continue
-        last = ang
         u = ((C[0] - f["F"][0]) / d, (C[1] - f["F"][1]) / d)
         a = (C[0] - u[0] * 4.6, C[1] - u[1] * 4.6)
-        radial.append({"kind": "radial", "a": [r2(a[0]), r2(a[1]), r2(C_Y)],
-                       "b": [r2(f["F"][0]), r2(f["F"][1]), r2(3.38 + f["eave"] + 0.9)], "to": f["id"]})
+        wire = {"kind": "radial", "a": [r2(a[0]), r2(a[1]), r2(C_Y)],
+                "b": [r2(f["F"][0]), r2(f["F"][1]), r2(3.38 + f["eave"] + 0.9)], "to": f["id"]}
+        # T-3951: a wire whose way down to its roof runs through another building is not strung
+        # (the next front round the square takes its place).
+        if solids is not None and wire_check.check({"items": [], "wires": [wire]}, solids):
+            continue
+        last = ang
+        radial.append(wire)
     return items, unplaced, radial, fronts, landmarks
 
 
@@ -1866,6 +2129,11 @@ def main() -> int:
     if args.self_test:
         return self_test()
     doc, trees = build()
+    # T-3951: the laying's own wires pass the wire gate (tools/check_1871_wires.py) or nothing is written.
+    bad = wire_check.check(doc, wire_check.Solids())
+    if bad:
+        print("WIRE CHECK refuses the laying:\n  " + "\n  ".join(bad[:40]))
+        return 1
     outs = ((OUT, encode(doc)), (TREES_OUT, encode(trees)))
     if args.check:
         stale = [p for p, text in outs if not p.exists() or p.read_text() != text]

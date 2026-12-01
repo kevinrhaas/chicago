@@ -8,9 +8,11 @@
   "scene": "1871",
   "target_date": "1871-10-08",
   "grade": {
-    "value": "inferred",
-    "why": "Known from maps or written records; no picture of it has been found.",
-    "pictures": []
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "edwards_1871_merchants_insurance_advertisement"
+    ]
   },
   "documented_range": {
     "from": "1870-01-01",
@@ -308,10 +310,46 @@
               3.0,
               18.7
             ],
-            "h": 6.0
+            "h": 9.0,
+            "flag": [
+              3.6,
+              2.0
+            ],
+            "board": "flag",
+            "toward": [
+              0.8,
+              0.6
+            ]
           }
         ],
-        "note": "The fronts read off the company's advertisement in Edwards's 1871 directory (opposite the title page): Washington Street at left, LaSalle Street at right. No camera was fitted; the plan size is this project's."
+        "note": "The fronts read off the company's advertisement in Edwards's 1871 directory (opposite the title page): Washington Street at left, LaSalle Street at right. No camera was fitted; the plan size is this project's.",
+        "sheet": "merchants_insurance_building_1871",
+        "lettered": [
+          {
+            "board": "name",
+            "line": [
+              [
+                0.75,
+                -0.08
+              ],
+              [
+                29.75,
+                -0.08
+              ]
+            ],
+            "z": [
+              18.9,
+              20.5
+            ],
+            "d": 0.0,
+            "back": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "edwards_1871_merchants_insurance_advertisement"
+            ],
+            "note": "T-3953: MERCHANTS INSURANCE COMPANY BUILDING lettered along the Washington Street front on a band over the cornice, as the directory's engraving letters it; the band's height (1.6 m) is read through the engraving's solved camera, its face and colours are reconstructed."
+          }
+        ]
       },
       "confidence": "inferred",
       "sources": [

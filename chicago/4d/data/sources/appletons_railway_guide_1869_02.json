@@ -1,0 +1,24 @@
+{
+  "id": "appletons_railway_guide_1869_02",
+  "type": "book",
+  "citation": "Appletons' Railway and Steam Navigation Guide, February number, 1869. New York: D. Appleton & Co., published semi-monthly under the sanction of the railway companies.",
+  "author": "D. Appleton & Co., publishers; G. F. Thomas, editor",
+  "date": "1869-02",
+  "describes_date": "1868-11/1869-01",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/appletonsrailway00unse",
+  "locator": "The railway companies' time-tables, as printed in the guide (Internet Archive OCR text, appletonsrailway00unse_djvu.txt): Pittsburg, Fort Wayne & Chicago (table dated Dec. 20, lines 21755-21803); Michigan Central and connections (lines 21889-21970); Michigan Southern & Northern Indiana (Dec. 20, lines 22009-22083); Chicago & North-Western, Wisconsin, Milwaukee and Galena divisions (Nov. 23 and 29, lines 22263-22420); Chicago, Burlington & Quincy, the Mendota and Aurora trains (lines 22472-22490); Chicago, Rock Island & Pacific (Nov. 29, lines 23025-23040); Illinois Central (lines 25514-25560). T-3945 read the Chicago rows (the times trains left and reached Chicago) of these tables; the reading, with its gaps, is transcribed in chicago/4d/data/transport/trains_1871_spec.json `timetable`.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "United States publication of 1869, public domain by age.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "The OCR of the time-tables is noisy (columns run together, a.m./p.m. footers misread). Only the Chicago rows were read, and a time is transcribed only where its column and its a.m./p.m. could both be read; the rest are recorded as unread. The tables are of the winter of 1868-69, not of October 1871.",
+  "what_it_supplies": [
+    "How many through passenger trains each railway ran each way between Chicago and its far terminal in the winter of 1868-69 (generally three or four, with one or two accommodation trains), and at what times of day they left and reached Chicago."
+  ],
+  "what_it_does_not_supply": [
+    "The October 1871 time-tables, the Sunday service, freight or switching movements, consists, locomotive numbers or liveries."
+  ],
+  "note": "Used by T-3945 to bound the reconstructed 1871 timetable of the trains running in and out of the depots (renderers/web/js/trains-1871.js)."
+}

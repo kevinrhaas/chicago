@@ -1,0 +1,37 @@
+{
+  "structure_id": "merchants_insurance_building_1871",
+  "view": "edwards_1871",
+  "glb": "assets/gltf/merchants_insurance_building_1871__office_1870_1871.glb",
+  "glb_sha256": "e72bb423c301a9fc0e21846f21d6099e815a2169a7e6446c4ce75c6810a080d6",
+  "camera_sha256": "4b154ab5d83b0578fecaae700670d6184c8e6d87e6b86f807206c3ba5a5dfd04",
+  "photo_sha256": "f10b8eb33b9b538175acccdbf9f0608b5dbeaa73f60a5a5eeea66d2ad0f4c740",
+  "side_by_side": "docs/RESEARCH/photo-match/merchants_insurance_building_1871/edwards_1871-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Massing: a square block with a basement, an arched ground storey, three storeys of paired round-headed windows and a bracketed cornice, eight bays to each front, the LaSalle Street front's two doors and the pediments over them",
+      "status": "fixed"
+    },
+    {
+      "what": "The name MERCHANTS INSURANCE COMPANY BUILDING lettered along the Washington Street front over the cornice was missing; now lettered there on a dark band",
+      "status": "fixed"
+    },
+    {
+      "what": "The flag on the roof at the corner was a bare pole; now flies the flag",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving draws the building's foot some 2 to 3 m lower under its crowd, a taller ground storey than the model's; corners, cornice and the storeys' order agree (the camera fits 10.5 px rms on a loose engraved perspective)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The paired lights in each bay merge into single openings at the camera's 230 m; close to, the model draws the pairs",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The crowd, carriages and street in front",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

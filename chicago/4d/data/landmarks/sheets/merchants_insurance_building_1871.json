@@ -1,0 +1,35 @@
+{
+ "_doc": "T-3953. Painted boards for merchants_insurance_building_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/merchants_insurance_building_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "merchants_insurance_building_1871",
+ "px_per_m": 60,
+ "sheet_px": [
+  2048,
+  256
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-ruins-pictured-3953",
+ "note": "The building's name as the company's advertisement in Edwards's 1871 directory letters it along the Washington Street front's parapet over the cornice, MERCHANTS INSURANCE COMPANY BUILDING in light capitals on a dark band; the face and colours are reconstructed. The flag is the 37-star flag of 1867-1877.",
+ "boards": {
+  "name": {
+   "w_m": 29.0,
+   "h_m": 1.6,
+   "ground": "#3b3530",
+   "letter": "#ece4cf",
+   "shade": "#3b3530",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "MERCHANTS INSURANCE COMPANY BUILDING",
+     "face": "roman",
+     "size": 0.9
+    }
+   ],
+   "margin_m": 0.05
+  },
+  "flag": {
+   "kind": "us_flag",
+   "w_m": 3.6,
+   "h_m": 2.0
+  }
+ }
+}
