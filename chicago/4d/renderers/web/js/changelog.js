@@ -1,4 +1,63 @@
 export const CHANGELOG = [ // newest first
+  { v: 3499, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Five 1871 landmarks rebuilt to match old pictures', kind: 'improvement',
+    items: [
+      'The Grand Pacific Hotel, Bigelow House and Historical Society now follow photographs taken of their ruins just after the fire.',
+      'Rush Medical College follows its old engraving, and the first University of Chicago gets its tall tower and paired windows.',
+      'Where no picture of a building survives, its notes now say so.',
+    ] },
+  { v: 3498, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Brick, stone, boards and yards look photographed in 1871', kind: 'improvement',
+    items: [
+      'City walls and roofs show real brick, limestone, clapboard, shingle and slate, with soot streaks.',
+      'Elevators, depots, sheds and their cinder yards have texture instead of flat colour.',
+      'Docks and yards no longer cover the streets or let grass through, and crossings stop at the walks.',
+    ] },
+  { v: 3497, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: '1871\'s telegraph wires run from pole to pole', kind: 'fix',
+    items: [
+      'Telegraph wires no longer stop in mid-air or run into buildings: every wire now runs from one pole to the next.',
+      'The lines carry on across street corners; where a line ends, its last pole leans back and is held by a stay wire.',
+      'Poles stand nearly straight, and wires only show where their poles do.',
+    ] },
+  { v: 3496, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Famous 1871 buildings get their missing details', kind: 'improvement',
+    items: [
+      'Chimneys, lamps, iron balconies, steps and carved trim now match the old photographs and engravings more closely.',
+      'The Tribune\'s corner crest and sign, the Chamber of Commerce\'s bank signs and the Pumping Station\'s corner towers are back.',
+      'Three new old pictures were matched: the Court House, the Post Office and the Chamber of Commerce.',
+    ] },
+  { v: 3495, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Court House Square gets its walks, gate lamps and trees', kind: 'feature',
+    items: [
+      'Stone walks run from the Randolph and Washington Street gates to the Court House steps and along its fronts.',
+      'Each gate has stone piers and a gas lamp on either side, and trees stand inside the fence, as the old pictures show.',
+    ] },
+  { v: 3494, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: '1871\'s river front: working docks, warehouses and photographed bridges', kind: 'feature',
+    items: [
+      'South Water Street\'s river lots and every bank now have warehouses, derricks, freight, lumber and drays on the docks.',
+      'The swing bridges have the arched trusses of the pre-fire photographs, railings, lamps and a tender\'s house.',
+      'Freight houses, coal heaps and lumber piles are built up; quays and bridge decks no longer flicker grey.',
+    ] },
+  { v: 3493, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: '1871 buildings get shop floors, varied windows and full cornices', kind: 'feature',
+    items: [
+      'Shops have tall glass fronts and set-back doors; warehouses have loading doors, loft doors and hoist beams.',
+      'Upper floors differ: hooded, arched and plain windows, a taller first floor, and a cornice that looks right from below.',
+      'South Water Street\'s commission houses now face the street and meet the plank walk.',
+    ] },
+  { v: 3492, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: '1871\'s grain elevators rebuilt from the old pictures', kind: 'feature',
+    items: [
+      'The ten river elevators are tall timber bin houses with cupolas, engine stacks, river spouts and sidings with freight cars.',
+      'The river-mouth elevators follow an 1859 engraving; the North-Western\'s follows a Carbutt photograph.',
+      'No elevator stands in a street now; the brick Adams Mills stands at the foot of North Dearborn.',
+    ] },
+  { v: 3491, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Steam trains run in and out of 1871\'s depots', kind: 'feature',
+    items: [
+      'Wood-burning locomotives pull coaches in and out of the depots on a timetable from an 1869 railway guide.',
+      'Freight trains use the other lines, and a switching engine works under the State Street viaduct.',
+      'Yards hold box cars and lumber cars, and you cannot walk through a train.',
+    ] },
+  { v: 3490, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Real railway track, and the Great Central Depot rebuilt', kind: 'feature',
+    items: [
+      'Every 1871 railroad runs on real track, with ties, rails, switches and bumpers, over a timber trestle on the lake.',
+      'The Great Central Depot has its stone arches and stepped front from an 1863 photograph.',
+      'You can walk under the State Street viaduct, and tracks no longer flicker as you walk up.',
+    ] },
   { v: 3489, ts: '2026-12-01T18:14:57.667Z', date: 'Dec 1, 2026, 12:14 PM CT', title: 'The loading screen keeps its download numbers in view', kind: 'change',
     items: [
       'Payload, link, ETA, years to go and the device meter now stay put; only the device\'s specs scroll.',
