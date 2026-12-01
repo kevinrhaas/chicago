@@ -1,0 +1,41 @@
+{
+  "structure_id": "dearborn_51_55_block_1871",
+  "view": "carbutt_55",
+  "glb": "assets/gltf/dearborn_51_55_block_1871__block_1866_1871.glb",
+  "glb_sha256": "6829d64eed53704ac9a21dc1115794d4ff9a4fe94615e30189361f461a6d83fd",
+  "camera_sha256": "6357f53a42c06b7b356a945c5c09a0cec758737a201800d76b605259fa7efb34",
+  "photo_sha256": "a125fadfff427aa853e714b5405d8f4d390b2208bd45f566697e25adbeea9aca",
+  "side_by_side": "docs/RESEARCH/photo-match/dearborn_51_55_block_1871/carbutt_55-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The pale stone front between 20.0 and 39.2 m south of the Tremont House, its heavy bracketed cornice at 16.6 m and the balustrade over it to 18 m, where the stereograph has them",
+      "status": "fixed"
+    },
+    {
+      "what": "Seven bays of tall windows in two storeys between pilaster strips, over a tall ground storey of shops with a sign band",
+      "status": "fixed"
+    },
+    {
+      "what": "The long awning over the first floor's north windows and the shop awnings under it",
+      "status": "fixed"
+    },
+    {
+      "what": "The dark brick wall with two chimneys rising over No. 47-49's roof along the street, built as a taller mass 5 m behind this front (20.3 m); the picture fixes its line, not its depth, so where it stands and what it is are reconstructed",
+      "status": "fixed"
+    },
+    {
+      "what": "The stereograph's two ground-storey awnings are built as one run over five bays",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The objects along the cornice's top read as blocks or a cresting in the print and are built as a stone balustrade",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Rendered alone, without the Tremont House and the fronts beside it, so its own north wall shows where the picture has the hotel or the next front in front of it; checked against a composite of the Tremont House's render and the three new fronts' renders, nearest first",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

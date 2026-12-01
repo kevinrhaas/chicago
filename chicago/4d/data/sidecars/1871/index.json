@@ -103,6 +103,24 @@
   "streets": [],
   "structures": [
     {
+      "id": "academy_of_design_1871",
+      "name": "The Chicago Academy of Design, Adams Street",
+      "sidecar": "sidecars/1871/academy_of_design_1871.json",
+      "asset": "gltf/academy_of_design_1871__academy_1870_1871.glb"
+    },
+    {
+      "id": "adams_64_front_1871",
+      "name": "Brick front at 64 Adams Street, east of the Academy of Design",
+      "sidecar": "sidecars/1871/adams_64_front_1871.json",
+      "asset": "gltf/adams_64_front_1871__store_1870_1871.glb"
+    },
+    {
+      "id": "adams_70_front_1871",
+      "name": "Brick front at 70 Adams Street, west of the Academy of Design",
+      "sidecar": "sidecars/1871/adams_70_front_1871.json",
+      "asset": "gltf/adams_70_front_1871__store_1870_1871.glb"
+    },
+    {
       "id": "batehams_match_factory_1871",
       "name": "The match factory behind Bateham's mills",
       "sidecar": "sidecars/1871/batehams_match_factory_1871.json",
@@ -217,6 +235,12 @@
       "asset": "gltf/crosbys_opera_house_1871__opera_house_1865_1871.glb"
     },
     {
+      "id": "crosbys_west_neighbour_1871",
+      "name": "Brick block west of Crosby's Opera House, Washington Street",
+      "sidecar": "sidecars/1871/crosbys_west_neighbour_1871.json",
+      "asset": "gltf/crosbys_west_neighbour_1871__block_1865_1871.glb"
+    },
+    {
       "id": "dalton_cottage_1871",
       "name": "Dalton's cottage, 135 DeKoven Street",
       "sidecar": "sidecars/1871/dalton_cottage_1871.json",
@@ -229,10 +253,34 @@
       "asset": "gltf/dalton_shed_1871__shed_1871.glb"
     },
     {
+      "id": "dearborn_51_55_block_1871",
+      "name": "Bank and railroad-office block, 51 to 55 Dearborn Street",
+      "sidecar": "sidecars/1871/dearborn_51_55_block_1871.json",
+      "asset": "gltf/dearborn_51_55_block_1871__block_1866_1871.glb"
+    },
+    {
+      "id": "dearborn_front_south_of_tribune_1871",
+      "name": "Three-storey front south of the Tribune, Dearborn Street",
+      "sidecar": "sidecars/1871/dearborn_front_south_of_tribune_1871.json",
+      "asset": "gltf/dearborn_front_south_of_tribune_1871__front_by_1871.glb"
+    },
+    {
+      "id": "dearborn_randolph_corner_1871",
+      "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)",
+      "sidecar": "sidecars/1871/dearborn_randolph_corner_1871.json",
+      "asset": "gltf/dearborn_randolph_corner_1871__block_1866_1871.glb"
+    },
+    {
       "id": "drake_block_1871",
       "name": "The Drake Block, Wabash Avenue and Washington Street",
       "sidecar": "sidecars/1871/drake_block_1871.json",
       "asset": "gltf/drake_block_1871__block_1871.glb"
+    },
+    {
+      "id": "farwell_hall_1871",
+      "name": "Farwell Hall, Madison Street",
+      "sidecar": "sidecars/1871/farwell_hall_1871.json",
+      "asset": "gltf/farwell_hall_1871__hall_1869_1871.glb"
     },
     {
       "id": "field_leiter_1871",
@@ -253,16 +301,58 @@
       "asset": "gltf/forbes_cottage_1871__cottage_1871.glb"
     },
     {
+      "id": "grand_pacific_hotel_1871",
+      "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets",
+      "sidecar": "sidecars/1871/grand_pacific_hotel_1871.json",
+      "asset": "gltf/grand_pacific_hotel_1871__hotel_shell_1871.glb"
+    },
+    {
+      "id": "green_room_saloon_1871",
+      "name": "Frank Munroe's Green Room, 76 Madison Street",
+      "sidecar": "sidecars/1871/green_room_saloon_1871.json",
+      "asset": "gltf/green_room_saloon_1871__saloon_by_1871.glb"
+    },
+    {
       "id": "huntoon_house_1871",
       "name": "The Huntoon Place, Harrison and Clinton Streets",
       "sidecar": "sidecars/1871/huntoon_house_1871.json",
       "asset": "gltf/huntoon_house_1871__house_1838_1871.glb"
     },
     {
+      "id": "illinois_central_land_department_1871",
+      "name": "The Illinois Central Land Department, Michigan Avenue",
+      "sidecar": "sidecars/1871/illinois_central_land_department_1871.json",
+      "asset": "gltf/illinois_central_land_department_1871__office_1871.glb"
+    },
+    {
       "id": "lake_shore_sands_1871",
       "name": "The lake shore sands",
       "sidecar": "sidecars/1871/lake_shore_sands_1871.json",
       "asset": "gltf/lake_shore_sands_1871__shore_1860_1871.glb"
+    },
+    {
+      "id": "madison_dearborn_sw_corner_block_1871",
+      "name": "Four-storey block, Madison and Dearborn Streets (south-west corner)",
+      "sidecar": "sidecars/1871/madison_dearborn_sw_corner_block_1871.json",
+      "asset": "gltf/madison_dearborn_sw_corner_block_1871__block_by_1871.glb"
+    },
+    {
+      "id": "madison_front_west_of_corner_block_1871",
+      "name": "Three-storey front west of Dearborn Street, Madison Street",
+      "sidecar": "sidecars/1871/madison_front_west_of_corner_block_1871.json",
+      "asset": "gltf/madison_front_west_of_corner_block_1871__front_by_1871.glb"
+    },
+    {
+      "id": "madison_low_front_east_of_green_room_1871",
+      "name": "One-storey shop east of the Green Room, Madison Street",
+      "sidecar": "sidecars/1871/madison_low_front_east_of_green_room_1871.json",
+      "asset": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb"
+    },
+    {
+      "id": "mcvickers_theatre_1871",
+      "name": "McVicker's Theatre, Madison Street",
+      "sidecar": "sidecars/1871/mcvickers_theatre_1871.json",
+      "asset": "gltf/mcvickers_theatre_1871__theatre_1857_1871.glb"
     },
     {
       "id": "merchants_insurance_building_1871",
@@ -325,6 +415,12 @@
       "asset": "gltf/pumping_works_grounds_1871__grounds_1867_1871.glb"
     },
     {
+      "id": "reeds_temple_of_music_1871",
+      "name": "Reed's Temple of Music, 47 and 49 Dearborn Street",
+      "sidecar": "sidecars/1871/reeds_temple_of_music_1871.json",
+      "asset": "gltf/reeds_temple_of_music_1871__store_1866_1871.glb"
+    },
+    {
       "id": "roelle_works_1871",
       "name": "The Roelle furniture-finishing works, Mather Street",
       "sidecar": "sidecars/1871/roelle_works_1871.json",
@@ -335,6 +431,18 @@
       "name": "Rush Medical College",
       "sidecar": "sidecars/1871/rush_medical_college_1871.json",
       "asset": "gltf/rush_medical_college_1871__college_1867_1871.glb"
+    },
+    {
+      "id": "second_presbyterian_church_1871",
+      "name": "Second Presbyterian Church, Wabash Avenue and Washington Street",
+      "sidecar": "sidecars/1871/second_presbyterian_church_1871.json",
+      "asset": "gltf/second_presbyterian_church_1871__church_1851_1871.glb"
+    },
+    {
+      "id": "second_presbyterian_north_block_1871",
+      "name": "Brick block north of the Second Presbyterian Church, Wabash Avenue",
+      "sidecar": "sidecars/1871/second_presbyterian_north_block_1871.json",
+      "asset": "gltf/second_presbyterian_north_block_1871__block_1865_1871.glb"
     },
     {
       "id": "sherman_house_1871",
@@ -365,6 +473,18 @@
       "name": "St. Paul's parish school, Clinton Street",
       "sidecar": "sidecars/1871/st_pauls_school_1871.json",
       "asset": "gltf/st_pauls_school_1871__school_1868_1871.glb"
+    },
+    {
+      "id": "state_street_block_north_of_field_leiter_1871",
+      "name": "Brick store block north of Field, Leiter & Co., State Street",
+      "sidecar": "sidecars/1871/state_street_block_north_of_field_leiter_1871.json",
+      "asset": "gltf/state_street_block_north_of_field_leiter_1871__store_block_1868_1871.glb"
+    },
+    {
+      "id": "state_street_block_north_of_palmer_house_1871",
+      "name": "Brick block north of the Palmer House, State Street",
+      "sidecar": "sidecars/1871/state_street_block_north_of_palmer_house_1871.json",
+      "asset": "gltf/state_street_block_north_of_palmer_house_1871__block_1868_1871.glb"
     },
     {
       "id": "sullivan_house_1871",
@@ -403,10 +523,22 @@
       "asset": "gltf/university_of_chicago_1871__university_1866_1871.glb"
     },
     {
+      "id": "washington_block_west_of_wabash_1871",
+      "name": "Brick block on Washington Street west of Wabash Avenue",
+      "sidecar": "sidecars/1871/washington_block_west_of_wabash_1871.json",
+      "asset": "gltf/washington_block_west_of_wabash_1871__block_1865_1871.glb"
+    },
+    {
       "id": "washington_square_1871",
       "name": "Washington Square",
       "sidecar": "sidecars/1871/washington_square_1871.json",
       "asset": "gltf/washington_square_1871__square_1860_1871.glb"
+    },
+    {
+      "id": "washington_street_block_east_of_field_leiter_1871",
+      "name": "Brick block east of Field, Leiter & Co., Washington Street",
+      "sidecar": "sidecars/1871/washington_street_block_east_of_field_leiter_1871.json",
+      "asset": "gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.glb"
     },
     {
       "id": "water_tower_grounds_1871",

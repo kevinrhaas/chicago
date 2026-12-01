@@ -1,0 +1,29 @@
+{
+  "structure_id": "madison_front_west_of_corner_block_1871",
+  "view": "andreas_p598",
+  "glb": "assets/gltf/madison_front_west_of_corner_block_1871__front_by_1871.glb",
+  "glb_sha256": "e52adb9bbf146b86e7311d6508671c1e4c6b74ce89274ea4b6c3e0d42ad373d8",
+  "camera_sha256": "3f8db52e1a74ecb735f6e0c648bbae683ece0cb476a7a4bf5982c287ab11c48c",
+  "photo_sha256": "37a0163a781fba307974fb87c949a560cacfc605e16051bd404dd24968b03311",
+  "side_by_side": "docs/RESEARCH/photo-match/madison_front_west_of_corner_block_1871/andreas_p598-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "A three-storey front beside the corner block on Madison Street, two storeys of tall narrow windows over its shops, its cornice level with the corner block's third storey, as drawn beside the tree.",
+      "status": "fixed"
+    },
+    {
+      "what": "Drawn about 85 px left of and 60 px below where the theatre's camera puts it, the same displacement as the corner block's: the engraver's background perspective, not the building.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Rendered alone, its blank east wall shows; in the scene the corner block stands 0.1 m in front of it and hides it, as the engraving does.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The tree hides most of its front; its width, depth and ground storey are not shown.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

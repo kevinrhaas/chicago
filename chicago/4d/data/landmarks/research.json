@@ -103,9 +103,7 @@
    "id": "second_presbyterian_wabash_1871",
    "name": "Second Presbyterian Church",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "s",
     "ns": "Wabash",
@@ -133,7 +131,8 @@
    "position_grade": "documented",
    "form_grade": "reconstructed",
    "burned_1871": true,
-   "form_note": "Built of a bituminous limestone that sweated pitch, so that the town called it the \"spotted church\" (Andreas). Its tower and spire are drawn in the common form of the day."
+   "form_note": "Built of a bituminous limestone that sweated pitch, so that the town called it the \"spotted church\" (Andreas). Its tower and spire are drawn in the common form of the day.",
+   "note": "Withdrawn from 1871 by T-3918 (2026-11-30): the church is built as its own structure, data/structures/second_presbyterian_church_1871.json, to the Clark album's photograph and the 1866 lithograph; this generic massing is kept as the record of the corner's first reading."
   },
   {
    "id": "st_marys_madison_wabash_1871",

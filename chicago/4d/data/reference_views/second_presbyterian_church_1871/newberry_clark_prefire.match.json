@@ -1,0 +1,53 @@
+{
+  "structure_id": "second_presbyterian_church_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/second_presbyterian_church_1871__church_1851_1871.glb",
+  "glb_sha256": "2a5630c2b4ba11ff3a95ab68d0d24c72e8a86af032e3ec68d3fab329165ffa5d",
+  "camera_sha256": "6ca6918036e141d7d227502a4e35112de4d95e4fbc7b4e0d4175c2ae06645c01",
+  "photo_sha256": "38076cf83c33d90e23fe1ed1504248803f5821a4d2ef15aaf5d3d5d090c4babf",
+  "side_by_side": "docs/RESEARCH/photo-match/second_presbyterian_church_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The tower's cornice (29.9 m), the spire's tip, the nave gable's peak and the north-west turret's spirelet stand where the photograph puts them, through the camera solved on the front; the spire's tip within about 10 px.",
+      "status": "fixed"
+    },
+    {
+      "what": "The tower: a tall pointed light low in its shaft, the clock under the belfry stage and the belfry's tall louvred pointed openings, as photographed.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front: three pointed doors (the nave's and both aisles'), the great pointed window over the middle one, the aisles' lancets and the pinnacled buttresses either side of the nave, as photographed.",
+      "status": "fixed"
+    },
+    {
+      "what": "The spire drawn slender, about 3.9 m across at its foot, as the photograph shows it against the tower.",
+      "status": "fixed"
+    },
+    {
+      "what": "The great window's tracery is drawn as one plain pointed light; at the photograph's distance it reads as a dark pointed opening.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The bituminous limestone's dark spots (the 'spotted church') are not modelled; the stone is drawn one even shade, darker than the town's Lemont limestone.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The aisles' fronts finish level under their roofs where the photograph shows a low gable line; under a foot of difference at the eaves.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The tower's corner pinnacles are small stone tips; the photograph shows the corners only faintly against the sky.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Washington Street side and the north side are behind the tower and the trees; their bays come from the 1866 lithograph and are not shown here.",
+      "status": "not shown"
+    },
+    {
+      "what": "The neighbouring brick block at the photograph's left, the street trees, poles and carriages are other records' or the street's, not the church's.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

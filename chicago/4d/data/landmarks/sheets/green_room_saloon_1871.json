@@ -1,0 +1,67 @@
+{
+ "_doc": "T-3925. Painted boards for green_room_saloon_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/green_room_saloon_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "green_room_saloon_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  2048,
+  512
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-neighbours-3924",
+ "note": "The words as Andreas's engraving of McVicker's Theatre (vol. 2, p. 598) letters them on the saloon's false front: SANDS PALE CREAM ALE across it (engraved SANDs, the s raised), FRANK MUNROE'S over GREEN ROOM on its raised middle, and 76 over the shop front. Dark letters on a light ground as engraved; the faces and exact colours are reconstructed.",
+ "boards": {
+  "sands": {
+   "w_m": 11.4,
+   "h_m": 1.7,
+   "ground": "#e9e2cf",
+   "letter": "#1c1a17",
+   "shade": "#1c1a17",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "SANDS PALE CREAM ALE",
+     "face": "fat",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.05
+  },
+  "green_room": {
+   "w_m": 6.6,
+   "h_m": 1.25,
+   "ground": "#e9e2cf",
+   "letter": "#1c1a17",
+   "shade": "#1c1a17",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "FRANK MUNROE'S",
+     "face": "roman",
+     "size": 0.35
+    },
+    {
+     "text": "GREEN ROOM",
+     "face": "roman",
+     "size": 0.6
+    }
+   ],
+   "margin_m": 0.04
+  },
+  "num76": {
+   "w_m": 0.7,
+   "h_m": 0.42,
+   "ground": "#e9e2cf",
+   "letter": "#1c1a17",
+   "shade": "#1c1a17",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "76",
+     "face": "roman",
+     "size": 0.9
+    }
+   ],
+   "margin_m": 0.02
+  }
+ }
+}

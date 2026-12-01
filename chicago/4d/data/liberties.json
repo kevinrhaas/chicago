@@ -3,8 +3,20 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1348,
+  "count": 1352,
   "names": [
+    {
+      "id": "academy_of_design_1871",
+      "name": "The Chicago Academy of Design, Adams Street"
+    },
+    {
+      "id": "adams_64_front_1871",
+      "name": "Brick front at 64 Adams Street, east of the Academy of Design"
+    },
+    {
+      "id": "adams_70_front_1871",
+      "name": "Brick front at 70 Adams Street, west of the Academy of Design"
+    },
     {
       "id": "agency_striker_log_house",
       "name": "The agency striker's log house"
@@ -202,12 +214,28 @@
       "name": "Crosby's Opera House, Washington Street"
     },
     {
+      "id": "crosbys_west_neighbour_1871",
+      "name": "Brick block west of Crosby's Opera House, Washington Street"
+    },
+    {
       "id": "dalton_cottage_1871",
       "name": "Dalton's cottage, 135 DeKoven Street"
     },
     {
       "id": "dalton_shed_1871",
       "name": "Dalton's shed"
+    },
+    {
+      "id": "dearborn_51_55_block_1871",
+      "name": "Bank and railroad-office block, 51 to 55 Dearborn Street"
+    },
+    {
+      "id": "dearborn_front_south_of_tribune_1871",
+      "name": "Three-storey front south of the Tribune, Dearborn Street"
+    },
+    {
+      "id": "dearborn_randolph_corner_1871",
+      "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)"
     },
     {
       "id": "dearborn_street_drawbridge",
@@ -284,6 +312,10 @@
     {
       "id": "exchange_coffee_house_stable",
       "name": "The Exchange Coffee House's Stable"
+    },
+    {
+      "id": "farwell_hall_1871",
+      "name": "Farwell Hall, Madison Street"
     },
     {
       "id": "field_leiter_1871",
@@ -568,6 +600,14 @@
     {
       "id": "goss_cobb_saddlery",
       "name": "S. B. Cobb's Saddle, Harness and Trunk Manufactory"
+    },
+    {
+      "id": "grand_pacific_hotel_1871",
+      "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets"
+    },
+    {
+      "id": "green_room_saloon_1871",
+      "name": "Frank Munroe's Green Room, 76 Madison Street"
     },
     {
       "id": "green_tree_tavern",
@@ -1346,6 +1386,10 @@
       "name": "1605–1613 Indiana Avenue — the Thompson-Reid and Collins Bros. ice-cream works, building"
     },
     {
+      "id": "illinois_central_land_department_1871",
+      "name": "The Illinois Central Land Department, Michigan Avenue"
+    },
+    {
       "id": "inf_*",
       "name": "every inf building"
     },
@@ -1646,6 +1690,18 @@
       "name": "John Beach’s house at the log jail"
     },
     {
+      "id": "madison_dearborn_sw_corner_block_1871",
+      "name": "Four-storey block, Madison and Dearborn Streets (south-west corner)"
+    },
+    {
+      "id": "madison_front_west_of_corner_block_1871",
+      "name": "Three-storey front west of Dearborn Street, Madison Street"
+    },
+    {
+      "id": "madison_low_front_east_of_green_room_1871",
+      "name": "One-storey shop east of the Green Room, Madison Street"
+    },
+    {
       "id": "madore_beaubien_house",
       "name": "Madore Beaubien's Log House"
     },
@@ -1704,6 +1760,10 @@
     {
       "id": "mckee_log_house",
       "name": "David McKee's log house"
+    },
+    {
+      "id": "mcvickers_theatre_1871",
+      "name": "McVicker's Theatre, Madison Street"
     },
     {
       "id": "merchants_insurance_building_1871",
@@ -3554,6 +3614,10 @@
       "name": "a barn or carriage shed"
     },
     {
+      "id": "reeds_temple_of_music_1871",
+      "name": "Reed's Temple of Music, 47 and 49 Dearborn Street"
+    },
+    {
       "id": "rees_house_2110_prairie",
       "name": "2110 Prairie Avenue — the Harriet Rees house, a pale limestone front under a tall coped gable, its bow capped in copper below a five-arched loggia, the round-arched door at the head of a high stoop"
     },
@@ -3622,8 +3686,16 @@
       "name": "1815 S. Prairie Avenue — the alley building of the house at 1815"
     },
     {
+      "id": "second_presbyterian_church_1871",
+      "name": "Second Presbyterian Church, Wabash Avenue and Washington Street"
+    },
+    {
       "id": "second_presbyterian_church_1936_michigan",
       "name": "1936 S. Michigan Avenue — Second Presbyterian Church"
+    },
+    {
+      "id": "second_presbyterian_north_block_1871",
+      "name": "Brick block north of the Second Presbyterian Church, Wabash Avenue"
     },
     {
       "id": "shed_1834_1900_prairie",
@@ -3692,6 +3764,14 @@
     {
       "id": "st_pauls_school_1871",
       "name": "St. Paul's parish school, Clinton Street"
+    },
+    {
+      "id": "state_street_block_north_of_field_leiter_1871",
+      "name": "Brick store block north of Field, Leiter & Co., State Street"
+    },
+    {
+      "id": "state_street_block_north_of_palmer_house_1871",
+      "name": "Brick block north of the Palmer House, State Street"
     },
     {
       "id": "steamboat_hotel",
@@ -3794,8 +3874,16 @@
       "name": "Walker Meeting House"
     },
     {
+      "id": "washington_block_west_of_wabash_1871",
+      "name": "Brick block on Washington Street west of Wabash Avenue"
+    },
+    {
       "id": "washington_square_1871",
       "name": "Washington Square"
+    },
+    {
+      "id": "washington_street_block_east_of_field_leiter_1871",
+      "name": "Brick block east of Field, Leiter & Co., Washington Street"
     },
     {
       "id": "water_tower_grounds_1871",
@@ -18571,14 +18659,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 141
+        "count": 147
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 141 structures (139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 147 structures (141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18606,6 +18694,10 @@
         }
       ],
       "work_refs": [
+        "T-3918",
+        "T-3920",
+        "T-3924",
+        "T-3926",
         "T-3888",
         "T-3886",
         "T-3688",
@@ -75777,15 +75869,23 @@
         },
         {
           "label": "Quieter (revised 2026-11-29)",
-          "text": "the owner: *\"the overheard conversation as you walk down the street are a little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on the sidewalk past them but harder nearly cant hear them from the street\"*. A voice is now 0.45 at the speaker's side (a quarter under 0.6), holds it out to 1.5 m, then falls more steeply than the wheels and hooves: level × (1 − (d − 1.5 m) / 9.5 m)^2.5, silent from 11 m, captioned within 5 m. Passing them on the walk it is about a fifth quieter than before; from the roadway's middle, 5-8 m off, 9-22 dB quieter; across it, gone. These numbers are listening choices too. **1871, from 1904's recordings:** the owner, walking the 1871 city before the fire: *\"when there is no one around and i walk up to just a couple people i hear crowd noises not a discussion, i know we dont have much credit to add voices at this point but the audio in 1871 is odd\"*. The 1871 city's people talk the same way (the research notes on street talk → the 1871 street data), made only of words already recorded for 1904 in the same voices, so no new recording is made (the street talk generator refuses any 1871 line that is not a 1904 one word for word): the greetings, and nine conversations whose every turn an 1871 Chicagoan could have said (nothing of automobiles, the Fair, the Iroquois fire, a Prairie Avenue household by name, bicycles or ball clubs; the stockyards had been open since 1865). A gentleman or tradesman speaks in the gentleman's voice, a lady in the lady's, a workman or driver in the manservant's, a working woman, needlewoman or servant girl in the maid's (the cook's from forty-five), a lad or girl of sixteen or more in the young man's or young lady's. Two whose voices have no conversation here are not voiced; and the crowd's murmur (`“1871 and the Great Fire heard: the fire by distance, the crowd, the Court House bell, the teams, the river, the ruins and each roam's music”`) is no longer heard for them. Nobody chats on the fire night or in the ruins after it."
+          "text": "the owner: *\"the overheard conversation as you walk down the street are a little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on the sidewalk past them but harder nearly cant hear them from the street\"*. A voice is now 0.45 at the speaker's side (a quarter under 0.6), holds it out to 1.5 m, then falls more steeply than the wheels and hooves: level × (1 − (d − 1.5 m) / 9.5 m)^2.5, silent from 11 m, captioned within 5 m. Passing them on the walk it is about a fifth quieter than before; from the roadway's middle, 5-8 m off, 9-22 dB quieter; across it, gone. These numbers are listening choices too. **1871, from 1904's recordings:** the owner, walking the 1871 city before the fire: *\"when there is no one around and i walk up to just a couple people i hear crowd noises not a discussion, i know we dont have much credit to add voices at this point but the audio in 1871 is odd\"*. The 1871 city's people talk the same way (the research notes on street talk → the 1871 street data), made only of words already recorded for 1904 in the same voices, so no new recording is made (the street talk generator refuses any 1871 line that is not a 1904 one word for word): the greetings, and nine conversations whose every turn an 1871 Chicagoan could have said (nothing of automobiles, the Fair, the Iroquois fire, a Prairie Avenue household by name, bicycles or ball clubs; the stockyards had been open since 1865). A gentleman or tradesman speaks in the gentleman's voice, a lady in the lady's, a workman or driver in the manservant's, a working woman, needlewoman or servant girl in the maid's (the cook's from forty-five), a lad or girl of sixteen or more in the young man's or young lady's. Two whose voices have no conversation here are not voiced; and the crowd's murmur (`“1871 and the Great Fire heard: the fire by distance, the crowd, the Court House bell, the teams, the river, the ruins and each roam's music”`) is no longer heard for them. Nobody chats on the fire night or in the ruins after it. **1871's own talk:** the same evening the owner asked for more: *\"a nice set of conversations with people in 1871 and some varying voices etc, walk by and listen in, like 1904 with more variation\"*, then *\"Let's go bigger with up to an hour\"*, and added the credits. the 1871 file now holds 169 conversations and the greetings and remarks of twelve voices, about 49,000 characters to voice, written for the 1871 city (the 1904 lines kept where they fit are still 1904's recordings). Its Irish-born and German-born people, more than half the grown townspeople, speak in Irish and German voices of their sex, its American gentlemen and tradesmen of fifty-five and over in an old gentleman's voice, and the rest in 1904's; every kind has a second voice for a talk between two of a kind. There are no Irish or German stock voices: those four are stock voices said with an eleven v3 accent tag (the voices data `{voice, tag}`). What they talk about is the city's common knowledge in 1870-71, named in the file's header (the dry summer, wheat and the Board of Trade, the stock yards and packing season, the lumber schooners, the river and the deepened canal, the tunnels and bridges, the raised grade, State Street, the new Palmer House, Crosby's reopening, the White Stockings, Bridgeport, the Turner Hall and Sunday beer, the peace with France, boarding houses, sewing and service, the fire bells of that autumn); nobody foresees the Great Fire. **1904's accents and more talk:** the owner the same evening: *\"To triple the number of conversations overheard on 1904\"* (on a card, \"Conversations, then stories\"), and *\"add more diversity to people's voices... Not like diversity DEI, but like different accents historically appropriate to the person people living there\"*. the 1904 file gains 52 conversations (78 in all), written to the pairs a household puts together most, kept to the Avenue's own business and the news of 1904 (the St. Louis Fair, the siege of Port Arthur, Roosevelt and Judge Parker, the stock yards strike that summer, the new Orchestra Hall, the University of Chicago and Michigan game). A maid, cook or coachman whose card records an Irish, Swedish (or Danish), German (or Austrian) or English or Scottish birth speaks in that accent (`street:<voice>@<accent>`, a stock voice said with an eleven v3 accent tag; the English coachmen in a British stock voice), and the native-born gentlemen and ladies are dealt one of two voices by their id (`@b`). There is no German cook's recording (two cooks) or French maid's (three): they speak in the kind's own voice."
+        },
+        {
+          "label": "Stories and answers aloud",
+          "text": "the owner the same evening, *\"voice answers and stories from everyone\"*. A story or an answer on its card (`“Tell me a story: everyone in town tells stories in their own voice”`) is said aloud in the teller's street voice, their accent where it is recorded, and the Glessner household in their own jaunt voices: each paragraph as the card shows it, recorded once per voice (the narrate jaunts tool talesToVoice, the voices data `tales`), the stories most people tell first, so what the credits leave unrecorded is the rarest. A story not wholly recorded in one of the teller's voices is not said aloud, nor one shown at another reading age."
         },
         {
           "label": "Invented",
-          "text": "as above, and that 1904's words and voices stand for 1871's; a pair of the same kind other than two maids or two ladies has nothing to say until lines are recorded for them."
+          "text": "for 1904's accents, that a synthetic voice's idea of an accent stands for how a person of that birthplace spoke, and which of two voices a gentleman or lady has;"
+        },
+        {
+          "label": "Invented",
+          "text": "as above, and that 1904's words and voices stand for 1871's where both are said; every 1871 line and conversation, every name in them, and the accents, which are a synthetic voice's idea of an Irish or German speaker, not a recording of one."
         },
         {
           "label": "Re-opens on",
-          "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded; for 1871, lines written and recorded for its own people."
+          "text": "a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded; for 1871, a letter, diary or newspaper report of what its people said in the street, which replaces a line."
         },
         {
           "label": "Recorded",
@@ -86528,6 +86628,631 @@
       "work_refs": [
         "T-3871",
         "T-3915"
+      ]
+    },
+    {
+      "id": "L-1871-greene-clark-refinements-3918",
+      "title": "Field & Leiter, the Palmer House and the Second Presbyterian Church re-read from their photographs: what the pictures do not say",
+      "section": "per_subject",
+      "subjects": [
+        "second_presbyterian_church_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_church_1871",
+          "phase": "church_1851_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_church_1871",
+          "phase": "church_1851_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, choosing from the 1871 pictures he shared: rebuild the Palmer House and Field, Leiter & Co. to their photographs and build the Second Presbyterian Church from its photograph and its 1866 lithograph. This entry adds to “The other downtown fire landmarks (the Tremont House, Crosby's Opera House, Field, Leiter & Co., the Palmer House, the Tribune building): what their pictures and texts do not say”, which stands for both stores except where this replaces it."
+        },
+        {
+          "label": "What is attested",
+          "text": "Field & Leiter's ground storey and four storeys over it, its twelve State Street bays, round-arched windows between smooth marble pilasters, the cornice with its open balustrade, the round-dormered mansard and the pavilions (the Clark album's photograph, C. R. (Charles R.) Clark, 'Chicago pre-fire: Field Leiter & Co.', mounted…, camera solved; the 1870 trade card for the pavilions' mansards). The Palmer House's window heads storey by storey, its rusticated piers, dormers and Quincy Street arcade (P. B. Greene's No. 142, P. B. Greene, 'Palmer House, cor. State and Quincy Sts.', stereograph No. 142…). The Second Presbyterian Church's front, tower, clock, belfry, spire, turret, buttresses and fence (the Clark album's photograph, C. R. (Charles R.) Clark, 'Chicago pre-fire: Second Presbyterian Church'…, camera solved), its seven-bay side (the Jevne and Almini plate, Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…), its bituminous limestone and its burning (Andreas vol. 2, p. 417; the Clark album's photograph of the ruins)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "the Palmer House's heights, read through the camera of Andreas's engraving (p. 509), which was drawn from Greene's spot; Field & Leiter's storey heights through its photograph's camera, against the plan's frontage."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the church's size: no text read gives it, so its front (25 m) is taken off the photograph against its main door, assumed 4.7 m high, and its length (45 m) off the lithograph's proportion; every height the church's camera returns rests on that front. Its clerestory lights, its north side (built as the south one) and its east end, which no picture shows. The stone's shade, one even tone darker than the town's Lemont limestone, where the stone was spotted dark with petroleum; the great window's tracery, drawn as one plain pointed light. Field & Leiter's sixth storey in Andreas's engraving is not built: the photograph shows none. The Palmer House's Quincy Street front past the corner section, its far end and the rear."
+        },
+        {
+          "label": "How to resolve",
+          "text": "the church's dimensions in a congregation history or a builder's notice; a second photograph of its Washington Street side; a Library of Congress or Newberry copy of Greene's No. 142 to solve the Palmer House's camera on the photograph itself."
+        },
+        {
+          "label": "Covers",
+          "text": "`second_presbyterian_church_1871.church_1851_1871.footprint`, `second_presbyterian_church_1871.church_1851_1871.form.wall_material`"
+        },
+        {
+          "label": "Review",
+          "text": "node the photo match tool the newberry clark prefire data (and the Field & Leiter and Palmer House views), python3 the landmarks generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3918)."
+        }
+      ],
+      "work_refs": [
+        "T-3918"
+      ]
+    },
+    {
+      "id": "L-1871-signs-balconies-3919",
+      "title": "The Tremont House's and Crosby's Opera House's name boards, balconies and flags",
+      "section": "per_subject",
+      "subjects": [
+        "crosbys_opera_house_1871",
+        "tremont_house_1",
+        "tremont_house_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, choosing from the 1871 pictures he shared: add the Tremont's and Crosby's signs, balconies and roof furniture."
+        },
+        {
+          "label": "What is attested",
+          "text": "the firms: Edward Emerson (hats and caps, 85 Lake) and J. Beers (clothing, 89 Lake) on the Tremont's Lake Street front; J. Bauer & Co. (music, 69 Washington), Root & Cady (67 Washington), W. W. Kimball (pianos) and the Art Gallery at Crosby's (Edwards' 1871 directory). The boards' words and places: Jevne and Almini's 1866 lithographs (Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…, Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan…), Carbutt's stereograph of Crosby's (Bauer, Root & Cady, the name panel) and the Clark album's photograph (the Art Gallery board). The Tremont's iron balconies along Lake Street, and a flag on each staff, from the lithographs."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the 1866 boards of firms still at those numbers in 1871 still hung there; the balconies' heights at the second and third floors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the boards' letter faces, colours and exact lengths; the Kimball board's word PIANOS (the directory's trade); the MICHIGAN CENTRAL R.R. board, which is the 1866 picture's and is not checked for 1871; the balconies' depth (0.9 m) and the Art Gallery board's bracket. The flags are the 37-star flag of 1867-1877, flying, where both stereographs caught the staffs bare."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a legible photograph of either front from 1870-71."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the paint landmark sheets tool The Tremont House, Lake and Dearborn Streets Crosby's Opera House, Washington Street, then node the photo match tool on the carbutt 55 data and Crosby's Opera House, Washington Street/the carbutt 139 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3919)."
+        }
+      ],
+      "work_refs": [
+        "T-3919"
+      ]
+    },
+    {
+      "id": "L-1871-missing-five-3920",
+      "title": "The Grand Pacific, McVicker's, Farwell Hall, the Academy of Design and the Illinois Central Land Department",
+      "section": "per_subject",
+      "subjects": [
+        "academy_of_design_1871",
+        "farwell_hall_1871",
+        "grand_pacific_hotel_1871",
+        "illinois_central_land_department_1871",
+        "mcvickers_theatre_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "academy_of_design_1871",
+          "phase": "academy_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "farwell_hall_1871",
+          "phase": "hall_1869_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "farwell_hall_1871",
+          "phase": "hall_1869_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "farwell_hall_1871",
+          "phase": "hall_1869_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "grand_pacific_hotel_1871",
+          "phase": "hotel_shell_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "illinois_central_land_department_1871",
+          "phase": "office_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "mcvickers_theatre_1871",
+          "phase": "theatre_1857_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "mcvickers_theatre_1871",
+          "phase": "theatre_1857_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, choosing from the 1871 pictures he shared: build the five downtown buildings the 1871 scene lacked."
+        },
+        {
+          "label": "What is attested",
+          "text": "each building's name, place and use (Edwards' 1871 directory; Andreas vol. 2, pp. 413, 510, 558, 597-599). McVicker's front, belvedere, colonnade, lettering and auditorium side from Andreas's engraving (p. 598), and the Academy's front, its 80 by 75 feet and its Cleveland stone from Andreas (p. 558), each built to its engraving through a solved camera. The Grand Pacific's six storeys, Italian style, four grand entrances, the whole block and its roofed, unopened state in October 1871 (Andreas p. 510); its open ground storey, paired windows and raised pavilions from the Clark album's three photographs of its ruins. The Land Department's brick and iron floors from the Clark album's photograph of its ruins."
+        },
+        {
+          "label": "What is inferred",
+          "text": "McVicker's and Farwell Hall's places along Madison Street and the Academy's along Adams, from the directory's numbers spaced between the cross streets (McVicker's on the lots east of the Tribune, where the street fronts that stood for it were); that McVicker's 1871 remodelling kept the front as engraved in 1857."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Farwell Hall entire (its front, size, hall and name board; no picture is known); the Land Department entire but its brick (size, front, storeys, name board, place along the block); the Grand Pacific's storey heights, window heads, pavilion mansards, porches and chimneys; McVicker's 55 m depth and its eagle and window crowns drawn plain; the Academy's statues as blocks and its crest unlettered; every building's colour where the pictures give none."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of Farwell Hall, of the Land Department standing, or of the Grand Pacific finished; a survey of the lots."
+        },
+        {
+          "label": "Covers",
+          "text": "`mcvickers_theatre_1871.theatre_1857_1871.footprint`, `mcvickers_theatre_1871.theatre_1857_1871.form.wall_material`, `grand_pacific_hotel_1871.hotel_shell_1871.form.wall_material`, `farwell_hall_1871.hall_1869_1871.footprint`, `farwell_hall_1871.hall_1869_1871.form.composition`, `farwell_hall_1871.hall_1869_1871.form.wall_material`, `academy_of_design_1871.academy_1870_1871.form.wall_material`, `illinois_central_land_department_1871.built`, `illinois_central_land_department_1871.office_1871.documented_range`, `illinois_central_land_department_1871.office_1871.footprint`, `illinois_central_land_department_1871.office_1871.form.composition`, `illinois_central_land_department_1871.office_1871.form.wall_material`"
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets,McVicker's Theatre, Madison Street,Farwell Hall, Madison Street,The Chicago Academy of Design, Adams Street,The Illinois Central Land Department, Michigan Avenue, then node the photo match tool on the andreas p598 data and The Chicago Academy of Design, Adams Street/the andreas p558 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3920)."
+        }
+      ],
+      "work_refs": [
+        "T-3920"
+      ]
+    },
+    {
+      "id": "L-1871-neighbours-3924",
+      "title": "The fronts beside the downtown landmarks, read from the edges of the same pictures",
+      "section": "per_subject",
+      "subjects": [
+        "adams_64_front_1871",
+        "adams_70_front_1871",
+        "crosbys_west_neighbour_1871",
+        "dearborn_51_55_block_1871",
+        "dearborn_front_south_of_tribune_1871",
+        "dearborn_randolph_corner_1871",
+        "field_leiter_1871",
+        "green_room_saloon_1871",
+        "madison_dearborn_sw_corner_block_1871",
+        "madison_front_west_of_corner_block_1871",
+        "madison_low_front_east_of_green_room_1871",
+        "palmer_house_1871",
+        "reeds_temple_of_music_1871",
+        "second_presbyterian_north_block_1871",
+        "state_street_block_north_of_field_leiter_1871",
+        "state_street_block_north_of_palmer_house_1871",
+        "washington_block_west_of_wabash_1871",
+        "washington_street_block_east_of_field_leiter_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_64_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "adams_70_front_1871",
+          "phase": "store_1870_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "crosbys_west_neighbour_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "crosbys_west_neighbour_1871",
+          "phase": "block_1865_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_51_55_block_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_51_55_block_1871",
+          "phase": "block_1866_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_51_55_block_1871",
+          "phase": "block_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_front_south_of_tribune_1871",
+          "phase": "front_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_randolph_corner_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_randolph_corner_1871",
+          "phase": "block_1866_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_randolph_corner_1871",
+          "phase": "block_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "green_room_saloon_1871",
+          "phase": "saloon_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "green_room_saloon_1871",
+          "phase": "saloon_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_dearborn_sw_corner_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_front_west_of_corner_block_1871",
+          "phase": "front_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "madison_low_front_east_of_green_room_1871",
+          "phase": "shop_by_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "reeds_temple_of_music_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "reeds_temple_of_music_1871",
+          "phase": "store_1866_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "reeds_temple_of_music_1871",
+          "phase": "store_1866_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": null,
+          "aspect": "function"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "second_presbyterian_north_block_1871",
+          "phase": "block_1865_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_field_leiter_1871",
+          "phase": "store_block_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "state_street_block_north_of_palmer_house_1871",
+          "phase": "block_1868_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_block_west_of_wabash_1871",
+          "phase": "block_1865_1871",
+          "aspect": "form.wall_material"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "aspect": "documented_range"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_street_block_east_of_field_leiter_1871",
+          "phase": "block_1868_1871",
+          "aspect": "form.wall_material"
+        }
+      ],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30: \"based on the building infer what the surrounding buildings were and photographic match, reconstruct the balance of buildings from the images\" (..). Sixteen fronts beside Field, Leiter & Co., the Palmer House, McVicker's, the Tribune, Crosby's, Second Presbyterian, the Tremont House and the Academy of Design are built where the landmarks' own pictures show them, each matched in its own reference view through the landmark's solved camera."
+        },
+        {
+          "label": "What is attested",
+          "text": "each front's storeys, bays, window heads, cornice, boards, awnings, railings, roof and chimneys, as far as the picture shows it, measured through the solved cameras: Andreas vol. 2, pp. 509, 563 and 598 and his Academy of Design plate (p. 558); the C. R. Clark album's photographs of Field, Leiter & Co., Crosby's and Second Presbyterian; Carbutt's stereographs of Crosby's (no. 139) and the Tremont House. The Green Room's frame front and lettering, with the 1871 directory's \"Munroe F. A., saloon, 76 Madison\"; the DENTAL and FLORIST boards on Washington Street west of Wabash."
+        },
+        {
+          "label": "What is inferred",
+          "text": "each front's place on the 1871 building lines against the landmark its picture fixes; numbers and occupants from the directory's numbers spaced between the cross streets (Edwards 1871: dentists on Washington Street; Marsh, Bowles & Co., Cleaver and the Congregational Publishing Society beside Crosby's; Reed's Temple of Music at 47-49 Dearborn); brick or frame walls; heights through the cameras where a picture shows only one face."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the lengths of the fronts beyond each picture's edge; every depth, rear and unseen side wall (the Adams Street end of the block north of the Palmer House, the Wabash block's front, the west part of the Washington block); the colours, red or cream brick, since every print is monochrome; built dates (1865-1870); that the pictures' 1857-1868 fronts still stood in 1871; the occupants of the unnamed fronts; the sign faces and colours; every fate but the Second Presbyterian block's (walls standing for brick, falling in for frame)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a wider pre-fire view of State, Washington, Madison or Dearborn Street; a fire-insurance atlas of 1867-1871 for the lot widths and depths; Andreas's lists of the burned buildings for the fates. The pale front at the right of the Clark Field & Leiter photograph, the \"…TEMPLE…\" building at the south-east corner of Dearborn and Randolph, the St. James Hotel and the nine-metre lot west of Crosby's neighbour are not built: no picture shows them."
+        },
+        {
+          "label": "Covers",
+          "text": "`state_street_block_north_of_field_leiter_1871.store_block_1868_1871.documented_range`, `state_street_block_north_of_field_leiter_1871.store_block_1868_1871.footprint`, `state_street_block_north_of_field_leiter_1871.store_block_1868_1871.form.wall_material`, `washington_street_block_east_of_field_leiter_1871.block_1868_1871.documented_range`, `washington_street_block_east_of_field_leiter_1871.block_1868_1871.footprint`, `washington_street_block_east_of_field_leiter_1871.block_1868_1871.form.wall_material`, `state_street_block_north_of_palmer_house_1871.block_1868_1871.documented_range`, `state_street_block_north_of_palmer_house_1871.block_1868_1871.footprint`, `state_street_block_north_of_palmer_house_1871.block_1868_1871.form.wall_material`, `dearborn_front_south_of_tribune_1871.function`, `dearborn_front_south_of_tribune_1871.front_by_1871.documented_range`, `dearborn_front_south_of_tribune_1871.front_by_1871.footprint`, `dearborn_front_south_of_tribune_1871.front_by_1871.form.wall_material`, `green_room_saloon_1871.saloon_by_1871.documented_range`, `green_room_saloon_1871.saloon_by_1871.form.wall_material`, `madison_dearborn_sw_corner_block_1871.block_by_1871.documented_range`, `madison_dearborn_sw_corner_block_1871.block_by_1871.footprint`, `madison_dearborn_sw_corner_block_1871.block_by_1871.form.wall_material`, `madison_front_west_of_corner_block_1871.function`, `madison_front_west_of_corner_block_1871.front_by_1871.documented_range`, `madison_front_west_of_corner_block_1871.front_by_1871.footprint`, `madison_front_west_of_corner_block_1871.front_by_1871.form.wall_material`, `madison_low_front_east_of_green_room_1871.function`, `madison_low_front_east_of_green_room_1871.shop_by_1871.documented_range`, `madison_low_front_east_of_green_room_1871.shop_by_1871.footprint`, `madison_low_front_east_of_green_room_1871.shop_by_1871.form.wall_material`, `crosbys_west_neighbour_1871.built`, `crosbys_west_neighbour_1871.block_1865_1871.form.wall_material`, `second_presbyterian_north_block_1871.function`, `second_presbyterian_north_block_1871.built`, `second_presbyterian_north_block_1871.block_1865_1871.footprint`, `second_presbyterian_north_block_1871.block_1865_1871.documented_range`, `second_presbyterian_north_block_1871.block_1865_1871.form.wall_material`, `washington_block_west_of_wabash_1871.built`, `washington_block_west_of_wabash_1871.block_1865_1871.footprint`, `washington_block_west_of_wabash_1871.block_1865_1871.documented_range`, `washington_block_west_of_wabash_1871.block_1865_1871.form.wall_material`, `adams_64_front_1871.built`, `adams_64_front_1871.store_1870_1871.documented_range`, `adams_64_front_1871.store_1870_1871.footprint`, `adams_64_front_1871.store_1870_1871.form.wall_material`, `adams_70_front_1871.built`, `adams_70_front_1871.store_1870_1871.documented_range`, `adams_70_front_1871.store_1870_1871.footprint`, `adams_70_front_1871.store_1870_1871.form.wall_material`, `dearborn_51_55_block_1871.built`, `dearborn_51_55_block_1871.block_1866_1871.documented_range`, `dearborn_51_55_block_1871.block_1866_1871.form.wall_material`, `dearborn_randolph_corner_1871.built`, `dearborn_randolph_corner_1871.block_1866_1871.documented_range`, `dearborn_randolph_corner_1871.block_1866_1871.form.wall_material`, `reeds_temple_of_music_1871.built`, `reeds_temple_of_music_1871.store_1866_1871.documented_range`, `reeds_temple_of_music_1871.store_1866_1871.form.wall_material`."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the landmark 1871 emit generator --only <id> for each id above, then node the photo match tool on each the data; the side-by-sides are in the research notes on photo match."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3924..T-3927)."
+        }
+      ],
+      "work_refs": [
+        "T-3924",
+        "T-3927",
+        "T-3925",
+        "T-3926"
       ]
     },
     {

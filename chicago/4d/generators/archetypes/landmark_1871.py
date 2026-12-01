@@ -598,6 +598,10 @@ def block_faces(m: Mesh, block, conf):
         zs = storey_z({"z0": block.get("z0", 0.0), "storeys": fd["levels"]}) if fd.get("levels") else zs_block
         rustic_n = fd.get("rustic_storeys", block.get("rustic_storeys", 0))
         fr, L = face_frame(box, fk)
+        # T-3918: a face may be walled over only part of its length (`span` [s0, s1]), where
+        # another block carries the rest of the front in its own storeys (the Palmer House's
+        # corner section on Quincy Street, taller-storeyed than the wing beside it)
+        span = fd.get("span") or [0.0, L]
         bays = bay_centres(f.get("bays"), L) if isinstance(f, dict) else []
         specs = (f.get("storeys") or []) if isinstance(f, dict) else []
         skip = {tuple(x) for x in (f.get("skip") or [])} if isinstance(f, dict) else set()
@@ -622,7 +626,7 @@ def block_faces(m: Mesh, block, conf):
                 o["reveal"] = mat
                 ops.append(o)
             rustic = k < rustic_n
-            wall(m, fr, 0.0, L, za, zb, ops, mat, conf,
+            wall(m, fr, span[0], span[1], za, zb, ops, mat, conf,
                  course=(0.5 if rustic else course), rustic=rustic)
             for o in ops:
                 opening_fill(m, fr, o, conf, trim)
@@ -646,18 +650,24 @@ def block_faces(m: Mesh, block, conf):
                 ps, pw = pl["s"], pl.get("w", 1.2)
                 pd = pl.get("proj", 0.15)
                 zt_ = zs[pl.get("to", len(zs) - 1)]
-                fr.fbox(m, mat, ps - pw / 2, ps + pw / 2, zs[0], zt_, 0.0, pd, conf, skip=("bottom",))
-                z = zs[0] + 0.5
+                zp = zs[pl.get("from", 0)]
+                fr.fbox(m, WALL_MAT.get(pl["material"], pl["material"]) if pl.get("material") else mat,
+                        ps - pw / 2, ps + pw / 2, zp, zt_, 0.0, pd, conf, skip=("bottom",))
+                # T-3918: a smooth pilaster (Field & Leiter's marble piers) has no channelled joints
+                z = zp + 0.5 if pl.get("joints", True) else zt_
                 while z < zt_ - 0.05:
                     m.quad("joint", fr.p(ps - pw / 2, z - 0.02, pd + 0.004), fr.p(ps + pw / 2, z - 0.02, pd + 0.004),
                            fr.p(ps + pw / 2, z + 0.02, pd + 0.004), fr.p(ps - pw / 2, z + 0.02, pd + 0.004), conf, fr.out)
                     z += 0.5
         # belts at the floor lines asked for
+        e0 = span[0] - 0.06 if span[0] <= 0.0 else span[0]
+        e1 = span[1] + 0.06 if span[1] >= L else span[1]
         for k in fd.get("belts", block.get("belts", [])):
             z = zs[k]
-            fr.fbox(m, trim, -0.06, L + 0.06, z - 0.12, z + 0.12, -0.02, 0.07, conf)
+            fr.fbox(m, trim, e0, e1, z - 0.12, z + 0.12, -0.02, 0.07, conf)
         if block.get("water_table"):
-            fr.fbox(m, trim, -0.05, L + 0.05, zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
+            fr.fbox(m, trim, -0.05 if span[0] <= 0.0 else span[0], L + 0.05 if span[1] >= L else span[1],
+                    zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
         # quoins at a face's two ends, long and short in turn
         if block.get("quoins"):
             q0 = zs[min(rustic_n, len(zs) - 1)]
@@ -861,6 +871,13 @@ def roof(m: Mesh, block, ztop, conf, sides):
               [(0, -0.05), (0.12, -0.05), (0.12, 0.12), (0, 0.12)], conf)
     m.face("tin_dark", [(x0 + off, y0 + off, zc + 0.1), (x1 - off, y0 + off, zc + 0.1),
                         (x1 - off, y1 - off, zc + 0.1), (x0 + off, y1 - off, zc + 0.1)], conf, (0, 0, 1))
+    if r.get("balustrade"):
+        # T-3918: an open stone balustrade along the cornice's top, in front of the mansard's
+        # foot (Field & Leiter's store, as the Clark album's photograph shows it)
+        bal = r["balustrade"]
+        for side in (bal.get("sides") or sides):
+            fr, L = face_frame(block["box"], side)
+            railing(m, fr, 0.0, L, ztop, bal.get("h", 0.9), conf, bal.get("kind", "stone"), d=bal.get("out", 0.4))
     if r.get("cresting"):
         for side in ["S", "E", "N", "W"]:
             fr, L = face_frame(cring, side)
