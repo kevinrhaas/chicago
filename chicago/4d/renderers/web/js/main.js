@@ -8037,6 +8037,21 @@ async function boot() {
       .then((doc) => doc?.citations ?? {})
       .catch((err) => { residentCitations = null; throw err; });
   }
+  // T-3929: a person's card model (person-card.js personModel), from the directory row, their
+  // household record, the scene's citations and their written story; null where no row names them.
+  async function personRecordModel(id) {
+    const row = (await peopleDirectory.load().catch(() => null))?.people?.find((r) => r.id === id);
+    if (!row?.file) return null;
+    const [{ personModel }, household, citations, told] = await Promise.all([
+      import('./person-card.js'),
+      householdRecord(row.file).catch(() => null),
+      ensureResidentCitations().catch(() => null),
+      personStory(id).catch(() => null),
+    ]);
+    const person = (household?.persons ?? []).find((one) => one.id === id) ?? null;
+    if (!person) return null;
+    return personModel({ row, person, household, citations, sceneYear: Number(YEAR) || null, told });
+  }
   // One public person-card route for figure picks, firms, Go to and Navigator.
   // The existing later-scene reader follows the directory's own residents_root.
   async function openSceneDirectoryPerson(id, { approach = false } = {}) {
@@ -8356,7 +8371,9 @@ async function boot() {
     scene: YEAR, base: new URL('tales/', resolveBases().dataBase).href,
     date: () => world.sunDate ?? loaded.scene.target_date ?? null, say: (text) => hud.say(text),
     canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
-    find: (id) => { void findSceneDirectoryPerson(id); } }))).catch((error) => { talesLoad = null; throw error; });
+    find: (id) => { void findSceneDirectoryPerson(id); },
+    // T-3929: Ask your own question answers from the person's record, the card's own model.
+    record: (id) => personRecordModel(id) }))).catch((error) => { talesLoad = null; throw error; });
   interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
     (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); }));
@@ -8766,7 +8783,7 @@ async function boot() {
         // route a teacher built in Guide opened here as a student will see it.
         routeCatalog: () => routeCatalogFor(),
         routeGo: (stop) => goRouteStop(stop),
-        beginRoute: (route) => beginRoute({ route }),
+        beginRoute: (route, assigned = null) => beginRoute({ route, assigned }),
       },
     }),
   });

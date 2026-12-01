@@ -44,3 +44,23 @@
 .route-year-link { display: inline-flex; align-items: center; text-decoration: none; }
 .route-close { margin-top: .5rem; }
 .nav-route-build :focus-visible, .route-panel :focus-visible { outline: 3px solid var(--accent, currentColor); outline-offset: 3px; }
+/* T-3779 — routes kept on the teacher's account (Guide), and the class's routes (Jaunts). */
+.route-saved { border-top: 1px solid var(--edge, #777); margin-top: .75rem; padding-top: .5rem; min-width: 0; }
+.route-saved-list { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.route-saved-item { border: 1px solid var(--edge, #777); border-radius: 6px; padding: .5rem .6rem; min-width: 0; display: grid; gap: .35rem; }
+.route-assign, .route-rename, .route-confirm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin: 0; }
+.route-assign .route-field { flex: 1 1 12rem; margin: 0; }
+.route-rename input { flex: 1 1 12rem; min-height: 44px; min-width: 0; box-sizing: border-box; padding: .5rem; font: inherit;
+  color: var(--ink); background: var(--panel-raised, var(--panel-solid, #fff)); border: 1px solid var(--edge, currentColor); border-radius: 4px; }
+.route-confirm > span { flex: 1 1 100%; }
+.route-saved .setting-button.danger, .route-confirm .setting-button.danger { color: var(--alert, #E0457B); border-color: currentColor; }
+.route-saved button { min-height: 44px; white-space: normal; }
+.route-handin-line { font-weight: 600; }
+/* Share with a class (js/share-class.js): Google Classroom, Teams, or a link for Canvas or Schoology. */
+.share-class { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
+.share-class[hidden] { display: none; }
+.share-class-key { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: normal; }
+/* A saved route of another year: its note on a line of its own above the keys. */
+.route-saved-item .route-stop-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.route-saved-item .route-stop-tools > .nav-sub { flex: 1 1 100%; }
+.route-saved-item .share-class { gap: .4rem; margin: .1rem 0 0; }
