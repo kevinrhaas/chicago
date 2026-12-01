@@ -7627,8 +7627,6 @@ async function boot() {
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         modeNote: (jaunt) => jauntWay(jaunt).note,
         license, narration,
-        // The owner, 2026-11-15: the adults-only jaunts, listed only once Move › Adults-only jaunts is on.
-        allowAdults: () => hud.adultJaunts === true,
         estimate: menuEstimate });
       const actions = Object.fromEntries(['next', 'prev', 'jump', 'end', 'menu', 'choose', 'revise', 'retry', 'detail', 'returnFromDetail', 'setMode', 'straight', 'resumeRide', 'dismissContext', 'replay', 'kindle', 'skip', 'finish'].map(name => [name, (...args) => {
         // T-3578: Next, Previous and End are the visitor moving on: the voice still speaking stops

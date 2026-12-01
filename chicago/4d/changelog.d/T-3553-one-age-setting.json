@@ -1,0 +1,8 @@
+{
+  "title": "One setting decides which ages' jaunts you see",
+  "kind": "change",
+  "items": [
+    "Settings › Reading age alone decides it: pick 18+ to list the 18+ jaunts.",
+    "The separate 18+ switch under Move is gone."
+  ]
+}

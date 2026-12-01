@@ -349,8 +349,6 @@ export default {
   "move.note": "Velocidades, altura de los ojos y comodidad:",
   "move.mode": "Cómo te mueves",
   "move.jaunts": "Los paseos usan mi elección",
-  "move.adultJaunts": "Paseos 18+: tengo 18 años o más",
-  "move.adultJauntsHelp": "Muestra los paseos que presentan los combates de 1812 de forma gráfica: muertes, heridas y sangre. No es para estudiantes.",
   "move.arrive.note": "Se aplica a Ir a y al mapa.",
   "jaunt.keeps": "Tu elección ({way}) no es una forma de recorrer este paseo, así que conserva la forma que recomienda.",
   "sources.list": "Lista de fuentes",

@@ -13,7 +13,7 @@ import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
 import { currentStop, routeCount } from './jaunts.js';
 
-export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, allowAdults = () => false, choice = readingChoice() }) {
+export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, choice = readingChoice() }) {
   const base = new URL(`sidecars/${encodeURIComponent(scene)}/jaunts/`, dataBase);
   let catalogPromise, daybookPromise, journal = null, serial = 0, outcomeSeen = null;
   const contents = new Map();
@@ -53,9 +53,11 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
   };
   // The owner, 2026-11-15: an adults jaunt (audience adults, the 1812 fighting shown) is listed,
   // previewed and started only for a visitor who says they are 18 or over. The owner, 2026-11-30
-  // ("if you're 18+ in settings you see and can do the 18+ jaunt"): picking the 18+ reading age
-  // (Settings › Reading age, or the Jaunts menu's Your age row) says so, as Move › 18+ jaunts does.
-  const allowed = (row) => row?.audience !== 'adults' || allowAdults() === true || choice.has(WRITTEN);
+  // ("if you're 18+ in settings you see and can do the 18+ jaunt") and 2026-12-01 ("one setting
+  // area for the user that determines what age level content they can see"): the reader's ages
+  // are that one setting (Settings › Reading age; the Jaunts menu's Your age row is a view of the
+  // same choice), and 18+ among them is the only word that lists these. Move's old 18+ switch is gone.
+  const allowed = (row) => row?.audience !== 'adults' || choice.has(WRITTEN);
   async function json(name, options) {
     const response = await fetcher(new URL(name, base), options);
     if (name === 'catalog.json' && response.status === 404) return { scene: String(scene), jaunts: [] };
