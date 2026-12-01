@@ -11,7 +11,7 @@ export function mayStartEarly({ nav = globalThis.navigator, transfer = false } =
 }
 export function createSound({ audio = () => null, unlock = null, early = false,
   settings = () => null, scene = () => '', environment = () => ({}), workEnvironment = () => ({}), journey = null,
-  jaunt = () => null, roam = () => null,
+  jaunt = () => null, closingLeft = () => null, roam = () => null,
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   doc = globalThis.document ?? null, recordings = createRecordedAudio,
   every = (fn, ms) => setInterval(fn, ms), cancelEvery = clearInterval } = {}) {
@@ -58,7 +58,10 @@ export function createSound({ audio = () => null, unlock = null, early = false,
     try {
       const s = jaunt(); if (!s?.jaunt?.id || (s.restored && s.phase === 'outcome')) return null;
       const stop = s.jaunt.stops?.find?.(x => x.id === s.visited?.[s.stopIndex]?.id)?.id ?? null;
-      return { id: s.jaunt.id, version_of: s.jaunt.version_of ?? null, phase: s.phase, stop, session: s.session ?? null };
+      // T-3923: in the closing scene, how many seconds its last words have left (null: unknown).
+      const left = s.phase === 'closing' ? closingLeft() : null;
+      return { id: s.jaunt.id, version_of: s.jaunt.version_of ?? null, phase: s.phase, stop, session: s.session ?? null,
+        left: Number.isFinite(left) ? left : null };
     } catch { return null; }
   }
   // T-3865: the roam under way ({ kind, at }), for its own bed (recorded-audio.js § roamCueFor).

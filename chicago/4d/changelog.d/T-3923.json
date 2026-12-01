@@ -1,0 +1,9 @@
+{
+  "title": "Closing music rises under the last words; music always fades",
+  "kind": "improvement",
+  "items": [
+    "A jaunt's closing music now comes in softly under its last 20 seconds of words, then rises to full once they are done.",
+    "Ending a jaunt, turning music off or changing year fades the music out instead of stopping it.",
+    "Every change of music fades out and the next fades in."
+  ]
+}
