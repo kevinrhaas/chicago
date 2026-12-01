@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3470, ts: '2026-12-01T14:19:31.736Z', date: 'Dec 1, 2026, 8:19 AM CT', title: 'Import your fitted photographic face', kind: 'feature',
+    items: [
+      'Prepare six reference views, then preview and use your fitted face in the character creator.',
+      'Keep period outfits in all four years, including new 1871 wardrobe choices.',
+      'Try your face on a local unnamed extra and restore it afterward.',
+    ] },
   { v: 3469, ts: '2026-12-01T10:19:52.157Z', date: 'Dec 1, 2026, 4:19 AM CT', title: '1871: omnibuses to the depots, and the transit map', kind: 'feature',
     items: [
       'Parmelee\'s omnibuses run from the Tremont, Sherman, Palmer and Briggs houses to the railroad depots and back.',

@@ -1,0 +1,685 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chicago4d-photo-template-v1",
+  "title": "Portable fitted photographic appearance",
+  "description": "The manifest is exact UTF-8 JSON text. Validate its decoded object against $defs.manifest as well as this envelope; verify manifest/image hashes, decoded dimensions and cross-field lengths before use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "manifest",
+    "sha256",
+    "files"
+  ],
+  "properties": {
+    "format": {
+      "const": "chicago4d_photo_template_v1"
+    },
+    "manifest": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576,
+      "contentMediaType": "application/json"
+    },
+    "sha256": {
+      "$ref": "#/$defs/hash"
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 3,
+      "maxProperties": 6,
+      "propertyNames": {
+        "pattern": "^(skin|front)-(full|balanced|light)$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 8388608,
+        "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+      }
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 16384
+      }
+    },
+    "triple": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -3,
+        "maximum": 3
+      }
+    },
+    "four": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number",
+        "minimum": -100,
+        "maximum": 16384
+      }
+    },
+    "imageSize": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1024
+      }
+    },
+    "colour": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "sha256",
+        "size_px",
+        "crop_px",
+        "kind",
+        "derived_from"
+      ],
+      "properties": {
+        "view": {
+          "enum": [
+            "front",
+            "left45",
+            "left",
+            "right45",
+            "right",
+            "back"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "size_px": {
+          "$ref": "#/$defs/pair"
+        },
+        "crop_px": {
+          "$ref": "#/$defs/four"
+        },
+        "kind": {
+          "enum": [
+            "observed",
+            "reconstructed"
+          ]
+        },
+        "derived_from": {
+          "type": "array",
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/hash"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "reconstructed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "derived_from": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "front": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "map",
+        "size_px",
+        "colour_px",
+        "shown_px",
+        "kind_px",
+        "u",
+        "v",
+        "toward"
+      ],
+      "properties": {
+        "map": {
+          "pattern": "^front-(full|balanced|light)$",
+          "type": "string"
+        },
+        "size_px": {
+          "$ref": "#/$defs/imageSize"
+        },
+        "colour_px": {
+          "$ref": "#/$defs/four"
+        },
+        "shown_px": {
+          "$ref": "#/$defs/four"
+        },
+        "kind_px": {
+          "$ref": "#/$defs/four"
+        },
+        "u": {
+          "$ref": "#/$defs/four"
+        },
+        "v": {
+          "$ref": "#/$defs/four"
+        },
+        "toward": {
+          "$ref": "#/$defs/triple"
+        }
+      }
+    },
+    "skin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "map",
+        "size_px",
+        "rects",
+        "mask",
+        "tint",
+        "gain"
+      ],
+      "properties": {
+        "map": {
+          "type": "string",
+          "pattern": "^skin-(full|balanced|light)$"
+        },
+        "size_px": {
+          "$ref": "#/$defs/imageSize"
+        },
+        "rects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uv",
+              "px"
+            ],
+            "properties": {
+              "uv": {
+                "$ref": "#/$defs/four"
+              },
+              "px": {
+                "$ref": "#/$defs/four"
+              }
+            }
+          }
+        },
+        "mask": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "px",
+            "scale"
+          ],
+          "properties": {
+            "px": {
+              "$ref": "#/$defs/pair"
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "tint": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 8
+          }
+        },
+        "gain": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 8
+        },
+        "grow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reach_m",
+            "from_m",
+            "normal_px",
+            "axis_m"
+          ],
+          "properties": {
+            "reach_m": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2
+            },
+            "from_m": {
+              "$ref": "#/$defs/triple"
+            },
+            "normal_px": {
+              "$ref": "#/$defs/pair"
+            },
+            "axis_m": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "lid": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "eyes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "px",
+            "size",
+            "white_srgb"
+          ],
+          "properties": {
+            "px": {
+              "$ref": "#/$defs/pair"
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 512
+            },
+            "white_srgb": {
+              "$ref": "#/$defs/colour"
+            }
+          }
+        },
+        "front": {
+          "$ref": "#/$defs/front"
+        },
+        "teeth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grid",
+            "bone",
+            "at_m",
+            "uv"
+          ],
+          "properties": {
+            "grid": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 32
+              }
+            },
+            "bone": {
+              "const": "head"
+            },
+            "at_m": {
+              "type": "array",
+              "maxItems": 512,
+              "items": {
+                "$ref": "#/$defs/triple"
+              }
+            },
+            "uv": {
+              "type": "array",
+              "maxItems": 512,
+              "items": {
+                "$ref": "#/$defs/pair"
+              }
+            }
+          }
+        },
+        "smile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vertices",
+            "delta"
+          ],
+          "properties": {
+            "vertices": {
+              "type": "array",
+              "maxItems": 20000,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              }
+            },
+            "delta": {
+              "type": "array",
+              "maxItems": 60000,
+              "items": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              }
+            }
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "label",
+        "sex",
+        "base_body",
+        "reference_age",
+        "provenance",
+        "face",
+        "skins",
+        "files",
+        "quality"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sex": {
+          "enum": [
+            "male",
+            "female"
+          ]
+        },
+        "base_body": {
+          "enum": [
+            "glessner_john_j_1904",
+            "glessner_frances_m_1904"
+          ]
+        },
+        "reference_age": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 110
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "citation",
+            "url",
+            "rights",
+            "grade",
+            "views"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "citation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^(https://|$)"
+            },
+            "rights": {
+              "enum": [
+                "own_photos",
+                "cleared",
+                "public_domain",
+                "no_known_restrictions"
+              ]
+            },
+            "grade": {
+              "const": "reconstructed"
+            },
+            "views": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/view"
+              }
+            }
+          }
+        },
+        "face": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "values"
+          ],
+          "properties": {
+            "values": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 96,
+              "propertyNames": {
+                "pattern": "^([a-z_]+|head_shape\\.option)$"
+              },
+              "properties": {
+                "head_shape.option": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                }
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              }
+            },
+            "build": {
+              "type": "object",
+              "additionalProperties": false,
+              "maxProperties": 5,
+              "properties": {
+                "weight": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "muscle": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "belly": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "neck_width": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "double_chin": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "skins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "full",
+            "balanced",
+            "light"
+          ],
+          "properties": {
+            "full": {
+              "$ref": "#/$defs/skin"
+            },
+            "balanced": {
+              "$ref": "#/$defs/skin"
+            },
+            "light": {
+              "$ref": "#/$defs/skin"
+            }
+          }
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 3,
+          "maxProperties": 6,
+          "propertyNames": {
+            "pattern": "^(skin|front)-(full|balanced|light)$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mime",
+              "size_px",
+              "sha256"
+            ],
+            "properties": {
+              "mime": {
+                "enum": [
+                  "image/png",
+                  "image/jpeg"
+                ]
+              },
+              "size_px": {
+                "$ref": "#/$defs/imageSize"
+              },
+              "sha256": {
+                "$ref": "#/$defs/hash"
+              }
+            }
+          }
+        },
+        "quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fit_mode",
+            "profile_fitted",
+            "limits"
+          ],
+          "properties": {
+            "fit_mode": {
+              "enum": [
+                "reviewed_export",
+                "new_frontal_fit"
+              ]
+            },
+            "profile_fitted": {
+              "type": "boolean"
+            },
+            "front_rms_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "exported_person_id": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "exported_scene": {
+              "type": "string",
+              "maxLength": 4
+            },
+            "limits": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "detector_views": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "view",
+                  "method",
+                  "crop_px",
+                  "input_size_px"
+                ],
+                "properties": {
+                  "view": {
+                    "enum": [
+                      "front",
+                      "left45",
+                      "left",
+                      "right45",
+                      "right"
+                    ]
+                  },
+                  "method": {
+                    "enum": [
+                      "full_view",
+                      "same_view_crop"
+                    ]
+                  },
+                  "crop_px": {
+                    "$ref": "#/$defs/four"
+                  },
+                  "input_size_px": {
+                    "$ref": "#/$defs/pair"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

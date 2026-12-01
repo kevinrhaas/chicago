@@ -4288,6 +4288,8 @@ async function boot() {
       railway.setDetail(level);
       refreshGlessnerOcclusion();
       api.humans?.setTier(level);
+      void api.personSettings?.photoTownTierChanged?.();
+      void api.person?.preparePhotoTemplate?.(level);
       api.crowd?.setTier(level);
       api.nameCards?.setTier(level);
       void parkedTransport.setTier(level);
@@ -4364,6 +4366,8 @@ async function boot() {
     railway.setDetail(level);
     // The figures' LOD ladder follows the tier (T-1788; docs/HUMAN-ASSET-CONTRACT.md § 8).
     api.humans?.setTier(level);
+    void api.personSettings?.photoTownTierChanged?.();
+    void api.person?.preparePhotoTemplate?.(level);
     api.crowd?.setTier(level);
     api.nameCards?.setTier(level);
     void parkedTransport.setTier(level);
@@ -5062,11 +5066,12 @@ async function boot() {
       import('./visitor-person.js'), import('./person-settings.js'), import('./person-portrait.js'), import('./human-looks.js')]);
     personHost(document);   // the You tab's group, with its "loads with the town" line until then
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
-      account: api.signIn?.account ?? null });
+      account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
     const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
-    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR });
+    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
+      photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
   })().catch((error) => { problems.push(`person: ${error.message}`); });
 
@@ -8543,7 +8548,10 @@ async function boot() {
     api.riding?.dispose();
     api.townTransport?.dispose();
     api.workActivity?.dispose();
+    void api.personSettings?.dispose();
+    void Promise.resolve(api.personPortrait?.dispose?.()).catch(() => {});
     api.humans?.dispose();
+    void Promise.resolve(api.person?.dispose?.()).catch(() => {});
     interactKey.dispose();
   });
   // T-2640 (§08 "Look for", §13): Show me stands you outside the building on the line its
