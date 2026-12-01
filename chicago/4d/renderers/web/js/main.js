@@ -5839,7 +5839,7 @@ async function boot() {
     },
     holding: () => !!popup.openId && !gateOpen,
     inspecting: () => !gateOpen && inspectingByHand(),
-    // T-3563: Settings › Look › Mouse sensitivity, read each frame.
+    // T-3563: Settings › Display › Mouse sensitivity, read each frame.
     lookSpeed: () => hud.settings.lookSpeed,
     // Cloud play (tools/stream): the stream cannot pass the pointer lock to the player's
     // browser, so the look is a drag. The machine opens the year with ?look=drag.
@@ -5866,7 +5866,7 @@ async function boot() {
     onViewport: () => resize(),
     // T-2653: Move › Comfort's snap-turn, read on each drag so a change takes at once.
     snapTurn: () => !!hud.settings.snapTurn,
-    // T-3563: Settings › Look › Look sensitivity, read on each drag.
+    // T-3563: Settings › Display › Look sensitivity, read on each drag.
     lookSpeed: () => hud.settings.lookSpeed,
   });
 
