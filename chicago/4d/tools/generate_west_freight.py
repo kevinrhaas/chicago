@@ -157,7 +157,8 @@ def make_record(recipe: dict, datum: dict) -> dict:
                 "note": f"Deterministically sampled {width:.3f} by {depth:.3f} metre rectangle inside the {family} typology band; neither dimension is attested for this invented roof."},
             "form": fabric_rule_1835.apply_form(
                 form_for(family, spec, seed, width, depth, paint), fabric),
-            "change_note": text["change_note"]}],
+            "change_note": "A freight warehouse by the river, the town's harbour, in 1835. No source names its forwarder, owner or cargo.",
+            "build_note": text["change_note"]}],
         "function": invented(FUNCTIONS[family], text["function_note"]),
         "reconstruction": {
             "status": "inferred_anonymous", "family": family, "district": "west",

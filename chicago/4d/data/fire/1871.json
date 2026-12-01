@@ -1359,7 +1359,12 @@
   "sullivan_house_1871",
   "old_city_cemetery_1871",
   "lake_shore_sands_1871",
-  "michigan_avenue_hotel_1871"
+  "michigan_avenue_hotel_1871",
+  "central_elevator_b_1871",
+  "illinois_river_elevator_1871",
+  "rock_island_elevator_a_1871",
+  "rock_island_elevator_b_1871",
+  "armour_dole_elevator_1871"
  ],
  "structures": {
   "st_michaels_church_1871": {
@@ -1463,6 +1468,30 @@
   },
   "palmer_house_1871": {
    "fate": "walls_stand"
+  },
+  "mcvickers_theatre_1871": {
+   "fate": "walls_stand",
+   "note": "Burned six weeks after its reopening (Andreas vol. 2, p. 599); that its walls stood is reconstructed."
+  },
+  "grand_pacific_hotel_1871": {
+   "fate": "walls_stand",
+   "note": "Burned before it opened, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510); its walls stand in the Clark album's photographs."
+  },
+  "farwell_hall_1871": {
+   "fate": "collapses",
+   "note": "'Swept away by the fire of 1871' (Andreas vol. 2, p. 413)."
+  },
+  "academy_of_design_1871": {
+   "fate": "walls_stand",
+   "note": "Fell after daylight at nearly the same time as the Palmer House (Andreas vol. 2, p. 739); that its front stood is reconstructed."
+  },
+  "illinois_central_land_department_1871": {
+   "fate": "collapses",
+   "note": "Fell in: the Clark album's photograph shows a heap of brick with one end wall standing."
+  },
+  "second_presbyterian_church_1871": {
+   "fate": "walls_stand",
+   "note": "Burned out; its walls and tower stood, as the Clark album's photograph of the ruins shows."
   },
   "tribune_building_1871": {
    "fate": "walls_stand",
@@ -1691,6 +1720,102 @@
   "chicago_historical_society_1871": {
    "fate": "walls_stand",
    "note": "'The building was razed to the ground' (Andreas p. 514), yet his engraving of its ruins shows the basement's walls and one tall gable wall standing."
+  },
+  "state_street_block_north_of_field_leiter_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with Field, Leiter & Co. on 9 October (Andreas vol. 2); that its walls stood is reconstructed."
+  },
+  "washington_street_block_east_of_field_leiter_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with Field, Leiter & Co. on 9 October (Andreas vol. 2); that its walls stood is reconstructed."
+  },
+  "state_street_block_north_of_palmer_house_1871": {
+   "fate": "walls_stand",
+   "note": "Taken after daylight with the Palmer House and the Academy of Design (Andreas vol. 2, p. 739); that its walls stood is reconstructed."
+  },
+  "green_room_saloon_1871": {
+   "fate": "collapses",
+   "note": "A frame front in the burned district (Andreas vol. 2); a frame building falls in."
+  },
+  "madison_low_front_east_of_green_room_1871": {
+   "fate": "collapses",
+   "note": "A one-storey frame shop in the burned district (Andreas vol. 2); a frame building falls in."
+  },
+  "madison_dearborn_sw_corner_block_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with the Tribune's block on the morning of 9 October (Andreas vol. 2, pp. 731-732, for the Tribune); that its walls stood is reconstructed."
+  },
+  "madison_front_west_of_corner_block_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with the Tribune's block on the morning of 9 October (Andreas vol. 2, pp. 731-732, for the Tribune); that its walls stood is reconstructed."
+  },
+  "dearborn_front_south_of_tribune_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with the Tribune's block on the morning of 9 October (Andreas vol. 2, pp. 731-732, for the Tribune); that its walls stood is reconstructed."
+  },
+  "crosbys_west_neighbour_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with Crosby's Opera House on 9 October (Andreas vol. 2); that its walls stood is reconstructed."
+  },
+  "second_presbyterian_north_block_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with the church; the Clark album's photograph of the ruins shows a tall pier and a chimney standing north of it."
+  },
+  "washington_block_west_of_wabash_1871": {
+   "fate": "walls_stand",
+   "note": "Burned with the business district on 9 October (Andreas vol. 2); that its walls stood is reconstructed."
+  },
+  "reeds_temple_of_music_1871": {
+   "fate": "walls_stand",
+   "note": "Burned in the small hours of 9 October with the Tremont House (Andreas vol. 2, p. 739); that its walls stood is reconstructed."
+  },
+  "dearborn_51_55_block_1871": {
+   "fate": "walls_stand",
+   "note": "Burned in the small hours of 9 October with the Tremont House (Andreas vol. 2, p. 739); that its walls stood is reconstructed."
+  },
+  "dearborn_randolph_corner_1871": {
+   "fate": "walls_stand",
+   "note": "Burned in the small hours of 9 October with the Tremont House (Andreas vol. 2, p. 739); that its walls stood is reconstructed."
+  },
+  "adams_64_front_1871": {
+   "fate": "walls_stand",
+   "note": "Taken after daylight with the Academy of Design and the Palmer House (Andreas vol. 2, p. 739); that its walls stood is reconstructed."
+  },
+  "adams_70_front_1871": {
+   "fate": "walls_stand",
+   "note": "Taken after daylight with the Academy of Design and the Palmer House (Andreas vol. 2, p. 739); that its walls stood is reconstructed."
+  },
+  "central_elevator_a_1871": {
+   "fate": "collapses",
+   "note": "Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871'. A timber elevator of bins and cupola: 'an instant later the immense piles were ablaze from top to bottom' (Andreas vol. 2, p. 706, of the West Side elevators); it burns to the ground (T-3946)."
+  },
+  "galena_elevator_1871": {
+   "fate": "walls_stand",
+   "note": "Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871'. Its brick walls round the burning cribbing are drawn standing as the masonry blocks' are (T-3946; Carbutt's photograph shows the walls brick)."
+  },
+  "munger_armour_elevator_1871": {
+   "fate": "collapses",
+   "note": "Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871'. A timber elevator of bins and cupola: 'an instant later the immense piles were ablaze from top to bottom' (Andreas vol. 2, p. 706, of the West Side elevators); it burns to the ground (T-3946)."
+  },
+  "wheeler_elevator_franklin_1871": {
+   "fate": "collapses",
+   "note": "Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871'. A timber elevator of bins and cupola: 'an instant later the immense piles were ablaze from top to bottom' (Andreas vol. 2, p. 706, of the West Side elevators); it burns to the ground (T-3946)."
+  },
+  "national_elevator_1871": {
+   "fate": "collapses",
+   "note": "Andreas vol. 2, p. 373, the table 'Elevators destroyed by fire, October 9, 1871'. A timber elevator of bins and cupola: 'an instant later the immense piles were ablaze from top to bottom' (Andreas vol. 2, p. 706, of the West Side elevators); it burns to the ground (T-3946).",
+   "burning_by": {
+    "t": "1871-10-09T02:30",
+    "grade": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The Journal, quoted by Andreas p. 737: 'At half-past two o'clock, the National elevator, just north of the Fort Wayne depot (on the West Side) ... [was] one sheet of flame'. It had been set alight several times by the Saturday fire and did not burn, 'being reserved for destruction the next night' (p. 706)."
+   }
+  },
+  "great_central_depot_1871": {
+   "fate": "walls_stand",
+   "note": "The wooden train shed burned and fell (its record, burned in October 1871); that its stone front stood is reconstructed."
   }
  },
  "model": {

@@ -217,7 +217,8 @@
         "cornice": {
          "kind": "bracketed",
          "proj": 0.8,
-         "brackets": 1.0
+         "brackets": 1.0,
+         "dentils": 0.3
         },
         "balustrade": {
          "h": 1.1
@@ -563,7 +564,8 @@
         "cornice": {
          "kind": "bracketed",
          "proj": 0.8,
-         "brackets": 1.0
+         "brackets": 1.0,
+         "dentils": 0.3
         },
         "balustrade": {
          "h": 1.1
@@ -1022,7 +1024,8 @@
         "cornice": {
          "kind": "bracketed",
          "proj": 0.8,
-         "brackets": 1.0
+         "brackets": 1.0,
+         "dentils": 0.3
         },
         "balustrade": {
          "h": 1.1
@@ -1368,7 +1371,8 @@
         "cornice": {
          "kind": "bracketed",
          "proj": 0.8,
-         "brackets": 1.0
+         "brackets": 1.0,
+         "dentils": 0.3
         },
         "balustrade": {
          "h": 1.1
@@ -1899,13 +1903,16 @@
        {
         "block": 6,
         "face": "S",
-        "s0": 7.4,
-        "s1": 10.9,
-        "n": 6
+        "s0": 6.6,
+        "s1": 11.7,
+        "n": 14,
+        "rise": 0.2,
+        "tread": 0.34,
+        "note": "T-3949: the south portico's flight, up to the main floor over the basement as on the north side, read off Andreas's engraving (vol. 2, p. 65), which draws it rising to the door's sill."
        }
       ],
       "flagpoles": [],
-      "note": "Each part is read off the Lovejoy & Foster stereograph and Andreas's plate, scaled on the 1853 house's 100-foot front (Andreas vol. 1, p. 181); where a part has its own grade its note says what else it rests on."
+      "note": "Each part is read off the Lovejoy & Foster stereograph and Andreas's plate, scaled on the 1853 house's 100-foot front (Andreas vol. 1, p. 181); where a part has its own grade its note says what else it rests on. T-3949: a second view, Andreas's engraving from Clark and Washington Streets (vol. 2, p. 65), solved as a camera; the south portico's flight and the wings' dentil courses follow it and the stereograph."
      },
      "confidence": "inferred",
      "sources": [
@@ -1927,7 +1934,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3688 (2026-11-19): the Court House stands in the 1871 scene on the landmark_1871 archetype, from Lovejoy & Foster's 1871 stereograph and Andreas's engraving."
+   "build_note": "Built T-3688 (2026-11-19): the Court House stands in the 1871 scene on the landmark_1871 archetype, from Lovejoy & Foster's 1871 stereograph and Andreas's engraving."
   }
  ]
 }

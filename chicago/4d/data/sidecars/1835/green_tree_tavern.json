@@ -36,7 +36,8 @@
     "from_is": "began",
     "to_is": "ended"
   },
-  "change_note": "Prepared T-2376 incremental appearance: keep the already-adopted front ground layout and replace the old rear ell with the source-qualified open wagon bay, connector and turned boarding range. The closed-shoulder alternative remains in a separate proposal, not a version enrolled by this minimal package. Dates, geographic placement and whole-picture acceptance remain qualified.",
+  "change_note": "",
+  "history": "The Green Tree, a frame tavern James Kinzie built in 1833 at Lake and West Water Streets, the first building put up in the town as a hotel. Chester Ingersoll kept it from 1834; its bar-room was the office, and its dining room was cleared for dancing.",
   "placement": {
     "local_e": -24.7,
     "local_n": -96.19,

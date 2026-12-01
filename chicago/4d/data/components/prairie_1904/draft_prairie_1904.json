@@ -1007,6 +1007,7 @@
     "s35-2027-rear": "2027's alley barn now stands as the K12 coach house `house_2027_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws; the draft stands no second building in its place.",
     "s35-2031-rear": "2031's alley building now stands as the K12 coach house `tolman_house_2031_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
     "s35-2033-rear": "2033's alley building now stands as the K12 coach house `otis_house_2033_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
+    "s35-2035-rear": "2035's rear building now stands as the K12 coach house `stone_house_2035_prairie_rear_building` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, fabric and window marks the sheet draws: the two-storey brick block on the alley, its party wall on the north lot line against 2033's garage and its open gable to 21st Street, and behind it the range of brick first storey and frame above as the kit's wing, reaching the house's rear range; the draft stands no second building in its place.",
     "s35-2021-rear": "2021's alley building now stands as the K12 coach house `high_house_2021_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; the draft stands no second building in its place.",
     "s35-2101-rear": "2101's alley building now stands as the K12 coach house `house_2101_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, free at its north gable on the 21st Street lot line, with its one-storey south end as the kit's range against 2109's stable; the draft stands no second building in its place.",
     "s35-2109-rear": "2109's alley building now stands as the K12 coach house `roloson_house_2109_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
@@ -1079,6 +1080,7 @@
     "s35w-2101-front": "2101-2105 Indiana: the 1911 sheet draws a two-storey motor garage with concrete floors here, and T-3013 read other uses on the lots in 1904 (an agent's office at 2105 from January 1904, rooms let at 2101 in 1905-1907, the Stanley Motor Carriage Co. only by 1909), so the census rules it replaced_after_1904: the garage is not the 1904 building and no outline of what stood is in hand, so the draft stands nothing.",
     "s35w-215-front": "215-217 E. 21st Street: the 1911 sheet draws a two-storey auto repair and blacksmith shop here, and T-3013 read a dwelling letting a room at 215 in July 1904, so the census rules it replaced_after_1904: the shop is not the 1904 building and no outline of the dwelling is in hand, so the draft stands nothing.",
     "s35w-2029-front": "2029-2035 Indiana is the First Presbyterian Church, which stands as the site record first_presbyterian_church_2029_indiana (drafted by T-3009 from this outline's measures, refined by T-3014); the draft stands no second building on the trace.",
+    "s20w-1623-front": "1623 Indiana now stands as the K01 brick house `house_1623_indiana` on its cross plan (T-3935, piece 1 of T-3841), which refines this draft in place under the draft's own id: the three-storey main body under a hip on K01, the cross's two arms on K08's flank step and its one-storey north-west piece on K08's lower range, and the canted front bay on K08, read off the sheet and Robinson's 1886 plate; the draft stands no second building beside it.",
     "s20w-1601-front": "1601-1603 Indiana: the 1911 sheet draws the ice-cream works' five-storey office and tin shop at the 16th Street corner, which T-3068 dates after 1904 (the corner was not in the works' 1903 purchase); the 1904 building is the plate's corner of the 1886 brick row (r1886-1601-f), so the 1911 outline is not drafted.",
     "s20w-1727-front": "1727-1737 Indiana: the 1911 sheet draws the Eastman Kodak and Taprell, Loomis & Co. factory, permitted in August 1905 (T-3068), so the 1911 outline is not drafted; the 1904 houses are the plate's (r1886-1727-f, r1886-1735-f).",
     "s27w-1925-front": "1925-1929 Indiana: the 1911 sheet draws a one-storey brick post-office sub-station filling the lots to the street line, and T-3154 read a house on them in 1904 (households at 1927 in the 1902 Lakeside directory, and homes and furnished rooms there still in the 1911 one), so the census rules the frontage replaced_after_1904: the sub-station is not the 1904 building and no outline of the house is in hand, so the draft stands nothing rather than invent it.",
@@ -2199,7 +2201,15 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. Rounded front bay at the south corner: a projecting bay on the Calumet front."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. Rounded front bay at the south corner: a projecting bay on the Calumet front.",
+      "household": {
+        "name": "the house of Mrs. Miner T. Ames and Alexander H. Seelye",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. Miner T. Ames (1904 street and alphabetical lists); Alexander H. Seelye (1904 and 1905 alphabetical lists) at 1830 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904",
+          "chicago_blue_book_1905"
+        ]
+      }
     },
     "frontage-28x-1832": {
       "slug": "house",
@@ -2212,7 +2222,14 @@
       },
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB: two full storeys and a half in the roof, read as dormers in the hip.",
-      "attic_dormers": true
+      "attic_dormers": true,
+      "household": {
+        "name": "John Buckingham's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists John Buckingham (1904 street and alphabetical lists) at 1832 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-28x-1836": {
       "slug": "house",
@@ -2224,7 +2241,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. An L plan; the sheet's frame front porch is the refining ticket's."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. An L plan; the sheet's frame front porch is the refining ticket's.",
+      "household": {
+        "name": "Mrs. Norman Williams's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. Norman Williams (1904 street and alphabetical lists) at 1836 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-28x-1840": {
       "slug": "house",
@@ -2248,7 +2272,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. Two storeys over a basement, its rear part as the sheet draws it."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. Two storeys over a basement, its rear part as the sheet draws it.",
+      "household": {
+        "name": "Lawrence Heyworth's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Lawrence Heyworth (1904 street and alphabetical lists) at 1900 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-28x-1910": {
       "slug": "house",
@@ -2261,7 +2292,14 @@
       },
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB at the street with a 3B rear range: dormers in the front's hip and the range a storey higher, as printed.",
-      "attic_dormers": true
+      "attic_dormers": true,
+      "household": {
+        "name": "Arthur J. Caton's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Arthur J. Caton (1904 street and alphabetical lists) at 1910 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-28x-1922": {
       "slug": "house",
@@ -2282,6 +2320,13 @@
             "name": "the one-storey strip at the south end of 1910's stable, on the 1922 lot"
           }
         }
+      },
+      "household": {
+        "name": "Henry Dibblee's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Henry Dibblee (1904 street and alphabetical lists) at 1922 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
       }
     },
     "frontage-28x-1928": {
@@ -2307,7 +2352,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a T plan: the hip over the main body, the sheet's dashed inner line not read as a material."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a T plan: the hip over the main body, the sheet's dashed inner line not read as a material.",
+      "household": {
+        "name": "Elisha P. Whitehead's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Elisha P. Whitehead (1904 street and alphabetical lists) at 1932 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2000": {
       "slug": "house",
@@ -2319,7 +2371,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on the 20th Street corner: the canted bay on the Calumet front stands as the draft's projecting bay; the frame porch and the frame strip along the rear part are the refining ticket's."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on the 20th Street corner: the canted bay on the Calumet front stands as the draft's projecting bay; the frame porch and the frame strip along the rear part are the refining ticket's.",
+      "household": {
+        "name": "the house of Henry Crawford and Miss E. L. Kent",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Henry Crawford (1904 street and alphabetical lists); Miss E. L. Kent (1904 street and alphabetical lists) at 2000 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2004": {
       "slug": "house",
@@ -2331,7 +2390,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B with the stone face the sheet runs along its Calumet front, stood as the house's own stone front with its canted bay."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B with the stone face the sheet runs along its Calumet front, stood as the house's own stone front with its canted bay.",
+      "household": {
+        "name": "William H. Mitchell's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists William H. Mitchell (1904 street and alphabetical lists) at 2004 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2016": {
       "slug": "house",
@@ -2343,7 +2409,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B behind a stone face on the Calumet front, its 2B rear part as printed. No Prairie stand sees this lot (the census's 0 stands); it is drafted so the frontage stands whole."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B behind a stone face on the Calumet front, its 2B rear part as printed. No Prairie stand sees this lot (the census's 0 stands); it is drafted so the frontage stands whole.",
+      "household": {
+        "name": "Thomas E. Donnelley's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Thomas E. Donnelley (1904 street and alphabetical lists) at 2016 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2032": {
       "slug": "house",
@@ -2364,6 +2437,13 @@
             "name": "the one-storey frame building standing apart in 2032's yard"
           }
         }
+      },
+      "household": {
+        "name": "Otto Young's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Otto Young (1904 street and alphabetical lists) at 2032 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
       }
     },
     "frontage-35e-2100": {
@@ -2376,7 +2456,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on the 21st Street corner: the one-storey frame porch along its north side and front, which the trace joins to the house across its dashed edge, stands as the sheet draws it; the rounded 2B south piece is the refining ticket's."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on the 21st Street corner: the one-storey frame porch along its north side and front, which the trace joins to the house across its dashed edge, stands as the sheet draws it; the rounded 2B south piece is the refining ticket's.",
+      "household": {
+        "name": "the house of Mrs. B. B. Botsford, Henry E. Fisk and Dr. Robert H. Harvey",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. B. B. Botsford (1904 street and alphabetical lists); Henry E. Fisk (1904 street and alphabetical lists); Dr. Robert H. Harvey (1904 street and alphabetical lists) at 2100 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2106": {
       "slug": "house",
@@ -2388,7 +2475,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2B at the street with a 3B rear part, as printed: the rounded bay on the Calumet front stands as the draft's projecting bay."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2B at the street with a 3B rear part, as printed: the rounded bay on the Calumet front stands as the draft's projecting bay.",
+      "household": {
+        "name": "John B. Drake Jr.'s house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists John B. Drake Jr. (1904 street and alphabetical lists) at 2106 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2114": {
       "slug": "house",
@@ -2401,7 +2495,14 @@
       },
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB: dormers in the hip, its 2B rear part as printed; the frame porch round the front and the south side is the refining ticket's. The sheet draws the garage and the unlettered building south of it joined on the alley, so one outline carries both.",
-      "attic_dormers": true
+      "attic_dormers": true,
+      "household": {
+        "name": "Mrs. John B. Drake's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. John B. Drake, Miss Helen V. Drake (1904 street and alphabetical lists) at 2114 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2124": {
       "slug": "house",
@@ -2414,7 +2515,14 @@
       },
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB at the street with a 3B rear part, a storey higher as printed; the stone-faced canted bay on the front stands as the draft's projecting bay. The sheet draws nothing on its alley.",
-      "attic_dormers": true
+      "attic_dormers": true,
+      "household": {
+        "name": "Theodore A. Shaw's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Theodore A. Shaw (1904 street and alphabetical lists) at 2124 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2128": {
       "slug": "house",
@@ -2426,7 +2534,14 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2B washed half stone and half brick across a diagonal: stood stone over a brick rear, the reading the builder gives the sheet's mixed wash."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2B washed half stone and half brick across a diagonal: stood stone over a brick rear, the reading the builder gives the sheet's mixed wash.",
+      "household": {
+        "name": "John A. Davidson's house",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists John A. Davidson (1904 street and alphabetical lists) at 2128 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
+      }
     },
     "frontage-35e-2140": {
       "slug": "house",
@@ -2448,6 +2563,13 @@
             "name": "the one-storey brick shed on 2140's alley"
           }
         }
+      },
+      "household": {
+        "name": "the house of Mrs. Daniel A. Jones and Miss Whitfield",
+        "note": "Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. Daniel A. Jones (1904 street and alphabetical lists); Miss Whitfield (1904 street and alphabetical lists) at 2140 Calumet Avenue. A name is kept only where two readings of the book agree. The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's.",
+        "sources": [
+          "chicago_blue_book_1904"
+        ]
       }
     },
     "frontage-35w-2007": {
@@ -2700,7 +2822,9 @@
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a cross plan, the plan Robinson 1886 draws on the same lot: the main body under the hip, the cross's arms as the fitted plan's wings; the sheet's dashed inner line is not read as a material, and the small frame porch is the refining ticket's."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B on a cross plan, the plan Robinson 1886 draws on the same lot: the main body under the hip, the cross's arms as the fitted plan's wings; the sheet's dashed inner line is not read as a material, and the small frame porch is the refining ticket's.",
+      "house_id": "house_1623_indiana",
+      "house_address": "1623"
     },
     "frontage-20w-1637": {
       "slug": "house",
@@ -6157,5 +6281,15 @@
       "decision_1904": "open",
       "why": "Nothing on the 1911 sheet stands here and nothing in hand puts a building here in 1904; it is the edge of the street's curve and the railway's land, not a lot. Seen from 24 Prairie stands, it is read as the open ground it is."
     }
+  },
+  "histories": {
+    "corner_block_2133_indiana": "A five-storey corner block of stores and flats at Indiana Avenue and 22nd Street, with Rueckert's saloon on the corner.",
+    "first_presbyterian_church_2029_indiana": "Begun in 1870 by J. C. Cochrane for Calvary Church and finished about 1873 for the united First Presbyterian Church, whose old church downtown had burned. It served the congregation until December 1912.",
+    "forsyth_house_1635_prairie": "An Italianate villa of 1863, from the years when Prairie Avenue was still a street of houses in open gardens.",
+    "ic_16th_street_station_1605_prairie": "The Illinois Central's station at 16th Street, by the tracks along the lake shore.",
+    "ice_cream_works_1605_indiana": "The Thompson-Reid and Collins Bros. ice-cream works on Indiana Avenue, a factory on the edge of the residence district.",
+    "robbins_house_2126_prairie": "A house between Georgian and Federal in style, where Edward F. Robbins and his wife lived in 1904.",
+    "second_presbyterian_church_1936_michigan": "Second Presbyterian Church on Michigan Avenue at 20th Street, its spire still standing in 1904. The spire was lost in 1929.",
+    "wheeler_kohn_house_2018_calumet": "A Second Empire house on Calumet Avenue."
   }
 }

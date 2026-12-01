@@ -335,8 +335,10 @@ def record(camp: dict, m: dict, datum: dict, ground: dict, hh: list) -> dict:
         "east of the Fort Cemetery, south of the land-sale camp, and short of the lake "
         "beach.")
     ph["footprint"]["note"] = ph["footprint"]["note"].replace("L355.", "L358.")
-    ph["change_note"] = ("Emigrants' tents on the reservation shore, moved off the South "
-                         "Water wharves. T-1979.")
+    ph["change_note"] = ("Emigrants' tents on the open shore by the fort, in a summer when "
+                         "the town had more newcomers than rooms. No source says where they pitched.")
+    ph["build_note"] = ("Emigrants' tents on the reservation shore, moved off the South "
+                        "Water wharves. T-1979.")
     rec["function"]["note"] = rec["function"]["note"].replace(
         "on the owner's ask (T-1214) and labelled so; L355.",
         "on the owner's report of 2026-10-02 that a camp belongs off the town's working "
@@ -539,9 +541,14 @@ def _record(camp: dict, m: dict, datum: dict, ground: dict) -> dict:
                         "spacing, inside the ground the placer measured clear. L355.",
             },
             "form": form,
-            "change_note": ("Canvas on the reservation shore in the week of the land "
-                            "sale. T-1804." if shore else
-                            "A wagon party's camp at the west edge of town. T-1804."),
+            "change_note": ("Tents on the shore south of the fort, in the June week of 1835 "
+                            "when the land sale brought crowds to town. No source says where "
+                            "they slept." if shore else
+                            "A wagon party's camp at the west edge of town, where the overland "
+                            "road came in. No source says where such parties stopped."),
+            "build_note": ("Canvas on the reservation shore in the week of the land "
+                           "sale. T-1804." if shore else
+                           "A wagon party's camp at the west edge of town. T-1804."),
         }],
         "function": {
             "value": camp["function"],
@@ -631,8 +638,11 @@ def _trading_record(camp: dict, m: dict, datum: dict) -> dict:
         "A ring about the one fire, because the camp is one party's. Invented. L395.")
     form["canvas_condition"]["note"] = (
         "Weathered: canvas that had been used before it was pitched here. L395.")
-    ph["change_note"] = ("A trading family's camp at Wolf Point, flagged for review. "
-                         "T-1977.")
+    ph["change_note"] = ("A trading family's camp at Wolf Point, five weeks before the August "
+                         "1835 gathering and the removal of the Potawatomi that followed it. No "
+                         "source names the family or places their lodges here.")
+    ph["build_note"] = ("A trading family's camp at Wolf Point, flagged for review. "
+                        "T-1977.")
     rec["function"] = {
         "value": camp["function"],
         "confidence": "reconstructed",

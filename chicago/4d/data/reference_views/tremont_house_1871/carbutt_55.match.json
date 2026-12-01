@@ -2,7 +2,7 @@
   "structure_id": "tremont_house_1871",
   "view": "carbutt_55",
   "glb": "assets/gltf/tremont_house_1871__hotel_1850_1871.glb",
-  "glb_sha256": "81910604c6544495696ff0281ae0b5525f60a98fd8025922fb9e62465e54abb1",
+  "glb_sha256": "23f8377155b771c55e39d5428edc62725b7daa145775e85acd5e85d7d4270019",
   "camera_sha256": "abe9cf21ecc7d9a4b8950ea406e83c4cd7deb9232fbbf17be7be4f2d62c9c813",
   "photo_sha256": "a125fadfff427aa853e714b5405d8f4d390b2208bd45f566697e25adbeea9aca",
   "side_by_side": "docs/RESEARCH/photo-match/tremont_house_1871/carbutt_55-side-by-side.jpg",
@@ -21,15 +21,35 @@
       "status": "fixed"
     },
     {
-      "what": "The ground floor's shop fronts are drawn as plain glazed bays; the stereograph's signs, awnings and doorways differ in detail",
-      "status": "within tolerance"
-    },
-    {
       "what": "The cornice and window dressings are lighter in tone than the photograph's painted wood or iron",
       "status": "within tolerance"
     },
     {
       "what": "Its balcony's railing is now built open, rails, bars and posts, as the picture draws it, where it was a solid band (T-3688, the landmarks' shared railing)",
+      "status": "fixed"
+    },
+    {
+      "what": "Name boards over the ground storey's shops (EMERSON and J. BEERS on Lake Street, MICHIGAN CENTRAL R.R. on Dearborn Street by the corner), as the 1866 lithograph letters them; the stereograph's boards are not legible at its size",
+      "status": "fixed"
+    },
+    {
+      "what": "The iron balconies along the Lake Street front at the second floor and in two runs at the third, as the 1866 lithograph draws them; the stereograph shows their lines across the front",
+      "status": "fixed"
+    },
+    {
+      "what": "The stereograph shows a lettered board on the Lake Street front by the corner that cannot be read; the model letters only the lithograph's boards",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The flag flies from the belvedere's staff as the 1866 lithograph draws it; the stereograph caught the staff bare. The two pictures disagree, so the flag is kept",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The ground floor's doorways and awnings differ in detail from the stereograph's",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The iron balconies along the Lake Street front now stand out from the wall on a floor carried by consoles, as the stereograph and the 1866 lithograph show them, where a railing stood flat against the wall",
       "status": "fixed"
     }
   ],

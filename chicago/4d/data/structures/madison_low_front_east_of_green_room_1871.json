@@ -1,0 +1,182 @@
+{
+ "id": "madison_low_front_east_of_green_room_1871",
+ "name": "One-storey shop east of the Green Room, Madison Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "shop",
+  "confidence": "reconstructed",
+  "note": "A shop front on a business street; who kept it is not known. The 1871 directory's numbers here (Globe Printing Co. at 74, Galpin & Whitney at 72) are not tied to it."
+ },
+ "research_note": "A one-storey front next east of Frank Munroe's Green Room on the south side of Madison Street between State and Dearborn, built by T-3925 from the left edge of Andreas's engraving of McVicker's Theatre (vol. 2, p. 598), where its cornice and door show behind the horse car. Its occupant is not known; its width beyond the picture's edge and its depth are reconstructed.",
+ "phases": [
+  {
+   "id": "shop_by_1871",
+   "documented_range": {
+    "from": "1857-11-05",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "Drawn beside the theatre's 1857 front; that it still stood in 1871 is reconstructed. The fire ended it."
+   },
+   "position": {
+    "utm_e": 447864.457,
+    "utm_n": 4636840.213,
+    "rotation_deg": 359.4,
+    "symbolic_location": "South side of Madison Street between State and Dearborn Streets, next east of the Green Room.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2_mcvickers_theatre_plate",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its front on the south building line of Madison Street against the Green Room's east wall, as drawn. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 791.757 N -555.587.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) beside the landmark the engraving fixes it by; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      9.5,
+      0
+     ],
+     [
+      9.5,
+      15.0
+     ],
+     [
+      0,
+      15.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "Its front runs to the picture's left edge (about 9.5 m through the camera); its full width and its depth are reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "nothing",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Inside the burnt district: the fire crossed Madison Street between State and Dearborn in the small hours of 9 October, taking McVicker's Theatre and the Tribune building (Andreas vol. 2). A one-storey frame shop there burned out; its loss is reconstructed from the district's."
+      },
+      "blocks": [
+       {
+        "name": "the shop",
+        "box": [
+         0,
+         0,
+         9.5,
+         15.0
+        ],
+        "storeys": [
+         4.2
+        ],
+        "wall": "clapboard",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_white"
+        },
+        "parapet": 0.35,
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            1.0,
+            3.7,
+            6.3,
+            8.7
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 0.95,
+            "h": 2.6,
+            "sill": 0.0,
+            "hood": "cornice"
+           }
+          ],
+          "confidence": "reconstructed",
+          "note": "Only the head of the front shows over the horse car, with the door at its west end; the windows are reconstructed."
+         },
+         "E": "blank",
+         "W": "blank",
+         "S": {
+          "bays": {
+           "at": [
+            4.75
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ],
+          "confidence": "reconstructed"
+         }
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_mcvickers_theatre_plate"
+        ],
+        "note": "A one-storey pale front with a plain cornice about 4.2 m up, east of the Green Room, its door at its west end, as the engraving shows it behind the horse car; through its camera."
+       }
+      ],
+      "note": "Read off the left edge of Andreas's engraving of McVicker's Theatre (camera data/reference_views/madison_low_front_east_of_green_room_1871/): the cornice and door of a one-storey front; the rest is reconstructed."
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+     ],
+     "note": "Its height, cornice and door from the engraving; windows and depth reconstructed."
+    },
+    "wall_material": {
+     "value": "Wood (painted)",
+     "confidence": "reconstructed",
+     "note": "Drawn pale and plain; frame like its neighbour is reconstructed.",
+     "geometry": "simplified"
+    }
+   },
+   "history": "A one-storey shop next to Frank Munroe's Green Room on Madison Street, its cornice and door seen behind a horse car in Andreas's engraving of McVicker's Theatre.",
+   "build_note": "Built T-3925 (2026-11-30): the low shop east of the Green Room stands in the 1871 scene, read off the McVicker's Theatre engraving."
+  }
+ ]
+}

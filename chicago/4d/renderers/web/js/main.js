@@ -47,7 +47,8 @@ import { createGestureGate } from './gesture-gate.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { showSavedData } from './student-data.js';
 import { cloudSaveFor, startCloudSave, cloudSaveLine } from './cloud-save.js';
-import { startClasses } from './classes-view.js';
+import { startClasses, classSession } from './classes-view.js';
+import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
@@ -110,6 +111,7 @@ import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
+import { mountRing } from './instrument-ring.js';
 import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
@@ -208,6 +210,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { warmBeforeDraw } from './program-warm.js'; // T-3728: nothing drawn before its program is built
+import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -1922,6 +1925,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    closingLeft: () => api.jaunts?.closingLeft?.() ?? null, // T-3923: the closing music's cue
     // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
     roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
@@ -2002,6 +2006,7 @@ function paintSoundToggle() {
     soundToggle.setAttribute('aria-label', on ? 'Mute audio' : 'Enable audio');
     soundToggle.title = on ? 'Mute audio' : 'Enable audio';
   }
+  api.ring?.paint({ sound: !isMuted(current, MUTE_KEYS.all), music: !isMuted(current, MUTE_KEYS.music) && !isMuted(current, MUTE_KEYS.all) });
   for (const k of muteKeys) {
     const muted = isMuted(current, k.key);
     k.el.setAttribute('aria-pressed', String(muted));
@@ -2859,6 +2864,8 @@ async function boot() {
   let contextCity = await createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
     confidence, problems: layerProblems('context'), detail: detailLevel,
+    // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
+    trackLaid: Boolean(layerBase('railway')),
   });
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
@@ -2868,7 +2875,7 @@ async function boot() {
   walker.setContextFootprints(typeof contextCity.footprintsNear === 'function'
     ? (e, n) => contextCity.footprintsNear(e, n) : null);
   walker.setContextFloor(typeof contextCity.floorHeight === 'function'
-    ? (e, n) => contextCity.floorHeight(e, n) : null);
+    ? (e, n, fromY) => contextCity.floorHeight(e, n, fromY) : null);
   // T-3887 (the owner, 2026-11-29: the river tunnels "with open ramps cut into the streets", the
   // crib "two miles out in the lake with the Lake Tunnel", and "we should be able to walk or ride
   // the crib through the tunnel"): the Washington and LaSalle street tunnels, the Lake Tunnel and
@@ -4190,6 +4197,7 @@ async function boot() {
           next.contextCity = await createContext({
             dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR,
             terrain, footprints, confidence, problems: contextProblems, detail: level,
+            trackLaid: Boolean(layerBase('railway')),
           });
           if (contextProblems.length) throw new Error(contextProblems.join('; '));
           next.contextCity.group.visible = contextCity.group.visible;
@@ -4284,6 +4292,8 @@ async function boot() {
       railway.setDetail(level);
       refreshGlessnerOcclusion();
       api.humans?.setTier(level);
+      void api.personSettings?.photoTownTierChanged?.();
+      void api.person?.preparePhotoTemplate?.(level);
       api.crowd?.setTier(level);
       api.nameCards?.setTier(level);
       void parkedTransport.setTier(level);
@@ -4360,6 +4370,8 @@ async function boot() {
     railway.setDetail(level);
     // The figures' LOD ladder follows the tier (T-1788; docs/HUMAN-ASSET-CONTRACT.md § 8).
     api.humans?.setTier(level);
+    void api.personSettings?.photoTownTierChanged?.();
+    void api.person?.preparePhotoTemplate?.(level);
     api.crowd?.setTier(level);
     api.nameCards?.setTier(level);
     void parkedTransport.setTier(level);
@@ -4627,11 +4639,24 @@ async function boot() {
   // the ground as drawn: a deck where there is one, else the heightfield plus the couple of
   // centimetres a yard's laid earth or a worn trail is draped above it (yards.js), which
   // otherwise swallow a shoe whose trousers come down over it.
-  const figureGround = (e, n) => figureGroundHeight(terrain, decks, e, n,
+  // T-3553: aboard a moored 1871 hull (or on her gangway), her deck first (below).
+  const figureGround = (e, n) => api.fleetDecks?.at(e, n) ?? figureGroundHeight(terrain, decks, e, n,
     yards.groundLiftAt?.(e, n) ?? 0, String(YEAR) === '1904' ? streetGrid.pedestrianHeight?.(e, n) ?? null
       // T-3690: the 1871 city's people stand on its plank walks and roadways, not under them.
       // T-3887: and down a tunnel's open approach, on its ramp.
       : String(YEAR) === '1871' ? api.tunnels1871?.figureFloor?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? null : null);
+  // T-3553 (Kevin, 2026-12-01: "almost no people along the riverfront, not on boats or tending
+  // boats"): the 1871 port's moored hulls are ground too, their decks and the gangways put out
+  // from them to the quays (fleet-decks.js), so the river's hands stand and work aboard.
+  api.fleetDecks = null;
+  if (String(YEAR) === '1871' && api.vessels?.fleet?.vessels?.length) {
+    try {
+      const { createFleetDecks } = await import('./fleet-decks.js');
+      api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
+        blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
+    } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
+  }
   api.humans = await mountHumans({
     dataBase: layerBase('humans'), assetBase: bases.assetBase, sceneId: loaded.scene.id ?? YEAR,
     people, terrain, tier: detailLevel, problems: layerProblems('humans'),
@@ -4726,7 +4751,8 @@ async function boot() {
       const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
-      const placed = placeTown1871(inside, api.contextCity);
+      // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
+      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
       doors = placed.doors;
       api.town1871 = placed.census;
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
@@ -4848,7 +4874,8 @@ async function boot() {
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
-          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open
+          // A story or an answer told aloud ('tell') is told while its card is open, and only then.
+          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
             || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
@@ -4885,7 +4912,12 @@ async function boot() {
     keepOut: lodgeWalls });
   // T-3553 (owner, 2026-11-14: "you should not see inside people's heads and bodies"): every
   // drawn figure is solid to the visitor on foot, who slides round them (walker.js).
-  walker.setBodies((e, n, y0, y1) => api.humans?.bodiesNear?.(e, n, 2.5, y0, y1) ?? null);
+  // T-3945: and the 1871 trains, standing and running, are solid too (discs along each car).
+  walker.setBodies((e, n, y0, y1) => {
+    const people = api.humans?.bodiesNear?.(e, n, 2.5, y0, y1) ?? null;
+    const trains = api.trains1871?.bodiesNear?.(e, n, 2.5, y0, y1);
+    return trains?.length ? [...(people ?? []), ...trains] : people;
+  });
   const eyeAtDraw = new THREE.Vector3();
   /**
    * T-3439 (owner, 2026-11-07): Settings › Show › People and › Carriages and horses. A
@@ -4996,7 +5028,7 @@ async function boot() {
   // (horse-railway-1871.js). Read without holding up the boot.
   api.horseRailway = null;
   if (String(YEAR) === '1871') {
-    import('./horse-railway-1871.js').then(({ mountHorseRailway1871 }) => mountHorseRailway1871({
+    import('./horse-railway-1871.js').then(({ mountHorseRailway1871, transitMap }) => mountHorseRailway1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
       detail: () => detailLevel,
       height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
@@ -5006,8 +5038,26 @@ async function boot() {
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       visitor: () => (walker.state.flying ? null : walker.state),
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
+    }).then((rail) => {
+      // T-3898: the lines, the omnibus runs and the departure points on the minimap and the Map
+      try { navigation.setTransit?.(transitMap(rail?.doc)); } catch (error) { problems.push(`transit map: ${error.message}`); }
+      return rail;
     })).then((rail) => { if (rail) { api.horseRailway = rail; scene3d.add(rail.group); } })
       .catch((error) => { problems.push(`horse railways: ${error.message}`); });
+  }
+  // T-3945 (owner, 2026-12-01: "the train lines seem not great and there are not trains"): the
+  // steam railways' trains, standing in the yards and running in and out of the depots
+  // (trains-1871.js). Read without holding up the boot.
+  api.trains1871 = null;
+  if (String(YEAR) === '1871') {
+    import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
+      dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
+      detail: () => detailLevel,
+      hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
+      hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
+      trackLaid: Boolean(layerBase('railway')),
+    })).then((trains) => { if (trains) { api.trains1871 = trains; scene3d.add(trains.group); } })
+      .catch((error) => { problems.push(`trains: ${error.message}`); });
   }
 
   // T-3560 (owner, 2026-11-17: "definite prioritize the horse riding"): a saddle horse near
@@ -5053,11 +5103,12 @@ async function boot() {
       import('./visitor-person.js'), import('./person-settings.js'), import('./person-portrait.js'), import('./human-looks.js')]);
     personHost(document);   // the You tab's group, with its "loads with the town" line until then
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
-      account: api.signIn?.account ?? null });
+      account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
     const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
-    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR });
+    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
+      photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
   })().catch((error) => { problems.push(`person: ${error.message}`); });
 
@@ -5254,6 +5305,9 @@ async function boot() {
         navigation.setCompassVisible(value);
       } else if (key === 'bugKey') {
         api.bugKey?.setShown(value);
+        api.ring?.apply(hud.settings.ring, value);
+      } else if (key === 'ring') {
+        api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
       } else if (key === 'overviewMap') {
@@ -5359,6 +5413,8 @@ async function boot() {
       for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
       // T-3863: and the burnt district's people in the days after.
       for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
+      // T-3780: and classmates walking the town with the visitor, by first name.
+      for (const m of api.classmates?.named ?? []) if (m.name) out.push(m);
       return out;
     },
   });
@@ -5805,7 +5861,7 @@ async function boot() {
     },
     holding: () => !!popup.openId && !gateOpen,
     inspecting: () => !gateOpen && inspectingByHand(),
-    // T-3563: Settings › Look › Mouse sensitivity, read each frame.
+    // T-3563: Settings › Display › Mouse sensitivity, read each frame.
     lookSpeed: () => hud.settings.lookSpeed,
     // Cloud play (tools/stream): the stream cannot pass the pointer lock to the player's
     // browser, so the look is a drag. The machine opens the year with ?look=drag.
@@ -5832,7 +5888,7 @@ async function boot() {
     onViewport: () => resize(),
     // T-2653: Move › Comfort's snap-turn, read on each drag so a change takes at once.
     snapTurn: () => !!hud.settings.snapTurn,
-    // T-3563: Settings › Look › Look sensitivity, read on each drag.
+    // T-3563: Settings › Display › Look sensitivity, read on each drag.
     lookSpeed: () => hud.settings.lookSpeed,
   });
 
@@ -6191,6 +6247,8 @@ async function boot() {
     const nameCard = api.nameCards?.pickAt(ndc);
     if (nameCard && (!hit || nameCard.depth < hit.distance)) {
       popup.close();
+      const classmate = api.classmates?.nameOf(nameCard.actor);
+      if (classmate) { hud.say(classmate); return nameCard; }
       if (nameCard.staged) {
         meetStaged({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
         if (nameCard.personId) void openPersonCard(nameCard.personId);
@@ -7462,6 +7520,8 @@ async function boot() {
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
   let jauntEntering = false;
+  // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
+  let jauntClosingLeft = () => null;
   // T-1256: a saved outing is offered back once, the first time the Jaunts menu opens in
   // this visit, and never over an outing already under way.
   let jauntRestoreTried = false;
@@ -7503,7 +7563,7 @@ async function boot() {
     // T-3627: a stop's stage and what it plays with load with the outing, not with the town:
     // the cast (jaunt-stage.js), the adults jaunts' weapons and motions (human-fight.js) and
     // wounds (human-blood.js), the burning of the first fort (fort-fire.js) and the bier.
-    import('./jaunt-stage.js'), import('./human-fight.js'), import('./human-blood.js'), import('./fort-fire.js'), import('./stage-props.js'),
+    import('./jaunt-stage.js'), import('./human-fight.js'), import('./human-blood.js'), import('./fort-fire.js'), import('./stage-props.js'), import('./fort-guns.js'),
     // What the list's own modules import, so they arrive in the same round, not one after another.
     import('./jaunt-menu.js'), import('./jaunt-journal.js'), import('./jaunt-understanding-view.js')])
     .then((mods) => { jauntsModule = mods[1]; return mods; })
@@ -7548,7 +7608,7 @@ async function boot() {
   }
   function ensureJaunts() {
     return jauntReady ??= loadJauntModules()
-      .then(([preview, runtime, panel, estimates, context, cards, voices, pace, { createJauntStage }, humanFight, humanBlood, { createFortFire }, { createBier, createGoods, createCord, createMattress, GOODS }]) => {
+      .then(([preview, runtime, panel, estimates, context, cards, voices, pace, { createJauntStage }, humanFight, humanBlood, { createFortFire }, { createBier, createGoods, createCord, createMattress, GOODS }, { createFortGuns }]) => {
       useFightMotions(humanFight); // every hand in town takes the fight motions up
       const resolveJaunt = target => {
         const resolved = destinations.resolve(target);
@@ -7633,8 +7693,6 @@ async function boot() {
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         modeNote: (jaunt) => jauntWay(jaunt).note,
         license, narration,
-        // The owner, 2026-11-15: the adults-only jaunts, listed only once Move › Adults-only jaunts is on.
-        allowAdults: () => hud.adultJaunts === true,
         estimate: menuEstimate });
       const actions = Object.fromEntries(['next', 'prev', 'jump', 'end', 'menu', 'choose', 'revise', 'retry', 'detail', 'returnFromDetail', 'setMode', 'straight', 'resumeRide', 'dismissContext', 'replay', 'kindle', 'skip', 'finish'].map(name => [name, (...args) => {
         // T-3578: Next, Previous and End are the visitor moving on: the voice still speaking stops
@@ -7662,6 +7720,16 @@ async function boot() {
         flying: () => travel.state?.phase === 'gliding',
         hold: () => !!jauntPanel?.holding, // T-3671 (WCAG 2.2.1): a visitor still at the scene keeps it
         finish: () => jauntRuntime?.finish() });
+      // The owner, 2026-11-30: the closing music comes in under the last words, so the score
+      // needs how long they have left: the ending's voice while it plays, else the scene's clock.
+      jauntClosingLeft = () => {
+        const outing = jauntRuntime?.state;
+        if (outing?.phase !== 'closing' || !outing.outcome) return null;
+        const spoken = narration.position(outing.jaunt, 'ending', outing.outcome.id);
+        if (spoken?.done) return 0;
+        if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
+        return closingClock.left();
+      };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
@@ -7851,6 +7919,9 @@ async function boot() {
               bier: createBier,
               // T-3814: the goods the Great Fire's people carried, wagons' loads and things set down.
               goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+              // T-3553: the fort's guns run out of their blockhouse ports (fort-guns.js), as a stop's words say.
+              guns: { show: (specs) => (api.fortGuns ??= createFortGuns({ parent: scene3d, registry: loaded.registry, buildings,
+                groundAt: (e, n) => terrain.surfaceHeight(e, n) })).show(specs) },
               gates: { open: (ids) => {
                 const opened = fortGates.gates.filter((g) => ids.includes(g.id) && g.state === 'closed');
                 for (const g of opened) { g.actions.closed[0].steps[0].run(1); g.state = 'open'; }
@@ -7882,6 +7953,7 @@ async function boot() {
   }
   api.warmJaunts = () => warmJauntsSoon(); // T-3694: called once the town is ready
   api.jaunts = { catalog: null, get state() { return jauntRuntime?.state ?? null; },
+    closingLeft: () => jauntClosingLeft(),
     modeFor: (jaunt) => jauntWay(jaunt),
     async daybook() { await ensureJaunts(); return jauntPreview.daybook(); },
     async start(id, options) { try { return (await ensureJaunts()).start(id, options); } catch (error) { jauntError(error); return false; } },
@@ -8379,7 +8451,9 @@ async function boot() {
     canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
     find: (id) => { void findSceneDirectoryPerson(id); },
     // T-3929: Ask your own question answers from the person's record, the card's own model.
-    record: (id) => personRecordModel(id) }))).catch((error) => { talesLoad = null; throw error; });
+    record: (id) => personRecordModel(id),
+    // T-3553: told aloud in their street voice, where the words are recorded (1904, 1871).
+    voice: () => api.streetTalk ?? null }))).catch((error) => { talesLoad = null; throw error; });
   interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
     (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); }));
@@ -8518,7 +8592,10 @@ async function boot() {
     api.riding?.dispose();
     api.townTransport?.dispose();
     api.workActivity?.dispose();
+    void api.personSettings?.dispose();
+    void Promise.resolve(api.personPortrait?.dispose?.()).catch(() => {});
     api.humans?.dispose();
+    void Promise.resolve(api.person?.dispose?.()).catch(() => {});
     interactKey.dispose();
   });
   // T-2640 (§08 "Look for", §13): Show me stands you outside the building on the line its
@@ -8592,6 +8669,35 @@ async function boot() {
     return showMe.show(target);
   }
   api.fromSpot = fromSpotFor;
+  // T-3780: a class in town together. The teacher leads from where they stand (on the ground,
+  // never in the air) and opens the town to a class; a student goes with them and walks with
+  // classmates, drawn by classmates.js once anyone is there (loaded then, off the boot's path).
+  let classmatesP = null;
+  const classmatesNow = () => (classmatesP ??= (api.humans ? import('./classmates.js').then(({ createClassmates }) => {
+    api.classmates = createClassmates({ humans: api.humans, parent: api.humans.group, year: YEAR,
+      catalog: () => api.person?.catalog ?? null, eye: () => camera.getWorldPosition(new THREE.Vector3()) });
+    return api.classmates;
+  }) : null)?.catch(() => { classmatesP = null; return null; }) ?? null);
+  api.together = createTogether({
+    year: YEAR, config: SIGN_IN,
+    here: () => {
+      if (!api.ready || walker.state.flying) return null;
+      const st = walker.state;
+      return { year: String(YEAR), e: st.e, n: st.n, yaw: walker.bearingDeg,
+        label: eraWhere.at(st.e, st.n, walker.bearingDeg)?.place ?? loaded.scene.title ?? '' };
+    },
+    go: (stop) => goToTarget({ kind: 'intersection', local_e: stop.e, local_n: stop.n, yaw_deg: stop.yaw, label: stop.label || String(YEAR) }),
+    draw: {
+      set: (places) => { if (!places.size && !api.classmates) return; void classmatesNow()?.then((c) => c?.set(places)); },
+      clear: () => api.classmates?.clear(),
+    },
+    say: (text) => hud.say(text),
+  });
+  // A student sent from another year's page by Go to <year> arrives with it on.
+  if (new URLSearchParams(location.search).get('follow') === 'teacher') {
+    const off = classSession.subscribe((st) => { if (st.loaded) { off(); api.together.follow(true); } });
+    if (classSession.state.loaded) { off(); api.together.follow(true); }
+  }
   navigatorUi = createNavigator({
     root: document.getElementById('navigator'),
     scene: loaded.scene,
@@ -8790,6 +8896,8 @@ async function boot() {
         routeCatalog: () => routeCatalogFor(),
         routeGo: (stop) => goRouteStop(stop),
         beginRoute: (route, assigned = null) => beginRoute({ route, assigned }),
+        // T-3780: lead the class, classmates in town (class-together-view.js).
+        together: api.together,
       },
     }),
   });
@@ -8930,6 +9038,18 @@ async function boot() {
   });
   api.bugKey = mountBugKey({ doc: document, reports: bugs, capture: bugShot, steps: () => blackbox.box,
     shown: hud.settings.bugKey !== false });
+  // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
+  // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
+  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+    act: (id, app) => {
+      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
+      else if (app && navigatorUi?.has?.(app)) {
+        if (navigatorUi.app === app && navigatorUi.level > 0) navigatorUi.close();
+        else void navigatorUi.select(app, { focus: true });
+      }
+    } });
+  paintSoundToggle();
   // Use the usual arrival gate. Scene coverage and collision checks reject stale views;
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
@@ -9188,6 +9308,10 @@ async function boot() {
   const FLORA_SLICE_MS = 4;
   let stepFloraSpread = false;
 
+  // T-3553: whether something carried the visitor this frame (a crossing's boat, a team's seat,
+  // the helm, a saddle): the frame governor then keeps every frame's shadow fresh, because the
+  // horses, the teamster and the wagon beside the eye move with it (frame-governor.js).
+  let visitorCarried = false;
   function tick(floraBudget = FLORA_SLICE_MS, force = false) {
     // Keep visual simulation stable, but do not make a visitor crawl in direct
     // proportion to a slow renderer. At 2 fps the former 0.05 s clamp advanced
@@ -9251,18 +9375,20 @@ async function boot() {
     }
     if (heldStick) Object.assign(intent, heldStick);
     // T-3510: while a crossing runs, the visitor sits in the boat whatever the walk did.
-    crossings.holdVisitor(walker, WALK);
-    teamRide?.hold(walker, WALK);
+    visitorCarried = !!crossings.holdVisitor(walker, WALK);
+    if (teamRide?.hold(walker, WALK)) visitorCarried = true;
     // T-3612: the boat at the visitor's helm makes her way, the vessels sail and ride the water,
     // and the eye goes with the helm.
     api.pilot?.update(visualDt);
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
-    api.pilot?.hold(walker, WALK);
+    if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
-    api.riding?.hold(walker, WALK);
+    if (api.riding?.hold(walker, WALK)) visitorCarried = true;
+    // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
+    world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
     if (xrMode.presenting) xrMode.sync();
     // Before the render, after the walker: the near plane is a function of where
@@ -9317,6 +9443,8 @@ async function boot() {
     api.townTransport?.refreshInteractions();
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
+    // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
+    api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.
@@ -9367,6 +9495,8 @@ async function boot() {
     api.jauntStage?.update(frameDt);
     // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
     api.fireScenes?.update(frameDt);
+    // T-3780: classmates in town walk to where their pages say they are.
+    api.classmates?.update(frameDt);
     // T-3863: the burnt district in the days after: its people, ruins and coal heaps.
     api.postFire?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).
@@ -9551,7 +9681,7 @@ async function boot() {
       else if (!governor.shouldDraw(t)) return;
       applyGovernor();
       tick();
-      governor.frameDrawn(t, cameraMoved() || weakOverlook());
+      governor.frameDrawn(t, cameraMoved() || weakOverlook(), { carried: visitorCarried });
     } catch (err) {
       renderer.setAnimationLoop(null);
       if (bootController.readyAt === null) rejectFirstFrame(err);
@@ -9926,6 +10056,10 @@ async function boot() {
   // Install the hooks only after the final startup geometry is in the scene.
   refreshGlessnerOcclusion();
   api.ready = true;
+  // Kevin, 2026-11-30: work that still holds a weak computer for a second or more (a Go to
+  // across 1871, a long walk planned in 1812) shows a turning ring instead of a stopped page.
+  // From here on: the boot has its own loading screen.
+  api.freezeSpinner = createFreezeSpinner();
   setTimeout(() => peopleDirectory.ask(), 0);
   api.warmJaunts?.(); // T-3694
   if (!bootController.finish()) {

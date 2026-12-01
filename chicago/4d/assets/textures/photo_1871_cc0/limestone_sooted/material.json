@@ -1,0 +1,58 @@
+{
+  "id": "limestone_sooted",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "the same stone after a decade of soft-coal smoke: streaked and darkened",
+  "tile_m": [
+    3.0,
+    3.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "large_sandstone_blocks",
+    "url": "https://polyhaven.com/a/large_sandstone_blocks",
+    "license": "CC0 1.0",
+    "name": "Large Sandstone Blocks",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000.000238418579
+    ],
+    "originals_sha256": {
+      "large_sandstone_blocks_diff_1k.jpg": "2ad242551c841b0c3227bdaec693acc4a4fff3fee6a9576aa501310af2595ee9",
+      "large_sandstone_blocks_nor_gl_1k.jpg": "7b258af6729615a78aff76ceaa153b23011bd1df39b370b7a7e06ad6193b5d82",
+      "large_sandstone_blocks_rough_1k.jpg": "f6ecff09649153976a53a612d8ba1bea02c2cbebc56adf981709af2601d9fb84"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.4, gain 1.08, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    91.3,
+    89.7,
+    84.2
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "limestone_sooted_basecolor.jpg",
+      "bytes": 237400,
+      "sha256": "2845cd3f81cec8fe156e81214791ecc08526335e65e9bc9e5a40077b88e8b609"
+    },
+    "normal_gl": {
+      "file": "limestone_sooted_normal_gl.jpg",
+      "bytes": 204865,
+      "sha256": "92c888d75ec30cc62bb333d1e70b7e525891eae1892101a24315450fccb1ee42"
+    },
+    "roughness": {
+      "file": "limestone_sooted_roughness.jpg",
+      "bytes": 47561,
+      "sha256": "cbc2023599079be7cd639727d2187cebdd8f5fb0795493da96e557437a8fea7e"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

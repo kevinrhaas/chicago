@@ -26,7 +26,8 @@ import { likenessSheetsReady, photoFacePagesReady, photoFaceTextureStats } from 
 
 export const PREVIEW_PERSON_ID = `${VISITOR_PERSON_ID}:preview`;
 
-export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
+export function createPersonPortrait({ renderer, humans, person, lod = 1,
+  ready = () => Promise.all([likenessSheetsReady(), photoFacePagesReady()]) }) {
   const stage = new THREE.Scene();
   stage.add(new THREE.HemisphereLight(0xdfe8f2, 0x5a4a3a, 1.6));
   const key = new THREE.DirectionalLight(0xfff2e0, 2.6); key.position.set(1.6, 2.6, 2.4); stage.add(key);
@@ -35,47 +36,65 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
   const turnGroup = new THREE.Group(); stage.add(turnGroup);
   let held = null;   // { year, lod, actor }
   const level = lod;
+  const detail = () => humans()?.tier ?? 'balanced';
+  let retirement = Promise.resolve(), painting = null;
   const targets = new Map();   // `${W}x${H}` -> WebGLRenderTarget, made once
   let chain = Promise.resolve();
   const builds = { count: 0, ms: 0 }, renders = { count: 0, ms: 0 };
 
   async function build(who, year, { id, personId }) {
+    if (closed) return null;
     const t0 = performance.now();
     const actor = await visitorActor(humans(), who, year, { id, state: 'standing', lod: level, personId });
     if (!actor) return null;
-    await actor.setLod(level);
-    if (!actor.body) { actor.dispose(); return null; }
-    actor.play?.('idle', { fade: 0, time: 0.6 });
-    actor.body.mixer?.update(0);
-    for (const m of actor.body.meshes ?? []) m.frustumCulled = false;
-    actor.root.position.set(0, 0, 0);
-    builds.count++; builds.ms += performance.now() - t0;
-    return actor;
+    let kept = false;
+    try {
+      if (closed) return null;
+      await actor.setLod(level);
+      if (closed || !actor.body) return null;
+      actor.play?.('idle', { fade: 0, time: 0.6 });
+      actor.body.mixer?.update(0);
+      for (const m of actor.body.meshes ?? []) m.frustumCulled = false;
+      actor.root.position.set(0, 0, 0);
+      builds.count++; builds.ms += performance.now() - t0;
+      kept = true;
+      return actor;
+    } finally { if (!kept) await retire(actor); }
   }
 
   // The choice the figure was built for: a change while one is building (Randomize pressed
   // twice) makes that one stale, and it is let go, not kept as the person.
-  let gen = 0;
+  let gen = 0, closed = false, closing = null;
   async function figure(year) {
     for (;;) {
-      if (held?.year === year && held.lod === level && held.actor.body) return held.actor;
-      forget();
-      const g = gen;
+      if (closed) return null;
+      if (held?.year === year && held.lod === level && held.tier === detail() && held.actor.body) return held.actor;
+      await forget();
+      const g = gen, tier = detail();
       const actor = await build(person, year, { id: `visitor:portrait:${year}`, personId: VISITOR_PERSON_ID });
       if (!actor) return null;
-      if (g !== gen || held) { actor.dispose(); continue; }
+      if (g !== gen || held || closed || tier !== detail()) { await retire(actor); if (closed) return null; continue; }
       turnGroup.add(actor.root);
-      held = { year, lod: level, actor };
+      held = { year, lod: level, tier, actor };
       return actor;
     }
   }
 
   function forget() {
     gen++;
-    if (!held) return;
-    held.actor.root.removeFromParent();
-    held.actor.dispose();
+    if (!held) return retirement;
+    const actor = held.actor;
+    actor.root.removeFromParent();
     held = null;
+    return retire(actor);
+  }
+  function retire(actor) {
+    const painted = painting;
+    retirement = retirement.catch(() => {}).then(() => painted).then(async () => {
+      try { await actor.dispose(); } finally { await actor.whenSettled?.(); }
+    });
+    retirement.catch(() => {});
+    return retirement;
   }
 
   /** Aim the camera at `actor`, turned `turn` degrees: whole, or the face up close. */
@@ -103,6 +122,7 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
   /** Draw the person in `year`, turned `turn` degrees, onto `canvas`: whole, or (`frame: 'face'`)
    * the face up close. False with no people layer. Calls run one after another. */
   function draw(canvas, opts = {}) {
+    if (closed) return Promise.resolve(false);
     const run = chain.then(() => drawNow(canvas, opts));
     chain = run.catch(() => {});
     return run;
@@ -112,19 +132,12 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
     if (!humans()?.createActor) return false;
     const actor = await figure(String(year));
     if (!actor) return false;
+    const g = gen;
+    await ready();
+    const current = () => !closed && gen === g && held?.actor === actor;
+    if (!current()) return false;
     aim(actor, { turn, frame, aspect: canvas.width / canvas.height });
-    await paint(canvas);
-    // T-3553: a photographed face is drawn from its sharp page only once that page has loaded
-    // (human-skin.js asks for it as the face is drawn near the camera, and the crowd's small
-    // sheet stands in till then), and a face sheet still on its way shows the body's own skin.
-    // So when either was still coming, draw again once it has: the face, not its stand-in.
-    const tick = new Promise((done) => setTimeout(() => done(true), 0));
-    const sheets = await Promise.race([likenessSheetsReady().then(() => false), tick]);
-    if (sheets || photoFaceTextureStats().pendingPages > 0) {
-      await Promise.all([likenessSheetsReady(), photoFacePagesReady()]);
-      if (held?.actor === actor) { aim(actor, { turn, frame, aspect: canvas.width / canvas.height }); await paint(canvas); }
-    }
-    return true;
+    return paintReady(canvas, current);
   }
 
   /**
@@ -134,29 +147,52 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
    * are never touched, rendered once and let go. Runs in turn with `draw`.
    */
   function preview(canvas, who, opts = {}) {
+    if (closed) return Promise.resolve(false);
+    const g = gen;
     const run = chain.then(async () => {
-      if (!humans()?.createActor) return false;
+      if (closed || g !== gen || !humans()?.createActor) return false;
+      await retirement;
       const actor = await build(who, String(opts.year), { id: `visitor:preview:${opts.year}`, personId: PREVIEW_PERSON_ID });
       if (!actor) return false;
       const had = held?.actor.root ?? null;
       had?.removeFromParent();
       turnGroup.add(actor.root);
       try {
+        await ready();
+        const current = () => !closed && g === gen && (opts.isCurrent?.() ?? true);
+        if (!current()) return false;
         aim(actor, { turn: opts.turn ?? 0, frame: opts.frame ?? 'whole', aspect: canvas.width / canvas.height });
-        await paint(canvas);
+        return await paintReady(canvas, current);
       } finally {
         actor.root.removeFromParent();
-        actor.dispose();
+        await retire(actor);
         if (had && held) turnGroup.add(had);
       }
-      return true;
     });
     chain = run.catch(() => {});
     return run;
   }
 
   /** Render the stage into this size's own target and lay its pixels on `canvas`. */
-  async function paint(canvas) {
+  async function paintReady(canvas, current) {
+    const page = photoFaceTextureStats().page;
+    const painted = await paint(canvas, current);
+    if (!painted) return false;
+    // A library face requests its sharp page from onBeforeRender. Imported face maps already
+    // started during the build; both paths finish before a completed preview is returned.
+    await ready();
+    if (!current() || closed) return false;
+    return photoFaceTextureStats().page !== page ? paint(canvas, current) : true;
+  }
+  async function paint(canvas, current = () => true) {
+    let finish;
+    const barrier = new Promise(resolve => { finish = resolve; });
+    painting = barrier;
+    try { return await paintNow(canvas, current); }
+    finally { if (painting === barrier) painting = null; finish(); }
+  }
+  async function paintNow(canvas, current) {
+    if (closed || !current()) return false;
     const W = canvas.width, H = canvas.height, size = `${W}x${H}`;
     let rt = targets.get(size);
     if (!rt) {
@@ -181,14 +217,14 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
     }
     const pixels = await px;
     renders.count++; renders.ms += performance.now() - t0;
-    if (!pixels) return false;
-    await lay(canvas, pixels, W, H);
-    return true;
+    if (!pixels || closed || !current()) return false;
+    return lay(canvas, pixels, W, H, () => !closed && current());
   }
 
   /** Turns to the figure already built: what a drag asks for. Only the newest turn is drawn. */
   let wanted = null, turning = null;
   function turnTo(canvas, opts) {
+    if (closed) return Promise.resolve(false);
     wanted = { canvas, opts };
     if (!turning) {
       turning = (async () => {
@@ -212,9 +248,14 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1 }) {
   }
 
   function dispose() {
+    if (closing) return closing;
+    closed = true; wanted = null;
     forget();
-    for (const t of targets.values()) t.dispose();
-    targets.clear();
+    closing = chain.catch(() => {}).then(() => retirement).then(() => {
+      for (const t of targets.values()) t.dispose();
+      targets.clear();
+    });
+    return closing;
   }
 
   return { draw, turnTo, preview, forget, dispose, stats: () => ({ builds: { ...builds }, renders: { ...renders }, lod: level }) };
@@ -258,21 +299,24 @@ function readLater(renderer, rt, W, H) {
 }
 
 /** GL's bottom-up rows onto a canvas: flipped by the browser where it can, by hand where not. */
-async function lay(canvas, px, W, H) {
+async function lay(canvas, px, W, H, current) {
   const ctx = canvas.getContext('2d');
   const img = new ImageData(new Uint8ClampedArray(px.buffer, px.byteOffset, px.byteLength), W, H);
   if (typeof createImageBitmap === 'function') {
     try {
       const bmp = await createImageBitmap(img, { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+      if (!current()) { bmp.close?.(); return false; }
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(bmp, 0, 0);
       bmp.close?.();
-      return;
+      return true;
     } catch { /* the hand flip below */ }
   }
+  if (!current()) return false;
   const out = new ImageData(W, H);
   for (let y = 0; y < H; y++) out.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
   ctx.putImageData(out, 0, 0);
+  return true;
 }
 
 /** The close face: half its frame's height, and how far under the eyes its centre sits (m). */

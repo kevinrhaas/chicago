@@ -1,0 +1,27 @@
+{
+  "id": "andreas_1885_v2_rush_medical_college_plate",
+  "type": "illustration",
+  "citation": "'Rush Medical College', wood engraving (Moss Eng. Co.) in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 521.",
+  "author": "Moss Engraving Co., for A. T. Andreas",
+  "date": "1885",
+  "describes_date": "1867-1871",
+  "repository": "Internet Archive, item historyofchicago02andr, page image n534 (printed p. 521). The engraving, cut inside its frame, is committed at data/sources/assets/landmarks_1871_t3953/andreas_v2_p521_rush_medical_college.jpg.",
+  "url": "https://archive.org/details/historyofchicago02andr",
+  "locator": "The whole engraving: the college of 1867 at the north-east corner of Dearborn and Indiana Streets from across the crossing to the south-west: the Dearborn Street front at left in shadow, the Indiana Street front lit at right with 'RUSH MEDICAL COLLEGE' over its door; brick, four storeys over a raised basement, the lecture rooms' tall round-headed windows, a bracketed cornice level all round with a pediment over the middle of each front, square chimneys and pinnacles on the corners; trees along both walks.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-01 (T-3953) from the Internet Archive's page image n534 (2306 x 3299 px); cut inside its frame at 878 x 950 px, sha256 afbae00da90e1f68cdaba820a95f958899f3175a7015ed82ad86d010a099db1c. Its camera is solved in data/reference_views/rush_medical_college_1871/andreas_p521.json. The page's text (p. 521) gives the building's history; the size is Andreas's (60 by 72 feet), already cited from andreas_1885_v2.",
+  "note": "The record had been built from this engraving before (T-3888) without a camera; this is its first solved view.",
+  "what_it_supplies": [
+    "the college's fronts, storeys, windows, cornice, pediments, chimneys and corner pinnacles",
+    "its proportions through the solved camera"
+  ],
+  "what_it_does_not_supply": [
+    "measured sizes",
+    "the north and east walls",
+    "colour"
+  ]
+}

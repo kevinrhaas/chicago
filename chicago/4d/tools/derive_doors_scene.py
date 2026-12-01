@@ -68,6 +68,84 @@ PAIR_OVER_M = 1.6          # an opening wider than this is hung as a pair of lea
 GROUND_MATS = ('turf', 'earth', 'lawn', 'grass')
 
 
+def ease_way(pts):
+    """The grid's staircase of cells straightened into a way that only ever goes forward: a
+    point kept only where the way turns or changes height, and at each riser one point either
+    side of it, WAY_EASE_M off along the way (less where two risers are closer than that).
+
+    Kevin, 2026-11-29: "when people go down stairs or up stairs they do a little disco move up
+    and down and spin a little". The rise was eased from the riser's middle along the one cell
+    step it falls in, so its two points (0.12 m each side) lay past the cells either side of
+    it (0.05 m): the way went up a cell, back 0.07 m, on 0.24 m, back 0.07 m, and where the
+    way turned or met the ground those back-steps were kept: 22 of the 68 front stoops. A
+    walker turns to each leg, so it spun round and back at every riser and dipped as it went.
+    Now every point is placed by its distance along the way, so they come in order."""
+    s = [0.0]
+    for p, q in zip(pts, pts[1:]):
+        s.append(s[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    total = s[-1]
+
+    def at(d):
+        """The (u, v) `d` along the way."""
+        d = min(max(d, 0.0), total)
+        for k in range(len(pts) - 1):
+            if s[k + 1] >= d - 1e-9:
+                f = 0.0 if s[k + 1] - s[k] < 1e-12 else (d - s[k]) / (s[k + 1] - s[k])
+                return (pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f)
+        return pts[-1][0], pts[-1][1]
+
+    risers = [((s[k] + s[k + 1]) / 2, pts[k][2], pts[k + 1][2]) for k in range(len(pts) - 1) if pts[k][2] != pts[k + 1][2]]
+    knots = []   # (distance, y, riser index or None)
+    for r, (d, y0, y1) in enumerate(risers):
+        lo = risers[r - 1][0] if r else 0.0
+        hi = risers[r + 1][0] if r + 1 < len(risers) else total
+        e = max(0.0, min(WAY_EASE_M, (d - lo) / (2 if r else 1) - 0.005, (hi - d) / (2 if r + 1 < len(risers) else 1) - 0.005))
+        knots.append((d - e, y0, r))
+        knots.append((d + e, y1, r))
+
+    def height(d):
+        """The way's height `d` along it: a tread's, or eased across a riser."""
+        y = pts[0][2]
+        for k in range(0, len(knots), 2):
+            (d0, y0, _), (d1, y1, _) = knots[k], knots[k + 1]
+            if d < d0 - 1e-9:
+                return y0
+            if d <= d1 + 1e-9:
+                if y0 is None or y1 is None or d1 - d0 < 1e-9:
+                    return y0 if d < (d0 + d1) / 2 else y1
+                return y0 + (y1 - y0) * (d - d0) / (d1 - d0)
+            y = y1
+        return y
+
+    # The cells where the way turns, and the riser points, in order along it.
+    out = [(0.0, pts[0][0], pts[0][1], pts[0][2])]
+    turns = []
+    for k in range(1, len(pts) - 1):
+        a, b, c = pts[k - 1], pts[k], pts[k + 1]
+        if abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) > 1e-9:
+            turns.append(s[k])
+    marks = sorted([(d, None) for d in turns] + [(d, y) for d, y, _ in knots], key=lambda m: m[0])
+    for k, (d, y) in enumerate(marks):
+        u, v = at(d)
+        # A riser's own point carries its side's height; a turn carries the way's height there.
+        yy = height(d) if (d, y) not in [(kd, ky) for kd, ky, _ in knots] else y
+        out.append((d, u, v, yy))
+    out.append((total, pts[-1][0], pts[-1][1], pts[-1][2]))
+    dedup = [out[0]]
+    for q in out[1:]:
+        if q[0] - dedup[-1][0] < 1e-4 and q[3] == dedup[-1][3]:
+            continue
+        dedup.append(q)
+    simple = [dedup[0]]
+    for b, c in zip(dedup[1:], dedup[2:]):
+        a = simple[-1]
+        if a[3] == b[3] == c[3] and abs((b[1] - a[1]) * (c[2] - b[2]) - (b[2] - a[2]) * (c[1] - b[1])) < 1e-6:
+            continue
+        simple.append(b)
+    simple.append(dedup[-1])
+    return [(u, v, y) for _, u, v, y in simple]
+
+
 def stoop_way(parts, front_u: float, vm: float, sill: float, free=lambda u, v: True):
     """The way from the ground, up the stoop, to WAY_BEFORE_M before the leaf at (front_u, vm),
     in the model's plan (u = x, v = -z, y up): ([[u, v, y | None], ...] outside to in, '') with
@@ -161,25 +239,9 @@ def stoop_way(parts, front_u: float, vm: float, sill: float, free=lambda u, v: T
     cells = [goal]
     while cells[-1] != start:
         cells.append(prev[cells[-1]])
-    pts = [(float(gu[i]), float(gv[j]), None if ground[i, j] else float(h[i, j])) for i, j in cells]
-    # The grid's staircase of cells straightened: keep a point only where the way turns or
-    # changes height, and at each riser one point either side of it, WAY_EASE_M off.
-    out = [pts[0]]
-    for p, q in zip(pts, pts[1:]):
-        if p[2] != q[2]:
-            mu, mv = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
-            du, dv = q[0] - p[0], q[1] - p[1]
-            L = math.hypot(du, dv)
-            out.append((mu - du / L * WAY_EASE_M, mv - dv / L * WAY_EASE_M, p[2]))
-            out.append((mu + du / L * WAY_EASE_M, mv + dv / L * WAY_EASE_M, q[2]))
-        out.append(q)
-    simple = [out[0]]
-    for b, c in zip(out[1:], out[2:]):
-        a = simple[-1]
-        if a[2] == b[2] == c[2] and abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) < 1e-6:
-            continue
-        simple.append(b)
-    simple.append(out[-1])
+    # (Heights to the millimetre the file keeps, so a tread's own grain is not taken for a riser.)
+    pts = [(float(gu[i]), float(gv[j]), None if ground[i, j] else round(float(h[i, j]), 3)) for i, j in cells]
+    simple = ease_way(pts)
     return [[round(u, 3), round(v, 3), None if y is None else round(y, 3)] for u, v, y in simple], ''
 
 

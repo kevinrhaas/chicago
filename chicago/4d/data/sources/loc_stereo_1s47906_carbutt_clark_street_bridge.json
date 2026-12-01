@@ -1,0 +1,29 @@
+{
+  "id": "loc_stereo_1s47906_carbutt_clark_street_bridge",
+  "type": "photograph",
+  "author": "John Carbutt (1832-1905), photographer and publisher",
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true,
+  "citation": "John Carbutt, '53.—Clark Street Bridge', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between ca. 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47906.",
+  "date": "[between 1860 and 1870] (the Library's date for the Carbutt series; Carbutt worked in Chicago until 1870)",
+  "describes_date": "1866-1870",
+  "repository": "Library of Congress, Prints and Photographs Division (LOT 12069 for the series).",
+  "url": "https://www.loc.gov/item/2023636833/",
+  "locator": "The whole card: from the south approach of the Clark Street bridge, a little west of its line and above it, north across the swing span to the North Side; the protection pier and a dock front lettered '... Weaver's Co ...' to the right.",
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress: 'No known restrictions on publication.' A photograph published before 1871.",
+  "access_notes": "Read 2026-12-01 (T-3947) from the Library's 1024 px reproduction of the whole card (tile.loc.gov storage-services, service/pnp/stereo/.../1s47906v.jpg).",
+  "note": "The pre-fire Clark Street bridge (the Board's table, 1871 p. 49, gives it 1866, Thomas Mackin, wooden braces with iron chords). Monochrome.",
+  "what_it_supplies": [
+    "a pair of bowstring trusses over the roadway, deepest at mid-span, with a close web of posts and crossed braces",
+    "footways outside the trusses with a timber railing of posts and two rails",
+    "a gas lamp at the bridge's end; the approach between low board walls",
+    "the timber protection pier and a dock's plank front on piles"
+  ],
+  "what_it_does_not_supply": [
+    "measured dimensions",
+    "the other bridges' forms",
+    "colour"
+  ]
+}

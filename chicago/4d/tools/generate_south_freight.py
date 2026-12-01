@@ -173,7 +173,8 @@ def make_record(recipe: dict, datum: dict, seat: tuple) -> dict:
                 "note": f"Deterministically sampled {width:.3f} by {depth:.3f} metre rectangle inside the {family} typology band; neither dimension is attested for this invented roof."},
             "form": fabric_rule_1835.apply_form(
                 form_for(family, spec, seed, width, depth, paint), fabric),
-            "change_note": "T-2268 adds one of the South street line's owed freight roofs without moving an existing building."}],
+            "change_note": "A freight warehouse by the river, the town's harbour, in 1835. No source names its forwarder, owner or cargo.",
+            "build_note": "T-2268 adds one of the South street line's owed freight roofs without moving an existing building."}],
         "function": invented(FUNCTIONS[family],
                              f"The {family} type fills the South Division's street-line freight band in the order book. No forwarder, owner or cargo is recovered for it."),
         "reconstruction": {

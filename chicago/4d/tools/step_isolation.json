@@ -2660,6 +2660,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_river_front_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_staffing_model_1835.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -2737,6 +2741,10 @@
       "wrote_ignored": []
     },
     "tools/check_1835_normals.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_1871_wires.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4079,6 +4087,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/elevators_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/employment_coverage_1835.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -4467,11 +4479,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_railways_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_street_signs.py": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/lay_town_riders.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/lay_trains_1871.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4987,6 +5007,10 @@
       ]
     },
     "tools/person_associations.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/photo_1871_textures.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -5886,6 +5910,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_card_history.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_carriage_c02_door.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5911,6 +5939,10 @@
       "wrote_ignored": []
     },
     "tools/test_claim_value.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_class_together.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6215,6 +6247,10 @@
       "wrote_ignored": []
     },
     "tools/test_green_tree_yard_modes.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_ground_layers_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6638,6 +6674,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_instrument_ring.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_jaunt_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6731,6 +6771,10 @@
       "wrote_ignored": []
     },
     "tools/test_k01_gable_lights.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_k01_hip_crown_dormers.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6835,6 +6879,10 @@
       "wrote_ignored": []
     },
     "tools/test_k01_wing_coping.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_k01_wing_cut_corner.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7002,6 +7050,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lots_1871_wind.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_mail.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7162,6 +7214,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_appearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_deployment.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7187,6 +7243,18 @@
       "wrote_ignored": []
     },
     "tools/test_photo_people.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_template.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_template.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_town_preview.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7250,6 +7318,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_preview.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_program_cache_key.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7299,6 +7371,10 @@
       "wrote_ignored": []
     },
     "tools/test_riding.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_river_work_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7582,6 +7658,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_trains_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_transport_audio.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7647,6 +7727,10 @@
       "wrote_ignored": []
     },
     "tools/test_vessels.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_viaduct_walk_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

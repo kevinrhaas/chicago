@@ -247,7 +247,7 @@ for (const marker of ['chiSkinH = ( - chiSkin.x * pore', 'roughnessFactor = clam
 assert(s.fragmentShader.indexOf('#include <lights_physical_pars_fragment>') < s.fragmentShader.indexOf('void chiSkinDirect('));
 assert(s.vertexShader.includes('vChiSkinP = ( chiSkinRest * vec4( position, 1.0 ) ).xyz;'));
 assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
-  'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinRest', 'chiSkinSheen']);
+  'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiPaint', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinRest', 'chiSkinSheen']);
 // T-3553 (Kevin, 2026-11-12: "when the sun is behind people their lips have a pink line too much"):
 // lips found in the map's own colour (the complexion divided out) and turned partway to the skin's
 // hue; the parting shaded in the light step. Every skin, every period: one program.
@@ -623,7 +623,7 @@ const faceMask = (u, v) => {
       `vec3 c = mix( vec3( ${DRAWN_TEETH.gums.join(', ')} ), ivory, smoothstep( ${DRAWN_TEETH.gum[0]}, ${DRAWN_TEETH.gum[1]}, along ) );`,
       `return mix( vec3( ${DRAWN_TEETH.dark.join(', ')} ), c, tooth );`,
       'vec3 chiDrawnTeeth( float across, float along, float lower, float set, float tone ) {', `if ( vMapUv.x > ${TEETH_DRAWN.u0 - 0.5} ) {`, 
-      `roughnessFactor = mix( roughnessFactor, ${DRAWN_TEETH.gloss}, chiSkinTooth );`, 'vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn );', '* vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn );', 'chiRim * 3.0 * ( 1.0 - chiSkinIn );', 'chiSkinIn = bag;', `float inMouth = chiSkinIn * ( 1.0 - ${DRAWN_TEETH.shine} * chiSkinTooth );`, 'reflectedLight.indirectSpecular *= 1.0 - inMouth;', 'reflectedLight.directSpecular *= 1.0 - inMouth;', 'pore *= 1.0 - bag; lines *= 1.0 - bag; grain *= 1.0 - bag; ageH *= 1.0 - bag;', 'chiSkinTooth = 1.0; chiSkinIn = 1.0;'])
+      `roughnessFactor = mix( roughnessFactor, ${DRAWN_TEETH.gloss}, chiSkinTooth );`, 'vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );', '* vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );', 'chiRim * 3.0 * ( 1.0 - chiSkinIn );', 'chiSkinIn = bag;', `float inMouth = chiSkinIn * ( 1.0 - ${DRAWN_TEETH.shine} * chiSkinTooth );`, 'reflectedLight.indirectSpecular *= 1.0 - inMouth;', 'reflectedLight.directSpecular *= 1.0 - inMouth;', 'pore *= 1.0 - bag; lines *= 1.0 - bag; grain *= 1.0 - bag; ageH *= 1.0 - bag;', 'chiSkinTooth = 1.0; chiSkinIn = 1.0;'])
       assert.equal(s.fragmentShader.split(line).length, 2, `drawn teeth, once: ${line}`);
     assert(s.fragmentShader.indexOf('c = chiDrawnTeeth(') > bagAt, 'drawn over whatever the map gave that place');
     assert(TEETH_DRAWN.u0 - 0.5 > 1 && TEETH_DRAWN.v0 > 1, 'their place lies outside the map');
@@ -1192,7 +1192,13 @@ const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'u
 assert(/import \{ dressSkin(, dressPhotoLooks)?(, restingLid)? \} from '\.\/human-skin\.js';/.test(humans), 'humans.js imports dressSkin');
 // T-3412 put per-person variation between the clone and the dressing, so the window
 // allows build()'s whole preamble, not just the lines that were there first.
-assert(/const scene = cloneSkinned\(gltf\.scene\);[\s\S]{0,1700}dressSkin\(scene[,)]/.test(humans), 'build() dresses the clone');
+const buildStart = humans.indexOf('*buildSteps(gltf, lod, variation = null)');
+const buildEnd = humans.indexOf('\n  teardown(body)', buildStart);
+assert(buildStart >= 0 && buildEnd > buildStart, 'the real sliced body build has explicit method boundaries');
+const buildSource = humans.slice(buildStart, buildEnd);
+const clonedAt = buildSource.indexOf('const scene = cloneSkinned(gltf.scene);');
+const dressedAt = buildSource.search(/dressSkin\(scene[,)]/);
+assert(clonedAt >= 0 && dressedAt > clonedAt, 'build() dresses its own clone inside the same method');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
 assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),

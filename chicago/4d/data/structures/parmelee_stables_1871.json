@@ -656,7 +656,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
+   "history": "The Parmelee Omnibus and Stage Company's new stable, 'the finest of its kind in the country', just finished for $80,000 and to open on 11 October. At half past eleven on 8 October 1871 it was the first building on the South Side to catch fire.",
+   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
   }
  ]
 }

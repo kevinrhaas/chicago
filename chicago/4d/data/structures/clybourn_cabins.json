@@ -65,7 +65,8 @@
           "note": "TWO CABINS ARE STATED AND ONE IS BUILT. docs/research/03-structures-north.md section 3.6 says the family built two log cabins on the north branch and tags it [DOC] without naming a source; Andreas's full-text index does not return the phrasing, which is not proof it is absent. The count is therefore carried as inference rather than attestation. The mesh shows a single cabin, so this value does not drive geometry and says so: a second polygon would need an invented spacing, an invented orientation and an invented relationship to the first, which is three inventions to express one number that is itself second-hand. The honest arrangement is one cabin standing for the pair with the shortfall declared. This is the same treatment robinson_caldwell_cabins gives Wau-Bun's 'two or three log cabins'."
         }
       },
-      "change_note": "The cabins as the family built them and lived in them through the 1820s and into the 1830s. Archibald Clybourne's larger house of 1829, on what is now Elston Avenue, is a SEPARATE structure and is not modelled by this record or by any other in this dataset; it stood further out again and outside the 1833 town limits. No change of fabric is documented inside this phase."
+      "change_note": "The cabins the Clybourne family built and lived in through the 1820s and into the 1830s. Archibald Clybourne's larger house of 1829 stood further out, on what is now Elston Avenue.",
+      "build_note": "The cabins as the family built them and lived in them through the 1820s and into the 1830s. Archibald Clybourne's larger house of 1829, on what is now Elston Avenue, is a SEPARATE structure and is not modelled by this record or by any other in this dataset; it stood further out again and outside the 1833 town limits. No change of fabric is documented inside this phase."
     }
   ],
   "function": {

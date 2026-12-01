@@ -1,0 +1,595 @@
+{
+  "id": "crosbys_west_neighbour_1871",
+  "phase": "block_1865_1871",
+  "name": "Brick block west of Crosby's Opera House, Washington Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/crosbys_west_neighbour_1871__block_1865_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
+    "pictures": [
+      "loc_stereo_1s47902_crosbys_opera_house",
+      "newberry_clark_prefire_crosbys_opera_house"
+    ]
+  },
+  "documented_range": {
+    "from": "1865-04-20",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "loc_stereo_1s47902_crosbys_opera_house",
+      "newberry_clark_prefire_crosbys_opera_house"
+    ],
+    "note": "Standing beside the opera house in both photographs (1865-1870); burned 9 October 1871. The range opens at the opera house's opening, not at the block's building."
+  },
+  "change_note": "",
+  "history": "The five-storey brick block against the west wall of Crosby's Opera House, shown in two photographs of the opera house. The 1871 directory has offices along this stretch, among them Marsh, Bowles & Co. and the coal and mining dealer Charles Cleaver.",
+  "placement": {
+    "local_e": 722.24,
+    "local_n": -384.94,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "loc_stereo_1s47902_crosbys_opera_house",
+      "newberry_clark_prefire_crosbys_opera_house",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the opera house's front line, against the opera house's west wall, as both photographs show it. Its west end is where the Clark album's camera puts the end of its cornice, about 22 m along the street: about 9 m short of Dearborn Street's building line, which the plan puts 31 m from the opera house; what stood on that corner lot is not seen. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 722.24 N -384.94. IT LAPS THE 1835 PLAT'S WASHINGTON STREET BY 3.47 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3926; tools/corridor_intrusion_baseline.json `refused`): the corridor is derived from the 1835 street control, and the two tracings disagree by about 3.5 m here; moving the block 3.5 m north would set it back from the opera house's front, which the pictures show flush with it.",
+    "symbolic_location": "North side of Washington Street between State and Dearborn Streets, against the west wall of Crosby's Opera House.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        22.3,
+        0
+      ],
+      [
+        22.3,
+        25.0
+      ],
+      [
+        0,
+        25.0
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "loc_stereo_1s47902_crosbys_opera_house",
+      "newberry_clark_prefire_crosbys_opera_house"
+    ],
+    "note": "The front's 22.3 m (nine bays) read through the two photographs' cameras, which agree on its east bays and put its west end 22.2 m from the opera house; the 25 m depth is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "It stood in the block between State and Dearborn that burned with Crosby's Opera House on the night of 8-9 October (Andreas vol. 2); that its brick walls stood afterwards, as the opera house's did, is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "the brick block",
+            "box": [
+              0,
+              0,
+              22.3,
+              25.0
+            ],
+            "storeys": [
+              3.8,
+              3.6,
+              3.6,
+              3.6,
+              4.3
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1,
+              4
+            ],
+            "water_table": 0.25,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    1.3,
+                    3.9,
+                    6.6,
+                    9.2,
+                    11.8,
+                    14.6,
+                    16.9,
+                    19.0,
+                    21.1
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.3,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.3,
+                        3.9,
+                        6.6,
+                        9.2,
+                        11.8,
+                        14.6,
+                        16.9,
+                        19.0,
+                        21.55
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.25,
+                    "h": 2.4,
+                    "sill": 1.05,
+                    "hood": "none",
+                    "rise": 0.14
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.25,
+                    "h": 2.15,
+                    "sill": 0.95,
+                    "hood": "none",
+                    "rise": 0.14
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.25,
+                    "h": 2.1,
+                    "sill": 0.8,
+                    "hood": "none",
+                    "rise": 0.14
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.25,
+                    "h": 2.15,
+                    "sill": 0.45,
+                    "hood": "none"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      8
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.0,
+                    "h": 2.95,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "bays": [
+                      4
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.4,
+                    "h": 3.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "N": "blank"
+            },
+            "confidence": "attested",
+            "note": "Five storeys of red brick on Washington Street, nine bays: plain sash windows under shallow segmental heads on stone sills in the second to fourth storeys, round-headed windows in the top storey on a stone string course, a heavy cornice on large scroll brackets, and a ground storey of sash windows over an areaway with a stone belt above it, as Carbutt's stereograph shows the front's east five bays and the Clark album's photograph shows all nine from the east. Heights through Carbutt's camera (the wall head 18.9 m, a little over the opera house's 18.5 m); the bays averaged between the two cameras.",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ]
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              9.6,
+              -0.12,
+              14.4,
+              -0.02
+            ],
+            "z": [
+              2.85,
+              3.35
+            ],
+            "material": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house"
+            ],
+            "note": "A pale name board over the ground storey's west door and windows; the card shows its last words, '...ROWS & SAGE', in dark letters and cuts off the rest at its edge, so it is built as a plain board."
+          },
+          {
+            "box": [
+              0.17999999999999997,
+              -0.75,
+              0.52,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              2.43,
+              -0.75,
+              2.77,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              5.08,
+              -0.75,
+              5.42,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              7.73,
+              -0.75,
+              8.07,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              10.33,
+              -0.75,
+              10.67,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              13.03,
+              -0.75,
+              13.37,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              15.58,
+              -0.75,
+              15.92,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              17.779999999999998,
+              -0.75,
+              18.12,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              19.88,
+              -0.75,
+              20.220000000000002,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          },
+          {
+            "box": [
+              21.779999999999998,
+              -0.75,
+              22.12,
+              0.0
+            ],
+            "z": [
+              17.25,
+              18.0
+            ],
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "newberry_clark_prefire_crosbys_opera_house"
+            ],
+            "note": "The cornice's large scroll brackets, one over each pier, drawn as blocks."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              15.55,
+              2.5
+            ],
+            "z0": 18.9,
+            "h": 2.8,
+            "w": 1.2,
+            "d": 0.7,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house"
+            ],
+            "note": "A chimney stack standing over the cornice, as the card shows it; how far back from the front is reconstructed."
+          },
+          {
+            "at": [
+              20.55,
+              2.5
+            ],
+            "z0": 18.9,
+            "h": 2.4,
+            "w": 1.0,
+            "d": 0.7,
+            "confidence": "inferred",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house"
+            ],
+            "note": "A second stack nearer the opera house, as the card shows it; how far back from the front is reconstructed."
+          }
+        ],
+        "note": "The brick block standing against the opera house's west wall, read off Carbutt's stereograph '139 - Crosby's Opera House, Washington Street' (its east five bays, with the camera solved for the opera house, data/reference_views/crosbys_opera_house_1871/carbutt_139.json) and the C. R. Clark album's photograph of the opera house from the east (all nine bays and its west end, a camera solved on the opera house's front for T-3926). Its depth, rear and side walls and chimneys are not pictured and are reconstructed.",
+        "sources": [
+          "loc_stereo_1s47902_crosbys_opera_house",
+          "newberry_clark_prefire_crosbys_opera_house"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "loc_stereo_1s47902_crosbys_opera_house",
+        "newberry_clark_prefire_crosbys_opera_house"
+      ],
+      "note": "Read off the two photographs; heights through Carbutt's camera, bays through both."
+    },
+    "wall_material": {
+      "value": "Brick",
+      "confidence": "attested",
+      "sources": [
+        "loc_stereo_1s47902_crosbys_opera_house",
+        "newberry_clark_prefire_crosbys_opera_house"
+      ],
+      "note": "Red brick with stone sills, string courses and belt in both photographs (monochrome: the brick's colour is the period's common red, reconstructed).",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "office_building",
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The numbers between Crosby's (63-69 Washington) and Dearborn Street (about 83) carry offices in Edwards' 1871 directory: Marsh, Bowles & Co. at 71, Charles Cleaver, coal and mining, and Charles S. Cleaver, real estate, at 73, and the Congregational Publishing Society at 81. Which of them were in this block is not stated; the photographs show a ground storey of sash windows over an areaway, not shop fronts."
+    },
+    "built": {
+      "value": 1865,
+      "confidence": "reconstructed",
+      "sources": [
+        "loc_stereo_1s47902_crosbys_opera_house"
+      ],
+      "note": "Standing in Carbutt's card of the opera house (1865-1870); its building date is not found."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "loc_stereo_1s47902_crosbys_opera_house",
+      "citation": "John Carbutt, '139.—Crosby's Opera House, Washington Street', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between ca. 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47902.",
+      "url": "https://www.loc.gov/item/93500569/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Washington Street front's width, storeys, bays, arches, entrance, mansard and dormers"
+      ],
+      "what_it_does_not_supply": [
+        "the depth of the building and its other walls",
+        "measured storey heights",
+        "the stone's colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_prefire_crosbys_opera_house",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Crosbys Opera House', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 94; digital item NL111HJQ.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the ART GALLERY board hung out over the entrance",
+        "a second view of the front's shop boards and mansard",
+        "the west neighbour's front, measured through its solved camera (T-3926)"
+      ],
+      "what_it_does_not_supply": [
+        "colour",
+        "the opera house's own heights (its camera is solved in the neighbour's frame and reads about 1.3 m lower than Carbutt's)"
+      ]
+    }
+  ],
+  "research_note": "BRICK BLOCK WEST OF CROSBY'S OPERA HOUSE, built by T-3926 for the 1871 scene: the five-storey brick block against the opera house's west wall on the north side of Washington Street between State and Dearborn, which Carbutt's stereograph of the opera house and the Clark album's photograph of it from the east both show. Its owner and its firms are not identified. It replaces the restyled street front of the same name that stood for it (T-3804).",
+  "research_doc": "",
+  "review_required": false
+}

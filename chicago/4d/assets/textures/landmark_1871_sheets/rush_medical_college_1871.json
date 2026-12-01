@@ -1,0 +1,22 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/rush_medical_college_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "rush_medical_college_1871.jpg",
+ "px": [
+  1024,
+  128
+ ],
+ "boards": {
+  "college": [
+   0.004395,
+   0.035156,
+   0.495605,
+   0.636719
+  ],
+  "rush": [
+   0.504395,
+   0.035156,
+   0.66748,
+   0.542969
+  ]
+ }
+}

@@ -367,7 +367,17 @@ def yard_parts(f, seed):
             ph = 3.0 + (h % 1000) / 1000 * 3.5
             x = -w / 2 + 3.2 + pw / 2 + r * (pw + 3.2)
             z = -d / 2 + 2.4 + pd / 2 + c * (pd + 2.4)
-            parts.append(["box", x, z, 0, pw, ph, pd, "lumber"])
+            parts.append(["box", x, z, 0.35, pw, round(ph - 0.35, 2), pd, "lumber"])
+            # T-3947: a pile as the river views show them: its courses of boards parted by the
+            # cross-sticks laid between them (dark seams a course apart), the pile built up off
+            # the ground on its bunks, and capped with a pitch of weathered boards to shed rain
+            parts.append(["box", x, z, 0, round(pw * 0.9, 2), 0.35, round(pd * 0.9, 2), "timber_pen_dark"])
+            course = 0.75 + (h % 7) * 0.05
+            y = 0.35 + course
+            while y < ph - 0.4:
+                parts.append(["box", x, z, round(y, 2), round(pw + 0.05, 2), 0.07, round(pd + 0.05, 2), "timber_pen_dark"])
+                y += course
+            parts.append(["gable", x, z, ph, round(pw + 0.3, 2), round(min(0.9, pw * 0.12), 2), round(pd + 0.4, 2), "roof_weathered"])
     parts.append(["box", w / 2 - 4, d / 2 + 5, 0, 6, 4.5, 8, "frame_white"])
     parts.append(["gable", w / 2 - 4, d / 2 + 5, 4.5, 6, 2, 8, "roof_dark"])
     return finish(parts)
@@ -425,6 +435,8 @@ def shed_parts(f):
     """A depot's train shed or a railway's freight house: one long low house under a gable
     (a train shed's high roof), its doors or arches in a row along both sides; a passenger
     depot's head house across its front if the form gives one."""
+    if f.get("freight"):
+        return freight_house_parts(f)
     w, d, eave, rise = f.get("w", 20), f.get("d", 120), f.get("eave", 6.5), f.get("rise", 3.5)
     mat, roof = f.get("mat", "brick"), f.get("roof_mat", "roof_dark")
     parts = [["box", 0, 0, 0, w, eave, d, mat], ["gable", 0, 0, eave, w, rise, d, roof]]
@@ -457,6 +469,85 @@ def shed_parts(f):
             for fw, fh in ((0.86, 0.17), (0.62, 0.12), (0.34, 0.08)):
                 parts.append(["box", x, zf - t / 2 - 0.04, y, round(aw * fw, 2), round(aw * fh, 2), 0.12, "glass_dark"])
                 y += aw * fh
+    return finish(parts)
+
+
+def _opening(parts, x_face, side, z, y0, ow, oh, arched, t=0.14):
+    """A dark door or window opening a little proud of a long wall (x = side * x_face), its head
+    stepped in three courses where it is a round arch, which is how one reads from the yard."""
+    x = side * (x_face + 0.05)
+    parts.append(["box", x, z, y0, t, oh, ow, "glass_dark"])
+    if arched:
+        y = y0 + oh
+        for fw, fh in ((0.84, 0.16), (0.58, 0.11), (0.3, 0.07)):
+            parts.append(["box", x, z, y, t, round(ow * fh, 2), round(ow * fw, 2), "glass_dark"])
+            y += ow * fh
+
+
+def freight_house_parts(f):
+    """T-3947: a railway freight house of the 1860s, as the period's prints and the post-fire
+    photographs of the burnt ones show the type: one long house under a low gable with a
+    ventilating monitor along its ridge; on its track side a row of great sliding-door openings,
+    arched where the walls are brick, over a low platform at car-floor height; on its team side
+    a row of wagon doors over a raised loading platform under a pent roof on posts; pilasters
+    between the bays of a brick wall; a wide door and a name board in each gable end. The bay
+    pitch, the doors' sizes and the platforms are this project's (L-skyline-landmarks-3859)."""
+    w, d, eave, rise = f.get("w", 20), f.get("d", 120), f.get("eave", 6.5), f.get("rise", 3.5)
+    mat, roof = f.get("mat", "brick"), f.get("roof_mat", "roof_dark")
+    fr = f["freight"] if isinstance(f["freight"], dict) else {}
+    track = fr.get("track_side", -1)          # +x or -x: which long wall the cars stand at
+    team = -track
+    brick = mat.startswith("brick") or mat.startswith("stone")
+    pitch = fr.get("pitch", 6.4)
+    bays = max(4, int(d // pitch))
+    pitch = d / bays
+    parts = [["box", 0, 0, 0, w, eave, d, mat], ["gable", 0, 0, eave, w, rise, d, roof]]
+    # the monitor: a raised clerestory along the ridge with its own low gable and a run of lights
+    if fr.get("monitor", True):
+        mw, mh = round(w * 0.24, 2), round(min(2.0, rise * 0.55), 2)
+        md = round(d - 2 * pitch, 2)
+        y0 = eave + rise * 0.62
+        parts.append(["box", 0, 0, y0, mw, mh, md, mat if not brick else "timber_grey"])
+        parts.append(["gable", 0, 0, y0 + mh, mw + 0.6, 0.9, md + 0.4, roof])
+        n = max(3, int(md // 2.4))
+        for k in range(n):
+            z = -md / 2 + (k + 0.5) * md / n
+            for sx in (-1, 1):
+                parts.append(["box", sx * (mw / 2 + 0.04), z, y0 + mh * 0.25, 0.1, mh * 0.5, md / n * 0.62, "glass_dark"])
+    # bays: pilasters on a brick wall, the openings between
+    for k in range(bays):
+        z = -d / 2 + (k + 0.5) * pitch
+        _opening(parts, w / 2, track, z, 1.1, min(3.6, pitch * 0.58), min(4.4, eave * 0.62), brick)
+        _opening(parts, w / 2, team, z, 1.25, min(3.0, pitch * 0.5), min(3.3, eave * 0.48), brick)
+    if brick:
+        for k in range(bays + 1):
+            z = -d / 2 + k * pitch
+            for sx in (-1, 1):
+                parts.append(["box", sx * (w / 2 + 0.12), z, 0, 0.3, eave, 0.7, mat])
+        # a corbelled cornice course along both eaves
+        for sx in (-1, 1):
+            parts.append(["box", sx * (w / 2 + 0.16), 0, eave - 0.55, 0.36, 0.4, d + 0.6, mat])
+    # the track-side platform at car-floor height
+    if fr.get("platform", True):
+        pw = fr.get("track_platform_w", 2.4)
+        parts.append(["box", track * (w / 2 + pw / 2), 0, 0, pw, 1.1, d, "timber_pier"])
+    # the team-side platform and its pent roof on posts
+    tw = fr.get("team_platform_w", 3.6)
+    parts.append(["box", team * (w / 2 + tw / 2), 0, 0, tw, 1.2, d, "timber_pier"])
+    if fr.get("canopy", True):
+        cy = min(eave - 1.2, 5.0)
+        parts.append(["box", team * (w / 2 + tw / 2 + 0.2), 0, cy, tw + 0.4, 0.22, d, roof])
+        for k in range(bays + 1):
+            z = -d / 2 + k * pitch
+            parts.append(["box", team * (w / 2 + tw - 0.2), z, 1.2, 0.22, cy - 1.2, 0.22, "timber_grey"])
+    # each gable end: a wide door and a pale name board under the gable
+    for sz in (-1, 1):
+        z = sz * (d / 2 + 0.05)
+        parts.append(["box", 0, z, 0.9, round(min(4.2, w * 0.25), 2), round(min(4.6, eave * 0.66), 2), 0.14, "glass_dark"])
+        parts.append(["box", 0, z, eave - 0.2, round(w * 0.5, 2), 0.9, 0.16, "frame_white"])
+        if brick:
+            for k in (-1, 1):
+                parts.append(["box", k * w * 0.32, z, 2.0, 1.0, 2.2, 0.14, "glass_dark"])
     return finish(parts)
 
 
@@ -1093,6 +1184,85 @@ def river_bank_runs(rivers, ids, inland_m, step_m, explicit, box):
     return [r for r in runs if len(r) >= 2]
 
 
+def _clip_half(poly, q0, q1, keep_left):
+    """Sutherland-Hodgman: the part of `poly` on one side of the line q0 -> q1."""
+    side = lambda p: (q1[0] - q0[0]) * (p[1] - q0[1]) - (q1[1] - q0[1]) * (p[0] - q0[0])
+    inside = (lambda p: side(p) >= 0) if keep_left else (lambda p: side(p) <= 0)
+    out = []
+    for i, cur in enumerate(poly):
+        prev = poly[i - 1]
+        ci, pi = inside(cur), inside(prev)
+        if ci != pi:
+            s0, s1 = side(prev), side(cur)
+            t = s0 / (s0 - s1)
+            out.append((prev[0] + (cur[0] - prev[0]) * t, prev[1] + (cur[1] - prev[1]) * t))
+        if ci:
+            out.append(tuple(cur))
+    return out
+
+
+def _area(poly):
+    return abs(sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly)))) / 2
+
+
+def clear_of_decks(polys, decks, pad=0.05):
+    """T-3947 (the owner, 2026-12-01: "flashy jagged edge along the bridge"): a bank's working ground
+    ran on under a bridge's deck where the deck lies over land (Clark Street's north approach),
+    and, lifted over the bank's top, its grey fought the deck's planks. Each piece a bridge deck
+    (grown `pad`) overlaps is cut back to the deck's edge: the pieces of it outside the deck, whose
+    cut edges are seams (they meet the deck and their neighbours, not the grass, so do not fray)."""
+    rects = []
+    for d in decks:
+        if d.get("kind") != "bridge":
+            continue
+        pts = d["pts"]
+        cx = sum(p[0] for p in pts) / 4; cy = sum(p[1] for p in pts) / 4
+        grown = []
+        for p in pts:
+            L = math.hypot(p[0] - cx, p[1] - cy) or 1
+            grown.append((p[0] + (p[0] - cx) / L * pad, p[1] + (p[1] - cy) / L * pad))
+        if (grown[1][0] - grown[0][0]) * (grown[2][1] - grown[0][1]) - (grown[1][1] - grown[0][1]) * (grown[2][0] - grown[0][0]) < 0:
+            grown.reverse()                 # counter-clockwise: its inside is left of each edge
+        rects.append((grown, min(p[0] for p in grown), max(p[0] for p in grown), min(p[1] for p in grown), max(p[1] for p in grown)))
+    out = []
+    for poly in polys:
+        pts = [tuple(p) for p in poly["pts"]]
+        hits = [r for r in rects if not (max(p[0] for p in pts) < r[1] or min(p[0] for p in pts) > r[2]
+                                         or max(p[1] for p in pts) < r[3] or min(p[1] for p in pts) > r[4])]
+        pieces = [pts]
+        cut = False
+        for rect, *_ in hits:
+            nxt = []
+            for piece in pieces:
+                rest = piece
+                inside_r = _clip_half(_clip_half(_clip_half(_clip_half(piece, rect[0], rect[1], True), rect[1], rect[2], True), rect[2], rect[3], True), rect[3], rect[0], True)
+                if len(inside_r) < 3 or _area(inside_r) < 0.01:
+                    nxt.append(piece); continue
+                cut = True
+                for i in range(4):
+                    outside = _clip_half(rest, rect[i], rect[(i + 1) % 4], False)
+                    if len(outside) >= 3 and _area(outside) >= 0.05:
+                        nxt.append(outside)
+                    rest = _clip_half(rest, rect[i], rect[(i + 1) % 4], True)
+                    if len(rest) < 3:
+                        break
+            pieces = nxt
+        if not cut:
+            out.append(poly); continue
+        # an edge on one of the piece's own fraying sides (its inland edge) still frays; every other
+        # edge (the cut at the deck, the sides it shares with its neighbours) is a seam
+        own = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts)) if i not in set(poly.get("seams", []))]
+        def on(p, a, b):
+            L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+            return abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / L < 0.05
+        for piece in pieces:
+            rounded = [[round(v, 1) for v in p] for p in piece]
+            seams = [i for i in range(len(piece))
+                     if not any(on(piece[i], a, b) and on(piece[(i + 1) % len(piece)], a, b) for a, b in own)]
+            out.append({"kind": poly["kind"], "pts": rounded, "seams": seams})
+    return out
+
+
 def river_bank_polys(runs, kind, wet_m):
     """One four-sided piece between each two samples of a run: its water side `wet_m` under the
     water's face (so it never frays), its inland side the ground's feathered edge, and the two
@@ -1388,7 +1558,7 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
         elif dv and dv["from"] == "river_banks":
             runs = river_bank_runs(load(ROOT / "data/context/1871/plan.json")["rivers"], dv["rivers"],
                                    dv["inland_m"], dv["step_m"], explicit, box)
-            polys += river_bank_polys(runs, g["kind"], dv["wet_m"])
+            polys += clear_of_decks(river_bank_polys(runs, g["kind"], dv["wet_m"]), plan.doc.get("walk_decks", []))
             if dv.get("heaps"):
                 hp = dv["heaps"]
                 heaps = dock_heap_polys(runs, hp["mix"], g["id"] + ":heaps", hp["every_m"], hp["size_m"], plan.on_carriageway)
@@ -1449,6 +1619,9 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
                      # clears the context city's generic stand-ins off its ground (landmarks.js)
                      **({"clears": True} if g.get("clears") else {}),
                      **({"lanes": lanes} if lanes else {}),
+                     # T-3888 round 5: lines drawn over the ground in order (a ball field's chalk)
+                     **({"lines": [{"a": [round(v, 2) for v in ln["a"]], "b": [round(v, 2) for v in ln["b"]],
+                                    "w": ln["w"], "kind": ln["kind"]} for ln in g["lines"]]} if g.get("lines") else {}),
                      "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]],
                                 **{k: p[k] for k in ("lift", "feather", "seams") if p.get(k)}} for p in polys],
                      **({"liberty": g["liberty"], "ticket": g.get("ticket")} if g.get("liberty") else {})})
@@ -1457,7 +1630,10 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
     return rows, tracks
 
 
-KIND_WORDS = {"church": "A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
+# T-3946: river-placed kinds whose reach onto a street is printed as a NOTE, not a failure
+RIVER_STREET_NOTE = ("works", "gasworks")
+
+KIND_WORDS = {"church":"A church", "elevator": "A grain elevator", "works": "A works", "gasworks": "A gas works",
               "yard": "A lumber yard", "tower_building": "A tower", "shed": "A railway's depot or freight house",
               "pier": "A harbour pier", "pens": "A stock-yard's pens", "building": "A building", "massing": "A building"}
 GRADE_WORDS = {"documented": "named at this corner in words", "inferred": "named on this block or stretch",
@@ -1492,7 +1668,20 @@ def build(check=False):
             if year == "1871":
                 if "river" not in L["at"] and "local" not in L["at"]:
                     settle(p, plan.on_carriageway)
-                hit = None if "river" in L["at"] else plan.on_carriageway(p["pts"])
+                hit = plan.on_carriageway(p["pts"])
+                if hit and "river" in L["at"]:
+                    # T-3946: a river-placed landmark is set off the bank, not settled off the
+                    # streets, and was never tested: T-3859's Galena elevator stood across North
+                    # Dearborn's line to the river (owner's report 2026-12-01). A building on a
+                    # street's line fails; a works' or gas works' ground, whose sheds the sources
+                    # do not fix, is noted for its owner; a yard draws the street as a lane, a
+                    # pier runs out from a street's end.
+                    if L["kind"] in RIVER_STREET_NOTE:
+                        print(f"NOTE {L['id']} (1871): its river ground reaches a carriageway at "
+                              f"{p['e']:.0f},{p['n']:.0f} ({hit})")
+                        hit = None
+                    elif L["kind"] in ("yard", "pier"):
+                        hit = None
                 if hit:
                     problems.append(f"{L['id']} (1871): stands on a carriageway at {p['e']:.0f},{p['n']:.0f} ({hit})")
                 wet = in_slip(p["pts"], slips)
@@ -1534,6 +1723,8 @@ def build(check=False):
                 row["burned_1871"] = True
             if L.get("beyond_context"):
                 row["beyond_context"] = True
+            if L.get("walk_parts"):      # T-3888 round 5: the walker meets its parts, not its whole box
+                row["walk_parts"] = True
             if L.get("liberty"):          # a record under its own ticket's liberty (T-3874, T-3888)
                 row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
             if L.get("dress"):

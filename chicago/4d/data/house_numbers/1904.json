@@ -525,16 +525,16 @@
    "street": "indiana",
    "number": "1623",
    "at": [
-    25.052,
-    4.45,
-    -1.967
+    25.469,
+    3.835,
+    -1.45
    ],
    "normal": [
     1.0,
     0.0,
     0.0
    ],
-   "height_m": 0.16,
+   "height_m": 0.128,
    "form": "transom",
    "hand": "gilt_shaded",
    "grade": "reconstructed",

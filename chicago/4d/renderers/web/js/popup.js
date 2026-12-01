@@ -111,7 +111,7 @@ import { picturesFor, picturesPaneHtml, hydratePictures, openPictureViewer, clos
 import { claimValueText } from './claim-value.js';
 // The card's opening when no summary has been written: the address once, other names
 // that do not restate it, and a templated lead — never a raw field (T-2636).
-import { cardTitle, clean, fallbackAddress, fallbackSummary, otherNames } from './fallback-summary.js';
+import { cardTitle, clean, fallbackAddress, fallbackSummary, otherNames, history as historyText } from './fallback-summary.js';
 import { builtPhrase, rangeWords } from './range-words.js';
 // T-3671: the card's keyboard and screen-reader half, laid on after it is drawn.
 import { rovingTabs, labelTabs, wireToggles, flipToggle, openerOf, giveBack, focusHeading } from './card-a11y.js';
@@ -885,7 +885,12 @@ export function cardOpening(s, called) {
     ? (a.includes(k) ? [arche] : k.includes(a) ? [kind] : [kind, arche])
     : [kind || arche].filter(Boolean)).map(clean).filter(Boolean);
 
-  const account = s.change_note ? clean(String(s.change_note)) : '';
+  // The building's history, where the record wrote one for this front page (`history`),
+  // else the phase's own account. Neither is printed when it reads as the work log rather
+  // than the building's own time (fallback-summary.js `buildTalkProblems`): a date of the
+  // work, the owner, a ruling, the ticket that built it.
+  const account = (s.history ? historyText(String(s.history)) : '')
+    || (s.change_note ? historyText(String(s.change_note)) : '');
   const today = s.attributes?.present_status?.value ? prettyValue(s.attributes.present_status.value) : '';
   const lead = account || fallbackSummary(s, { kind, today }).text;
   return { title, address, aka, kind: kindParts, lead, composed: !account };

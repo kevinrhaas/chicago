@@ -13,6 +13,7 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { registerHooks } from 'node:module';
 
 const here = new URL('../', import.meta.url);
@@ -357,5 +358,152 @@ ok(!/data-set-pane="you"/.test(html) && !html.includes('id="s-person"'), 'its gr
 ok(/^rgb\(\d+, \d+, \d+\)$/.test(swatchColour(COMPLEXION_TINT.deep_brown)), 'complexion swatches are drawn colours');
 const main = read('renderers/web/js/main.js');
 ok(main.includes("import('./visitor-person.js')") && main.includes('wirePersonSettings('), 'main.js mounts the person and its tab');
+
+
+// Prepared photographic faces use the real validated local vault, rather than a face stub.
+{
+  const { createPhotoTemplateVault, photoImageSize } = await import('../renderers/web/js/photo-template.js');
+  const sha = value => crypto.createHash('sha256').update(value).digest('hex');
+  const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
+  function faceFile(label = 'Visitor reference', sex = 'female', build = { weight: 0.25, neck_width: -0.1 }) {
+    const skins = Object.fromEntries(['full', 'balanced', 'light'].map(tier => [tier, { map: 'skin', size_px: [1, 1],
+      rects: [{ uv: [0, 0, 1, 1], px: [0, 0, 1, 1] }], mask: { px: [0, 0], scale: 0.25 }, tint: [1, 1, 1] }]));
+    const views = ['front', 'left45', 'left', 'right45', 'right', 'back'].map(view => ({ view, sha256: sha(view),
+      size_px: [10, 10], crop_px: [0, 0, 10, 10], kind: view === 'front' ? 'observed' : 'reconstructed',
+      derived_from: view === 'front' ? [] : [sha('front')] }));
+    const manifest = JSON.stringify({ version: 1, label, sex,
+      base_body: sex === 'female' ? 'glessner_frances_m_1904' : 'glessner_john_j_1904', reference_age: 25.5,
+      provenance: { source_id: 'private_self', citation: 'The visitor supplied their own photographs.', url: '', rights: 'own_photos', grade: 'reconstructed', views },
+      face: { values: { nose_width: 0.2, mouth_width: -0.1 }, ...(build ? { build } : {}) }, skins,
+      files: { skin: { mime: 'image/png', size_px: [1, 1], sha256: sha(image) } },
+      quality: { profile_fitted: false, limits: ['Unpictured depth remains reconstructed.'] } });
+    return { format: 'chicago4d_photo_template_v1', manifest, sha256: sha(manifest), files: { skin: image.toString('base64') } };
+  }
+  const events = [], live = new Set();
+  const makeVault = () => createPhotoTemplateVault({ indexedDB: null,
+    decodeImage: async blob => { const wh = photoImageSize(new Uint8Array(await blob.arrayBuffer()), blob.type); return { width: wh[0], height: wh[1], close() {} }; },
+    releaseTextures: urls => { ok(urls.every(url => live.has(url)), 'texture cleanup runs before its live object URLs are revoked'); events.push(['clean', ...urls]); },
+    url: { createObjectURL(blob) { const url = URL.createObjectURL(blob); live.add(url); events.push(['create', url]); return url; },
+      revokeObjectURL(url) { ok(live.delete(url), 'each object URL is revoked only once'); events.push(['revoke', url]); URL.revokeObjectURL(url); } } });
+  const vault = makeVault();
+  let tier = 'balanced';
+  const saved = new Map(), storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
+  const person = P.createVisitorPerson({ catalog, storage, photoVault: vault, tier: () => tier });
+  const imported = await person.importPhotoTemplate(faceFile());
+  ok(!person.choice.photo_template && (await vault.list()).length === 1, 'import is a draft and does not change the chosen face');
+  const beforeMismatch = person.choice;
+  await assert.rejects(person.usePhotoTemplate(imported.id), { code: 'body' });
+  ok(person.choice === beforeMismatch, 'a body mismatch refuses the face without changing the current person');
+  person.set({ sex: 'female' });
+  await person.usePhotoTemplate(imported.id);
+  ok(person.choice.photo_template === imported.id && person.photoTemplate.reference_age === 25.5, 'Use face keeps the compact ID and fractional reference age');
+  ok(person.photoTemplate.state === 'ready' && person.photoTemplate.persistent === false, 'memory-only storage and hydrated face status are explicit');
+  const oldStyle = structuredClone(person.choice);
+  const priorKeys = ['weight', 'muscle', 'belly', 'neck_width', 'double_chin'];
+  const priors = row => Object.fromEntries(priorKeys.map(key => [key, row.looks.build?.[key]]));
+  const expectedPartial = { weight: 0.25, muscle: 0, belly: 0, neck_width: -0.1, double_chin: 0 };
+  const partialPreview = await person.acquirePhotoTemplate('balanced', '1904', { choice: { ...person.choice, photo_template: imported.id } });
+  assert.deepEqual(priors(partialPreview.record), expectedPartial); n++;
+  assert.deepEqual(priors(partialPreview.record), priors(person.record('1904'))); n++;
+  await partialPreview.release();
+  const absent = await person.importPhotoTemplate(faceFile('No declared build', 'female', null));
+  const noBuildPreview = await person.acquirePhotoTemplate('balanced', '1904', { choice: { ...person.choice, photo_template: absent.id } });
+  const expectedZero = Object.fromEntries(priorKeys.map(key => [key, 0]));
+  assert.deepEqual(priors(noBuildPreview.record), expectedZero); n++;
+  await person.usePhotoTemplate(absent.id);
+  assert.deepEqual(priors(noBuildPreview.record), priors(person.record('1904'))); n++;
+  ok(person.choice.sex === 'female' && person.year('1904').outfit.id === P.yearChoice(oldStyle, '1904', catalog).outfit.id, 'normalized fitted priors preserve the selected body style and period outfit');
+  await noBuildPreview.release();
+  await person.usePhotoTemplate(imported.id);
+  await person.removePhotoTemplate(absent.id);
+  for (const year of catalog.years) {
+    const row = person.record(year);
+    ok(row.face.values.nose_width === 0.2 && row.skin.map.startsWith('blob:') && row.photo_template_tier === 'balanced', `${year}: the imported fitted values and current-tier skin are applied`);
+    ok(row.age.years === 25.5 && row.looks.build.weight === 0.25 && row.looks.build.neck_width === -0.1 && row.skin_of === 'glessner_frances_m_1904', `${year}: reference age, head build prior and skin body survive the period wardrobe`);
+    ok(!row.looks.eyes && !row.looks.complexion && row.looks.face_pick === 'body' && !row.looks.face_of, `${year}: unrelated library/tint/iris overrides do not replace the photographic face`);
+    ok(person.asset(year) === P.personAsset(person.choice, year, catalog) && row.scene === year, `${year}: the year's own approved outfit is retained`);
+  }
+  const stored = saved.get(catalog.storage_key ?? 'chicago4d.person');
+  ok(JSON.parse(stored).photo_template === imported.id && !/blob:|nose_width|data:|skin-full|base64/.test(stored), 'local and account choice carry only the ID, never face values, URLs or picture bytes');
+  const firestore = JSON.stringify(P.personWrite({ projectId: 'test', uid: 'visitor', choice: person.choice }));
+  ok(!/blob:|nose_width|base64/.test(firestore), 'the existing account write remains compact with a personal face');
+  const old = person.choice;
+  await assert.rejects(person.importPhotoTemplate({ ...faceFile(), sha256: '0'.repeat(64) }));
+  ok(person.choice === old && (await vault.list()).length === 1, 'a bad import preserves the previous choice and kept package');
+  person.set({ sex: 'male' });
+  ok(person.choice === old && /matching body style/.test(person.photoStatus.message), 'an incompatible body change is refused with a matching-style explanation');
+  const notices = []; person.onChange(() => notices.push(person.photoTemplate?.tier));
+  const oldLease = await person.acquirePhotoTemplate('balanced', '1904');
+  const oldUrl = oldLease.record.skin.map;
+  tier = 'light'; await person.preparePhotoTemplate();
+  ok(person.record('1904').photo_template_tier === 'light' && notices.at(-1) === 'light', 'detail replacement uses only the requested tier and notifies previews');
+  ok(live.has(oldUrl), 'the old tier stays alive while an actor still leases it');
+  await oldLease.release();
+  ok(!live.has(oldUrl), 'the old tier is released after the last old actor retires');
+
+  // Exercise visitorActor itself: it supplies an immutable record and keeps maps until all of
+  // the production actor's pending/interim work has settled, even when dispose is synchronous.
+  const table = { persons: {} }; let actorOptions, finish;
+  const settled = new Promise(resolve => { finish = resolve; });
+  const layer = { tier: 'light', assets: { variation: async () => table }, createActor(instance, opts) {
+    actorOptions = opts; return { root: {}, dispose() { events.push(['actor-dispose']); }, whenSettled: () => settled };
+  } };
+  const actor = await P.visitorActor(layer, person, '1904');
+  const actorUrl = actorOptions.variationRecord.skin.map;
+  ok(actorOptions.variationRecord.photo_template === imported.id && actorOptions.variationRecord !== person.record('1904'), 'actor creation receives its own fitted appearance record');
+  person.set({ face: 'auto' });
+  ok(!person.choice.photo_template && !person.record('1904').skin && person.record('1904').looks.eyes, 'choosing Auto restores the ordinary library age and colours');
+  const retirement = actor.dispose();
+  await Promise.resolve();
+  ok(live.has(actorUrl), 'disposing an actor does not release maps while its interim work remains pending');
+  ok(actor.dispose() === retirement, 'actor retirement is idempotent');
+  finish(); await retirement;
+  ok(!live.has(actorUrl), 'actor settlement releases the fitted map exactly once');
+  await person.usePhotoTemplate(imported.id);
+  let finishLease;
+  const activeLease = await person.acquirePhotoTemplate('light', '1835');
+  const removing = person.removePhotoTemplate(imported.id).then(() => { finishLease = true; });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  ok(!finishLease && !person.choice.photo_template, 'Remove first restores the library and waits for the last visible actor lease');
+  await activeLease.release(); await removing;
+  ok((await vault.list()).length === 0 && live.size === 0, 'Remove frees the local package and all retired tier URLs');
+  await person.dispose();
+
+  const absentVault = makeVault();
+  const crossDevice = P.createVisitorPerson({ catalog, photoVault: absentVault,
+    storage: { getItem: () => JSON.stringify({ ...P.normalChoice({ sex: 'female' }, catalog), photo_template: imported.id }) } });
+  await crossDevice.sync();
+  ok(crossDevice.choice.photo_template === imported.id && !crossDevice.record('1904').skin && /Import.*again|Import the file again/.test(crossDevice.photoStatus.message), 'missing bytes on another device keep the ID with a safe library fallback and visible re-import notice');
+  await crossDevice.importPhotoTemplate(faceFile());
+  ok(crossDevice.record('1904').photo_template === imported.id, 're-importing the same file hydrates the saved choice before actors use it');
+  await crossDevice.dispose();
+  ok(live.size === 0, 'closing the person releases every remaining local face URL');
+
+  // Real activations delayed after URL creation expose selection/reset races without replacing
+  // validation, storage or texture lifetime with a no-op implementation.
+  const real = makeVault(), gates = new Map();
+  const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
+  const delayed = new Proxy(real, { get(target, key) {
+    if (key !== 'activate') return target[key];
+    return async (id, detail) => { const value = await target.activate(id, detail); await gates.get(id + ':' + detail)?.promise; return value; };
+  } });
+  const race = P.createVisitorPerson({ catalog, photoVault: delayed });
+  race.set({ sex: 'female' });
+  const first = await race.importPhotoTemplate(faceFile('First pending face'));
+  const second = await race.importPhotoTemplate(faceFile('Latest face'));
+  const firstGate = deferred(); gates.set(first.id + ':balanced', firstGate);
+  const older = race.usePhotoTemplate(first.id);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  await race.usePhotoTemplate(second.id);
+  firstGate.resolve(); await older;
+  ok(race.choice.photo_template === second.id && real.stats().active === 1, 'a slow earlier Use cannot replace the later choice or leak its activation');
+  const fullGate = deferred(); gates.set(second.id + ':full', fullGate);
+  const preparing = race.preparePhotoTemplate('full');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  race.reset(); fullGate.resolve(); await preparing;
+  ok(!race.choice.photo_template && real.stats().active === 0 && live.size === 0, 'a pending detail preparation cannot resurrect a reset face or retain either tier');
+  await race.dispose();
+  ok(live.size === 0, 'asynchronous selection and reset leave no local image URLs');
+}
 
 console.log(`visitor person (T-3644): ${n} checks PASS`);

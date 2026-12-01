@@ -33,7 +33,7 @@
  */
 import { cardOpening } from '../popup.js';
 import { displayName } from '../display-name.js';
-import { fallbackSummary } from '../fallback-summary.js';
+import { fallbackSummary, sentenceCount } from '../fallback-summary.js';
 import { builtPhrase } from '../range-words.js';
 import { hydratePictures } from '../pictures.js';
 // T-3671: the tab strip's arrow keys, and each "why" saying what it opens.
@@ -165,7 +165,7 @@ function fallbackResidents(s) {
  *  account longer than that stays on the full record, and the templated summary leads here. */
 function fitsFrontPage(text) {
   const words = String(text).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
-  const sentences = (String(text).match(/[.!?](\s|$)/g) ?? []).length;
+  const sentences = sentenceCount(text);
   return words <= 60 && sentences <= 3;
 }
 

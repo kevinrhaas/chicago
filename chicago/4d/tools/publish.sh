@@ -630,6 +630,10 @@ cp -f data/transport/driven/loops.json data/transport/driven/hitch-bindings-v2.j
 if [ -f data/transport/horse_railways_1871.json ]; then
   cp -f data/transport/horse_railways_1871.json "$SITE/data/transport/horse_railways_1871.json"
 fi
+# T-3945: the 1871 trains' ways, timetable and standing cars (trains-1871.js).
+if [ -f data/transport/trains_1871.json ]; then
+  cp -f data/transport/trains_1871.json "$SITE/data/transport/trains_1871.json"
+fi
 # T-3560: the saddle horses a visitor may ride (riding.js reads their rows, tack and fit).
 if [ -d data/transport/riding ]; then
   rm -rf "$SITE/data/transport/riding"
@@ -813,6 +817,13 @@ for fabric in limestone_lemont dressed_trim; do
   mkdir -p "$dst"
   cp -f "$src/material.json" "$src/${fabric}_basecolor_web.jpg" "$src/${fabric}_normal_gl_web.jpg" "$dst/"
 done
+
+# The 1871 photographed surfaces (T-3951): photo-surfaces-1871.js binds the grey detail strip
+# on the landmark massings and their working grounds, and street-surfaces-1871.js overlays the
+# wood, dirt and stone tiles on its painted street surfaces. Only detail/ is published; the
+# 1024 px masters stay in assets/ (the generators bake them into kit.glb and the landmark GLBs).
+mkdir -p "$SITE/data/textures/photo_1871_cc0/detail"
+cp -f assets/textures/photo_1871_cc0/detail/*.jpg "$SITE/data/textures/photo_1871_cc0/detail/"
 
 # The yard woodpiles' wood (T-3474): one atlas of six cells yard.js binds on the woodpile
 # mesh, the same six web files and its material.json, under the same data/ rename.

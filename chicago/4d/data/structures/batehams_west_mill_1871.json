@@ -258,7 +258,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
+   "history": "The second of Bateham's mills, as long as the first and forty feet wide, eighty feet west of it toward Clinton Street. It burned with the rest of the mills on the night of 8 October 1871.",
+   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
   }
  ]
 }

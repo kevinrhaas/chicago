@@ -379,6 +379,15 @@ def _attr(value, confidence, note, sources=None, geometry=None):
     return a
 
 
+def _history(sid: str) -> dict:
+    """The short history a drafted building's Overview opens on (the owner, 2026-12-01: "for
+    buldings you know of you should have at least some history"), from the rules' `histories`
+    map, keyed by id. The draft rules build the model; this is the one visitor sentence or three
+    the record carries beside it, and it is copied as written."""
+    text = json.loads(RULES.read_text()).get("histories", {}).get(sid)
+    return {"history": text} if text else {}
+
+
 def build_records(rules=None) -> dict:
     rules = rules or json.loads(RULES.read_text())
     datum = json.loads(DATUM.read_text())
@@ -610,6 +619,7 @@ def site_record(rules, site, datum, grid) -> dict:
                                "tickets that replace it attribute by attribute under this id.",
                                geometry="record_only"),
             },
+            **_history(sid),
         }],
     }
 
@@ -1001,6 +1011,10 @@ def draft_record(rules, block, sheet, parcel, b, kind, f, cp, fid, frow, row, fr
         function["note"] += f" {frow['works']['note']}"
     if kind == "house" and frow.get("household"):
         function["note"] += f" {frow['household']['note']}"
+        # T-3842: a household read off a directory cites it beside the sheet (the Calumet
+        # drafts' Blue Book households); a row without `sources` writes what it always did
+        function["sources"] = function.get("sources", []) + [
+            s_ for s_ in frow["household"].get("sources", []) if s_ not in function.get("sources", [])]
     drawn = "; ".join(p["from"] for p in parts)
     rec = {
         "id": sid,
@@ -1087,6 +1101,7 @@ def draft_record(rules, block, sheet, parcel, b, kind, f, cp, fid, frow, row, fr
                                "tickets that replace it attribute by attribute under this id.",
                                geometry="record_only"),
             },
+            **_history(sid),
         }],
     }
     return rec

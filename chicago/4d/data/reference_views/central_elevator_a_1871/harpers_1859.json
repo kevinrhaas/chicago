@@ -1,0 +1,26 @@
+{
+  "structure_id": "central_elevator_a_1871",
+  "source_id": "harpers_weekly_1859_illinois_central_depot",
+  "photo": "../../sources/assets/landmarks_1871_t3946/harpers_1859_illinois_central_depot.jpg",
+  "image_px": [
+    640,
+    442
+  ],
+  "principal_px": [
+    320.0,
+    215.0
+  ],
+  "focal_px": 1332.91,
+  "eye": [
+    67.63,
+    487.72,
+    1.5
+  ],
+  "yaw_deg": 188.34,
+  "sun_uvy": [
+    -0.35,
+    1.0,
+    0.75
+  ],
+  "solve": "Fitted by T-3946 to the Harper's Weekly engraving 'Part of the Illinois Central Railroad Depot at Chicago' (1859; the Library of Congress's 640 x 442 px copy, LC-USZ62-65013), a level camera with its principal point at the print's centre column, by least squares on the gable end's eave corners, the bin house's eave corners and ridge, and the far end of the long side, with the building's width held at Andreas's 100 feet. A, the left-hand elevator with the stack: its east gable end x 250-329 at the shoulders' eave (y 184), the bin house's eave corners (268, 147) and (312, 147), its ridge (290, 138), and the long south side's far end (225, 190). Residual 4.1 px rms. Held within 955 m of the house; looking west a little north. The same picture's camera for B stands 180 m apart across the line of sight (see its file): two fits of one engraving disagree. Light: the gable end lit, the long south side in shade; the sun stands in the east-north-east. Dollied (T-3946) along the solved camera's own axis from 932 m to 460 m off the elevator, the focal length scaled from 2701.4 to 1332.91 px so the elevator keeps its size in the frame: photo_match renders to a 500 m far plane, and at this distance the change of perspective across the elevator's depth is under a pixel or two at the engraving's 640-pixel width."
+}

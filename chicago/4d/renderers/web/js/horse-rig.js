@@ -105,16 +105,17 @@ export function createHorseGait(root, { walk, walkCycle_m, trot = null, trotCycl
     get phase() { return phase(distance, gaits[Math.min(top, Math.round(level))].cycle); },
     /** 0 standing in the rest pose .. 1 in its gait (always 1 without `rest`). */
     get moving() { return moving; },
-    /** Signed metres (backing is negative), the pace, and the frame's time for easing the blend. */
-    advance(step_m, speed_m_s, dt = 0) {
+    /** Signed metres (backing is negative), the pace, and the frame's time for easing the blend.
+     *  `hold`: the blend stays as it is (a pose no clock moved, T-3553). */
+    advance(step_m, speed_m_s, dt = 0, { hold = false } = {}) {
       distance += Number.isFinite(step_m) ? step_m : 0;
-      if (top > 0) {
+      if (top > 0 && !hold) {
         const want = Math.min(top, gaitLevel(speed_m_s));
         // At most a third of a second from one gait to the next: quick, but never a jump
         // between two leg orders. Without a clock (a first frame, a jump) it is the pace's.
         level = dt > 0 ? level + Math.max(-dt / GAIT_CHANGE_S, Math.min(dt / GAIT_CHANGE_S, want - level)) : want;
       }
-      if (rest) {
+      if (rest && !hold) {
         const want = Math.abs(speed_m_s) > .05 || Math.abs(step_m) > 1e-4 ? 1 : 0;
         moving = dt > 0 ? moving + Math.max(-dt / GAIT_CHANGE_S, Math.min(dt / GAIT_CHANGE_S, want - moving)) : want;
       }

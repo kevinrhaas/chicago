@@ -41,3 +41,27 @@
 .class-route-place { font-weight: 600; margin: 0; }
 .class-route-q { margin: 0; font-style: italic; }
 .class-route-answer { margin: .15rem 0 0; padding-left: .6rem; border-left: 3px solid var(--accent, #2c5275); }
+/* T-3780 — together in town: the teacher's lead and town on a class card, a student's switches in Jaunts. */
+.class-together { border-top: 1px solid var(--edge, #777); padding-top: .35rem; margin-top: .5rem; }
+.class-together h4 { margin: .25rem 0; }
+.class-together-part { display: grid; gap: .3rem; padding: .35rem 0; }
+.class-together-part + .class-together-part { border-top: 1px dashed var(--edge, #777); }
+.class-together-k { margin: 0; font-weight: 600; }
+.class-together-part .nav-sub, .class-together-state { margin: 0; }
+.class-together-part .field-notebook-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.class-together-student .class-together-part { justify-items: start; }
+.class-together-toggle { min-height: 40px; }
+.class-together-toggle.on { border-color: var(--accent, #2c5275); box-shadow: inset 0 0 0 1px var(--accent, #2c5275); font-weight: 600; }
+/* T-3934 — Ask to teach, until the owner approves a teacher. */
+.class-make[hidden], .class-teach[hidden] { display: none; }
+.class-teach { display: grid; gap: .35rem; padding: .6rem; border: 1px solid var(--edge, #777); border-radius: 6px; margin-bottom: .5rem; }
+.class-teach h4 { margin: 0; }
+.class-teach .class-make { border: 0; padding: 0; }
+.class-make .route-field { display: grid; gap: .3rem; margin: .4rem 0; font-size: .9rem; min-width: 0; }
+.class-make .route-field input, .class-make .route-field textarea, .class-make .route-field select {
+  box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; padding: .5rem;
+  color: var(--ink); background: var(--panel-raised, var(--panel-solid, #fff)); border: 1px solid var(--edge, currentColor);
+  border-radius: 4px; font: inherit;
+}
+.class-make .route-field textarea { resize: vertical; min-height: 64px; }
+.class-teach .setting-button { justify-self: start; }

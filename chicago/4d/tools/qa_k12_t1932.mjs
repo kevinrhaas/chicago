@@ -27,6 +27,7 @@
 //   QA_TARGET=2031 node tools/qa_k12_t1932.mjs       T-1938: 2031's and 2033's pair of stables, each between two party walls, on the east alley, 20th-21st (sheet 35)
 //   QA_TARGET=2109 node tools/qa_k12_t1932.mjs       T-1938: 2109's stable between two party walls and 2123's (mirror, open south gable) on the east alley, 21st-22nd (sheet 35)
 //   QA_TARGET=2115 node tools/qa_k12_t1932.mjs       T-1938: 2115's brick stable on the east alley, 21st-22nd (sheet 35), the largest on it: mirror, its party wall against 2109's stable, its open gable south toward 2123's
+//   QA_TARGET=2035 node tools/qa_k12_t1932.mjs       T-1938: 2035's rear building on the 21st Street corner of the east alley, 20th-21st (sheet 35): the brick block (mirror, party wall against 2033's garage, open gable to 21st Street) and its brick-and-frame range as the kit's wing, closed against the house's rear range
 //   QA_TARGET=2125 node tools/qa_k12_t1932.mjs       T-1938: 2125's frame stable on the east alley, 21st-22nd (sheet 35), the kit's first in frame, free at both gables
 //   QA_TARGET=2021 node tools/qa_k12_t1932.mjs       T-1938: 2021's brick garage on the east alley, 20th-21st (sheet 35): free at both gables, its one-storey south end the kit's range, the gable over it tin-clad
 //   QA_TARGET=2101 node tools/qa_k12_t1932.mjs       T-1938: 2101's brick garage on the 21st Street corner of the east alley, 21st-22nd (sheet 35): free at its north gable on the street, its one-storey south end the kit's range against 2109's stable
@@ -156,6 +157,12 @@ const TARGETS={
   ['range-from-alley-north-east',[1476,-3627,1.7],[1468,-3639,2]],
   ['yard-west',[1449,-3627,1.7],[1462,-3627,4]],
   ['air',[1492,-3652,30],[1466,-3627,0]]]},
+ '2035':{dir:'k12-2035-rear-1938',ids:['stone_house_2035_prairie_rear_building','stone_house_2035_prairie','otis_house_2033_prairie_coach_house'],glb:'stone_house_2035_prairie_rear',stands:[
+  ['street-21st-south-east',[1478,-3604,1.7],[1463,-3594,4]],
+  ['street-21st-south-west',[1448,-3605,1.7],[1458,-3594,4]],
+  ['alley-from-north',[1474,-3575,1.7],[1470,-3592,4]],
+  ['yard-north',[1452,-3582,1.7],[1456,-3591,4]],
+  ['air',[1492,-3618,30],[1462,-3592,0]]]},
  '2115':{dir:'k12-2115-stable-1938',ids:['armour_house_2115_prairie_coach_house','armour_house_2115_prairie','roloson_house_2109_prairie_coach_house','house_2123_prairie_coach_house'],glb:'armour_house_2115_prairie_coach',stands:[
   ['alley-from-north',[1474,-3644,1.7],[1470,-3664,4]],
   ['alley-wall-from-north-east',[1478,-3651,1.7],[1467,-3668,4]],

@@ -1,0 +1,29 @@
+{
+  "id": "loc_3c13719_south_water_east_from_market_1893",
+  "type": "photograph",
+  "author": "S. L. Stein Publishing Co., publisher (photographer not named)",
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true,
+  "citation": "'South Water Street, East from Market', photogravure (Chicago: S. L. Stein Pub. Co., c1893). Library of Congress Prints and Photographs Division, LOT 2874, LC-USZ62-113719.",
+  "date": "c1893 (the copyright line)",
+  "describes_date": "c1893 (twenty-two years after the fire: the street as rebuilt)",
+  "repository": "Library of Congress, Prints and Photographs Division, LOT 2874.",
+  "url": "https://www.loc.gov/item/95507901/",
+  "locator": "The whole print: from above the south walk at Market Street, east along South Water Street; the commission houses' fronts on both sides, wagons at the kerbs.",
+  "rights_status": "no_known_restrictions",
+  "rights_note": "Published in the United States in 1893; public domain by date. Read for form only; no pixel is used.",
+  "access_notes": "Read 2026-12-01 (T-3947, the generic fronts) from the Library's 1024 px reproduction (tile.loc.gov 3c13719v.jpg).",
+  "note": "A POST-FIRE view. It shows the commission trade's street as rebuilt, not the street of October 1871, and is cited only for the trade's building form (ground storey, loading doors, loft doors and hoists), never for a building that stood in 1871. Monochrome.",
+  "what_it_supplies": [
+    "attached brick fronts of four to six storeys on both sides of the street, segmental and round-arched windows, bracketed cornices",
+    "a tall ground storey of iron columns and wide openings to the walk, canvas awnings let down over it",
+    "goods stacked on the walks, wagons backed to the kerb, signs hung from the fronts",
+    "a raised basement entry with steps beside the walk at the near corner"
+  ],
+  "what_it_does_not_supply": [
+    "anything about the street before the fire",
+    "measured dimensions",
+    "colour"
+  ]
+}

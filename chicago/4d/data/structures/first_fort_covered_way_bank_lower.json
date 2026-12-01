@@ -102,7 +102,8 @@
       "ground_contact": {
         "state": "approach_not_modelled",
         "note": "By design: this step stands on the river bank, which falls 1.53 m under it, and a picket enclosure is built on one level. The renderer seats it on the lowest ground under it, so its uphill end is sunk into the bank and its pickets step down the slope with the step before and after, no more than 1.6 m of fall to a step by the seat's rule. Admitted in docs/LIBERTIES.md L-first-fort-water-2508."
-      }
+      },
+      "history": "The covered way that let the garrison reach the river for water under cover, down the bank to the water. Part of the first Fort Dearborn, which stood from 1803 until it was burned on 16 August 1812, the day after the garrison marched out."
     }
   ],
   "function": {

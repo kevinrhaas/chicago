@@ -246,6 +246,23 @@
    "jitter": 0.1,
    "layer": 1,
    "what": "a path trodden across a park's grass"
+  },
+  "ball_grass": {
+   "hex": "#5f7040",
+   "jitter": 0.12,
+   "draw": false,
+   "what": "a ball ground's grass: the terrain's own sward, so nothing is laid over it"
+  },
+  "chalk": {
+   "hex": "#e9e5d8",
+   "jitter": 0.03,
+   "what": "a chalk line on a ball field (a line, drawn over the ground in order)"
+  },
+  "flag_walk": {
+   "hex": "#9a948a",
+   "jitter": 0.05,
+   "layer": 1,
+   "what": "a flagged stone walk"
   }
  },
  "count": 30,

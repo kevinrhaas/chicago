@@ -1,0 +1,16 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "letter-home",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] A Letter Home.\n\n[short pause] You have been in Chicago a few days, and you owe the people you left behind a letter. Mail is the town's lifeline. [short pause] In winter, Moses and Kirkland say, 'There was nothing coming in, and there was no means of sending anything out of the town', and when the mail did arrive the whole town gathered to hear it read aloud from 'a dry goods box'.\n\n[short pause] Decide what your letter is for, find paper and ink, learn how the town handles its mail, and plan where to post it.",
+    "stop:purpose": "[measured] Begin at Mrs Rufus Brown's log boarding house, which Andreas places behind Peck's store. [short pause] Sit down at the common table, if you can find a corner of it, and decide first what the letter is for: a quick word that you arrived safely, a long description for anyone thinking of following you west, or a page of questions that will need an answer to find you.",
+    "stop:paper": "[measured] In front stands Peck's store; his printed cards name dry goods, hardware, groceries and crockery. [short pause] For paper, though, the Chicago American of 20 June 1835 points elsewhere: Frederick Thomas's new drug store on Water Street advertised letter paper, wafers, wax, and black and red ink. [short pause] A wafer or a drop of wax seals the folded sheet; nobody here uses envelopes yet.",
+    "stop:notice": "[measured] At the corner where the Democrat began, read its notices; by May its office had moved over Jones and King's hardware store. [short pause] On 27 May 1835 it printed a List of Letters remaining in the Chicago post office on 31 March: names nobody had called for. [short pause] Every name is somebody who moved on, or never came, or never thought to ask.",
+    "stop:mail-corner": "[measured] End at the old mail corner. [short pause] John S. C. Hogan was made postmaster in November 1832 and handed out the mail from 'a room partitioned off' in his log store, forty-five feet by eighteen, where Lake and South Water meet. [short pause] Andreas has the office here until about July 1834. [short pause] This spring Hogan's card offers goods 'one door below the Post Office', and the Democrat still calls him Postmaster.",
+    "ending:safe-and-well": "[measured] Your letter says you arrived safely and are well. It is folded, sealed with a wafer and ready for the counter on South Water Street.",
+    "ending:come-west": "[measured] Your letter describes a busy, muddy, booming town and its prospects. It will be read aloud at home, and somebody will be on the next boat.",
+    "ending:write-back": "[measured] Your letter asks for news from home, and now you know what happens to a letter nobody calls for. It is ready to send."
+  }
+}

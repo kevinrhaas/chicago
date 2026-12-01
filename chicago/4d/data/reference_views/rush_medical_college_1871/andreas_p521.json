@@ -1,0 +1,13 @@
+{
+ "structure_id": "rush_medical_college_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_rush_medical_college_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3953/andreas_v2_p521_rush_medical_college.jpg",
+ "image_px": [878, 950],
+ "principal_px": [439.0, 700.1],
+ "focal_px": 1408.5,
+ "eye": [-33.74, -28.58, 1.6],
+ "yaw_deg": 48.93,
+ "sky": "overcast",
+ "solve": "T-3953 (2026-12-01): fitted to the wood engraving 'Rush Medical College' (Moss Eng. Co.) in Andreas's History of Chicago, vol. 2 (1885), p. 521, cut inside its frame from the Internet Archive's page image (historyofchicago02andr, n534) and committed at 878 x 950 px. The engraver stood south-west of the crossing of Dearborn and Indiana Streets and looked north-east at the building's corner: the Dearborn Street front at left in shadow, the Indiana Street front lit at right with the college's name over its door. A level camera, its principal point on the crop's centre column and its eye held at 1.6 m, was solved by least squares on five points: the corner's foot (460, 742) and cornice (457, 122), the Indiana Street front's far end at its foot (790, 738) and cornice (790, 282), and the Dearborn Street front's far end at its foot (105, 748), with the record's 72 by 60 feet held and the cornice's height free. It returns the cornice at 19.7 m; 5.5 px rms, the largest residual 9 px at the corner's foot. Left free, the eye drops to the ground (an engraver's low horizon) and the fit closes to 3.3 px with the same cornice. UNCERTAINTY: moderate; an engraving is drawn, and trees hide most of the Dearborn Street front. LIGHT: drawn as from the south-west; rendered overcast."
+}

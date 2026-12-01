@@ -626,6 +626,13 @@ class Variant:
     # -- what fills an opening --------------------------------------------------------------
 
     def fit(self, op):
+        if op["wall"] in getattr(self, "frame_walls", ()) and not self.frame:
+            # T-1938: an opening on a wing's frame storey takes the frame's timber trim
+            self.frame = True
+            try:
+                return self.fit(op)
+            finally:
+                self.frame = False
         w = self.walls[op["wall"]]
         fr, O = w["frame"], self.P["opening"]
         s0, s1, y0, y1 = op["s0"], op["s1"], op["sill"], op["head"]
@@ -876,6 +883,8 @@ class Variant:
         D = d["D"]
         x0, x1, Lw, yw = wv["x0"], wv["x1"], wv["length_m"], wv["height_m"]
         wt = self.P["wall"]["service_brick_m"]
+        if wv.get("upper") or wv.get("end"):
+            return self.wing_whole()
         rect = [(0.0, 0.0), (Lw, 0.0), (Lw, yw), (0.0, yw)]
         self.wall("wing_east", Frame((x1, 0.0, -D), (0.0, 0.0, -1.0), X), rect, wt,
                   open_edges=set(range(4)), name="wing east wall")
@@ -885,6 +894,87 @@ class Variant:
         roof = self.piece("wing roof", "lean_roof", "open")
         box(roof.mesh, x0 - ov, x1 + ov, yw, yw + WP["roof_m"], -D - Lw, -D, skip=("front", "back"))
         self.meta["wing"] = {"z_house": -D - Lw}
+
+    def wing_whole(self):
+        """T-1938: a wing that is a building in its own right (2035 Prairie's, whose 1911 sheet
+        draws a two-storey range lettered 'BRICK 1ST' between the house's rear range and the
+        brick building on the alley, as wide as that building and joined to it). Asked for with
+        `end: wall` and, for the sheet's brick first storey with frame above, `upper: frame`:
+
+          end      a closed end wall toward the house, its outer face on the house's rear wall
+                   line, so nothing of the wing's inside shows where the house's range is
+                   narrower than it; the side walls' ends close flush with it
+          upper    each wall in two: brick from grade to `brick_m`, painted clapboard from there
+                   to the wing's height, on the same 9-inch line (an opening on the frame storey
+                   names wall `<wall>_upper` and takes the frame's timber trim, not stone)
+          sides    a side wall on the building's own end line runs flush with it; on the party
+                   line it begins at the party wall's return and stands on the return's end face,
+                   as a lean-to there does (T-1932), and the roof steps round the return
+          roof     flat, flush with every side the building's end lines carry, past a free side
+                   by the overhang; it dies into the yard wall under the coach house's eave
+
+        The specimen's connecting wing (neither field) is untouched, byte for byte."""
+        d, WP, wv = self.dims, self.P["wing"], self.v["wing"]
+        W, D, tp = d["W"], d["D"], d["tp"]
+        x0, x1, Lw, yw = wv["x0"], wv["x1"], wv["length_m"], wv["height_m"]
+        wt = self.P["wall"]["service_brick_m"]
+        upper, end = wv.get("upper"), wv.get("end")
+        if upper not in (None, "frame"):
+            raise ValueError(f"{self.v['id']}: wing upper {upper!r} is not 'frame'")
+        if end != "wall":
+            raise ValueError(f"{self.v['id']}: a wing with a frame storey closes its end toward the house "
+                             f"(end 'wall'), not {end!r}")
+        if self.frame:
+            raise ValueError(f"{self.v['id']}: the kit's wing stands against a brick coach house")
+        on_party = d["west"] == "party" and abs(x0 + W / 2) < 1e-9
+        flush_w = on_party or abs(x0 + W / 2) < 1e-9
+        flush_e = abs(x1 - W / 2) < 1e-9
+        if x0 < -W / 2 - 1e-9 or x1 > W / 2 + 1e-9 or (not on_party and x0 < -W / 2 + tp - 1e-9 and d["tw"]):
+            raise ValueError(f"{self.v['id']}: a wing from x {x0} to {x1} does not stand on the yard wall")
+        ret = self.P["party_wall"]["return_m"] if on_party else 0.0
+        yb = wv.get("brick_m", yw) if upper else yw
+        if upper and not 2.2 <= yb <= yw - 2.0:
+            raise ValueError(f"{self.v['id']}: a frame storey over a brick one needs 2.2 m of brick and "
+                             f"2.0 m of frame (brick_m {yb}, height_m {yw})")
+        if yw + WP["roof_m"] > d["E"] - self.P["roof"]["eave_m"] * d["tan"] - 0.05:
+            raise ValueError(f"{self.v['id']}: a wing {yw} m high runs into the coach house's eave")
+        fw = set()
+
+        def walls(key, frame, L, name, open_edges, s_from=0.0):
+            """One wall of the wing, in two where its upper storey is frame. `open_edges` are
+            the full wall's (0 foot, 1 far end, 2 head, 3 near end)."""
+            if not upper:
+                self.wall(key, frame, [(s_from, 0.0), (L, 0.0), (L, yw), (s_from, yw)], wt,
+                          open_edges=open_edges, name=name)
+                return
+            self.wall(key, frame, [(s_from, 0.0), (L, 0.0), (L, yb), (s_from, yb)], wt,
+                      open_edges=open_edges | {2}, name=name)
+            self.wall(f"{key}_upper", frame, [(s_from, yb), (L, yb), (L, yw), (s_from, yw)], wt,
+                      open_edges=open_edges - {0}, name=f"{name}, frame storey", role="clapboard")
+            fw.add(f"{key}_upper")
+
+        # the east side runs from the yard wall (s 0) to the house; the west side from the house
+        # (s 0) to the yard wall, or to the return's end face on the party line
+        walls("wing_east", Frame((x1, 0.0, -D), (0.0, 0.0, -1.0), X), Lw, "wing east wall",
+              {0, 1, 2, 3} - ({1} if end else set()))
+        walls("wing_west", Frame((x0, 0.0, -D - Lw), Z, (-1.0, 0.0, 0.0)), Lw - ret, "wing west wall",
+              {0, 1, 2, 3} - ({3} if end else set()))
+        if end:
+            walls("wing_end", Frame((x1, 0.0, -D - Lw), (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)), x1 - x0 - wt,
+                  "wing end wall", {0, 1, 2, 3}, s_from=wt)
+        self.frame_walls = getattr(self, "frame_walls", set()) | fw
+        ov = WP["overhang_m"]
+        r0, r1 = yw, yw + WP["roof_m"]
+        xa = x0 + tp if on_party else (x0 if flush_w else x0 - ov)
+        xb = x1 if flush_e else x1 + ov
+        zh = -D - Lw
+        roof = self.piece("wing roof", "lean_roof", "open")
+        box(roof.mesh, xa, xb, r0, r1, zh, -D, skip=("front",) + (("left",) if on_party else ()))
+        if on_party:
+            # over the return's thickness the roof starts at the return's end face
+            over = self.piece("wing roof over the return", "lean_roof", "open")
+            box(over.mesh, x0, x0 + tp, r0, r1, zh, -D - ret, skip=("front",))
+        self.meta["wing"] = {"z_house": -D - Lw, "brick_m": yb if upper else None, "end": bool(end)}
 
     def range_(self):
         """T-1932: a one-storey brick range carried on along the alley past the open gable

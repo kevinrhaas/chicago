@@ -1,0 +1,26 @@
+{
+  "structure_id": "central_elevator_b_1871",
+  "source_id": "harpers_weekly_1859_illinois_central_depot",
+  "photo": "../../sources/assets/landmarks_1871_t3946/harpers_1859_illinois_central_depot.jpg",
+  "image_px": [
+    640,
+    442
+  ],
+  "principal_px": [
+    320.0,
+    215.0
+  ],
+  "focal_px": 1169.11,
+  "eye": [
+    216.16,
+    466.0,
+    1.5
+  ],
+  "yaw_deg": 196.47,
+  "sun_uvy": [
+    -0.35,
+    1.0,
+    0.75
+  ],
+  "solve": "Fitted by T-3946 to the Harper's Weekly engraving 'Part of the Illinois Central Railroad Depot at Chicago' (1859; the Library of Congress's 640 x 442 px copy, LC-USZ62-65013), a level camera with its principal point at the print's centre column, by least squares on the gable end's eave corners, the bin house's eave corners and ridge, and the far end of the long side, with the building's width held at Andreas's 100 feet. B, the right-hand elevator: its east gable end x 517-588 at the shoulders' eave (y 170), the bin house's eave corners (535, 128) and (570, 128), its ridge (552, 122), and the long south side's far end (432, 175). Residual 3.0 px rms. The engraving is drawn nearly as an elevation from the harbour east of the river mouth; the camera is held within 800 m of the house (the fit runs on to the long-lens limit if let go), looking west a little north. The same picture's camera for A (data/reference_views/central_elevator_a_1871/harpers_1859.json) stands 180 m apart across the line of sight: the engraver did not draw the two from one consistent station, and the two fits disagree by that much. Light: the gable ends lit, the long south sides in shade, so the sun stands in the east-north-east; the smoke and the water carry no shadow to read further. Dollied (T-3946) along the solved camera's own axis from 808 m to 460 m off the elevator, the focal length scaled from 2054.3 to 1169.11 px so the elevator keeps its size in the frame: photo_match renders to a 500 m far plane, and at this distance the change of perspective across the elevator's depth is under a pixel or two at the engraving's 640-pixel width."
+}

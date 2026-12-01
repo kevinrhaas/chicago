@@ -82,16 +82,16 @@ try {
   assert.match(unavailable.text,/Unavailable — Consultation required/);assert.equal(unavailable.buttons,0);
   receipts.push({unavailable});
   // The adults tellings (owner, 2026-11-15): listed only once the visitor has said in Settings that
-  // they are 18 or over, tagged and warned on the card, and refused at the start when the switch is off.
+  // they are 18 or over, tagged and warned on the card, and refused at the start until 18+ is among their reading ages.
   const adults=await page.evaluate(async()=>{
-    const {createJauntPreview}=await import('/walk/js/jaunt-preview.js');
+    const {createJauntPreview}=await import('/walk/js/jaunt-preview.js');const {createReadingChoice}=await import('/walk/js/reading-level.js');
     const warning='18+. Graphic violence from the accounts, staged in the scenes.';
     const rows=[{id:'kids',title:'For everyone',premise:'A story.',category:'Orientation',stop_count:2,primary_family:'Wayfinding',availability:'available'},
       {id:'grown',title:'For adults',premise:'A hard story.',category:'Orientation',stop_count:2,primary_family:'Wayfinding',availability:'available',audience:'adults',version_of:'kids',content_warning:warning}];
     const out={};
     for (const allow of [false,true]) {
       const root=document.createElement('div');document.body.replaceChildren(root);
-      const preview=createJauntPreview({root,dataBase:new URL('/data/',location.href),destinations:{},api:{},fetcher:async()=>({ok:true,json:async()=>({jaunts:rows})}),allowAdults:()=>allow});
+      const preview=createJauntPreview({root,dataBase:new URL('/data/',location.href),destinations:{},api:{},fetcher:async()=>({ok:true,json:async()=>({jaunts:rows})}),choice:createReadingChoice({storage:{getItem:(k)=>k==='chicago4d.reading.ages'?JSON.stringify(allow?['18+']:['11-13']):null,setItem(){},removeItem(){}}})});
       await preview.open();
       let refused=false;
       try { await preview.load?.('grown'); } catch { refused=true; }

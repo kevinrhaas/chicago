@@ -7,9 +7,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
-import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT } from './city-fronts.js';
+import { buildFronts, shopFrames, farShopFrames, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, tradeWords, matchFronts, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M } from './city-signs-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
+import { buildRiverFront } from './river-front-1871.js';
 
 async function json(url) {
   const response = await fetch(url, { cache: 'no-cache' });
@@ -75,7 +76,9 @@ export function createContextFloorIndex(surfaces = [], cellM = 64) {
     const de=b[0]-a[0], dn=b[1]-a[1], length=Math.hypot(de,dn);
     if (length<=0) throw Error('1871 context: floor ribbon has no length');
     const ue=de/length, un=dn/length, half=width/2;
-    const row={a,ue,un,length,half,y,dy:(y1-y)/length};
+    // T-3944: a ribbon high enough to walk under (the viaduct's deck over the track) says so,
+    // and a walker below it is not lifted onto it
+    const row={a,ue,un,length,half,y,dy:(y1-y)/length,under:surface.clear_below_m>0};
     const e0=Math.min(a[0],b[0])-Math.abs(un)*half, e1=Math.max(a[0],b[0])+Math.abs(un)*half;
     const n0=Math.min(a[1],b[1])-Math.abs(ue)*half, n1=Math.max(a[1],b[1])+Math.abs(ue)*half;
     for (let i=Math.floor(e0/cellM);i<=Math.floor(e1/cellM);i++) {
@@ -87,13 +90,15 @@ export function createContextFloorIndex(surfaces = [], cellM = 64) {
     }
   }
   return {
-    heightAt(e,n) {
+    heightAt(e,n,fromY) {
       let y=null;
+      const below=Number.isFinite(fromY);
       for (const r of cells.get(`${Math.floor(e/cellM)},${Math.floor(n/cellM)}`) ?? []) {
         const de=e-r.a[0],dn=n-r.a[1];
         const along=de*r.ue+dn*r.un, across=-de*r.un+dn*r.ue;
         if (along < -1e-8 || along > r.length+1e-8 || Math.abs(across)>r.half+1e-8) continue;
         const h=r.y+r.dy*along;
+        if (below && r.under && h-fromY>1.2) continue;
         if (y===null || h>y) y=h;
       }
       return y;
@@ -162,8 +167,11 @@ export function cityContextCard(r, doc, definition, sign = null) {
  * local -Z; bearing is clockwise from north. Optional base_m is a terrain sample.
  * Infrastructure arrives in world ENU (x=e,y=datum,z=-n), never transformed here.
  */
+/** The context's own rail layers (rail.glb), given way to by railway.js (T-3944). */
+const RAIL_STANDIN_LAYERS=new Set(['rail_bed','rails','sleepers','rail_trestles']);
+
 export async function createCityContext({ doc, dataBase, terrain, confidence = null,
-  detail = 'full', footprints = [], problems = [] } = {}) {
+  detail = 'full', footprints = [], problems = [], trackLaid = false } = {}) {
   const group = new THREE.Group(); group.name = 'context:1871';
   const out = {
     group, doc, decks: doc.walk_decks ?? [],
@@ -198,6 +206,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   if (rings?.street_walls) {
     try { walls=await json(new URL(rings.street_walls,new URL(doc.detail_rings,dataBase))); }
     catch (error) { problems.push(`1871 street walls: ${error.message}`); }
+  }
+  // T-3947: the river front's lots on the free ground by the water, and the docks' goods and gear
+  // (tools/build_river_front_1871.py; river-front-1871.js draws the goods).
+  let riverDoc=null;
+  if (doc.detail_rings && doc.scene==='1871') {
+    try { riverDoc=await json(new URL('river_front_1871.json',new URL(doc.detail_rings,dataBase))); }
+    catch (error) { problems.push(`1871 river front data: ${error.message}`); }
   }
   // T-3869: the State Street viaduct and the track under it (viaduct-1871.js).
   let viaducts=null;
@@ -244,7 +259,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   });
   remember(kit.scene);
   let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
-  out.floorHeight=(e,n)=>floors.heightAt(e,n);
+  out.floorHeight=(e,n,fromY)=>floors.heightAt(e,n,fromY);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
   const infrastructureMeshes=[];
@@ -259,6 +274,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       if (!object.isMesh) return;
       if (Array.isArray(object.material)) throw Error('1871 infrastructure: portable primitives must each have one material');
       const layer=object.userData.layer ?? object.parent?.userData.layer ?? 'infrastructure';
+      // T-3944: where the scene lays its railways track by track (railway.js), the plan's
+      // stand-in strips of ballast, iron and sleepers and its trestle boxes are not drawn
+      if (trackLaid && RAIL_STANDIN_LAYERS.has(layer)) return;
       if (layer==='walks' && !walkMaterial) walkMaterial=object.material;
       const castShadow=layer==='bridges';
       // One atlas/material per portable primitive. Group by attribute layout as
@@ -321,7 +339,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.viaductHeight=()=>null;
   if (viaducts) {
     try {
-      viaductBuilt=buildViaducts(viaducts,{roadY:+(doc.surface_heights_m?.road ?? 3.23),map:walkMaterial?.map ?? null,lite:detail==='light'});
+      viaductBuilt=buildViaducts(viaducts,{roadY:+(doc.surface_heights_m?.road ?? 3.23),map:walkMaterial?.map ?? null,lite:detail==='light',trackLaid});
       for (const material of viaductBuilt.materials) { confidence?.patch(material); materials.add(material); }
       for (const mesh of viaductBuilt.meshes) {
         if (mesh.castShadow) mesh.customDepthMaterial=depthFor(mesh.material);
@@ -333,6 +351,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.floorCells=floors.cells;
       }
       out.viaductHeight=viaductBuilt.heightAt;
+      // T-3944: the posts of the bents a walker can pass under are solid
+      for (const p of viaductBuilt.posts ?? []) {
+        const h=p.half, pts=[[p.e-h,p.n-h],[p.e+h,p.n-h],[p.e+h,p.n+h],[p.e-h,p.n+h]];
+        const r={id:'viaduct-post',pts,e:p.e,n:p.n,w:2*h,d:2*h,cos:1,sin:0,viaductPost:true};
+        const cell=`${Math.floor(p.e/collisionCellM)},${Math.floor(p.n/collisionCellM)}`;
+        if (!collisions.has(cell)) collisions.set(cell,[]);
+        collisions.get(cell).push(r);
+      }
       out.census.viaducts=viaductBuilt.census;
     } catch (error) { problems.push(`1871 viaducts: ${error.message}`); viaductBuilt=null; }
   }
@@ -394,6 +420,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       wall:wallOf(style,owner),added:true});
   }
   out.census.wallFronts=walls?.fill?.length ?? 0;
+  // T-3947: the river lots are kit rows like any other (the same templates, burning with the city).
+  for (const b of riverDoc?.buildings ?? []) wallRows.push({...b});
+  out.census.riverLots=riverDoc?.buildings?.length ?? 0;
   const lotFootprints=[];
   for (const row of wallRows) {
     const name = enumValue('kit', value(row, 'kit'));
@@ -410,8 +439,15 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const key=`${Math.floor(e/tileM)},${Math.floor(n/tileM)}`;
     if (!tiles.has(key)) tiles.set(key,{e:(Math.floor(e/tileM)+.5)*tileM,n:(Math.floor(n/tileM)+.5)*tileM,sets:new Map(),pairs:[]});
     const tile=tiles.get(key);
-    if (!tile.sets.has(name)) tile.sets.set(name,[]);
-    tile.sets.get(name).push(r);
+    // T-3947-fronts: a shop front the rings build in detail stands on the kit's `ring` form, whose
+    // storefront and cornice keep inside the detail's (city_context_emit.py build_mesh ring=True).
+    let setName=name;
+    if (t.nodes.ring && rings && definition.fronts && ringedShop(r,rings,detail,value)) {
+      setName=`${name}#ring`;
+      if (!templates.has(setName)) templates.set(setName,{...t,nodes:{...t.nodes,near:t.nodes.ring},triangles:{...t.triangles,near:t.triangles.ring ?? t.triangles.near}});
+    }
+    if (!tile.sets.has(setName)) tile.sets.set(setName,[]);
+    tile.sets.get(setName).push(r);
     // One spatial index serves future walker collision; no per-frame city scan.
     for (let i=Math.floor((e-r.radius)/collisionCellM);i<=Math.floor((e+r.radius)/collisionCellM);i++) {
       for (let j=Math.floor((n-r.radius)/collisionCellM);j<=Math.floor((n+r.radius)/collisionCellM);j++) {
@@ -762,6 +798,14 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.detail={...fronts.census,showM:fronts.showM};
   }
+  // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).
+  let riverFront=null;
+  if (doc.scene==='1871') try {
+    riverFront=buildRiverFront({decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
+    for (const material of riverFront.materials) materials.add(material);
+    for (const mesh of riverFront.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
+    out.census.riverFront=riverFront.census;
+  } catch (error) { problems.push(`1871 river front: ${error.message}`); }
   out.census.meshes=meshes.length;
   out.census.triangles=meshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   out.census.kitBytes=definition.asset_bytes;
@@ -811,6 +855,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
+    if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
     // T-3885: the far boards near the eye, and none from the air.
     if (farSigns) {
       const showM=FAR_SHOW_M[detail] ?? FAR_SHOW_M.full;

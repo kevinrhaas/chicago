@@ -97,8 +97,8 @@ export function profileAt(profile, s) {
  * floors (sloped ribbons for createContextFloorIndex), the footprints the track clears, and a
  * height reader for the teams ((e, n) => the deck's top, or null off it).
  */
-export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false } = {}) {
-  const timber = new Mesher(), iron = new Mesher(), floors = [], clears = [], decks = [];
+export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false, trackLaid = false } = {}) {
+  const timber = new Mesher(), iron = new Mesher(), floors = [], clears = [], decks = [], postFeet = [];
   const census = { viaducts: 0, bents: 0, tracks: 0 };
   for (const v of doc?.viaducts ?? []) {
     const [a, b] = v.axis, de = b[0] - a[0], dn = b[1] - a[1], len = Math.hypot(de, dn);
@@ -122,7 +122,11 @@ export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false } = 
         timber.quad(X(s, o, b0), X(s1, o, b1), X(s1, o, y1), X(s, o, y0), nrm, TIMBER, (s1 - s) / 1.2, 0.5);
       }
       timber.quad(X(s, -half, Math.max(roadY, y0 - deckD)), X(s, half, Math.max(roadY, y0 - deckD)), X(s1, half, Math.max(roadY, y1 - deckD)), X(s1, -half, Math.max(roadY, y1 - deckD)), [0, -1, 0], TIMBER.map((c) => c * 0.7), 1, 1);
-      floors.push({ a: [a[0] + ue * s, a[1] + un * s], b: [a[0] + ue * s1, a[1] + un * s1], width_m: v.width_m, y: y0, y1 });
+      // T-3944 (the owner, 2026-12-01: "i cant walk under this either and i would think i could?"):
+      // where the deck's underside stands a head's height over the street, the street goes on under it
+      const headroom = Math.min(y0, y1) - deckD - roadY;
+      floors.push({ a: [a[0] + ue * s, a[1] + un * s], b: [a[0] + ue * s1, a[1] + un * s1], width_m: v.width_m, y: y0, y1,
+        ...(headroom >= 2.3 ? { clear_below_m: +headroom.toFixed(2) } : {}) });
     }
     decks.push({ a, ue, un, len, half, top });
     // The bents: squared posts on a sill, a cap under the stringers, cross-braced where tall.
@@ -134,7 +138,10 @@ export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false } = 
       if (hgt < 0.45) continue;
       census.bents++;
       const xs = Array.from({ length: posts }, (_, k) => -half + 0.35 + k * (2 * half - 0.7) / (posts - 1));
-      for (const o of xs) { const c = X(s, o, roadY + hgt / 2); timber.box(c[0], c[1], c[2], U[0], U[1], 0.15, hgt / 2, 0.15, TIMBER); }
+      for (const o of xs) {
+        const c = X(s, o, roadY + hgt / 2); timber.box(c[0], c[1], c[2], U[0], U[1], 0.15, hgt / 2, 0.15, TIMBER);
+        if (hgt >= 2.3) postFeet.push({ e: c[0], n: -c[2], half: 0.2 });
+      }
       const cap = X(s, 0, yTop - 0.17), sill = X(s, 0, roadY + 0.12);
       timber.box(cap[0], cap[1], cap[2], -U[1], U[0], half, 0.17, 0.18, TIMBER);
       timber.box(sill[0], sill[1], sill[2], -U[1], U[0], half - 0.1, 0.12, 0.2, TIMBER.map((c) => c * 0.8));
@@ -150,7 +157,7 @@ export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false } = 
       for (const o of [-half + 0.35, -half / 3, half / 3, half - 0.35]) timber.beam(X(s0, o, top(s0) - deckD - 0.3), X(s1, o, top(s1) - deckD - 0.3), 0.6, 0.3, TIMBER.map((c) => c * 0.9));
       for (const s of [s0, s1]) {
         const yTop = top(s) - deckD - 0.6;
-        for (const o of [-half + 0.35, -half / 3, half / 3, half - 0.35]) { const c = X(s, o, (yTop + roadY) / 2); timber.box(c[0], c[1], c[2], U[0], U[1], 0.22, (yTop - roadY) / 2, 0.22, TIMBER); }
+        for (const o of [-half + 0.35, -half / 3, half / 3, half - 0.35]) { const c = X(s, o, (yTop + roadY) / 2); timber.box(c[0], c[1], c[2], U[0], U[1], 0.22, (yTop - roadY) / 2, 0.22, TIMBER); postFeet.push({ e: c[0], n: -c[2], half: 0.27 }); }
       }
     }
     // The railings: a post every rail pitch, a top rail and a middle one, along both edges.
@@ -175,13 +182,16 @@ export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false } = 
     const [a, b] = t.line, de = b[0] - a[0], dn = b[1] - a[1], len = Math.hypot(de, dn);
     if (!(len > 1)) continue;
     census.tracks++;
+    if (Array.isArray(t.clears)) clears.push(...t.clears.map((pts) => ({ pts })));
+    // T-3944: where the scene lays its railways (railway.js, data/railway/1871.json), that track
+    // is drawn there, joined to the rest of the line; this one only clears the rows it runs through
+    if (trackLaid) continue;
     const ue = de / len, un = dn / len, re = un, rn = -ue, g = (t.gauge_m ?? 1.435) / 2;
     const X = (s, o, y) => [a[0] + ue * s + re * o, y, -(a[1] + un * s + rn * o)];
     for (let s = 0.3; s < len; s += lite ? 0.9 : 0.6) {
       const c = X(s, 0, roadY + 0.06); timber.box(c[0], c[1], c[2], -un, -ue, 1.3, 0.06, 0.11, TIMBER.map((v) => v * 0.6));
     }
     for (const o of [-g, g]) iron.beam(X(0, o, roadY + 0.18), X(len, o, roadY + 0.18), 0.12, 0.07, IRON);
-    if (Array.isArray(t.clears)) clears.push(...t.clears.map((pts) => ({ pts })));
   }
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 0.92, metalness: 0, name: 'viaduct_1871_timber' });
   const ironMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.6, name: 'viaduct_1871_iron' });
@@ -202,5 +212,5 @@ export function buildViaducts(doc, { roadY = 3.23, map = null, lite = false } = 
     }
     return null;
   };
-  return { meshes, materials: [material, ironMat], floors, clears, heightAt, census };
+  return { meshes, materials: [material, ironMat], floors, clears, heightAt, census, posts: postFeet };
 }

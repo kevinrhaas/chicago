@@ -2,14 +2,14 @@
   "structure_id": "house_217_e20th",
   "view": "jyoti_2009_106",
   "glb": "assets/gltf/house_217_e20th__as_mapped_1904.glb",
-  "glb_sha256": "521dd560ce37cc788ee299d596a3fe388c373731d971562826e1f24ace4959c5",
+  "glb_sha256": "d6c808e1d2aed101048ae2b6afeaa01154112fd24fcecafa83aff3ce9bf65d7e",
   "camera_sha256": "0aa16eb558515463f690bc2a6dc01e6f8b61dd95eb4870a15b3e7b01ad5b45cb",
   "photo_sha256": "cd7323700ceea151af9a48c85b62fd5ddbf41723a7fba68ff8770910500431d0",
   "side_by_side": "docs/RESEARCH/photo-match/house_217_e20th/jyoti_2009_106-side-by-side.jpg",
   "verdict": "differs",
   "differences": [
     {
-      "what": "the steep gable over the east flank's front bay, with its finial, and the small turreted dormer beside it: the build stands a plain hip (K01 stands a shaped gable on the street front only; liberty L-k01-217-e20th-3781)",
+      "what": "the steep gable with its finial over the east flank's front bay, rising behind the oriel's cresting: the build stands a plain hip there. Its face is the flank's, not the street's: T-3783 stood K01's street-front shaped gable (full front, 61-degree rakes) for a trial render, and from this camera it reads nearly edge-on, a thin sliver right of the oriel, where the photograph's face is seen broad and frontal as the flank is. K01 stands a gable over a side slope nowhere, and its hip's street slope leaves no side slope this near the front (liberty L-k01-217-e20th-3781)",
       "status": "open"
     },
     {
@@ -17,7 +17,19 @@
       "status": "fixed"
     },
     {
-      "what": "the oriel's pierced copper cresting over its cornice at the wall head: not built; the cap is a low copper cone with its eaves where the photograph's cornice stands",
+      "what": "the oriel's pierced cresting over its cornice: now built, 0.7 m of open cresting on the edge of a low copper deck lathed inside the oriel's eaves, round the corner as the photograph shows it (T-3783)",
+      "status": "fixed"
+    },
+    {
+      "what": "the cresting's pattern and metal: the photograph's is a scrolled pierced sheet in copper; the build's is upright bars with points in the kit's dark iron, the same height and the same open band against the sky; the copper's colour in 1904 is unread (its green is 2009's patina)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "the small turreted dormer on the flank's slope: now built, a slope dormer under a 60-degree hip with a light in its face, but it stands about 1 m lower and about 1.5 m further from the street than the photograph's (render x 30-83 px, top y 60, against the photograph's x 57-102, top y 17): K01 stands a dormer on the side slope no nearer the front than u 10.5 under the hip's street slope, and the photograph's rises from a brick band the build does not have (next difference)",
+      "status": "open"
+    },
+    {
+      "what": "the flank's wall head: the photograph's flank carries on about 1 m of red brick over its copper cornice, to a copper coping that the dormer and the gable rise from, and the oriel's cornice and cresting stand at that lower cornice. The build's wall head is the lower cornice's height (10.95 m), so its hip and dormer start about 1 m low, and the oriel's cornice stands about 0.6-0.8 m higher in the render than in the photograph (its cresting's top at y 48 px against 65). The third storey's head (below) is the same question: under a wall head about 1 m higher, K01's soffit clearance would not hold it down",
       "status": "open"
     },
     {

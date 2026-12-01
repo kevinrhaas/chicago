@@ -1,0 +1,34 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/chamber_of_commerce_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "chamber_of_commerce_1871.jpg",
+ "px": [
+  2048,
+  256
+ ],
+ "boards": {
+  "chamber": [
+   0.002197,
+   0.556641,
+   0.409912,
+   0.732422
+  ],
+  "city_national": [
+   0.002197,
+   0.017578,
+   0.452881,
+   0.251953
+  ],
+  "northwestern_front": [
+   0.457275,
+   0.017578,
+   0.907959,
+   0.251953
+  ],
+  "northwestern_side": [
+   0.002197,
+   0.287109,
+   0.785889,
+   0.521484
+  ]
+ }
+}

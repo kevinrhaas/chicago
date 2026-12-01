@@ -834,7 +834,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather."
+   "history": "Frame stores and cottages on a West Side corner. The 1871 directory fills these streets with barbers, cigar makers, saloons, blacksmiths and the homes of labourers and teamsters; no record describes these lots themselves.",
+   "build_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather."
   }
  ]
 }

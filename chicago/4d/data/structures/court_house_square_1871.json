@@ -310,6 +310,122 @@
          "andreas_1885_v2_court_house_plate"
         ],
         "note": "A low stone kerb with an iron fence round the square, as the stereograph shows it along Randolph Street; its line on the lot lines, its height and the gateways other than the north one, before the north steps, are reconstructed."
+       },
+       {
+        "name": "the south gate's west pier",
+        "box": [
+         42.6,
+         0.0,
+         43.2,
+         0.6
+        ],
+        "storeys": [
+         1.8
+        ],
+        "wall": "limestone",
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "A stone gate pier each side of the gate in the fence, as the stereograph shows the north gate's posts; their size and stone are reconstructed."
+       },
+       {
+        "name": "the south gate's east pier",
+        "box": [
+         48.7,
+         0.0,
+         49.3,
+         0.6
+        ],
+        "storeys": [
+         1.8
+        ],
+        "wall": "limestone",
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "A stone gate pier each side of the gate in the fence, as the stereograph shows the north gate's posts; their size and stone are reconstructed."
+       },
+       {
+        "name": "the north gate's west pier",
+        "box": [
+         35.9,
+         110.7,
+         36.5,
+         111.3
+        ],
+        "storeys": [
+         1.8
+        ],
+        "wall": "limestone",
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "A stone gate pier each side of the gate in the fence, as the stereograph shows the north gate's posts; their size and stone are reconstructed."
+       },
+       {
+        "name": "the north gate's east pier",
+        "box": [
+         42.1,
+         110.7,
+         42.7,
+         111.3
+        ],
+        "storeys": [
+         1.8
+        ],
+        "wall": "limestone",
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "A stone gate pier each side of the gate in the fence, as the stereograph shows the north gate's posts; their size and stone are reconstructed."
        }
       ],
       "railings": [
@@ -395,7 +511,61 @@
        ],
        "note": "Stone and iron round open ground: nothing in the square burned but the Court House (reconstructed; no account of the fence after the fire was found)."
       },
-      "note": "Open ground round the Court House inside a stone kerb and iron fence on its four streets, gateways in the middle of each side (the north one before the steps)."
+      "note": "Open ground round the Court House inside a stone kerb and iron fence on its four streets, gateways in the middle of each side (the north one before the steps).",
+      "lamps": [
+       {
+        "at": [
+         42.4,
+         1.3
+        ],
+        "h": 3.7,
+        "confidence": "inferred",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "The Washington Street gate's two lamps on iron posts, one each side of the walk, as Andreas's engraving draws them (vol. 2, p. 65); their spacing and height are read off the plate."
+       },
+       {
+        "at": [
+         49.5,
+         1.3
+        ],
+        "h": 3.7,
+        "confidence": "inferred",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "As the west lamp of the Washington Street gate."
+       },
+       {
+        "at": [
+         35.7,
+         109.8
+        ],
+        "h": 3.7,
+        "confidence": "inferred",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "The Randolph Street gate's two lamps on iron posts either side of the way in, as Lovejoy & Foster's stereograph shows them before the north steps."
+       },
+       {
+        "at": [
+         42.9,
+         109.8
+        ],
+        "h": 3.7,
+        "confidence": "inferred",
+        "sources": [
+         "loc_stereo_1s12325_court_house",
+         "andreas_1885_v2_court_house_plate"
+        ],
+        "note": "As the west lamp of the Randolph Street gate."
+       }
+      ]
      },
      "confidence": "reconstructed",
      "sources": [
@@ -424,7 +594,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3688 (2026-11-21): Court House Square, open ground that clears the context city's houses from round the Court House, as its photograph shows it (the owner, 2026-11-21: fix the Court House to its photo)."
+   "build_note": "Built T-3688 (2026-11-21): Court House Square, open ground that clears the context city's houses from round the Court House, as its photograph shows it (the owner, 2026-11-21: fix the Court House to its photo)."
   }
  ]
 }

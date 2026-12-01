@@ -822,6 +822,7 @@
             "garrison_flagstaff",
             "gathering_camp",
             "glasshouse",
+            "grain_elevator",
             "grocery_and_provision_store",
             "guard_house",
             "gunsmith_shop",
@@ -1322,7 +1323,17 @@
         },
         "change_note": {
           "type": "string",
-          "description": "What changed at the start of this phase, and on what evidence."
+          "description": "What changed at the start of this phase, and on what evidence, said for a visitor: the card's Overview may open on it. It is the building's own time, never the build's: no date of the work, ticket, owner's name or ruling (tools/test_card_history.mjs refuses them)."
+        },
+        "history": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The building's history in at most three sentences and sixty words, for the Overview's opening when the phase's change_note is too long for it or says nothing of the past. Shown as written, so the same refusals as change_note."
+        },
+        "build_note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The builders' log of this phase: what work built or rebuilt it, when, and at whose ask. Never compiled into a sidecar and never shown to a visitor."
         },
         "drawn_by": {
           "type": "object",

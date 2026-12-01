@@ -22,7 +22,8 @@
     ],
     "note": "Standing on the night of the fire, which destroyed it (Andreas vol. 2, pp. 406, 712-718)."
   },
-  "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot.",
+  "change_note": "",
+  "history": "'A match factory stood at the rear of the shingle mill,' Fire Marshal Williams said. On the night of 8 October 1871 the firemen laid hose between the mill, the church and the match factory, and lost all three.",
   "placement": {
     "local_e": -229.002,
     "local_n": -1487.998,

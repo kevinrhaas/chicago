@@ -1,0 +1,50 @@
+{
+  "id": "clapboard_painted",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "painted lapped weatherboard (clapboard), seven boards to the tile at about 0.11 m",
+  "tile_m": [
+    0.8,
+    0.8
+  ],
+  "source": {
+    "site": "ambientcg",
+    "asset": "WoodSiding009",
+    "url": "https://ambientcg.com/view?id=WoodSiding009",
+    "license": "CC0 1.0",
+    "originals_sha256": {
+      "WoodSiding009_1K-JPG_Color.jpg": "b5388a2a62561bbaff10a13ec874c92e18db94f024b15f8101e7f38a4d174b41",
+      "WoodSiding009_1K-JPG_NormalGL.jpg": "8c575efe3322da3d3d513799c02a1f22925c8f163cfebb0d569fecaf0f293ea0",
+      "WoodSiding009_1K-JPG_Roughness.jpg": "f51f67f32789d564a50ddb8eb8cefc27c21f77c0a5bb78199bb32e55edf715f2"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.9, gain 1.12, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    215.5,
+    214.5,
+    210.6
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "clapboard_painted_basecolor.jpg",
+      "bytes": 161080,
+      "sha256": "1235af26b02ec1e6c673448301911c0120718d6d30ee4b093ad3da7041eb09ca"
+    },
+    "normal_gl": {
+      "file": "clapboard_painted_normal_gl.jpg",
+      "bytes": 192754,
+      "sha256": "3c5046bdbaf8b5c191d37b9fdfce6a8b86dd5cac59e863b7ec26a1fde8349358"
+    },
+    "roughness": {
+      "file": "clapboard_painted_roughness.jpg",
+      "bytes": 34448,
+      "sha256": "27a60ae03b8ab5410349d516e3e5fa2c6837ebb9a104de6fd14498ee8fedeb45"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}
