@@ -1,0 +1,30 @@
+{
+ "_doc": "T-3920. Painted boards for illinois_central_land_department_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/illinois_central_land_department_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "illinois_central_land_department_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  2048,
+  256
+ ],
+ "grade": "reconstructed",
+ "liberty": "L-1871-missing-five-3920",
+ "note": "The department's name over its door, in the words of the directory's heading (Edwards 1871: 'Land Department, Illinois Central R. R.'). No picture of the front is known; the board, its face and colours are reconstructed.",
+ "boards": {
+  "ic_land": {
+   "w_m": 6.8,
+   "h_m": 0.45,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "ILLINOIS CENTRAL R.R. LAND DEPARTMENT",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  }
+ }
+}

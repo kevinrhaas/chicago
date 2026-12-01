@@ -1,0 +1,16 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "letter-home-grades-3-5",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] A Letter Home.\n\n[short pause] You have been in Chicago a few days. You owe the people you left behind a letter. Mail is very important to this town. In winter, one history book says, nothing could come in and nothing could be sent out. [short pause] When the mail did come, the whole town gathered around. [short pause] Someone would stand on a box and read it out loud.\n\n[short pause] Decide what your letter is for. Find paper and ink. Learn how the town handles its mail. [short pause] Then plan where to mail your letter.",
+    "stop:purpose": "[measured] Start at Mrs Rufus Brown's log boarding house, behind Peck's store. [short pause] Sit down at the big table everyone shares, if you can find a corner of it. First decide what your letter is for. It could be a quick note that you got here safely. [short pause] It could be a long letter about the town, for anyone thinking of moving west too. [short pause] Or it could be a page of questions that someone at home will need to answer.",
+    "stop:paper": "[measured] In front stands Peck's store. [short pause] His ads list cloth, tools, food and dishes. But for paper, the newspaper from 20 June 1835 points somewhere else. Frederick Thomas has a new drug store on Water Street. It sells letter paper, wax, and black and red ink. [short pause] You fold the paper and seal it with a drop of wax. [short pause] Nobody here uses envelopes yet.",
+    "stop:notice": "[measured] Go to the corner where the Democrat newspaper began. [short pause] Read its notices. On 27 May 1835 it printed a list of letters still waiting at the post office. These were letters nobody had come to pick up. [short pause] Every name is someone who moved on, or never came, or never thought to ask.",
+    "stop:mail-corner": "[measured] End at the old mail corner, where Lake Street and South Water Street meet. [short pause] John Hogan became the town's postmaster in November 1832. He handed out the mail from a small room walled off inside his log store. The post office stayed here until about July 1834. [short pause] This spring Hogan's ad says his store is one door down from the post office. [short pause] The paper still calls him the postmaster.",
+    "ending:safe-and-well": "[measured] Your letter says you got here safely and you are well. It is folded and sealed, ready for the post office counter on South Water Street.",
+    "ending:come-west": "[measured] Your letter tells about a busy, muddy, fast-growing town and its chances. Your family will read it out loud at home. [short pause] Somebody will be on the next boat.",
+    "ending:write-back": "[measured] Your letter asks for news from home. Now you know what happens to a letter nobody comes to pick up. [short pause] It is ready to send."
+  }
+}

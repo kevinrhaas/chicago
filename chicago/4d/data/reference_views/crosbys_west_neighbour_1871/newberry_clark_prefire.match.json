@@ -1,0 +1,29 @@
+{
+  "structure_id": "crosbys_west_neighbour_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/crosbys_west_neighbour_1871__block_1865_1871.glb",
+  "glb_sha256": "2c8fb8bee89235bd03489b821e76fcbc164f5b6fbc74b033b2d23d3e06d183f5",
+  "camera_sha256": "87fcdd08937576ff7b90ee29c2a1b8509be023db77000af4d4975faf5fb638d2",
+  "photo_sha256": "9bfd642a301ef24df96386d4d85017983318db9f18e63fc5f49af3582c91fa8c",
+  "side_by_side": "docs/RESEARCH/photo-match/crosbys_west_neighbour_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The block's front from the opera house's west wall to its west end (x 650 to 1291), its width and the round-headed entrance in its ground storey, as the Clark album's photograph shows it",
+      "status": "fixed"
+    },
+    {
+      "what": "This camera, solved on the opera house alone, reads the block's storey lines and wall head about 1.3 m lower than the Carbutt stereograph's camera does; the block is built to the stereograph, the nearer and sharper picture, and the two cameras disagree by that much",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The photograph shows shop windows in the ground storey where the stereograph shows sash windows (the two pictures are of different, undated years); the block keeps the stereograph's ground storey, the two pictures disagreeing",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The opera house's blank east party wall shows in the render because the opera house is another record and is not drawn here",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -1,0 +1,23 @@
+{
+ "structure_id": "second_presbyterian_north_block_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_prefire_second_presbyterian",
+ "photo": "../../sources/assets/landmarks_1871_t3918/newberry_clark_prefire_second_presbyterian.jpg",
+ "image_px": [
+  1400,
+  1393
+ ],
+ "principal_px": [
+  700.0,
+  1276.78
+ ],
+ "focal_px": 2000.0,
+ "eye": [
+  -96.73,
+  -41.77,
+  1.6
+ ],
+ "yaw_deg": 82.79,
+ "sky": "overcast",
+ "solve": "The Clark album's photograph of the Second Presbyterian Church, with the camera T-3918 solved for the church (data/reference_views/second_presbyterian_church_1871/newberry_clark_prefire.json: lens, heading and principal point unchanged), moved into this block's frame by the two footprints' origins (this block's origin is the church's north-west corner, 25.05 m north along the church's own frame). Seen through it: the block's south wall rising over the church's nave and north turret, its head a straight line from (75, 818) to (290, 913) that the camera puts at about 25 m on the church's north line, light marks in its top storey at about 15 and 21 m back from the avenue (windows, or the letters of a painted sign too blurred to read), and the front's south corner, dark brick, between the brick building at the photograph's left edge (x 78) and the church's north corner (x 122). Light: soft and even; nothing casts a hard shadow. UNCERTAINTY: high, the church camera's (the church's size rests on its doors' assumed height)."
+}

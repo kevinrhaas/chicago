@@ -1,0 +1,22 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/washington_block_west_of_wabash_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "washington_block_west_of_wabash_1871.jpg",
+ "px": [
+  512,
+  256
+ ],
+ "boards": {
+  "dental": [
+   0.008789,
+   0.017578,
+   0.198242,
+   0.373047
+  ],
+  "florist": [
+   0.21582,
+   0.017578,
+   0.459961,
+   0.357422
+  ]
+ }
+}

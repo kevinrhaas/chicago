@@ -57,7 +57,12 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-3906 with the batch of 2026-11-30: the four gas-lamp street-name sources, with the Union Depot,
 # Stock Yards and clouds records of the same batch, read 336 354; 344 000, the compressed
 # first-open limit unchanged.
-INDEX_BUDGET = 344_000
+# T-3918..T-3920 (2026-11-30): the owner's shared 1871 pictures traced to their originals add thirteen
+# records (the Clark album's Field & Leiter, Second Presbyterian, Crosby's, Grand Pacific and Land
+# Department prints, Greene's Palmer House, the 1866 Jevne & Almini plates, Andreas's Academy
+# engraving, an Edwards trade card) and read 347 404; 352 000, the compressed first-open limit
+# unchanged, nothing cut.
+INDEX_BUDGET = 352_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

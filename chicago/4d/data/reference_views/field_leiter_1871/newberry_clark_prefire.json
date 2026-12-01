@@ -1,0 +1,23 @@
+{
+ "structure_id": "field_leiter_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_prefire_field_leiter",
+ "photo": "../../sources/assets/landmarks_1871_t3918/newberry_clark_prefire_field_leiter.jpg",
+ "image_px": [
+  1400,
+  1412
+ ],
+ "principal_px": [
+  700.0,
+  912.4
+ ],
+ "focal_px": 2450.17,
+ "eye": [
+  -56.76,
+  -19.34,
+  4.34
+ ],
+ "yaw_deg": 67.46,
+ "sky": "overcast",
+ "solve": "Fitted by T-3918 to the C. R. Clark album's photograph 'Chicago pre-fire: Field Leiter & Co.' (the Newberry Library, Midwest MS Clark Box 1 Folder 104), its print cropped from the mount and committed at 1400 x 1412 px. The camera stood across State Street south-west of the store, raised a storey, looking east-north-east: the State Street front runs to the left to its north pavilion, the Washington Street front recedes steeply to the right. A level camera with its principal point at the crop's centre column was solved by least squares, with the ground storey's height and the cornice's height free, on seven points: the corner's foot (857, 1090), its store-front entablature (865, 880) and its cornice (880, 228, taken 0.9 m out on the cornice's projection), the State Street front's north end at the entablature (6, 902) and cornice (10, 335), and the Washington Street front's east end at the entablature (1196, 893) and cornice (1196, 505), with the State Street front held at the plan's 25.5 m. It returns the Washington Street front at 41.9 m against the plan's 41.5 m, the ground storey 4.95 m and the cornice 20.73 m; residuals are under 12 px (the north end's entablature, hidden in trees). The State Street bays read back through it at 2.07 m centres, eleven seen and one behind the telegraph pole. Light: high overcast; the fronts are evenly lit and nothing casts a hard shadow. UNCERTAINTY: moderate; the Washington Street front is seen very obliquely, so its bays are read from the 1870 trade card's count."
+}

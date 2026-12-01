@@ -1,0 +1,9 @@
+{
+  "title": "Shorter pauses before long walks on slower computers",
+  "kind": "fix",
+  "items": [
+    "Long walks across 1812 start sooner.",
+    "Walking or riding across 1871 to a far place starts sooner.",
+    "A small turning ring shows while a slow computer is busy for a moment."
+  ]
+}

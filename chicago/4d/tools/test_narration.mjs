@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -224,7 +224,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 {
   // A refusal part way (credits run out) keeps and indexes what was already voiced.
   const config = loadConfig(), all = await scriptsFor(config);
-  const names = new Map([...Object.values(config.voices), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
+  const names = new Map([...Object.values(config.voices).map(v => (typeof v === 'string' ? v : v.voice)), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
   const work = plan(all, config, { version: 1, clips: {} }, names).todo.slice(0, 3);
   assert.equal(work.length, 3);
   {
@@ -235,6 +235,18 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(r.made.length, 2, 'the two voiced clips are kept');
     assert.match(r.stopped.error, /HTTP 401/);
     assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(out, 'narration/index.json'), 'utf8')).clips).length, 2, 'and indexed for the upload');
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+  {
+    // T-3553: several clips asked for at once, never more than `concurrency`, indexed in plan order.
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'narr-wide-'));
+    let open = 0, most = 0;
+    const slow = async () => { open++; most = Math.max(most, open); await new Promise(r => setTimeout(r, 5)); open--; return new Response(Buffer.alloc(2000), { status: 200 }); };
+    const r = await voice(work, { version: 1, clips: {} }, out, 'k', { fetcher: slow, concurrency: 2 });
+    assert.equal(most, 2, 'two at a time');
+    assert.equal(r.voiced, 3);
+    assert.equal(r.chars, work.reduce((n, s) => n + (s.spoken ?? s.text).length, 0), 'the characters sent');
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(out, 'narration/index.json'), 'utf8')).clips), work.map(s => s.key), 'in plan order');
     fs.rmSync(out, { recursive: true, force: true });
   }
 }
@@ -531,6 +543,64 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(p.state.playing, null, 'heard away from its stop, no closing line follows');
 }
 
+// ---- T-3922: an iPhone back from another app -----------------------------------------------
+// The owner, 2026-11-30: "if I move to an app and back the audio ends … I can click listen and it
+// still does not work". Out of sight the voice is held where it was and goes on on return; a
+// voice the system paused offers Resume; Listen on a silent voice revives it rather than stopping
+// it; a new context (gesture-gate.js renew) moves the voice to a new element at the same moment.
+{
+  const k = await textKey(narrationScripts(jaunt)[1].text);
+  const index = { version: 1, clips: { [k]: { text_sha256: k, file: 'narration/a.mp3' } } };
+  class FakeAudio extends EventTarget { constructor() { super(); this.src = ''; this.paused = true; this.ended = false; this.currentTime = 0; this.readyState = 4; this.plays = 0; this.refuse = false; }
+    play() { if (this.refuse) { const e = Error('no'); e.name = 'NotAllowedError'; return Promise.reject(e); } this.paused = false; this.plays++; return Promise.resolve(); }
+    pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
+    removeAttribute(n) { if (n === 'src') this.src = ''; } load() {} }
+  const doc = new EventTarget(); doc.hidden = false; doc.visibilityState = 'visible';
+  const show = (hidden) => { doc.hidden = hidden; doc.visibilityState = hidden ? 'hidden' : 'visible'; doc.dispatchEvent(new Event('visibilitychange')); };
+  const els = [], bound = new Map();
+  const context = () => ({ state: 'running', createMediaElementSource(e) {
+    assert.ok(!bound.has(e) || bound.get(e) === this, 'a media element is never bound to a second context');
+    bound.set(e, this); return { connect() {}, disconnect() {} }; } });
+  let ctx = context(), wakes = 0;
+  const n = createNarration({ fetcher: async () => new Response(JSON.stringify(index)), location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+    media: () => { const e = new FakeAudio(); els.push(e); return e; }, doc,
+    speech: () => ({ ctx, bus: 'bus', audible: !doc.hidden }), wake: () => { wakes++; } });
+  await n.prepare(jaunt);
+  n.at(jaunt, 'stop', 'john');
+  const first = els.at(-1); first.currentTime = 31;
+  assert.ok(n.state.sounding, 'the stop speaks');
+  // Another app: held where it was, not ended.
+  show(true); first.dispatchEvent(new Event('timeupdate'));
+  assert.equal(n.state.playing, `${jaunt.id}:stop:john`, 'leaving the page holds the voice'); assert.ok(n.state.held); assert.ok(first.paused);
+  show(false);
+  assert.ok(!n.state.held && n.state.sounding, 'back on the page it goes on'); assert.equal(first.currentTime, 31, 'from where it was');
+  // A call: the system pauses it while the page shows; the panel offers Resume.
+  first.pause(); assert.ok(n.paused, 'a pause the system made is shown as paused');
+  assert.ok(n.resume() && n.state.sounding, 'and Resume brings it back');
+  // iOS left the context stuck and the tap made a new one: Listen revives the voice on a new
+  // element at the same moment, rather than stopping it.
+  first.currentTime = 40; ctx.state = 'interrupted';
+  assert.ok(!n.state.sounding, 'a voice on a stopped context is not being heard');
+  ctx = context();
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), true, 'Listen on a silent voice revives it');
+  const second = els.at(-1);
+  assert.notEqual(second, first, 'a new element for the new context'); assert.equal(second.src, 'https://media.test/narration/a.mp3');
+  assert.equal(second.currentTime, 40, 'at the same moment in the clip'); assert.ok(n.state.sounding); assert.equal(wakes, 1);
+  first.dispatchEvent(new Event('ended')); assert.ok(n.state.sounding, 'the old element says nothing more');
+  // Listen on a voice being heard still stops it.
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), false); assert.equal(n.state.playing, null);
+  // A new context with nothing speaking: renew() primes a new element for the next voice.
+  ctx = context(); n.renew(); assert.notEqual(els.at(-1), second, 'renew primes a new element'); assert.ok(n.state.primed);
+  // A revive the browser refuses leaves the voice paused, for Listen or Resume to try again.
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), true); const third = els.at(-1); assert.ok(n.state.sounding, 'Listen starts it');
+  show(true); third.refuse = true; show(false); await new Promise(r => setTimeout(r));
+  assert.ok(n.paused, 'a refused play on return leaves it paused'); assert.match(n.state.error, /Tap Listen/);
+  third.refuse = false; assert.equal(await n.toggle(jaunt, 'stop', 'john'), true); assert.ok(n.state.sounding, 'and Listen brings it back');
+  // Muted while away (the Navigator's mute): the voice ends on return, as it would have.
+  show(true); const audibleNow = n.state; assert.ok(audibleNow.held);
+  n.stop(); show(false); assert.equal(n.state.playing, null);
+}
+
 // ---- T-3812: street talk -----------------------------------------------------------------
 {
   const ST = await import('../renderers/web/js/street-talk.js');
@@ -556,12 +626,51 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   const k = await textKey('Good morning.');
   assert.notEqual(ST.streetKey(k, 'gent'), ST.streetKey(k, 'lady'));
   // The voicer lists each line once, in its voice, when voices.json lists the scene's street talk.
-  const config = { ...loadConfig(), street: ['1904'] };
+  const config = { ...loadConfig(), street: ['1904'], street_variants: [] };
   const street = (await scriptsFor(config, { only: 'street-1904' }));
   const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
   assert.equal(street.length, doc.lines.length);
   assert.ok(street.every(s => s.part === 'street' && s.speaker.startsWith('street:') && s.key.endsWith(`@${s.speaker}`)));
   assert.equal(new Set(street.map(s => s.key)).size, street.length, 'every line its own clip');
+  // T-3553 (1904 accents): each line of a voice with variants is voiced again in each, keyed by
+  // the variant; who speaks in which follows their birthplace, else a second voice by id.
+  {
+    const cv = { ...loadConfig(), street: ['1904'] };
+    const all = await scriptsFor(cv, { only: 'street-1904' });
+    const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
+    const extra = doc.lines.reduce((n, l) => n + streetVariants(cv, l.voice).length, 0);
+    assert.ok(extra > 0); assert.equal(all.length, doc.lines.length + extra);
+    assert.deepEqual(streetVariants(cv, 'manservant'), ['british', 'german', 'irish', 'swedish']);
+    const ir = all.find(s => s.speaker === 'street:maid@irish');
+    assert.equal(ir.spoken, `[Irish accent] ${ir.text}`); assert.equal(ir.key, ST.streetKey(await textKey(ir.text), 'maid@irish'));
+    const rec = cv.voices;
+    assert.equal(B.variantOf('1904', 'x', 'maid', 'irish', rec), 'irish');
+    assert.equal(B.variantOf('1904', 'x', 'manservant', 'scottish', rec), 'british');
+    assert.equal(B.variantOf('1904', 'x', 'maid', 'french', rec), null, 'no French recording: the kind\'s own voice');
+    assert.equal(B.variantOf('1871', 'x', 'maid', 'irish', rec), null, '1871 has its own Irish voices instead');
+    const ladies = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(id => B.variantOf('1904', id, 'lady', 'american', rec));
+    assert.ok(ladies.includes('b') && ladies.includes(null), 'ladies are dealt one of two voices');
+    assert.deepEqual(ST.personVoice({ people: { p: 'maid/irish/irish', q: 'gent//b' } }, 'p'), { voice: 'maid', origin: 'irish', variant: 'irish' });
+    assert.deepEqual(ST.personVoice({ people: { q: 'gent//b' } }, 'q'), { voice: 'gent', origin: null, variant: 'b' });
+  }
+  // T-3553: 1871's Irish and German voices are stock voices with an eleven_v3 accent tag said first;
+  // the clip is still found by the plain words, and a voice without a tag is performed as written.
+  {
+    const c71 = { ...loadConfig(), street: ['1871'] };
+    const s71 = await scriptsFor(c71, { only: 'street-1871' });
+    const irish = s71.find(s => s.speaker === 'street:irish_man'), gent = s71.find(s => s.speaker === 'street:gent');
+    assert.equal(streetTag(c71, 'irish_man'), '[Irish accent]'); assert.equal(streetTag(c71, 'gent'), null);
+    assert.equal(irish.spoken, `[Irish accent] ${irish.text}`); assert.ok(irish.directed);
+    assert.equal(irish.key, ST.streetKey(await textKey(irish.text), 'irish_man'), 'keyed by the words the app shows');
+    assert.equal(gent.spoken, gent.text);
+    assert.equal(B.voiceOf(B.readTeller('workman,irish/m/a38/oirish'), B.VOICES_1871), 'irish_man');
+    assert.equal(B.voiceOf(B.readTeller('woman,german/f/a40/ogerman'), B.VOICES_1871), 'german_woman');
+    assert.equal(B.voiceOf(B.readTeller('gentleman/m/a60/oamerican'), B.VOICES_1871), 'old_gent');
+    assert.equal(B.voiceOf(B.readTeller('woman/f/a50/oamerican'), B.VOICES_1871), 'cook');
+    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), null, 'children are not voiced');
+    assert.match(B.parseLines('irish_man greet | Hi.').problems[0], /no voice irish_man/, '1904 has no Irish voice');
+    assert.deepEqual(B.parseLines('irish_man greet | Hi.', 'x', B.voiceIdsOf('1871')).problems, []);
+  }
   // Picking: their voice, the hour, the season and where they come from.
   const lib = { lines: [
     { id: 'a', voice: 'maid', kind: 'greet', time: 'morning', text: 'Morning.' },
@@ -601,6 +710,96 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.deepEqual(ST.talksFor(lib2, [who('m'), who('c')]).map((x) => [x.talk.id, x.a]), [['milk', 1]], 'the cook is A whichever stands first');
     assert.deepEqual(ST.talksFor(lib2, [who('m2'), who('m')]).map((x) => [x.talk.id, x.a]), [['stairs', 1]], 'of two maids, the first id is A');
     assert.deepEqual(ST.talksFor(lib2, [who('g'), who('c')]), [], 'nothing written for a gentleman and a cook');
+  }
+  // T-3553 (1904 accents): a person whose row names a variant answers in that recording where it
+  // is made, and in the kind's own voice where it is not.
+  {
+    const line = { id: 'g', voice: 'maid', kind: 'greet', text: 'Good day.' };
+    const k = await textKey(line.text);
+    const mkFiles = (withVariant) => ({ 'https://data.test/street/1904.json': { lines: [line], conversations: [], people: { a: 'maid/irish/irish', b: 'maid/french' } },
+      'https://media.test/narration/index.json': { version: 1, clips: { [ST.streetKey(k, 'maid')]: { file: 'narration/plain.mp3' },
+        ...(withVariant ? { [ST.streetKey(k, 'maid@irish')]: { file: 'narration/irish.mp3' } } : {}) } } });
+    for (const [withVariant, who, want] of [[true, 'a', 'irish'], [true, 'b', 'plain'], [false, 'a', 'plain']]) {
+      const files = mkFiles(withVariant);
+      const fetcher = async (u) => new Response(JSON.stringify(files[String(u)] ?? null), { status: files[String(u)] ? 200 : 404 });
+      let el = null;
+      const actor = { id: who, personId: who, e: 1, n: 0, actions: {} };
+      const ctx = { createMediaElementSource: () => ({ connect() {}, disconnect() {} }), createGain: () => ({ gain: { value: 1 }, connect() {}, disconnect() {} }) };
+      const t = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+        humans: { actors: [actor], get: () => actor }, visitor: () => ({ e: 0, n: 0 }), speech: () => ({ ctx, bus: 'bus', audible: true }),
+        media: () => (el = { src: '', paused: true, addEventListener() {}, play() { return Promise.resolve(); }, pause() {} }), random: () => 0 });
+      await t.load(); t.greet(who);
+      assert.equal(el.src, `https://media.test/narration/${want}.mp3`, `${who} (${withVariant ? 'accent recorded' : 'no accent recording'})`);
+    }
+  }
+  // T-3553 (the owner, 2026-11-30: "voice answers and stories from everyone"): whom a person's
+  // words are recorded as; which stories and answers are recorded in which voice, the most heard
+  // first; and a story told aloud paragraph by paragraph while its card is open, only when all of
+  // it is recorded in one voice of theirs.
+  {
+    const street = { people: { a: 'maid/irish/irish', b: 'maid/american', c: 'gent//b', d: 'maid/american' }, own: ['h'] };
+    assert.deepEqual(ST.speakersOf(street, 'a'), ['street:maid@irish', 'street:maid']);
+    assert.deepEqual(ST.speakersOf(street, 'b'), ['street:maid']);
+    assert.deepEqual(ST.speakersOf(street, 'h'), ['h'], 'a person with a voice of their own speaks in it');
+    assert.deepEqual(ST.speakersOf(street, 'zz'), [], 'nobody the street talk does not voice');
+    assert.equal(ST.sayKey('abc', 'street:maid'), ST.streetKey('abc', 'maid'));
+    const lib = {
+      tellers: { a: 'maid/f/oirish', b: 'maid/f', c: 'gentleman/m', d: 'maid/f/a70', h: 'cook/f' },
+      fallback: { m: 'gentleman', f: 'lady' },
+      tales: [{ id: 'sweep', roles: ['maid'], text: ['We sweep.', 'Every day.'] },
+        { id: 'young', roles: ['maid'], age: [null, 30], text: ['I am new here.'] },
+        { id: 'club', roles: ['gentleman'], text: ['The club.'] }],
+      personal: { h: [{ id: 'mine', roles: [], text: ['My own story.'] }] },
+      asks: [{ id: 'q', roles: ['maid'], q: 'Work?', a: ['Hard.'], more: [{ q: 'Why?', a: ['Stairs.'] }] }],
+      ask_wider: {}, personal_asks: {},
+    };
+    const got = talesToVoice(lib, street);
+    const find = (item, speaker) => got.filter((t) => t.item === item && t.speaker === speaker);
+    assert.equal(find('sweep', 'street:maid').length, 2, 'every paragraph, keyed by its own words');
+    assert.equal(find('sweep', 'street:maid')[0].tellers, 3, "the kind's voice counts everyone of the kind, accent or not");
+    assert.equal(find('sweep', 'street:maid@irish')[0].tellers, 1);
+    assert.equal(find('young', 'street:maid')[0].tellers, 2, 'a story is recorded only for those it suits (d is seventy)');
+    assert.equal(find('q.more0', 'street:maid')[0].text, 'Stairs.', 'a follow-up answer too');
+    assert.ok(find('club', 'street:gent@b').length && find('club', 'street:gent').length);
+    assert.equal(find('mine', 'h')[0].text, 'My own story.', 'their own stories in their own voice');
+    assert.equal(find('sweep', 'h').length, 0, 'a cook is not told the maids\' stories');
+    assert.ok(got.every((t, i) => !i || got[i - 1].tellers >= t.tellers), 'the most heard first');
+    assert.deepEqual(talesToVoice(lib, street), got, 'stable');
+    // The player tells it.
+    const keys = {};
+    for (const w of ['We sweep.', 'Every day.', 'I am new here.']) keys[w] = await textKey(w);
+    const index = { version: 1, clips: {
+      [ST.sayKey(keys['We sweep.'], 'street:maid')]: { file: 'narration/s1.mp3' },
+      [ST.sayKey(keys['Every day.'], 'street:maid')]: { file: 'narration/s2.mp3' },
+      [ST.sayKey(keys['We sweep.'], 'street:maid@irish')]: { file: 'narration/i1.mp3' } } };
+    const files = { 'https://data.test/street/1904.json': { lines: [], conversations: [], ...street }, 'https://media.test/narration/index.json': index };
+    const fetcher = async (u) => new Response(JSON.stringify(files[String(u)] ?? null), { status: files[String(u)] ? 200 : 404 });
+    class FakeAudio extends EventTarget { constructor() { super(); this.src = ''; this.paused = true; } play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; } }
+    let el = null, cardOpen = true;
+    const actor = { id: 'a', personId: 'a', e: 1, n: 0, actions: { setTalk() {}, mouth: { say() {}, hush() {} } } };
+    const ctx = { createMediaElementSource: () => ({ connect() {}, disconnect() {} }), createGain: () => ({ gain: { value: 1 }, connect() {}, disconnect() {} }) };
+    const t = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+      humans: { actors: [actor], get: () => actor }, visitor: () => ({ e: 0, n: 0 }), speech: () => ({ ctx, bus: 'bus', audible: true }),
+      busy: (kind) => kind !== 'tell' && cardOpen, media: () => (el = new FakeAudio()), random: () => 0 });
+    assert.equal(await t.speak('a', ['We sweep.', 'Every day.']), true, 'told in the kind\'s voice: the accent has only half of it');
+    t.update(0);
+    assert.equal(el.src, 'https://media.test/narration/s1.mp3');
+    assert.deepEqual(t.state.telling, { person: 'a', paragraph: 0, of: 2 });
+    el.dispatchEvent(new Event('ended'));
+    t.update(0.3);
+    assert.equal(el.src, 'https://media.test/narration/s1.mp3', 'a breath between paragraphs');
+    t.update(0.4);
+    assert.equal(el.src, 'https://media.test/narration/s2.mp3', 'then the next, with the card still open');
+    el.dispatchEvent(new Event('ended'));
+    t.update(1);
+    assert.equal(t.state.telling, null, 'told through');
+    assert.equal(await t.speak('a', ['I am new here.']), false, 'words not recorded are not said');
+    assert.equal(await t.speak('zz', ['We sweep.']), false, 'nor by anyone the street talk does not voice');
+    const pending = t.speak('a', ['We sweep.', 'Every day.']);
+    t.stop();
+    assert.equal(await pending, false, 'a card closed while its telling loads is not told after');
+    assert.equal(t.state.telling, null);
+    cardOpen = false;
   }
   // The player. Nobody speaks to the visitor unasked; two people chatting near them talk a
   // conversation through, turn by turn, each from their own place, quieter further off; and a

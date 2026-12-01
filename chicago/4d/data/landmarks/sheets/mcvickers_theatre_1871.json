@@ -1,0 +1,35 @@
+{
+ "_doc": "T-3920. Painted boards for mcvickers_theatre_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/mcvickers_theatre_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "mcvickers_theatre_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  2048,
+  512
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-missing-five-3920",
+ "note": "The theatre's name as Andreas's engraving (vol. 2, p. 598) letters it along the east side under the cornice, McVICKER'S THEATRE in tall light capitals on the brick; the face and colours are reconstructed. The flag is the 37-star flag of 1867-1877.",
+ "boards": {
+  "mcvickers": {
+   "w_m": 11.2,
+   "h_m": 1.0,
+   "ground": "#6e3426",
+   "letter": "#efe7d2",
+   "shade": "#6e3426",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "McVICKER'S THEATRE",
+     "face": "roman",
+     "size": 0.9
+    }
+   ],
+   "margin_m": 0.03
+  },
+  "flag": {
+   "kind": "us_flag",
+   "w_m": 3.6,
+   "h_m": 2.0
+  }
+ }
+}
