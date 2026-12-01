@@ -548,7 +548,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
+   "history": "The First National Bank's own building, five storeys, its door up a flight of steps in the cut-off corner of State and Washington. The fire partly destroyed it, but its safes and vaults came through unharmed and the bank was back on the corner by 1 January 1872.",
+   "build_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
   }
  ]
 }

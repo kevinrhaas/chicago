@@ -23,7 +23,7 @@
     ],
     "note": "COPIED FROM THE HOUSE IT SERVES (data/structures/tremont_house_1.json, phase frame_1833, 1833-01-01 to 1839-10-27). No source dates this building, because no source mentions it. The stable is taken to stand while the house kept travellers, because keeping a traveller's horse overnight was a priced service of a Chicago tavern from the county's first licences on (the 1831 order below). If the house kept its horses at a livery or a neighbour's barn instead, this range is wrong in the only way that matters: the building was not there. T-1776."
   },
-  "change_note": "A stable behind the Tremont House (the first), sized from the beds the lodging model gives the house and placed on its own ground. T-1776.",
+  "change_note": "A stable behind the first Tremont House, where guests' horses were kept. Its size is reckoned from the house's beds; no source describes it.",
   "placement": {
     "local_e": 662.9,
     "local_n": -66.83,

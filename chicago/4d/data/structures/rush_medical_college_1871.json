@@ -559,7 +559,8 @@
           "geometry": "record_only"
         }
       },
-      "change_note": "Rebuilt T-3888 (2026-11-30) from Andreas's engraving, replacing the massing."
+      "history": "Rush Medical College's new building of 1867 at Dearborn and Indiana Streets, four storeys of brick with two lecture rooms of 625 seats each. It burned in the fire of October 1871.",
+      "build_note": "Rebuilt T-3888 (2026-11-30) from Andreas's engraving, replacing the massing."
     }
   ],
   "land_owner": {

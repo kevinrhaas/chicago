@@ -5886,6 +5886,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_card_history.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_carriage_c02_door.py": {
       "wrote": [],
       "wrote_ignored": []

@@ -456,7 +456,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3924 (2026-11-30): the next front north of the Palmer House on State Street stands in the 1871 scene on the landmark_1871 archetype."
+   "history": "A three-storey block under a pitched slate roof with shop fronts below, next north of the Palmer House on State Street, at the edge of Andreas's engraving of the hotel.",
+   "build_note": "Built T-3924 (2026-11-30): the next front north of the Palmer House on State Street stands in the 1871 scene on the landmark_1871 archetype."
   }
  ]
 }

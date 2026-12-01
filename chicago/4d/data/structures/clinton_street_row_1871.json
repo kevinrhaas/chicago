@@ -1101,7 +1101,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather."
+   "history": "The 'row of buildings north of' the drug store that Fire Marshal Williams saw catch fire several times on the night of 8 October 1871, while St. Paul's church burned across the street.",
+   "build_note": "Built T-3846 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, beside St. Paul's church at Clinton and Mather."
   }
  ]
 }

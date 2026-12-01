@@ -9216,6 +9216,17 @@ selftest "…and each planted fault (no grade, unsourced Attested, too long, a s
 step "every building's card opens with its address once and no id, path or snake_case (T-2636)" \
   node tools/test_fallback_summary.mjs
 
+# The owner, 2026-12-01, of the 1871 ball grounds' Overview ("Built other work (2026-11-30),
+# on Kevin's ruling ..."): "dont put technical dates and my name and talk about rulings ...
+# for buldings you know of you should have at least some history". A phase's builders' log
+# lives in `build_note`, never compiled; its `change_note` and `history` are visitor text.
+# This refuses a work date, the owner's name, a ruling, "other work", a ticket, an id or a
+# path in either, in any sidecar or summary record, or in the lead any card opens on; a
+# history over the front page's three sentences or sixty words; and a card with a history
+# that does not open on it.
+step "every building's Overview opens on its history, never on the work log: no work date, name, ruling or ticket" \
+  node tools/test_card_history.mjs
+
 # T-2662 (prepared ahead of its claim). The Guide's glossary and FAQ, data/guide/: the seven
 # locked terms of design doc section 03 with one-line meanings, and "Is this real?" and "What
 # does Reconstructed mean?". Exactly the locked terms, in order; a meaning at most 15 words, an
