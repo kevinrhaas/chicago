@@ -1,3 +1,11 @@
+## T-3930 — Clipped shrubs carry foliage over a connected interior framework (30 November 2026)
+
+The two reconstructed globe arborvitae at 1824 Prairie exposed long supporting branches wrapped around their outer face after T-3866 removed the opaque green body. Clipped cones, columns, globes and standards now grow and taper their supporting shoots inside the foliage, stopping at the first boundary crossing. Children leave the retained parent. Small shrubs use shorter segments and finer branches; a standard retains its clear stem. Outer foliage clusters are retained, and irregularly turned, overlapping masked sprays give the crown depth without restoring a solid body. Existing planting identities, positions, sizes, evergreen policy, wind and shadow materials remain.
+
+The added regression checks all four forms at four seeds for connected supporting branches and wood beneath the outer foliage band. The existing masks, seasons, settings, upload-release and fire/reset checks remain intact. Actual published walking-height review of both Cunningham shrubs, original Native/preflight, desktop/mobile smoke and applicable movement/upload checks are required before Dev merge; their results belong to T-3930's PR and retained evidence. No physical-GPU speed or photographic-perfection claim is made.
+
+The Water Tower audit preserves the newer T-3870 Clark-photograph correction: bare graded grounds, not Kurz's planned lawn and shrub beds. Current planting supplies no source-supported removal or relocation in this bounded audit. The older flora dossier has a dated addendum acknowledging that correction and T-3895's newer city-lot plant layer. Wider historical placement, weather, close leaf/bark and low-planting work remain open.
+
 ## T-3929 — Ask your own question, answered only from the record (30 November 2026)
 
 The owner, 2026-11-30, of the educators' list: "and ask your own questions too is good". A person's card

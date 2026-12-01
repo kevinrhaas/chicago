@@ -724,7 +724,7 @@ function growSkeleton(spec, arch, rnd) {
   // fixed share of the plant's height drew the taller one's head half again as tall as wide.
   const baseY = arch.headK ? Math.max(H * 0.25, H - crownW * arch.headK)
     : H * arch.crownBase * (0.85 + rnd() * 0.3);
-  const crownH = arch.headK ? H - baseY : Math.max(1, H - baseY);
+  const crownH = arch.headK || arch.core ? H - baseY : Math.max(1, H - baseY);
   const centreY = baseY + crownH * 0.5;
   // The crown drifts a little off the trunk, as an open-grown crown does toward
   // its open side; a leaning tree throws it further.
@@ -745,18 +745,26 @@ function growSkeleton(spec, arch, rnd) {
     const dz = p[2] - off[2];
     return Math.hypot(dx, dz) <= envR(p) * k && p[1] <= H * 1.02;
   };
+  // T-3930: sheared foliage grows over an interior framework. Projecting every
+  // woody node onto the outer clipped face made the small globes into cages.
+  // Stop a growing shoot at its first crossing instead; children then leave
+  // the retained parent, not the former, unpruned branch. The clear foot of a
+  // standard is kept below the head's first foliage band.
+  const woodInside = (p) => p[1] <= baseY + crownH * 0.08 || inside(p, 0.7);
 
   const branches = [];
   const clumps = [];
 
   /** Grow a branch from `start` heading `dir`, `length` metres, radius r0 -> r1. */
   function branch(start, dir, length, r0, r1, order, opts = {}) {
-    const steps = Math.max(2, Math.min(9, Math.round(length / Math.max(0.6, r0 * 7))));
+    const stepMin = arch.core ? Math.min(0.6, Math.max(0.08, Math.min(H, crownW) * 0.16)) : 0.6;
+    const steps = Math.max(2, Math.min(9, Math.round(length / Math.max(stepMin, r0 * 7))));
     const segL = length / steps;
     const pts = [start];
     const rad = [r0];
     let d = norm(dir);
     let p = start;
+    let pruned = false;
     const rise = opts.rise ?? arch.rise;
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
@@ -769,7 +777,18 @@ function growSkeleton(spec, arch, rnd) {
       // Keep inside the crown: a branch that would leave the envelope turns back
       // along it rather than poking a stick into the sky.
       let next = add(p, mul(d, segL));
-      if (order > 0 && !inside(next, 1.04)) {
+      if (arch.core && !woodInside(next)) {
+        let lo = 0, hi = 1;
+        for (let j = 0; j < 12; j++) {
+          const f = (lo + hi) * 0.5;
+          if (woodInside(add(p, mul(sub(next, p), f)))) lo = f; else hi = f;
+        }
+        next = add(p, mul(sub(next, p), lo));
+        if (len(sub(next, p)) > 1e-6) { pts.push(next); rad.push(r1); }
+        pruned = true;
+        break;
+      }
+      if (!arch.core && order > 0 && !inside(next, 1.04)) {
         const out = norm([next[0] - off[0], 0, next[2] - off[2]]);
         d = norm(add(d, mul(out, -0.8)));
         next = add(p, mul(d, segL * 0.7));
@@ -778,14 +797,20 @@ function growSkeleton(spec, arch, rnd) {
       pts.push(p);
       rad.push(lerp(r0, r1, Math.pow(t, 0.9)));
     }
+    if (pruned && pts.length > 1) {
+      let total = 0;
+      const along = [0];
+      for (let i = 1; i < pts.length; i++) { total += len(sub(pts[i], pts[i - 1])); along.push(total); }
+      for (let i = 1; i < rad.length; i++) rad[i] = lerp(r0, r1, Math.pow(along[i] / total, 0.9));
+    }
     const b = { pts, rad, order };
-    branches.push(b);
+    if (pts.length > 1) branches.push(b);
     return b;
   }
 
   /** Children off a branch, at the species' angle, phyllotaxis turning. */
   function children(parent, order, count, angleDeg, lengthK) {
-    if (count <= 0) return [];
+    if (count <= 0 || parent.pts.length < 2) return [];
     const out = [];
     const az0 = rnd() * Math.PI * 2;
     for (let i = 0; i < count; i++) {
@@ -799,9 +824,12 @@ function growSkeleton(spec, arch, rnd) {
       const ang = (angleDeg + (rnd() - 0.5) * 22) * Math.PI / 180;
       const dir = deflect(axis, ang, az0 + i * 2.39996 + (rnd() - 0.5) * 0.6);
       // A child's reach is what is left of the crown in its direction.
-      const toEdge = Math.max(0.4, envR(at) - Math.hypot(at[0] - off[0], at[2] - off[2]));
-      const L = Math.max(0.5, lengthK * (0.55 + rnd() * 0.45) * Math.min(R * 0.9, toEdge * 1.35 + R * 0.25));
-      const r0 = Math.max(0.006, pr * (0.55 + rnd() * 0.15));
+      const toEdge = Math.max(arch.core ? Math.min(0.4, R * 0.18) : 0.4,
+        envR(at) - Math.hypot(at[0] - off[0], at[2] - off[2]));
+      const L = Math.max(arch.core ? Math.min(0.5, H * 0.1, R * 0.25) : 0.5,
+        lengthK * (0.55 + rnd() * 0.45) * Math.min(R * 0.9, toEdge * 1.35 + R * 0.25));
+      const r0 = Math.min(arch.core ? pr : Infinity,
+        Math.max(arch.core ? Math.min(0.006, dbh * 0.025) : 0.006, pr * (0.55 + rnd() * 0.15)));
       out.push(branch(at, dir, L, r0, r0 * 0.28, order));
     }
     return out;
@@ -886,7 +914,8 @@ function growSkeleton(spec, arch, rnd) {
   }
 
   /* the foliage: clumps carried along the outer reach of the finest branches */
-  const terminal = third.length ? [...third, ...second.filter(() => rnd() < 0.5)] : second.length ? second : scaffolds;
+  const terminal = (third.length ? [...third, ...second.filter(() => rnd() < 0.5)] : second.length ? second : scaffolds)
+    .filter((b) => b.pts.length > 1);
   // A clump is never smaller than a near card can carry a spray on (0.7 m), except
   // for the small dune conifers, whose whole crown is a few metres (`clumpMin`).
   const clumpR = Math.max(arch.clumpMin ?? 0.7, R * arch.clump);
@@ -924,7 +953,7 @@ function growSkeleton(spec, arch, rnd) {
   // 1812 shot: leaf clusters hanging in the sky off a crown's side). Each is drawn in along
   // the line to its nearest twig until its sprays reach that twig, so it still fills the
   // shell where it is thin and none hangs apart from the crown.
-  if (shell.length && !arch.core) {
+  if (shell.length) {
     const near = woodIndex(branches.filter((b) => b.order > 0), clumpR * 2);
     for (const c of shell) {
       const w = near(c.at);
@@ -932,11 +961,9 @@ function growSkeleton(spec, arch, rnd) {
       clumps.push(c);
     }
   }
-  // THE SHEARS (T-1881): a clipped plant (`core`) has nothing outside its clipped shape. Its
-  // twigs, grown as any shrub's, reach past it (a 1.5 m ball's half-metre shoots carried leaf
-  // out to 1.3 m from its stem, read in Kevin's phone shot of Pullman's boxed standards as
-  // cards flying loose round the ball); so every twig and leaf mass is cut back inside the
-  // envelope, the masses a little inside it so their cards lie on the clipped face.
+  // THE SHEARS (T-1881): keep leaf centres inside the clipped face so their
+  // sprays do not hang loose beyond it. Supporting wood has already stopped
+  // inside the foliage while growing (T-3930); never wrap it onto the surface.
   if (arch.core) {
     const clip = (p, k) => {
       const y = Math.min(H, Math.max(baseY + crownH * 0.04, p[1]));
@@ -945,14 +972,6 @@ function growSkeleton(spec, arch, rnd) {
       const f = r > lim ? lim / r : 1;
       return [off[0] + dx * f, y, off[2] + dz * f];
     };
-    // the stems too, where they run up into the clipped shape (a ball's splayed stems reach
-    // out of it); a standard's clear stem under its head is left as it grew
-    for (const b of branches) {
-      for (let i = b.order === 0 ? 1 : 0; i < b.pts.length; i++) {
-        if (b.order === 0 && b.pts[i][1] < baseY) continue;
-        b.pts[i] = clip(b.pts[i], 0.97);
-      }
-    }
     for (const c of clumps) c.at = clip(c.at, 0.86);
   }
   return { H, dbh, R, baseY, crownH, centreY, off, branches, clumps, envR };
@@ -1204,10 +1223,11 @@ const BLOOM_SHAPES = {
 /** The pale bark texel a solid bloom is drawn off is about this dark (linear), so its
  *  vertex colour is lifted by this much to come back to the flower's. */
 const BLOOM_FLAT_GAIN = 2.6;
-/** Inner sprays of a sheared plant: [bearings, layers]. Their 64/36/20 triangles
- *  replace the former opaque body's 128/60/40, using the existing leaf batches
- *  and alpha-tested shadows. A `distant` shrub is not drawn at all. */
-const CORE_SPRAYS = { near: [8, 4], mid: [6, 3], far: [5, 2] };
+/** Inner sprays of a sheared plant: [bearings, layers]. Separate overlapping
+ *  leaf masks give a healthy clipped crown depth without an opaque body. Tall
+ *  near columns add bands, rather than stretching one sparse spray over a metre.
+ *  Far keeps its twenty triangles; a `distant` shrub is not drawn at all. */
+const CORE_SPRAYS = { near: [16, 8], mid: [10, 5], far: [5, 2] };
 
 /**
  * T-1934 — A BARE CROWN'S TWIGS AT THE COARSE LEVELS. The `mid` and `far` levels leave
@@ -1591,17 +1611,21 @@ function clippedFoliage(buf, sk, k, colour, [sectors, layers], seed, tile, leafC
   for (let j = 0; j < layers; j++) {
     for (let i = 0; i < sectors; i++) {
       const keep = rnd() < leafCover;
-      const up = (j + 0.3 + rnd() * 0.4) / layers;
+      const up = (j + rnd()) / layers;
       const y = lerp(y0, y1, up);
       const ph = ((i + rnd() * 0.45) / sectors) * Math.PI * 2 + j * 2.39996;
       const radial = [Math.cos(ph), 0, Math.sin(ph)];
       const r = sk.envR([sk.off[0] + radial[0], y, sk.off[2] + radial[2]]) * k * (0.62 + rnd() * 0.35);
       const at = [sk.off[0] + radial[0] * r, y, sk.off[2] + radial[2] * r];
       const turn = ph + (rnd() - 0.5) * 0.8;
-      const side = [-Math.sin(turn), 0, Math.cos(turn)];
-      const along = norm([radial[0] * 0.25, 1, radial[2] * 0.25]);
-      const width = Math.max(sk.R * 0.5, 2 * Math.PI * r / sectors * 1.5);
-      const height = Math.max((y1 - y0) / layers * 1.6, width * 0.8);
+      const across = [-Math.sin(turn), 0, Math.cos(turn)];
+      const lean = 0.15 + rnd() * 0.35;
+      const upright = norm([Math.cos(turn) * lean, 1, Math.sin(turn) * lean]);
+      const roll = (rnd() - 0.5) * 1.3;
+      const side = add(mul(across, Math.cos(roll)), mul(upright, Math.sin(roll)));
+      const along = add(mul(upright, Math.cos(roll)), mul(across, -Math.sin(roll)));
+      const width = Math.max(sk.R * 0.5, 2 * Math.PI * r / sectors * 1.5) * (0.85 + rnd() * 0.3);
+      const height = Math.max((y1 - y0) / layers * 1.6, width * 0.8) * (0.85 + rnd() * 0.3);
       const tint = 0.78 + rnd() * 0.22;
       if (!keep) continue;
       const base = buf.count;
@@ -1969,7 +1993,10 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   const coreSprays = CORE_SPRAYS[lod];
   if (arch.core && clumps.length && coreSprays) {
     const cc = dark.map((v, j) => lerp(v, light[j], 0.5) * LEAF_GAIN * 0.82);
-    clippedFoliage(leaves, sk, arch.core, cc, coreSprays, seed, clumpTile, leafCover, leafScale);
+    const grid = lod === 'near'
+      ? [coreSprays[0], Math.max(coreSprays[1], Math.min(12, Math.ceil(sk.crownH / (sk.R * 0.7))))]
+      : coreSprays;
+    clippedFoliage(leaves, sk, arch.core, cc, grid, seed, clumpTile, leafCover, leafScale);
   }
   // T-2784 — A PRAIRIE SHRUB IN FLOWER (`bloom`, its record's July
   // inflorescence: the rose's pink, New Jersey tea's and meadowsweet's white,
