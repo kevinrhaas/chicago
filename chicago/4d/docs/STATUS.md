@@ -1,3 +1,84 @@
+## T-3943 — A class holds its students' reading age (1 December 2026)
+
+The owner, 2026-12-01: "the class can get certain content ... based on their age", after asking that
+one setting decide the age-level content a person sees. That setting stays Settings › Display ›
+Reading age (`readingChoice`, reading-level.js); a class now caps it. A student in an open class reads
+at no age above the class's year group: grades 3-5 at 8-10, 6-8 at 11-13, 9-10 at 14-15, 11-12 at
+16-17 (`levelOfGroup`); an adult class, or one with no year group, sets no cap. Under a cap, `get`,
+`has` and `top` see only the ages at or below it (the cap itself when the student picked none, since
+none means the words as written, which is 18+), so the Jaunts list shows only those tellings, a card's
+age tabs stop at the cap, and an 18+ telling is never listed, previewed or started (jaunt-preview.js
+`allowed`, which also overrules the Move › 18+ jaunts switch while it lasts). Settings keeps every age
+in the row, dims and disables those above the cap, and says "Set by your class, <name>: ages up to
+<age>." The student's own ages are kept (`own()`) and written to their account as before; the cap is
+never written there, and they come back when the class closes or the student leaves it.
+`myClass` now returns the class's `group`; `classes-view.js` sets the cap whenever the class is read,
+and keeps the last one on the device for the account (`chicago4d.reading.classCap`), so it holds from
+the first frame of the next visit and offline until the class is read again. Checked in the published
+1812 town at 1280×800 and 390×780: a grade 9 student who had picked 16-17 and 18+ sees 14-15 lit,
+16-17 and 18+ dimmed, and none of the year's five 18+ tellings; a reader in no class with the same
+ages sees all five. `tools/test_reading_level.mjs` and `tools/test_classes.mjs` hold it.
+## T-3934 — Classes are for teachers you approve (1 December 2026)
+
+The owner chose "Teachers you approve" on 2026-12-01, asked who should be allowed to make a class. Rights
+by address take a fifth right, `teacher` (`launch-rights.js` RIGHTS), and the classes rule makes a class
+only for `isTeacher()`: the owner, an approved teacher, or an admin. Guide › For teachers › Your classes
+shows **Ask to teach** in place of Make a class to anyone else: their school (required) and a note,
+written to `teaching/<email>` by their own verified address. Once asked, it says when and offers *Take
+the request back*. The launch page's Admin sheet has **Teachers asking** (oldest first, with name,
+school and note): *Approve* grants `teacher`, kept with any rights they had, and removes the request in
+one commit; *Turn down* removes it. The People form gains a Teacher box, and the console's rights boxes
+list it too. Delete my saved data and the console's erasure remove a request (the functions were
+deployed again on 2026-12-01). No email goes out on approval or to the owner on a request: the Admin
+sheet is where they are seen. Classes made before stay with their teachers.
+`tools/test_launch_rights.mjs` holds the request's fields to its rule and the whole flow on a fake
+Firestore; the Firestore emulator ran it for real (`tools/test_launch_rights_emulator.mjs`, 64 checks;
+`tools/test_classes_emulator.mjs`, 76, now approving its teachers first).
+
+From the public site (the owner, 2026-12-01: "can educators request access as an educator on the
+marketing home page?"): the educators page's old "On the way: class accounts" panel, which sent
+teachers to the contact page, is replaced by **Your classes** and **Together in town** (each with a
+picture from the app) and a **Request teacher access** panel. Its button goes to `/4d/#teach`: the
+launch page drops the hash, waits until it knows who is signed in, and opens the Account sheet (sign-in
+first if needed, the sheet kept open after it) on **Teach with 4D Chicago** (`launch-access.js`
+`mountTeach`): the same request as Guide's Ask to teach, or *Take the request back*, or, for a teacher,
+where classes are made. The home page's educators path names classes in place of "a class route".
+
+## T-3780 — Follow the teacher, and classmates in town (1 December 2026)
+
+The owner, 2026-11-30, of the educators' list: "let's close out all the teacher features … do everything
+you can". Two switches, each off until someone turns it on, behind `cloudFeatures`.
+
+**Lead the class.** A class's card (Guide › For teachers › Your classes) has *Together in town*. **Bring
+the class here** writes where the teacher stands (year, e, n, facing, the place's name from the street
+index) to `classes/<id>/live/lead` (`classes.js` `setLead`; one Firestore document, its rule in
+docs/SIGN-IN.md, the teacher writes and members read). Never from the air. A student in the class has
+*Your class* at the top of Jaunts: **Go with my teacher** reads the lead every 10 seconds
+(`class-together.js` `createLeadFollower`) and goes there by Go to's own travel whenever it changes; a lead
+in another year says so and offers *Go to <year>*, a link that arrives with the switch on
+(`?follow=teacher`). About 360 reads a student-hour.
+
+**Classmates in town.** *Open the town to this class* writes the room to the Realtime Database
+(`rooms/<teacher>/<class>`: the switch and the roster's first names, only the teacher writes it). A student
+who turns on **Walk with my class** sends their place about every 2 seconds, only when they moved or
+turned, under the name the room lists (`town/<teacher>/<class>/<year>/<uid>`), and listens to the class's
+places through the database's event stream. Each classmate in the same year is drawn as a person of
+that year (`classmates.js`): a look chosen from their uid out of the visitor-person catalog's own lists
+for the year, walked or run to each new place, set down after a long jump, their first name on a name
+card. No chat, nothing else in a place. Closing the town removes every place. A page closed is taken
+for gone after 30 seconds. The database was created on 1 December 2026 (chicago-61643-default-rtdb, us-central1,
+locked mode, the rules published from `firebase/database.rules.json`), and `firebase.databaseURL` in
+sign-in-config.js names it. With the address empty the card says "Not switched on for this site yet"
+and nothing is sent (docs/SIGN-IN.md § Classmates in town).
+
+Tests: `tools/test_class_together.mjs` (gate) holds the lead, the room and places, the costs (1,800
+writes a student-hour at most; about 200 MB for a class of 30 for an hour at worst), the classmates'
+looks and moves, and the controller (nothing read until pressed). `tools/test_classes.mjs` holds the lead
+to its rule's fields. Run by hand, not in the gate: the Realtime Database rules through its emulator,
+including the event stream between two students (`tools/test_class_together_emulator.mjs`, 30 checks; it
+caught a `numChildren` the rules language does not have), and the lead's Firestore rule through the
+Firestore emulator (`tools/test_classes_emulator.mjs`, 73 checks).
+
 ## T-3930 — The 1871 house lots' gardens move in the wind (1 December 2026)
 
 The 1871 lot layer's garden rows, flower beds and bushes (T-3895, `lots-1871.js`) were the last planting in the city that stood still in a gust. They now take the 1835/1904 kitchen gardens' rooted wind (`garden-wind.js`) on the town's shared gust clock: each card's foot stays on the soil, the bend grows with height squared, bushes' tips move about half as freely as leaves, and Light keeps the bend without tip flutter. Fences, hedges, sheds, rigs and ground pieces are untouched. A hedge caught by the fire in winter now chars as the summer branch already did. `tools/test_lots_1871_wind.mjs` checks the per-vertex bend/tip byte, that only the three plant meshes are patched, and the Light switch. Unverified: no physical-GPU frame time was measured (the change adds vertex work only to the plant cards already drawn, inside the 130/95/60 m plant reach); the reach and 12 m redeal were not re-audited for popping.

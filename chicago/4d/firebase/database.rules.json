@@ -1,0 +1,62 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$t": {
+        "$c": {
+          ".read": "auth != null && (auth.uid === $t || data.child('members').child(auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $t",
+          ".validate": "newData.hasChildren(['town', 'members', 'at'])",
+          "town": {
+            ".validate": "newData.isBoolean()"
+          },
+          "members": {
+            "$uid": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+            }
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "town": {
+      "$t": {
+        "$c": {
+          ".read": "auth != null && root.child('rooms').child($t).child($c).child('town').val() === true && (auth.uid === $t || root.child('rooms').child($t).child($c).child('members').child(auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $t && !newData.exists()",
+          "$year": {
+            ".validate": "$year === '1812' || $year === '1835' || $year === '1871' || $year === '1904'",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($t).child($c).child('town').val() === true && root.child('rooms').child($t).child($c).child('members').child($uid).exists()))",
+              ".validate": "newData.hasChildren(['n', 'e', 'x', 'h', 'at']) && newData.child('n').val() === root.child('rooms').child($t).child($c).child('members').child($uid).val()",
+              "n": {
+                ".validate": "newData.isString() && newData.val().length <= 24"
+              },
+              "e": {
+                ".validate": "newData.isNumber() && newData.val() >= -30000 && newData.val() <= 30000"
+              },
+              "x": {
+                ".validate": "newData.isNumber() && newData.val() >= -30000 && newData.val() <= 30000"
+              },
+              "h": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 360"
+              },
+              "at": {
+                ".validate": "newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

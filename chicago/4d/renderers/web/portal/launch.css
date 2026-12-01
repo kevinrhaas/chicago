@@ -172,6 +172,11 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .account-who p{margin:0 0 6px}
 .account-rights{font:500 11px/1.5 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--screen-ink)}
 .launch-gate:empty{display:none}
+/* T-3934: Ask to teach, in the Account sheet. */
+.account-teach{display:grid;gap:10px;border-top:1px solid var(--edge);padding-top:14px;margin-top:8px}
+.account-teach[hidden]{display:none}
+.account-teach h3{margin:0;font:500 10.5px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+.account-teach button.quiet{justify-self:start}
 .launch-gate .signin{position:static;margin:0;max-width:none;width:auto;box-shadow:none;border:0;padding:0;background:none}
 /* Admin (T-3797): people and their rights. */
 .admin-section{display:grid;gap:10px;border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
@@ -183,8 +188,8 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 .admin-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .admin-row input[type=email],.admin-row input[type=text]{flex:1 1 200px;min-width:0;padding:9px 10px;border:1px solid var(--edge-strong);border-radius:var(--r-control);background:var(--panel-raised)}
 .admin-row label{display:inline-flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
-.admin button.primary{padding:0 14px;min-height:38px;border:1px solid var(--accent);border-radius:var(--r-control);background:var(--accent);color:var(--accent-ink);font:600 11px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-.admin button.quiet{padding:0 10px;min-height:32px;border:1px solid var(--edge-strong);border-radius:var(--r-control);background:transparent;font:500 11px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.admin button.primary,.account-teach button.primary{padding:0 14px;min-height:38px;border:1px solid var(--accent);border-radius:var(--r-control);background:var(--accent);color:var(--accent-ink);font:600 11px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.admin button.quiet,.account-teach button.quiet{padding:0 10px;min-height:32px;border:1px solid var(--edge-strong);border-radius:var(--r-control);background:transparent;font:500 11px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .admin button.quiet.danger{border-color:var(--alert);color:var(--alert)}
 .admin-msg{margin:0;font-size:12.5px;color:var(--ink-dim);min-height:1.2em}
 .admin-people{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:var(--r-control);overflow:hidden}

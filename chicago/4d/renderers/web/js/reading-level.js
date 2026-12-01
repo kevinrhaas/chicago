@@ -23,6 +23,12 @@
  *    words as written) and a tab swaps its text in place. A card with nothing at another
  *    age shows no row: a tab that changes nothing is not a choice.
  *
+ * A CLASS caps the choice (the owner, 2026-12-01: "the class can get certain content ...
+ * based on their age"). While a student is in an open class, `setCap` holds the choice at
+ * the age of the class's year group (`levelOfGroup`): an age above it is not shown, picked or
+ * read, so 18+ never is; an adult class sets none. The student's own ages are kept, and
+ * come back when the class closes or they leave it.
+ *
  * The swap is of text nodes, never of markup: a grade dot, a link or a Find key beside the
  * words stays where it was, and the words as written come back on the tab that holds them.
  */
@@ -45,6 +51,14 @@ export const levelLabel = (id) => LEVELS.find((l) => l.id === id)?.label ?? '';
 /** The age a grade band (data/jaunts/schema.json grade_band) is read at; K-2 reads with 8-10. */
 export const levelOfGrade = (band) => (band === 'K-2' ? '8-10' : LEVELS.find((l) => l.grade === band)?.id ?? '');
 export const gradeOfLevel = (id) => LEVELS.find((l) => l.id === id)?.grade ?? '';
+/** The age a class's year group (js/classes.js YEAR_GROUPS: '3'..'12', 'adult') is held
+ *  at: grades 3-5 read at 8-10, 6-8 at 11-13, 9-10 at 14-15, 11-12 at 16-17. An adult class,
+ *  or one with no year group, holds none (''). */
+export function levelOfGroup(group) {
+  const g = Number(String(group ?? '').trim());
+  if (!Number.isInteger(g) || g < 1 || g > 12) return '';
+  return g <= 5 ? '8-10' : g <= 8 ? '11-13' : g <= 10 ? '14-15' : '16-17';
+}
 /** Ages in ladder order, unknown ones and repeats dropped. */
 export const tidy = (ids) => LEVEL_IDS.filter((id) => (ids ?? []).includes(id));
 
@@ -57,7 +71,13 @@ function local() { try { return globalThis.localStorage ?? null; } catch { retur
 /**
  * The reader's choice. `get()` is the chosen ages in ladder order (empty: none chosen, read
  * everything as written); `top()` the highest of them, or 18+ with none. `set` and `toggle`
- * tell every subscriber, with `from` saying who changed it ('device', 'account', 'reader').
+ * tell every subscriber, with `from` saying who changed it ('device', 'account', 'reader',
+ * 'class').
+ *
+ * Under a class's cap (`setCap`), `get`, `has` and `top` see only the ages at or below it,
+ * and the cap itself when none of the reader's are (so a capped choice is never empty: read
+ * as written would be 18+). `set` and `toggle` change only those ages; the reader's older
+ * ones wait in `own()` for the cap to lift.
  */
 export function createReadingChoice({ storage = local() } = {}) {
   let ages = [];
@@ -71,20 +91,54 @@ export function createReadingChoice({ storage = local() } = {}) {
     }
   } catch { ages = []; }
   const subs = new Set();
+  let capAt = '', capWhy = '';
   const write = () => { try { storage?.setItem(AGES_KEY, JSON.stringify(ages)); } catch { /* a convenience */ } };
+  const within = (id) => !capAt || (rankOf(id) >= 0 && rankOf(id) <= rankOf(capAt));
+  const seen = () => {
+    if (!capAt) return ages.slice();
+    const kept = ages.filter(within);
+    return kept.length ? kept : [capAt];
+  };
+  const tell = (from) => {
+    const now = seen();
+    for (const fn of subs) { try { fn(now.slice(), from); } catch (err) { console.warn('[4D Chicago] reading age', err); } }
+  };
   const api = {
-    get: () => ages.slice(),
-    has: (id) => ages.includes(id),
-    top: () => (ages.length ? ages[ages.length - 1] : WRITTEN),
+    get: () => seen(),
+    has: (id) => seen().includes(id),
+    top: () => { const now = seen(); return now.length ? now[now.length - 1] : WRITTEN; },
+    /** The reader's own ages, those a class's cap is holding back among them. */
+    own: () => ages.slice(),
+    /** The age a class holds the choice at ('' for none), and the class's name. */
+    cap: () => capAt,
+    capWhy: () => capWhy,
+    /** Whether `id` may be picked now. */
+    allows: (id) => within(id),
     set(next, from = 'reader') {
-      const tidied = tidy(next);
+      // The account holds the reader's own ages whole; anyone else, under a cap, changes only
+      // those the cap lets be seen.
+      const tidied = capAt && from !== 'account' ? tidy([...tidy(next).filter(within), ...ages.filter((a) => !within(a))]) : tidy(next);
       if (tidied.join() === ages.join()) return false;
       ages = tidied; write();
-      for (const fn of subs) { try { fn(ages.slice(), from); } catch (err) { console.warn('[4D Chicago] reading age', err); } }
+      tell(from);
       return true;
     },
-    toggle(id, from = 'reader') { return api.set(ages.includes(id) ? ages.filter((a) => a !== id) : [...ages, id], from); },
+    toggle(id, from = 'reader') {
+      if (!within(id)) return false;
+      // From the ages the reader picked, not the cap shown in place of none.
+      const now = ages.filter(within);
+      return api.set(now.includes(id) ? now.filter((a) => a !== id) : [...now, id], from);
+    },
     clear(from = 'reader') { return api.set([], from); },
+    /** Hold the choice at `level` (an age below 18+; anything else lifts the cap). */
+    setCap(level, why = '') {
+      const next = LEVEL_IDS.includes(level) && level !== WRITTEN ? level : '';
+      const name = next ? String(why ?? '').trim() : '';
+      if (next === capAt && name === capWhy) return false;
+      capAt = next; capWhy = name;
+      tell('class');
+      return true;
+    },
     subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
   };
   return api;
@@ -92,9 +146,11 @@ export function createReadingChoice({ storage = local() } = {}) {
 
 let shared = null;
 /** The one choice the page shares (Settings, the Jaunts menu, every card). */
-export function readingChoice() { return (shared ??= createReadingChoice()); }
+export function readingChoice() { return (shared ??= recapped(createReadingChoice())); }
 /** Tests only: a fresh shared choice over the given storage. */
-export function resetReadingChoice(storage) { shared = createReadingChoice({ storage }); return shared; }
+export function resetReadingChoice(storage) { shared = recapped(createReadingChoice({ storage })); return shared; }
+/** A class's cap redraws the open cards' tabs at once, not when each is next drawn. */
+function recapped(choice) { choice.subscribe((_, from) => { if (from === 'class') refreshAll(); }); return choice; }
 
 // ---------------------------------------------------------------------------------------
 // The account: Firestore readers/<uid> { ages: [..], at: ISO }, over REST like visitor-store.
@@ -143,9 +199,11 @@ export async function syncReading({ choice = readingChoice(), account, projectId
     if (res.ok) remote = remoteAges(await res.json());
     else if (res.status !== 404) warn(`the account could not be read (${res.status})`);
   } catch (err) { warn(err?.message ?? 'offline'); }
+  // The reader's own ages go up, never a class's cap of them (own(), where the choice has it).
+  const own = () => (typeof choice.own === 'function' ? choice.own() : choice.get());
   if (remote) choice.set(remote, 'account');
-  else if (choice.get().length) await put(choice.get());
-  choice.subscribe((ages, from) => { if (from !== 'account') void put(ages); });
+  else if (own().length) await put(own());
+  choice.subscribe((_, from) => { if (from !== 'account' && from !== 'class') void put(own()); });
   return { synced: true, from: remote ? 'account' : 'device' };
 }
 
@@ -390,8 +448,20 @@ export function readingTabs(root, { after = null, into = null, choice = readingC
   if (!root.__readingRef) { root.__readingRef = typeof WeakRef === 'function' ? new WeakRef(root) : root; mounted.add(root.__readingRef); }
   const doc = root.ownerDocument ?? globalThis.document;
   const found = levelledIn(root);
-  const ages = cardAges(found);
+  let ages = cardAges(found);
   let row = root.querySelector?.('.reading-tabs') ?? null;
+  // Under a class's cap, the card offers only the ages at or below it (where it has one).
+  if (typeof choice.allows === 'function' && choice.cap?.()) {
+    const kept = ages.filter((a) => choice.allows(a));
+    if (kept.length) ages = kept;
+    if (kept.length === 1 && found.some((f) => f.entry.own !== kept[0])) {
+      if (row) row.remove();
+      root.dataset ??= {};
+      root.dataset.readingAge = kept[0];
+      sayAt(root, kept[0], found);
+      return kept[0];
+    }
+  }
   if (ages.length < 2) {
     if (row) row.remove();
     for (const node of proseNodes(root)) { const original = ORIGINAL.get(node); if (original != null && node.data !== original) node.data = original; }

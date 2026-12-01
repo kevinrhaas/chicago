@@ -450,6 +450,8 @@ step "Share with a class: Google Classroom, Teams, or a link for Canvas or Schoo
   node tools/test_share_class.mjs
 step "Ask your own question answers only with the person's record, word for word, or says the record does not say (T-3929)" \
   node tools/test_own_question.mjs
+step "A class in town together: the teacher leads from the ground, classmates are shown by first name only inside the room the teacher opened, and nothing is sent while off (T-3780)" \
+  node tools/test_class_together.mjs
 step "Jaunt reflections use only cited visited claims across all reading bands (T-3656)" \
   node tools/test_jaunt_understanding.mjs
 step "Make your case: every case table row uses its telling's cited claims, refuses gaps, saves only on request (T-3663, T-3678)" \
