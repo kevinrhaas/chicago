@@ -121,7 +121,7 @@ sun.set_actor_label('Slice_Sun')
 light = sun.light_component
 light.set_mobility(unreal.ComponentMobility.MOVABLE)
 # Physical daylight: a clear-sky sun of about 75,000 lux, with exposure held at
-# EV100 13 below (a shaded street under a clear sky), so shade reads as deep as it does outdoors instead of
+# EV100 12.5-14.5 below (a camera's range from shaded street to open sun), so shade reads as deep as it does outdoors instead of
 # auto-exposure lifting it.
 light.set_intensity(75000.0)
 light.set_editor_property('light_source_angle', 0.53)
@@ -140,8 +140,8 @@ post.set_actor_label('Slice_Exposure')
 post.set_editor_property('unbound', True)
 pp = post.get_editor_property('settings')
 for k, v in (('override_auto_exposure_method', True), ('auto_exposure_method', unreal.AutoExposureMethod.AEM_HISTOGRAM),
-             ('override_auto_exposure_min_brightness', True), ('auto_exposure_min_brightness', 13.0),
-             ('override_auto_exposure_max_brightness', True), ('auto_exposure_max_brightness', 13.0),
+             ('override_auto_exposure_min_brightness', True), ('auto_exposure_min_brightness', 12.5),
+             ('override_auto_exposure_max_brightness', True), ('auto_exposure_max_brightness', 14.5),
              ('override_auto_exposure_bias', True), ('auto_exposure_bias', 0.0)):
     pp.set_editor_property(k, v)
 post.set_editor_property('settings', pp)
