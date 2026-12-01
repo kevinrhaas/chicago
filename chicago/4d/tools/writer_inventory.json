@@ -2617,6 +2617,19 @@
       "measured": "2026-12-01",
       "finding": "Reproduces: a bare write rewrote data/context/1871/river_front_1871.json and river_work_spots.json with identical bytes (sha256 08e86ed2 and 39ed3ea0 both runs) and left git status unchanged; a deliberately perturbed output (census.south_water_fronts) failed --check, and the bare write repaired it byte-exact (--check then passed).",
       "placed": "Reads data/context/1871.json, the 1871 plan, street_walls.json, data/landmarks/1871.json and the e1871_prefire heightfield; writes river_front_1871.json and river_work_spots.json, which nothing else derives from. Its slot is after the 1871 city emit, build_1871_street_walls.py and build_landmarks; settle that order before it joins the manifest (T-3947)."
+    },
+    "elevators_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-01",
+      "finding": "Reproduces: two bare writes rewrote the ten data/structures/*elevator*_1871.json records with identical bytes (sha256 e40093ab both runs) and left git status unchanged; galena_elevator_1871.json cut to its first 3000 bytes made --check exit 1 and the bare write restored the same bytes. T-3946.",
+      "placed": "Reads data/context/1871/plan.json (rivers), the 1871 datum and the landmark_1871 archetype's parameter reader; writes the ten elevator records, from which compile_scene derives their sidecars and landmark_1871_emit their GLBs, so its slot is before those two."
+    },
+    "photo_1871_textures.py": {
+      "placement": "not_derivable",
+      "write_mode": "(bare)",
+      "measured": "2026-12-01",
+      "finding": "Cannot rebuild in the tree: the bare write reads the CC0 originals kept outside the repository ($PHOTO_1871_ORIGINALS, the evidence tree), so a clean clone has nothing to rebuild from; --check only re-hashes the committed maps against the SHA-256 their material.json records, and writes nothing. T-3951."
     }
   }
 }
