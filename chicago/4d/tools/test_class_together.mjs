@@ -224,6 +224,8 @@ for (const year of catalog.years) {
     const outfits = wardrobe(catalog, 'outfits', year, choice.sex).map((o) => o.asset);
     assert.ok(outfits.includes(asset), `${year}: dressed only from the year's own wardrobe`);
     assert.equal(personRecord(choice, year, catalog).looks.grade, 'reconstructed');
+    assert.equal(choice.age, 'young', `${year}: a classmate is drawn at the youngest age`);
+    assert.equal(choice.facial, 'none', `${year}: and clean-shaven`);
     looks.add(JSON.stringify([choice.sex, asset, choice.complexion, choice.hair_colour]));
   }
   assert.ok(looks.size >= 6, `${year}: a class does not look alike (${looks.size} of 12)`);

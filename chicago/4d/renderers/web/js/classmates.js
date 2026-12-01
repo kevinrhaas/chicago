@@ -32,12 +32,16 @@ export function seededRandom(key) {
   };
 }
 
-/** The person a classmate is drawn as in `year`: a choice from the year's own lists, by uid. */
+/** The person a classmate is drawn as in `year`: a choice from the year's own lists, by uid,
+ * at the youngest age and clean-shaven (they are students). */
 export function classmateChoice(uid, year, catalog) {
   const rand = seededRandom(`classmate:${uid}`);
   const sexes = (catalog?.sexes ?? []).map((s) => s.id);
   const sex = sexes.length ? sexes[Math.floor(rand() * sexes.length) % sexes.length] : undefined;
-  return randomChoice(normalChoice({ sex }, catalog), year, catalog, rand);
+  const choice = randomChoice(normalChoice({ sex }, catalog), year, catalog, rand);
+  // A classmate is a student: the youngest age the catalog draws, and no beard or moustache.
+  const youngest = [...(catalog?.ages ?? [])].sort((x, y) => (x.years ?? 99) - (y.years ?? 99))[0];
+  return { ...choice, ...(youngest ? { age: youngest.id } : {}), facial: 'none' };
 }
 
 /** How a drawn classmate gets to a new place: 'jump', 'walk' (with a speed) or 'turn'. */
