@@ -139,13 +139,15 @@
         <p id="arrival-timestream-say" class="visually-hidden" aria-live="polite"></p>
         <p class="arrival-now" aria-hidden="true"><b id="arrival-now-year" class="arrival-now-year"></b><span id="arrival-headline" class="arrival-headline" data-str="arrival.title.0">Preparing your arrival</span></p>
       </div>
-      <!-- T-3889: the machine's own measurements, kept but quieter (owner: "a little less important
-           … scrolling green screen"): the status log, the loading card, the payload / link / ETA /
-           years-to-go strip and the device meter, on one small phosphor screen that crawls. -->
+      <!-- T-3889: the machine's own measurements on one small phosphor screen. Owner 2026-12-01:
+           payload / link / ETA / years-to-go and the device meter stay put the whole time; only the
+           machine's specs under the meter crawl; the status log and loading card are gone (kept
+           hidden so the boot's code still has its hooks). -->
       <div class="arrival-crt">
-        <div class="arrival-crt-roll">
+        <div class="arrival-crt-gone" hidden>
           <ol id="arrival-log" class="arrival-log" aria-hidden="true"><li></li><li></li><li></li></ol>
-          <p id="arrival-card" class="arrival-card" aria-live="polite" data-str="arrival.card.default">Drawing on previously researched sources</p>
+          <p id="arrival-card" class="arrival-card" data-str="arrival.card.default">Drawing on previously researched sources</p>
+        </div>
           <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
             <div><dt data-str="arrival.readout.payload">Payload</dt><dd data-read="bytes">— MB</dd></div>
             <div><dt data-str="arrival.readout.link">Link</dt><dd data-read="rate">— MB/s</dd></div>
@@ -158,10 +160,11 @@
                (graphics, shared memory, memory, cores) and what this device will draw. -->
           <div id="arrival-device" class="arrival-device" data-state="reading" role="group" aria-label="This device">
             <p class="arrival-device-head" aria-hidden="true"><span data-str="arrival.device.head">This device</span><span class="arrival-device-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b data-dev="score">··</b><em data-dev="grade" data-str="arrival.device.reading">Reading</em></p>
-            <p class="arrival-device-line" data-dev="assess" aria-hidden="true"></p>
-            <p class="arrival-device-line arrival-device-setup" data-dev="setup" aria-hidden="true"></p>
+            <div class="arrival-crt-window"><div class="arrival-crt-roll">
+              <p class="arrival-device-line" data-dev="assess" aria-hidden="true"></p>
+              <p class="arrival-device-line arrival-device-setup" data-dev="setup" aria-hidden="true"></p>
+            </div></div>
           </div>
-        </div>
       </div>
     </div>
     <p class="gate-sub" id="gate-sub" aria-live="polite" hidden data-str="arrival.sub.loading">Loading the scene…</p>

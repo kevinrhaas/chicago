@@ -467,27 +467,32 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
   background: currentColor; animation: arrival-blink 1s steps(1, end) infinite;
 }
 
-/* T-3889: the machine's measurements on a small green screen that crawls: the log, the loading
-   card, the readout and the device meter, quieter than the stream above (owner: "a little less
-   important … scrolling green screen"). The screen is a fixed height; its roll scrolls down to
-   its foot and back, slowly, so every line comes by. Same phosphor as the stream (the skin's). */
+/* T-3889: the machine's measurements on a small green screen, quieter than the stream above.
+   Owner 2026-12-01: the readout and the device meter hold still; only the device's spec lines
+   crawl, in a short window under the meter, down to their foot and back. Same phosphor. */
 .arrival-crt {
-  --crt-h: 60px;
-  position: relative; height: var(--crt-h); overflow: hidden; border-radius: calc(var(--r-control, 4px) + 2px);
+  --crt-h: 26px;
+  position: relative; display: grid; gap: 4px; padding: 6px 10px 7px; border-radius: calc(var(--r-control, 4px) + 2px);
   background: color-mix(in srgb, var(--screen, #07130F) 92%, #000); color: var(--screen-ink, #8CF5A8);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 0 0 1px var(--edge);
   font: 400 9.5px/13px var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase;
   text-shadow: 0 0 6px color-mix(in srgb, var(--screen-ink, #8CF5A8) 45%, transparent); opacity: .86;
 }
 .arrival-crt::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px),
-    linear-gradient(color-mix(in srgb, var(--screen, #07130F) 85%, #000), transparent 22%, transparent 78%, color-mix(in srgb, var(--screen, #07130F) 85%, #000));
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px);
 }
-.arrival-crt-roll { display: grid; gap: 4px; padding: 6px 10px 8px; animation: arrival-crawl 24s ease-in-out infinite alternate; }
+.arrival-crt-gone[hidden] { display: none; }
+.arrival-crt-window { position: relative; height: var(--crt-h); overflow: hidden; }
+.arrival-crt-window::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--screen, #07130F) 85%, #000), transparent 30%, transparent 70%, color-mix(in srgb, var(--screen, #07130F) 85%, #000));
+  opacity: .7;
+}
+.arrival-crt-roll { display: grid; gap: 2px; animation: arrival-crawl 14s ease-in-out infinite alternate; }
 @keyframes arrival-crawl {
-  0%, 10% { transform: translateY(0); }
-  90%, 100% { transform: translateY(calc(-100% + var(--crt-h))); }
+  0%, 15% { transform: translateY(0); }
+  85%, 100% { transform: translateY(min(0px, calc(-100% + var(--crt-h)))); }
 }
 .arrival-crt :is(dt, dd, p, li, em, b, span) { color: inherit; }
 .arrival-log { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 13px; overflow: hidden; }
@@ -565,7 +570,6 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
   .arrival-screen { height: 170px; padding: 10px 12px 9px; font-size: 10.5px; }
   .arrival-headline { font-size: 12px; }
   .arrival-now-year { font-size: 14px; }
-  .arrival-crt { --crt-h: 54px; }
   .arrival-readout { gap: 0 10px; }
 }
 

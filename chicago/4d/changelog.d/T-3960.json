@@ -1,0 +1,9 @@
+{
+  "title": "The loading screen keeps its download numbers in view",
+  "kind": "change",
+  "items": [
+    "Payload, link, ETA, years to go and the device meter now stay put; only the device's specs scroll.",
+    "The scrolling status lines are gone.",
+    "The launch page heading reads Temporal Observatory, and 1871 is The Great Fire."
+  ]
+}
