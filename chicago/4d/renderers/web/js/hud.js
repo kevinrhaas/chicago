@@ -25,6 +25,7 @@ import { t as str } from './strings/index.js';
 import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
+import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 // T-2649: the colouring and the hidden set are kept in the Confidence view's one record,
 // beside its looks, so all three carry to the next page and year together.
 import { readChoices, keepChoices } from './confidence-store.js';
@@ -635,6 +636,7 @@ export function createHud({
   }
   // T-3743: the Report a bug key's switch, last in Show › On screen. Built here, not in
   // index.html, for the same 64 KiB door floor as the row above.
+  let ringRows = null;
   function bugKeyRow() {
     const group = $('row-look-tag-hold')?.parentElement;
     if (!group || $('s-bug-key')) return;
@@ -750,6 +752,20 @@ export function createHud({
   wireToggle('s-today-view', 'todayView');
   wireToggle('s-look-tag', 'lookTag');
   wireToggle('s-name-cards', 'nameCards');
+  // T-3939: Display › Map ring, the ring of keys round the map (js/instrument-ring.js): which keys,
+  // in what order, and whether a key that only shows in some places dims there. Under Appearance,
+  // in Display, which the simple card has too (Show waits for Expert mode, T-3897): the owner
+  // wants the ring "fully customizable by the user". Report a bug's switch is its row (it was the
+  // last row of Show › On screen, T-3743) and keeps its own setting.
+  ringRows = ringSettings({ doc, after: $('s-machine'),
+    list: ringList(settings.ring, { bugKey: settings.bugKey }),
+    change: (list, id) => {
+      settings.ring = ringValue(list);
+      const bug = list.find((x) => x.id === 'bug')?.on !== false;
+      if (id === 'bug' && bug !== (settings.bugKey !== false)) { settings.bugKey = bug; onSetting?.('bugKey', bug); }
+      onSetting?.('ring', settings.ring);
+      store(SET_KEY, JSON.stringify(settings));
+    } });
   bugKeyRow();
   wireToggle('s-bug-key', 'bugKey');
   cloudsRow();
