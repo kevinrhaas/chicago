@@ -550,6 +550,8 @@ step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs 
   node tools/test_tree_phenology.mjs
 step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
   node tools/test_tree_motion.mjs
+step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
+  node tools/test_lots_1871_wind.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
