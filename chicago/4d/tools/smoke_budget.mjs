@@ -797,6 +797,8 @@ const COVERAGE = [
   ['tools/tunnel_shots_1871.mjs', NONE, 'a render diagnostic of the 1871 tunnels (T-3887)'],
   // The fort's burning (T-3553) and the city's share these flames; a jaunt stage loads them.
   ['renderers/web/js/fort-fire.js', [15], 'the flames, smoke and sparks a jaunt stage burns with'],
+  // T-3553 (2026-11-30): the blockhouse guns a jaunt stage runs out; only a stage with `guns` loads them.
+  ['renderers/web/js/fort-guns.js', [15], 'the blockhouse guns a jaunt stage runs out and lays (T-3553): test_jaunt_stage.mjs'],
 ];
 
 /** T-1519 — WHERE A MODULE'S CHECKS ACTUALLY ARE, read off the gate rather than

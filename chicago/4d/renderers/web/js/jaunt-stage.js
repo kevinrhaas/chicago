@@ -76,6 +76,9 @@
  * them and shuts behind them; one shown at such a door comes out of it, the door opening first.
  * A stage's `open_gates` (fort-gates.js ids, `<structure>:<side>`) stand open while it plays,
  * through `gates.open(ids)`, which gives back how to shut them again.
+ * A stage's `guns` (the owner, 2026-11-30: "you talk about how cannons are pointed and I don't see
+ * cannons") are the fort's, run out of their blockhouse ports while it plays (`guns.show(specs)`,
+ * fort-guns.js): each port's lid swings up at its `t`, the gun runs out and is laid on its `aim`.
  * A `cross` beat seats a castmate in a drawn boat that crosses on its own (`boats.carry(id)`,
  * crossings.js), and they stand up on the far bank; a `borne` beat lays the dead on a bier
  * (`bier()`, stage-props.js) carried at the hands of the castmates named, front pair first, and
@@ -237,7 +240,7 @@ export function stageLength(stop, { walkSpeed = 1.3 } = {}) {
  * tier now; `eye()` the eye (a world Vector3) each figure is updated from.
  */
 export function createJauntStage({ humans, parent = null, resolve = () => null, tier = () => 'full', eye = () => null, teams = null, fight = null, blood = null, fire = null, view = () => null,
-  doors = () => null, gates = null, boats = null, bier = null, horses = null, goods = null, burning = null } = {}) {
+  doors = () => null, gates = null, boats = null, bier = null, horses = null, goods = null, burning = null, guns = null } = {}) {
   let stopKey = null, stop = null, cast = [], clock = 0, playing = false;
   // T-3553: let go as its people go (drain): nobody shown again, the stage gone once all are in or out of sight.
   let draining = null;
@@ -250,6 +253,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
   let stills = [];
   // The burning of the fort (fort-fire.js createFortFire): made the first time a stop has a `fire`.
   let burn = null;
+  // T-3553: the fort's guns a stage runs out of their ports (fort-guns.js), let go with it.
+  let gunPlay = null;
   // Adults jaunts: the guns' flash and smoke (human-fight.js createFightFx), made once.
   const fx = fight?.createFightFx && parent ? fight.createFightFx(parent) : null;
   // ... and their blood (human-blood.js createBloodFx), made once too.
@@ -271,12 +276,12 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       const own = real?.instance ?? resolve(c.person)?.instance ?? null;
       if (!own) return null;
       return { instance: { ...own, ...base, id: `stage:${stopKey}:${i}:${c.person}`, scene: own.scene, person_id: c.person, placement,
-        appearance: { ...own.appearance } }, person: real?.person ?? resolve(c.person)?.person ?? null };
+        appearance: { ...own.appearance, ...(c.paint ? { paint: c.paint } : {}) } }, person: real?.person ?? resolve(c.person)?.person ?? null };
     }
     if (c.extra && c.dress) {
       return { instance: { ...base, id: `stage:${stopKey}:${i}:${c.extra}`, scene: String(c.scene ?? ''), placement,
         appearance: { asset_id: c.dress, ...(c.dress_of ? { dress_of: c.dress_of } : {}), ...(c.wear !== undefined ? { wear: c.wear } : {}),
-          ...(c.look ? { look: c.look } : {}) }, provenance: null }, person: null };
+          ...(c.look ? { look: c.look } : {}), ...(c.paint ? { paint: c.paint } : {}) }, provenance: null }, person: null };
     }
     return null;
   }
@@ -436,6 +441,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     }
     const open = Array.isArray(next.stage?.open_gates) ? next.stage.open_gates.filter((id) => typeof id === 'string') : [];
     if (open.length && gates?.open) { try { shutGates = gates.open(open); } catch { shutGates = null; } }
+    if (Array.isArray(next.stage?.guns) && next.stage.guns.length && guns?.show) { try { gunPlay = guns.show(next.stage.guns); gunPlay.update(0); } catch { gunPlay = null; } }
     askedLoad = -Infinity;
     if (next.stage?.fire && fire?.create) {
       try { burn ??= fire.create(); burn.start(next.stage.fire, { camera: view() }); } catch { burn = null; }
@@ -460,6 +466,8 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     stills = [];
     try { shutGates?.(); } catch { /* gone already */ }
     shutGates = null;
+    try { gunPlay?.clear(); } catch { /* gone already */ }
+    gunPlay = null;
     fx?.clear();
     gore?.clear();
     burn?.clear();
@@ -934,6 +942,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         const cam = view();
         if (draining.t > DRAIN_MAX_S || cast.every((m) => outOfSight(m, at, cam))) { teardown(); stopKey = null; return; }
       }
+      gunPlay?.update(clock);
       fx?.update(step);
       if (gore) { gore.visible = shown; gore.update(step); }
       if (burn?.active) { burn.holdTorch(!!stop?.stage?.fire?.visitor && playing); burn.update(playing ? step : 0, view()); }
@@ -946,6 +955,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
         ...(m.arm && m.arm !== 'none' ? { arm: m.arm, armed: !!m.weapon?.visible, act: m.actor.actions?.fight?.act ?? null } : {}),
         ...(m.load ? { carry: m.load.kind, carried: !!m.goods?.visible, held: m.actor.actions?.carrying ?? null } : {}) })),
         props: stills.length,
+        ...(gunPlay ? { guns: gunPlay.state(clock) } : {}),
         smoke: fx?.count ?? 0,
         doors: cast.filter((m) => m.door || m.emerging).map((m) => ({ door: (m.door ?? m.emerging).p.id, swing: +((m.door ?? m.emerging).p.swing ?? 0).toFixed(2),
           who: m.c.person ?? m.c.extra, out: !!m.emerging })),

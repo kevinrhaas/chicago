@@ -48474,3 +48474,23 @@ a conical hood.
 **How to resolve:** nothing to resolve in the sources; it is a rendering of the accounts' light.
 **Ticket:** T-3869.
 **Recorded:** 2026-11-29.
+
+### L-1812-fort-guns — The first fort's guns run out of their blockhouse ports at the council of 12 August 1812
+
+**Decision:** the owner, 2026-11-30, on the battle jaunt's council stop: *"In the jaunt you talk about how cannons are pointed and I don't see cannons"*. While the stop plays (every telling, students and 18+), the lids of three ports swing up, a gun runs out of each and is laid (`stage.guns`, `renderers/web/js/fort-guns.js`).
+**What is attested:** that the officers 'took command of the block-houses which overlooked the esplanade on which the council was held, opened the port-holes, and pointed the cannon so as to command the whole assembly' (Wau-Bun, ch. XVIII); that of the two blockhouses 'one containing two small cannon, the other containing one, stood at the northwestern and southeastern corners' (Quaife 1913, ch. VI, after Cooper and Whistler's draught, whose index lists '2 Port Holes for Cannon'); and that Robert Dickson found 'two brass cannon' at the burned fort in March 1813 (Quaife, ch. IX).
+**What is reconstructed:** that the north-west blockhouse held the two (the order of Quaife's sentence, not a statement); the guns' size and make (a light brass three-pounder of the period, 1.37 m from base ring to muzzle, its reinforces and muzzle swell turned in the usual way); the truck carriage; where each port is (low in the upper storey's west wall, two in the north-west blockhouse over the council and one in the part of the south-east blockhouse's west wall that stands beyond the south pickets, laid along the south front, since from there the council ground is behind the fort); the port's size and its plank lid hinged at the top; how far a gun stands out of it; the moment each is run out, early in the stop (the officers took the blockhouses as soon as Heald had gone out); and where each is laid. No drawing of either blockhouse shows a port. At other stops the ports are shut and not drawn.
+**How to resolve:** a drawing or description of the blockhouses' gun ports, or a return of the fort's ordnance by calibre, puts the ports and the guns right.
+**Ticket:** T-3553.
+**Review:** `docs/RESEARCH/jaunt-stage-1812-3553/scenes.py` (council_guns), `renderers/web/js/fort-guns.js`, `node tools/test_jaunt_stage.mjs`.
+**Recorded:** 2026-11-30 (T-3553).
+
+### L-1812-face-paint — Faces blackened on 15 and 16 August 1812: how far each laid it on, and the vermilion some add
+
+**Decision:** the owner, 2026-11-30: *"at the end and during the march you talk about how people blackened their faces and they don't show with blackened faces"*. A jaunt stage's castmate may wear paint on the face (`paint`, `renderers/web/js/human-skin.js` FACE_PAINT), in every telling.
+**What is attested:** that Wells 'had blackened his face before leaving the garrison, in token of his impending fate' (Wau-Bun, ch. XIX), so he wears it at every stop of the 15th; that the party from the Wabash, 'On arriving at Chicago ... blackened their faces, and proceeded towards the dwelling of Mr. Kinzie', and came 'first to this house [Ouilmette's], in their search for prisoners' (ch. XIX), so the searchers there wear it too; Billy Caldwell's question to them, 'Why have you blackened your faces? Is it that you are mourning for the friends you have lost in battle?' (black for war and for mourning); and that Margaret Helm knew Black Partridge on the field 'in spite of the paint with which he was disguised' (her story, Wau-Bun), so the 18+ telling, which stages him there, paints him.
+**What is reconstructed:** the paint's make (charcoal in grease, a dull near-black with a little sheen); how far each laid it on (the whole face from the hairline to under the chin and back to before the ears, or finger-laid in strokes with skin between, or above the mouth only); the vermilion some of the party add, a bar under each eye or a band across the brow, so no two of them wear it alike (the owner, 2026-11-08: Native people must not look identical; vermilion was among the trade paints the factory gave out, 'blankets, broadcloths, calicoes, paints'); Black Partridge's colours, which are not said; its rough edges. Paint is on the face only.
+**How to resolve:** an account of how the party or Wells painted, or of Black Partridge's paint that day, puts the patterns right.
+**Ticket:** T-3553.
+**Review:** `docs/RESEARCH/jaunt-stage-1812-3553/scenes.py` (paint_faces), `renderers/web/js/human-skin.js` (FACE_PAINT), `node tools/test_jaunt_stage.mjs`.
+**Recorded:** 2026-11-30 (T-3553).

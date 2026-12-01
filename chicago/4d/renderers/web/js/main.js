@@ -7455,7 +7455,7 @@ async function boot() {
     // T-3627: a stop's stage and what it plays with load with the outing, not with the town:
     // the cast (jaunt-stage.js), the adults jaunts' weapons and motions (human-fight.js) and
     // wounds (human-blood.js), the burning of the first fort (fort-fire.js) and the bier.
-    import('./jaunt-stage.js'), import('./human-fight.js'), import('./human-blood.js'), import('./fort-fire.js'), import('./stage-props.js'),
+    import('./jaunt-stage.js'), import('./human-fight.js'), import('./human-blood.js'), import('./fort-fire.js'), import('./stage-props.js'), import('./fort-guns.js'),
     // What the list's own modules import, so they arrive in the same round, not one after another.
     import('./jaunt-menu.js'), import('./jaunt-journal.js'), import('./jaunt-understanding-view.js')])
     .then((mods) => { jauntsModule = mods[1]; return mods; })
@@ -7500,7 +7500,7 @@ async function boot() {
   }
   function ensureJaunts() {
     return jauntReady ??= loadJauntModules()
-      .then(([preview, runtime, panel, estimates, context, cards, voices, pace, { createJauntStage }, humanFight, humanBlood, { createFortFire }, { createBier, createGoods, createCord, createMattress, GOODS }]) => {
+      .then(([preview, runtime, panel, estimates, context, cards, voices, pace, { createJauntStage }, humanFight, humanBlood, { createFortFire }, { createBier, createGoods, createCord, createMattress, GOODS }, { createFortGuns }]) => {
       useFightMotions(humanFight); // every hand in town takes the fight motions up
       const resolveJaunt = target => {
         const resolved = destinations.resolve(target);
@@ -7801,6 +7801,9 @@ async function boot() {
               bier: createBier,
               // T-3814: the goods the Great Fire's people carried, wagons' loads and things set down.
               goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+              // T-3553: the fort's guns run out of their blockhouse ports (fort-guns.js), as a stop's words say.
+              guns: { show: (specs) => (api.fortGuns ??= createFortGuns({ parent: scene3d, registry: loaded.registry, buildings,
+                groundAt: (e, n) => terrain.surfaceHeight(e, n) })).show(specs) },
               gates: { open: (ids) => {
                 const opened = fortGates.gates.filter((g) => ids.includes(g.id) && g.state === 'closed');
                 for (const g of opened) { g.actions.closed[0].steps[0].run(1); g.state = 'open'; }

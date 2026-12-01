@@ -438,6 +438,20 @@ class Compiler:
                     sides = sides.get('value') if isinstance(sides, dict) else sides
                     if sides is not None:
                         require(side in sides, f'{stop["id"]}: {sid} has no {side} gate to open')
+                # T-3553 (2026-11-30): the guns a stage runs out stand at a port of a structure of this
+                # scene with an upper storey, each port once, within reach like any castmate.
+                ports = set()
+                for g in stage.get('guns', []):
+                    self.resolve({'kind': 'structure', 'id': g['structure']})
+                    attrs = (self.refs['structure'].get(g['structure']) or {}).get('attributes') or {}
+                    storeys = attrs.get('stories'); storeys = storeys.get('value') if isinstance(storeys, dict) else storeys
+                    require((storeys or 1) >= 2, f'{stop["id"]}: {g["structure"]} has no upper storey for a gun')
+                    port = (g['structure'], g['face'], round(g['along'], 1))
+                    require(port not in ports, f'{stop["id"]}: two guns at one port of {g["structure"]}')
+                    ports.add(port)
+                    if a:
+                        far = math.hypot(g['aim'][0] - a['local_e'], g['aim'][1] - a['local_n'])
+                        require(far <= STAGE_REACH_M, f'{stop["id"]}: a gun is laid {far:.0f} m from the stand; a stage reaches {STAGE_REACH_M} m')
                 # T-3553, the burning of the fort (2026-11-16): what burns and what stands are
                 # structures of this scene, each once; its liberty is declared; a castmate puts a
                 # torch only to what burns, and has taken one up first. Not a blow: any audience.
