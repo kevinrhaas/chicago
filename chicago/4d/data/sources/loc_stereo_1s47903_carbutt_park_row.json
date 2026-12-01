@@ -1,0 +1,27 @@
+{
+  "id": "loc_stereo_1s47903_carbutt_park_row",
+  "type": "photograph",
+  "author": "John Carbutt (1832-1905), photographer and publisher",
+  "tier": 1,
+  "asset_use": "cross_check",
+  "verified": true,
+  "citation": "John Carbutt, '133.—Park Rowe, Michigan Avenue', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between ca. 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47903.",
+  "date": "[between ca. 1860 and 1870] (the Library's date for the Carbutt series; Carbutt worked in Chicago until 1870)",
+  "describes_date": "1865-1870",
+  "repository": "Library of Congress, Prints and Photographs Division (LOT 12069 for the series).",
+  "url": "https://www.loc.gov/item/2023636830/",
+  "locator": "The whole card: Park Row's houses at the south end of Lake Park, seen from inside the park across bare, graded ground; in the foreground the park's heavy fence of square posts and two broad boards, painted pale, and a stone block at its foot.",
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress: 'No known restrictions on publication.' A photograph published before 1871.",
+  "access_notes": "Read 2026-11-30 (T-3915) from the Library's 1024 px reproduction of the whole card (tile.loc.gov storage-services, service/pnp/stereo/.../1s47903v.jpg).",
+  "note": "Lake Park and its avenue a few years before the fire. Monochrome.",
+  "what_it_supplies": [
+    "the park's fence at its south end: square posts and two broad boards, painted pale",
+    "bare graded ground at the park's south end"
+  ],
+  "what_it_does_not_supply": [
+    "the fence's measured height or post spacing",
+    "the park's state north of Park Row",
+    "colour"
+  ]
+}
