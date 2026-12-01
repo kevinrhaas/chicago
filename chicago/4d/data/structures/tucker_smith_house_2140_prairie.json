@@ -638,7 +638,7 @@
                 "cornice": "k10.cornice.moulded_stone",
                 "frieze": {"height_m": 0.8, "band": {"at_m": 0.42, "height_m": 0.12, "proud_m": 0.09}}
               },
-              "corbel_table": {"spacing_m": 0.45, "width_m": 0.16, "drop_m": 0.26, "out_m": 0.2, "margin_m": 0.0},
+              "corbel_table": {"spacing_m": 0.45, "width_m": 0.16, "drop_m": 0.27, "out_m": 0.2, "margin_m": 0.0},
               "roof": {
                 "kind": "cone",
                 "pitch": 3.0,

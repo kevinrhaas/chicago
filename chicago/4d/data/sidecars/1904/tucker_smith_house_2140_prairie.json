@@ -644,7 +644,7 @@
           "corbel_table": {
             "spacing_m": 0.45,
             "width_m": 0.16,
-            "drop_m": 0.26,
+            "drop_m": 0.27,
             "out_m": 0.2,
             "margin_m": 0.0
           },
