@@ -262,7 +262,11 @@ def make_grass_master():
     m = tools.create_asset('M_WebSlice_Grass', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property('two_sided', True)
     gbc, gn, gorm, gmean = _pbr_set(m, 'Grass', 300.0, 0)
-    MEL.connect_material_property(gbc, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
+    # The scan is a well-watered modern lawn; a July parkway of 1904 reads drier.
+    tint = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -900, -200)
+    tint.set_editor_property('parameter_name', 'LawnTint'); tint.set_editor_property('default_value', unreal.LinearColor(0.72, 0.70, 0.52, 1))
+    col = _mul(m, gbc, 'RGB', tint, '', -500, 0)
+    MEL.connect_material_property(col, '', unreal.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(gn, 'RGB', unreal.MaterialProperty.MP_NORMAL)
     MEL.connect_material_property(gorm, 'G', unreal.MaterialProperty.MP_ROUGHNESS)
     MEL.connect_material_property(gorm, 'R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
@@ -314,6 +318,37 @@ def make_water_master():
 water_master = make_water_master()
 
 
+def make_glass_master():
+    """Window glass seen from the street: dark, near-mirror, so Lumen reflects sky and
+    trees in it as a photograph of a house front shows. The web's transmissive white
+    pane reads as a white card through Interchange, which is what this replaces."""
+    path = f'{MASTER_DIR}/M_WebSlice_Glass'
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        return unreal.load_asset(path)
+    m = tools.create_asset('M_WebSlice_Glass', MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property('two_sided', True)
+    base = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -600, 0)
+    base.set_editor_property('constant', unreal.LinearColor(0.012, 0.016, 0.018, 1))
+    MEL.connect_material_property(base, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    r = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -600, 200); r.set_editor_property('r', 0.03)
+    MEL.connect_material_property(r, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    sp = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -600, 300); sp.set_editor_property('r', 1.0)
+    MEL.connect_material_property(sp, '', unreal.MaterialProperty.MP_SPECULAR)
+    MEL.recompile_material(m)
+    unreal.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
+glass_master = make_glass_master()
+
+
+def is_glass(mi):
+    n = mi.get_name().lower()
+    parent = mi.get_editor_property('parent')
+    p = parent.get_name() if parent else ''
+    return ('glass' in n and 'glasshouse' not in n and 'house' not in n) or 'Transmission' in p or p == 'M_WebSlice_Glass'
+
+
 def is_lawn(name):
     n = name.lower()
     return any(w in n for w in ('grass', 'lawn', 'sward', 'turf', 'dooryard_green', 'parkway'))
@@ -333,6 +368,12 @@ for path in [p for root in roots for p in unreal.EditorAssetLibrary.list_assets(
         MEL.update_material_instance(o)
         unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
         done['Ground'] = done.get('Ground', 0) + 1
+    elif isinstance(o, unreal.MaterialInstanceConstant) and is_glass(o):
+        o.modify()
+        MEL.set_material_instance_parent(o, glass_master)
+        MEL.update_material_instance(o)
+        unreal.EditorAssetLibrary.save_loaded_asset(o, only_if_is_dirty=False)
+        done['Glass'] = done.get('Glass', 0) + 1
     elif isinstance(o, unreal.MaterialInstanceConstant) and o.get_name().startswith('water_surface'):
         o.modify()
         MEL.set_material_instance_parent(o, water_master)
