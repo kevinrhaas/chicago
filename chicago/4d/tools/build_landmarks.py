@@ -1449,6 +1449,9 @@ def build_grounds(R, year, plan, rail04, box, src_ids, problems, placed=None):
                      # clears the context city's generic stand-ins off its ground (landmarks.js)
                      **({"clears": True} if g.get("clears") else {}),
                      **({"lanes": lanes} if lanes else {}),
+                     # T-3888 round 5: lines drawn over the ground in order (a ball field's chalk)
+                     **({"lines": [{"a": [round(v, 2) for v in ln["a"]], "b": [round(v, 2) for v in ln["b"]],
+                                    "w": ln["w"], "kind": ln["kind"]} for ln in g["lines"]]} if g.get("lines") else {}),
                      "polys": [{"kind": p["kind"], "pts": [[round(v, 1) for v in q] for q in p["pts"]],
                                 **{k: p[k] for k in ("lift", "feather", "seams") if p.get(k)}} for p in polys],
                      **({"liberty": g["liberty"], "ticket": g.get("ticket")} if g.get("liberty") else {})})
@@ -1534,6 +1537,8 @@ def build(check=False):
                 row["burned_1871"] = True
             if L.get("beyond_context"):
                 row["beyond_context"] = True
+            if L.get("walk_parts"):      # T-3888 round 5: the walker meets its parts, not its whole box
+                row["walk_parts"] = True
             if L.get("liberty"):          # a record under its own ticket's liberty (T-3874, T-3888)
                 row["liberty"], row["ticket"] = L["liberty"], L.get("ticket")
             if L.get("dress"):

@@ -110,6 +110,12 @@ MATERIALS = {
     "dirt": ("k1835", "ground/lake_michigan_dune_sand", (0.62, 0.50, 0.40), 0.97, "walls", {}),
     "canvas": (None, None, (0.82, 0.80, 0.74), 0.9, "roof", {}),
     "flag": (None, None, (0.72, 0.12, 0.10), 0.9, "roof", {}),
+    # the ball ground's seats, benches and goods (Kevin 2026-12-01, "a grey blob"): planks that
+    # read as planks. `grain: v` lays a map whose grain runs up the image along the face's run
+    # instead, so a seat's or a crate's boards run along it
+    "plank": ("k1835", "waterfront/plank_walk_weathered", (1.0, 1.0, 1.0), 0.86, "trim", {}),
+    "plank_fresh": ("k1835", "timber/fresh_sawn_framing", (1.0, 1.0, 1.0), 0.8, "trim", {"grain": "v"}),
+    "staves": ("k1835", "timber/sawn_board_weathered", (1.0, 1.0, 1.0), 0.82, "trim", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -206,6 +212,11 @@ class Mesh:
 
     def __init__(self):
         self.prims = {}
+        #: a level face's run: its map's u lies along this (x, y, 0) instead of x, so a stand's
+        #: treads and seats have their boards along the row whichever way the row runs
+        self.along = None
+        #: flags that fly in the wind: drawn by the renderer's cloth (flags.js), not here
+        self.flags = []
 
     def _prim(self, mat):
         if mat not in self.prims:
@@ -228,15 +239,17 @@ class Mesh:
         pr = self._prim(mat)
         tu, tv = pr.tile
         if abs(n[2]) > 0.95:
-            t = (1.0, 0.0, 0.0)
+            t = self.along or (1.0, 0.0, 0.0)
         else:
             t = _unit((-n[1], n[0], 0.0))
         b = _cross(n, t)
+        grain_v = MATERIALS[mat][5].get("grain") == "v"
         base = len(pr.pos)
         for p in pts:
             pr.pos.append(p)
             pr.nrm.append(n)
-            pr.uv.append((_dot(p, t) / tu, -_dot(p, b) / tv))
+            u, v = _dot(p, t) / tu, -_dot(p, b) / tv
+            pr.uv.append((v, u) if grain_v else (u, v))
             pr.conf.append(conf)
         for i in range(1, len(pts) - 1):
             pr.idx += [base, base + i, base + i + 1]
@@ -1193,10 +1206,12 @@ def timber(m, t, conf):
     w, d = t.get("w", 0.15), t.get("d", 0.0)
     depth = t.get("depth", w)
     if t.get("every"):
+        # the end posts stand wholly inside the run, so a post's face never lies in the face of
+        # whatever the run stops against (a gate post, a stand's end board)
         n = max(1, round(L / t["every"]))
         for k in range(n + 1):
-            s = L * k / n
-            fr.fbox(m, mat, max(0.0, s - w / 2), min(L, s + w / 2), z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
+            s = w / 2 + 0.03 + (L - w - 0.06) * k / n
+            fr.fbox(m, mat, s - w / 2, s + w / 2, z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
     else:
         fr.fbox(m, mat, 0.0, L, z0, z1, d - depth / 2, d + depth / 2, conf, skip=("bottom",))
 
@@ -1209,28 +1224,123 @@ def slab(m, s, conf):
     m.box(s.get("material", "shingle"), [(p[0], p[1], p[2] - th) for p in top] + top, conf)
 
 
+def _runs(L, gaps, half):
+    """[0, L] less a gap `half` either side of each s in `gaps`, as (s0, s1) runs."""
+    runs, s = [], 0.0
+    for g in sorted(gaps):
+        if g - half > s + 0.3:
+            runs.append((s, g - half))
+        s = max(s, g + half)
+    if L > s + 0.3:
+        runs.append((s, L))
+    return runs
+
+
 def tiers(m, t, conf):
     """A stand's seats: `n` rows, each `rise` higher and `tread` deeper than the one before,
     climbing back from the front row's edge `line` (its seen side, the field, in front);
     `z0` the front row's floor. Each row is a plank floor on a boarded riser and a bench
-    along its back."""
+    along its back. With `legs` (metres apart) the bench is a seat plank on board legs, open
+    beneath, so each row reads as its own line of shadow; `aisles` (distances along the
+    line) leave a gangway a metre wide through every row's bench (Kevin 2026-12-01: the
+    stands read as a grey blob)."""
     fr, L = line_frame(*t["line"])
     n, rise, tread = t["n"], t.get("rise", 0.45), t.get("tread", 0.8)
     z0 = t.get("z0", 0.5)
     mat, bench = t.get("material", "boards"), t.get("bench", "wood_trim")
+    legs = t.get("legs", 0)
+    runs = [(max(a, 0.05), min(b, L - 0.05)) for a, b in _runs(L, t.get("aisles") or [], 0.55)]
+    prior, m.along = m.along, (fr.t[0], fr.t[1], 0.0)
     for i in range(n):
         zf = z0 + i * rise
         d1, d0 = -i * tread, -(i + 1) * tread
-        fr.fbox(m, mat, 0.0, L, 0.0 if i == 0 else zf - rise, zf, d0, d1, conf, skip=("bottom",))
-        # the bench: a seat plank 0.43 m up on a front board, 0.3 m deep, at the row's back
-        fr.fbox(m, bench, 0.0, L, zf + 0.38, zf + 0.44, d0 + 0.04, d0 + 0.36, conf)
-        fr.fbox(m, bench, 0.0, L, zf, zf + 0.38, d0 + 0.30, d0 + 0.33, conf, skip=("bottom", "top"))
+        # a row's own ends are left to the boarded end below, which lies in their plane
+        fr.fbox(m, mat, 0.0, L, 0.0 if i == 0 else zf - rise, zf, d0, d1, conf,
+                skip=("bottom", 1, 3) if t.get("ends", True) else ("bottom",))
+        if not legs:
+            # the bench: a seat plank 0.43 m up on a front board, 0.3 m deep, at the row's back
+            fr.fbox(m, bench, 0.0, L, zf + 0.38, zf + 0.44, d0 + 0.04, d0 + 0.36, conf)
+            fr.fbox(m, bench, 0.0, L, zf, zf + 0.38, d0 + 0.30, d0 + 0.33, conf, skip=("bottom", "top"))
+            continue
+        for s0, s1 in runs:
+            # the seat: a plank 5 cm thick and 30 cm deep, 5 cm clear of the next riser
+            fr.fbox(m, bench, s0, s1, zf + 0.40, zf + 0.45, d0 + 0.05, d0 + 0.35, conf)
+            k = max(1, round((s1 - s0) / legs))
+            for j in range(k + 1):
+                s = s0 + 0.12 + (s1 - s0 - 0.24) * j / k
+                fr.fbox(m, bench, s - 0.025, s + 0.025, zf, zf + 0.40, d0 + 0.09, d0 + 0.31, conf, skip=("bottom", "top"))
+    m.along = prior
     if t.get("ends", True):   # the boarded ends of the rows
         top = z0 + (n - 1) * rise
         for s in (0.0, L):
             pts = [fr.p(s, 0.0, 0.0), fr.p(s, z0, 0.0), fr.p(s, top, -(n - 1) * tread), fr.p(s, top, -n * tread),
                    fr.p(s, 0.0, -n * tread)]
             m.face(mat, pts, conf, (fr.t[0] * (1 if s else -1), fr.t[1] * (1 if s else -1), 0.0))
+
+
+def bench(m, b, conf):
+    """A plank bench along `line`: a seat `h` high and `depth` deep on board legs every
+    `every` metres, open beneath (the players' benches by the diamond)."""
+    fr, L = line_frame(*b["line"])
+    h, dep, mat = b.get("h", 0.45), b.get("depth", 0.32), b.get("material", "plank_fresh")
+    prior, m.along = m.along, (fr.t[0], fr.t[1], 0.0)
+    fr.fbox(m, mat, 0.0, L, h - 0.05, h, -dep / 2, dep / 2, conf)
+    k = max(1, round(L / b.get("every", 1.8)))
+    for j in range(k + 1):
+        s = 0.15 + (L - 0.3) * j / k
+        fr.fbox(m, mat, s - 0.03, s + 0.03, 0.0, h - 0.05, -dep / 2 + 0.04, dep / 2 - 0.04, conf, skip=("bottom", "top"))
+    m.along = prior
+
+
+def barrel(m, b, conf):
+    """A water barrel at `at`, radius `r` at its bilge and `h` high: twelve staves bellied
+    out between narrower heads, a lid, and four iron hoops standing just proud of them."""
+    x, y = b["at"]
+    r, h = b.get("r", 0.3), b.get("h", 0.9)
+    mat = b.get("material", "staves")
+    rings = [(0.0, 0.86), (0.5, 1.0), (1.0, 0.86)]
+
+    def ring(z, k):
+        return [(x + r * k * math.cos(2 * math.pi * i / 12), y + r * k * math.sin(2 * math.pi * i / 12), z) for i in range(12)]
+
+    for (za, ka), (zb, kb) in zip(rings, rings[1:]):
+        lo, hi = ring(h * za, ka), ring(h * zb, kb)
+        for i in range(12):
+            j = (i + 1) % 12
+            mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
+            m.quad(mat, lo[i], lo[j], hi[j], hi[i], conf, mid)
+    m.face(mat, ring(h - 0.03, 0.84), conf, (0, 0, 1))
+    for zf in (0.08, 0.3, 0.7, 0.92):
+        z = h * zf
+        k = 0.86 + 0.14 * (1.0 - abs(zf - 0.5) * 2.0) + 0.03
+        lo, hi = ring(z - 0.025, k), ring(z + 0.025, k)
+        for i in range(12):
+            j = (i + 1) % 12
+            mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
+            m.quad(b.get("hoops", "iron"), lo[i], lo[j], hi[j], hi[i], conf, mid)
+
+
+def crate(m, c, conf):
+    """A plank crate on the ground: `box` [x0, y0, x1, y1], `z` [0, h]; its boards run round
+    it, a lid a little proud of its sides and two iron straps across it."""
+    x0, y0, x1, y1 = c["box"]
+    z0, z1 = c["z"]
+    mat, strap = c.get("material", "plank_fresh"), c.get("straps", "iron")
+    long_x = (x1 - x0) >= (y1 - y0)
+    prior, m.along = m.along, ((1.0, 0.0, 0.0) if long_x else (0.0, 1.0, 0.0))
+    m.prism(mat, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1 - 0.05, conf, top=False)
+    e = 0.02
+    m.prism(mat, [(x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)], z1 - 0.05, z1, conf, bottom=True)
+    m.along = prior
+    w, o = 0.045, 0.02
+    for f in (0.22, 0.78):
+        if long_x:
+            s = x0 + (x1 - x0) * f
+            ring = [(s - w / 2, y0 - o), (s + w / 2, y0 - o), (s + w / 2, y1 + o), (s - w / 2, y1 + o)]
+        else:
+            s = y0 + (y1 - y0) * f
+            ring = [(x0 - o, s - w / 2), (x1 + o, s - w / 2), (x1 + o, s + w / 2), (x0 - o, s + w / 2)]
+        m.prism(strap, ring, z0, z1 - 0.05, conf, top=False)
 
 
 _LAYOUT = {}
@@ -1252,7 +1362,10 @@ def lettered(m, p, conf, sheet):
     m.face_uv("lettered", [fr.p(0.0, z0, d), fr.p(L, z0, d), fr.p(L, z1, d), fr.p(0.0, z1, d)],
               [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], conf, fr.out)
     if p.get("back"):
-        fr.fbox(m, p["back"], -0.05, L + 0.05, z0 - 0.05, z1 + 0.05, d - 0.06, d - 0.005, conf)
+        # its board 2 cm behind the letters, not 5 mm: at 5 mm a 24-bit depth buffer cannot part
+        # them past a few tens of metres, and the letters shredded against the board as a walker
+        # passed (Kevin 2026-12-01, the ball ground's ENTRANCE and LADIES' ENTRANCE)
+        fr.fbox(m, p["back"], -0.05, L + 0.05, z0 - 0.05, z1 + 0.05, d - 0.08, d - 0.02, conf)
 
 
 def flag(m, f, conf, sheet=None):
@@ -1314,7 +1427,13 @@ def build(params: LandmarkParams) -> Mesh:
         x, y, z = f["at"]
         ring = [(x + 0.07 * math.cos(2 * math.pi * k / 6), y + 0.07 * math.sin(2 * math.pi * k / 6)) for k in range(6)]
         m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
-        if f.get("flag"):
+        if f.get("flag") and f.get("wave"):
+            # a flag that flies in the wind is the renderer's cloth (flags.js), hung at the
+            # pole's head from the GLB's extras, painted to `wave` (its pattern)
+            fw, fh = f["flag"]
+            m.flags.append({"pattern": f["wave"], "head": [x, y, round(z + f["h"], 3)], "foot": [x, y, z],
+                            "radius_m": 0.07, "fly_m": fw, "hoist_m": fh, "confidence": base_conf})
+        elif f.get("flag"):
             flag(m, f, base_conf, c.get("sheet"))
     for t in c.get("timbers") or []:
         timber(m, t, CONF.get(t.get("confidence"), base_conf))
@@ -1322,6 +1441,12 @@ def build(params: LandmarkParams) -> Mesh:
         slab(m, s, CONF.get(s.get("confidence"), base_conf))
     for t in c.get("tiers") or []:
         tiers(m, t, CONF.get(t.get("confidence"), base_conf))
+    for b in c.get("benches") or []:
+        bench(m, b, CONF.get(b.get("confidence"), base_conf))
+    for b in c.get("barrels") or []:
+        barrel(m, b, CONF.get(b.get("confidence"), base_conf))
+    for k in c.get("crates") or []:
+        crate(m, k, CONF.get(k.get("confidence"), base_conf))
     for p in c.get("lettered") or []:
         lettered(m, p, CONF.get(p.get("confidence"), base_conf), c["sheet"])
     return m
@@ -1404,7 +1529,8 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
             "material": len(materials) - 1})
     name = f"{structure_id}__{phase_id}"
     extras = {"structure_id": structure_id, "phase_id": phase_id,
-              "fire": {"roles": roles, **({"shell": shell} if shell else {})}}
+              "fire": {"roles": roles, **({"shell": shell} if shell else {})},
+              **({"flags": m.flags} if m.flags else {})}
     gltf = {"asset": {"version": "2.0", "generator": GENERATOR}, "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": name, "mesh": 0, "extras": extras}],
             "meshes": [{"name": name, "primitives": primitives}], "materials": materials,
