@@ -102,7 +102,7 @@ async function main() {
   const dest = `gs://${BUCKET}/${objectPath(a.platform, a.version)}`;
   console.log(`${path.basename(zip)}: ${(bytes / 1024 ** 3).toFixed(2)} GB, sha256 ${sha256}`);
   if (!a.apply) { console.log(`would upload to ${dest} and list builds/${id} (add --apply)`); fs.rmSync(dir, { recursive: true, force: true }); return; }
-  sh('gcloud', ['storage', 'cp', zip, dest, `--project=${PROJECT}`], { stdio: ['ignore', 'inherit', 'inherit'] });
+  execFileSync('gcloud', ['storage', 'cp', zip, dest, `--project=${PROJECT}`], { stdio: ['ignore', 'inherit', 'inherit'] });
   const size = Number(JSON.parse(sh('gcloud', ['storage', 'objects', 'describe', dest, '--format=json'])).size);
   if (size !== bytes) { console.error(`publish_preview: uploaded ${size} bytes, made ${bytes}; not listed`); process.exit(1); }
   const r = await firestore('POST', `${docsUrl}:commit`, { writes: [{
