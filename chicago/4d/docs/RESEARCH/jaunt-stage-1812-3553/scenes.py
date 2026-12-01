@@ -285,7 +285,8 @@ def battle(b):
     outer = b.ring(centre, 6.5, 14, start=15, span=150) + b.ring(centre, 8.3, 14, start=12, span=156) + b.ring(centre, 10.0, 10, start=25, span=130)
     for i, (who, at) in enumerate(zip(crowd, outer)):
         cast.append(member(who, at, face=centre, tier='desktop' if i % 3 == 2 else None))
-    st['council'] = {'caption': "Watch the council: Heald alone before the leaders, the gathering standing round, the blockhouse guns above.", 'cast': cast}
+    st['council'] = {'caption': "Watch the council: Heald alone before the leaders, the gathering standing round, and the blockhouse guns run out and pointed at them.",
+                     'cast': cast, 'guns': council_guns(centre)}
 
     # 5 — the factory, 13 August, early afternoon. Soldiers carry the goods out to a pile on
     # the grass; the gathering stands round it to receive them; Heald looks on.
@@ -620,7 +621,55 @@ def battle(b):
                        'fire': dict(FIRE, lit=FORT_BURNS[:11], start_s=95, visitor=False, open_gates=True)}
 
     st['the-burning'] = burning(b)
+    paint_faces(st)
     return st
+
+
+# ── the guns at the council, 12 August (T-3553; the owner, 2026-11-30: "you talk about how cannons
+# are pointed and I don't see cannons") ──────────────────────────────────────────────────────────
+# Wau-Bun, ch. XVIII: the officers 'took command of the block-houses which overlooked the esplanade
+# on which the council was held, opened the port-holes, and pointed the cannon so as to command the
+# whole assembly.' Quaife (ch. VI): 'Two blockhouses, one containing two small cannon, the other
+# containing one, stood at the northwestern and southeastern corners'; Dickson found 'two brass
+# cannon' in 1813. Which blockhouse held two is not said; the north-west one, over this ground, is
+# given them. Each port, its place on the wall and its moment are ours (L-1812-fort-guns): both the
+# north-west's on its west wall, over the council, and the south-east's on the part of its west wall
+# that stands out beyond the south pickets, laid along the south front. Run out early in the stop:
+# the officers took the blockhouses as soon as Heald had gone out.
+NW_BLOCKHOUSE, SE_BLOCKHOUSE = 'first_fort_dearborn_blockhouse_nw', 'first_fort_dearborn_blockhouse_se'
+
+
+def council_guns(centre):
+    cx, cy = centre
+    return [{'structure': NW_BLOCKHOUSE, 'face': 'w', 'along': 2.1, 'aim': [cx + 0.5, cy + 4.0], 't': 3.0},
+            {'structure': NW_BLOCKHOUSE, 'face': 'w', 'along': 4.6, 'aim': [cx + 2.0, cy + 9.0], 't': 4.5},
+            {'structure': SE_BLOCKHOUSE, 'face': 'w', 'along': 0.75, 'aim': [1112.0, 201.0], 't': 6.0}]
+
+
+# ── blackened faces (T-3553; the owner, 2026-11-30: "you talk about how people blackened their faces
+# and they don't show with blackened faces") ────────────────────────────────────────────────────
+# Wau-Bun, ch. XIX: Wells 'had blackened his face before leaving the garrison, in token of his
+# impending fate', so he wears it through the 15th; of the war party from the Wabash, 'On arriving at
+# Chicago they blackened their faces, and proceeded towards the dwelling of Mr. Kinzie', and 'the
+# Indians came first to this house [Ouilmette's], in their search for prisoners': the searchers are
+# the same party. Black is what is recorded; how far each laid it on, and the vermilion some add,
+# are ours (L-1812-face-paint), so no two of them wear it alike (renderers/web/js/human-skin.js
+# FACE_PAINT). Margaret Helm knew Black Partridge on the 15th 'in spite of the paint with which he
+# was disguised' (her story, Wau-Bun); its colours are not said, so he wears the party's black with
+# vermilion where the 18+ telling stages him on the field.
+WELLS_BLACK = ('river-mouth', 'the-bank', 'cottonwoods')
+PARTY_PAINTS = ['black', 'black_streaked', 'black_red_eyes', 'black_above_mouth', 'black_red_brow', 'black_streaked', 'black']
+
+
+def paint_faces(st):
+    for sid in WELLS_BLACK:
+        for c in st.get(sid, {}).get('cast', []):
+            if c.get('person') == 'wells_william':
+                c['paint'] = 'black'
+    for sid in ('war-party', 'ouilmette'):
+        party = [c for c in st.get(sid, {}).get('cast', []) if str(c.get('extra', '')).startswith(('wabash_party_', 'wabash_searcher_'))]
+        for i, c in enumerate(party):
+            c['paint'] = PARTY_PAINTS[(i + (3 if sid == 'ouilmette' else 0)) % len(PARTY_PAINTS)]
 
 
 # ── the burning of the fort, 16 August 1812, the next morning ─────────────────────────────────

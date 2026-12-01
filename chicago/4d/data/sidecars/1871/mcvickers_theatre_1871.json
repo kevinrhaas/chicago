@@ -23,7 +23,8 @@
     ],
     "note": "Opened 5 November 1857; burned 9 October 1871 (Andreas vol. 2)."
   },
-  "change_note": "Built T-3920 (2026-11-30): McVicker's Theatre stands in the 1871 scene on the landmark_1871 archetype, replacing the restyled street fronts at its place.",
+  "change_note": "",
+  "history": "J. H. McVicker's theatre, opened on 5 November 1857. In the summer of 1871 it was rebuilt so that nothing but the old walls remained, and it reopened on 29 August, six weeks before the Great Fire.",
   "placement": {
     "local_e": 752.5,
     "local_n": -596.0,

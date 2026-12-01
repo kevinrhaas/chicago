@@ -521,7 +521,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
+   "history": "A country farmhouse that Judge John Dean Caton built, standing well back from the street among large trees, with twelve stacks of chimneys. Andreas called it 'a picturesque place in a neighborhood of puffing and impertinent modern factories.'",
+   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
   }
  ]
 }

@@ -593,7 +593,8 @@
           ],
           "note": "The sheet's attached one-storey brick rear range (census s35-2120-wing; lettered '1', with the 1911 'Electric Motor Repairing'), read off sheet 35 of the 1911 Sanborn at full size (T-3720) and carried into this frame through the committed fit of the trace (data/traces/prairie_1904_footprints_s35.json, 0.1858 m a pixel): a neck 3.9 m out from the main rear wall (column 644 to 623) between rows 1331 and 1348 (v 1.77-4.92), and the range beyond it from column 623 to its alley end at column 581 (u -11.71), from row 1322 to the main body's south wall line (v 0-6.6). Its place, storey and brick are the map's; its floor, height, lights and flat painted-tin deck are K01's reconstruction. Not built: the range's canted alley corners (K01 lays a wing as a rectangle), the small one-storey piece on the neck's south side (columns 637-645, rows 1349-1355), the solid dot in the range (the key's boiler), and the one-storey frame porch in the angle north of the neck (columns 625-645, rows 1295-1325) (liberty L-k01-2120-prairie-3720)."
         }
-      }
+      },
+      "history": "In 1904 Frank S. Gorton and his wife lived here."
     }
   ]
 }

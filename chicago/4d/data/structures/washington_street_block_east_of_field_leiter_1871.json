@@ -228,7 +228,8 @@
           "geometry": "simplified"
         }
       },
-      "change_note": "Built T-3924 (2026-11-30): the next front east of Field, Leiter & Co. on Washington Street stands in the 1871 scene on the landmark_1871 archetype."
+      "history": "A lettered brick block of three storeys next east of Field, Leiter & Co. on Washington Street, much lower than the store, seen in Andreas's engraving and in a photograph of it.",
+      "build_note": "Built T-3924 (2026-11-30): the next front east of Field, Leiter & Co. on Washington Street stands in the 1871 scene on the landmark_1871 archetype."
     }
   ],
   "land_owner": {

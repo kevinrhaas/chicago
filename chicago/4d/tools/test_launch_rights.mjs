@@ -21,7 +21,7 @@ import * as rightsMod from '../renderers/web/js/launch-rights.js';
 const { RIGHTS, emailId, emailOk, cleanRights, grantWrite, waitlistWrite, myRights, cloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist,
   teachAskWrite, myTeaching, askToTeach, dropTeachAsk, listTeachAsks, approveTeacher, TEACH_LIMITS } = rightsMod;
 
-assert.deepEqual(RIGHTS, ['cloud', 'admin', 'support', 'viewer', 'teacher'], 'console phase 2 adds support and viewer; T-3934 teacher');
+assert.deepEqual(RIGHTS, ['cloud', 'admin', 'support', 'viewer', 'preview', 'teacher'], 'console phase 2 adds support and viewer; T-3956 the Mac and PC preview; T-3934 teacher');
 assert.equal(emailId('  Kid.Name@School.ORG '), 'kid.name@school.org');
 assert.ok(emailOk('a@b.co') && !emailOk('a@b') && !emailOk('a/b@c.d') && !emailOk(''));
 assert.deepEqual(cleanRights(['admin', 'x', 'cloud', 'cloud']), ['cloud', 'admin'], 'only known rights, once each, in order');
@@ -49,7 +49,7 @@ const teachRule = doc.slice(doc.indexOf('match /teaching/{email}'), doc.indexOf(
 assert.ok(teachRule.includes(`words(request.resource.data.school, ${TEACH_LIMITS.school})`) && teachRule.includes(`words(request.resource.data.note, ${TEACH_LIMITS.note})`), 'the rule takes the sizes the page sends');
 assert.ok(/allow create: if realSignIn\(\) && isTeacher\(\) && classFields/.test(doc), 'only a teacher makes a class (T-3934)');
 assert.ok(/function isTeacher\(\) \{\n\s+return isOwner\(\) \|\| hasRight\('teacher'\) \|\| hasRight\('admin'\);/.test(doc), 'a teacher: the owner, an approved teacher, or an admin');
-assert.ok(/d\.rights\.size\(\) <= 5\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer', 'teacher'\]\)/.test(rules), 'the rules admit cloud, admin, support, viewer and teacher only');
+assert.ok(/d\.rights\.size\(\) <= 6\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer', 'preview', 'teacher'\]\)/.test(rules), 'the rules admit cloud, admin, support, viewer, preview and teacher only');
 assert.ok(/allow list: if isAdmin\(\);/.test(rules), 'only an admin lists people');
 assert.ok(/allow get: if \(verified\(\) && myEmail\(\) == email\) \|\| isAdmin\(\);/.test(rules), 'a player reads their own row only');
 assert.equal((rules.match(/isOwner\(\) \|\| /g) || []).length, 3, 'admin is given, changed and taken away by the owner only');

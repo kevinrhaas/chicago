@@ -25,6 +25,7 @@
     "note": "ATTESTED ONLY IN 1850 AND CARRIED BACKWARDS, WHICH IS THE WEAKEST DATE ARGUMENT IN THIS COMPLEX. Robert Fergus, describing the fort in 1850, puts 'the building where the artillery was housed, the soldier's barracks, and the storehouse' on the east of the parade. Nothing reached names an artillery house in 1827, in 1830 or at any date before 1850. The range opens with the fort because the post was abandoned as a military station on 29 December 1836 and nothing reached records anything being BUILT inside it afterwards, so a building standing in 1850 is most likely a building of the garrison years - the same continuity argument, run backwards, that data/structures/hogan_store.json runs forwards. It is an argument and not a citation, and if it is wrong this record belongs in data/exclusions.json rather than in the scene."
   },
   "change_note": "",
+  "history": "The fort's artillery house. Part of the second Fort Dearborn, built in 1816 where the first had been burned in 1812.",
   "placement": {
     "local_e": 1171.68,
     "local_n": 194.41,

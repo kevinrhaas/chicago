@@ -61,7 +61,7 @@ export function table(cols, rows, { empty = 'Nothing here.' } = {}) {
 }
 export const rightChips = (p) => {
   const out = [];
-  for (const r of p.rights) out.push(h('span', `chip r-${r}`, ({ cloud: 'Cloud', admin: 'Admin', support: 'Support', viewer: 'Viewer' })[r] || r));
+  for (const r of p.rights) out.push(h('span', `chip r-${r}`, ({ cloud: 'Cloud', admin: 'Admin', support: 'Support', viewer: 'Viewer', preview: 'Preview' })[r] || r));
   if (p.waiting) out.push(h('span', 'chip r-wait', 'Waitlist'));
   if (!p.visitor) out.push(h('span', 'chip r-new', 'Not in yet'));
   return out;

@@ -9626,13 +9626,21 @@ for (const [label, viewport, touch] of [
           noteHidden: note ? note.hasAttribute('hidden') : null,
         };
       };
-      // And a record with NO change_note — the fort's powder magazine — gets a
-      // lead composed strictly from its fields: its function and its location.
-      window.__chicago4d.pick('fort_dearborn_magazine');
+      // And a record with NO account gets a lead composed strictly from its fields: its
+      // function and its location. Since 2026-12-01 every 1835 record carries a history or
+      // a reader line (the owner: "for buldings you know of you should have at least some
+      // history"), so the fort's powder magazine is read with both taken off its live record
+      // for this one pick, and given back after.
       const s = window.__chicago4d.registry.get('fort_dearborn_magazine')?.sidecar ?? {};
+      const kept = Object.entries(s); // given back in its own key order: the record is hashed later
+      delete s.history; delete s.change_note;
+      window.__chicago4d.pick('fort_dearborn_magazine');
       const lead = document.querySelector('#popup .pop-lead.pop-account');
+      const hadNone = !s.change_note && !s.history;
+      for (const k of Object.keys(s)) delete s[k];
+      for (const [k, v] of kept) s[k] = v;
       const composed = {
-        hasChangeNote: !!s.change_note,
+        hasChangeNote: !hadNone,
         composed: lead ? lead.hasAttribute('data-composed') : null,
         text: lead?.textContent.trim() ?? '',
         fn: String(s.attributes?.function?.value ?? '').replace(/_/g, ' '),

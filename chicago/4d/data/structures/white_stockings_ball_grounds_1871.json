@@ -182,7 +182,7 @@
                   0,
                   0.2,
                   0.2,
-                  81
+                  80.8
                 ],
                 "storeys": [
                   3.66
@@ -211,7 +211,7 @@
                 "name": "the fence, west, gate to the ticket office",
                 "box": [
                   0,
-                  85,
+                  85.2,
                   0.2,
                   86.3
                 ],
@@ -243,7 +243,7 @@
                 "box": [
                   62,
                   139.8,
-                  63.6,
+                  63.4,
                   140.0
                 ],
                 "storeys": [
@@ -272,9 +272,9 @@
               {
                 "name": "the fence, north, ladies' gate to the club gate",
                 "box": [
-                  67.4,
+                  67.6,
                   139.8,
-                  100.5,
+                  100.3,
                   140.0
                 ],
                 "storeys": [
@@ -303,7 +303,7 @@
               {
                 "name": "the fence, north, east of the club gate",
                 "box": [
-                  103.2,
+                  103.4,
                   139.8,
                   108.0,
                   140.0
@@ -804,7 +804,7 @@
                 "line": [
                   [
                     0,
-                    81
+                    80.8
                   ],
                   [
                     0,
@@ -826,7 +826,7 @@
                 "line": [
                   [
                     0,
-                    81
+                    80.8
                   ],
                   [
                     0,
@@ -847,7 +847,7 @@
                 "line": [
                   [
                     0,
-                    81
+                    80.8
                   ],
                   [
                     0,
@@ -868,7 +868,7 @@
                 "line": [
                   [
                     0,
-                    81
+                    80.8
                   ],
                   [
                     0,
@@ -888,7 +888,7 @@
               {
                 "line": [
                   [
-                    63.6,
+                    63.4,
                     140.0
                   ],
                   [
@@ -910,7 +910,7 @@
               {
                 "line": [
                   [
-                    63.6,
+                    63.4,
                     140.0
                   ],
                   [
@@ -931,7 +931,7 @@
               {
                 "line": [
                   [
-                    63.6,
+                    63.4,
                     140.0
                   ],
                   [
@@ -952,7 +952,7 @@
               {
                 "line": [
                   [
-                    63.6,
+                    63.4,
                     140.0
                   ],
                   [
@@ -973,11 +973,11 @@
               {
                 "line": [
                   [
-                    100.5,
+                    100.3,
                     140.0
                   ],
                   [
-                    67.4,
+                    67.6,
                     140.0
                   ]
                 ],
@@ -995,11 +995,11 @@
               {
                 "line": [
                   [
-                    100.5,
+                    100.3,
                     140.0
                   ],
                   [
-                    67.4,
+                    67.6,
                     140.0
                   ]
                 ],
@@ -1016,11 +1016,11 @@
               {
                 "line": [
                   [
-                    100.5,
+                    100.3,
                     140.0
                   ],
                   [
-                    67.4,
+                    67.6,
                     140.0
                   ]
                 ],
@@ -1037,11 +1037,11 @@
               {
                 "line": [
                   [
-                    100.5,
+                    100.3,
                     140.0
                   ],
                   [
-                    67.4,
+                    67.6,
                     140.0
                   ]
                 ],
@@ -1062,7 +1062,7 @@
                     140.0
                   ],
                   [
-                    103.2,
+                    103.4,
                     140.0
                   ]
                 ],
@@ -1084,7 +1084,7 @@
                     140.0
                   ],
                   [
-                    103.2,
+                    103.4,
                     140.0
                   ]
                 ],
@@ -1105,7 +1105,7 @@
                     140.0
                   ],
                   [
-                    103.2,
+                    103.4,
                     140.0
                   ]
                 ],
@@ -1126,7 +1126,7 @@
                     140.0
                   ],
                   [
-                    103.2,
+                    103.4,
                     140.0
                   ]
                 ],
@@ -1165,11 +1165,11 @@
               {
                 "line": [
                   [
-                    0,
+                    62,
                     140.0
                   ],
                   [
-                    62,
+                    0,
                     140.0
                   ]
                 ],
@@ -1193,7 +1193,7 @@
                 ],
                 "z": [
                   0,
-                  4.8
+                  4.9
                 ],
                 "material": "wood_trim",
                 "confidence": "reconstructed"
@@ -1207,7 +1207,7 @@
                 ],
                 "z": [
                   0,
-                  4.8
+                  4.9
                 ],
                 "material": "wood_trim",
                 "confidence": "reconstructed"
@@ -1215,9 +1215,9 @@
               {
                 "box": [
                   -0.12,
-                  80.6,
+                  80.65,
                   0.12,
-                  85.4
+                  85.35
                 ],
                 "z": [
                   3.75,
@@ -1249,7 +1249,7 @@
                 ],
                 "z": [
                   0,
-                  4.6
+                  4.9
                 ],
                 "material": "wood_trim",
                 "confidence": "reconstructed"
@@ -1258,12 +1258,12 @@
                 "box": [
                   67.4,
                   139.75,
-                  67.80000000000001,
+                  67.8,
                   140.2
                 ],
                 "z": [
                   0,
-                  4.6
+                  4.9
                 ],
                 "material": "wood_trim",
                 "confidence": "reconstructed"
@@ -1298,9 +1298,9 @@
               },
               {
                 "box": [
-                  63.2,
+                  63.25,
                   139.88,
-                  67.8,
+                  67.75,
                   140.12
                 ],
                 "z": [
@@ -1419,7 +1419,7 @@
               {
                 "box": [
                   40.0,
-                  131.6,
+                  131.64,
                   40.08,
                   139.75
                 ],
@@ -1573,116 +1573,50 @@
                 "confidence": "reconstructed"
               },
               {
-                "box": [
-                  32.78,
-                  105.38,
-                  34.620000000000005,
-                  105.44
+                "line": [
+                  [
+                    33.646,
+                    106.248
+                  ],
+                  [
+                    33.752,
+                    106.354
+                  ]
                 ],
                 "z": [
                   0,
-                  0.02
+                  0.015
                 ],
+                "w": 0.15,
                 "material": "wood_white",
-                "confidence": "reconstructed"
+                "confidence": "attested",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "A pitcher's point: The 1871 rules (the Base-Ball Guide for 1871, as re-adopted by the professional and amateur associations in March 1871): 'The pitcher's position shall be designated by two lines, two yards in length, drawn at right angles to the line from home to the second base, having their centres upon that line at two fixed iron plates, placed at points fifteen and seventeen yards distant from the home base'; 'the home base and pitcher's points to be each marked by a flat plate, painted white'. The pitcher threw from level ground; there was no mound."
               },
               {
-                "box": [
-                  32.78,
-                  107.16,
-                  34.620000000000005,
-                  107.22
+                "line": [
+                  [
+                    34.939,
+                    104.955
+                  ],
+                  [
+                    35.045,
+                    105.061
+                  ]
                 ],
                 "z": [
                   0,
-                  0.02
+                  0.015
                 ],
+                "w": 0.15,
                 "material": "wood_white",
-                "confidence": "reconstructed"
-              },
-              {
-                "box": [
-                  32.78,
-                  105.38,
-                  32.84,
-                  107.22
+                "confidence": "attested",
+                "sources": [
+                  "base_ball_guide_1871"
                 ],
-                "z": [
-                  0,
-                  0.02
-                ],
-                "material": "wood_white",
-                "confidence": "reconstructed"
-              },
-              {
-                "box": [
-                  34.56,
-                  105.38,
-                  34.620000000000005,
-                  107.22
-                ],
-                "z": [
-                  0,
-                  0.02
-                ],
-                "material": "wood_white",
-                "confidence": "reconstructed"
-              },
-              {
-                "box": [
-                  13.0,
-                  98.0,
-                  13.5,
-                  106.0
-                ],
-                "z": [
-                  0,
-                  0.45
-                ],
-                "material": "wood_trim",
-                "confidence": "reconstructed"
-              },
-              {
-                "box": [
-                  32.0,
-                  126.0,
-                  40.0,
-                  126.5
-                ],
-                "z": [
-                  0,
-                  0.45
-                ],
-                "material": "wood_trim",
-                "confidence": "reconstructed"
-              },
-              {
-                "box": [
-                  92.0,
-                  121.0,
-                  92.6,
-                  121.6
-                ],
-                "z": [
-                  0,
-                  0.9
-                ],
-                "material": "wood_trim",
-                "confidence": "reconstructed"
-              },
-              {
-                "box": [
-                  88.0,
-                  121.0,
-                  89.6,
-                  121.7
-                ],
-                "z": [
-                  0,
-                  0.7
-                ],
-                "material": "iron",
-                "confidence": "reconstructed"
+                "note": "A pitcher's point: The 1871 rules (the Base-Ball Guide for 1871, as re-adopted by the professional and amateur associations in March 1871): 'The pitcher's position shall be designated by two lines, two yards in length, drawn at right angles to the line from home to the second base, having their centres upon that line at two fixed iron plates, placed at points fifteen and seventeen yards distant from the home base'; 'the home base and pitcher's points to be each marked by a flat plate, painted white'. The pitcher threw from level ground; there was no mound."
               }
             ],
             "slabs": [
@@ -1704,7 +1638,7 @@
                     7.2
                   ],
                   [
-                    0.25,
+                    9.7,
                     130.55,
                     7.2
                   ]
@@ -1727,7 +1661,7 @@
                   ],
                   [
                     9.7,
-                    139.75,
+                    130.55,
                     7.2
                   ],
                   [
@@ -1784,9 +1718,14 @@
                 "rise": 0.42,
                 "tread": 0.78,
                 "z0": 0.5,
-                "material": "boards",
-                "bench": "wood_trim",
-                "confidence": "reconstructed"
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  15.0,
+                  41.0
+                ]
               },
               {
                 "line": [
@@ -1803,9 +1742,14 @@
                 "rise": 0.42,
                 "tread": 0.78,
                 "z0": 0.5,
-                "material": "boards",
-                "bench": "wood_trim",
-                "confidence": "reconstructed"
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  14.0,
+                  28.0
+                ]
               },
               {
                 "line": [
@@ -1822,9 +1766,14 @@
                 "rise": 0.38,
                 "tread": 0.75,
                 "z0": 0.4,
-                "material": "boards",
-                "bench": "wood_trim",
-                "confidence": "reconstructed"
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  16.0,
+                  32.0
+                ]
               },
               {
                 "line": [
@@ -1841,9 +1790,13 @@
                 "rise": 0.38,
                 "tread": 0.75,
                 "z0": 0.4,
-                "material": "boards",
-                "bench": "wood_trim",
-                "confidence": "reconstructed"
+                "material": "plank",
+                "bench": "plank_fresh",
+                "confidence": "reconstructed",
+                "legs": 1.83,
+                "aisles": [
+                  11.5
+                ]
               }
             ],
             "lettered": [
@@ -2073,17 +2026,18 @@
                   7.6
                 ],
                 "d": 0.2,
-                "confidence": "reconstructed"
+                "confidence": "reconstructed",
+                "back": "wood_trim"
               },
               {
                 "board": "club_n",
                 "line": [
                   [
-                    6.0,
+                    54.0,
                     140.0
                   ],
                   [
-                    54.0,
+                    6.0,
                     140.0
                   ]
                 ],
@@ -2092,17 +2046,18 @@
                   7.6
                 ],
                 "d": 0.2,
-                "confidence": "reconstructed"
+                "confidence": "reconstructed",
+                "back": "wood_trim"
               },
               {
                 "board": "entrance",
                 "line": [
                   [
-                    -0.12,
+                    -0.25,
                     85.6
                   ],
                   [
-                    -0.12,
+                    -0.25,
                     80.4
                   ]
                 ],
@@ -2118,12 +2073,12 @@
                 "board": "ladies_entrance",
                 "line": [
                   [
-                    63.4,
-                    140.12
+                    67.6,
+                    140.25
                   ],
                   [
-                    67.6,
-                    140.12
+                    63.4,
+                    140.25
                   ]
                 ],
                 "z": [
@@ -2147,11 +2102,12 @@
                   ]
                 ],
                 "z": [
-                  2.95,
-                  3.45
+                  2.0,
+                  2.5
                 ],
-                "d": 0.04,
-                "confidence": "reconstructed"
+                "d": 0.05,
+                "confidence": "reconstructed",
+                "back": "wood_trim"
               },
               {
                 "board": "fascia_club",
@@ -2169,7 +2125,7 @@
                   6.6,
                   7.2
                 ],
-                "d": 0.0,
+                "d": 0.03,
                 "confidence": "reconstructed"
               },
               {
@@ -2188,7 +2144,7 @@
                   6.6,
                   7.2
                 ],
-                "d": 0.0,
+                "d": 0.03,
                 "confidence": "reconstructed"
               }
             ],
@@ -2209,7 +2165,8 @@
                 "toward": [
                   0.92,
                   -0.38
-                ]
+                ],
+                "wave": "us_flag_37_star"
               },
               {
                 "at": [
@@ -2227,7 +2184,46 @@
                 "toward": [
                   0.92,
                   -0.38
-                ]
+                ],
+                "wave": "club_pennant_chicago"
+              },
+              {
+                "at": [
+                  24.0,
+                  2.0,
+                  0.0
+                ],
+                "h": 5.0,
+                "material": "wood_white",
+                "flag": [
+                  1.2,
+                  0.75
+                ],
+                "wave": "foul_ball_chicago",
+                "confidence": "inferred",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "'The captain of the nine on whose ground a game is played, should see to it that the chalk lines from the home-base to the foul-ball posts are laid down. Each club should have its own set of foul-ball colors, and always fly them on their own ground' (the Base-Ball Guide for 1871). The posts stand at the ends of the foul lines by the fences; the flags' blue and white, their size and cut are reconstructed."
+              },
+              {
+                "at": [
+                  106.0,
+                  116.0,
+                  0.0
+                ],
+                "h": 5.0,
+                "material": "wood_white",
+                "flag": [
+                  1.2,
+                  0.75
+                ],
+                "wave": "foul_ball_chicago",
+                "confidence": "inferred",
+                "sources": [
+                  "base_ball_guide_1871"
+                ],
+                "note": "'The captain of the nine on whose ground a game is played, should see to it that the chalk lines from the home-base to the foul-ball posts are laid down. Each club should have its own set of foul-ball colors, and always fly them on their own ground' (the Base-Ball Guide for 1871). The posts stand at the ends of the foul lines by the fences; the flags' blue and white, their size and cut are reconstructed."
               }
             ],
             "fire": {
@@ -2239,7 +2235,97 @@
               ],
               "note": "'The Chicago Fire incinerated the stadium and grounds' (Bales); Project Ballpark: destroyed in the fire. Its hour is the fire map's on the lake front."
             },
-            "note": "The Chicago Base Ball Club's grounds in Lake Park, 1871: a board-fenced field between Michigan Avenue and the railway, Randolph Street to the north, with the roofed grandstand in the north-west corner behind home, open seats along the first- and third-base sides, the club's house in the north-east corner, the scoreboard on the left-field fence and the advertisers' boards round the outfield. Only the place, the width and the stand's corner are read from sources; the rest is reconstructed (L-1871-birdseye-edges-3888)."
+            "note": "The Chicago Base Ball Club's grounds in Lake Park, 1871: a board-fenced field between Michigan Avenue and the railway, Randolph Street to the north, with the roofed grandstand in the north-west corner behind home, open seats along the first- and third-base sides, the club's house in the north-east corner, the scoreboard on the left-field fence and the advertisers' boards round the outfield. Only the place, the width and the stand's corner are read from sources; the rest is reconstructed (L-1871-birdseye-edges-3888). The pitcher's points, the chalk lines to the foul-ball posts and the posts' flags are the 1871 rules' (base_ball_guide_1871); there was no pitcher's mound.",
+            "benches": [
+              {
+                "line": [
+                  [
+                    13.25,
+                    98.0
+                  ],
+                  [
+                    13.25,
+                    106.0
+                  ]
+                ],
+                "h": 0.45,
+                "depth": 0.32,
+                "every": 1.8,
+                "material": "plank_fresh",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The players' bench on the first-base side, a plank on legs (reconstructed)."
+              },
+              {
+                "line": [
+                  [
+                    32.0,
+                    126.25
+                  ],
+                  [
+                    40.0,
+                    126.25
+                  ]
+                ],
+                "h": 0.45,
+                "depth": 0.32,
+                "every": 1.8,
+                "material": "plank_fresh",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The visitors' bench before the stand (reconstructed)."
+              }
+            ],
+            "barrels": [
+              {
+                "at": [
+                  92.3,
+                  121.3
+                ],
+                "r": 0.3,
+                "h": 0.9,
+                "material": "staves",
+                "hoops": "iron",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "A water barrel by the club house (reconstructed)."
+              }
+            ],
+            "crates": [
+              {
+                "box": [
+                  88.0,
+                  121.0,
+                  89.6,
+                  121.7
+                ],
+                "z": [
+                  0,
+                  0.7
+                ],
+                "material": "plank_fresh",
+                "straps": "iron",
+                "confidence": "reconstructed",
+                "sources": [
+                  "chicago_tribune_1871_01_28_base_ball_grounds",
+                  "bales_wrigleyivy_ballparks",
+                  "davis_harpers_1871_birds_eye_view"
+                ],
+                "note": "The club's chest of bats and balls by its house (reconstructed)."
+              }
+            ]
           },
           "confidence": "reconstructed",
           "sources": [
@@ -2267,7 +2353,8 @@
           "geometry": "simplified"
         }
       },
-      "change_note": "Built T-3888 (2026-11-30), on Kevin's ruling that the ball ground read as a real ballpark: fence, stands, seats, scoreboard, painted boards and flags."
+      "change_note": "The White Stockings' base ball grounds, opened on 8 May 1871 in Lake Park and burned in the fire that October.",
+      "build_note": "Built T-3888 (2026-11-30), on Kevin's ruling that the ball ground read as a real ballpark: fence, stands, seats, scoreboard, painted boards and flags. Then round 5 (2026-12-01), on Kevin's report from the dev preview: the faces that flickered (gate posts and fence ends, the stand's posts in its back wall, the signs on their boards) parted; plank stands with open seats and gangways; benches, barrel and chest; the flags flying; the pitcher's lines, plates and foul-ball posts of the 1871 rules."
     }
   ],
   "land_owner": {

@@ -79,6 +79,18 @@ including the event stream between two students (`tools/test_class_together_emul
 caught a `numChildren` the rules language does not have), and the lead's Firestore rule through the
 Firestore emulator (`tools/test_classes_emulator.mjs`, 73 checks).
 
+## T-3930 — The 1871 house lots' gardens move in the wind (1 December 2026)
+
+The 1871 lot layer's garden rows, flower beds and bushes (T-3895, `lots-1871.js`) were the last planting in the city that stood still in a gust. They now take the 1835/1904 kitchen gardens' rooted wind (`garden-wind.js`) on the town's shared gust clock: each card's foot stays on the soil, the bend grows with height squared, bushes' tips move about half as freely as leaves, and Light keeps the bend without tip flutter. Fences, hedges, sheds, rigs and ground pieces are untouched. A hedge caught by the fire in winter now chars as the summer branch already did. `tools/test_lots_1871_wind.mjs` checks the per-vertex bend/tip byte, that only the three plant meshes are patched, and the Light switch. Unverified: no physical-GPU frame time was measured (the change adds vertex work only to the plant cards already drawn, inside the 130/95/60 m plant reach); the reach and 12 m redeal were not re-audited for popping.
+
+## T-3930 — Clipped shrubs carry foliage over a connected interior framework (30 November 2026)
+
+The two reconstructed globe arborvitae at 1824 Prairie exposed long supporting branches wrapped around their outer face after T-3866 removed the opaque green body. Clipped cones, columns, globes and standards now grow and taper their supporting shoots inside the foliage, stopping at the first boundary crossing. Children leave the retained parent. Small shrubs use shorter segments and finer branches; a standard retains its clear stem. Outer foliage clusters are retained, and irregularly turned, overlapping masked sprays give the crown depth without restoring a solid body. Existing planting identities, positions, sizes, evergreen policy, wind and shadow materials remain.
+
+The added regression checks all four forms at four seeds for connected supporting branches and wood beneath the outer foliage band. The existing masks, seasons, settings, upload-release and fire/reset checks remain intact. Actual published walking-height review of both Cunningham shrubs, original Native/preflight, desktop/mobile smoke and applicable movement/upload checks are required before Dev merge; their results belong to T-3930's PR and retained evidence. No physical-GPU speed or photographic-perfection claim is made.
+
+The Water Tower audit preserves the newer T-3870 Clark-photograph correction: bare graded grounds, not Kurz's planned lawn and shrub beds. Current planting supplies no source-supported removal or relocation in this bounded audit. The older flora dossier has a dated addendum acknowledging that correction and T-3895's newer city-lot plant layer. Wider historical placement, weather, close leaf/bark and low-planting work remain open.
+
 ## T-3924..T-3927 — 1871 neighbours read from the landmarks' own pictures (30 November 2026)
 
 The owner, 2026-11-30, asked for the buildings around the rebuilt landmarks to be inferred and photo-matched

@@ -554,6 +554,8 @@ step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs 
   node tools/test_tree_phenology.mjs
 step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
   node tools/test_tree_motion.mjs
+step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
+  node tools/test_lots_1871_wind.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -881,6 +883,8 @@ step "The 1871 city's people, their households, cards, days, dress and looks are
   python3 tools/town_people_1871.py --check
 step "1871's people stand on the context city's walks at their own doors, most out on the Sunday afternoon, and each wagon is led by its carded driver (T-3690)" \
   node tools/test_town_people_1871.mjs
+step "1871's river hands stand aboard the moored hulls, at their gangways and on the swing bridges, at the port's hours and seasons; the decks and gangways are ground (T-3553)" \
+  node tools/test_river_work_1871.mjs
 step "The 1812 town's people (Kinzie, Lalime, the officers, women, children, Potawatomi and Miami) are what place_town.py writes from their day readings, every indoor span at a building with a door (T-3463..T-3467)" \
   python3 docs/RESEARCH/people-1812-town/place_town.py --check
 step "The cards of the 1812 town's people the 14 August sweep left out (Lalime, Irwin, the Mirandeaus, the camp families, the Miami escort) are what cards.py writes (T-3463..T-3467)" \
@@ -5237,6 +5241,12 @@ step "cloud play starter: tokens, rights, the machine, hours cap, budget stop (T
 step "console cost and keys: starter admin calls, settings, key register, bills (console phase 3)" \
   node tools/test_console_costs.mjs
 
+# The Mac and PC preview (T-3956): a player asks for it, an admin lets them in from the console's
+# Downloads page, and the download function hands someone with the right an hour-long link to a
+# build in the private bucket; the rules, erasing, the pages and the emails agree.
+step "Mac and PC preview: the ask, Let in, builds, the download function's decisions (T-3956)" \
+  node tools/test_preview.mjs
+
 # Cloud play looks by dragging (?look=drag): a streamed browser cannot pass the pointer lock to
 # the player's own, so the left button held turns the view and a plain click stays a click.
 step "cloud play drag look: ?look=drag turns by dragging, asks for no lock (T-3794)" \
@@ -9207,6 +9217,17 @@ selftest "…and each planted fault (no grade, unsourced Attested, too long, a s
 # lead over three sentences or sixty words; it also holds the card's lint to the gate's above.
 step "every building's card opens with its address once and no id, path or snake_case (T-2636)" \
   node tools/test_fallback_summary.mjs
+
+# The owner, 2026-12-01, of the 1871 ball grounds' Overview ("Built other work (2026-11-30),
+# on Kevin's ruling ..."): "dont put technical dates and my name and talk about rulings ...
+# for buldings you know of you should have at least some history". A phase's builders' log
+# lives in `build_note`, never compiled; its `change_note` and `history` are visitor text.
+# This refuses a work date, the owner's name, a ruling, "other work", a ticket, an id or a
+# path in either, in any sidecar or summary record, or in the lead any card opens on; a
+# history over the front page's three sentences or sixty words; and a card with a history
+# that does not open on it.
+step "every building's Overview opens on its history, never on the work log: no work date, name, ruling or ticket" \
+  node tools/test_card_history.mjs
 
 # T-2662 (prepared ahead of its claim). The Guide's glossary and FAQ, data/guide/: the seven
 # locked terms of design doc section 03 with one-line meanings, and "Is this real?" and "What

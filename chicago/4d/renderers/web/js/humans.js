@@ -522,6 +522,14 @@ export function pendingBuilds() { return buildQueue.length; }
 /** T-3553: the season people are dressed for (Settings › Season), set by the layer. */
 let dressSeason = 'summer';
 
+// T-3553: a jaunt stage's castmate may wear paint on the face (`appearance.paint`, one of
+// human-skin.js FACE_PAINT.kinds), laid a little differently on each person by a seed from their id.
+function facePaintOf(actor) {
+  const paint = actor.instance?.appearance?.paint;
+  if (typeof paint !== 'string' || !paint) return {};
+  return { paint, paintSeed: [...String(actor.id ?? '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7) };
+}
+
 // Standalone actors (the fixture/API path) share a bounded pool for each detail tier too.
 // The normal layer passes one pool to all its residents and transferred vehicle actors.
 const standaloneExpressions = new Map();
@@ -1632,7 +1640,7 @@ export class HumanActor {
     if (style && dress?.tail_cm) style.tail_cm = dress.tail_cm;
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
-    dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true });
+    dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true, ...facePaintOf(this) });
     if (this.variation?.photoFace || this.variation?.photoTemplate) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });

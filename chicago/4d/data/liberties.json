@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1354,
+  "count": 1358,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -86176,7 +86176,7 @@
         },
         {
           "label": "Reconstructed",
-          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter."
+          "text": "every lot's kit. No source puts a fence, privy, shed, garden, clothes line or wagon on any particular lot of 1871. Each is chosen by a hash of the house's id from tables weighted by the house form, the district and the class and community of the households within 500 m (a lot a household's door is found on takes that household's own class, community and trade, 357 lots): front fences (white or raw pickets, low boards, post and rail, an iron railing on a stone coping, a clipped hedge, or none), tall board back and side fences, plank or flagged walks to the door, flower beds and bushes before the finer houses, a privy at the far back corner of every lot, wood and coal sheds, wood piles, hen houses with lath runs, cow sheds and pig pens (more in the West Division and Bridgeport), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the wagon, dray, buggy or carriage of a household whose trade or means kept one; every dimension, colour and proportion; the alley's width (8 ft each side of the line). Inside the detail rings the front fence the walkthrough's city fronts code builds is the one drawn. The burnt district loses its wood once the fire has passed (iron railings stand, black); gardens, beds and bushes follow the Season and are bare in winter. The garden rows, flower rows and bushes sway on the town's shared gust from a fixed foot, with the same reconstructed stalk flexibility as the 1835 and 1904 kitchen gardens; no source records how a particular plant moved."
         },
         {
           "label": "Left out",
@@ -86192,6 +86192,7 @@
         }
       ],
       "work_refs": [
+        "T-3930",
         "T-3895"
       ]
     },
@@ -86628,6 +86629,45 @@
       "work_refs": [
         "T-3871",
         "T-3915"
+      ]
+    },
+    {
+      "id": "L-clipped-shrub-architecture-3930",
+      "title": "Supporting shoots inside clipped foliage, with irregular masked sprays",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "replace the conspicuous outer branch arches on the two reconstructed globe arborvitae at 1824 Prairie, continuing the owner's flora request and the removal of the opaque green body in earlier work. The same clipped-plant route serves cones, columns and clear-stem standards."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the supporting framework's inset (about seven tenths of the crown radius above its foot), stopping a shoot at its first boundary crossing and tapering along its retained length; shrub-scale segment lengths and branch radii; retaining outer foliage clusters near supporting wood; and the number, depth, size, turn and roll of overlapping masked foliage sprays. Near crowns use more small sprays, with extra height bands on tall columns; far keeps its twenty inner-foliage triangles. These are bounded appearance choices, not measurements of a historical plant or evidence of individual pruning."
+        },
+        {
+          "label": "What remains",
+          "text": "existing nursery identities, positions, height and crown bands, the standard's clear stem, reconstructed planting grades, evergreen seasonal treatment, the shared rooted wind and masked color/sun/point-shadow materials. The crown has no opaque green body. No historical tree is moved, removed or newly asserted by this change."
+        },
+        {
+          "label": "How to resolve",
+          "text": "walking-height photographs of comparable clipped plants can refine their branching and foliage density; an actual period planting picture can settle a particular plant's form and extent. Current render review establishes appearance and integration, not archival identity or physical-GPU performance."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's tree model code, the tree phenology test, the published Cunningham shrub views and the original smoke/movement checks recorded with the PR."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3866",
+        "T-3930"
       ]
     },
     {
@@ -87291,6 +87331,120 @@
       ],
       "work_refs": [
         "T-3898"
+      ]
+    },
+    {
+      "id": "L-1812-fort-guns",
+      "title": "The first fort's guns run out of their blockhouse ports at the council of 12 August 1812",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30, on the battle jaunt's council stop: *\"In the jaunt you talk about how cannons are pointed and I don't see cannons\"*. While the stop plays (every telling, students and 18+), the lids of three ports swing up, a gun runs out of each and is laid (`stage.guns`, the walkthrough's fort guns code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "that the officers 'took command of the block-houses which overlooked the esplanade on which the council was held, opened the port-holes, and pointed the cannon so as to command the whole assembly' (Wau-Bun, ch. XVIII); that of the two blockhouses 'one containing two small cannon, the other containing one, stood at the northwestern and southeastern corners' (Quaife 1913, ch. VI, after Cooper and Whistler's draught, whose index lists '2 Port Holes for Cannon'); and that Robert Dickson found 'two brass cannon' at the burned fort in March 1813 (Quaife, ch. IX)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that the north-west blockhouse held the two (the order of Quaife's sentence, not a statement); the guns' size and make (a light brass three-pounder of the period, 1.37 m from base ring to muzzle, its reinforces and muzzle swell turned in the usual way); the truck carriage; where each port is (low in the upper storey's west wall, two in the north-west blockhouse over the council and one in the part of the south-east blockhouse's west wall that stands beyond the south pickets, laid along the south front, since from there the council ground is behind the fort); the port's size and its plank lid hinged at the top; how far a gun stands out of it; the moment each is run out, early in the stop (the officers took the blockhouses as soon as Heald had gone out); and where each is laid. No drawing of either blockhouse shows a port. At other stops the ports are shut and not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a drawing or description of the blockhouses' gun ports, or a return of the fort's ordnance by calibre, puts the ports and the guns right."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on jaunt stage 1812 (council guns), the walkthrough's fort guns code, node the jaunt stage test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-1812-face-paint",
+      "title": "Faces blackened on 15 and 16 August 1812: how far each laid it on, and the vermilion some add",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-30: *\"at the end and during the march you talk about how people blackened their faces and they don't show with blackened faces\"*. A jaunt stage's castmate may wear paint on the face (`paint`, the walkthrough's human skin code face paint), in every telling."
+        },
+        {
+          "label": "What is attested",
+          "text": "that Wells 'had blackened his face before leaving the garrison, in token of his impending fate' (Wau-Bun, ch. XIX), so he wears it at every stop of the 15th; that the party from the Wabash, 'On arriving at Chicago... blackened their faces, and proceeded towards the dwelling of Mr. Kinzie', and came 'first to this house [Ouilmette's], in their search for prisoners' (ch. XIX), so the searchers there wear it too; Billy Caldwell's question to them, 'Why have you blackened your faces? Is it that you are mourning for the friends you have lost in battle?' (black for war and for mourning); and that Margaret Helm knew Black Partridge on the field 'in spite of the paint with which he was disguised' (her story, Wau-Bun), so the 18+ telling, which stages him there, paints him."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the paint's make (charcoal in grease, a dull near-black with a little sheen); how far each laid it on (the whole face from the hairline to under the chin and back to before the ears, or finger-laid in strokes with skin between, or above the mouth only); the vermilion some of the party add, a bar under each eye or a band across the brow, so no two of them wear it alike (the owner, 2026-11-08: Native people must not look identical; vermilion was among the trade paints the factory gave out, 'blankets, broadcloths, calicoes, paints'); Black Partridge's colours, which are not said; its rough edges. Paint is on the face only."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an account of how the party or Wells painted, or of Black Partridge's paint that day, puts the patterns right."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on jaunt stage 1812 (paint faces), the walkthrough's human skin code (face paint), node the jaunt stage test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
+    },
+    {
+      "id": "L-river-work-1871-3553",
+      "title": "The 1871 river's hands: crews aboard the moored hulls, longshoremen and lumber shovers at their gangways, bridge tenders, and more men at South Water Street's doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-01, on the main river by South Water Street and Wabash Avenue, a July afternoon: *\"south water was such a big deal in its day... the area... will be fairly nautical working industrial... i see almost no people along the riverfront, not on boats or tending boats or working outside in any of the buildings that is freaky\"*. the town people 1871 tool now gives every one of the 219 hulls moored at the quays (the vessels 1871 data, “The 1871 river and harbour carry a crowd of vessels laid by hand, nine of them named from the fire's losses”) her own hands, carded as the city's other reconstructed residents are and lodged in boarding houses of river men near their reach: on a hull of the main river or a branch within the built city a mate and sailors aboard (two or three), and where her gangway reaches a quay, longshoremen and freight handlers on the main river and lumber shovers on the branches (two to four), and at the city's quays one to three freight handlers who truck the goods up the dock between the pile and the warehouse doors; a tug two of her crew; a canal boat a boatman; a hull far up a branch a shipkeeper or two and nobody ashore. Every one of the 22 swing bridges has a day tender and a night tender. Sixty-four more porters, draymen, freight handlers and commission clerks work the commission houses on South Water Street. the walkthrough's fleet decks code makes the moored hulls' decks ground (their main deck, a propeller's hurricane deck, a canal boat's hatch boards, from the template's own lines in the walkthrough's fleet model code `fleetDeckPlan`) and puts a gangway out from each to the first dry ground toward her bank; the walkthrough's town 1871 code puts each hand at her named places (on deck, at the rail, forward, at the gangway, on the quay, at a pile of goods up the quay, at the warehouse door up the dock) and her way below (a hatch, a freight port, a deckhouse door) as the door they go in and out by; a tender stands on the footway by the pivot."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the port's size (12,330 vessels entered in 1871; 84 steam, 333 sail and 233 canal boats owned at Chicago; the harbour shut three months and more in winter: Andreas, *History of Chicago* II, p. 73); the lumber district's trade and its shovers (Andreas II, p. 582); the swing bridges and their places (“The 1871 river bridges carry their streets: centre-pivot swing spans, their towers, rods, piers and approaches”); the trades in the words of Edwards's 1871 directory."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every hand: name, age, birthplace, community, trade, lodging and day; how many to a hull and to a bridge; the shares of the communities (Scandinavian sailors most, Irish longshoremen most); the places aboard and on the quay, the gangway's line and length (to 9 m), where goods are piled (3.5 to 6 m up the quay, short of a building) and trucked to (10 to 45 m up the dock, 1.5 m short of a building); the hours of the work (a sailor's day from first light, scrubbing down, breaking out and stowing the cargo, mending sail and rigging, dinner on deck, a pipe in the evening, asleep below; a longshoreman's haul from the hold over the gangway to the pile and back, 6 to 6 with an hour at noon; the tenders' watches, 5 to 7 and 7 to 5); that the hands keep the ship on the Sunday of the fire and are below by evening; that in the winter months and after the fire they keep the plain working week ashore. The cargo carried is the town's crate or an armful of boards (“People at work do the work their day names, with its tools”), not a sack or a barrel."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the river at work in 1869-71 (the Carbutt and Lovejoy views of the river and the quays), a Board of Trade or harbour master's report of the hands employed, a census of the port's sailors' boarding houses."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the town people 1871 tool --check, node the river work 1871 test, node the qa river work 1871 t3553 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-01 (T-3553)."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
       ]
     },
     {

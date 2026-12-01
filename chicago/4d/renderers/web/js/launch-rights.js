@@ -6,7 +6,7 @@
  *
  *   access/<email>   one person's rights, by their sign-in address in lower case, so the
  *                    owner can pre-assign rights before that person ever signs in:
- *                    { email, rights: ['cloud' | 'admin'], note, by, at }
+ *                    { email, rights: ['cloud' | 'admin' | 'support' | 'viewer' | 'preview'], note, by, at }
  *   waitlist/<email> a player without cloud play who asked for it: { email, name, year,
  *                    check, at } (the year they had chosen and the system check's verdict,
  *                    so the owner can let in first the people whose computers need it most).
@@ -31,9 +31,10 @@
 
 // Console phase 2 (Control): `support` reads people and reports in the console and may block;
 // `viewer` reads the console and changes nothing. An admin grants either; only the owner, admin.
+// T-3956 (owner, 2026-12-01): `preview` downloads the Mac and PC preview (js/preview-data.js).
 // T-3934 (the owner, 2026-12-01, "Teachers you approve"): `teacher` may make classes.
-export const RIGHTS = Object.freeze(['cloud', 'admin', 'support', 'viewer', 'teacher']);
-export const RIGHT_WORD = Object.freeze({ cloud: 'cloud play', admin: 'admin', support: 'support', viewer: 'viewer', teacher: 'teacher' });
+export const RIGHTS = Object.freeze(['cloud', 'admin', 'support', 'viewer', 'preview', 'teacher']);
+export const RIGHT_WORD = Object.freeze({ cloud: 'cloud play', admin: 'admin', support: 'support', viewer: 'viewer', preview: 'Mac and PC preview', teacher: 'teacher' });
 export const TEACH_LIMITS = Object.freeze({ name: 80, school: 120, note: 400 });
 export const NOTE_MAX = 200;
 
@@ -128,7 +129,9 @@ function client({ projectId, account, fetchFn = globalThis.fetch?.bind(globalThi
     },
   };
 }
-const usable = (account) => Boolean(account?.uid && typeof account.idToken === 'function' && account.method && account.method !== 'email' && account.method !== 'preview');
+/** T-3956: the same Firestore client, for js/preview-data.js. */
+export const firestoreClient = (opts) => client(opts);
+export const usable = (account) => Boolean(account?.uid && typeof account.idToken === 'function' && account.method && account.method !== 'email' && account.method !== 'preview');
 
 /** This player's rights. An admin (the owner, or a grant naming admin) may also start the cloud. */
 export async function myRights({ projectId, account, fetchFn }) {
@@ -139,9 +142,10 @@ export async function myRights({ projectId, account, fetchFn }) {
   const had = mine.ok ? cleanRights(plain(mine.body?.fields).rights) : [];
   const admin = probe.ok; // only an admin may list access at all
   const rights = cleanRights([...had, ...(admin ? ['admin', 'cloud'] : [])]);
-  let waiting = false;
+  let waiting = false, previewWaiting = false;
   if (!rights.includes('cloud')) waiting = (await c.get(`waitlist/${emailId(account.email)}`)).ok;
-  return { ok: true, rights, admin, waiting, grant: mine.ok ? plain(mine.body?.fields) : null };
+  if (!rights.includes('preview') && !admin) previewWaiting = (await c.get(`previewlist/${emailId(account.email)}`)).ok;
+  return { ok: true, rights, admin, waiting, previewWaiting, grant: mine.ok ? plain(mine.body?.fields) : null };
 }
 
 /** A signed-in player without cloud play asks for it. Asking twice is the same as once. */

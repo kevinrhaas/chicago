@@ -118,7 +118,8 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // Console phase 4: imports/<id>, an admin's import audit (tools/test_console_archive.mjs holds its write).
 // Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
 // Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
-assert.equal(lists.length, 27, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, the class lead, handins, codes, access (and its rights), teaching, waitlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
+// T-3956: previewlist/<email>, the Mac and PC preview's waitlist (tools/test_preview.mjs holds its write).
+assert.equal(lists.length, 28, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, the class lead, handins, codes, access (and its rights), teaching, waitlist, previewlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
 assert.deepEqual(lists.find((l) => l.includes('deleted')), ['at', 'deleted', 'v'], 'users/<uid>/<part>/<id> holds v, deleted and when');
@@ -255,7 +256,7 @@ assert.ok(visitorsPage.includes('"https://www.gstatic.com/firebasejs/13.3.0/": "
   // T-3797: access/<email> and waitlist/<email> (deleted by address), and launch/cloud (the owner's switch, no one's data).
   // T-3850: invites/<id>, an admin's invitation emails, which the mail function removes with the person's access row.
   // T-3780: classes/<id>/live/lead, the teacher's lead, deleted with the class (no one's data but the teacher's).
-  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'routes', 'live', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit'].sort(),
+  assert.deepEqual(collectionsOf(rules), [...ACCOUNT_DOCS, ...ACCOUNT_ROWS, ...Object.keys(ACCOUNT_TREES), ...ACCOUNT_CLASSES, ...ACCOUNT_BY_EMAIL, 'handins', 'members', 'routes', 'live', 'messages', 'launch', 'invites', 'backups', 'imports', 'register', 'costs', 'blocks', 'erasures', 'settings', 'audit', 'builds', 'downloads'].sort(),
     'the published rules match every account collection (classes with their members and hand-ins), messages, launch access and its invitations, and nothing else');
   assert.equal(ownerEmailOf(rules), null, 'the doc holds the placeholder, never an address');
   assert.equal(ownerEmailOf(rules.replaceAll("'OWNER_EMAIL'", "'owner@example.com'")), 'owner@example.com');

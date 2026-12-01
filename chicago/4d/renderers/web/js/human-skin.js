@@ -202,6 +202,26 @@ export const HAIR_UNDER = Object.freeze({ from: 0.25, full: 0.75, down: 0.2 });
 // complexion and under the lips', the age's and the brow's work below, which read it as they
 // read the body's map. `box` is the square of the map one face of the sheet covers.
 export const FACE_LIBRARY = Object.freeze({ box: Object.freeze([0.734375, 0.390625, 0.984375, 0.640625]), centre: Object.freeze([0.8875, 0.515625]), half: Object.freeze([0.096875, 0.125]), round: 0.07, feather: 0.025 });
+// T-3553: paint on a face (the owner, 2026-11-30: "you talk about how people blackened their faces
+// and they don't show with blackened faces"). Wau-Bun, ch. XIX: Wells "had blackened his face before
+// leaving the garrison, in token of his impending fate"; the war party from the Wabash, "On arriving
+// at Chicago they blackened their faces", and Billy Caldwell's "Why have you blackened your faces? Is
+// it that you are mourning for the friends you have lost in battle?". Black (charcoal in grease) is
+// what is recorded; how far each laid it on, and the vermilion some add, are ours
+// (docs/LIBERTIES.md L-1812-face-paint), so no two of a party wear it alike (the owner, 2026-11-08:
+// Native people must not look identical). A jaunt stage's castmate wears one (`paint`); it is laid
+// in the face's own frame (centimetres from between the eyes, as the age lines are), from the
+// hairline to under the chin and back to before the ears, its edges rough as fingers leave them.
+//   cover     where it lies: y from `chin` to `brow_top`, out to `ear` either side, forward of `back`
+//   rough     how far its edges wander (cm), and how unevenly it is laid (a share)
+//   black     the paint's colour (linear), red the vermilion's; roughness, a greased surface
+//   kinds     the patterns: whole, streaked (finger-laid, skin between), above the mouth (mouth and
+//             chin bare), and whole with vermilion under the eyes or across the brow
+export const FACE_PAINT = Object.freeze({ chin: -11.2, brow_top: 6.2, ear: 6.6, back: -5.5, rough: 0.8, uneven: 0.16,
+  black: Object.freeze([0.016, 0.015, 0.014]), red: Object.freeze([0.42, 0.035, 0.018]), roughness: 0.5,
+  kinds: Object.freeze(['black', 'black_streaked', 'black_above_mouth', 'black_red_eyes', 'black_red_brow']) });
+/** The code a paint is drawn by (0: none). */
+export function paintCode(kind) { const i = FACE_PAINT.kinds.indexOf(kind); return i < 0 ? 0 : i + 1; }
 const LIKE_VERTEX_DECLARE = `
 uniform sampler2D chiLike;
 uniform vec4 chiLikeUv[ 3 ];
@@ -321,6 +341,8 @@ uniform vec4 chiFaceLibTone;    // colour photo's own skin albedo; w: use for na
 uniform vec4 chiFaceLibMask;    // centre.xy, half extent.zw, in the body's UVs
 uniform vec2 chiFaceLibEdge;    // rounded corner radius, feather
 uniform vec3 chiSkinEven;       // what the body's skin is multiplied by to be the skin the person wears on every body (skinEven)
+uniform vec4 chiPaint;          // T-3553: face paint (FACE_PAINT): its code (0 none), -, a seed, -
+float chiSkinPaint = 0.0;       // how much paint lies here
 varying vec2 vChiLikeFront;     // where this place lies on that picture
 varying float vChiSmile;        // how far the face has moved into its smile
 varying vec3 vChiLikeX;
@@ -561,6 +583,31 @@ const SKIN_COLOR = `
       }
     }
     #endif
+    // T-3553: paint on the face (FACE_PAINT), over the skin, the lips and the age alike.
+    if ( chiPaint.x > 0.5 ) {
+      vec3 q = ( chiFace * vec4( p, 1.0 ) ).xyz;
+      float kind = chiPaint.x, ax = abs( q.x ), y = q.y;
+      // Its edges wander as a hand leaves them, and it lies a little thicker in some places.
+      float wob = ( chiSkinNoise( p * 38.0 + chiPaint.z ) - 0.5 ) * 2.0 * ${glsl(FACE_PAINT.rough)};
+      float a = smoothstep( ${glsl(FACE_PAINT.chin)} - 0.6, ${glsl(FACE_PAINT.chin)} + 0.4, y + wob )
+        * ( 1.0 - smoothstep( ${glsl(FACE_PAINT.brow_top)} - 0.4, ${glsl(FACE_PAINT.brow_top)} + 0.6, y + wob ) )
+        * ( 1.0 - smoothstep( ${glsl(FACE_PAINT.ear)} - 0.5, ${glsl(FACE_PAINT.ear)} + 0.5, ax + wob ) )
+        * smoothstep( ${glsl(FACE_PAINT.back)} - 0.6, ${glsl(FACE_PAINT.back)} + 0.6, q.z + wob );
+      // Above the mouth only: the mouth and chin left bare, the edge under the nose.
+      if ( kind > 2.5 && kind < 3.5 ) a *= smoothstep( chiFaceMarks.x - 1.4, chiFaceMarks.x - 0.6, y + wob * 0.6 );
+      // Streaked: laid with the fingers down the face, skin between the strokes.
+      if ( kind > 1.5 && kind < 2.5 ) a *= mix( 0.35, 1.0, smoothstep( 0.15, 0.6, abs( sin( q.x * 1.9 + chiSkinNoise( p * 14.0 + chiPaint.z ) * 2.5 ) ) ) );
+      a *= 1.0 - ${glsl(FACE_PAINT.uneven)} * chiSkinNoise( p * 120.0 + chiPaint.z );
+      a *= 1.0 - chiSkinIn;   // not inside the mouth
+      vec3 paint = vec3( ${FACE_PAINT.black.map(glsl).join(', ')} );
+      // Vermilion: a bar under each eye, or a band across the brow.
+      float red = 0.0;
+      if ( kind > 3.5 && kind < 4.5 ) red = smoothstep( -3.0, -2.5, y + wob * 0.3 ) * ( 1.0 - smoothstep( -1.6, -1.1, y + wob * 0.3 ) ) * smoothstep( 1.0, 1.6, ax ) * ( 1.0 - smoothstep( 5.2, 5.9, ax + wob * 0.3 ) );
+      if ( kind > 4.5 ) red = smoothstep( 2.3, 2.8, y + wob * 0.3 ) * ( 1.0 - smoothstep( 4.4, 4.9, y + wob * 0.3 ) );
+      paint = mix( paint, vec3( ${FACE_PAINT.red.map(glsl).join(', ')} ), red * a );
+      c = mix( c, paint, a );
+      chiSkinPaint = a;
+    }
     diffuseColor.rgb = c;
     // Height, metres.
     chiSkinH = ( - chiSkin.x * pore * 0.000035 - chiSkin.y * lines * 0.00002 + chiSkin.x * grain * 0.00007 ) * ( 1.0 - chiLikeHair ) + ageH;
@@ -573,6 +620,7 @@ const SKIN_ROUGHNESS = `
     roughnessFactor = clamp( min( roughnessFactor, chiSkinSheen.z ) - chiSkinSheen.x * oil * ( 1.0 - chiLikeHair ) + chiSkinMatte * 0.1 + chiSkinLip * 0.15, 0.3, 1.0 );
     roughnessFactor = mix( roughnessFactor, max( roughnessFactor, 0.8 ), chiLikeHair );
     roughnessFactor = mix( roughnessFactor, ${glsl(DRAWN_TEETH.gloss)}, chiSkinTooth );
+    roughnessFactor = mix( roughnessFactor, ${glsl(FACE_PAINT.roughness)}, chiSkinPaint );
   }`;
 const SKIN_NORMAL = `
   chiSkinN0 = normal;
@@ -598,10 +646,10 @@ void chiSkinDirect( const in IncidentLight directLight, const in vec3 geometryPo
   RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
   float nB = dot( geometryNormal, directLight.direction );
   float nS = dot( chiSkinN0, directLight.direction );
-  vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn );
+  vec3 soft = vec3( 0.6, 0.38, 0.25 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
   vec3 lit = mix( vec3( saturate( nB ) ), vec3( saturate( nS ) ), soft );
   float wrap = 0.35;
-  vec3 glow = ( saturate( ( nS + wrap ) / ( 1.0 + wrap ) ) - saturate( nS ) ) * vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn );
+  vec3 glow = ( saturate( ( nS + wrap ) / ( 1.0 + wrap ) ) - saturate( nS ) ) * vec3( 0.24, 0.07, 0.035 ) * chiSkin.w * ( 1.0 - chiLikeHair ) * ( 1.0 - chiSkinIn ) * ( 1.0 - chiSkinPaint );
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( lit - saturate( nB ) + glow );
 }
 #undef RE_Direct
@@ -745,6 +793,7 @@ function patchSkin(material, rest, look = NO_LOOK) {
     chiFaceLibMask: { value: new THREE.Vector4(...FACE_LIBRARY.centre, ...FACE_LIBRARY.half) },
     chiFaceLibEdge: { value: new THREE.Vector2(FACE_LIBRARY.round, FACE_LIBRARY.feather) },
     chiSkinEven: { value: new THREE.Vector3(...look.even) },
+    chiPaint: { value: new THREE.Vector4(look.paint ?? 0, 0, look.paintSeed ?? 0, 0) },
   };
   setLikeness(uniforms, look.like);
   setLibraryFace(uniforms, look.lib);
@@ -1341,7 +1390,7 @@ export function restingLid(age) {
   return AGE.lid_most * Math.min(1, Math.max(0, (age - AGE.lid_from) / (AGE.lid_full - AGE.lid_from)));
 }
 export const BROW = Object.freeze({ shade: .8, pieces: Object.freeze(['brows_fine']) });
-const NO_LOOK = Object.freeze({ age: 0, brow: 0, face: new THREE.Matrix4(), marks: [-4.5, -6.3, 2.5, 1.8], tint: [1, 1, 1], like: null, lib: null, even: [1, 1, 1], key: 'none' });
+const NO_LOOK = Object.freeze({ age: 0, brow: 0, face: new THREE.Matrix4(), marks: [-4.5, -6.3, 2.5, 1.8], tint: [1, 1, 1], like: null, lib: null, even: [1, 1, 1], paint: 0, paintSeed: 0, key: 'none' });
 
 /** T-3553: what human-variation.js left on the figure to bring its skin to the person's own (skinEven), or none. */
 function evenOf(root) {
@@ -1372,8 +1421,10 @@ function midlineMarks(mesh, root, f) {
   return [sub[0], mouth[0]];
 }
 
-function lookOf(mesh, root, { age = null, person = null, year = null } = {}) {
+function lookOf(mesh, root, { age = null, person = null, year = null, paint = null, paintSeed = 0 } = {}) {
   const f = headFrame(mesh, root);
+  // T-3553: paint on the face (FACE_PAINT), and where on its noise this face's lies.
+  const pc = paintCode(paint), ps = pc ? (Math.abs(Number(paintSeed) || 0) % 97) * 1.37 : 0, paintKey = pc ? `|paint:${pc}:${ps.toFixed(2)}` : '';
   // T-3553: a person's own skin sheet, where human-variation.js left one on the figure.
   const like = likenessLayout(root.userData?.chiLikenessSkin);
   const even = like ? null : evenOf(root), evenKey = even ? `|even:${even.map(x => x.toFixed(3))}` : '';
@@ -1403,8 +1454,8 @@ function lookOf(mesh, root, { age = null, person = null, year = null } = {}) {
   // Photographs already carry pores and pigment. A child's smooth surface must
   // not acquire the same added relief as an older adult, on the face or body.
   const detail = like || root.userData?.chiPhotoFace ? Math.min(.5, .16 + years * .006) : Math.min(1, .22 + years * .012);
-  return { age: ageStep, brow, face, marks, tint, like, lib, detail, even: even ?? NO_LOOK.even,
-    key: `${ageStep}|${brow}|detail:${detail.toFixed(3)}|${tint.map(t => t.toFixed(2))}|${f.o.toArray().map(t => Math.round(t * 500)).join(',')}${like ? `|like:${like.url}` : ''}${lib ? `|face:${lib.key}` : ''}${evenKey}` };
+  return { age: ageStep, brow, face, marks, tint, like, lib, detail, even: even ?? NO_LOOK.even, paint: pc, paintSeed: ps,
+    key: `${ageStep}|${brow}|detail:${detail.toFixed(3)}|${tint.map(t => t.toFixed(2))}|${f.o.toArray().map(t => Math.round(t * 500)).join(',')}${like ? `|like:${like.url}` : ''}${lib ? `|face:${lib.key}` : ''}${evenKey}${paintKey}` };
 }
 
 function setLook(uniforms, look) {
@@ -1414,6 +1465,7 @@ function setLook(uniforms, look) {
   uniforms.chiBrowTint.value.set(...look.tint);
   uniforms.chiSkinEven?.value.set(...(look.even ?? NO_LOOK.even));
   uniforms.chiSkin.value.set(SKIN.pores * (look.detail ?? 1), SKIN.lines * (look.detail ?? 1), SKIN.mottle * (look.detail ?? 1), SKIN.scatter);
+  uniforms.chiPaint?.value.set(look.paint ?? 0, 0, look.paintSeed ?? 0, 0);
 }
 
 /**
