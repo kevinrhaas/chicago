@@ -168,6 +168,9 @@ for (const tile of tiles) {
   tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; preview(year); tile.classList.add('is-peek'); } });
   tile.addEventListener('pointerleave', () => tile.classList.remove('is-peek'));
 }
+// T-3934: the public site's "Request teacher access" comes here as /4d/#teach: once the page knows
+// who is signed in, the Account sheet opens (on sign-in if needed) and stays open on Ask to teach.
+let teachAsked = false;
 // T-3912 (owner, 2026-11-30: "everyone should go through the launcher"): the public site's year
 // links come here as /4d/#1904 instead of into the year. That year arrives already chosen, its
 // ways in open on its tile, nothing launched: the visitor picked it on the site, so the page
@@ -178,6 +181,10 @@ for (const tile of tiles) {
   if (tiles.some((t) => t.dataset.year === asked)) {
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
     choose(asked, { now: true });
+  } else if (asked === 'teach') {
+    // T-3934: "Request teacher access" on the public site. The Account sheet, after first paint.
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* sandboxed */ }
+    teachAsked = true;
   }
 }
 $('#year-rail').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; preview(''); } });
@@ -451,7 +458,7 @@ function paintAccount() {
   label.textContent = a ? (a.name || a.email || 'Signed in') : 'Sign in';
   $('#account-who').hidden = !a;
   if (a) $('#account-email').textContent = a.email || 'this device';
-  $('#account-rights').textContent = state.rights.length ? `Rights: ${state.rights.map((r) => ({ cloud: 'cloud play', admin: 'admin' }[r] || r)).join(' · ')}` : '';
+  $('#account-rights').textContent = state.rights.length ? `Rights: ${state.rights.map((r) => ({ cloud: 'cloud play', admin: 'admin', teacher: 'teacher' }[r] || r)).join(' · ')}` : '';
   $('#admin-open').hidden = !state.rights.includes('admin');
   $('#account-note').hidden = !!a;
 }
@@ -467,17 +474,20 @@ async function afterSignIn(account) {
   paintVerdict();
   if (joinAfterSignIn && account && !state.cloud.offered && !state.waiting) { const tile = joinAfterSignIn; joinAfterSignIn = null; await joinWaitlist(tile); }
   if (state.rights.includes('admin')) access?.mountAdmin?.({ account, config, body: $('#admin-body') });
+  // T-3934: Ask to teach (or "you can make classes") in the Account sheet.
+  await access?.mountTeach?.({ account, config, host: $('#account-teach'), focus: teachAsked && !!account });
+  if (!account) $('#account-teach').hidden = true;
 }
 $('#admin-open').addEventListener('click', () => { $('#admin').showModal(); void accessMod?.refreshAdmin?.(); });
 // Closing the sheet without signing in drops a waitlist join that was waiting on the sign-in.
-accountDialog.addEventListener('close', () => { joinAfterSignIn = null; });
+accountDialog.addEventListener('close', () => { joinAfterSignIn = null; teachAsked = false; });
 $('#account-open').addEventListener('click', async () => {
-  if (!joinAfterSignIn) $('#account-note').textContent = 'One sign-in opens every year.';
-  accountDialog.showModal();
+  if (!joinAfterSignIn) $('#account-note').textContent = teachAsked ? 'Sign in with your school Google or Microsoft account to ask for teacher access.' : 'One sign-in opens every year.';
+  if (!accountDialog.open) accountDialog.showModal();
   await loadSignIn();
   const mode = gateModeHere();
   const gateEl = $('#gate');
-  if (state.account) { gateEl.replaceChildren(); paintAccount(); return; }
+  if (state.account) { gateEl.replaceChildren(); paintAccount(); if (teachAsked) $('#account-teach-school, #account-teach-withdraw')?.focus(); return; }
   if (mode === 'off' || mode === 'robot') {
     gateEl.replaceChildren();
     $('#account-note').textContent = 'Sign-in is off on this copy of the site. On chicago.polecat.live it opens every year.';
@@ -486,7 +496,7 @@ $('#account-open').addEventListener('click', async () => {
   if (gateEl.dataset.signin === 'open') return;
   const r = await signIn.signInGate({ year: '', gate: gateEl, config, record: false });
   gateEl.replaceChildren(); delete gateEl.dataset.signin;
-  if (r.account) { await afterSignIn(r.account); accountDialog.close(); }
+  if (r.account) { await afterSignIn(r.account); if (!teachAsked) accountDialog.close(); }
 });
 $('#account-sign-out').addEventListener('click', async () => {
   await state.account?.signOut?.();
@@ -506,5 +516,7 @@ $('#account-sign-out').addEventListener('click', async () => {
         idToken: () => u.getIdToken(), signOut: async () => { await r.authMod.signOut(r.auth); } });
     }
   } catch (err) { console.warn('[launch] account', err); }
+  // T-3934: /4d/#teach, once the page knows who is signed in.
+  if (teachAsked) $('#account-open').click();
 });
 paintAccount();

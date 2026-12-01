@@ -8,12 +8,21 @@ written to `teaching/<email>` by their own verified address. Once asked, it says
 the request back*. The launch page's Admin sheet has **Teachers asking** (oldest first, with name,
 school and note): *Approve* grants `teacher`, kept with any rights they had, and removes the request in
 one commit; *Turn down* removes it. The People form gains a Teacher box, and the console's rights boxes
-list it too. Delete my saved data and the console's erasure remove a request (the erasure once the
-functions are deployed again). No email goes out on approval or to the owner on a request: the Admin
+list it too. Delete my saved data and the console's erasure remove a request (the functions were
+deployed again on 2026-12-01). No email goes out on approval or to the owner on a request: the Admin
 sheet is where they are seen. Classes made before stay with their teachers.
 `tools/test_launch_rights.mjs` holds the request's fields to its rule and the whole flow on a fake
 Firestore; the Firestore emulator ran it for real (`tools/test_launch_rights_emulator.mjs`, 64 checks;
 `tools/test_classes_emulator.mjs`, 76, now approving its teachers first).
+
+From the public site (the owner, 2026-12-01: "can educators request access as an educator on the
+marketing home page?"): the educators page's old "On the way: class accounts" panel, which sent
+teachers to the contact page, is replaced by **Your classes** and **Together in town** (each with a
+picture from the app) and a **Request teacher access** panel. Its button goes to `/4d/#teach`: the
+launch page drops the hash, waits until it knows who is signed in, and opens the Account sheet (sign-in
+first if needed, the sheet kept open after it) on **Teach with 4D Chicago** (`launch-access.js`
+`mountTeach`): the same request as Guide's Ask to teach, or *Take the request back*, or, for a teacher,
+where classes are made. The home page's educators path names classes in place of "a class route".
 
 ## T-3780 — Follow the teacher, and classmates in town (1 December 2026)
 

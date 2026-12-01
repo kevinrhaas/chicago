@@ -10,6 +10,8 @@
  *   mountAdmin({ account, config, body })  the Admin sheet: cloud play's state, the waitlist
  *                                     (let in, or remove), and people by email with their rights
  *   refreshAdmin()                  reread the list when the sheet opens
+ *   mountTeach({ account, config, host })  the Account sheet's Ask to teach (T-3934): a
+ *                                     signed-in educator asks; the owner approves on the Admin sheet
  *
  * T-3850: with the mail function live (config.mail.function), a grant can email the person an
  * invitation ("Email them an invitation", on by default) and Let in always does; the sheet reads
@@ -18,7 +20,7 @@
  * The rules are the gate; this page only shows what they allow.
  */
 import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus,
-  listTeachAsks, approveTeacher, dropTeachAsk } from '../js/launch-rights.js';
+  listTeachAsks, approveTeacher, dropTeachAsk, myTeaching, askToTeach, TEACH_LIMITS } from '../js/launch-rights.js';
 
 const projectOf = (config) => config?.firebase?.projectId || '';
 let last = { cloudReady: false, note: '' };
@@ -286,3 +288,64 @@ export function mountAdmin({ account, config, body }) {
   void paint();
 }
 export async function refreshAdmin() { await admin?.paint(); }
+
+/**
+ * T-3934 (the owner, 2026-12-01: "can educators request access as an educator on the marketing
+ * home page?"): the Account sheet's Ask to teach. A teacher is told where classes are made; anyone
+ * else asks with their school and a note, and sees the request waiting until the owner approves it
+ * on the Admin sheet (the same `teaching/<email>` the app's Guide › Your classes writes).
+ */
+export async function mountTeach({ account, config, host, focus = false }) {
+  const projectId = projectOf(config);
+  if (!host) return;
+  host.replaceChildren();
+  host.hidden = !account || !projectId;
+  if (host.hidden) return;
+  const net = { projectId, account };
+  const head = n('h3', null, 'Teach with 4D Chicago');
+  const msg = n('p', 'admin-msg'); msg.setAttribute('role', 'status');
+  const t = await myTeaching(net);
+  if (!t.ok) { host.append(head, n('p', 'admin-msg', 'Your teacher access could not be read. Try again in a moment.')); return; }
+  const day = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); };
+  if (t.teacher) {
+    host.append(head, n('p', 'admin-line', '> TEACHER · you can make classes'), n('p', 'admin-msg', 'In any year, open Guide › For teachers › Your classes to make a class and give your students its code.'));
+    return;
+  }
+  if (t.asked) {
+    const when = day(t.asked.at);
+    const back = n('button', 'quiet', 'Take the request back'); back.type = 'button'; back.id = 'account-teach-withdraw';
+    back.addEventListener('click', async () => {
+      back.disabled = true;
+      const r = await dropTeachAsk(net);
+      back.disabled = false;
+      if (!r.ok) { msg.textContent = 'That did not go through. Try again.'; return; }
+      await mountTeach({ account, config, host, focus: true });
+      host.querySelector('[role=status]').textContent = 'Your request was taken back.';
+    });
+    host.append(head, n('p', 'admin-line', '> ASKED · waiting for approval'),
+      n('p', 'admin-msg', `You asked to teach at ${t.asked.school}${when ? ` on ${when}` : ''}. Once you are approved, you can make classes in Guide › Your classes.`), back, msg);
+    if (focus) back.focus();
+    return;
+  }
+  const form = n('form', 'admin-form'); form.noValidate = true; form.id = 'account-teach-form';
+  const school = n('input'); school.type = 'text'; school.id = 'account-teach-school'; school.maxLength = TEACH_LIMITS.school; school.autocomplete = 'organization';
+  school.placeholder = 'Your school'; school.setAttribute('aria-label', 'Your school');
+  const note = n('input'); note.type = 'text'; note.id = 'account-teach-note'; note.maxLength = TEACH_LIMITS.note;
+  note.placeholder = 'A note for us (optional), e.g. grade and subject'; note.setAttribute('aria-label', 'A note for us');
+  const ask = n('button', 'primary', 'Ask to teach'); ask.type = 'submit'; ask.id = 'account-teach-ask';
+  const r1 = n('div', 'admin-row'); r1.append(school);
+  const r2 = n('div', 'admin-row'); r2.append(note, ask);
+  form.append(r1, r2);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!school.value.trim()) { msg.textContent = 'Name your school first.'; school.focus(); return; }
+    ask.disabled = true;
+    const r = await askToTeach({ ...net, school: school.value, note: note.value });
+    ask.disabled = false;
+    if (!r.ok) { msg.textContent = r.why === 'sign in' ? 'Sign in with Google or Microsoft to ask.' : 'That did not go through. Try again.'; return; }
+    await mountTeach({ account, config, host, focus: true });
+    host.querySelector('[role=status]').textContent = 'Asked.';
+  });
+  host.append(head, n('p', 'admin-msg', 'Classes are for teachers we approve. Tell us your school, and once you are approved you can make classes, assign routes and see what your students hand in.'), form, msg);
+  if (focus) school.focus();
+}
