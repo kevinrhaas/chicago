@@ -140,6 +140,38 @@ with some usage numbers.
 The sign-in and the lists fit Firebase's free allowance. The mail function (below) needs the
 Blaze plan, which the project is on since T-3743 (2026-11-24); it runs only when a mail is sent.
 
+## The Mac and PC preview (T-3956)
+
+The owner, 2026-12-01: "add a preview for Mac and pc". The Unreal app (renderers/unreal) is
+handed out to people let in from a waitlist, never from the public site.
+
+- **Ask.** The launch page's **Early access** strip under the years (the public site's home
+  page links to it as `/4d/#early-access`) holds both waitlists in the same words: **Join the
+  cloud waitlist** and **Join the preview waitlist**. A signed-in visitor without the preview
+  presses the second, which writes their own `previewlist/<email>` row (which
+  preview, from this computer's kind, or both; the device in plain words; the site). The
+  `chicagoPreviewAsk` function emails the project's inbox.
+- **Let in.** The console's **Downloads** page lists the preview waitlist; **Let in** grants the
+  `preview` right ("Mac and PC preview", beside their others) and removes the ask in one
+  commit, emails them an invitation, and writes the audit log. People can also be given it by
+  hand on the People page.
+- **Download.** With the right (or as an admin), the strip shows **Download for Mac** and
+  **Download for PC** for each platform with a published build. The page asks the
+  `chicagoDownload` function (`js/sign-in-config.js` `preview.function`), which verifies the ID
+  token, the right and any block, and answers with a V4 signed link to the build's zip in the
+  private bucket `chicago-4d-preview` that works for one hour (at most ten links a person a
+  day), writing one `downloads/<id>` row. The page never holds a file's address.
+- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), takes its
+  SHA-256, uploads it to `gs://chicago-4d-preview/<platform>/<version>/` and lists it as
+  `builds/<platform>-<version>`, run as the owner's own gcloud account; `--withdraw <id>` hides
+  one. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
+- **One-time setup (owner's gcloud, project chicago-61643):** the bucket, private with uniform
+  access (`gcloud storage buckets create gs://chicago-4d-preview --location=us-central1
+  --uniform-bucket-level-access --public-access-prevention`); the functions' service account
+  may read it (`roles/storage.objectViewer` on the bucket) and sign links as itself
+  (`roles/iam.serviceAccountTokenCreator` on itself); then
+  `firebase deploy --only functions:chicago` and set the `OWNER_EMAIL` parameter when asked.
+
 ## Email (T-3850)
 
 Every email 4D Chicago sends comes from **4D Chicago <noreply@mail.chicago.polecat.live>**,
@@ -481,8 +513,8 @@ service cloud.firestore {
     }
     function accessFields(d, email) {
       return d.keys().hasOnly(['email', 'rights', 'note', 'by', 'at'])
-        && d.email == email && d.rights is list && d.rights.size() <= 4
-        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer'])
+        && d.email == email && d.rights is list && d.rights.size() <= 5
+        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer', 'preview'])
         && words(d.note, 200) && words(d.by, 254)
         && d.at == request.time;
     }
@@ -526,6 +558,32 @@ service cloud.firestore {
         && request.resource.data.email == email
         && words(request.resource.data.name, 80) && words(request.resource.data.year, 4)
         && words(request.resource.data.check, 80) && request.resource.data.at == request.time;
+    }
+    // T-3956 (owner, 2026-12-01): the Mac and PC preview. A signed-in player without the
+    // `preview` right asks for it by their own verified address, saying which build (mac, pc
+    // or both) and the device they asked from; only admins list it. Letting someone in is an
+    // admin's grant of `preview` above, and removes their row in the same commit.
+    match /previewlist/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'platform', 'device', 'site', 'at'])
+        && request.resource.data.email == email
+        && request.resource.data.platform in ['mac', 'pc', 'both']
+        && words(request.resource.data.name, 80) && words(request.resource.data.device, 120)
+        && request.resource.data.site in ['live', 'dev']
+        && request.resource.data.at == request.time;
+    }
+    // The published preview builds, one row each, written by tools/publish_preview.mjs as the
+    // owner's Google account (IAM, which these rules do not bind). People with the preview read
+    // them to see what they can download; staff read them in the console. No page writes one.
+    // The files are in a private bucket, reached only through chicagoDownload's hour-long link.
+    match /builds/{id} {
+      allow get, list: if hasRight('preview') || isStaff();
+    }
+    // One row per download link handed out, written by chicagoDownload. Staff read them.
+    match /downloads/{id} {
+      allow get, list: if isStaff();
     }
     // Console phase 3 (owner, 2026-11-30): the key and tool register and the month's
     // hand-entered bills (js/costs-data.js), admins only. A register row is names, places and

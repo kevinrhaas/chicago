@@ -34,8 +34,9 @@ export const ACCOUNT_TREES = Object.freeze({ users: Object.freeze(['notebook', '
 /** T-3778: records in classes/ the account wrote or owns (js/classes.js § deleteClassData):
  * a student's member rows and hand-ins, and every class it teaches with its code. */
 export const ACCOUNT_CLASSES = Object.freeze(['classes', 'codes']);
-/** T-3797: documents keyed by the sign-in address: the launch page's rights and its cloud waitlist. */
-export const ACCOUNT_BY_EMAIL = Object.freeze(['access', 'waitlist']);
+/** T-3797: documents keyed by the sign-in address: the launch page's rights and its cloud waitlist;
+ * T-3956: the Mac and PC preview's waitlist. */
+export const ACCOUNT_BY_EMAIL = Object.freeze(['access', 'waitlist', 'previewlist']);
 
 /** Is any Stage 1 cloud feature allowed to write? Off unless the config says so. */
 export function cloudFeaturesOn(config) {

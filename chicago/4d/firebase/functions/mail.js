@@ -82,12 +82,16 @@ export function mail({ to, subject, reply, ...body }) {
 export function inviteEmail({ to, inviter = {}, rights = ['cloud'], link }) {
   const who = oneLine(inviter.name) || oneLine(inviter.email) || 'The 4D Chicago team';
   const admin = rights.includes('admin');
-  const subject = admin ? `${who} made you an admin of 4D Chicago` : `${who} gave you cloud play on 4D Chicago`;
-  const heading = admin ? 'You can let people in now' : 'Cloud play is yours';
+  // T-3956: the Mac and PC preview alone (with cloud play, the cloud play words lead).
+  const preview = !admin && !rights.includes('cloud') && rights.includes('preview');
+  const subject = admin ? `${who} made you an admin of 4D Chicago` : preview ? `${who} let you in to the 4D Chicago preview for Mac and PC` : `${who} gave you cloud play on 4D Chicago`;
+  const heading = admin ? 'You can let people in now' : preview ? 'The Mac and PC preview is yours' : 'Cloud play is yours';
   const lines = [
     admin
       ? `${who} made you an admin of 4D Chicago. From the launch page's Admin sheet you can give people cloud play and let them in from the waitlist.`
-      : `${who} gave you cloud play on 4D Chicago. The town runs on a graphics machine in the cloud and streams to your browser, so it plays smoothly on any computer.`,
+      : preview
+        ? `${who} let you in to the 4D Chicago preview: the town as an app for your Mac or PC, an early build that may have rough edges. Open the launch page and press Download under Mac and PC preview.`
+        : `${who} gave you cloud play on 4D Chicago. The town runs on a graphics machine in the cloud and streams to your browser, so it plays smoothly on any computer.`,
     'Tap the button to open 4D Chicago. It signs you in with this email, so there is no password to set up. Next time it opens straight away on this phone or computer.',
   ];
   const foot = `The button signs you in for a few hours. After that it still opens 4D Chicago; sign in there with Google, Microsoft, or ${to}.`;
@@ -105,6 +109,20 @@ export function waitlistEmail({ entry = {}, link, to = INBOX }) {
   const facts = [['Year', oneLine(entry.year, 10)], ['System check', oneLine(entry.check, 80)]];
   const foot = `Reply to this email to write to ${firstName(entry.name) || 'them'}. You get these because you look after 4D Chicago's cloud play.`;
   return mail({ to, subject, heading: subject, lines, facts, link, button: 'Open the launch page', foot, reply: entry.email });
+}
+
+/** T-3956: a signed-in player asked for the Mac and PC preview. To the project's inbox; replies go to them. */
+export function previewAskEmail({ entry = {}, link, to = INBOX }) {
+  const who = oneLine(entry.name) || oneLine(entry.email, 254) || 'Someone';
+  const which = ({ mac: 'Mac', pc: 'PC', both: 'Mac and PC' })[entry.platform] || 'Mac and PC';
+  const subject = `${who} asked for the ${which} preview`;
+  const lines = [
+    `${who}${entry.name ? ` (${oneLine(entry.email, 254)})` : ''} joined the preview waitlist for the ${which} app.`,
+    'Let them in, or remove them, in the console: Downloads › Preview waitlist.',
+  ];
+  const facts = [['Wants', which], ['Asked from', oneLine(entry.device, 120)], ['Site', oneLine(entry.site, 10)]];
+  const foot = `Reply to this email to write to ${firstName(entry.name) || 'them'}. You get these because you look after 4D Chicago's previews.`;
+  return mail({ to, subject, heading: subject, lines, facts, link, button: 'Open the console', foot, reply: entry.email });
 }
 
 /** The public site's contact page. To the project's inbox; replies go to the writer. */

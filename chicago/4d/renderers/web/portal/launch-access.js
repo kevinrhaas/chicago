@@ -18,6 +18,7 @@
  * The rules are the gate; this page only shows what they allow.
  */
 import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus } from '../js/launch-rights.js';
+import { askPreview as ask, listBuilds, latestBuilds, downloadLink, deviceWords, platformOf } from '../js/preview-data.js';
 
 const projectOf = (config) => config?.firebase?.projectId || '';
 let last = { cloudReady: false, note: '' };
@@ -27,7 +28,24 @@ export async function myRights({ account, config }) {
   if (!projectId) return { rights: [], admin: false, cloudReady: false };
   const [r, cloud] = await Promise.all([readRights({ projectId, account }), cloudState({ projectId, account })]);
   last = { cloudReady: !!cloud.ready, note: cloud.note || '' };
-  return { rights: r.ok ? r.rights : [], admin: !!r.admin, waiting: !!r.waiting, cloudReady: last.cloudReady };
+  return { rights: r.ok ? r.rights : [], admin: !!r.admin, waiting: !!r.waiting, previewWaiting: !!r.previewWaiting, cloudReady: last.cloudReady };
+}
+
+// ---- T-3956: the Mac and PC preview ----------------------------------------------------
+const nav = () => globalThis.navigator || {};
+const siteOf = () => (/^dev\./.test(globalThis.location?.hostname || '') ? 'dev' : 'live');
+/** A signed-in player asks for the preview (for this computer's kind, or both). */
+export async function askPreview({ account, config }) {
+  return ask({ projectId: projectOf(config), account, platform: platformOf(nav()) || 'both', device: deviceWords(nav()), site: siteOf() });
+}
+/** Someone with the preview: the newest build for each platform → { ok, latest: { mac, pc } }. */
+export async function previewBuilds({ account, config }) {
+  const r = await listBuilds({ projectId: projectOf(config), account });
+  return r.ok ? { ok: true, latest: latestBuilds(r.builds) } : r;
+}
+/** An hour-long link to the newest build for a platform, from the download function. */
+export async function previewLink({ account, config, platform }) {
+  return downloadLink({ fn: config?.preview?.function || '', account, platform });
 }
 
 export async function joinWaitlist({ account, config, year = '', check = '' }) {
