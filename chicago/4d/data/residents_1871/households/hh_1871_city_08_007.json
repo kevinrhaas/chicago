@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1812 in Sweden and came to Chicago about 1862. He works as a printer, and the household lives in the city's outer streets. The family's church is Our Saviour's."
+     "He was born about 1812 in Sweden and came to Chicago about 1862. He works as a printer, and the household lives in the city's outer streets. On a working day he goes down town to a hat and cap store on Clark Street. The family's church is Our Saviour's."
     ]
    }
   },

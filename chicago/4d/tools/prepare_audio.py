@@ -56,6 +56,15 @@ def integrated_lufs(path):
     return float(summary.split('I:', 1)[1].split('LUFS', 1)[0])
 
 
+def span_lufs(path, start_s=0, end_s=None):
+    """Integrated loudness of the part of a file a cue keeps (a cut overture's head or finale)."""
+    span = ['-ss', str(start_s)] + (['-t', str(end_s - start_s)] if end_s else [])
+    log = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', *span, '-i', str(path), '-map', '0:a', '-af', 'ebur128',
+        '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr
+    summary = log[log.rindex('Summary:'):]
+    return float(summary.split('I:', 1)[1].split('LUFS', 1)[0])
+
+
 def ragtime_1904(encode=True):
     """T-3569: the owner's ten ragtime MP3s are the whole 1904 playlist, played shuffled.
 
@@ -129,14 +138,21 @@ def score_jaunts(encode=True):
         key = 'score-' + cid
         opus, aac = folder / (key + '.ogg'), folder / (key + '.m4a')
         row = kept.get(key)
+        cut = cue.get('cut') or {}
         if row and row['original'] == cue['file'] and row['original_integrity'] == fingerprint(file) \
-                and opus.exists() and aac.exists() and row['delivery'] == {'opus': fingerprint(opus), 'aac': fingerprint(aac)}:
-            out.append(row); continue
-        source_lufs = integrated_lufs(file)
+                and opus.exists() and aac.exists() and row['delivery'] == {'opus': fingerprint(opus), 'aac': fingerprint(aac)} \
+                and row.get('cut') == (cut or None):
+            row = {k: v for k, v in row.items() if k != 'score_statement'}
+            out.append({**row, **({'score_statement': True} if cue.get('statement') else {})}); continue
+        source_lufs = span_lufs(file, cut.get('start_s', 0), cut.get('end_s')) if cut else integrated_lufs(file)
         gain_db = round(cue['lufs'] - source_lufs, 2)
         raw = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(file), '-map', '0:a',
             '-ac', '2', '-ar', str(sr), '-f', 'f32le', '-'])
         pcm = np.frombuffer(raw, dtype='<f4').reshape(-1, 2) * np.float32(10 ** (gain_db / 20))
+        # The owner, 2026-11-30: a jaunt's opening and closing are cut from one era overture, its
+        # head and its finale (tools/build_jaunt_music.py STATEMENTS), at times in the original.
+        if cut.get('end_s'): pcm = pcm[:int(cut['end_s'] * sr)]
+        if cut.get('start_s'): pcm = pcm[int(cut['start_s'] * sr):]
         loud = np.flatnonzero(np.max(np.abs(pcm), axis=1) > 10 ** (-50 / 20))
         pcm = pcm[int(loud[0]):int(loud[-1]) + 1]
         if cue['loop']:
@@ -160,6 +176,14 @@ def score_jaunts(encode=True):
             fade = int(.25 * sr)
             pcm[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
             shape = f'trailing silence trimmed to {SCORE_TAIL_S} s with 250 ms fade'
+            if cut.get('start_s'):
+                rise = int(.03 * sr)
+                pcm[:rise] *= np.linspace(0, 1, rise, dtype=np.float32)[:, None]
+                shape += f'; from {cut["start_s"]} s of the original on, faded in over 30 ms'
+            if cut.get('end_s'):
+                fall = int(cut.get('fade_out_s', 0) * sr)
+                if fall: pcm[-fall:] *= np.cos(np.linspace(0, np.pi / 2, fall, dtype=np.float32))[:, None]
+                shape += f'; only its first {cut["end_s"]} s kept, faded out over the last {cut.get("fade_out_s", 0)} s'
             if cue.get('keep_last_s'):
                 pcm = pcm[-int(cue['keep_last_s'] * sr):].copy()
                 rise = 2 * sr
@@ -175,7 +199,8 @@ def score_jaunts(encode=True):
             subprocess.run([*pipe, '-c:a', 'aac', '-b:a', RAGTIME_AAC, '-movflags', '+faststart',
                 str(aac)], input=pcm.tobytes(), check=True)
         out.append({'id': key, 'kind': 'music', 'era': cue['era'], 'title': cue['title'], 'playlist': False,
-            'score_role': cue['role'], 'loop': cue['loop'],
+            'score_role': cue['role'], 'loop': cue['loop'], **({'score_statement': True} if cue.get('statement') else {}),
+            **({'cut': cut} if cut else {}),
             'duration_s': round(len(pcm) / sr, 3), 'original': cue['file'], 'original_integrity': fingerprint(file),
             'provenance': cue.get('provenance') or 'Generated for the app through fal (ElevenLabs Music; Stable Audio 2.5 inpainting for joins), from the cue plans in data/music/score.json, and selected by the owner, ' + cue.get('selected', '2026-11-20 (T-3710)') + '. The main theme\'s phrases are cut from the owner\'s fixed recording, never regenerated. Instrumental; a modern score in period colours, not a period composition or performance.',
             'rights': 'Generated on the owner\'s fal account for use in the app, ' + cue.get('selected', '2026-11-20 (T-3710)')[:10] + '; owner authorized use and distribution in the app. No open asset licence asserted.',

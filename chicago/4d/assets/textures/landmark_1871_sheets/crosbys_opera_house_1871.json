@@ -1,0 +1,52 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/crosbys_opera_house_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "crosbys_opera_house_1871.jpg",
+ "px": [
+  2048,
+  1024
+ ],
+ "boards": {
+  "art_gallery": [
+   0.217041,
+   0.004395,
+   0.298584,
+   0.108887
+  ],
+  "bauer": [
+   0.002197,
+   0.246582,
+   0.611084,
+   0.29834
+  ],
+  "kimball": [
+   0.002197,
+   0.307129,
+   0.55249,
+   0.358887
+  ],
+  "kimball_pianos": [
+   0.556885,
+   0.307129,
+   0.931396,
+   0.358887
+  ],
+  "opera_house": [
+   0.302979,
+   0.004395,
+   0.501709,
+   0.085449
+  ],
+  "root_cady": [
+   0.002197,
+   0.367676,
+   0.505615,
+   0.419434
+  ],
+  "us_flag": [
+   0.002197,
+   0.004395,
+   0.212646,
+   0.237793
+  ]
+ }
+}

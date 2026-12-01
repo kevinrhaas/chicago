@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Commission merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1836 in Scotland and came to Chicago about 1868. He works as a commission merchant, and the household lives on the North Side near the Water Works. The family's church is St. James's."
+     "He was born about 1836 in Scotland and came to Chicago about 1868. He works as a commission merchant, and the household lives on the North Side near the Water Works. On a working day he goes down town to a shop on Lake Street. The family's church is St. James's."
     ]
    }
   },

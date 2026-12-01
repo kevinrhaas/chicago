@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in County Sligo, Ireland and came to Chicago about 1860. He works as a manufacturer, and the household lives in the city's outer streets. The family's church is Holy Family."
+     "He was born about 1818 in County Sligo, Ireland and came to Chicago about 1860. He works as a manufacturer, and the household lives in the city's outer streets. On a working day he goes down town to an office on LaSalle Street. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1824 in County Sligo, Ireland and came to Chicago about 1860. She keeps house for her husband Cornelius and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1824 in County Sligo, Ireland and came to Chicago about 1860. She keeps house for her husband Cornelius and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1817 in Connecticut and came to Chicago about 1858. He works as a lawyer, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "He was born about 1817 in Connecticut and came to Chicago about 1858. He works as a lawyer, and the household lives on the North Side near the Water Works. On a working day he goes down town to an insurance office on Clark Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Connecticut and came to Chicago about 1858. She keeps house for her husband Joseph and their family on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "She was born about 1819 in Connecticut and came to Chicago about 1858. She keeps house for her husband Joseph and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a commission house on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Connecticut and came to Chicago about 1858. He lives at home and works as a newsboy."
+     "He was born about 1854 in Connecticut and came to Chicago about 1858. He lives at home and works as a newsboy. On a working day he goes down town to a dry goods store on State Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Connecticut and came to Chicago about 1858. He lives at home and works as a newsboy."
+     "He was born about 1857 in Connecticut and came to Chicago about 1858. He lives at home and works as a newsboy. On a working day he goes down town to a hardware store on Adams Street."
     ]
    }
   },

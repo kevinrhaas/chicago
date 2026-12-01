@@ -234,6 +234,18 @@
    "jitter": 0.09,
    "layer": 1,
    "what": "a cinder lane, wheel-worn"
+  },
+  "park_grass": {
+   "hex": "#5f7040",
+   "jitter": 0.13,
+   "draw": false,
+   "what": "a park's grass: the terrain's own sward, so nothing is laid over it"
+  },
+  "park_path": {
+   "hex": "#8e7b5c",
+   "jitter": 0.1,
+   "layer": 1,
+   "what": "a path trodden across a park's grass"
   }
  },
  "count": 30,

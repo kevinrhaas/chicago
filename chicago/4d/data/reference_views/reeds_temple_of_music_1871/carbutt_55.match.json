@@ -1,0 +1,37 @@
+{
+  "structure_id": "reeds_temple_of_music_1871",
+  "view": "carbutt_55",
+  "glb": "assets/gltf/reeds_temple_of_music_1871__store_1866_1871.glb",
+  "glb_sha256": "6374d53b6e8623ab85655ca0b1aa96b3647d369431bffdacd4470f03e46525a7",
+  "camera_sha256": "b2dc5750c7632397b7fe642169634b06bf87830bfe7ead0647a177a6bf4247a6",
+  "photo_sha256": "a125fadfff427aa853e714b5405d8f4d390b2208bd45f566697e25adbeea9aca",
+  "side_by_side": "docs/RESEARCH/photo-match/reeds_temple_of_music_1871/carbutt_55-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The pale front across the alley south of the Tremont House, its two edges where the stereograph has them (5.2 and 20.0 m south of the hotel) and its bracketed cornice at 13.9 m",
+      "status": "fixed"
+    },
+    {
+      "what": "Two storeys of five tall windows over an iron shop front, and the plain frieze under the cornice",
+      "status": "fixed"
+    },
+    {
+      "what": "The dark brick strip of its north wall over the alley, between the hotel's corner and the front",
+      "status": "fixed"
+    },
+    {
+      "what": "The shop front's columns and the sign band over it differ in detail from the stereograph's, which shows them about 2 px a column",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The stone's tone: the render's limestone is a little greener than the print's pale grey",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Rendered alone, without the Tremont House and the fronts beside it, so its own north wall shows where the picture has the hotel or the next front in front of it; checked against a composite of the Tremont House's render and the three new fronts' renders, nearest first",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

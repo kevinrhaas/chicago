@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1816 in County Mayo, Ireland and came to Chicago about 1866. He works as a freight handler, and the household lives near Lake Street and the river. The family's church is Holy Family."
+     "He was born about 1816 in County Mayo, Ireland and came to Chicago about 1866. He works as a freight handler, and the household lives near Lake Street and the river. On a working day he goes down town to a wholesale house on Lake Street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Mayo, Ireland and came to Chicago about 1866. He lives at home and works as an errand boy."
+     "He was born about 1854 in County Mayo, Ireland and came to Chicago about 1866. He lives at home and works as an errand boy. On a working day he goes down town to a shop on Lake Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in County Mayo, Ireland and came to Chicago about 1866. He lives at home and works as an apprentice."
+     "He was born about 1856 in County Mayo, Ireland and came to Chicago about 1866. He lives at home and works as an apprentice. On a working day he goes down town to a dry goods store on Madison Street."
     ]
    }
   },

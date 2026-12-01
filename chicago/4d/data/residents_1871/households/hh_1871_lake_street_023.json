@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in Württemberg and came to Chicago about 1849. He works as a manufacturer, and the household lives near Lake Street and the river. The family's church is St. Michael's."
+     "He was born about 1831 in Württemberg and came to Chicago about 1849. He works as a manufacturer, and the household lives near Lake Street and the river. On a working day he goes down town to a store on Randolph Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Württemberg and came to Chicago about 1849. She keeps house for her husband Hermann and their family near Lake Street and the river. The family's church is St. Michael's."
+     "She was born about 1834 in Württemberg and came to Chicago about 1849. She keeps house for her husband Hermann and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a jeweller's on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a drug store on State Street."
     ]
    }
   },

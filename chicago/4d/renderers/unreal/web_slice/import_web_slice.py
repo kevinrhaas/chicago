@@ -37,6 +37,9 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 # A re-import replaces its own level (and, below, its own layer folders), nothing else.
 if unreal.EditorAssetLibrary.does_asset_exist(LEVEL):
     unreal.EditorAssetLibrary.delete_asset(LEVEL)
+# Layers a walker stands on or is stopped by (the rest are visual only for now).
+WALKABLE = {'terrain', 'streets', 'street-grid', 'frontage', 'wharves', 'working_bank', 'yard-ground', 'enclosures'}
+
 if not levels.new_level(LEVEL):
     raise RuntimeError('Cannot create level ' + LEVEL)
 
@@ -95,7 +98,14 @@ for glb in sorted(SLICE.glob('*.glb')):
         comp = actor.static_mesh_component
         comp.set_static_mesh(mesh)
         # Visual slice: the ground and streets block a walker later; nothing needs it for a still.
-        comp.set_collision_profile_name('BlockAll' if layer in ('terrain', 'streets') else 'NoCollision')
+        walkable = layer in WALKABLE
+        comp.set_collision_profile_name('BlockAll' if walkable else 'NoCollision')
+        if walkable:
+            # A walker stands on the surface itself: collide with the render triangles.
+            body = mesh.get_editor_property('body_setup')
+            if body:
+                body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+                unreal.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False)
         actor.set_editor_property('tags', [unreal.Name('Chicago4D'), unreal.Name('WebSlice'), unreal.Name(layer)])
     report['layers'].append({'layer': layer, 'static_meshes': len(meshes),
                              'materials': len([o for o in objects if isinstance(o, unreal.MaterialInterface)]),
@@ -121,7 +131,7 @@ sun.set_actor_label('Slice_Sun')
 light = sun.light_component
 light.set_mobility(unreal.ComponentMobility.MOVABLE)
 # Physical daylight: a clear-sky sun of about 75,000 lux, with exposure held at
-# EV100 13 below (a shaded street under a clear sky), so shade reads as deep as it does outdoors instead of
+# EV100 12.5-14.5 below (a camera's range from shaded street to open sun), so shade reads as deep as it does outdoors instead of
 # auto-exposure lifting it.
 light.set_intensity(75000.0)
 light.set_editor_property('light_source_angle', 0.53)
@@ -140,8 +150,8 @@ post.set_actor_label('Slice_Exposure')
 post.set_editor_property('unbound', True)
 pp = post.get_editor_property('settings')
 for k, v in (('override_auto_exposure_method', True), ('auto_exposure_method', unreal.AutoExposureMethod.AEM_HISTOGRAM),
-             ('override_auto_exposure_min_brightness', True), ('auto_exposure_min_brightness', 13.0),
-             ('override_auto_exposure_max_brightness', True), ('auto_exposure_max_brightness', 13.0),
+             ('override_auto_exposure_min_brightness', True), ('auto_exposure_min_brightness', 12.5),
+             ('override_auto_exposure_max_brightness', True), ('auto_exposure_max_brightness', 14.5),
              ('override_auto_exposure_bias', True), ('auto_exposure_bias', 0.0)):
     pp.set_editor_property(k, v)
 post.set_editor_property('settings', pp)
@@ -157,6 +167,10 @@ cc.set_editor_property('constrain_aspect_ratio', True)
 start = actors.spawn_actor_from_class(unreal.PlayerStart, to_ue(pose['position']), rotator_for(pose['direction']))
 start.set_actor_label('Slice_Start')
 
+# Played as a game (build_slice_app.py), the level names the native walker's game mode.
+if os.environ.get('SLICE_GAME_MODE'):
+    gm = unreal.load_class(None, os.environ['SLICE_GAME_MODE'])
+    unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_world_settings().set_editor_property('default_game_mode', gm)
 levels.save_current_level()
 report['camera_cm'] = [cam.get_actor_location().x, cam.get_actor_location().y, cam.get_actor_location().z]
 (SLICE / 'unreal_import.json').write_text(json.dumps(report, indent=2))

@@ -66,7 +66,10 @@ void AChicagoWalker::ResetWalk() { UGameplayStatics::OpenLevel(this,FName(*UGame
 void AChicagoHUD::DrawHUD() {
  Super::DrawHUD(); if(!Canvas) return;
  DrawRect(FLinearColor(0,0,0,0.65f),12,12,590,62);
- DrawText(TEXT("CHICAGO 1835 | Development preview"),FLinearColor::White,24,20,GEngine->GetSmallFont(),1.2f);
+ // A web-slice level is named Slice<year> (web_slice/build_slice_app.py); the 1835 preview map is not.
+ FString Year = UGameplayStatics::GetCurrentLevelName(this).Right(4);
+ if (!Year.IsNumeric()) Year = TEXT("1835");
+ DrawText(FString::Printf(TEXT("CHICAGO %s | Development preview"), *Year),FLinearColor::White,24,20,GEngine->GetSmallFont(),1.2f);
  DrawText(TEXT("WASD: walk   Mouse: look   Space: jump   R: restart   Esc: quit"),FLinearColor::White,24,47,GEngine->GetSmallFont());
 }
 AChicagoGameMode::AChicagoGameMode() { DefaultPawnClass=AChicagoWalker::StaticClass(); HUDClass=AChicagoHUD::StaticClass(); }

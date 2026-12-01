@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Pennsylvania. He works as a lawyer, and the household lives near Lake Street and the river. The family's church is Second Presbyterian."
+     "He was born about 1838 in Pennsylvania. He works as a lawyer, and the household lives near Lake Street and the river. On a working day he goes down town to an office on Dearborn Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -185,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Pennsylvania. She keeps house for her husband Joseph and their family near Lake Street and the river. The family's church is Second Presbyterian."
+     "She was born about 1841 in Pennsylvania. She keeps house for her husband Joseph and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a jeweller's on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

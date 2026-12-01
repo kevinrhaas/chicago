@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Seamstress",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Bohemia and came to Chicago about 1854. She works as a seamstress, and the household lives on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "She was born about 1847 in Bohemia and came to Chicago about 1854. She works as a seamstress, and the household lives on the West Side near DeKoven Street. On a working day she goes down town to a drug store on Washington Street. The family's church is St. Wenceslaus."
     ]
    }
   }

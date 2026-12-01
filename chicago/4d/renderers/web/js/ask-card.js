@@ -13,6 +13,7 @@
 import { iconSvg } from './menu-icons.js';
 import { readingTabs, forgetAge } from './reading-level.js';
 import { openerOf, giveBack, focusHeading } from './card-a11y.js';
+import { ownQuestionBox } from './own-question.js';
 
 /**
  * @param {object} o
@@ -22,9 +23,13 @@ import { openerOf, giveBack, focusHeading } from './card-a11y.js';
  * @param {(personId: string) => void} [o.find]
  * @param {(personId: string, askId: string) => void} [o.answered]   a question was answered
  * @param {() => void} [o.closed]
+ * @param {(personId: string, texts: string[]) => void} [o.said]   an answer's paragraphs as shown,
+ *        to be said aloud where they are recorded (T-3553, street-talk.js speak)
+ * @param {(personId: string) => Promise<object|null>} [o.record]   T-3929: their person-card model,
+ *   for Ask your own question; null (no record names them) shows no box
  */
 export function createAskCard({ doc = globalThis.document, parent = null, canFind = () => true,
-  find = () => {}, answered = () => {}, closed = () => {} } = {}) {
+  find = () => {}, answered = () => {}, closed = () => {}, record = null, said = () => {} } = {}) {
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const button = (cls, html) => { const b = make('button', cls); b.type = 'button'; if (html != null) b.innerHTML = html; return b; };
   const card = make('section', 'tale-card ask-card');
@@ -42,7 +47,10 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
   head.append(tag, who, shut);
   const persona = make('p', 'ask-persona');
   const body = make('div', 'tale-body ask-body');
-  const note = make('p', 'tale-note', 'Reconstructed answers, true to their time, their life and their temper.');
+  const NOTE = 'Reconstructed answers, true to their time, their life and their temper.';
+  // T-3929: with Ask your own question on the card, the note says which answers it means.
+  const NOTE_OWN = 'The five questions have reconstructed answers, true to their time, their life and their temper. Your own question is answered from the record alone.';
+  const note = make('p', 'tale-note', NOTE);
   const keys = make('div', 'tale-keys');
   const findKey = button('tale-key tale-find');
   const backKey = button('tale-key ask-back', `${iconSvg('back', 16)}<span>Other questions</span>`);
@@ -99,6 +107,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
       ol.append(li);
     }
     body.replaceChildren(make('p', 'ask-prompt', `What would you like to ask ${showing.teller || 'them'}?`), ol);
+    if (showing.own) body.append(showing.own);
     readingTabs(card, { after: persona });
     findKey.hidden = true;
     backKey.hidden = true;
@@ -119,17 +128,20 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
     const parts = [make('p', 'ask-you', a.q)];
     const manner = showing.manner?.(a.id);
     if (manner) parts.push(make('p', 'ask-manner', manner));
-    for (const t of a.a) parts.push(make('p', null, t));
+    const told = a.a.map((t) => make('p', null, t));
+    parts.push(...told);
     const more = make('div', 'ask-more');
     for (const m of a.more ?? []) {
       const b = button('tale-key ask-follow', iconSvg('chat', 16));
       b.append(make('span', null, m.q));
       b.addEventListener('click', () => {
         const block = make('div', 'ask-reveal');
-        block.append(make('p', 'ask-you', m.q), ...m.a.map((t) => make('p', null, t)));
+        const then = m.a.map((t) => make('p', null, t));
+        block.append(make('p', 'ask-you', m.q), ...then);
         more.replaceChildren(...[...more.children].map((c) => (c === b ? block : c)));
         readingTabs(card, { after: persona }); // T-3645: the follow-up at the age shown
         land(block.firstChild);
+        if (showing) said(showing.personId, then.map((n) => n.textContent));
       });
       more.append(b);
     }
@@ -150,6 +162,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
     body.scrollTop = 0;
     card.scrollTop = 0;
     land(parts[0]);
+    said(showing.personId, told.map((n) => n.textContent));
   }
 
   return {
@@ -166,7 +179,19 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
      * @param {(askId: string) => string} [o.manner]   how they come to an answer
      */
     show({ teller, personId, persona: p = null, asks, done = new Set(), manner = null }) {
-      showing = { teller, personId, persona: p, asks, done: new Set(done), manner, ask: null };
+      showing = { teller, personId, persona: p, asks, done: new Set(done), manner, ask: null, own: null };
+      note.textContent = NOTE;
+      // T-3929: Ask your own question, under the five, once their record is read; a figure no
+      // record names (a stand-in of the crowd) has nothing to answer from, so no box.
+      if (record) {
+        const was = showing;
+        Promise.resolve(record(personId)).then((m) => {
+          if (showing !== was || !m?.read) return;
+          was.own = ownQuestionBox(doc, { model: () => m, cls: 'ask-own', heading: 'h4', key: personId });
+          note.textContent = NOTE_OWN;
+          if (!was.ask) body.append(was.own);
+        }).catch(() => {});
+      }
       forgetAge(card);
       who.textContent = `Ask ${teller || 'them'}`;
       persona.textContent = [p?.label, p?.who].filter(Boolean).join('. ').replace(/\.\./g, '.');

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in County Donegal, Ireland and came to Chicago about 1868. He works as a architect, and the household lives in the city's outer streets. The family's church is Holy Family."
+     "He was born about 1820 in County Donegal, Ireland and came to Chicago about 1868. He works as a architect, and the household lives in the city's outer streets. On a working day he goes down town to a dry goods store on Washington Street. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in County Donegal, Ireland and came to Chicago about 1868. She keeps house for her husband Dennis and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1827 in County Donegal, Ireland and came to Chicago about 1868. She keeps house for her husband Dennis and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a wholesale grocer's on Lake Street and along the street. The family's church is Holy Family."
     ]
    }
   },

@@ -446,13 +446,24 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
    * opening told in full — and stop 1 follows. It is up while the eye flies to the start. Back
    * at stop 1 later in the outing, the opening folds away.
    */
+  const adultsTelling = () => state?.jaunt?.audience === 'adults';
+  function adultsTag() {
+    const tag = node('span', '18+', 'jaunt-adults');
+    tag.title = state.jaunt.content_warning || '18+: the fighting is shown';
+    tag.setAttribute('aria-label', 'For adults, 18 and over');
+    return tag;
+  }
   function welcome(opening) {
     // T-3584: the welcome names the jaunt's menu group, as its card does.
     const row = catalogRow(state.jaunt.id) || {}, family = groupOf(row);
     const hero = node('header', '', `jaunt-welcome jaunt-type-${groupSlot(family)}`);
     const badge = node('span', '', 'jaunt-welcome-badge'); badge.append(icon(family ? groupIcon(family) : 'jaunts', 26));
     const words = node('div', '', 'jaunt-welcome-words');
-    words.append(node('p', `Jaunt · ${state.jaunt.scene}${family ? ` · ${family}` : ''}`, 'jaunt-welcome-k'), node('h2', state.jaunt.title, 'jaunt-welcome-title'));
+    const kicker = node('p', `Jaunt · ${state.jaunt.scene}${family ? ` · ${family}` : ''}`, 'jaunt-welcome-k');
+    // The owner, 2026-11-30 ("I had a hard time telling if it was"): the 18+ telling says so on
+    // its first card and on every stop's line, with the menu card's own 18+ tag.
+    if (adultsTelling()) kicker.append(' ', adultsTag());
+    words.append(kicker, node('h2', state.jaunt.title, 'jaunt-welcome-title'));
     hero.append(badge, words); body.append(hero);
     // The owner, 2026-11-16: the first card drops the summary (the premise, which nobody reads
     // aloud) and heads the opening with the jaunt's name, as the narrator says it.
@@ -566,6 +577,7 @@ export function createJauntPanel({ destinations, actions, catalogRow = () => nul
     const progress = node('p', '', 'jaunt-progress jaunt-stop-k');
     // T-3432: the last stop says it is the last, on the page and on the bar.
     if (final) { progress.classList.add('jaunt-final-k'); progress.append(icon('finish', 15)); }
+    if (adultsTelling()) progress.append(adultsTag(), ' ');
     if (state.stopIndex > 0) progress.append(node('span', state.jaunt.title, 'jaunt-progress-title'), ' · ');
     progress.append(node('span', final ? `Final stop · ${state.stopIndex + 1} of ${count}` : `Stop ${state.stopIndex + 1} of ${count}`));
     body.replaceChildren();

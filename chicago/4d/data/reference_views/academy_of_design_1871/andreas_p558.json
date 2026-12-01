@@ -1,0 +1,23 @@
+{
+ "structure_id": "academy_of_design_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_academy_of_design_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3920/andreas_1885_v2_p558_academy_of_design.jpg",
+ "image_px": [
+  950,
+  1470
+ ],
+ "principal_px": [
+  475.0,
+  393.66
+ ],
+ "focal_px": 1426.89,
+ "eye": [
+  14.08,
+  68.7,
+  22.9
+ ],
+ "yaw_deg": 181.09,
+ "sky": "overcast",
+ "solve": "Fitted by T-3920 to the wood engraving 'Academy of Design' in Andreas's History of Chicago (vol. 2, p. 558), cropped from the Internet Archive's page image to the picture and committed at 950 x 1470 px. The front is drawn almost square-on from across Adams Street, from above: its verticals stay parallel and its top is a little wider than its foot. A level camera with its principal point at the crop's centre column was solved by least squares on seven points, the front taken as the 80 feet Andreas gives (24.38 m): the front's two feet and the middle door's foot, the cornice's two ends and the ground storey's cornice at both ends, with the two heights free. It returns the cornice 24.5 m and the ground storey 6.0 m; residuals are under 5 px. The eye stands 46 m out and 23 m up, an engraver's raised viewpoint. The dark east side wall the engraver drew over the lower neighbour cannot be reached from this camera and was left out of the fit. UNCERTAINTY: high; the eye's height is weakly fixed by the front's slight taper, and an engraving's perspective is drawn."
+}

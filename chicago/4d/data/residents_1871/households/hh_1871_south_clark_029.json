@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Porter",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in Missouri and came to Chicago about 1850. He works as a porter, and the household lives on the South Side near Clark Street. The family's church is Quinn Chapel."
+     "He was born about 1818 in Missouri and came to Chicago about 1850. He works as a porter, and the household lives on the South Side near Clark Street. On a working day he goes down town to a warehouse on South Water Street. The family's church is Quinn Chapel."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Missouri and came to Chicago about 1850. She keeps house for her husband Moses and their family on the South Side near Clark Street. The family's church is Quinn Chapel."
+     "She was born about 1825 in Missouri and came to Chicago about 1850. She keeps house for her husband Moses and their family on the South Side near Clark Street. On a weekday afternoon she goes down town to the stores, to a fancy goods store on LaSalle Street and along the street. The family's church is Quinn Chapel."
     ]
    }
   },

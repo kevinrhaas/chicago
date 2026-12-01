@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in Württemberg and came to Chicago about 1857. He works as a manufacturer, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "He was born about 1831 in Württemberg and came to Chicago about 1857. He works as a manufacturer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a newspaper office on LaSalle Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Württemberg and came to Chicago about 1857. She keeps house for her husband Heinrich and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1831 in Württemberg and came to Chicago about 1857. She keeps house for her husband Heinrich and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a hardware store on LaSalle Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

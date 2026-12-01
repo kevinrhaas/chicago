@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Cigar maker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1831 in Illinois. He works as a cigar maker, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "He was born about 1831 in Illinois. He works as a cigar maker, and the household lives on the North Side near the Water Works. On a working day he goes down town to a clothing store on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   },

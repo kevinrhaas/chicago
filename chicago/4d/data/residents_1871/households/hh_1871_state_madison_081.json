@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in New York and came to Chicago about 1853. He works as a clerk, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1820 in New York and came to Chicago about 1853. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a jeweller's on Adams Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in New York and came to Chicago about 1853. She keeps house for her husband Walter and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1820 in New York and came to Chicago about 1853. She keeps house for her husband Walter and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Washington Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

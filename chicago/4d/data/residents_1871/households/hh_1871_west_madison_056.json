@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in County Kerry, Ireland and came to Chicago about 1860. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "She was born about 1835 in County Kerry, Ireland and came to Chicago about 1860. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Madison Street and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Kerry, Ireland and came to Chicago about 1860. He lives at home and works as a clerk."
+     "He was born about 1854 in County Kerry, Ireland and came to Chicago about 1860. He lives at home and works as a clerk. On a working day he goes down town to a shop on Lake Street."
     ]
    }
   },
@@ -408,6 +413,11 @@
      "label": "Work",
      "value": "Sailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +427,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Kilkenny, Ireland. He boards with the Lynch household and works as a sailor."
+     "He was born about 1843 in County Kilkenny, Ireland. He boards with the Lynch household and works as a sailor. On a working day he goes down town to a wholesale grocer's on South Water Street."
     ]
    }
   }

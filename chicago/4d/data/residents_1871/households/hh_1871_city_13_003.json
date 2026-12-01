@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1828 in Bavaria and came to Chicago about 1853. He works as a freight handler, and the household lives in the city's outer streets. The family's church is St. Michael's."
+     "He was born about 1828 in Bavaria and came to Chicago about 1853. He works as a freight handler, and the household lives in the city's outer streets. On a working day he goes down town to a wholesale house on South Water Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Bavaria and came to Chicago about 1853. She keeps house for her husband Gottlieb and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1831 in Bavaria and came to Chicago about 1853. She keeps house for her husband Gottlieb and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

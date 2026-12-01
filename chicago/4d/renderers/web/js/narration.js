@@ -280,6 +280,9 @@ export function clipSeconds(clip) {
   return clip.chars > 0 ? clip.chars / 15 : null;
 }
 
+/** T-3922: how long after a tap's new context brought the voice back that tap's own click still
+ *  counts as part of it (an iPhone sends touchend, then click, for one tap). */
+export const RESCUE_MS = 800;
 /**
  * T-3735 (the owner, 2026-11-23: "if they are on 11-13 ... and you do not have narration for
  * that then don't play that other wrong narration unless you have the correct one"): `voiced(jaunt)`
@@ -292,11 +295,17 @@ export function clipSeconds(clip) {
  */
 export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), base = AUDIO_BASE,
   speech = () => null, wake = async () => {}, duck = () => {}, media = () => new Audio(), narrator = () => DEFAULT_NARRATOR,
-  subtle = globalThis.crypto?.subtle, onChange = () => {}, location = null, voiced = () => true } = {}) {
+  subtle = globalThis.crypto?.subtle, onChange = () => {}, location = null, voiced = () => true,
+  doc = globalThis.document ?? null } = {}) {
   let index = null, indexUrl = null, loading = null, failed = false;
   let el = null, routed = null, primed = false, playing = null, queued = null, at = null, error = null, starved = false;
   let heard = false;               // the part `at` names has been played or queued once
   let paused = false;              // T-3671: the visitor paused the voice speaking (WCAG 1.4.2); it keeps its place
+  let held = false;                // T-3922: the page went out of sight mid-voice; it keeps its place and goes on on return
+  let rescued = -Infinity;         // T-3922: when a tap's new context brought the voice back (`renew`)
+  // The tap that brought a silent voice back (Listen, or the Pause key showing Pause over silence)
+  // was a tap to hear it: its own click does not then stop or pause it.
+  const justRescued = () => Date.now() - rescued < RESCUE_MS;
   let ended = null;                // the last clip that played to its end
   let opening = null;              // an outing's opening it showed that has not been heard yet
   const keys = new Map();          // `${jaunt}:${part}:${id}` → { sha, speaker } of the words shown there
@@ -394,21 +403,46 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   }
   const clip = (jaunt, part, id) => clipAt(slot(jaunt, part, id));
 
+  const hidden = () => !!doc && (doc.hidden === true || doc.visibilityState === 'hidden');
   function element() {
     if (el) return el;
-    el = media(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
+    const a = el = media(); a.preload = 'auto'; a.crossOrigin = 'anonymous';
+    // T-3922: an element left behind on an old context (`route`) says nothing more.
+    const mine = fn => (...args) => { if (a === el) fn(...args); };
     // T-3755: a stop's closing line ending leaves the stop's own voice the one heard to its end (the meter).
-    el.addEventListener?.('ended', () => { const was = playing; if (!was?.includes(':onward:')) ended = was; finish(true, was); });
-    el.addEventListener?.('error', () => { if (playing) { error = 'Narration could not play.'; finish(false); } });
-    // Muting Narration or all sound, or leaving the page, ends the voice rather than leaving it speaking silently.
-    el.addEventListener?.('timeupdate', () => { if (playing && speech()?.audible === false) stop(); if (starved && el.readyState >= 3) starved = false; });
+    a.addEventListener?.('ended', mine(() => { const was = playing; if (!was?.includes(':onward:')) ended = was; finish(true, was); }));
+    a.addEventListener?.('error', mine(() => { if (playing) { error = 'Narration could not play.'; finish(false); } }));
+    // Muting Narration or all sound ends the voice rather than leaving it speaking silently.
+    // T-3922: leaving the page (another app, the lock screen) holds it instead (`held`).
+    a.addEventListener?.('timeupdate', mine(() => {
+      if (playing && !held && speech()?.audible === false) { if (hidden()) hold(); else stop(); }
+      if (starved && a.readyState >= 3) starved = false;
+    }));
+    // T-3922: the system paused it (a call, the media keys, iOS reclaiming the audio): it is held
+    // where it was, the panel offers Resume, and Listen or Resume goes on from there.
+    a.addEventListener?.('pause', mine(() => {
+      if (!playing || paused || held || !a.paused || a.ended) return;
+      if (hidden()) { held = true; duck(false); changed(); return; }
+      paused = true; duck(false); changed();
+    }));
     // T-3553: a clip whose data stops arriving waits, unpaused and silent (`voice()`).
-    el.addEventListener?.('waiting', () => { starved = true; });
-    el.addEventListener?.('playing', () => { starved = false; });
-    return el;
+    a.addEventListener?.('waiting', mine(() => { starved = true; }));
+    a.addEventListener?.('playing', mine(() => { starved = false; }));
+    return a;
   }
+  /** T-3922: let go of the element (and its route) bound to a context that is gone: a media
+   *  element can feed one context only, ever, so the next voice needs a new one. */
+  function detach() {
+    const old = el, was = routed;
+    el = null; routed = null; primed = false; starved = false;
+    try { was?.node.disconnect(); was?.ear?.disconnect?.(); } catch { /* already gone */ }
+    try { old?.pause(); old?.removeAttribute?.('src'); old?.load?.(); } catch { /* nothing to stop */ }
+  }
+  const moved = () => { const out = speech(); return !!(routed && out?.ctx && routed.ctx !== out.ctx); };
   /** Call inside a trusted tap: the element plays a moment of silence, so a later stop's voice may start unprompted. */
   function prime() {
+    // T-3922: sound woke on a new context (an iPhone back from another app): prime a new element.
+    if (!playing && moved()) detach();
     const a = element();
     if (primed || playing) return;
     primed = true;
@@ -422,7 +456,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   function route() {
     const out = speech(); if (!out?.ctx || !out.bus) return false;
     if (routed?.ctx !== out.ctx) {
-      try { routed?.node.disconnect(); } catch {}
+      if (routed) detach();   // T-3922: the old element stays bound to the old context
       const node = out.ctx.createMediaElementSource(element());
       node.connect(out.bus);
       // T-3553: and an ear on the voice before the bus's volume, for the speaker's mouth
@@ -447,7 +481,7 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
     return true;
   }
   function finish(next, was = null) {
-    playing = null; paused = false; duck(false);
+    playing = null; paused = false; held = false; duck(false);
     let then = next ? queued : null; queued = null;
     // T-3755: a stop's voice heard to its end, with the visitor still there, goes on into its closing line.
     if (next && !then && was && at === was && clipAt(onwardSlot(was))) then = onwardSlot(was);
@@ -456,31 +490,87 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
   function stop() {
     queued = null;
     if (!playing) return;
+    playing = null; paused = false; held = false;
     try { el.pause(); el.removeAttribute('src'); el.load?.(); } catch {}
-    playing = null; paused = false; duck(false); changed();
+    duck(false); changed();
   }
+  /** T-3922: the page went out of sight: the voice waits where it is (`held`), and goes on when
+   *  the visitor comes back (`onShown`); a refused play then leaves it for Resume or Listen. */
+  function hold() {
+    if (!playing || paused || held) return;
+    held = true;
+    try { el.pause(); } catch {}
+    duck(false); changed();
+  }
+  /**
+   * T-3922: sound the voice under way again from where it was: after a hold, a pause (ours or
+   * the system's), or a context iOS left stuck and the tap replaced (the element then moves to
+   * a new one, at the same moment in the clip). Returns whether a play was asked for.
+   */
+  function revive() {
+    if (!playing) return false;
+    const key = playing, c = clipAt(key);
+    const t = Number.isFinite(el?.currentTime) ? el.currentTime : 0;
+    const swapped = moved();
+    if (!route()) return false;
+    const a = element();
+    if (swapped || !a.src) {
+      if (!c) return false;
+      a.src = new URL(c.file, new URL('../', indexUrl)).href;
+      if (t > 0) {
+        const seek = () => { try { if (playing === key && a === el) a.currentTime = t; } catch {} };
+        if (a.readyState >= 1) seek(); else a.addEventListener?.('loadedmetadata', seek, { once: true });
+      }
+      routed.heard = false;
+    }
+    paused = false; held = false; error = null; duck(true); changed();
+    try {
+      a.play()?.catch?.(e => {
+        if (playing !== key || a !== el) return;
+        paused = true; duck(false);
+        if (e?.name === 'NotAllowedError') error = 'Tap Listen to hear the narration.';
+        changed();
+      });
+    } catch { paused = true; duck(false); changed(); }
+    return true;
+  }
+  /** The voice is really being heard: playing, not held or paused, on the running context sound uses. */
+  function sounding() {
+    if (!playing || paused || held || !el || el.paused || moved()) return false;
+    const state = routed?.ctx?.state;
+    return !state || state === 'running';
+  }
+  function onShown() {
+    if (hidden() || !held) return;
+    held = false;
+    // Muted while away: the voice ends as it would have.
+    if (speech()?.audible === false) { stop(); return; }
+    if (!revive()) { paused = true; changed(); }
+  }
+  doc?.addEventListener?.('visibilitychange', () => { if (hidden()) hold(); else onShown(); });
+  globalThis.window?.addEventListener?.('pageshow', onShown);
   /** T-3671 (WCAG 1.4.2): hold the voice where it is, or let it go on from there. A held voice
    *  is still the part's own (`isPlaying`), so the closing scene waits for it, and nobody's
    *  mouth moves (`voice()` reads a paused element as silence). */
   function pause() {
-    if (!playing || paused) return false;
+    if (!playing || paused || justRescued()) return false;
     try { el.pause(); } catch {}
     paused = true; duck(false); changed(); return true;
   }
   function resume() {
-    if (!playing || !paused) return false;
-    paused = false; duck(true); changed();
-    const own = playing;
-    try { el.play()?.catch?.(() => { if (playing === own) { paused = true; duck(false); changed(); } }); } catch {}
-    return true;
+    if (!playing || (!paused && !held && sounding())) return false;
+    return revive();
   }
   return {
     prepare, clip, prime, retell,
-    get state() { return { index: index ? Object.keys(index.clips).length : failed ? 'unavailable' : 'pending', playing, paused, queued, at, error, primed }; },
+    get state() { return { index: index ? Object.keys(index.clips).length : failed ? 'unavailable' : 'pending', playing, paused, held, sounding: sounding(), queued, at, error, primed }; },
     pause, resume,
+    /** T-3922: sound moved to a new context inside a tap (gesture-gate.js `onRenew`): a voice
+     *  under way moves with it, at the same moment; otherwise a new element is primed for the next. */
+    renew() { if (playing && !paused) { if (revive()) rescued = Date.now(); } else prime(); },
     /** T-3671: whether a voice of this jaunt is speaking (or held), and held: for the panel's Pause key. */
     speaking: jaunt => !!playing && !!jaunt?.id && playing.startsWith(`${jaunt.id}:`),
-    get paused() { return !!playing && paused; },
+    get paused() { return !!playing && (paused || held); },
     /** T-3753: a voice started and not yet sounding (its file still arriving, or stalled): Listen spins. */
     get buffering() { return !!playing && !paused && !!el && (starved || (Number.isFinite(el.readyState) && el.readyState < 3)); },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -545,12 +635,20 @@ export function createNarration({ fetcher = globalThis.fetch?.bind(globalThis), 
       else if (first && start(first)) { queued = key; changed(); }
       else start(key);
     },
-    /** A Listen tap: stop this voice, or start it now (waking sound if it is off). */
+    /** A Listen tap: stop this voice if it is being heard, or start it now (waking sound if it
+     *  is off). T-3922: a voice of this part that is held, paused or silent (an iPhone back from
+     *  another app) is not stopped: the tap wakes sound, on a new context if the old one is
+     *  stuck, and the voice goes on from where it was. */
     toggle(jaunt, part, id) {
       const key = slot(jaunt, part, id);
-      if (playing === key) { stop(); return Promise.resolve(false); }
+      if (playing === key && sounding()) {
+        if (justRescued()) return Promise.resolve(true);
+        stop(); return Promise.resolve(false);
+      }
+      const woke = wake();
+      if (playing === key && revive()) return Promise.resolve(true);
       prime();
-      return Promise.resolve(wake()).then(() => { if (playing) stop(); return start(key); });
+      return Promise.resolve(woke).then(() => { if (playing) stop(); return start(key); });
     },
     /** Stop the voice; the visitor moving on (Next, Previous, End) also passes over an unheard opening. */
     stop() { opening = null; stop(); },

@@ -188,7 +188,91 @@ def ground_trees():
         cards[g["id"]] = {"name": g["name"], "note": g["note"], "structure": g["structure"], "sources": g["sources"],
                           "tier": g["tier"], "position_tier": g["position_tier"], "liberty": g["liberty"],
                           "trees": len(placed)}
+    lp_trees, lp_card = lake_park_trees()
+    trees += lp_trees
+    cards[LAKE_PARK["id"]] = lp_card
     return trees, cards
+
+
+# T-3915 (owner, 2026-11-30, on the lakefront east of Michigan Avenue: "wasn't this called lake park?
+# like was there some park there like grass and trees"): Lake Park's trees. Whitefield's 1863 print of
+# the terrace, the 1866 Chicago Illustrated plate from Park Row and Carbutt's stereographs from Jackson
+# and Adams streets and from the breakwater all show a file of shade trees along the park side of the
+# avenue's walk, inside its fence, and the 1866 plate a few young trees about the wider south end. The
+# park's grass, paths and fill are its ground (data/landmarks/research.json lake_park_lawn_1871), and the
+# file is laid on that ground's west edge, open at each path's gate.
+LAKE_PARK = {"id": "lake_park", "ground": "lake_park_lawn_1871", "row_in_m": 2.6, "spacing_m": 9.1,
+             "gate_clear_m": 4.0, "skip": 0.14, "young": 0.12, "scatter": 16, "scatter_spacing_m": 18.0,
+             "scatter_min_width_m": 45.0, "y_m": 3.2,
+             "name": "A tree of Lake Park",
+             "note": "Whitefield's 1863 print of Michigan Terrace, the Chicago Illustrated plate of 1866 from Park Row and "
+                     "Carbutt's stereographs of Michigan Avenue from Jackson and Adams streets and from the breakwater show a "
+                     "file of shade trees along the park side of the avenue's walk, inside the fence, and a few young trees "
+                     "about the park's wider south end. Each tree's spot, the spacing and the kind it is drawn as (the street "
+                     "trees' elm) are this project's.",
+             "sources": ["loc_whitefield_1863_michigan_terrace", "jevne_almini_1866_chicago_illustrated",
+                         "loc_stereo_1s47909_carbutt_michigan_from_jackson", "loc_stereo_1s12645_carbutt_michigan_from_adams",
+                         "loc_stereo_1s47908_carbutt_view_from_breakwater"],
+             "tier": "attested", "position_tier": "reconstructed", "liberty": "L-1871-lake-park-3915"}
+
+
+def lake_park_trees():
+    """Lake Park's file of trees along the avenue and its few trees in the open south end (LAKE_PARK)."""
+    g = LAKE_PARK
+    research = json.loads((ROOT / "data" / "landmarks" / "research.json").read_text())
+    ground = next(x for x in research["grounds"] if x["id"] == g["ground"])
+    lawn = next(p["pts"] for p in ground["polys"] if p["kind"] == "park_grass")
+    paths = [p["pts"] for p in ground["polys"] if p["kind"] == "park_path"]
+    gates = [sum(q[1] for q in p) / len(p) for p in paths if len(p) == 4]
+    # the lawn's west side runs north to south first, then its east side back north (lake_park.py's order)
+    half = len(lawn) // 2
+    west, east = lawn[:half], lawn[half:][::-1]
+
+    def along(side, n):
+        for a, b in zip(side, side[1:]):
+            if b[1] <= n <= a[1]:
+                t = (n - a[1]) / (b[1] - a[1]) if b[1] != a[1] else 0.0
+                return a[0] + (b[0] - a[0]) * t
+        return None
+
+    trees = []
+    n, k = west[0][1] - 4.0, 0
+    while n > west[-1][1] + 4.0:
+        key = f"{g['id']}#row{k}"
+        k += 1
+        e = along(west, n)
+        if e is not None and all(abs(n - gn) > g["gate_clear_m"] for gn in gates) and phase("skip" + key) >= g["skip"]:
+            young = phase("young" + key) < g["young"]
+            j = (phase("j" + key) - 0.5) * 1.2
+            trees.append((e + g["row_in_m"], n + j, key, young))
+        n -= g["spacing_m"]
+    # the open south end: a few trees standing free in the grass, clear of the paths and the file
+    def clear_of_paths(p):
+        return all(poly_dist(p, q) > 4.0 for q in paths)
+    placed, k = [], 0
+    while len(placed) < g["scatter"] and k < 6000:
+        key = f"{g['id']}#free{k}"
+        k += 1
+        n = west[-1][1] + (west[0][1] - west[-1][1]) * phase("fn" + key)
+        e0, e1 = along(west, n), along(east, n)
+        if e0 is None or e1 is None or e1 - e0 < g["scatter_min_width_m"]:
+            continue
+        e = e0 + 12.0 + (e1 - e0 - 18.0) * phase("fe" + key)
+        if not inside((e, n), lawn) or not clear_of_paths((e, n)):
+            continue
+        if any(math.hypot(e - q[0], n - q[1]) < g["scatter_spacing_m"] for q in placed):
+            continue
+        placed.append((e, n))
+        trees.append((e, n, key, phase("young" + key) < 0.5))
+    out = []
+    for i, (e, n, key, young) in enumerate(trees):
+        out.append({"id": f"{g['id']}.{i:03}", "ground": g["id"], "e": r2(e), "n": r2(n), "y_m": g["y_m"],
+                    "kind": "young" if young else "mature", "variant": int(phase("var" + key) * 12) % 12,
+                    "yaw_deg": r2(phase("yaw" + key) * 360),
+                    "scale": r2((0.6 if young else 0.95) + phase("sc" + key) * 0.35)})
+    card = {"name": g["name"], "note": g["note"], "structure": None, "sources": g["sources"], "tier": g["tier"],
+            "position_tier": g["position_tier"], "liberty": g["liberty"], "trees": len(out)}
+    return out, card
 
 
 def phase(text: str) -> float:

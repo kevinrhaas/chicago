@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Editor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Indiana and came to Chicago about 1860. He works as a editor, and the household lives on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "He was born about 1832 in Indiana and came to Chicago about 1860. He works as a editor, and the household lives on the North Side near the lake shore. On a working day he goes down town to an insurance office on Randolph Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Indiana and came to Chicago about 1860. She keeps house for her husband Edward and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "She was born about 1835 in Indiana and came to Chicago about 1860. She keeps house for her husband Edward and their family on the North Side near the lake shore. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Indiana and came to Chicago about 1860."
+     "She was born about 1854 in Indiana and came to Chicago about 1860. On a weekday afternoon she goes down town to the stores, to a clothing store on Madison Street and along the street."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Indiana and came to Chicago about 1860. He lives at home and works as a clerk."
+     "He was born about 1855 in Indiana and came to Chicago about 1860. He lives at home and works as a clerk. On a working day he goes down town to a dry goods store on Clark Street."
     ]
    }
   }

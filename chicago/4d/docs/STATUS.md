@@ -1,3 +1,83 @@
+## T-3924..T-3927 — 1871 neighbours read from the landmarks' own pictures (30 November 2026)
+
+The owner, 2026-11-30, asked for the buildings around the rebuilt landmarks to be inferred and photo-matched
+from the same pictures. Four parcels were worked in parallel and sixteen fronts built on the landmark_1871
+generator, each matched (`matches`, 18 views) through the landmark's solved camera moved to its own frame:
+T-3924 three State and Washington Street blocks beside Field, Leiter & Co. and the Palmer House (Andreas
+pp. 563, 509; the Clark Field & Leiter photograph); T-3925 five Madison and Dearborn fronts from Andreas's
+McVicker's and Tribune engravings, among them Frank Munroe's Green Room (76 Madison, Edwards 1871); T-3926
+the block west of Crosby's (formerly a generic street-wall front; a new camera solved on the Clark Crosby's
+photograph, the print committed), the block north of Second Presbyterian and the Washington Street block with
+its DENTAL and FLORIST boards; T-3927 Reed's Temple of Music, 51-55 Dearborn and the Randolph corner from
+Carbutt's Tremont stereograph and two Adams Street fronts from the Academy of Design plate. One liberty,
+L-1871-neighbours-3924, covers every inferred and reconstructed part (lengths beyond the picture, depths,
+colours, dates, fates). Not built, for want of a picture: the St. James Hotel, the "...TEMPLE..." corner at
+Dearborn and Randolph, Lake Street east of the Tremont, and the nine-metre lot west of Crosby's neighbour.
+
+## T-3918, T-3919, T-3920 — 1871 downtown from the owner's shared pictures (30 November 2026)
+
+The owner, 2026-11-30, shared a list of ten buildings lost in the fire with a picture of each and chose to
+rebuild from them. Every shared picture was traced to its original (none is AI-made; the CHM, blog and
+Pinterest copies were read only). T-3918: Field, Leiter & Co. rebuilt to the C. R. Clark album's photograph,
+the Palmer House re-read from P. B. Greene's No. 142, and the Second Presbyterian Church built from its Clark
+photograph and the 1866 Jevne & Almini plate (cameras solved; the corner's generic church massing withdrawn).
+T-3919: the Tremont House's and Crosby's name boards, iron balconies and flags from the 1866 plates and the
+1871 directory. T-3920: five buildings the scene lacked: McVicker's Theatre and the Academy of Design built to
+Andreas's engravings (cameras solved, both `matches`), the unopened Grand Pacific over its whole block from
+Andreas's text and the Clark album's three photographs of its ruins, and Farwell Hall and the Illinois Central
+Land Department placed from the directory with their forms reconstructed. The generator gained a face `span`,
+smooth pilasters and a mansard balustrade; the sign painter a per-board `margin_m`. Liberties
+`L-1871-greene-clark-refinements-3918`, `L-1871-signs-balconies-3919`, `L-1871-missing-five-3920`.
+Unverified: no picture of Farwell Hall, the Land Department standing or the Grand Pacific finished was found;
+the Grand Pacific's ruins were not solved as cameras.
+
+## T-3929 — Ask your own question, answered only from the record (30 November 2026)
+
+The owner, 2026-11-30, of the educators' list: "and ask your own questions too is good". A person's card
+(Inspect's People tab, the People screen) and the Ask card in town, under the five authored questions,
+now carry **Ask your own question**: a text field, Ask, and up to three suggested questions the record
+can answer. `renderers/web/js/own-question.js` makes the answer from the person-card model alone
+(`personModel`, which now also carries the household's entries and its arrival note): the facts the card
+shows, each sentence of the written story, the research notes, the census line as written, the Blue Book
+line, the name basis, and "In the household record: <name>, <relationship>". It picks at most three by
+topic (born, from, work, home, family, staff, death, name, the day, how we know; English and Spanish
+words) and by the words the question shares with a line, and quotes them with their grade and the
+record's sources. Nothing is composed: a question nothing answers gets "The record doesn't say." and the
+topics it can tell. The card's general line about a trade (what any coachman did) is left out, because it
+is not about the person. The question is never sent or stored. A figure no record names (a crowd
+stand-in) gets no box. `tools/test_own_question.mjs` holds the questions a teacher would ask of John J.
+Glessner, Charles Nelson and Nathan Heald, and sweeps about 300 people in 1812, 1835 and 1904 with twelve
+questions each, checking every line against the household file and the written story word for word.
+
+## T-3779, T-3928 — Teachers keep routes, assign them to a class, and share to Google Classroom or Teams (30 November 2026)
+
+The owner, 2026-11-30: "claim and work them here … let's close out all the teacher features". Stage 1
+on Firebase, behind `cloudFeatures`. **Saved routes** (`renderers/web/js/classes.js` § T-3779): a
+signed-in teacher keeps up to 50 routes on their account (`users/<uid>/routes/<id>`, cloud save's
+`{ v, deleted, at }` shape), each the same bounded object the `?route=` link carries, normalized on the
+way in and out; Guide › For teachers › *Your saved routes* opens, renames, duplicates and deletes them.
+**Assign to** a class writes the packed route to `classes/<id>/routes/<id>` (title, year, the packed
+route up to 8,000 characters, the teacher's name, the server's time); only that class's teacher writes
+it, its members read it. A member's Jaunts leads with *From your teacher*: Open for this year's routes, a
+link to the route's own year for the others. Saving an answer to an assigned route keeps it in the
+notebook as before and hands it in at once (`topic: 'route'`, `routeRef: { id, stop }`, the stop numbered
+as in the teacher's route even when this town skipped one), so the teacher's class card lists each
+stop's question with every student's latest answer. Taking a route back leaves the answers under its
+title; closing the class deletes its routes with everything else; Delete my saved data takes a
+teacher's saved routes. Routes are built in 1871 as well now (`ROUTE_YEARS`).
+**Share with your class** (`renderers/web/js/share-class.js`, T-3928, the first step of classroom
+feature 12): Google Classroom's and Microsoft Teams' own public share pages, opened in a new tab with
+the link and its title, and Copy for Canvas or Schoology (title, then link), on a route's share link,
+each saved route, and each lesson guide (its jaunt, as a route that holds the jaunt alone). The app
+sends nothing to either provider.
+Checks: `tools/test_classes.mjs` (every write is its rule's fields; keep, duplicate, rename, assign,
+answer by stop, take back, close), `tools/test_share_class.mjs`, `tools/test_teacher_route.mjs`,
+`tools/test_sign_in.mjs`, `tools/test_cloud_save.mjs`; and the rules themselves in the Firestore
+emulator, `tools/test_classes_emulator.mjs`, 63 checks (a student cannot assign or take back a route,
+someone outside the class cannot read it, an email-only sign-in cannot keep one).
+Owner step: none; the rules publish from `docs/SIGN-IN.md` on merge (chicago-4d-firestore-rules.yml).
+Left over: an add-on with grade sync, Clever/ClassLink sign-in and Canvas LTI wait for a school.
+
 ## T-3895 — The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys (29 November 2026)
 
 The owner, 2026-11-29: "alleys and front yards and fences and gardens and furniture all over the city is

@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Cigar maker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in New York. He works as a cigar maker, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1829 in New York. He works as a cigar maker, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a dry goods store on State Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -324,6 +329,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -333,7 +343,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in New York. He lives at home and works as a clerk."
+     "He was born about 1855 in New York. He lives at home and works as a clerk. On a working day he goes down town to a jeweller's on Clark Street."
     ]
    }
   },

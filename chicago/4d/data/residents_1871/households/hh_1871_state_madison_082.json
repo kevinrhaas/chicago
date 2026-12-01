@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Scotland and came to Chicago about 1861. He works as a tailor, and the household lives in the blocks about State and Madison streets. The family's church is St. James's."
+     "He was born about 1834 in Scotland and came to Chicago about 1861. He works as a tailor, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a drug store on Madison Street. The family's church is St. James's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Scotland and came to Chicago about 1861. He lives at home and works as a newsboy."
+     "He was born about 1854 in Scotland and came to Chicago about 1861. He lives at home and works as a newsboy. On a working day he goes down town to a dry goods store on State Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Monroe Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Scotland and came to Chicago about 1861. He lives at home and works as an apprentice."
+     "He was born about 1857 in Scotland and came to Chicago about 1861. He lives at home and works as an apprentice. On a working day he goes down town to a jeweller's on Monroe Street."
     ]
    }
   },

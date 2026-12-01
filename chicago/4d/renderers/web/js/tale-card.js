@@ -20,9 +20,11 @@ import { openerOf, giveBack, focusHeading } from './card-a11y.js';
  * @param {(personId: string) => void} [o.find]
  * @param {() => void} [o.another]                      ask the same teller for another story
  * @param {() => void} [o.closed]                       told once the card is put away
+ * @param {(personId: string, texts: string[]) => void} [o.said]   the telling's paragraphs as
+ *        shown, to be said aloud where they are recorded (T-3553, street-talk.js speak)
  */
 export function createTaleCard({ doc = globalThis.document, parent = null, canFind = () => true,
-  find = () => {}, another = () => {}, closed = () => {} } = {}) {
+  find = () => {}, another = () => {}, closed = () => {}, said = () => {} } = {}) {
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const card = make('section', 'tale-card');
   card.hidden = true;
@@ -96,7 +98,8 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
       persona.textContent = [p?.label, p?.who].filter(Boolean).join('. ').replace(/\.\./g, '.');
       persona.hidden = !persona.textContent;
       title.textContent = tale.title;
-      body.replaceChildren(...(manner ? [make('p', 'ask-manner', manner)] : []), ...tale.text.map((t) => make('p', null, t)));
+      const told = tale.text.map((t) => make('p', null, t));
+      body.replaceChildren(...(manner ? [make('p', 'ask-manner', manner)] : []), ...told);
       note.textContent = own
         ? 'A reconstructed telling, from what is known of their life.'
         : 'A reconstructed telling, true to their time and their kind of work.';
@@ -121,6 +124,8 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
       card.scrollTop = 0;
       // 2.4.3: the story's title takes focus, so it is read first and Tab goes on into the card.
       focusHeading(title);
+      // Said aloud as shown: words at another reading age have no recording, and stay unsaid.
+      said(personId, told.map((n) => n.textContent));
       return card;
     },
     close,

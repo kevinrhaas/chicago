@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A printing office on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1813 in New Hampshire. He works as a printer, and the household lives near Lake Street and the river. The family's church is Second Presbyterian."
+     "He was born about 1813 in New Hampshire. He works as a printer, and the household lives near Lake Street and the river. On a working day he goes down town to a printing office on Clark Street. The family's church is Second Presbyterian."
     ]
    }
   },

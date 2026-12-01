@@ -1,0 +1,1403 @@
+# T-3553 (the owner, 2026-11-30, walking the 1871 city before the fire: "when there is no one
+# around and i walk up to just a couple people i hear crowd noises not a discussion"; then, the
+# same evening: "How many credits do you think you need to have a nice set of conversations with
+# people in 1871 and some varying voices etc, walk by and listen in, like 1904 with more
+# variation" ... "Let's go bigger with up to an hour"). The 1871 city's street talk: what its
+# people say as you pass, and the conversations you overhear standing near two of them.
+#
+# Two kinds of line. Those copied word for word from 1904.txt in the same voice are the 1904
+# recordings, played again (a street clip is keyed by its words and its voice, street-talk.js
+# streetKey). Everything else was written for 1871 and is voiced for it. Nothing is said that an
+# 1871 Chicagoan could not have said: no automobile, no Fair, no Iroquois fire, no Prairie Avenue
+# household by name, no bicycle. Nobody foresees the Great Fire; the dry summer and autumn, and
+# the many small fires of that October, were talked of at the time.
+#
+# What the talk is about, all of it common knowledge of the city in 1870-71 (no line quotes
+# anyone): the dry summer; the grain trade and the Board of Trade; the Union Stock Yards (1865)
+# and the packing season; the lumber yards and schooners on the South Branch; the river, its
+# smell and the deepening of the canal (finished in the summer of 1871); the Washington Street
+# tunnel (1869) and the La Salle Street tunnel (1871); the bridges swinging open for boats; the
+# lake tunnel and crib (1867); horse cars; the raised street grade and sidewalks at odd levels;
+# State Street, Potter Palmer and Field, Leiter & Co.; the new Palmer House (opened that
+# September); Crosby's Opera House, McVicker's and Wood's Museum; the White Stockings at the
+# lake front grounds (1870-71); Lincoln Park; the Irish of Bridgeport and the West Side, the
+# canal, the rolling mill and the packing houses; the Germans of the North Side, the Turner
+# Hall, lager and Sunday beer, the Staats-Zeitung, and the end of the war with France that
+# spring; boarding houses, sewing work and service; the fire bells. Speech is reconstructed, not
+# quotation (L-street-talk-3812).
+#
+# Who speaks in which voice: tools/build_street_talk.mjs VOICES_1871, from the tellers of
+# data/tales/1871.json, first fit wins: an Irish-born man or woman of sixteen and over speaks in
+# the Irish voice of their sex, a German-born one in the German; then an American gentleman or
+# tradesman of fifty-five and over the old gentleman's voice, and younger the gent's; a workman
+# or driver the manservant's; a lady the lady's; a working woman, needlewoman or servant the
+# maid's, and the cook's from forty-five; a lad or girl of sixteen to twenty-four the young
+# man's or young lady's. Two of one voice talking: the second speaks in that voice's other
+# (`<voice>2`, data/narration/voices.json). Format as 1904.txt.
+
+## gent
+gent greet@morning | Good morning to you.
+gent greet@afternoon | Good afternoon.
+gent greet@evening | Good evening.
+gent greet | How do you do?
+gent greet | Fine day for business.
+gent remark@morning | Wheat was up a cent and a half yesterday. Mark my words, it won't last the week.
+gent remark@evening | A long day downtown. I'm glad to be home.
+gent remark | When the wind comes from the southwest, you can smell the stockyards from here.
+gent remark fall | The leaves are down. Have the man rake the walk before someone slips.
+gent remark winter | Bitter cold. Tell the coachman to put the blankets on the horses.
+gent remark | Another bridge open. Half the day in this city is spent waiting on a schooner.
+gent remark | They're putting up a building on every corner of this street. You can't hear yourself think.
+gent remark summer | Not a drop of rain worth the name in weeks. The dust is in everything.
+
+## old_gent
+old_gent greet@morning | Good morning, good morning.
+old_gent greet@afternoon | Good afternoon to you.
+old_gent greet@evening | Evening. Mind the step there, the walk drops a foot.
+old_gent greet | How do you do? Don't believe I know you.
+old_gent remark | When I came here this was all mud and the town was a few hundred souls.
+old_gent remark | They raised the whole street out of the mud. Lifted the buildings with jackscrews, I watched them.
+old_gent remark | Three hundred thousand people. Who would have believed it?
+old_gent remark winter | In the old days we crossed the river on the ice all winter.
+
+## manservant
+manservant greet@morning | Morning to you.
+manservant greet@afternoon | Afternoon.
+manservant greet@evening | Evening. Mind the horses.
+manservant greet | Good day.
+manservant greet | Watch your step there. The horses have been along.
+manservant remark | That bay mare threw a shoe on the way back from Michigan Avenue.
+manservant remark | Brushed down two horses, cleaned the harness, and it's not yet ten.
+manservant remark summer | Flies are terrible in the stable this time of year.
+manservant remark | Two hours to get a load across Lake Street. The bridge was open half of it.
+manservant remark fall | Hay's dear this year. Nothing grew in the dry.
+
+## young_man
+young_man greet@morning | Morning!
+young_man greet@afternoon | Afternoon. Nice day for it.
+young_man greet@evening | Evening.
+young_man greet | Hello there.
+young_man remark | Father says I'm to learn the business from the bottom. That means the warehouse.
+young_man remark summer | The White Stockings are at the lake front Saturday. I mean to be there.
+young_man remark | Six days a week behind a counter, and Sunday in my good collar. That's the clerk's life.
+
+## lady
+lady greet@morning | Good morning.
+lady greet@afternoon | Good afternoon to you.
+lady greet@evening | Good evening.
+lady greet | How do you do?
+lady greet | Oh! You startled me. Good day.
+lady remark | Cook says the butcher sent the wrong cut again. I shall have to speak to him myself.
+lady remark | The new girl is very willing, but she broke the good gravy boat.
+lady remark | Such a lot of carriages today. There must be a reception at one of the houses.
+lady remark fall | We must have the furs brought out of storage.
+lady remark | I've been in Field and Leiter's the whole afternoon and bought nothing but gloves.
+lady remark summer | The dust on this street! My hem is ruined before I'm halfway down the block.
+
+## maid
+maid greet@morning | Good morning.
+maid greet@afternoon | Good afternoon.
+maid greet@evening | Good evening.
+maid greet | Oh! Good day to you.
+maid remark | The new carpet beater is here. My arms are aching already.
+maid remark winter | My hands are raw from the washing in this cold.
+maid remark | Twelve shirts by Saturday, and the light going by six.
+maid remark | My landlady says the rent goes up in the spring. Everybody's landlady says so.
+
+## cook
+cook greet@morning | Good morning to you.
+cook greet@afternoon | Good afternoon.
+cook greet@evening | Good evening, dear.
+cook remark@morning | The milk's turned. In this weather! I'll have words with the milkman.
+cook remark | The butcher's sent the wrong cut again. I'll go down myself tomorrow.
+cook remark fall | Apples from the country. Pies for a week.
+cook remark | Forty years I've cooked, and never a stove that drew like the old one.
+
+## young_lady
+young_lady greet@morning | Good morning!
+young_lady greet@afternoon | Good afternoon.
+young_lady greet@evening | Good evening.
+young_lady greet | How do you do? I don't believe we've met.
+young_lady remark | Did you hear? She's engaged, and to a man from New York.
+young_lady remark | I've read every book in the house twice. I need a new one.
+young_lady remark | There's a new bonnet in a window on State Street that I think about at night.
+
+## irish_man
+irish_man greet@morning | Morning to you. Grand day, thank God.
+irish_man greet@afternoon | Good afternoon to you now.
+irish_man greet@evening | Good evening. God bless.
+irish_man greet | How are you keeping?
+irish_man greet | Mind yourself there, the plank's loose.
+irish_man remark | Ten hours on the canal bank and the foreman wanting eleven.
+irish_man remark | There's work in this town for any man with a strong back. It's the keeping of it that's hard.
+irish_man remark summer | It's hot enough in the rolling mill to bake bread on the floor.
+irish_man remark winter | The packing houses are taking on men for the season. I'll be there at five tomorrow.
+irish_man remark fall | The fire bells again last night. That's three nights running.
+
+## irish_woman
+irish_woman greet@morning | Good morning to you.
+irish_woman greet@afternoon | Good afternoon, and isn't it a fine one.
+irish_woman greet@evening | Good evening to you now.
+irish_woman greet | God bless you.
+irish_woman remark | I've the washing of three houses this week and my own besides.
+irish_woman remark | The letter came from home. They're all well, thank God, and the rain's ruined the hay.
+irish_woman remark | The priest says there'll be a new school if every family gives what it can.
+irish_woman remark summer | The cow's dry from the heat, and the children wanting milk.
+
+## german_man
+german_man greet@morning | Good morning. Guten Morgen.
+german_man greet@afternoon | Good day to you.
+german_man greet@evening | Good evening. Guten Abend.
+german_man greet | Ja, good day.
+german_man remark | In the shop since six. A good table takes the time it takes.
+german_man remark | The Staats-Zeitung says the city must have better water. For once I agree.
+german_man remark | A glass of lager and a seat in the garden. On Sunday a man should have that.
+german_man remark spring | All the North Side was out for the peace. Flags on every house.
+
+## german_woman
+german_woman greet@morning | Good morning. Guten Morgen.
+german_woman greet@afternoon | Good day.
+german_woman greet@evening | Good evening.
+german_woman greet | Good day to you, ja.
+german_woman remark | The bakery opens at five, and by seven the rye is gone.
+german_woman remark | My husband says next year we buy the lot. Next year, always next year.
+german_woman remark | The children speak English in the street and German at the table. That is how I want it.
+german_woman remark fall | The cabbage is in. Now we make the sauerkraut for the winter.
+
+## conversations
+# The 1904 conversations whose every turn an 1871 pair could say, word for word (recorded already).
+
+### stockyards-wind gent+lady
+A | When the wind comes from the southwest, you can smell the stockyards from here.
+B | Close the windows, then. I'll not have it in the drawing room.
+A | It's the smell of money, my dear. Half the city lives on it.
+B | Then half the city may smell it. I prefer roses.
+
+### engaged-new-york young_lady+lady
+A | Did you hear? She's engaged, and to a man from New York.
+B | From New York! Her mother must be beside herself.
+A | She says they'll live on Fifth Avenue and summer at Newport.
+B | Then we shall never see her again. The East swallows them all.
+A | Mother, you said that about Cousin Ellen, and she writes every week.
+
+### threw-shoe maid+manservant
+A | You're covered in mud. What happened?
+B | That bay mare threw a shoe on the way back from Michigan Avenue.
+A | With the mistress in the carriage?
+B | With the mistress, the young ladies and three hatboxes. I walked her home.
+A | No wonder she came in in such a temper.
+
+### iceman-floor cook+manservant
+A | Ice man's here. Mind the floor, he always drips on my clean floor.
+B | I'll carry it in myself, then. Give him the tongs.
+A | You're a good man. Wipe your boots first, though.
+B | My boots are clean. I've only been in the stable.
+A | That's exactly what I mean.
+
+### broken-plates cook+maid
+A | That girl has broken two plates this week. Two!
+B | The new one? She's frightened half to death of the missus.
+A | Frightened or not, those were the good blue plates.
+B | I'll show her how to stack them. I broke a cup myself my first week.
+A | You did, and I never let you forget it.
+
+### dinner-twelve cook+maid@afternoon
+A | Dinner for twelve tonight, and the fish not come yet.
+B | I'll lay the table first and then run and see about it.
+A | And polish the fish knives. The missus will look.
+B | She always looks. She counts the forks, too.
+A | So would you, with silver that dear.
+
+### last-dishes cook+maid@evening
+A | That's the last of the dishes. My feet are finished.
+B | Sit down, then. I'll put the kettle on.
+A | Bless you. Is the missus still in the parlor?
+B | With callers. She'll want tea again at nine, see if she doesn't.
+A | Then we'll have ours first.
+
+### last-tray maid+maid@evening
+A | One more tray up the back stairs and then I'll put my feet up.
+B | You said that an hour ago.
+A | An hour ago it was the coal. Now it's the young ladies' cocoa.
+B | Leave it to me, I'm going up anyway.
+A | You're an angel. I'll do your boots tomorrow.
+
+# Written for 1871 (T-3553, the owner's hour of new street talk). The Irish of the city.
+
+### canal-wages irish_man+irish_man
+A | Did you hear they've cut the wages on the canal again?
+B | I heard. A dollar and a half a day, and glad of it, says the foreman.
+A | Glad of it! I'd like to see him glad of it with a shovel in his hand.
+B | Hush, now. There's ten men at the gate this morning who'd take your place.
+A | And not a one of them would last the week.
+
+### rolling-mill irish_man+irish_man
+A | Are you still at the rolling mill?
+B | I am, God help me. Twelve hours in front of the furnace.
+A | They're paying better than the yards, so I hear.
+B | They'd want to. A man loses a stone in the summer in there.
+A | Put a word in for my brother, will you? He's only off the boat.
+B | Send him round Monday. I'll see what I can do.
+
+### passage-money irish_man+irish_man
+A | I've the passage money put by for Bridget at last.
+B | Good man yourself. When does she sail?
+A | Liverpool in the spring, if the letter gets to her in time.
+B | You'll want to meet every boat at the depot, so.
+A | I'll meet every train from New York till she's on one.
+
+### mass-early irish_man+irish_man@morning
+A | Were you at the early Mass?
+B | I was. The church was full to the doors.
+A | Father Damen was preaching, I suppose. He fills it every time.
+B | He does. Half an hour on the evils of drink, and the whole parish nodding.
+A | And the half of them in the saloon by noon.
+B | Not me. I'm going straight home to my dinner.
+
+### foreman-temper irish_man+irish_man@afternoon
+A | The foreman's in a black mood today.
+B | When is he not? He'd find fault with the sun for rising.
+A | He docked Mick a half day for being ten minutes late.
+B | Ten minutes! The bridge was open. What was he to do, swim?
+A | That's what Mick said, and that's why it was a half day and not a quarter.
+
+### the-boat-home irish_man+irish_man
+A | Do you ever think of going back?
+B | Every day. And then I think of the landlord, and I stay where I am.
+A | There's no landlord here, that's true. Only the rent collector.
+B | The rent collector I can pay. The landlord wanted the roof over my head.
+A | Well, here's to Chicago, then, and the roof we have.
+
+### lumber-schooners irish_man+irish_man@morning
+A | Six schooners in from Michigan last night, all of them heavy with pine.
+B | Then there's a day's work at the lumber yards for any man who wants it.
+A | Lumber shovers are wanted, they said at the gate.
+B | It's hard work, but it's honest pay, and they pay on Saturday.
+A | Come on, then, before the Swedes get there first.
+
+### bridgeport-pig irish_woman+irish_woman
+A | Did you see the Kellys' pig got loose again?
+B | I did. It was halfway to the river before Mike caught it.
+A | That pig has more sense than Mike. It knows the way to the packing house.
+B | God forgive you, Nora.
+A | Well, it's the truth. And it'll be bacon by Christmas either way.
+
+### washing-day irish_woman+irish_woman@morning
+A | You're out early with the basket.
+B | Three families' washing before noon, and the water to carry from the pump.
+A | Mrs. Haley has a cistern now. She'd let you use it, I'm sure.
+B | Mrs. Haley would let me use it and tell the whole street I did.
+A | That's true for you. Better carry the water, so.
+
+### letter-reading irish_woman+irish_woman
+A | Will you read me the letter? My eyes aren't what they were.
+B | I will, of course. It's from your sister Mary.
+A | Is everyone well? Tell me that first.
+B | They're all well, thank God. And she says the new curate is a fine young man.
+A | Oh, she'll be wanting him for one of her girls. Read on.
+
+### girls-in-service irish_woman+irish_woman
+A | My Kate has a place now, in a house on Michigan Avenue.
+B | Michigan Avenue! Isn't she the lucky girl.
+A | She has a room of her own under the roof, and two dollars a week besides.
+B | And her afternoon out?
+A | Thursdays. She comes home and tells me how the quality live.
+B | And how do they live?
+A | Badly, she says. They never eat what's put in front of them.
+
+### christening irish_woman+irish_woman
+A | Will you come to the christening Sunday?
+B | I wouldn't miss it. What are they calling him?
+A | Patrick, after his grandfather. What else would they call him?
+B | There's six Patricks on this street already.
+A | And there'll be six more by spring, please God.
+
+### husband-paid irish_woman+irish_man@evening
+A | You're late. Was it the bridge again?
+B | It was the bridge and the paymaster both. But we were paid.
+A | Thank God. The rent's due Monday, and the grocer's been asking.
+B | Here. Take it all, and give me back the price of a pipe of tobacco.
+A | I'll give you back the price of half a pipe. You'll make it last.
+
+### the-lodger irish_woman+irish_man
+A | The new lodger hasn't paid me this week.
+B | Will I have a word with him?
+A | You will not. He's a decent young fellow. He'll pay when he's paid.
+B | You're too soft by half, Mary.
+A | And who was it took you in when you'd not a penny?
+B | Fair enough. Let the lad be.
+
+### church-bell irish_woman+irish_man@morning
+A | There's the bell for Mass. Are you coming?
+B | Go on ahead. I'll be after you.
+A | You said that last Sunday and you were after me at the end of the sermon.
+B | I heard the sermon from the door. It was the same one as the Sunday before.
+A | Then you'll hear it again, and from a pew this time.
+
+### shoes-for-school irish_woman+irish_man
+A | The children need shoes before the cold comes.
+B | All of them?
+A | All of them. Michael's toes are out the front of his.
+B | Then I'll take the extra work on Saturday. We'll manage.
+A | We always do. God is good.
+
+# The Germans of the city.
+
+### turner-hall german_man+german_man@evening
+A | Are you coming to the Turner Hall tonight?
+B | Is there singing, or only gymnastics?
+A | Both. And after, the beer.
+B | Then I come for the singing and the beer, and you do the gymnastics.
+A | You said that last week, and you sang very badly.
+B | Ja, but with great feeling.
+
+### sunday-beer german_man+german_man
+A | They talk again of closing the saloons on Sunday.
+B | Every year they talk. Every year the Germans vote.
+A | A man works six days. On the seventh he may not have a glass of beer in the garden with his family?
+B | Not if the temperance ladies have their way.
+A | Then let the temperance ladies come and drink a glass with us. They would like it.
+
+### cabinet-shop german_man+german_man@morning
+A | Good morning. You are late today.
+B | The horse car was full. I walked from the bridge.
+A | The master asked for you. The walnut chairs must be finished by Thursday.
+B | Thursday? He said Saturday.
+A | The customer said Thursday. So now the master says Thursday.
+B | Then we work until Thursday, and Friday we sleep.
+
+### the-war-over german_man+german_man spring
+A | You have read the news? The peace is signed.
+B | I read it twice. The war is over, and Germany is one country.
+A | My father would not believe it. All his life it was Prussia, Bavaria, Hesse.
+B | And now his son is in Chicago and reads it in the Staats-Zeitung.
+A | Ja. Strange world. But a good day.
+
+### brewery-work german_man+german_man
+A | Your brother is at the brewery still?
+B | Still. He says Chicago drinks more beer every year.
+A | Good for the brewery, good for your brother.
+B | Good for the brewery. My brother only gets the smell.
+A | And a glass at the end of the day, I hope.
+B | Two, if the brewmaster is in a good temper.
+
+### buy-the-lot german_man+german_man
+A | I have seen a lot on the North Side, near the park. Twenty-five feet front.
+B | Can you pay for it?
+A | A little now, a little each month. In three years it is mine.
+B | And then you build a house on it?
+A | First a small house. Then a bigger one. Then my children build another.
+B | You plan like a king, my friend.
+
+### bakery-morning german_woman+german_woman@morning
+A | You have bread already? I came at six and it was gone.
+B | I came at half past five. The baker's wife saves me two loaves.
+A | Two! And for me she saves nothing.
+B | I bring her eggs from my chickens. That is the secret.
+A | Then tomorrow I bring her my best plum cake.
+
+### children-school german_woman+german_woman
+A | Your Anna goes to the public school now?
+B | Ja. She learns English very fast. Faster than I do.
+A | My Fritz too. Now he corrects my English at supper.
+B | Mine also! I tell her, in this house we speak German at the table.
+A | And she answers in English, I know.
+
+### sewing-for-pay german_woman+german_woman
+A | Still you sew for the shop on Lake Street?
+B | Still. Twelve vests a week, and they pay by the piece.
+A | My eyes could not do it anymore. The lamp is too dim at night.
+B | Mine also complain. But the rent does not wait for my eyes.
+A | When your husband has steady work, you stop.
+B | When my husband has steady work, I buy a sewing machine.
+
+### garden-north-side german_woman+german_woman summer
+A | Your garden is beautiful this year. Such beans.
+B | Thank you. Every evening I carry water. It never rains.
+A | Ja, never. My cucumbers died in July.
+B | Come tomorrow. I give you some beans and a cabbage.
+A | And I bring you a jar of my cherries. Then we are both rich.
+
+### church-choir german_woman+german_woman
+A | Are you singing in the choir on Sunday?
+B | Ja, of course. The new hymn, the one the cantor likes.
+A | He likes it because it is long.
+B | He likes it because the altos must be quiet. That is you.
+A | Then I will sing very loudly. For the cantor.
+
+### husband-overtime german_woman+german_man@evening
+A | So late again? Supper is cold.
+B | The master wanted the sideboard finished. He pays for the evening hours.
+A | I keep the soup warm. Come, sit.
+B | You are a good wife. What did the children do today?
+A | Fritz fought with the Irish boy next door. And then they played marbles all afternoon.
+B | That is Chicago. First they fight, then they play.
+
+### shop-sign german_woman+german_man
+A | The new sign for the shop is ready?
+B | Ja. The painter made it in English and in German.
+A | Good. Then everyone comes in.
+B | Everyone comes in, and only the Germans buy.
+A | Give the Americans time. They also like good sausage.
+
+### market-day german_woman+german_man@morning
+A | The butter at the market today was too dear.
+B | How dear?
+A | Thirty-five cents. I bought half.
+B | Half the butter, and the same bread. We manage.
+A | We manage. But I think next year I buy a cow.
+B | And where does the cow live? In the parlour?
+
+# Down town: merchants, clerks, brokers and their callers.
+
+### wheat-pit gent+gent@morning
+A | Were you on 'change yesterday?
+B | All afternoon. Wheat went up three cents and down four.
+A | And where did you come out?
+B | A cent behind, and a week older.
+A | Then sell before noon and take your lunch at the Sherman House.
+B | That is the only sound advice I've had all week.
+
+### new-building gent+gent
+A | They're putting up another block on Washington Street. Five stories.
+B | Five! Marble front, I suppose.
+A | Marble front and iron behind. They say it's fireproof.
+B | They say that of every building in this town.
+A | Well, it's built, at any rate. Rents are rising faster than the walls.
+
+### palmer-house gent+gent fall
+A | Have you been inside the new Palmer House?
+B | I took a cup of coffee there Tuesday. Gilt everywhere you look.
+A | Potter Palmer does nothing by halves.
+B | First he takes State Street, now he takes the whole hotel trade.
+A | And he'll be building another before this one's paid for.
+
+### the-river gent+gent summer
+A | The river smells sweeter this summer, I'll give them that.
+B | It's the canal. They've cut it deeper, and the water runs out toward the Illinois.
+A | Runs backward, you mean.
+B | Runs where it ought to have run all along. Away from the lake.
+A | Well, I'll believe our water is clean when I see it in my glass.
+
+### bridge-wait gent+gent
+A | The Clark Street bridge is swung again.
+B | Of course it is. I have an appointment in ten minutes.
+A | Take the tunnel. It's not far to La Salle.
+B | The tunnel! Through that damp hole, under the river?
+A | Better than standing here till Christmas watching a schooner go by.
+
+### insurance-talk gent+gent fall
+A | Fire bells three nights running. I hope your stock is well insured.
+B | Insured to the roof. Six companies, and every one of them solid.
+A | That's what my agent said. I wonder if the companies know it.
+B | Don't borrow trouble. This city has burned a dozen times and never more than a block.
+A | Knock on wood, then. If you can find a piece that isn't dry as tinder.
+
+### partner-clerk gent+young_man@morning
+A | You're late, Thomas.
+B | I beg your pardon, sir. The horse car came off the rails at Madison.
+A | Then walk next time. A clerk who walks is never late.
+B | Yes, sir. The invoices are on your desk.
+A | Good. And the letter to New York must go by tonight's train.
+B | It will, sir. I'll take it to the post office myself.
+
+### rising-clerk gent+young_man
+A | I hear you've been taken on at Field and Leiter's.
+B | Yes, sir. In the linens. Eight dollars a week.
+A | Mind your figures, and keep your cuffs clean, and you'll go far there.
+B | Mr. Field started as a clerk himself, they say.
+A | So he did. Remember it when you're tired at six o'clock.
+
+### father-son-office gent+young_man
+A | Your mother wants you home to supper tonight.
+B | I'll be home, Father. After the books are balanced.
+A | Balance them by six, then. You can stay late when you own the firm.
+B | And when will that be?
+A | When I'm done with it, and not a day sooner.
+
+### old-settler old_gent+gent
+A | I bought a lot on this corner in the thirties for a hundred dollars.
+B | You must have sold it for a fortune.
+A | I sold it for two hundred, and thought myself very clever.
+B | And now?
+A | Now it's worth a hundred thousand, and I tell this story twice a week.
+
+### old-fort old_gent+gent
+A | The old fort stood right about there, by the river.
+B | Fort Dearborn? I thought that was long gone.
+A | Gone now. When I came there were still soldiers' houses standing.
+B | You must have seen the town grow from nothing.
+A | From nothing to this. And they still can't keep the mud off the street.
+
+### old-gent-health old_gent+lady
+A | Good afternoon, ma'am. How is your husband's cough?
+B | Much better, thank you. The doctor sent him to the lake shore for the air.
+A | The air is good there, if you can get past the railroad.
+B | Oh, the trains. They run all day and all night along the water now.
+A | When I came, there was nothing on that shore but sand and wild onions.
+
+### shopping-state-street lady+lady@afternoon
+A | Have you been to Field and Leiter's this week?
+B | I was there yesterday. They have the new French silks.
+A | Is the grey any good?
+B | Lovely, but the price would make you faint.
+A | Then I shall go and look at it, and not faint, and not buy it.
+B | That's what we all do. And then we go back on Saturday and buy it.
+
+### church-social lady+lady
+A | Are you going to the church social Thursday?
+B | I suppose I must. I promised a cake.
+A | Mrs. Wheeler is bringing her lemon cake again.
+B | Then mine had better be very good indeed.
+A | Yours is always good. Hers is only always praised.
+
+### servant-trouble lady+lady
+A | My girl gave notice this morning.
+B | Again! That's the third this year.
+A | She's going to a house on Michigan Avenue. Two dollars more a month.
+B | You can't blame her, I suppose. Can you raise her wages?
+A | I'd have to cut the butcher's bill to do it, and Mr. Smith would notice.
+
+### opera-house lady+lady fall
+A | Crosby's is to open again with Thomas's orchestra.
+B | I heard. They've redone the whole theatre, gold and crimson.
+A | We have a box for the first night. Will you come?
+B | I should love to. I'll wear the blue, if it still fits me.
+A | It will. We've all been eating less in this heat.
+
+### niece-visiting lady+young_lady
+A | Your aunt writes she is coming in October.
+B | Oh, no. She'll want to see every church in the city.
+A | Then you'll take her to every church in the city, and be pleasant.
+B | Can I take her to McVicker's instead?
+A | Your aunt has never been inside a theatre in her life.
+B | Then it is high time.
+
+### new-bonnet young_lady+lady@afternoon
+A | Mother, there's a bonnet in the window on State Street.
+B | There is always a bonnet in a window on State Street.
+A | But this one has violets, and a green ribbon.
+B | You have three bonnets.
+A | Two of them are from last year. Everyone has seen them.
+B | We'll look on Saturday. Look, mind you. Not buy.
+
+### lake-front-walk young_lady+young_lady@evening
+A | Shall we walk along the lake front?
+B | If you like. It's cooler by the water.
+A | I saw Mr. Harris there on Sunday.
+B | Did you? And did Mr. Harris see you?
+A | He raised his hat. That's all.
+B | That's never all.
+
+### reading-club young_lady+young_lady
+A | Have you finished the new novel?
+B | Last night, by candlelight. I cried at the end.
+A | Don't tell me what happens!
+B | I won't. Only, have a handkerchief ready.
+A | Now I shall be thinking of nothing else.
+
+### ball-game young_man+young_man summer
+A | Are you going to see the White Stockings Saturday?
+B | Wouldn't miss it. They're playing the Athletics.
+A | Philadelphia! They'll be hard to beat.
+B | Not at the lake front. Not with our pitcher.
+A | Bet you a quarter.
+B | Done. And loser buys the lemonade.
+
+### clerks-pay young_man+young_man@evening
+A | Pay day, and it's all spoken for already.
+B | Board, laundry, a new collar, and a little for the plate on Sunday.
+A | And nothing for the theatre.
+B | There's always the gallery at Wood's Museum. Twenty-five cents.
+A | Then the gallery it is, and we'll eat at the boarding house.
+
+### boarding-house young_man+young_man
+A | What did Mrs. Brown give you for breakfast?
+B | The same as you. Beef, potatoes, and coffee like ditch water.
+A | She says the coffee is the finest Java.
+B | It was, before she boiled it three times.
+A | Still, it's a bed and a roof, and she does the washing.
+
+### new-in-town young_man+young_man@morning
+A | Is this the way to the Board of Trade?
+B | Straight on and left at La Salle. You're new to the city?
+A | Came in on the Michigan Central yesterday. I've a letter to a grain firm.
+B | Then good luck to you. Mind the bridges, and don't play cards on the train.
+A | Too late for the second piece of advice. Thank you.
+
+### walking-out young_man+young_lady@evening
+A | May I walk you home, Miss Carter?
+B | You may walk beside me, Mr. Wells. Mother is just behind.
+A | So she is. Good evening, Mrs. Carter.
+B | She heard that. She'll ask you to supper now.
+A | Then I'll be very glad I asked.
+
+### lake-park young_man+young_lady summer
+A | Shall we go out to Lincoln Park on Sunday?
+B | Is it far?
+A | The horse car goes most of the way. There's a band, and boats on the pond.
+B | Then I'll ask Mother. She likes a band.
+A | Ask her to bring her sunshade. It's been a hot summer.
+
+# Teamsters, hackmen, porters and working women.
+
+### teamsters-bridge manservant+manservant
+A | How long have you been sat here?
+B | Twenty minutes. There's a propeller going through and two tugs behind her.
+A | I've a load of flour for the depot by noon.
+B | And I've a load of brick for a man who's been waiting since Tuesday.
+A | Then we'll both be cursed at today.
+B | We're cursed at every day. It's the bridge that gets off free.
+
+### hack-fares manservant+manservant
+A | Any fares this morning?
+B | Two from the depot to the Tremont House. Both drummers, both cheap.
+A | I had a lady to the Opera House who gave me a whole dollar.
+B | A whole dollar! Was she lost?
+A | She was from New York. They don't know what anything costs here.
+
+### stable-fire manservant+manservant fall
+A | Did you hear the bells last night?
+B | Heard them? I was up with the horses till two. They smell smoke before we do.
+A | Whose was it?
+B | A planing mill on the West Side, they said. Four blocks before they stopped it.
+A | Everything's dry as a bone. I've told the boy no pipe in the hayloft.
+B | Tell him twice. Boys don't hear the first time.
+
+### delivery-cart manservant+manservant@morning
+A | You're loading early.
+B | Coal for six houses on the North Side before the ladies are awake.
+A | They want it in the cellar, not on the walk, mind.
+B | I've carried coal ten years. I know where the ladies want it.
+A | And where do the ladies want you?
+B | Gone before they see me. That's the trick of it.
+
+### carter-and-cook cook+manservant@morning
+A | Is that the coal? You're an hour late.
+B | The bridge, missus. The Rush Street bridge was open half the morning.
+A | The bridge is always open when the coal is coming.
+B | It's open for the schooners. They don't care about your oven.
+A | Well, put it down the chute quick, and mind the paint.
+
+### cook-and-milkman cook+manservant@morning
+A | That milk yesterday was half water.
+B | It's the same milk as always, missus.
+A | Then it's been half water always, and I've only just noticed.
+B | I'll bring you the first of the can tomorrow. The cream's on top.
+A | See that you do, or I'll get it from the German down the road.
+
+### seamstress-pair maid+maid
+A | How many shirts did you finish?
+B | Nine, and the tenth has a crooked collar.
+A | They'll dock you for it.
+B | They dock me for everything. They'd dock me for breathing if they could count it.
+A | Come by tonight. We'll sew by my lamp and save your oil.
+
+### boarding-house-girls maid+maid@evening
+A | Is it true you're leaving the boarding house?
+B | At the end of the month. I've a place in a family on Wabash Avenue.
+A | Living in? You'll have no evenings of your own.
+B | I'll have a dry room and three meals. That's better than evenings.
+A | Then come and see me on your Sunday out.
+B | I'll bring you a slice of whatever the cook throws away.
+
+### shop-girls maid+maid@morning
+A | Hurry, it's nearly eight. The floorwalker will be watching the door.
+B | Let him watch. I've been on my feet since five.
+A | So have we all. But he only sees the clock.
+B | Do you know, I sold a pair of gloves to Mrs. Palmer herself yesterday?
+A | You never! What was she like?
+B | Very kind. And very particular about the size.
+
+### market-pair maid+cook@morning
+A | The peaches are in from Michigan.
+B | Then buy a basket before the hotels take them all.
+A | They're a dollar a basket.
+B | A dollar! Then buy half, and pick the soft ones for jam.
+A | And the hard ones?
+B | The hard ones go on the table, where the missus will see them.
+
+### cook-advice cook+maid
+A | You're looking pale, girl. Are you eating?
+B | When I have time. There's always another errand.
+A | Sit down and have some bread and dripping before you go out again.
+B | You'll get me in trouble.
+A | I'll get you fed. The trouble can wait its turn.
+
+### lady-and-shopgirl lady+maid@afternoon
+A | Have you this glove in a smaller size?
+B | I'll look, ma'am. We had a box from New York only this week.
+A | The last pair stretched before I'd worn them twice.
+B | These are French kid, ma'am. They'll keep their shape.
+A | Then I'll have two pairs. And a yard of that blue ribbon.
+
+### lady-and-washerwoman lady+irish_woman
+A | Can you take the washing this week, Mrs. Doyle?
+B | I can, ma'am. Monday as usual?
+A | Monday. And mind the lace on my good collars.
+B | I always mind them, ma'am. I've never torn one yet.
+A | That's true. You're the only one I'd trust with them.
+
+# Where the city's people meet: Irish, German and American.
+
+### wagon-unloading irish_man+manservant
+A | Give us a hand with this barrel, will you?
+B | Where's it going?
+A | Down the cellar. Mind the step, it's rotten.
+B | Everything in this town is either rotten or brand new.
+A | That's Chicago for you. Lift on three.
+
+### hod-carrier irish_man+gent
+A | Excuse me, sir. Is this where they're hiring for the new block?
+B | Ask the foreman. The man by the brick pile.
+A | Thank you, sir. Are they needing many hands?
+B | They're always needing hands in this city. There's building enough for everyone.
+A | God bless you for saying so.
+
+### boss-and-laborer gent+irish_man@morning
+A | You're the man the foreman sent?
+B | I am, sir. Dennis Byrne. I've worked for builders since I came over.
+A | Can you carry a hod up four stories?
+B | I can carry two, sir, if the ladder holds.
+A | One will do. Start at seven, and the pay is Saturday.
+
+### german-shop gent+german_man
+A | Is the cabinet finished?
+B | Not yet, sir. The glue must dry one more day.
+A | You said Thursday last week.
+B | Ja, and I said it must be done right. One more day, and it lasts fifty years.
+A | Very well. Tomorrow, then, and not a day after.
+
+### neighbours-fence irish_man+german_man
+A | Your goat's been in my garden again.
+B | Ach, I am sorry. She is clever, that goat.
+A | Clever enough to eat every cabbage I had.
+B | I will mend the fence on Sunday. And you take some of our cabbages.
+A | Fair enough. And we'll say no more about it.
+B | And maybe a glass of beer, to say no more about it.
+
+### work-gang irish_man+german_man@morning
+A | Are you on the new sewer at Clark Street?
+B | Ja. You also?
+A | I am. Digging since Monday, and it's like digging through pudding.
+B | In Germany the ground is stone. Here, all mud.
+A | Mud is easier to shovel, at least.
+B | And harder to stand up in.
+
+### street-fight-over irish_man+german_man
+A | That was a fine row outside the saloon last night.
+B | I saw. Two Irish and one German.
+A | And who won?
+B | The policeman. He took all three.
+A | Well, that's justice for you, at any rate.
+
+### pump-meeting irish_woman+german_woman@morning
+A | Good morning, Mrs. Schmidt. You're out early.
+B | The baby did not sleep. So also I did not sleep.
+A | Teething, is it? Rub a little whiskey on the gum.
+B | Whiskey? My husband would say that is a waste of whiskey.
+A | Then let him walk the floor with the baby, and see what he says.
+
+### children-together irish_woman+german_woman
+A | Your little girl and mine were playing all afternoon.
+B | Ja, I saw. She comes home with Irish words now.
+A | And mine comes home asking for sauerkraut.
+B | Then they will both be Americans, I think.
+A | That's the way of it here, thank God.
+
+### shop-gossip maid+irish_woman
+A | Did you hear the grocer's son is courting Mary Flynn?
+B | I did not! Since when?
+A | Since the church picnic. He carried her basket all the way home.
+B | Well, her mother will be pleased. A grocer, no less.
+A | Her mother is already telling the whole street.
+
+### seamstress-irish maid+irish_woman
+A | Have you more work from the tailor?
+B | Two coats and a waistcoat. He wants them Saturday.
+A | Saturday! He gave me four days for one coat.
+B | He knows I'll do it. That's the trouble with being quick.
+A | Then be slow for once, and see if he pays you more.
+
+### shopkeeper-german german_man+lady
+A | Good afternoon, madam. What may I bring you?
+B | Two pounds of the good coffee, and a loaf of your rye.
+A | The rye is still warm. My wife baked it this morning.
+B | My cook says your rye is the best in the city.
+A | Tell your cook thank you. And tell her the sausage is fresh also.
+
+# The seasons of the city.
+
+### dry-autumn gent+gent fall
+A | Have you ever known a fall this dry?
+B | Never. The woods up north have been burning on and off all fall, they say.
+A | You can smell them some evenings when the wind is right.
+B | My wife keeps a bucket of water at the back door now.
+A | Mine has two. And she's had the boy wet the shingles twice this week.
+
+### bells-at-night irish_woman+irish_woman fall
+A | Did the bells wake you last night?
+B | They did. I was up at the window till they stopped.
+A | Every night this week there's been a fire somewhere.
+B | It's the dry. The whole city's like a box of matches.
+A | God keep us. I've the children's things by the door, just in case.
+B | Go on with you. The fire engines will see to it.
+
+### first-snow irish_man+irish_man winter
+A | There's the first snow, and the coal man not been yet.
+B | He'll be along. He's busier than the priest in winter.
+A | Busier and better paid.
+B | The priest's paid in the next world. The coal man wants it now.
+
+### ice-cutting irish_man+german_man winter
+A | Are they cutting ice on the river this week?
+B | Ja. A foot thick already. Good money for a strong man.
+A | Cold money, though. I lost two toes' worth of feeling last winter.
+B | Wear two pairs of socks. And a little schnapps in the coffee.
+A | The schnapps I can manage. The second pair of socks is harder.
+
+### sleigh-ride young_man+young_lady winter
+A | The snow's packed hard on Michigan Avenue. The sleighs are out.
+B | Oh, I'd love to go. Does your father have the cutter?
+A | He does, and he says I may take it Saturday, if I'm careful.
+B | Then I'll bring the buffalo robe, and Mother will bring herself.
+A | I thought she might.
+
+### packing-season gent+gent winter
+A | The packers are killing at a great rate this season.
+B | Hogs are in from every county in the state.
+A | They'll pack a million head this winter if the cold holds.
+B | And every one of them through the Union Stock Yards. Remarkable.
+A | Remarkable, and you can smell it from here.
+
+### spring-mud gent+lady spring
+A | Mind your skirts, my dear. The crossing is a sea of mud.
+B | There's a plank. Give me your hand.
+A | The city has raised every street in town, and still the mud comes up.
+B | It comes up from the prairie, I think. The prairie wants its land back.
+A | Then it will have to wait. We've only just got it.
+
+### navigation-opens irish_man+manservant spring
+A | The ice is off the river. First schooner in this morning.
+B | Then the bridges will be swinging all day again.
+A | And the lumber shovers back at work, thank God.
+B | And the teamsters back to waiting. Every spring the same.
+A | Every spring the same, and every one of us glad to see it.
+
+### summer-heat maid+maid summer
+A | I thought I'd melt in the kitchen today.
+B | The stove going since five, and not a breath of air from the lake.
+A | Missus says it's cooler on the North Side.
+B | Then Missus can come and stand by our stove and tell me so.
+A | Let's walk down to the lake tonight. Just to feel the breeze.
+
+### fourth-of-july young_man+young_man summer
+A | Fireworks at the lake front on the Fourth. Are you going?
+B | Of course. And the procession in the morning.
+A | My landlady says the firecrackers will burn the city down one day.
+B | Your landlady says that about everything. Pipes, lamps, stoves.
+A | She says it about me, too.
+
+### christmas-goose german_woman+german_woman winter
+A | You have the goose for Christmas already?
+B | Ja, from the farmer at the market. Fat, very fat.
+A | And the tree? The children want a big one this year.
+B | My husband brings one from the lumber yard. He knows the man.
+A | Then we make the candles and the little cakes together, like at home.
+
+### lent irish_woman+irish_woman spring
+A | No meat on Friday, and the fish man's prices up again.
+B | It's Lent. He knows we have to buy.
+A | He's a sinner, then, and I'll tell Father so.
+B | Tell him at confession, and you'll have three Hail Marys yourself for gossip.
+
+### election gent+german_man fall
+A | You'll be voting next month, I suppose?
+B | Ja, of course. Every German votes. We read the papers.
+A | And how will you vote?
+B | For the man who leaves our Sunday beer alone.
+A | That narrows it down considerably.
+
+# More of the down town.
+
+### horse-car gent+lady
+A | The horse car is full again. Shall we walk?
+B | In these shoes? It's six blocks.
+A | Then we'll wait for the next one and stand like everyone else.
+B | They should run them every five minutes.
+A | They should run them on time, my dear. Every five minutes is too much to ask.
+
+### lunch-counter gent+young_man@afternoon
+A | Have you had your lunch?
+B | A sandwich at the counter. Ten cents.
+A | You'll never grow fat on ten cents.
+B | I'm saving for a watch, sir.
+A | Good lad. A man who knows the hour is worth two who don't.
+
+### telegraph gent+gent@morning
+A | Any word from New York?
+B | A telegram at nine. Gold steady, wheat firm.
+A | Then we buy, if the Liverpool price holds.
+B | It held yesterday. I'll send the order before ten.
+A | Good. And send another to Milwaukee. They'll want to know.
+
+### lawyer-office gent+gent
+A | You were in court all morning, I hear.
+B | All morning, and nothing settled. The judge adjourned for lunch and never came back.
+A | Was it the railroad case?
+B | The railroad case. It'll be settled when we're all old men.
+A | Then we'll be old men with large fees.
+
+### newsboy young_man+gent@morning
+A | Tribune, sir? All the news of the day.
+B | Anything worth the price this morning?
+A | A fire on the West Side, sir, and the price of wheat.
+B | Everything in this city is fire or wheat.
+A | That's why the paper sells, sir.
+
+### sherman-house gent+lady@evening
+A | Shall we dine at the Sherman House tonight?
+B | On a Tuesday? Whatever for?
+A | I closed a good bargain today. I'd like to see my wife in her best.
+B | Then give me half an hour, and you shall.
+A | Take an hour. I'll read the paper.
+
+### theatre-plans lady+gent
+A | McVicker's has a new comedy this week.
+B | Do you want to go?
+A | I want to go somewhere. We've been in every evening for a month.
+B | Then McVicker's it is, on Friday. I'll get seats in the dress circle.
+A | Thank you. And do try not to fall asleep in the second act.
+
+### the-courthouse old_gent+old_gent
+A | They say the Court House is too small for the county already.
+B | It is. The clerks are crowded in like herring.
+A | I remember when the whole county business was done in a frame building.
+B | So do I. And we were no worse governed.
+A | No better, either.
+
+### letters-home old_gent+young_man
+A | You write to your mother, young man?
+B | Every Sunday, sir. She's in Ohio.
+A | Good. I didn't write to mine enough, when I came out here.
+B | Did she mind?
+A | She minded. She never said so. Write every Sunday.
+
+# At the door of an evening, and over the fence.
+
+### porch-evening gent+lady@evening
+A | It's cooler out here than in the parlour.
+B | Sit a while, then. The children are in bed at last.
+A | The Hendersons are building at the corner. Brick, this time.
+B | Brick! Then the whole street will want brick.
+A | The whole street can't afford brick. We'll stay in our good pine house.
+B | I like our pine house. It's warm in the winter.
+
+### household-bills lady+gent
+A | The grocer's bill came today.
+B | How much?
+A | You'd better sit down first.
+B | That bad? We'll have to give fewer dinners.
+A | We'll have to give fewer dinners to your partners, who eat like wolves.
+
+### son-wants-west gent+lady
+A | Henry says he wants to go west. To Colorado, of all places.
+B | He's eighteen. They all want to go west at eighteen.
+A | You came west at eighteen yourself.
+B | And look how it turned out. A house, a wife, and a son who wants to go to Colorado.
+
+### working-couple manservant+maid@evening
+A | You're home late.
+B | The lady wanted her dress taken in before her party. I couldn't leave it.
+A | I kept the stew on the stove for you.
+B | You're a good man. How were the horses?
+A | Better behaved than the customers. Sit down and eat.
+
+### working-couple-rent maid+manservant
+A | The landlord came by about the rent.
+B | Told him Saturday, I hope.
+A | Told him Saturday. He said that's what you said last Saturday.
+B | And I paid him, didn't I? Monday, but I paid him.
+A | Then pay him Saturday this time, and he'll stop calling.
+
+### new-baby irish_woman+irish_man@evening
+A | Mrs. Sullivan had the baby this morning. A boy.
+B | Another boy! That's six.
+A | Six boys, God help her. She'll be wanting a girl next.
+B | Six boys and every one of them will carry a hod. That's a fortune in wages.
+A | That's a fortune in boots, more like.
+
+### irish-door irish_man+irish_woman@evening
+A | Sit out with me a while, Bridget. It's a fine evening.
+B | I've the bread to set for the morning.
+A | It'll keep ten minutes. Look at the sky over the lake.
+B | It's grand, I'll give you that. Like the sky over the bay at home.
+A | Not so grand as that. But it's ours.
+
+### german-door german_man+german_woman@evening
+A | The neighbour has a new fence. Painted green.
+B | Ja, I saw. Very fine. Now ours looks old.
+A | Ours is old. My father would say, a fence that stands is a good fence.
+B | Your father is in Bavaria. The neighbour is here.
+A | Then on Sunday I paint the fence.
+
+### german-letter german_woman+german_man
+A | A letter from your mother came. She asks when we visit.
+B | Tell her when we are rich.
+A | I told her that last year.
+B | Then tell her again. One day it will be true.
+A | And she says your brother wants to come to Chicago.
+B | Then tell him there is work, and a bed in the kitchen.
+
+### german-sons german_man+german_woman
+A | Our Karl wants to be a clerk in an American store.
+B | What is wrong with being a cabinetmaker, like his father?
+A | Nothing. But he says the clerks wear white collars every day.
+B | White collars, and no trade in their hands.
+A | Let him try. If he hates it, the shop is still here.
+
+### old-couple old_gent+lady@evening
+A | Thirty years in this city, my dear.
+B | Thirty-two. You always forget the first two.
+A | The first two we lived in a cabin by the river.
+B | And you said we'd be rich in five years.
+A | It took twenty. But I wasn't wrong.
+
+### maid-and-young-lady maid+young_lady@morning
+A | Your blue dress is pressed, miss. Shall I lay it out?
+B | Oh, yes, please. And the white gloves.
+A | Going calling, miss?
+B | Only to Mrs. Ellis's. But her son is home from college.
+A | Then the white gloves, certainly.
+
+### pump-water maid+irish_woman@morning
+A | You're at the pump early.
+B | The hydrant's dry again in our street. Mains or something.
+A | They say the new water works will fix all that.
+B | They've been saying it since I came over. Fill your bucket, love, there's a queue.
+
+# More of the city's Irish and Germans at work.
+
+### stockyards-day irish_man+irish_man@evening
+A | You smell of the yards.
+B | I'll smell of the yards till the day I die. Ten hours on the killing floor.
+A | Is the pay any better there?
+B | Better than the canal. And steadier, while the season lasts.
+A | And when the season ends?
+B | Then I'll come and dig your ditch with you.
+
+### police-beat irish_man+irish_man@evening
+A | You're on the night beat again?
+B | I am. Twelve till eight, and the whole of Clark Street to mind.
+A | God help you on a Saturday night.
+B | Saturday's not so bad. It's Monday, when they've spent their wages and want more.
+A | Well, mind yourself. And give my regards to the sergeant.
+B | I'll give him nothing of the sort. He gave me the night beat.
+
+### fireman-friend irish_man+german_man fall
+A | Were you out with the engine last night?
+B | Ja, till three. The fire at the planing mill.
+A | Did they save it?
+B | Not the mill. But we saved the houses on both sides.
+A | Good work. They're saying the department is worn out with it all this week.
+B | Worn out, ja. Every night a fire. The men sleep in their boots.
+
+### grocery-credit irish_woman+german_man
+A | Can you put it on the book, Mr. Weber? Himself is paid Saturday.
+B | Ja, Mrs. Murphy. You always pay.
+A | I do, thank God. Two pounds of sugar, and a bit of tea.
+B | And a stick of candy for the little one. That I do not put on the book.
+A | God bless you. She'll be your friend for life.
+
+### butcher-shop german_man+irish_woman
+A | The pork is very good today. Fresh from the yards.
+B | How much for the shoulder?
+A | For you, eight cents a pound.
+B | Eight! Mr. Hoffmann across the street said seven.
+A | Then Mr. Hoffmann's pork is a day older. You will taste it.
+B | Give me the shoulder, so, and don't tell Mr. Hoffmann.
+
+### german-irish-women german_woman+irish_woman
+A | Your husband is working at the new church?
+B | He is. Laying the brick for the tower.
+A | My husband makes the pews for it. Oak.
+B | Then they'll be working together, and never know it.
+A | Ja. One builds up, one builds inside. Good for the church.
+
+### beer-garden german_man+gent summer
+A | Come, sit. Try the lager. Very cold, from the cellar.
+B | I'm a temperance man myself, you know.
+A | Then try the lemonade. Also very cold.
+B | That I can manage. You have a fine garden here.
+A | Every Sunday, the band plays. Families come, children too. Nobody is drunk.
+B | Perhaps I've been wrong about the Germans.
+
+# Two of a kind, met in the street.
+
+### lumber-man gent+gent
+A | How's the lumber trade?
+B | Never better. Every town from here to Kansas wants Chicago pine.
+A | And every farmer wants a frame house instead of a sod one.
+B | They'll have them. We ship a trainload a day.
+A | You'll have the whole of Michigan cut down at this rate.
+B | Michigan has trees enough for a hundred years.
+
+### railroad-shares gent+gent
+A | Did you buy into the new railroad?
+B | A few shares. My wife thinks I've lost my mind.
+A | Every road into Chicago makes money. It's the only town they can't go around.
+B | So I told her. She said that's what they said about the canal.
+A | And the canal made money too, for a while.
+
+### hotel-lobby gent+gent@evening
+A | Are you stopping at the Tremont?
+B | At the Tremont, yes. Here a week on business.
+A | What do you make of the city?
+B | Loud, dirty, and the busiest place I've ever seen. I like it enormously.
+A | Most men do, after the first week.
+
+### two-old-settlers old_gent+old_gent
+A | Do you remember the old Lake House?
+B | Of course I do. The finest hotel west of Buffalo, they called it.
+A | It looks like a boarding house now.
+B | Everything looks small, after a while. Even us.
+A | Speak for yourself. I've grown an inch round the middle every year.
+
+### old-gents-weather old_gent+old_gent fall
+A | I've lived here forty years and never seen it so dry.
+B | Nor I. My garden's dust, and the well is low.
+A | Rain will come. It always does, in the end.
+B | It had better come soon, or we'll be drinking the lake.
+A | We are drinking the lake. Two miles out, through the tunnel.
+
+### two-clerks-girls young_man+young_man@evening
+A | Who was that young lady you were walking with?
+B | My cousin.
+A | Your cousin! You've a great many cousins, all of them pretty.
+B | It's a large family. Mind your own business.
+A | I'll mind it, if you introduce me to the next cousin.
+
+### errand-boys young_man+young_man@morning
+A | Where are you running to?
+B | The bank, with a deposit, and then the express office.
+A | I'm to take a parcel to the depot, and I'm late already.
+B | Then run. They'll dock you a quarter.
+A | They'll dock me a quarter and tell my father. Good luck to you!
+
+### tunnel-walk young_man+young_man
+A | Have you been through the new La Salle Street tunnel?
+B | Yesterday. Damp, dark, and the horses hate it.
+A | But you didn't have to wait for the bridge.
+B | No. I walked under a schooner. Imagine that.
+A | Next they'll build a tunnel to Milwaukee.
+
+### two-teamsters-weather manservant+manservant winter
+A | Cold enough for you?
+B | My beard froze to the reins this morning.
+A | Mine froze to my pipe.
+B | Put the horses' blankets on before you go in for your dinner, or they'll be stiff.
+A | I'll put my own blanket on first. Then the horses.
+
+### draymen-load manservant+manservant@afternoon
+A | Where are you hauling?
+B | Hardware to the depot, then back for barrels of pork.
+A | Busy day.
+B | Busy every day. A man with a team never wants for work in this town.
+A | Only for sleep.
+
+### two-cooks cook+cook
+A | What are you giving them for dinner Sunday?
+B | A roast of beef, and a pudding. The master likes his pudding.
+A | Mine wants fish on Friday and fish on Sunday besides.
+B | Fish on Sunday! What is he, a sailor?
+A | A Baptist, which is near enough.
+
+### two-cooks-market cook+cook@morning
+A | The fowls are thin this year.
+B | Everything's thin. Nothing grew in this summer's dry.
+A | I'll have to stew them, then, and call it a fricassee.
+B | Call it anything you like, so long as it's French. They'll eat it.
+
+### two-ladies-calls lady+lady@afternoon
+A | I've made eleven calls this afternoon.
+B | Eleven! Were they all at home?
+A | Three were at home. The rest I left my card.
+B | That's the best kind of call. Over in a minute.
+A | Don't let Mrs. Ellis hear you say so. She was at home.
+
+### two-ladies-house lady+lady
+A | We're thinking of moving to the South Side.
+B | Away from all your friends?
+A | My husband says the North Side is getting too German.
+B | And the South Side is getting too grand. You'll never keep up with it.
+A | That's what I told him. He wants a house on Wabash Avenue all the same.
+
+### two-maids-sunday maid+maid
+A | Are you going out Sunday afternoon?
+B | To the park, if it's fine. There's a band.
+A | Would you mind company?
+B | Not yours. Only don't bring that young man of yours. He talks about horses.
+A | He'll talk about you now, if I bring him.
+
+### two-shopgirls maid+maid@evening
+A | My feet are killing me.
+B | Mine have been dead since four o'clock.
+A | Mrs. Palmer was in again. She bought the whole bolt of grey.
+B | The whole bolt! Then nobody else on this street will have that grey.
+A | That's the idea, I think.
+
+### two-german-men-market german_man+german_man@morning
+A | Good morning, Herr Braun. Out early.
+B | Ja, to the lumber yard. I need walnut for a table.
+A | Walnut is dear this year.
+B | Everything is dear. Only the beer stays the same.
+A | Then let us hope the beer never learns.
+
+### two-irish-men-saloon irish_man+irish_man@evening
+A | Will you have a drink with me?
+B | One. I promised Mary I'd be home by eight.
+A | One, so. And I'll walk you to the door, to see you keep the promise.
+B | And then you'll come in for your supper.
+A | Well, since you ask.
+
+### two-irish-women-market irish_woman+irish_woman@morning
+A | Are you going to the market?
+B | I am, before the price of potatoes goes up again.
+A | I'll walk with you. I want a bit of bacon for himself.
+B | Get it from the German on Halsted. He gives good weight.
+A | He does. And he doesn't ask about your husband's politics.
+
+### two-german-women-church german_woman+german_woman
+A | The new pastor, how do you like him?
+B | He is young. His sermons are short.
+A | Good. The old one preached until the children fell asleep.
+B | And the fathers also.
+A | Ja. Mine snored. I was so ashamed.
+
+### two-young-ladies-ball young_lady+young_lady
+A | Are you going to the ball at the Sherman House?
+B | Father says I may, if Mother goes.
+A | Then we shall all three go, and dance till midnight.
+B | Mother will want to leave at ten.
+A | Then we'll lose Mother at half past nine.
+
+# Mistress and help, buyer and seller.
+
+### lady-and-irish-girl lady+irish_woman@morning
+A | Bridget, the parlour carpet wants beating today.
+B | Yes, ma'am. After the breakfast things are done.
+A | And the silver. We have guests on Thursday.
+B | I'll do the silver this afternoon, ma'am, while the light is good.
+A | Thank you. You're a great help to me.
+B | Thank you, ma'am. And may I have Sunday afternoon for Mass and my cousin?
+
+### irish-girl-young-lady young_lady+irish_woman
+A | Nora, will you do my hair the new way tonight?
+B | The way the ladies wore it at the church, miss?
+A | Yes, high at the back, with the curls.
+B | I'll try, miss. You'll have to sit very still.
+A | I'll sit as still as a statue. I promise.
+
+### german-laundress lady+german_woman
+A | Mrs. Klein, the collars came back beautifully.
+B | Thank you, madam. Starch and a hot iron, that is all.
+A | Could you take the curtains next week? They're grey with dust.
+B | Ja, of course. Everything is grey this summer. No rain to wash the air.
+A | Then the curtains on Monday, and I'll pay you double for them.
+
+### german-seamstress german_woman+lady@afternoon
+A | The dress is ready for fitting, madam.
+B | Already? You're very quick.
+A | Please, stand still. I pin the waist.
+B | Not too tight. I mean to eat dinner in it.
+A | Then I leave one finger. Like this.
+
+### irish-cabman gent+irish_man
+A | Cab! To the Michigan Central depot, and quickly.
+B | Right you are, sir. What time's your train?
+A | Twenty minutes.
+B | Then hold on to your hat, sir. We'll take Wabash and miss the bridge.
+A | Good man. There's an extra quarter in it if I catch it.
+
+### irish-porter gent+irish_man@morning
+A | Those crates go to the third floor.
+B | All of them, sir?
+A | All of them. Mind the glass in the top one.
+B | Glass, is it? I'll carry that one myself, and the boy can take the rest.
+A | Sensible man.
+
+### german-baker-lady german_woman+maid@morning
+A | Good morning. The usual?
+B | Two loaves, and a dozen rolls for the boarders.
+A | The rolls are still warm. Take them quick.
+B | They'll be gone before I'm up the stairs. The boarders smell them coming.
+A | Then I give you one for the stairs. For you only.
+
+### irish-german-workmen-lunch irish_man+german_man@afternoon
+A | What have you got there?
+B | Black bread and sausage. My wife packs it.
+A | It smells better than my bread and butter.
+B | Here. Half. You give me half of the apple.
+A | Done. That's the best trade I've made all week.
+
+### irish-german-women-market irish_woman+german_woman@morning
+A | The potatoes are dear this year.
+B | Ja, and small. The dry summer.
+A | We'll be eating them small, then, and thanking God for them.
+B | I make potato pancakes. Then nobody sees they are small.
+A | You'll have to show me how.
+B | Come Sunday. I make them, you bring the children.
+
+### young-man-and-irish-man young_man+irish_man
+A | Excuse me. Which way to the Lake Street bridge?
+B | Two streets on, and turn left at the hardware store.
+A | Thank you. Is it open, do you know?
+B | It's always open when you're in a hurry, son.
+A | Then I'll go round by the tunnel.
+
+### young-lady-and-german-man young_lady+german_man
+A | Is this the music shop?
+B | Ja, miss. Pianos, sheet music, everything.
+A | I'm looking for a new waltz. Something fashionable.
+B | We have the newest from Vienna. Strauss. Very fashionable.
+A | Oh, may I hear a little of it?
+B | Of course. My daughter plays it for you. She plays very well.
+
+### old-gent-and-irish old_gent+irish_man
+A | You're the new man at the livery?
+B | I am, sir. Two weeks now.
+A | Treat the grey gently. She's older than you are.
+B | I'll treat her like my own grandmother, sir.
+A | I hope you liked your grandmother.
+
+### teamster-and-german manservant+german_man
+A | Where do you want the lumber?
+B | Behind the shop. Careful, the walnut is on top.
+A | Walnut? Then I'll take it down by hand.
+B | Thank you. You are a careful man. That is rare.
+A | My father was a carpenter. He'd skin me for scratching walnut.
+
+### cook-and-irish-woman cook+irish_woman
+A | Can you come Saturday and help with the dinner? Twenty guests.
+B | I can, surely. Will there be a turkey?
+A | Two turkeys, and a ham, and an oyster soup.
+B | Oysters! All the way from the coast.
+A | By train, in ice. This city has everything but rain.
+
+### wagon-in-the-way gent+manservant
+A | Can you move that wagon? I can't get my buggy past.
+B | Two minutes, sir. I'm unloading for the hardware store.
+A | Two minutes, you said ten minutes ago.
+B | It was a heavy stove, sir. Nearly there now.
+
+### boy-to-the-depot manservant+young_man@morning
+A | Hop up, lad. I'm going past the depot.
+B | Thank you! I'll never make the train on foot.
+A | Hold on tight. This mare doesn't like the horse cars.
+B | Neither do I, after this morning.
+
+### carrying-basket irish_man+maid
+A | Let me take that basket for you, miss. It's heavy.
+B | Thank you. It's only as far as the corner.
+A | Then I'll take it as far as the corner, and no further.
+B | You're very kind. Most men just push past.

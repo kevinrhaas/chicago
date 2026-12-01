@@ -1,0 +1,16 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "outfit-for-the-west-grades-3-5",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Outfit for the West.\n\n[short pause] It is sunrise in spring, and the roads west are drying out. Chicago is not the end of your trip. For thousands of people it is a door to the West. [short pause] Many people passed through town on their way to farms farther west. [short pause] They came by land and by water, in covered wagons, on horseback and on foot.\n\n[short pause] You have fifteen dollars and a long way to go. Make your list at the Green Tree inn. Get your harness and iron work checked at Lake and Canal Streets. Then cross the river for food and tools. Spend your money wisely. [short pause] There are no stores out on the prairie.",
+    "stop:the-list": "[measured] Start outside the Green Tree, the inn at Lake and West Water Streets. [short pause] It was named for an oak tree standing close by. Chester Ingersoll ran it from 1834 to 1837. People heading west gather at inns like this one. [short pause] They share news about the roads and the land offices ahead.",
+    "stop:carrying": "[measured] Walk a block west along Lake Street to Canal Street. [short pause] In 1833 a shop here sold saddles, harness, horse bridles and trunks. That was the year Silas Cobb came to town. He and his partner split up in February 1835. Cobb says he will keep the shop going. [short pause] Everything you own has to travel somehow.",
+    "stop:ironwork": "[measured] At the same corner is Asahel Pierce's blacksmith shop. [short pause] He opened it in October 1833. A history book says he did the iron work for the first stagecoach line from Chicago to St. Louis. [short pause] Starting in 1834, he also made plows called Bull plows.",
+    "stop:provisions": "[measured] Cross the river to South Water Street. [short pause] In 1833 a store owned by a man named Jones sold food here. Papers back then said a big barrel of flour cost six dollars. Coffee cost seventeen cents a pound. Tea cost up to a dollar and a quarter a pound. [short pause] People do not even agree on Jones's first name.",
+    "stop:tools": "[measured] Walk a block east to Peck's store at South Water and LaSalle Streets. [short pause] His ads from 1833 and 1834 list cloth, tools, food, dishes, boots, shoes and hats.",
+    "ending:prepared": "[measured] Every item on your list is crossed off, and your load is packed. You head west ready for the road. [short pause] You have a little money left, and the town gets smaller and smaller behind you on the flat land.",
+    "ending:light": "[measured] You set out with a light load, money in your pocket and some things missing. The road will have to give you the rest. [short pause] But the road does not have many stores."
+  }
+}

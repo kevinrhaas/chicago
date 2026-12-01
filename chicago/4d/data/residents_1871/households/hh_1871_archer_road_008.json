@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in County Kilkenny, Ireland and came to Chicago about 1868. He works as a policeman, and the household lives on the South Branch near Archer Road. The family's church is Holy Family."
+     "He was born about 1830 in County Kilkenny, Ireland and came to Chicago about 1868. He works as a policeman, and the household lives on the South Branch near Archer Road. On a working day he goes down town to a shop on Clark Street. The family's church is Holy Family."
     ]
    }
   },
