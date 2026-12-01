@@ -1,0 +1,10 @@
+{
+  "$comment": "Clips made by cutting the end off a clip already voiced, instead of voicing new words (tools/narrate_jaunts.mjs § trims). A script listed here whose words have no clip is made from the clip of `from_text_sha256` (the words it had before), cut at `end_s` on a whole MP3 frame inside a pause, so the cut words are the recording's own and cost no ElevenLabs characters. A listed script is never sent to ElevenLabs: when its source clip is missing the run skips it and says so. The owner, 2026-11-30: the Battle of Fort Dearborn ends before the Wau-Bun sentence, in every telling.",
+  "version": 1,
+  "trims": [
+    { "jaunt": "battle-of-fort-dearborn", "part": "ending:burning", "from_text_sha256": "2422982d2f4b143dc3cc01f8503164f0b447fec7015fa4e3289b23d87672f959", "end_s": 44.0 },
+    { "jaunt": "battle-of-fort-dearborn-grades-3-5", "part": "ending:burning", "from_text_sha256": "3036ff814cb4bf7e7ebb5378ae1c884edffc957750fdd99434c07b9a01935e2c", "end_s": 38.9 },
+    { "jaunt": "battle-of-fort-dearborn-grades-9-10", "part": "ending:burning", "from_text_sha256": "cb54d69affe35735be667a81435dc9b9e5e7370ed7dc4f3f6e95b0608a492e45", "end_s": 46.45 },
+    { "jaunt": "battle-of-fort-dearborn-grades-11-12", "part": "ending:burning", "from_text_sha256": "b14dd082cf6e01091981e6ac05a08855c371ea81a4b2f69ea57412c5405b78cc", "end_s": 43.1 }
+  ]
+}

@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Bookkeeper",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in Michigan. He works as a bookkeeper, and the household lives in the city's outer streets. The family's church is Second Presbyterian."
+     "He was born about 1820 in Michigan. He works as a bookkeeper, and the household lives in the city's outer streets. On a working day he goes down town to a law office on Dearborn Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -185,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Michigan. She keeps house for her husband Henry and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1828 in Michigan. She keeps house for her husband Henry and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Randolph Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -255,6 +260,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Michigan. He lives at home and works as a clerk."
+     "He was born about 1854 in Michigan. He lives at home and works as a clerk. On a working day he goes down town to a hardware store on Madison Street."
     ]
    }
   },

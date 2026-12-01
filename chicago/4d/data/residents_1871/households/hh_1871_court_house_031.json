@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Hanover and came to Chicago about 1866. He works as a merchant, and the household lives near the Court House square. The family's church is St. Michael's."
+     "He was born about 1840 in Hanover and came to Chicago about 1866. He works as a merchant, and the household lives near the Court House square. On a working day he goes down town to a wholesale house on Franklin Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Hanover and came to Chicago about 1866. She keeps house for her husband Nicholas and their family near the Court House square. The family's church is St. Michael's."
+     "She was born about 1843 in Hanover and came to Chicago about 1866. She keeps house for her husband Nicholas and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a drug store on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

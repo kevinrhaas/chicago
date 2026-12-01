@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in County Galway, Ireland and came to Chicago about 1856. She keeps house for her husband Edward and their family on the West Side by the river, near Canal Street. The family's church is Holy Family."
+     "She was born about 1826 in County Galway, Ireland and came to Chicago about 1856. She keeps house for her husband Edward and their family on the West Side by the river, near Canal Street. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Galway, Ireland and came to Chicago about 1856. He lives at home and works as an errand boy."
+     "He was born about 1854 in County Galway, Ireland and came to Chicago about 1856. He lives at home and works as an errand boy. On a working day he goes down town to a dry goods store on Lake Street."
     ]
    }
   },
@@ -418,6 +423,11 @@
      "label": "Work",
      "value": "Porter",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A produce house on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -427,7 +437,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Galway, Ireland. He boards with the Moran household and works as a porter."
+     "He was born about 1839 in County Galway, Ireland. He boards with the Moran household and works as a porter. On a working day he goes down town to a produce house on Fifth Avenue."
     ]
    }
   }

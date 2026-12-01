@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dressmaker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Hesse and came to Chicago about 1862. She works as a dressmaker, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1837 in Hesse and came to Chicago about 1862. She works as a dressmaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day she goes down town to a drug store on Madison Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -186,6 +191,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -195,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Hesse and came to Chicago about 1862. He lives at home and works as a clerk."
+     "He was born about 1856 in Hesse and came to Chicago about 1862. He lives at home and works as a clerk. On a working day he goes down town to a hat and cap store on Lake Street."
     ]
    }
   },

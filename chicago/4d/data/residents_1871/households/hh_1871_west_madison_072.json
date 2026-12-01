@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in County Clare, Ireland and came to Chicago about 1848. He works as a laborer, and the household lives on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "He was born about 1824 in County Clare, Ireland and came to Chicago about 1848. He works as a laborer, and the household lives on the West Side near Halsted and Madison streets. On a working day he goes down town to a wholesale grocer's on Fifth Avenue. The family's church is Holy Family."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Illinois and born in Chicago."
+     "She was born about 1854 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a wholesale house on Lake Street and along the street."
     ]
    }
   },
@@ -472,6 +477,11 @@
      "label": "Work",
      "value": "Sailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -481,7 +491,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Sligo, Ireland. He boards with the Rourke household and works as a sailor."
+     "He was born about 1843 in County Sligo, Ireland. He boards with the Rourke household and works as a sailor. On a working day he goes down town to a warehouse on Lake Street."
     ]
    }
   }

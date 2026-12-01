@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in County Roscommon, Ireland and came to Chicago about 1850. He works as a policeman, and the household lives near Lake Street and the river. The family's church is Holy Family."
+     "He was born about 1835 in County Roscommon, Ireland and came to Chicago about 1850. He works as a policeman, and the household lives near Lake Street and the river. On a working day he goes down town to a wholesale house on Lake Street. The family's church is Holy Family."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Bavaria and came to Chicago about 1866. He works as a lawyer, and the household lives on the North Side near the Water Works. The family's church is St. Michael's."
+     "He was born about 1832 in Bavaria and came to Chicago about 1866. He works as a lawyer, and the household lives on the North Side near the Water Works. On a working day he goes down town to an office on Washington Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Bavaria and came to Chicago about 1866. She keeps house for her husband Friedrich and their family on the North Side near the Water Works. The family's church is St. Michael's."
+     "She was born about 1834 in Bavaria and came to Chicago about 1866. She keeps house for her husband Friedrich and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Clark Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in Scotland and came to Chicago about 1855. He works as a drayman, and the household lives on the North Side near the lake shore. The family's church is St. James's."
+     "He was born about 1839 in Scotland and came to Chicago about 1855. He works as a drayman, and the household lives on the North Side near the lake shore. On a working day he goes down town to a dry goods store on Lake Street. The family's church is St. James's."
     ]
    }
   },
@@ -482,6 +487,11 @@
      "label": "Work",
      "value": "Hod carrier",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -491,7 +501,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in Scotland. He boards with the Turner household and works as a hod carrier."
+     "He was born about 1839 in Scotland. He boards with the Turner household and works as a hod carrier. On a working day he goes down town to a wholesale grocer's on Lake Street."
     ]
    }
   }

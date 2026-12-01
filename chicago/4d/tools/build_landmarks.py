@@ -490,6 +490,27 @@ def massing_parts(f):
                 o = -L / 2 + (k + 0.5) * L / n
                 cx, cz = (dx + o, dz + sz) if along_x else (dx + sx, dz + o)
                 parts.append(["box", cx, cz, top, 0.9 if along_x else 0.5, 0.9, 0.5 if along_x else 0.9, mat])
+    # T-3915: a post-and-board fence along a polyline in the landmark's frame (Lake Park's fence on
+    # Michigan Avenue): a post every `post_m` (each stretch divided evenly), and between each pair of
+    # posts its boards, each [height of its centre, its width]
+    for rf in f.get("rail_fences", []):
+        line, step = rf["line"], rf.get("post_m", 2.44)
+        pw, ph = rf.get("post", [0.16, 1.15])
+        bt, mat = rf.get("board_t", 0.05), rf.get("mat", "frame_white")
+        posts = []
+        for a, b in zip(line, line[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            k = max(1, round(L / step))
+            posts += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(0 if not posts else 1, k + 1)]
+        for i, (x, z) in enumerate(posts):
+            parts.append(["box", x, z, 0, pw, ph, pw, mat])
+            if i:
+                x0, z0 = posts[i - 1]
+                along_x = abs(x - x0) > abs(z - z0)
+                span = math.hypot(x - x0, z - z0) - 0.02
+                for (y, w) in rf.get("boards", [[0.42, 0.2], [0.86, 0.2]]):
+                    parts.append(["box", (x + x0) / 2, (z + z0) / 2, y - w / 2,
+                                  span if along_x else bt, w, bt if along_x else span, mat])
     fc = f.get("fence")
     if fc:
         w, d, h, t = fc["w"], fc["d"], fc.get("h", 3.6), fc.get("t", 0.3)

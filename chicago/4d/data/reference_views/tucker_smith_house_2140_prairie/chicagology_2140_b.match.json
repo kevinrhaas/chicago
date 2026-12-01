@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "chicagology_2140_b",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "cd770aa3caa909b9af78037b476f4ded6cf5a881f6eb3233f91c307517394149",
+ "glb_sha256": "6d7705f9458887fb415e687128e156e57202b2d3690a55bf5a0b582df06475d8",
  "camera_sha256": "2e6c4aef5fb9cce42f081231787bc0455edea9a9917593f7fc7ab0ce9631769d",
  "photo_sha256": "82a1c262be3efdd70d62b4a0cd66d346946ac964e989964063e29f355febd249",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/chicagology_2140_b-side-by-side.jpg",
@@ -13,12 +13,16 @@
    "status": "within tolerance"
   },
   {
-   "what": "the round tower's cap: the picture draws a tall concave slated cap from the drum's cornice with a gabled dormer in it, up to a moulded ring and an iron-crested deck; the build's cone rises about 2 m lower to a plain, uncrested top (K08 does not crest a cone) (here the cap's ring and cresting at about y 90-180 px over the build's top at about y 330)",
+   "what": "the round tower's cap (T-3801): it was a cone about 2 m low to a plain, uncrested top. Now lathed from the pictures (K08's profile cap), read on this print through its camera (80.5 px/m at the axis): the moulded ring prints at x 765-985 px, y about 150-215 against the print's x 765-980, y 155-210; the open cresting's top at y about 85 against 90-95; the body's edge within about 15 px (0.2 m) of the print's from the foot to the neck. The gabled dormer in the cap is not built (see the dormers)",
+   "status": "fixed"
+  },
+  {
+   "what": "the round tower's drum cornice (found in T-3801): the picture draws a deep bracketed entablature on the drum, its top (the cap's foot) at y about 530 px; the build's moulded cornice is about 0.4 m deep and its top prints about 80 px (1.0 m) lower. The cap is built to the pictures' ring and deck heights, so its slated body stands that much taller than theirs. K01 carries an across-corner tower's cornice as the main cornice's (cap_at_eave), so the entablature wants a drum-cornice option of its own",
    "status": "open"
   },
   {
-   "what": "the square tower on the Prairie front's north part: the picture carries its crown over the main roof under its own cornice and cresting; the build's crown does not read over the mansard (x 1170-1360, y 360-420 px)",
-   "status": "open"
+   "what": "the square tower on the Prairie front's north part (T-3801): its crown now stands 1.0 m over the main curb (it was 0.4 m), its deck at y about 445 px against the print's 420-430 (about 0.25 m), its cresting over it; the print's moulded band under the crown's deck (about 0.25 m deep) is built as the crown's plain eaves",
+   "status": "within tolerance"
   },
   {
    "what": "the gabled dormers and wall gables: the picture draws the round tower's gabled dormer in its cap, the polygonal tower's gabled faces under its crown, a gabled dormer over the flank and the tall gable over the front's middle, each with crockets and a finial; the build has one street dormer and one flank dormer",

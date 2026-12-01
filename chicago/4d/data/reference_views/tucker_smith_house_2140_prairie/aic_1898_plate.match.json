@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "aic_1898_plate",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "cd770aa3caa909b9af78037b476f4ded6cf5a881f6eb3233f91c307517394149",
+ "glb_sha256": "6d7705f9458887fb415e687128e156e57202b2d3690a55bf5a0b582df06475d8",
  "camera_sha256": "b34ab259665b438f92d8abc99bb59c22bfea0ae1ab0faa07aaa9dcc56327d300",
  "photo_sha256": "28e0229cae9352ee7e23f516e06c9e5c3328860341e878faa67c3d5c4f142d6a",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/aic_1898_plate-side-by-side.jpg",
@@ -21,11 +21,15 @@
    "status": "open"
   },
   {
-   "what": "the round tower's cap: the picture draws a tall concave slated cap from the drum's cornice with a gabled dormer in it, up to a moulded ring and an iron-crested deck; the build's cone rises about 2 m lower to a plain, uncrested top (K08 does not crest a cone)",
+   "what": "the round tower's cap (T-3801): it was a cone about 2 m low to a plain, uncrested top. Now lathed from the pictures (K08's profile cap): a concave slated cap flared at its foot to a neck, a moulded ring and a flat deck with open iron cresting. Its ring prints at y about 212-245 px against the plate's 212-235, its cresting's top at y about 175 against 180-185, and its body's edges within about 6 px (0.15 m) of the plate's. The gabled dormer in the cap is not built (see the dormers)",
+   "status": "fixed"
+  },
+  {
+   "what": "the round tower's drum cornice (found in T-3801): the picture draws a deep bracketed entablature on the drum, its top (the cap's foot) at y about 390 px; the build's moulded cornice is about 0.4 m deep and its top prints about 22 px (0.6 m) lower. The cap is built to the pictures' ring and deck heights, so its slated body stands that much taller than theirs. K01 carries an across-corner tower's cornice as the main cornice's (cap_at_eave), so the entablature wants a drum-cornice option of its own",
    "status": "open"
   },
   {
-   "what": "the square tower on the Prairie front's north part: the picture carries its crown over the main roof under its own cornice and cresting; the build's crown does not read over the mansard",
+   "what": "the square tower on the Prairie front's north part: its crown now stands 1.0 m over the main curb (T-3801; it was 0.4 m), its cresting's foot at y about 300 px, on the plate's. Still open: the crown block the plate draws at about x 930-1020 px prints at about x 1000-1100 on the build, and its own moulded cornice is built as plain eaves; whether that block is the crown or the front's middle gable is not settled on this copy",
    "status": "open"
   },
   {

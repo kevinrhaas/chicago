@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Sailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Connecticut. He works as a sailor, and the household lives on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
+     "He was born about 1838 in Connecticut. He works as a sailor, and the household lives on the South Side near Twelfth and State streets. On a working day he goes down town to a wholesale grocer's on South Water Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -255,6 +260,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Connecticut. He lives at home and works as an apprentice."
+     "He was born about 1857 in Connecticut. He lives at home and works as an apprentice. On a working day he goes down town to a dry goods store on State Street."
     ]
    }
   },

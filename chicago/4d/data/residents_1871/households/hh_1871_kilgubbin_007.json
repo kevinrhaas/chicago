@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Packing house hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in County Donegal, Ireland and came to Chicago about 1849. He works as a packing house hand, and the household lives by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "He was born about 1842 in County Donegal, Ireland and came to Chicago about 1849. He works as a packing house hand, and the household lives by the North Branch near Kinzie Street. On a working day he goes down town to a commission house on Franklin Street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Galway, Ireland. He boards with the Foley household and works as a drayman."
+     "He was born about 1839 in County Galway, Ireland. He boards with the Foley household and works as a drayman. On a working day he goes down town to a wholesale house on Franklin Street."
     ]
    }
   }

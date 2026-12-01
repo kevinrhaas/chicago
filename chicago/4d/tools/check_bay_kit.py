@@ -622,6 +622,19 @@ def rule_curves(b, data, tier):
                         want = max((K._unit((pt * math.cos(f), 1.0, pt * math.sin(f))), (0.0, -1.0, 0.0),
                                     (math.cos(f), 0.0, math.sin(f)), K._unit((p2 * math.cos(f), 1.0, p2 * math.sin(f)))),
                                    key=lambda w: K._dot(n, w))
+                    pf = b.meta["roof"].get("profile")
+                    if pf:
+                        # T-3801: a cap lathed from a measured profile (2140's) is shaded as the
+                        # band of the profile its vertex is on: each band's own slope, the deck flat
+                        pts = [(float(a), float(c)) for a, c in b.v["roof"]["profile"]["points"]]
+                        Re = b.meta["roof"]["eave_radius_m"]
+                        prof = ([(Re, 0.0)] if pts[0][0] < Re - 1e-9 else []) + pts + [(0.0, pts[-1][1])]
+                        ws = []
+                        for (r1, y1), (r2, y2) in zip(prof, prof[1:]):
+                            ln = math.hypot(r2 - r1, y2 - y1)
+                            if ln > 1e-9:
+                                ws.append(((y2 - y1) / ln * math.cos(f), -(r2 - r1) / ln, (y2 - y1) / ln * math.sin(f)))
+                        want = max(ws, key=lambda w: K._dot(n, w))
                 else:
                     continue
                 worst = max(worst, math.acos(max(-1.0, min(1.0, K._dot(n, want)))))

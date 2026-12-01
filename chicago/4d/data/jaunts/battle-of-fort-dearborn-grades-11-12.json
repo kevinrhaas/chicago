@@ -19108,7 +19108,7 @@
     {
       "note": "Across the river to the haystacks: this leg goes Instantly.",
       "mode": "instantly",
-      "story": "The two canoes come ashore beneath the haystacks on the opposite bank.",
+      "story": "The two canoes reach the opposite bank, concealed beneath the haystacks.",
       "evidence": [
         "waubun-escape"
       ],
@@ -19119,7 +19119,7 @@
     {
       "note": "Three miles down the river to the fort: this leg goes Instantly.",
       "mode": "instantly",
-      "story": "The soldier and the boy flee desperately downriver through the gathering dusk.",
+      "story": "The soldier and the boy flee desperately downriver through the gathering twilight.",
       "evidence": [
         "heald-april"
       ],
@@ -19231,7 +19231,7 @@
     {
       "note": "Back across the river to the fort: this leg goes Instantly.",
       "mode": "instantly",
-      "story": "Morning over the river, with the Kinzies confined to their residence under protective guard.",
+      "story": "Morning illuminates the river; the Kinzies remain confined to their residence under protective guard.",
       "evidence": [
         "kinzie-house",
         "burning"
@@ -19267,8 +19267,8 @@
       "id": "burning",
       "default": true,
       "completion_eligible": true,
-      "read_s": 32,
-      "text": "Still 16 August 1812, and the fort you watched them ignite is burning to the ground. Heald's report concludes the account there: they 'set fire to the fort and left the place, taking the prisoners with them.' Only the brick magazine 'alone defied the fire'. On the third day after the battle, the Kinzies were placed in a boat for St. Joseph, where Heald and his wife were also taken, and the scattered prisoners were held in the villages 'until the following spring, when they were, for the most part, carried to Detroit and ransomed'. The army returned in 1816 and constructed the second Fort Dearborn on the identical ground. Quaife's caution regarding Wau-Bun, the family's memoir that shaped this narrative for a century: its accounts do Heald 'grave injustice'."
+      "read_s": 27,
+      "text": "Still 16 August 1812, and the fort you watched them ignite is burning to the ground. Heald's report concludes the account there: they 'set fire to the fort and left the place, taking the prisoners with them.' Only the brick magazine 'alone defied the fire'. On the third day after the battle, the Kinzies were placed in a boat for St. Joseph, where Heald and his wife were also taken, and the scattered prisoners were held in the villages 'until the following spring, when they were, for the most part, carried to Detroit and ransomed'. The army returned in 1816 and constructed the second Fort Dearborn on the identical ground."
     }
   ],
   "keepsake": {

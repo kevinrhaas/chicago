@@ -7,6 +7,8 @@
 import { GROUPS, groupOf } from '../menu-icons.js';
 import { t } from '../strings/index.js';
 import '../strings/lessons.js';
+import { shareRow } from '../share-class.js';
+import { routeLink, ROUTE_YEARS } from '../teacher-route.js';
 
 export const LESSON_BANDS = ['3-5', '6-8', '9-10', '11-12', 'K-2'];
 export const ILLINOIS_STANDARDS = 'https://www.isbe.net/Documents/IL-Social-Science-Standards.pdf';
@@ -185,8 +187,23 @@ export function createLessonGuides(doc, ctx, { catalogs, ready, destinations }) 
     for (const b of LESSON_BANDS) option(band, b, `Grades ${b}`); band.value = '9-10';
     const prepare = n('button', t('lessons.prepare'), 'setting-button'); prepare.type = 'button';
     const print = n('button', t('lessons.print'), 'setting-button'); print.type = 'button'; print.hidden = true;
+    // Share the lesson's jaunt with the class: a route that holds the jaunt alone (teacher-route.js),
+    // to Google Classroom, Teams, or a link for Canvas or Schoology. Kept outside the lesson, so it
+    // never prints.
+    const share = n('section', null, 'lesson-share'); share.hidden = true; share.id = 'lesson-share';
     let revision = 0, lesson = null;
-    const invalidate = () => { revision++; lesson = null; preview.replaceChildren(); print.hidden = true; };
+    const invalidate = () => { revision++; lesson = null; preview.replaceChildren(); print.hidden = true; share.hidden = true; share.replaceChildren(); };
+    const paintShare = (selectedYear, row) => {
+      share.replaceChildren();
+      const base = row?.version_of || row?.id;
+      if (!base || !ROUTE_YEARS.includes(String(selectedYear))) return;
+      const title = String(row.title ?? '').slice(0, 80);
+      const href = routeLink({ year: String(selectedYear), title, jaunt: base, stops: [] }, doc.defaultView?.location?.href, { year: String(selectedYear) });
+      if (!href) return;
+      share.append(n('h4', t('share-class.jauntTitle')), n('p', t('share-class.jauntIntro', { year: selectedYear }), 'nav-sub'),
+        shareRow(doc, { href, title, say: (text) => { status.textContent = text; } }));
+      share.hidden = false;
+    };
     const rows = () => catalogs[year.value];
     const refreshJaunts = () => {
       invalidate(); jaunt.replaceChildren();
@@ -210,6 +227,7 @@ export function createLessonGuides(doc, ctx, { catalogs, ready, destinations }) 
         if (request !== revision) return;
         const model = lessonModel({ year: selectedYear, group: selectedGroup, band: selectedBand, row, jaunt: document });
         lesson = renderLesson(doc, model); preview.append(lesson); print.hidden = false; status.textContent = '';
+        paintShare(selectedYear, row);
         lesson.tabIndex = -1; lesson.focus?.({ preventScroll: true });
       } catch {
         if (request === revision) status.textContent = t('lessons.error');
@@ -226,7 +244,7 @@ export function createLessonGuides(doc, ctx, { catalogs, ready, destinations }) 
       } catch { catalogs[selectedYear] = null; }
       finally { retry.disabled = false; refreshGroups(); }
     });
-    content.append(controls, prepare, ' ', print, ' ', retry, preview); refreshGroups();
+    content.append(controls, prepare, ' ', print, ' ', retry, share, preview); refreshGroups();
   });
   return root;
 }

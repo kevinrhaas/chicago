@@ -144,7 +144,7 @@ function teachers(doc, ctx) {
   // T-3672: a route of this year's places and people, shared as one link or one file.
   mountRouteBuilder(block, ctx);
   // T-3778: the teacher's classes, their codes, rosters and hand-ins.
-  mountTeacherClasses(block);
+  mountTeacherClasses(block, ctx);
   return block;
 }
 

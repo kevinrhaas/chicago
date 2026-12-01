@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dry goods merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1819 in Michigan and came to Chicago about 1853. He works as a dry goods merchant, and the household lives near Lake Street and the river. The family's church is Second Presbyterian."
+     "He was born about 1819 in Michigan and came to Chicago about 1853. He works as a dry goods merchant, and the household lives near Lake Street and the river. On a working day he goes down town to a drug store on Wabash Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Michigan and came to Chicago about 1853. She keeps house for her husband George and their family near Lake Street and the river. The family's church is Second Presbyterian."
+     "She was born about 1827 in Michigan and came to Chicago about 1853. She keeps house for her husband George and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

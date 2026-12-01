@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1827 in County Sligo, Ireland and came to Chicago about 1854. He works as a drayman, and the household lives by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "He was born about 1827 in County Sligo, Ireland and came to Chicago about 1854. He works as a drayman, and the household lives by the North Branch near Kinzie Street. On a working day he goes down town to a clothing store on State Street. The family's church is Holy Family."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in County Sligo, Ireland and came to Chicago about 1854."
+     "She was born about 1854 in County Sligo, Ireland and came to Chicago about 1854. On a weekday afternoon she goes down town to the stores, to a clothing store on Dearborn Street and along the street."
     ]
    }
   }

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1812 in County Limerick, Ireland and came to Chicago about 1850. He works as a drayman, and the household lives on the South Side near Clark Street. The family's church is Holy Family."
+     "He was born about 1812 in County Limerick, Ireland and came to Chicago about 1850. He works as a drayman, and the household lives on the South Side near Clark Street. On a working day he goes down town to a wholesale house on South Water Street. The family's church is Holy Family."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a newsboy."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he goes down town to a clothing store on Madison Street."
     ]
    }
   },

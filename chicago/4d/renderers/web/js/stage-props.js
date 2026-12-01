@@ -156,6 +156,15 @@ export const GOODS = Object.freeze({
     gp(g, 'box', 'blanket', [0.44, 0.24, 0.62], [0, 0.11, -0.16], [0.15, 0, 0]);
     for (const z of [-0.36, 0.04]) gp(g, 'box', 'stroud', [0.45, 0.25, 0.05], [0, 0.11, z], [0.15, 0, 0]);
   } },
+  // T-3817: a wooden pail of water, carried by its bail at the side (the Water Works roof: "men
+  // with buckets of water were stationed upon the roof", Andreas vol. 2, p. 742). Reconstructed make.
+  bucket: { mode: 'hand', hold: HAND_R, make(g) {
+    gp(g, 'cyl', 'oak', [0.3, 0.3, 0.3], [0, -0.3, 0]);
+    for (const y of [-0.42, -0.2]) gp(g, 'cyl', 'iron', [0.31, 0.022, 0.31], [0, y, 0]);
+    gp(g, 'cyl', 'shawl', [0.27, 0.01, 0.27], [0, -0.16, 0]);           // the water, dark under the night sky
+    gp(g, 'cyl', 'iron', [0.012, 0.32, 0.012], [0.13, -0.08, 0], [0, 0, 0.42]);
+    gp(g, 'cyl', 'iron', [0.012, 0.32, 0.012], [-0.13, -0.08, 0], [0, 0, -0.42]);
+  } },
   trunk: { mode: 'drag', hold: DRAG_R, make(g) {
     gp(g, 'box', 'trunkPaint', [0.52, 0.42, 0.8], [0, 0.23, -0.4]);
     gp(g, 'box', 'trunkPaint', [0.54, 0.08, 0.82], [0, 0.46, -0.4]);

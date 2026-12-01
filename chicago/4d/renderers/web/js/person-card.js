@@ -26,6 +26,7 @@
 
 import { sourceTitle } from './inspect-sources.js';
 import { fieldNotebook } from './field-notebook.js';
+import { ownQuestionBox } from './own-question.js';
 import { t } from './strings/index.js';
 import './strings/notebook.js';
 
@@ -183,6 +184,7 @@ export function personModel({ row, person = null, household = null, citations = 
   // from the enumerator's line, and a reconstructed life its reconstructed history; the notes
   // are the story only where nothing else is written yet.
   const notes = [];
+  let roleText = null;   // T-3929: the line about the work in general, not about them
   const toldParas = (Array.isArray(told) ? told : told ? String(told).split(/\n\s*\n/) : []).map((t) => String(t).trim()).filter(Boolean);
   if (toldParas.length) {
     lead = null;
@@ -192,7 +194,7 @@ export function personModel({ row, person = null, household = null, citations = 
   } else if (lead || (p.history && Array.isArray(p.history.paragraphs) && p.history.paragraphs.length)) {
     if (story) notes.push(story);
     for (const n of [bornNote, workNote]) if (n && !fromTheSheet(n) && !story.includes(n)) notes.push(n);
-    if (lead) { const extra = roleLine(work); if (extra) paragraphs.push(extra); }
+    if (lead) { const extra = roleLine(work); if (extra) { paragraphs.push(extra); roleText = extra; } }
   } else {
     if (story) paragraphs.push(story);
     for (const n of [bornNote, workNote]) if (n && !fromTheSheet(n) && !story.includes(n)) paragraphs.push(n);
@@ -300,6 +302,11 @@ export function personModel({ row, person = null, household = null, citations = 
     individualCards: (Array.isArray(p.individual_cards) ? p.individual_cards : []).map(id => ({
       id, name: household?.persons?.find(person => person.id === id)?.name ?? 'Family member',
     })),
+    roleText,
+    // T-3929: the household's entries and its arrival note, which Ask your own question reads.
+    kin: (Array.isArray(household?.persons) ? household.persons : []).map((x) => ({ id: x.id ?? null, name: String(x.name ?? ''),
+      relationship: String(x.relationship ?? ''), occupation: String(valueOf(x.occupation) ?? '').replace(/^none.*/, ''), grade: x.grade ?? null })),
+    arrival: household?.arrival?.note ? { text: String(household.arrival.note), grade: household.arrival.confidence ?? null } : null,
     away: lived?.on_scene_date === 'no',
     // T-3531: whether the record has them in town on the scene's day at all ('absent' for
     // Sauganash, who came to Chicago on 16 August 1812), and the day they came if it says.
@@ -657,6 +664,13 @@ export function renderPersonCard(doc, m, { dot = () => doc.createTextNode(''), o
       sec.append(fig);
       if (L.reference.why) sec.append(el(doc, 'p', 'insp-person-note', L.reference.why));
     }
+    card.append(sec);
+  }
+
+  // T-3929: a question of the visitor's own, answered only with the record's own lines. Shown
+  // once the record is read (before that the card has nothing to answer from).
+  if (m.read) {
+    const sec = ownQuestionBox(doc, { model: () => m, dot, cls: 'insp-sec insp-person-own', key: m.id });
     card.append(sec);
   }
 

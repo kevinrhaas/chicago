@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Lumber dealer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in Connecticut and came to Chicago about 1854. He works as a lumber dealer, and the household lives on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "He was born about 1818 in Connecticut and came to Chicago about 1854. He works as a lumber dealer, and the household lives on the North Side near the lake shore. On a working day he goes down town to a wholesale grocer's on Fifth Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Connecticut and came to Chicago about 1854. She keeps house for her husband Walter and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "She was born about 1825 in Connecticut and came to Chicago about 1854. She keeps house for her husband Walter and their family on the North Side near the lake shore. On a weekday afternoon she goes down town to the stores, to a shop on Adams Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Connecticut and came to Chicago about 1854."
+     "She was born about 1854 in Connecticut and came to Chicago about 1854. On a weekday afternoon she goes down town to the stores, to a newspaper office on State Street and along the street."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1856 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a newspaper office on Dearborn Street."
     ]
    }
   }

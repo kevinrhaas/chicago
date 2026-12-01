@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Bavaria and came to Chicago about 1865. He lives at home and works as a clerk."
+     "He was born about 1854 in Bavaria and came to Chicago about 1865. He lives at home and works as a clerk. On a working day he goes down town to a jeweller's on Wabash Avenue."
     ]
    }
   },
@@ -408,6 +413,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +427,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Bavaria and came to Chicago about 1865. He lives at home and works as an errand boy."
+     "He was born about 1857 in Bavaria and came to Chicago about 1865. He lives at home and works as an errand boy. On a working day he goes down town to a jeweller's on Washington Street."
     ]
    }
   },

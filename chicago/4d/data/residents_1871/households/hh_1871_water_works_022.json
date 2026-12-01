@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Grocer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in Ohio and came to Chicago about 1857. He works as a grocer, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "He was born about 1842 in Ohio and came to Chicago about 1857. He works as a grocer, and the household lives on the North Side near the Water Works. On a working day he goes down town to a hardware store on Randolph Street. The family's church is Second Presbyterian."
     ]
    }
   }

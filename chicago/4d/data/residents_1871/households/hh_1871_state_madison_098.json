@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Coal heaver",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1827 in Connecticut and came to Chicago about 1866. He works as a coal heaver, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1827 in Connecticut and came to Chicago about 1866. He works as a coal heaver, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a wholesale grocer's on Lake Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Connecticut and came to Chicago about 1866. He lives at home and works as an apprentice."
+     "He was born about 1855 in Connecticut and came to Chicago about 1866. He lives at home and works as an apprentice. On a working day he goes down town to a clothing store on Madison Street."
     ]
    }
   },
@@ -408,6 +418,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +432,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Connecticut and came to Chicago about 1866. He lives at home and works as a clerk."
+     "He was born about 1857 in Connecticut and came to Chicago about 1866. He lives at home and works as a clerk. On a working day he goes down town to a jeweller's on State Street."
     ]
    }
   },

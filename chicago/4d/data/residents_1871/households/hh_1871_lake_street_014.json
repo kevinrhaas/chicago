@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Physician",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in Norway and came to Chicago about 1856. He works as a physician, and the household lives near Lake Street and the river. The family's church is Our Saviour's."
+     "He was born about 1843 in Norway and came to Chicago about 1856. He works as a physician, and the household lives near Lake Street and the river. On a working day he goes down town to a boot and shoe store on Wabash Avenue. The family's church is Our Saviour's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in Norway and came to Chicago about 1856. She keeps house for her husband Hans and their family near Lake Street and the river. The family's church is Our Saviour's."
+     "She was born about 1849 in Norway and came to Chicago about 1856. She keeps house for her husband Hans and their family near Lake Street and the river. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Madison Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
