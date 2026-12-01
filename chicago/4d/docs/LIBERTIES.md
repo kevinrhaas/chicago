@@ -48730,6 +48730,7 @@ a conical hood.
 **Ticket:** T-3898.
 **Review:** `python3 tools/lay_horse_railways_1871.py --check`, `node tools/test_horse_railway_1871.mjs`.
 **Recorded:** 2026-12-01 (T-3898).
+
 ### L-1812-fort-guns — The first fort's guns run out of their blockhouse ports at the council of 12 August 1812
 
 **Decision:** the owner, 2026-11-30, on the battle jaunt's council stop: *"In the jaunt you talk about how cannons are pointed and I don't see cannons"*. While the stop plays (every telling, students and 18+), the lids of three ports swing up, a gun runs out of each and is laid (`stage.guns`, `renderers/web/js/fort-guns.js`).
@@ -48749,6 +48750,7 @@ a conical hood.
 **Ticket:** T-3553.
 **Review:** `docs/RESEARCH/jaunt-stage-1812-3553/scenes.py` (paint_faces), `renderers/web/js/human-skin.js` (FACE_PAINT), `node tools/test_jaunt_stage.mjs`.
 **Recorded:** 2026-11-30 (T-3553).
+
 ### L-river-work-1871-3553 — The 1871 river's hands: crews aboard the moored hulls, longshoremen and lumber shovers at their gangways, bridge tenders, and more men at South Water Street's doors
 
 **Decision:** the owner, 2026-12-01, on the main river by South Water Street and Wabash Avenue, a July afternoon: *"south water was such a big deal in its day ... the area ... will be fairly nautical working industrial ... i see almost no people along the riverfront, not on boats or tending boats or working outside in any of the buildings that is freaky"*. `tools/town_people_1871.py` now gives every one of the 219 hulls moored at the quays (`data/boats/vessels_1871.json`, L-fleet-1871-3877) her own hands, carded as the city's other reconstructed residents are and lodged in boarding houses of river men near their reach: on a hull of the main river or a branch within the built city a mate and sailors aboard (two or three), and where her gangway reaches a quay, longshoremen and freight handlers on the main river and lumber shovers on the branches (two to four), and at the city's quays one to three freight handlers who truck the goods up the dock between the pile and the warehouse doors; a tug two of her crew; a canal boat a boatman; a hull far up a branch a shipkeeper or two and nobody ashore. Every one of the 22 swing bridges has a day tender and a night tender. Sixty-four more porters, draymen, freight handlers and commission clerks work the commission houses on South Water Street. `renderers/web/js/fleet-decks.js` makes the moored hulls' decks ground (their main deck, a propeller's hurricane deck, a canal boat's hatch boards, from the template's own lines in `fleet-model.js` `fleetDeckPlan`) and puts a gangway out from each to the first dry ground toward her bank; `town-1871.js` puts each hand at her named places (on deck, at the rail, forward, at the gangway, on the quay, at a pile of goods up the quay, at the warehouse door up the dock) and her way below (a hatch, a freight port, a deckhouse door) as the door they go in and out by; a tender stands on the footway by the pivot.

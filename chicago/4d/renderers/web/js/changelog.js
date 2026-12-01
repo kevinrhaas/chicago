@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3469, ts: '2026-12-01T10:19:52.157Z', date: 'Dec 1, 2026, 4:19 AM CT', title: '1871: omnibuses to the depots, and the transit map', kind: 'feature',
+    items: [
+      'Parmelee\'s omnibuses run from the Tremont, Sherman, Palmer and Briggs houses to the railroad depots and back.',
+      'The minimap and Map draw every horse-car line in its company\'s colour, the omnibus runs, the stops and a key.',
+    ] },
+  { v: 3468, ts: '2026-12-01T10:19:52.157Z', date: 'Dec 1, 2026, 4:19 AM CT', title: 'A steady team when you ride', kind: 'fix',
+    items: [
+      'Riding a wagon, carriage, horse or boat, the shadows on the horses, tails and teamster no longer flicker: the sun\'s shadow rides with you.',
+      'On Balanced, Light and slower computers, shadows are redrawn every frame while you ride.',
+      'A team\'s walk keeps time with its wagon, so the legs never slip into a trot for a frame.',
+    ] },
   { v: 3467, ts: '2026-12-01T09:10:08.307Z', date: 'Dec 1, 2026, 3:10 AM CT', title: 'The map\'s keys ring the map, with a Sound key', kind: 'feature',
     items: [
       'The heading sits on the map\'s rim, and the round keys stand in slots around it, in your appearance\'s colours.',
