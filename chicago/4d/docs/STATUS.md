@@ -37,9 +37,10 @@ places through the database's event stream. Each classmate in the same year is d
 that year (`classmates.js`): a look chosen from their uid out of the visitor-person catalog's own lists
 for the year, walked or run to each new place, set down after a long jump, their first name on a name
 card. No chat, nothing else in a place. Closing the town removes every place. A page closed is taken
-for gone after 30 seconds. The database does not exist yet: `firebase.databaseURL` in sign-in-config.js
-is empty, so the card says "Not switched on for this site yet" and nothing is sent until the owner
-creates it (docs/SIGN-IN.md § Classmates in town has the three steps).
+for gone after 30 seconds. The database was created on 1 December 2026 (chicago-61643-default-rtdb, us-central1,
+locked mode, the rules published from `firebase/database.rules.json`), and `firebase.databaseURL` in
+sign-in-config.js names it. With the address empty the card says "Not switched on for this site yet"
+and nothing is sent (docs/SIGN-IN.md § Classmates in town).
 
 Tests: `tools/test_class_together.mjs` (gate) holds the lead, the room and places, the costs (1,800
 writes a student-hour at most; about 200 MB for a class of 30 for an hour at worst), the classmates'

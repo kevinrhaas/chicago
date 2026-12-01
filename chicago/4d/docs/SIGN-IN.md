@@ -720,7 +720,8 @@ write. It uses Firebase's **Realtime Database** instead, through REST and its ev
 (no SDK). Until the database exists the page never offers it: the teacher's card says
 "Not switched on yet" and nothing is sent.
 
-To switch it on (the owner, once):
+To switch it on (the owner, once; done 2026-12-01, the database created in the console and the
+rules published with `firebase deploy --only database`):
 
 1. Firebase console, project chicago-61643, **Build > Realtime Database > Create
    Database**. Pick **United States (us-central1)** and **Start in locked mode**.
