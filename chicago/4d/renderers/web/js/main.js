@@ -174,7 +174,7 @@ import { openPictureViewer } from './pictures.js';
 import { firmCrosswalk, mountBusinesses } from './businesses.js';
 import { createEvidenceHub } from './evidence.js';
 import { parseNavLink, createNavHistory } from './nav-link.js';
-import { createNavigator } from './navigator.js';
+import { createNavigator, PHONE_MAX_PX } from './navigator.js';
 import { paintAbout } from './about.js';
 import { createResearcherMode } from './researcher.js';
 import { createTour } from './tour.js';
@@ -4656,6 +4656,10 @@ async function boot() {
     // T-3573: following someone, the town is what to look at (Follow put the card away), so
     // walking up behind them, or past anyone, opens no card.
     if (approach && api.follow?.active) return;
+    // Kevin, 2026-11-30 (iPhone, 1812: "I was on settings someone walked in frame their card
+    // came up but i can't swipe to exit"): a screen the visitor opened is theirs. Walking up
+    // to someone while it is open opens no card over it (walkUpBlocked).
+    if (approach && walkUpBlocked()) return;
     // Kevin, 2026-11-23 ("the card if it was auto opened should close or not prevent you from
     // moving around"): a card the visitor walked into opens beside the walk, never holding it,
     // and goes again when they walk on (`closeApproachCard`, on `leave`).
@@ -6271,6 +6275,27 @@ async function boot() {
   /** Clicking or tabbing into a walked-into card makes it the visitor's own: it holds as one they opened. */
   function claimApproachCard(e) {
     if (handInspect?.approach && e.target?.closest?.('#navigator')) handInspect.approach = null;
+  }
+  /** Put away the walked-into card the visitor swiped down or closed (Inspect's walk-up close
+   * key, Kevin 2026-11-30), whether or not their touch already made it their own: back to
+   * what the Navigator showed before it, docked if it was docked. */
+  function dismissWalkUpCard() {
+    if (!handInspect) return false;
+    handInspect.approach ??= handInspect.id; // back without focus, as walking away does
+    return releaseInspect();
+  }
+  /** Kevin, 2026-11-30: a card the visitor walks into never covers a screen they opened.
+   * On a phone that is the sheet raised at all (a walked-into card opens only on a docked
+   * Navigator); on a desktop, whose panel stays open on Home, any app but Home or a card
+   * walked into, and a building held open in Inspect. The drawer, a building's floating
+   * card and an open dialog count on both. */
+  function walkUpBlocked() {
+    if (hud.panelOpen?.() || popup.openId || document.querySelector('dialog[open]')) return true;
+    if (!navigatorUi || navigatorUi.level === 0) return false;
+    if (inspectingByHand()) return true;
+    if (handInspect?.approach && navigatorUi.app === 'inspect') return false;
+    if (globalThis.matchMedia?.(`(max-width: ${PHONE_MAX_PX}px)`)?.matches) return true;
+    return navigatorUi.app !== 'home';
   }
   window.addEventListener('pointerdown', claimApproachCard, { capture: true });
   window.addEventListener('focusin', claimApproachCard);
@@ -8000,6 +8025,9 @@ async function boot() {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
     const at = [row?.lives_at, row?.works_at].find(s => s && loaded.registry.has(s));
     if (at) return !!openBuilding(at, approach ? { person: id, approach } : { person: id });
+    // Walked up to with no house to show them on: no card, rather than the People list
+    // raised over the town and left there (nothing puts it away when they walk on).
+    if (approach) return false;
     return navigatorUi?.select?.('people') ?? false;
   }
   async function findSceneDirectoryPerson(id) {
@@ -8020,7 +8048,11 @@ async function boot() {
   }
   /** T-3521: a person's card is showing (Inspect's People tab, the People screen, the drawer). */
   function personCardOpen() {
-    return [...document.querySelectorAll('.insp-person-card, .people-card-name')].some((n) => n.checkVisibility?.() ?? n.offsetParent !== null);
+    // A card left in a docked Navigator (its × pressed) is not showing: the docked sheet
+    // keeps its screen, and a phone's next walk-up must still open (Kevin, 2026-11-30).
+    const docked = navigatorUi?.level === 0;
+    return [...document.querySelectorAll('.insp-person-card, .people-card-name')]
+      .some((n) => !(docked && n.closest?.('#navigator')) && (n.checkVisibility?.() ?? n.offsetParent !== null));
   }
   async function openPersonCard(id, { approach = false } = {}) {
     if (api.people && !document.querySelector('.panel-tab[data-tab="people"]')?.hidden) {
@@ -8701,6 +8733,8 @@ async function boot() {
         personStory: (id) => personStory(id),
         openPicture: (id, i) => openPictureViewer(popup.picturesDoc, id, i),
         holdInspect: (id) => { inspectHold = id ?? null; },
+        // Kevin, 2026-11-30: a walked-into card swiped down or closed by its own key.
+        dismissWalkUp: () => dismissWalkUpCard(),
         closeCard: () => popup.close(),
         openCard: (id, tab) => {
           const hit = pick(id);
