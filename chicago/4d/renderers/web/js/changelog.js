@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3489, ts: '2026-12-01T18:14:57.667Z', date: 'Dec 1, 2026, 12:14 PM CT', title: 'The loading screen keeps its download numbers in view', kind: 'change',
+    items: [
+      'Payload, link, ETA, years to go and the device meter now stay put; only the device\'s specs scroll.',
+      'The scrolling status lines are gone.',
+      'The launch page heading reads Temporal Observatory, and 1871 is The Great Fire.',
+    ] },
   { v: 3488, ts: '2026-12-01T16:27:18.221Z', date: 'Dec 1, 2026, 10:27 AM CT', title: 'Calumet Avenue\'s houses now name who lived there in 1904', kind: 'feature',
     items: [
       'Tap a Calumet Avenue house from 18th to 22nd Street: its card names the 1904 household, like the Donnelleys at 2016.',
