@@ -10765,16 +10765,6 @@
       "phase_id": "as_standing_1904",
       "structure_id": "tucker_smith_house_2140_prairie_coach_house"
     },
-    "tucker_smith_house_2140_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
-      "baked_ao": false,
-      "bytes": 116048,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "d5bdcf1e0d89f30b166fc3a7e91315ebdbb888fc86e5a0bd97eb8bd242c84c57",
-      "kind": "generated",
-      "phase_id": "draft_1904",
-      "structure_id": "tucker_smith_house_2140_prairie_coach_house"
-    },
     "university_grounds_1871__grounds_1866_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
