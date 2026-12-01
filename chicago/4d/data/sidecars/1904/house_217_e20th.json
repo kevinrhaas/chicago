@@ -411,7 +411,28 @@
           "roof": {
             "kind": "cone",
             "pitch": 0.3,
-            "covering": "copper_sheet"
+            "covering": "copper_sheet",
+            "profile": {
+              "points": [
+                [
+                  2.0,
+                  0.0
+                ],
+                [
+                  1.98,
+                  0.04
+                ],
+                [
+                  1.96,
+                  0.06
+                ]
+              ],
+              "cresting": {
+                "height_m": 0.7,
+                "thickness_m": 0.05
+              }
+            },
+            "note": "T-3783: the oriel's cap lathed as a low copper deck inside its eaves (k08_bays._profile_cap, T-3801's, now let to a round oriel set across its corner), and on the deck's edge 0.7 m of open cresting (k08_bays._round_cresting): photograph 106 shows a pierced cresting standing on the oriel's cornice at the wall head, round the corner, about as tall as half its upper tier's light (x 135-175 px, y 65-87). Its height and its place at the cornice's edge are read; its pattern (scrolled pierced sheet in the photograph, upright bars in the build) and its metal (copper in the photograph, under its 2009 patina; laid in the kit's dark iron, the colour of the sheet's 1904 weathering unread) are the kit's."
           }
         }
       ],
@@ -548,6 +569,29 @@
         "sanborn_1911_chicago_v3_sheet_35"
       ],
       "note": "The sheet's '3' rear range behind the main body on its east side: rows 350-377, columns 409-437.5 (5.0 m deep, 5.3 m wide), its south-west corner cut on the diagonal (built square, L-k01-217-e20th-3781). Flat-roofed, its storeys the main body's."
+    },
+    "slope_dormers": {
+      "value": [
+        {
+          "face": "south",
+          "along_m": 10.4,
+          "head": "hip",
+          "hip_pitch_deg": 60,
+          "sash": {
+            "variant": "k06.opening.sash_2over2_flat",
+            "width_m": 0.6,
+            "height_m": 1.1,
+            "sill_m": 0.2
+          },
+          "surround_m": 0.2,
+          "face_setback_m": 0.4
+        }
+      ],
+      "confidence": "reconstructed",
+      "sources": [
+        "jyoti_blog_2009_cullerton_rowhouses"
+      ],
+      "note": "T-3783: the small turreted dormer photograph 106 shows on the east flank's slope (K01's south face), left of the steep gable and over the flank's window column nearest the street (x 58-100 px in the 267 x 400 copy): a narrow light-faced box under a steep pyramidal hip with a point. Built as K01's slope dormer under a hipped head: its hip pitched 60 degrees, the steepest the kit lays, for the photograph's pyramid; the face 0.4 m in from the fascia's face (0.1 m inside the wall line, the least the kit allows); centred at u 10.4, as near the street as the hip's front slope lets a dormer this tall stand on the side slope (K01 refuses one past 10.5 m). The sash (0.6 by 1.1 m, the kit's two-over-two), the 0.2 m stone surround and the body run back into the hip are reconstructed: the copy is too small to count panes or read the face's finish. It stands about 1 m lower and about 1.5 m further back than the photograph's, which rises from a brick band over the flank's copper cornice: written open in the match record (jyoti_2009_106), with the reading that the flank's wall carries on about 1 m over that cornice."
     },
     "function": {
       "value": "residence",

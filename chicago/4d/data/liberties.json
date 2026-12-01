@@ -36603,6 +36603,12 @@
           "domain": "structure",
           "structure": "house_217_e20th",
           "phase": "as_mapped_1904",
+          "aspect": "form.slope_dormers"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_217_e20th",
+          "phase": "as_mapped_1904",
           "aspect": "form.stair_landing_depth_m"
         },
         {
@@ -36649,7 +36655,7 @@
         }
       ],
       "recorded": "2026-11-27",
-      "revised": "2026-11-30",
+      "revised": "2026-12-01",
       "fields": [
         {
           "label": "Decision",
@@ -36661,7 +36667,7 @@
         },
         {
           "label": "Covers",
-          "text": "`house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`."
+          "text": "`house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`."
         },
         {
           "label": "Review",
@@ -36674,6 +36680,10 @@
         {
           "label": "Revised",
           "text": "2026-11-30 (T-3783). The oriel now turns the corner and rises to the wall head, as photographs 106 and 220 show it: K01 lays a round oriel ACROSS its house's corner (`across_corner`, the ring K08 builds 2140 Prairie's corner tower on, T-3800), 1.8 m in radius, its centre 0.6 m behind the front's face and 1.5 m in from the flank's plane, so it stands 1.2 m out of the front, meets the front 3.2 m from the corner (the sheet's bow about 3.4 m), buries the corner and stands 0.3 m out of the flank; its walls are carried to the eave at 10.95 m, three broad lights to a tier round the corner's diagonal. Invented in it: the ring's radius and how far it stands out of the flank (no picture measures either; the sheet's 0.8 m bow is read at 0.2 m a row, and a ring that buries the corner and runs the sheet's length along the front needs about 1.2 m), the lights' size and bearings (read by eye off the two pictures), the cone. The flank gable, its turreted dormer and the cresting stay unbuilt."
+        },
+        {
+          "label": "Revised",
+          "text": "2026-12-01 (T-3783). The oriel's cresting is built: its cap is lathed as a low copper deck inside its eaves (the lathed cap K08 made for 2140's tower, now let to a round oriel set across its corner) with 0.7 m of open cresting on the deck's edge, as photograph 106 shows it round the corner over the cornice. Invented in it: the cresting's pattern (upright bars with points, where the photograph's is a scrolled pierced sheet) and its metal (the kit's dark iron; the photograph's copper is green with 2009's patina and its 1904 colour unread). The turreted dormer is built as K01's slope dormer on the flank's slope under a 60-degree hip: its sash, surround, setback and its run back into the hip are the kit's, and it stands about 1 m low and 1.5 m back of the photograph's, because K01's hip leaves no side slope nearer the street and because the photograph's rises from about 1 m of brick over the flank's copper cornice that the build does not have (its wall head is that cornice's height). The flank gable stays unbuilt: a trial of K01's street-front shaped gable read edge-on from photograph 106's camera, so the gable's face is the flank's, and K01 lays no gable over a side slope. Resolving the brick band (the wall head about 1 m higher, the oriel's cornice at the lower one) would also lift the third storey's light to the photograph's."
         }
       ],
       "work_refs": [

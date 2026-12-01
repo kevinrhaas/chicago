@@ -25237,7 +25237,7 @@ frame strip across the plan and the rear range's cut south-west corner (built sq
 gate, writing into the match record what is under the good-enough bar; a K01 flank gable, or a corner-turning
 round oriel, would stand the two forms not built; a dated photograph of the house nearer 1904, ingested as a
 source, would settle the copper's colour.
-**Covers:** `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`.
+**Covers:** `house_217_e20th.as_mapped_1904.form.wall_thickness_front_m`, `house_217_e20th.as_mapped_1904.form.wall_thickness_side_m`, `house_217_e20th.as_mapped_1904.form.stair_tread_m`, `house_217_e20th.as_mapped_1904.form.stair_landing_depth_m`, `house_217_e20th.as_mapped_1904.form.eave_overhang_m`, `house_217_e20th.as_mapped_1904.form.service_wall_brick`, `house_217_e20th.as_mapped_1904.form.wall_head`, `house_217_e20th.as_mapped_1904.form.slope_dormers`, `house_217_e20th.as_mapped_1904.form.roof_form`, `house_217_e20th.as_mapped_1904.form.roof_pitch_deg`, `house_217_e20th.as_mapped_1904.form.stoop_width_m`, `house_217_e20th.as_mapped_1904.form.side_bays`, `house_217_e20th.as_mapped_1904.form.rear_bays`, `house_217_e20th.as_mapped_1904.form.sash_by_storey`, `house_217_e20th.as_mapped_1904.form.window_kit`, `house_217_e20th.as_mapped_1904.form.chimneys`, `house_217_e20th.as_mapped_1904.form.rainwater`, `house_217_e20th.as_mapped_1904.form.boundary`, `house_217_e20th.as_mapped_1904.form.yard`.
 **Ticket:** T-3781 (piece 1 of T-1939, the X01 package of T-1837).
 **Review:** `docs/RESEARCH/k01-217-e20th-3781/README.md`.
 **Recorded:** 2026-11-27 (T-3781).
@@ -25250,6 +25250,18 @@ three broad lights to a tier round the corner's diagonal. Invented in it: the ri
 out of the flank (no picture measures either; the sheet's 0.8 m bow is read at 0.2 m a row, and a ring that buries
 the corner and runs the sheet's length along the front needs about 1.2 m), the lights' size and bearings (read by
 eye off the two pictures), the cone. The flank gable, its turreted dormer and the cresting stay unbuilt.
+**Revised:** 2026-12-01 (T-3783). The oriel's cresting is built: its cap is lathed as a low copper deck inside its
+eaves (the lathed cap K08 made for 2140's tower, now let to a round oriel set across its corner) with 0.7 m of open
+cresting on the deck's edge, as photograph 106 shows it round the corner over the cornice. Invented in it: the
+cresting's pattern (upright bars with points, where the photograph's is a scrolled pierced sheet) and its metal (the
+kit's dark iron; the photograph's copper is green with 2009's patina and its 1904 colour unread). The turreted
+dormer is built as K01's slope dormer on the flank's slope under a 60-degree hip: its sash, surround, setback and
+its run back into the hip are the kit's, and it stands about 1 m low and 1.5 m back of the photograph's, because
+K01's hip leaves no side slope nearer the street and because the photograph's rises from about 1 m of brick over
+the flank's copper cornice that the build does not have (its wall head is that cornice's height). The flank gable
+stays unbuilt: a trial of K01's street-front shaped gable read edge-on from photograph 106's camera, so the
+gable's face is the flank's, and K01 lays no gable over a side slope. Resolving the brick band (the wall head about
+1 m higher, the oriel's cornice at the lower one) would also lift the third storey's light to the photograph's.
 
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 

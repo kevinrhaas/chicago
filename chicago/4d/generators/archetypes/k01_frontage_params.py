@@ -3567,7 +3567,10 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
         if v["roof"].get("profile") is not None:
             pf = v["roof"]["profile"]
             pts = pf.get("points") if isinstance(pf, dict) else None
-            ok = v["kind"] == "tower" and v["roof"].get("kind") == "cone" and v["roof"].get("upper") is None \
+            # T-3783: or a round oriel's set across its corner (217 East Twentieth's, whose cornice
+            # carries a pierced cresting round a low deck in photograph 106): its cap is as whole
+            ok = (v["kind"] == "tower" or (v["kind"] == "oriel" and v["plan"].get("across_corner"))) \
+                and v["roof"].get("kind") == "cone" and v["roof"].get("upper") is None \
                 and (v.get("cap_whole") or v["plan"].get("across_corner")) and set(pf) <= {"points", "cresting"} \
                 and isinstance(pts, list) and 3 <= len(pts) <= 24 \
                 and all(isinstance(q, list) and len(q) == 2 and 0.2 <= float(q[0]) <= 4.5 and 0.0 <= float(q[1]) <= 8.0

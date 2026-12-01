@@ -4311,10 +4311,13 @@ class Bay:
                 q = [e for i, e in enumerate(q) if math.dist(e[0], q[i - 1][0]) > 1e-9]
                 if len(q) < 3:
                     continue
-                pts = [e[0] for e in q]
+                # T-3783: the quad's corners under a name of their own. Until this they were
+                # `pts`, the profile's, so the deck, the meta and the cresting below read the last
+                # quad's world corner as the profile's last point: 2140's cresting stood at 27.9 m
+                poly = [e[0] for e in q]
                 g = (0.0, 0.0, 0.0)
-                for i in range(1, len(pts) - 1):
-                    g = _add(g, _cross(_sub(pts[i], pts[0]), _sub(pts[i + 1], pts[0])))
+                for i in range(1, len(poly) - 1):
+                    g = _add(g, _cross(_sub(poly[i], poly[0]), _sub(poly[i + 1], poly[0])))
                 if _dot(g, N(2 * math.pi * (j + 0.5) / k)) < 0:
                     q = q[::-1]
                 add_poly(pr, [e[0] for e in q], [e[1] for e in q], [(e[0][0], e[0][2]) for e in q])
