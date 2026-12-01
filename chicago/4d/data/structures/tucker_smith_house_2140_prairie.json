@@ -635,16 +635,18 @@
                 "centre_in_m": 0.38
               },
               "eaves": {
-                "cornice": "k10.cornice.moulded_stone"
+                "cornice": "k10.cornice.moulded_stone",
+                "frieze": {"height_m": 0.8, "band": {"at_m": 0.42, "height_m": 0.12, "proud_m": 0.09}}
               },
+              "corbel_table": {"spacing_m": 0.45, "width_m": 0.16, "drop_m": 0.26, "out_m": 0.2, "margin_m": 0.0},
               "roof": {
                 "kind": "cone",
                 "pitch": 3.0,
                 "covering": "slate_pennsylvania",
                 "slated_as_house": true,
                 "profile": {
-                  "points": [[1.95, 0.0], [1.76, 0.4], [1.58, 0.9], [1.45, 1.5], [1.34, 2.2], [1.27, 3.0], [1.22, 3.8],
-                             [1.15, 4.5], [1.05, 4.85], [1.32, 4.85], [1.38, 4.95], [1.38, 5.25], [1.3, 5.35], [1.3, 5.5]],
+                  "points": [[1.79, 0.0], [1.76, 0.55], [1.63, 1.2], [1.51, 1.8], [1.37, 2.4], [1.32, 3.0], [1.28, 3.6],
+                             [1.22, 4.0], [1.38, 4.0], [1.42, 4.1], [1.42, 4.45], [1.48, 4.6], [1.48, 4.77], [1.25, 4.77]],
                   "cresting": {"height_m": 0.8, "thickness_m": 0.04}
                 }
               },

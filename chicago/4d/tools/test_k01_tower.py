@@ -273,6 +273,37 @@ def main() -> int:
     bad = copy.deepcopy(rf)
     bad["profile"]["finial"] = True
     check(round_across(roof=bad) is not None, "a cap profile with a key the kit does not read: refused")
+    # T-3801: its drum's deep entablature (eaves.frieze): the moulding raised on a frieze with a
+    # band, the corbel row hung from the moulding's foot; refused off a round tower across its
+    # corner, with a key it does not read, or a band outside the frieze
+    p2 = KP.from_phase(st["phases"][0], st)
+    ev = next(b for b in p2.bays if b["variant"]["id"].endswith("|round_tower"))["variant"]["overrides"]["eaves"]
+    H = ev.get("corbels_at_m")
+    check(H is not None and max(u for _, u in ev["profile"]) > H + 0.3 and [0.09, 0.42] in ev["profile"],
+          f"2140's drum carries its moulding {H} m up a frieze, its band in the section, its corbels from the moulding's foot")
+    eav = copy.deepcopy(next(b for b in st["phases"][0]["form"]["bays"]["value"] if b["id"] == "round_tower")["eaves"])
+    bad = copy.deepcopy(eav)
+    bad["frieze"]["depth_m"] = 0.2
+    check(round_across(eaves=bad) is not None, "a drum frieze with a key the kit does not read: refused")
+    bad = copy.deepcopy(eav)
+    bad["frieze"]["band"]["at_m"] = 0.75
+    check(round_across(eaves=bad) is not None, "a drum frieze whose band stands past its top: refused")
+    sw = next(b for b in st["phases"][0]["form"]["bays"]["value"] if b["id"] == "sw_tower")
+    st3 = copy.deepcopy(st)
+    for b in st3["phases"][0]["form"]["bays"]["value"]:
+        if b["id"] == sw["id"]:
+            b["eaves"] = copy.deepcopy(eav)
+    try:
+        KP.from_phase(st3["phases"][0], st3)
+        msg = None
+    except KP.ParamError as e:
+        msg = str(e)
+    check(msg is not None and "frieze" in msg, "a frieze under a polygonal tower's cornice: refused")
+    # T-3801: the lathed cap's cresting stands on its deck (it read a quad's corner as the deck
+    # and hung about 11 m over it)
+    a2 = K1.build(p2, st["id"])
+    iron = max(q[1] for q in a2.prims["iron"].pos)
+    check(iron < 17.5, f"2140's cap cresting stands on its deck (the iron's top {iron:.2f} m)")
     if failures:
         print(f"test_k01_tower: {len(failures)} failed")
         return 1

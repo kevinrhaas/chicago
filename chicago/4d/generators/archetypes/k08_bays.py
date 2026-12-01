@@ -1964,7 +1964,8 @@ class Bay:
             if v.get("brackets"):
                 self._modillions(flat, run, y_top + self._soffit_lift(prof), ov)
             if v.get("corbel_table"):
-                self._eave_corbel_table(flat, run, y_top, ov)
+                # T-3801: under a frieze-raised moulding the row hangs from the moulding's foot
+                self._eave_corbel_table(flat, run, y_top + float(eaves.get("corbels_at_m", 0.0)), ov)
             # T-3370: a whole ring has no first run: every corner is a corner between two
             first = i == 0 and not self.plan.get("whole")
             if v.get("balcony"):
@@ -4311,10 +4312,13 @@ class Bay:
                 q = [e for i, e in enumerate(q) if math.dist(e[0], q[i - 1][0]) > 1e-9]
                 if len(q) < 3:
                     continue
-                pts = [e[0] for e in q]
+                # T-3801: its own name, so the deck and the cresting below still read the
+                # profile (they read a quad's corner while this shadowed it: the cresting stood
+                # at the corner's height over the deck, about 11 m up in the air)
+                vs = [e[0] for e in q]
                 g = (0.0, 0.0, 0.0)
-                for i in range(1, len(pts) - 1):
-                    g = _add(g, _cross(_sub(pts[i], pts[0]), _sub(pts[i + 1], pts[0])))
+                for i in range(1, len(vs) - 1):
+                    g = _add(g, _cross(_sub(vs[i], vs[0]), _sub(vs[i + 1], vs[0])))
                 if _dot(g, N(2 * math.pi * (j + 0.5) / k)) < 0:
                     q = q[::-1]
                 add_poly(pr, [e[0] for e in q], [e[1] for e in q], [(e[0][0], e[0][2]) for e in q])
