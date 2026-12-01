@@ -1,8 +1,0 @@
-{
-  "title": "Phone: walk-up cards close with a swipe or ×",
-  "kind": "fix",
-  "items": [
-    "On a phone, a person card that opened because you walked up to someone now closes with a pull down or its × key.",
-    "Walking up to someone no longer opens their card over Settings, Jaunts or any screen you have open."
-  ]
-}

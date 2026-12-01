@@ -1,8 +1,0 @@
-{
-  "title": "The tour follows the simpler Navigator",
-  "kind": "fix",
-  "items": [
-    "The Field Check's step 8 is now Go to on Home (a house, a person, a shop), since Home has no Move tile any more.",
-    "A building's card is named as it opens: Overview, People, Photos, Sources. Settings and the bug key say only what the simple Navigator shows."
-  ]
-}
