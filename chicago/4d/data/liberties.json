@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1358,
+  "count": 1360,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -735,7 +735,7 @@
     },
     {
       "id": "house_1623_indiana",
-      "name": "1623 Indiana Avenue — Brick dwelling"
+      "name": "1623 Indiana Avenue — three-storey brick house on a cross plan"
     },
     {
       "id": "house_1623_indiana_coach_house",
@@ -3787,7 +3787,7 @@
     },
     {
       "id": "stone_house_2035_prairie_rear_building",
-      "name": "2035 S. Prairie Avenue — the brick-and-frame rear building behind 2035"
+      "name": "2035 Prairie Avenue: the brick building on the alley and its brick-and-frame range behind"
     },
     {
       "id": "sullivan_house_1871",
@@ -37763,18 +37763,6 @@
           "structure": "reid_house_2013_prairie_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
-          "structure": "stone_house_2035_prairie_rear_building",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "stone_house_2035_prairie_rear_building",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
         }
       ],
       "recorded": "2026-10-11",
@@ -37782,7 +37770,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`."
+          "text": "`reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`."
         },
         {
           "label": "Decision",
@@ -37858,7 +37846,7 @@
         },
         {
           "label": "Retired in part",
-          "text": "2127-2129, the double building of flats, by earlier work (the S19 package), which refined it in place on the K01 frontage kit under `“2127-2129 Prairie, the double building of flats, refined from the district draft onto K01: its plan, party wall, two stoops and three-storey rear porch off the 1911 sheet, everything above the plan a bounded design”`, under the same id; its draft attributes are gone, its closed two-storey frame range at the rear rebuilt as the sheet's open three-storey porch (2141 stays open ground, as this draft left it). **2027's alley barn retired from this liberty by earlier work (2026-11-25):** 2027 Prairie Avenue: the brick barn on the alley now stands as the K12 coach house under `“The brick barn on the alley behind 2027 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same id, on the outline, storeys, brick and window mark the sheet draws; its draft attributes are gone. **2001's and 2009's alley buildings retired from this liberty by earlier work (2026-11-26):** 2001 Prairie Avenue: the brick stable on the alley at 20th Street and 2009 Prairie Avenue (Meyer): the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2001 Prairie on 20th Street, built from the K12 kit at its alley end's width on the outline the 1911 sheet draws”` and `“The brick stable behind the Meyer house at 2009 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys and brick the sheet draws (2001's at its alley end's width, 2009's with its window mark); their draft attributes are gone. **2011's and 2017's alley buildings retired from this liberty by earlier work (2026-11-26):** 2011 Prairie Avenue: the brick stable on the alley and 2017 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2011 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2017 Prairie, built from the K12 kit in mirror image on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, brick and window marks the sheet draws (2011's between two party walls, 2017's with its party wall on the north lot line); their draft attributes are gone. **2031's and 2033's alley buildings retired from this liberty by earlier work (2026-11-27):** 2031 Prairie Avenue: the brick stable on the alley and 2033 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2033 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws, each between two party walls; their draft attributes are gone. **2109's and 2123's alley buildings retired from this liberty by earlier work (2026-11-27):** 2109 Prairie Avenue: the brick stable on the alley and 2123 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2109 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2123 Prairie, built from the K12 kit with its party wall to the north and an open south gable, on the outline the 1911 sheet draws and its two window marks”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws (2109's between two party walls, 2123's with its party wall on the north lot line and its open gable to the south); their draft attributes are gone. **2125's alley building retired from this liberty by earlier work (2026-11-27):** 2125 Prairie Avenue: the frame stable on the alley now stands as a K12 coach house under `“The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, frame and stable's X the sheet draws, in the kit's frame with an open gable at each end; its draft attributes are gone. **2021's alley building retired from this liberty by earlier work (2026-11-28):** 2021 Prairie Avenue: the brick garage on the alley with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2021 Prairie, built from the K12 kit free at both gables, its one-storey south end as the kit's range and the gable over it tin-clad, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; its draft attributes are gone. **2101's alley building retired from this liberty by earlier work (2026-11-29):** 2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2101 Prairie, on the 21st Street corner, built from the K12 kit free at its north gable with its one-storey south end as the kit's range, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick and window mark the sheet draws, free at its north gable on the 21st Street lot line, with its one-storey south end as the kit's range against 2109's stable; its draft attributes are gone. **2115's alley building retired from this liberty by earlier work (2026-11-30):** 2115 Prairie Avenue: the brick stable on the alley now stands as a K12 coach house under `“The brick stable behind 2115 Prairie, the largest on the east alley, built from the K12 kit with its party wall against 2109's on the outline the 1911 sheet draws and its window marks”`, under the same id, on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line against 2109's stable and its open gable to the south; its draft attributes are gone."
+          "text": "2127-2129, the double building of flats, by earlier work (the S19 package), which refined it in place on the K01 frontage kit under `“2127-2129 Prairie, the double building of flats, refined from the district draft onto K01: its plan, party wall, two stoops and three-storey rear porch off the 1911 sheet, everything above the plan a bounded design”`, under the same id; its draft attributes are gone, its closed two-storey frame range at the rear rebuilt as the sheet's open three-storey porch (2141 stays open ground, as this draft left it). **2027's alley barn retired from this liberty by earlier work (2026-11-25):** 2027 Prairie Avenue: the brick barn on the alley now stands as the K12 coach house under `“The brick barn on the alley behind 2027 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same id, on the outline, storeys, brick and window mark the sheet draws; its draft attributes are gone. **2001's and 2009's alley buildings retired from this liberty by earlier work (2026-11-26):** 2001 Prairie Avenue: the brick stable on the alley at 20th Street and 2009 Prairie Avenue (Meyer): the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2001 Prairie on 20th Street, built from the K12 kit at its alley end's width on the outline the 1911 sheet draws”` and `“The brick stable behind the Meyer house at 2009 Prairie, built from the K12 kit on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys and brick the sheet draws (2001's at its alley end's width, 2009's with its window mark); their draft attributes are gone. **2011's and 2017's alley buildings retired from this liberty by earlier work (2026-11-26):** 2011 Prairie Avenue: the brick stable on the alley and 2017 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2011 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2017 Prairie, built from the K12 kit in mirror image on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, brick and window marks the sheet draws (2011's between two party walls, 2017's with its party wall on the north lot line); their draft attributes are gone. **2031's and 2033's alley buildings retired from this liberty by earlier work (2026-11-27):** 2031 Prairie Avenue: the brick stable on the alley and 2033 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2033 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws, each between two party walls; their draft attributes are gone. **2109's and 2123's alley buildings retired from this liberty by earlier work (2026-11-27):** 2109 Prairie Avenue: the brick stable on the alley and 2123 Prairie Avenue: the brick stable on the alley now stand as K12 coach houses under `“The brick stable behind 2109 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark”` and `“The brick stable behind 2123 Prairie, built from the K12 kit with its party wall to the north and an open south gable, on the outline the 1911 sheet draws and its two window marks”`, under the same ids, on the outlines, storeys, brick and window marks the sheet draws (2109's between two party walls, 2123's with its party wall on the north lot line and its open gable to the south); their draft attributes are gone. **2125's alley building retired from this liberty by earlier work (2026-11-27):** 2125 Prairie Avenue: the frame stable on the alley now stands as a K12 coach house under `“The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, frame and stable's X the sheet draws, in the kit's frame with an open gable at each end; its draft attributes are gone. **2021's alley building retired from this liberty by earlier work (2026-11-28):** 2021 Prairie Avenue: the brick garage on the alley with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2021 Prairie, built from the K12 kit free at both gables, its one-storey south end as the kit's range and the gable over it tin-clad, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; its draft attributes are gone. **2101's alley building retired from this liberty by earlier work (2026-11-29):** 2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end now stands as a K12 coach house under `“The brick garage behind 2101 Prairie, on the 21st Street corner, built from the K12 kit free at its north gable with its one-storey south end as the kit's range, on the outline the 1911 sheet draws”`, under the same id, on the outline, storeys, brick and window mark the sheet draws, free at its north gable on the 21st Street lot line, with its one-storey south end as the kit's range against 2109's stable; its draft attributes are gone. **2115's alley building retired from this liberty by earlier work (2026-11-30):** 2115 Prairie Avenue: the brick stable on the alley now stands as a K12 coach house under `“The brick stable behind 2115 Prairie, the largest on the east alley, built from the K12 kit with its party wall against 2109's on the outline the 1911 sheet draws and its window marks”`, under the same id, on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line against 2109's stable and its open gable to the south; its draft attributes are gone. **2035's rear building retired from this liberty by earlier work (2026-12-01):** 2035 Prairie Avenue: the brick building on the alley and its brick-and-frame range behind now stands as a K12 coach house under `“The rear building behind 2035 Prairie, on the corner of the alley and 21st Street, built from the K12 kit: the brick block on the alley with its party wall against 2033's, and behind it the range of brick first storey and frame above as the kit's wing”`, under the same id, on the outline, storeys, fabric and window marks the sheet draws: the brick block on the alley with its party wall against 2033's garage and its open gable to 21st Street, and behind it the range of brick first storey and frame above as the kit's wing; its draft attributes are gone."
         },
         {
           "label": "Recorded",
@@ -54492,18 +54480,6 @@
         },
         {
           "domain": "structure",
-          "structure": "house_1623_indiana",
-          "phase": "draft_1904",
-          "aspect": "form.draft"
-        },
-        {
-          "domain": "structure",
-          "structure": "house_1623_indiana",
-          "phase": "draft_1904",
-          "aspect": "form.draft_elevation"
-        },
-        {
-          "domain": "structure",
           "structure": "house_1623_indiana_coach_house",
           "phase": "draft_1904",
           "aspect": "form.draft"
@@ -54604,7 +54580,7 @@
       "fields": [
         {
           "label": "Covers",
-          "text": "`house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana.draft_1904.form.draft_elevation`, `house_1623_indiana.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`"
+          "text": "`house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`"
         },
         {
           "label": "Decision",
@@ -54613,6 +54589,10 @@
         {
           "label": "How to resolve",
           "text": "Earlier work (the side-street and rail-side background) refines each record in place under the same id; later work reads the seven open lots."
+        },
+        {
+          "label": "Retired in part",
+          "text": "1623, the brick house on the cross plan, by later work, which refined it in place on the K01 frontage kit under `“1623 Indiana refined from the district draft to a three-storey K01 brick house on its cross plan, under a hip, its two arms, north-west piece and canted front bay on K08, everything but the plan the kits'”`, under the same id; its draft attributes are gone (its alley stable is still the draft's, 's)."
         },
         {
           "label": "Review",
@@ -54630,7 +54610,9 @@
         "T-3068",
         "T-2327",
         "T-1946",
-        "T-3011"
+        "T-3011",
+        "T-3841",
+        "T-3935"
       ]
     },
     {
@@ -82795,6 +82777,59 @@
       ]
     },
     {
+      "id": "L-k12-2035-rear-1938",
+      "title": "The rear building behind 2035 Prairie, on the corner of the alley and 21st Street, built from the K12 kit: the brick block on the alley with its party wall against 2033's, and behind it the range of brick first storey and frame above as the kit's wing",
+      "section": "per_subject",
+      "subjects": [
+        "stone_house_2035_prairie",
+        "stone_house_2035_prairie_rear_building"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "stone_house_2035_prairie_rear_building",
+          "phase": "as_standing_1904",
+          "aspect": "form.coach_house"
+        },
+        {
+          "domain": "structure",
+          "structure": "stone_house_2035_prairie_rear_building",
+          "phase": "as_standing_1904",
+          "aspect": "form.construction"
+        },
+        {
+          "domain": "structure",
+          "structure": "stone_house_2035_prairie_rear_building",
+          "phase": "as_standing_1904",
+          "aspect": "form.stories"
+        }
+      ],
+      "recorded": "2026-12-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the district draft's rear building behind 2035 Prairie Avenue is refined in place, under its own id 2035 Prairie Avenue: the brick building on the alley and its brick-and-frame range behind, onto the K12 coach-house kit (“The Prairie coach-house kit: every coach house, stable fitting and service wing reconstructed”): the brick block on the alley as the kit's coach house, facing the alley on its east (alley side: east) and built in mirror image (`mirror`), as 2115's is (“The brick stable behind 2115 Prairie, the largest on the east alley, built from the K12 kit with its party wall against 2109's on the outline the 1911 sheet draws and its window marks”), so that its party wall stands on the north lot line against 2033's garage and its open gable faces 21st Street; and the range behind it as the kit's wing, which this work extends for it: a wing as wide as the building (its side walls on the building's end lines, the north one beginning at the party wall's return), its walls brick to 3.2 m and painted clapboard above (`upper: frame`), closed toward the house by an end wall (`end: wall`), under a flat roof below the block's eave. Every other coach house the kit builds, and its specimen, are the same bytes as before. **What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, measured between line centres by median darkness profiles and carried by the sheet's fitted similarity: the alley line at column 1170.52 (2033's record read 1170.73 behind its own building), on which the block's alley wall is drawn; the block's west wall, between it and the range, at column 1104.66, so 12.24 m deep; the north wall at row 846.80, the 2033/2035 lot line, where 2033's garage stands against it (its record read its south wall 846.79), with the key's fire-wall ticks on the alley line; the south wall at row 886.91 on the 21st Street line (886.84 under the range). So 7.46 m along the alley. '2' in the block's north-east corner; pink (brick); no lettering. Behind it, on the same two lines, the range: yellow inside a pink border, '2' in its south-west corner, lettered 'BRICK 1ST' across it and the house's own rear range, the key's brick first storey with frame above; its west line at column 1058.92, where the house's rear range begins (2035's record, built that range's rear wall at column 1059.42, and the range is taken to that wall: 8.43 m). A window mark (a cross) on the block's alley wall, its centre 4.29 m from the north wall; a second on the range's north wall 4.64 m from the house's range, where that wall faces 2035's yard (2033's garage, 14.71 m deep, stands against its last 2.4 m); a segmental frame bay (yellow) on the range's 21st Street side, 5.1 m along it from the block's west wall and 1.4 m out past the street line; a solid dot inside each building's south-east corner; small figures inside the block's south wall line. The draft had fitted one rectangle, 19.0 x 7.0 m, two storeys, brick. Inferred for 1904 as every reading of these sheets is. **The date.** Nothing read dates the building before the 1911 sheet; that it stood by 1904 is the census's carry-back (s35-2035-rear, present as mapped), which the district draft already made. The sheet letters no use for either part and the census reads none, so the record's function stays `outbuilding`. **What is invented.** The north end of the block is the kit's party wall, rising past the roof under its coping, since 2033's garage stands against it on the same line. The south end is the kit's open gable, facing 21st Street. The sheet draws no roof form: the block takes the kit's gable with the ridge along the alley at 35 degrees, between the 30 of the 14.7 m deep stables 2031 and 2033 and the kit's 40; the range a flat roof 5.85 m up, 0.17 m under the block's eave. The range's heights (3.2 m of brick, 2.4 m of frame above) and its clapboard and trim colours (K16's). The openings are the kit's laid out for this plan: on the block's alley wall, from the north party wall, a carriage bay 3.0 m clear under the loft hatch and hoist, the window mark as a stable sash with a loft sash over it, a man door with a loft sash over it; on the south gable a stable sash, a door and a stable sash, each with a loft sash; on the range's 21st Street wall two sash and a door in the brick storey and a sash over each in the frame storey; on its north wall the mark as a sash in each storey. The carriage bay is the kit's: the sheet gives this building no use, and what it carried on the alley is not read. No dormer and no ventilator. The kit's storey heights for the block (3.6 m and 2.7 m to the eave) and its 1.8 m basement, reached by nothing. Flat colours. **Left out.** The segmental frame bay on 21st Street (the kit has no bay, and the sheet does not say how high it rises), the solid dots (the key's vertical steam boilers, as this project reads them) and the figures, too coarse on this copy to read. **What is not.** The outline, its place on the lot, the storeys, the brick and the frame above brick, and the window marks' places are the map's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the 21st Street corner of the alley behind the 2000 block, a finer copy of sheet 35, or a building permit for the building, entered as a source, gives its openings, roofs, the bay, its use and its date their true form."
+        },
+        {
+          "label": "Covers",
+          "text": "`stone_house_2035_prairie_rear_building.as_standing_1904.form.coach_house`, `stone_house_2035_prairie_rear_building.as_standing_1904.form.stories`, `stone_house_2035_prairie_rear_building.as_standing_1904.form.construction`"
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-01 (T-1938)."
+        }
+      ],
+      "work_refs": [
+        "T-1938",
+        "T-3661"
+      ]
+    },
+    {
       "id": "L-k12-2125-stable-1938",
       "title": "The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws",
       "section": "per_subject",
@@ -86686,6 +86721,216 @@
       "work_refs": [
         "T-3866",
         "T-3930"
+      ]
+    },
+    {
+      "id": "L-k01-1623-indiana-3935",
+      "title": "1623 Indiana refined from the district draft to a three-storey K01 brick house on its cross plan, under a hip, its two arms, north-west piece and canted front bay on K08, everything but the plan the kits'",
+      "section": "per_subject",
+      "subjects": [
+        "house_1623_indiana"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.basement_lights"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.boundary"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.chimneys"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.eave_overhang_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.entrance_bay"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.entrance_kit"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.face_brick"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.front_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.north_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.principal_floor_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.rainwater"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.rear_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.roof_covering"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.roof_form"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.roof_pitch_deg"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.sash_by_storey"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.service_wall_brick"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.side_bays"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.stair_landing_depth_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.stair_tread_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.stoop_width_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.storey_heights_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.street_front_trim"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.wall_head"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.wall_thickness_front_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.wall_thickness_side_m"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.window_kit"
+        },
+        {
+          "domain": "structure",
+          "structure": "house_1623_indiana",
+          "phase": "as_mapped_1904",
+          "aspect": "form.yard"
+        }
+      ],
+      "recorded": "2026-12-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the house at 1623 Indiana Avenue is no longer a district draft. It stands, under the draft's own id (1623 Indiana Avenue — three-storey brick house on a cross plan), as a k01 frontage record built by the k01 emit generator on 1626 Prairie's pattern, the programme's three-storey brick hip: K03 brick on every wall (a pressed red front, common salmon flanks), K06 two-over-two sash under K09 cornice-hood lintels on the front's two lower storeys, the door at the head of a K07 stoop at the front's north end, K10's bracketed timber cornice and a K04/K05 hip in painted tin. The cross's two arms stand on K08's flank step and its one-storey north-west piece on K08's lower range, flat-topped under the main cornice; the canted bay on the front is K08's canted bay, carried the three storeys. **What is read, not invented.** From sheet 20 of the 1911 Sanborn, through the committed trace (s20wfp-indiana 1623-b1, about 0.05 m a pixel) and the census (s20w-1623-front): three storeys over a basement ('3B'); brick; a dwelling; the main body 25.6 m deep and 9.1 m along the front; the north arm u 2.7-18.0 and 2.67 m out; the north-west piece u 18.0-21.1 as far out, lettered '1' with the key's small circle for a slate or tin roof; the south arm u 11.5-18.0 and 2.4 m out; the front's solid line canting out across v 2.9-6.8 about 0.7 m; a small circle in the main body (slate or tin roof). From Robinson's 1886 plate 10: the same brick cross plan on lots 23 and 24, so the house stood by 1886 in its 1911 shape. From the 1904 Blue Book: Mr. and Mrs. Murry Nelson at 1623 (a household only). **What is invented.** Every height (a 1.4 m principal floor; 3.9, 3.5 and 3.3 m storeys, the draft rules' own), the hip and its 30 degree pitch, the tin, the cornice, every window and its place, the door's end of the front and its stoop, the face brick's colours, the chimneys, the gutters and pipes, and the open front yard with its flagged walk. The north arm stands 2.5 m out, the flank step's most, 0.17 m short of the sheet; the canted bay is the kit's 3.7 m by 1.1 m, about 0.4 m further out than the sheet's. The arms are flat-topped under the main cornice; a cross plan of the period may have carried gables over its arms, which K01 cannot raise off a K08 projection. The arms' sashes stand at even places along each arm's face, none on their short returns, and the north-west piece's north face carries a pair of 0.8 m sashes. **What is not built.** The small one-storey frame porch the sheet draws on the south arm's face: K08 hosts no projection on a projection. The figures printed against the arms' walls (the key's wall thicknesses) are not legible enough on this copy to read as a size. The 2½-storey brick stable on the alley is still the district draft's."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph, plate or description of 1623 Indiana Avenue (Murry Nelson's house in 1904), ingested as a source, replaces the kits' choices attribute by attribute; a K01 that can raise gables over side projections may re-roof the arms."
+        },
+        {
+          "label": "Covers",
+          "text": "`house_1623_indiana.as_mapped_1904.form.principal_floor_m`, `house_1623_indiana.as_mapped_1904.form.storey_heights_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_front_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_side_m`, `house_1623_indiana.as_mapped_1904.form.service_wall_brick`, `house_1623_indiana.as_mapped_1904.form.face_brick`, `house_1623_indiana.as_mapped_1904.form.street_front_trim`, `house_1623_indiana.as_mapped_1904.form.wall_head`, `house_1623_indiana.as_mapped_1904.form.roof_form`, `house_1623_indiana.as_mapped_1904.form.roof_pitch_deg`, `house_1623_indiana.as_mapped_1904.form.eave_overhang_m`, `house_1623_indiana.as_mapped_1904.form.stair_tread_m`, `house_1623_indiana.as_mapped_1904.form.stair_landing_depth_m`, `house_1623_indiana.as_mapped_1904.form.stoop_width_m`, `house_1623_indiana.as_mapped_1904.form.entrance_bay`, `house_1623_indiana.as_mapped_1904.form.front_bays`, `house_1623_indiana.as_mapped_1904.form.side_bays`, `house_1623_indiana.as_mapped_1904.form.north_bays`, `house_1623_indiana.as_mapped_1904.form.rear_bays`, `house_1623_indiana.as_mapped_1904.form.sash_by_storey`, `house_1623_indiana.as_mapped_1904.form.basement_lights`, `house_1623_indiana.as_mapped_1904.form.roof_covering`, `house_1623_indiana.as_mapped_1904.form.window_kit`, `house_1623_indiana.as_mapped_1904.form.chimneys`, `house_1623_indiana.as_mapped_1904.form.rainwater`, `house_1623_indiana.as_mapped_1904.form.entrance_kit`, `house_1623_indiana.as_mapped_1904.form.boundary`, `house_1623_indiana.as_mapped_1904.form.yard`."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on 1623 indiana."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-01 (T-3935)."
+        }
+      ],
+      "work_refs": [
+        "T-3935",
+        "T-3841",
+        "T-3191",
+        "T-3241",
+        "T-3936",
+        "T-3019"
       ]
     },
     {
