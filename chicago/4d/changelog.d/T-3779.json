@@ -1,9 +1,0 @@
-{
-  "title": "Teachers save routes and assign them to a class",
-  "kind": "feature",
-  "items": [
-    "Save a route to your account, then rename, duplicate or assign it to a class.",
-    "Students find assigned routes at the top of Jaunts; saving an answer hands it in.",
-    "Your class page shows each stop's question with every student's answer. Routes now work in 1871."
-  ]
-}
