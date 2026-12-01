@@ -1,0 +1,37 @@
+{
+  "structure_id": "central_elevator_b_1871",
+  "view": "harpers_1859",
+  "glb": "assets/gltf/central_elevator_b_1871__elevator_1871.glb",
+  "glb_sha256": "dded766133c26cf836bd11d0e0a8aff177fd050c9ce0b633401078f86370bddc",
+  "camera_sha256": "71aa52d4916ee4bc7cdcc54aded012bd97c17417276a7a5b26c6aa7f795222a2",
+  "photo_sha256": "d1330a83940735f75ba74aa7bc3d5de27d51226776f45dda7f7434d5a28225c4",
+  "side_by_side": "docs/RESEARCH/photo-match/central_elevator_b_1871/harpers_1859-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "massing: T-3859's generic box is now the engraving's elevator B, the long bin house rising out of its shoulders with the small lantern on the ridge, standing at x 430-590 px as the engraving draws it (render x 426-601 px)",
+      "status": "fixed"
+    },
+    {
+      "what": "the lantern on the ridge (engraving x 515 px, render x 506 px) and the column of small windows up the gable end",
+      "status": "fixed"
+    },
+    {
+      "what": "its length: Andreas's 300 feet is the 1869 enlargement's; the engraving of 1859 shows the gable end and the long side foreshortened, so the length cannot be read from it",
+      "status": "not shown"
+    },
+    {
+      "what": "heights against the engraving's eave and ridge lines: within a few pixels; the engraving's A and B do not share one perspective (see A's record)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "the dark long side and white gable end of the engraving are its light and shade, matched in tone by the render's shaded side; colour is not shown",
+      "status": "not shown"
+    },
+    {
+      "what": "the foot of the elevator, its legs and siding: hidden behind the depot's train and sheds",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -1,0 +1,41 @@
+{
+  "structure_id": "bigelow_house_1871",
+  "view": "newberry_clark_nl111hmx",
+  "glb": "assets/gltf/bigelow_house_1871__hotel_1871.glb",
+  "glb_sha256": "3a788e56329489c8c496e962233d40b7a604537c97df49e4ada3ac04980762e6",
+  "camera_sha256": "b958616dab5f0a156ff92549fc3c1c0019f107f8faf075fc1e97fdcca6290240",
+  "photo_sha256": "8b344e1018737a851691fc759dcc9ba56fdebba418e96d0c888f1fe3247e2924",
+  "side_by_side": "docs/RESEARCH/photo-match/bigelow_house_1871/newberry_clark_nl111hmx-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The Dearborn Street front had no middle pavilion; the photograph's pavilion, 8.45 m wide, with a great round arch through its lower three levels and three windows to each storey over it, now stands there",
+      "status": "fixed"
+    },
+    {
+      "what": "The colonnade either side of the pavilion: its columns stand about 1.7 m apart and 6 m high carrying an entablature and a balcony, black in the photograph; now thirteen iron columns a side, painted the stone's colour",
+      "status": "fixed"
+    },
+    {
+      "what": "The columns stand black in the photograph, burnt; the model paints the iron the stone's colour, which no picture of the hotel standing shows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The pavilion's height over the cornice: the photograph's broken top at about 32 m; the model's tower carries on to its cap at about 34.7 m, above the break",
+      "status": "not shown"
+    },
+    {
+      "what": "The parts sit up to about 25 px off their places in the print (the camera fits 10.7 px rms through the rubble); the left colonnade's farthest columns up to about 60 px",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The brick of the pavilion's south side, laid bare where the front either side fell, and the main block's fallen fronts, upper storeys and mansard",
+      "status": "not shown"
+    },
+    {
+      "what": "The rubble, the cart and the people in front",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

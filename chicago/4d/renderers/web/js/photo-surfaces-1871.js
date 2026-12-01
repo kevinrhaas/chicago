@@ -1,0 +1,172 @@
+/**
+ * photo-surfaces-1871.js — photographed surfaces for flat-coloured faces (T-3951).
+ *
+ * The owner, 2026-12-01, on the Illinois Central depot yard from Michigan and Randolph: "this
+ * whole area is crazy low res you need to really improve it with better texture", and on the
+ * whole 1871 city: "Like better surfaces on everything." The landmark massings
+ * (landmarks.js: elevators, depots, sheds, works) and the working grounds under them were one
+ * vertex colour per face, with no texture at all.
+ *
+ * This lays a photographed surface over such a face WITHOUT new UVs, new draws or new
+ * geometry: each vertex carries a layer (`aPhoto`, -1 for none) and the fragment shader
+ * samples that layer of one grey array texture (assets/textures/photo_1871_cc0/detail/
+ * surfaces_strip.jpg, built by tools/photo_1871_textures.py from CC0 Poly Haven and
+ * ambientCG scans) in the face's own plane, at the surface's real size: brick courses run
+ * level along a wall, boards and stone courses too, shingles along a roof's eave, dirt in the
+ * plane of the ground. The face's colour stays its own (the record's paint, stone or brick);
+ * the photograph only modulates it (a high-pass, mean grey), and its slope bends the light
+ * as a bump does, so mortar joints, board laps and stone beds read in a raking sun.
+ * Masonry also takes vertical soot streaks (soft-coal smoke, as the 1860s photographs show
+ * the stone fronts darkened under their sills and cornices), procedural and free.
+ *
+ * Cost: one R8 array texture (eleven 512 px layers, about 3.8 MB of GPU memory with its
+ * mipmaps, 0.8 MB to fetch) shared by every material it patches, one texture fetch and a few
+ * ALU per fragment. Until the strip arrives the patch is the identity, so nothing is ever
+ * missing; the surfaces simply sharpen once. `light` detail keeps the colour detail and
+ * leaves out the bump (no derivatives).
+ *
+ * What is ours: which surface each material wears, its scale and the soot; the photographs
+ * are modern scans and evidence of nothing in 1871 (L-1871-photo-surfaces-3951).
+ */
+import * as THREE from 'three';
+
+/** Layer order of surfaces_strip.jpg (tools/photo_1871_textures.py STRIP). */
+export const PHOTO_LAYER = Object.freeze({ brick: 0, stone: 1, clapboard: 2, boards: 3, shingle: 4, slate: 5, metal: 6, dirt: 7,
+  cinders: 8, fill: 9, riprap: 10 });
+/** Metres one tile of each layer covers (the source scans' stated size; the last three are the
+ *  project's own rail-yard grounds, prairie_1904_rail, drawn at 4 m). */
+const TILE_M = [1.4, 3.0, 0.8, 2.0, 3.0, 1.25, 1.0, 1.3, 4.0, 4.0, 4.0];
+/** How strongly each layer modulates the colour, and its relief (bump) scale. */
+const STRENGTH = [0.85, 0.7, 0.55, 0.75, 0.8, 0.7, 0.35, 0.75, 0.8, 0.7, 0.85];
+const RELIEF = [1.0, 0.8, 0.9, 0.8, 1.0, 0.8, 0.3, 0.7, 0.8, 0.7, 1.0];
+/** Masonry layers that take soot streaks. */
+const SOOTY = [1, 1, 0, 0.4, 0, 0, 0.5, 0, 0, 0, 0];
+const LAYERS = TILE_M.length;
+const STRIP = 'textures/photo_1871_cc0/detail/surfaces_strip.jpg';
+
+let shared = null;           // { texture, uniforms, promise }
+
+function sharedStrip(assetBase) {
+  if (shared) return shared;
+  const texture = new THREE.DataArrayTexture(new Uint8Array(4 * 4 * LAYERS).fill(128), 4, 4, LAYERS);
+  texture.format = THREE.RedFormat; texture.type = THREE.UnsignedByteType;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.NoColorSpace; texture.needsUpdate = true;
+  const uniforms = { uPhotoStrip: { value: texture }, uPhotoOn: { value: 0 } };
+  shared = { texture, uniforms, promise: null };
+  if (!assetBase || typeof document === 'undefined') return shared;
+  const url = new URL(STRIP, assetBase).href;
+  shared.promise = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const px = img.width, n = Math.min(LAYERS, Math.floor(img.height / px));
+        const canvas = document.createElement('canvas'); canvas.width = px; canvas.height = px * n;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const rgba = ctx.getImageData(0, 0, px, px * n).data;
+        const data = new Uint8Array(px * px * LAYERS).fill(128);
+        for (let i = 0, j = 0; i < px * px * n; i++, j += 4) data[i] = rgba[j];
+        const next = new THREE.DataArrayTexture(data, px, px, LAYERS);
+        next.format = THREE.RedFormat; next.type = THREE.UnsignedByteType;
+        next.wrapS = next.wrapT = THREE.RepeatWrapping;
+        next.minFilter = THREE.LinearMipmapLinearFilter; next.magFilter = THREE.LinearFilter;
+        next.generateMipmaps = true; next.anisotropy = 4;
+        next.colorSpace = THREE.NoColorSpace; next.needsUpdate = true;
+        shared.texture.dispose();
+        shared.texture = next; uniforms.uPhotoStrip.value = next; uniforms.uPhotoOn.value = 1;
+      } catch { /* keep the identity patch */ }
+      resolve(shared.texture);
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  return shared;
+}
+
+const glslFloats = (a) => a.map((v) => v.toFixed(3)).join(', ');
+
+/**
+ * Patch a MeshStandardMaterial whose geometry carries `aPhoto` (float, layer or -1).
+ * `scale` multiplies every layer's tile (a ground reads its dirt larger than a wall its brick);
+ * `bump` false leaves out the relief (the light tier).
+ */
+export function patchPhotoSurface(material, { assetBase = null, scale = 1, bump = true, soot = true } = {}) {
+  if (!material || material.userData?.photo1871) return material;
+  const s = sharedStrip(assetBase);
+  material.userData.photo1871 = true;
+  const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
+    ? String(material.customProgramCacheKey()) : String(prior);
+  material.onBeforeCompile = (shader, renderer) => {
+    if (typeof prior === 'function') prior.call(material, shader, renderer);
+    shader.uniforms.uPhotoStrip = s.uniforms.uPhotoStrip;
+    shader.uniforms.uPhotoOn = s.uniforms.uPhotoOn;
+    shader.vertexShader = 'attribute float aPhoto;\nvarying float vPhotoLayer;\nvarying vec3 vPhotoW;\nvarying vec3 vPhotoN;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vPhotoLayer = aPhoto;
+  vPhotoW = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vPhotoN = normalize(mat3(modelMatrix) * objectNormal);`);
+    shader.fragmentShader = `precision highp sampler2DArray;
+uniform sampler2DArray uPhotoStrip;
+uniform float uPhotoOn;
+varying float vPhotoLayer;
+varying vec3 vPhotoW;
+varying vec3 vPhotoN;
+const float PHOTO_TILE[${LAYERS}] = float[${LAYERS}](${glslFloats(TILE_M.map((t) => t * scale))});
+const float PHOTO_STRENGTH[${LAYERS}] = float[${LAYERS}](${glslFloats(STRENGTH)});
+const float PHOTO_RELIEF[${LAYERS}] = float[${LAYERS}](${glslFloats(RELIEF)});
+const float PHOTO_SOOT[${LAYERS}] = float[${LAYERS}](${glslFloats(soot ? SOOTY : SOOTY.map(() => 0))});
+float photoHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float photoNoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(photoHash(i), photoHash(i + vec2(1.0, 0.0)), u.x), mix(photoHash(i + vec2(0.0, 1.0)), photoHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// The face's own plane: u level along it, v up it (up the slope on a roof, north on the ground).
+vec2 photoPlane(vec3 w, vec3 n) {
+  vec3 t = abs(n.y) > 0.97 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), n));
+  vec3 b = abs(n.y) > 0.97 ? vec3(0.0, 0.0, -1.0) : normalize(cross(n, t));
+  return vec2(dot(w, t), dot(w, b));
+}
+float photoHeight = 0.5;
+float photoLayerK = -1.0;
+` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  // derivatives in uniform control flow, before any branch
+  int photoK = int(clamp(vPhotoLayer + 0.5, 0.0, ${LAYERS - 1}.0));
+  vec2 photoUv = photoPlane(vPhotoW, normalize(vPhotoN));
+  vec2 photoTu = photoUv / PHOTO_TILE[photoK];
+  vec2 photoGx = dFdx(photoTu), photoGy = dFdy(photoTu);
+  if (uPhotoOn > 0.5 && vPhotoLayer > -0.5) {
+    photoLayerK = float(photoK);
+    photoHeight = textureGrad(uPhotoStrip, vec3(photoTu, float(photoK)), photoGx, photoGy).r;
+    diffuseColor.rgb *= clamp(1.0 + (photoHeight - 0.5) * 2.0 * PHOTO_STRENGTH[photoK], 0.35, 1.6);
+    float photoSoot = PHOTO_SOOT[photoK];
+    if (photoSoot > 0.0 && abs(vPhotoN.y) < 0.5) {
+      // runs of soot and wash down the wall: long in v, narrow in u, two octaves
+      float streak = photoNoise(vec2(photoUv.x * 1.7, photoUv.y * 0.09)) * 0.65 + photoNoise(vec2(photoUv.x * 5.3, photoUv.y * 0.31)) * 0.35;
+      diffuseColor.rgb *= 1.0 - photoSoot * 0.28 * smoothstep(0.35, 0.85, streak);
+    }
+  }`);
+    if (bump) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  // the photograph's own slope bends the light, as a bump map would (three's perturbNormalArb)
+  vec2 photoDh = vec2(dFdx(photoHeight), dFdy(photoHeight));
+  vec3 photoSx = dFdx(-vViewPosition), photoSy = dFdy(-vViewPosition);
+  if (photoLayerK > -0.5) {
+    int photoK2 = int(photoLayerK + 0.5);
+    vec2 photoD = photoDh * 0.035 * PHOTO_RELIEF[photoK2];
+    vec3 photoR1 = cross(photoSy, normal), photoR2 = cross(normal, photoSx);
+    float photoDet = dot(photoSx, photoR1) * faceDirection;
+    vec3 photoGrad = sign(photoDet) * (photoD.x * photoR1 + photoD.y * photoR2);
+    normal = normalize(abs(photoDet) * normal - photoGrad);
+  }`);
+    }
+  };
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-photo-3951:${scale}:${bump ? 1 : 0}:${soot ? 1 : 0}`;
+  material.needsUpdate = true;
+  return material;
+}
+
+/** The strip's load, for a caller that wants to wait for it (a screenshot tool). */
+export function photoSurfacesReady() { return shared?.promise ?? Promise.resolve(null); }

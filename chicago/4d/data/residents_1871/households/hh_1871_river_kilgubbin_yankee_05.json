@@ -53,6 +53,594 @@
    ],
    "sex": "male",
    "age_band": {
+    "value": "22-22",
+    "low": 22,
+    "high": 22,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 22",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Massachusetts",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A schooner at her quay on the North Branch",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1849 in Massachusetts and came to Chicago about 1845. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch, and lives aboard her while she lies in port."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_2",
+   "name": "George Bradley",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "19-19",
+    "low": 19,
+    "high": 19,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 19",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Indiana",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A schooner at her quay on the North Branch",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1852 in Indiana. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch, and lives aboard her while she lies in port."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_3",
+   "name": "Frederick Dodge",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "40-40",
+    "low": 40,
+    "high": 40,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 40",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Massachusetts",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A propeller at her quay on the North Branch",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1831 in Massachusetts. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a propeller at her quay on the North Branch, and lives aboard her while she lies in port."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_4",
+   "name": "Horace Wright",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "22-22",
+    "low": 22,
+    "high": 22,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 22",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Connecticut",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A schooner at her quay on the North Branch canal",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1849 in Connecticut. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_5",
+   "name": "Charles Pratt",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "33-33",
+    "low": 33,
+    "high": 33,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 33",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Connecticut",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Sailor",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A schooner at her quay on the North Branch canal",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1838 in Connecticut. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the North Branch canal, and lives aboard her while she lies in port."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_6",
+   "name": "James Holmes",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "33-33",
+    "low": 33,
+    "high": 33,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "tugman",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 33",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Pennsylvania",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Tugman",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A tug at her quay on the North Branch canal",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1838 in Pennsylvania. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a tugman. He is one of the crew of a tug at her quay on the North Branch canal, and lives aboard her, waiting on the tows."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_7",
+   "name": "William Lyman",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
+    "value": "38-38",
+    "low": 38,
+    "high": 38,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "lumber shover",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3553",
+    "liberty": "L-river-work-1871-3553",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 38",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "New Hampshire",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "American-born",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Lumber shover",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A schooner at her quay on the North Branch canal",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "He was born about 1833 in New Hampshire. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch canal."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_river_kilgubbin_yankee_05_8",
+   "name": "Benjamin Hubbard",
+   "relationship": "boarder",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "male",
+   "age_band": {
     "value": "30-30",
     "low": 30,
     "high": 30,
@@ -95,7 +683,7 @@
     },
     {
      "label": "Born",
-     "value": "Massachusetts",
+     "value": "New York",
      "grade": "reconstructed"
     },
     {
@@ -110,7 +698,7 @@
     },
     {
      "label": "Works at",
-     "value": "The North Avenue bridge",
+     "value": "The Division Street canal crossing",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Massachusetts and came to Chicago about 1845. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the North Avenue bridge, swinging it for the vessels and the tugs, on the night watch."
+     "He was born about 1841 in New York. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a bridge tender. He tends the Division Street canal crossing, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   }

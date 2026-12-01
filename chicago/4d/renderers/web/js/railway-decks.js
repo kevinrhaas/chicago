@@ -1,0 +1,388 @@
+/**
+ * railway-decks.js — where an 1871 track crosses water, what it stands on (T-3944).
+ *
+ * data/railway/1871.json gives each track its `deck` ranges (tools/lay_railways_1871.py finds
+ * them where the heightfield is under the land grade) and `deck_spec` the trestle's sizes.
+ * railway.js lays no ballast there and grades the track on its own `bed_m` heights; this
+ * draws the timber under it:
+ *
+ *   a trestle (the Illinois Central's across the lake, which Carbutt photographed standing in
+ *   the basin): a bent every `bent_spacing_m`, its round piles driven into the bed, a cap across
+ *   them, an X of sway braces, and the two stringers under the rails from bent to bent;
+ *   a bridge (a river crossing): two deep timber girders under the rails, a pivot pier of
+ *   timber crib at mid-span and a pile bent at each end. The swing bridges themselves are the
+ *   river-front's (T-3947); this keeps the track from standing on air where none is drawn.
+ *
+ * Every piece is one of five InstancedMeshes, so the whole is five draws wherever one stands.
+ * The forms and sizes are reconstructed (docs/LIBERTIES.md L-1871-railways-3944).
+ */
+import * as THREE from 'three';
+
+const wx = (e) => e;
+const wz = (n) => -n;
+
+function material(name, colour, lib) {
+  const m = new THREE.MeshStandardMaterial({ color: lib ? 0xffffff : colour, roughness: 0.9, metalness: 0 });
+  if (lib) { m.map = lib.map; m.normalMap = lib.normalMap ?? null; m.roughnessMap = lib.orm ?? null; }
+  m.name = name;
+  return m;
+}
+
+/**
+ * @param {object} o
+ * @param {Array}  o.tracks  the data file's tracks
+ * @param {Array}  o.paths   railway.js's trackPath for each (at(s) → {e, n, te, tn, y})
+ * @param {object} o.spec    the data file (deck_spec, ties, ballast)
+ * @param {object} o.terrain surfaceHeight(e, n)
+ * @param {Map}    o.maps    railway.js's map library (tie_timber, cap_timber)
+ */
+export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = null, liftSeat = 0.049 }) {
+  const group = new THREE.Group();
+  group.name = 'railway-decks';
+  const ds = spec.deck_spec ?? {};
+  const tr = ds.trestle ?? {};
+  const spacing = tr.bent_spacing_m ?? 4.6;
+  const nPiles = tr.piles ?? 4;
+  const pileR = (tr.pile_d_m ?? 0.32) / 2;
+  const [capW, capH] = tr.cap_m ?? [0.3, 0.3];
+  const [strW, strH] = tr.stringer_m ?? [0.25, 0.4];
+  const tieDepth = Math.min(spec.ties?.depth_m ?? 0.15, 0.12);
+  const piles = []; const caps = []; const braces = []; const stringers = []; const piers = [];
+  const gauge = (spec.gauge_m ?? 1.435) / 2 + 0.03;
+  const half = 1.9;   // half the bent's width across the track
+  tracks.forEach((t, i) => {
+    const p = paths[i];
+    for (const d of t.deck ?? []) {
+      const s0 = Math.max(0, d.from_s); const s1 = Math.min(p.length, d.to_s);
+      if (s1 - s0 < 2) continue;
+      const topAt = (s) => { const a = p.at(s); return { a, top: a.y + liftSeat - tieDepth }; };
+      const bents = [];
+      if (d.kind === 'bridge') {
+        bents.push(s0 + 1, s1 - 1);
+        const mid = topAt((s0 + s1) / 2);
+        const bed = terrain.surfaceHeight(mid.a.e, mid.a.n);
+        piers.push({ e: mid.a.e, n: mid.a.n, yaw: Math.atan2(mid.a.tn, mid.a.te), y0: Math.min(bed, -1) - 0.5, y1: mid.top - 1.1 });
+        // two deep girders under the rails, end to end
+        for (const side of [-1, 1]) {
+          for (let s = s0; s < s1 - 0.5; s += 6) {
+            const e0 = topAt(s); const e1 = topAt(Math.min(s1, s + 6));
+            stringers.push({ a: e0, b: e1, side: side * gauge, h: 1.1, w: 0.35 });
+          }
+        }
+      } else {
+        for (let s = s0 + (((s1 - s0) % spacing) / 2); s <= s1 + 1e-6; s += spacing) bents.push(s);
+        for (let k = 0; k + 1 < bents.length; k += 1) {
+          const A = topAt(bents[k]); const B = topAt(bents[k + 1]);
+          for (const side of [-1, 1]) stringers.push({ a: A, b: B, side: side * gauge, h: strH, w: strW });
+        }
+      }
+      for (const s of bents) {
+        const { a, top } = topAt(s);
+        const capTop = top - (d.kind === 'bridge' ? 1.1 : strH);
+        const yaw = Math.atan2(a.tn, a.te);      // the cap runs across the track
+        caps.push({ e: a.e, n: a.n, y: capTop - capH / 2, yaw, len: half * 2 + 0.4 });
+        let lowest = capTop;
+        for (let k = 0; k < nPiles; k += 1) {
+          const off = -half + 0.2 + ((half * 2 - 0.4) * k) / Math.max(1, nPiles - 1);
+          const e = a.e + a.tn * off; const n = a.n - a.te * off;
+          const bed = Math.min(terrain.surfaceHeight(e, n), capTop - 0.5);
+          piles.push({ e, n, y0: bed - 0.6, y1: capTop - capH, k });
+          lowest = Math.min(lowest, bed);
+        }
+        // an X of sway braces across the bent, from the cap to just over the water
+        const lo = Math.max(lowest + 0.2, 0.35); const hi = capTop - capH - 0.15;
+        if (tr.brace !== false && hi - lo > 0.8) {
+          const span = half * 2 - 0.4; const rise = hi - lo;
+          const len = Math.hypot(span, rise); const tilt = Math.atan2(rise, span);
+          for (const sgn of [-1, 1]) braces.push({ e: a.e + a.te * 0.2 * sgn, n: a.n + a.tn * 0.2 * sgn, y: (lo + hi) / 2, yaw, len, tilt: tilt * sgn });
+        }
+      }
+    }
+  });
+
+  const timber = maps?.get?.('cap_timber') ?? null;
+  const tieLib = maps?.get?.('tie_timber') ?? null;
+  const mats = {
+    pile: material('railway-deck-piles', 0x5e574e, timber),
+    cap: material('railway-deck-caps', 0x6a6055, tieLib),
+    crib: material('railway-deck-piers', 0x5a5248, timber),
+  };
+  for (const m of Object.values(mats)) confidence?.patch(m);
+  const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
+  const e3 = new THREE.Euler();
+  const census = { piles: piles.length, bents: caps.length, stringers: stringers.length, piers: piers.length };
+  const meshes = [];
+  const add = (name, geo, mat, list, place) => {
+    if (!list.length) return;
+    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    list.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); });
+    mesh.computeBoundingSphere();
+    mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.userData.railwayStaticMatrix = true;
+    group.add(mesh); meshes.push(mesh);
+  };
+  const pileGeo = new THREE.CylinderGeometry(pileR, pileR * 1.05, 1, 7, 1, true); pileGeo.translate(0, 0.5, 0);
+  add('railway-deck-piles', pileGeo, mats.pile, piles, (p) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.k * 2.399) % 6.28);
+    m4.compose(v3.set(wx(p.e), p.y0, wz(p.n)), q, s3.set(1, Math.max(0.2, p.y1 - p.y0), 1));
+  });
+  const boxGeo = () => new THREE.BoxGeometry(1, 1, 1);
+  add('railway-deck-caps', boxGeo(), mats.cap, caps, (c) => {
+    // yaw is the track's heading in plan (atan2(tn, te)); the cap lies across it
+    q.setFromEuler(e3.set(0, -c.yaw + Math.PI / 2, 0, 'YXZ'));
+    m4.compose(v3.set(wx(c.e), c.y, wz(c.n)), q, s3.set(c.len, capH, capW));
+  });
+  add('railway-deck-braces', boxGeo(), mats.cap, braces, (b) => {
+    q.setFromEuler(e3.set(0, -b.yaw + Math.PI / 2, b.tilt, 'YXZ'));
+    m4.compose(v3.set(wx(b.e), b.y, wz(b.n)), q, s3.set(b.len, 0.2, 0.08));
+  });
+  add('railway-deck-stringers', boxGeo(), mats.cap, stringers, (st) => {
+    const A = st.a.a; const B = st.b.a;
+    const ea = A.e + A.tn * st.side; const na = A.n - A.te * st.side;
+    const eb = B.e + B.tn * st.side; const nb = B.n - B.te * st.side;
+    const L = Math.hypot(eb - ea, nb - na) + 0.3;
+    const yaw = Math.atan2(nb - na, eb - ea);
+    const ya = st.a.top - st.h / 2; const yb = st.b.top - st.h / 2;
+    q.setFromEuler(e3.set(0, yaw, Math.atan2(yb - ya, L), 'YXZ'));
+    m4.compose(v3.set(wx((ea + eb) / 2), (ya + yb) / 2, wz((na + nb) / 2)), q, s3.set(L, st.h, st.w));
+  });
+  add('railway-deck-piers', boxGeo(), mats.crib, piers, (pr) => {
+    q.setFromEuler(e3.set(0, -pr.yaw, 0, 'YXZ'));
+    m4.compose(v3.set(wx(pr.e), (pr.y0 + pr.y1) / 2, wz(pr.n)), q, s3.set(7, Math.max(1, pr.y1 - pr.y0), 7));
+  });
+  return {
+    group, census,
+    dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of Object.values(mats)) m.dispose(); },
+  };
+}
+
+/**
+ * The made ground's edge against the lake (T-3944, the owner's 2026-12-01 note): a wall of
+ * timber cribs filled with stone along the line tools/lay_railways_1871.py traces as `face`,
+ * its top level with the yard back to `inner`, so the heightfield's raw bank is behind it and
+ * under the water. Its face is squared timbers in courses with the stone fill between them and
+ * the cross-ties' ends standing out of the gaps; a cap timber on top; a fender pile at every
+ * station before it; quarry stone dumped at its foot. Three merged meshes and three instanced
+ * ones for the whole edge. RECONSTRUCTED (docs/LIBERTIES.md L-1871-railways-3944).
+ */
+export function buildCribs({ edge, maps, confidence = null }) {
+  const group = new THREE.Group();
+  group.name = 'railway-cribs';
+  const runs = (edge?.runs ?? []).filter((r) => (r.face ?? []).length >= 2);
+  const census = { cribs_m: 0, piles: 0, headers: 0, riprap: 0 };
+  if (!runs.length) return { group, census, dispose() {} };
+  const top = edge.top_m ?? 3.25; const toe = edge.toe_m ?? -1.1;
+  const course = edge.course_m ?? 0.32; const gap = edge.gap_m ?? 0.3;
+  const pitch = course + gap;
+  const lib = (id) => maps?.get?.(id) ?? null;
+  const timberLib = lib('cap_timber'); const stoneLib = lib('riprap_limestone');
+  const madeLib = lib('made_ground'); const tieLib = lib('tie_timber'); const blockLib = lib('limestone_block');
+  const span = (l, d) => l?.along ?? d;
+  const B = () => ({ pos: [], nrm: [], uv: [] });
+  const timber = B(); const stone = B(); const made = B();
+  const quad = (b, P, n, U) => {
+    for (const k of [0, 1, 2, 0, 2, 3]) { b.pos.push(...P[k]); b.nrm.push(...n); b.uv.push(...U[k]); }
+  };
+  const headers = []; const piles = []; const rocks = [];
+  let seed = 18710708;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (const r of runs) {
+    const F = r.face; const I = r.inner; const O = r.outward;
+    let run = 0;
+    for (let i = 0; i + 1 < F.length; i += 1) {
+      const [ea, na] = F[i]; const [eb, nb] = F[i + 1];
+      const seg = Math.hypot(eb - ea, nb - na);
+      if (seg < 0.05) continue;
+      const oa = O[i]; const ob = O[i + 1];
+      const on = [(oa[0] + ob[0]) / 2, (oa[1] + ob[1]) / 2];
+      const nOut = [on[0], 0, -on[1]];            // three's z is -n
+      const at = (e, n, back, o, y) => [e - o[0] * back, y, -(n - o[1] * back)];
+      const u0 = run / span(timberLib, 3); const u1 = (run + seg) / span(timberLib, 3);
+      // the stone fill, set back between the courses
+      const su0 = run / span(stoneLib, 4); const su1 = (run + seg) / span(stoneLib, 4); const sv = span(stoneLib, 4);
+      quad(stone, [at(ea, na, 0.14, oa, toe), at(eb, nb, 0.14, ob, toe), at(eb, nb, 0.14, ob, top - course), at(ea, na, 0.14, oa, top - course)],
+        nOut, [[su0, toe / sv], [su1, toe / sv], [su1, (top - course) / sv], [su0, (top - course) / sv]]);
+      // the courses of squared timber, front and top, the cap first
+      for (let y = top, k = 0; y - course > toe - 0.05; y -= pitch, k += 1) {
+        const h = k === 0 ? course + 0.04 : course;
+        const v0 = (k % 3) * 0.33; const v1 = v0 + h / span(timberLib, 3);
+        quad(timber, [at(ea, na, 0, oa, y - h), at(eb, nb, 0, ob, y - h), at(eb, nb, 0, ob, y), at(ea, na, 0, oa, y)],
+          nOut, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+        quad(timber, [at(ea, na, 0, oa, y), at(eb, nb, 0, ob, y), at(eb, nb, 0.36, ob, y), at(ea, na, 0.36, oa, y)],
+          [0, 1, 0], [[u0, v0], [u1, v0], [u1, v0 + 0.1], [u0, v0 + 0.1]]);
+        // a cross-tie's end in the gap under this course, at every station
+        if (y - h - gap > toe) headers.push({ e: ea, n: na, o: oa, y: y - h - gap / 2 });
+      }
+      // the made ground on the crib's top, back to where the yard is at grade
+      const [ia, ja] = I[i]; const [ib, jb] = I[i + 1];
+      const mv = span(madeLib, 4);
+      quad(made, [at(ea, na, 0.36, oa, top - 0.01), at(eb, nb, 0.36, ob, top - 0.01), [ib, top - 0.01, -jb], [ia, top - 0.01, -ja]],
+        [0, 1, 0], [[ea / mv, na / mv], [eb / mv, nb / mv], [ib / mv, jb / mv], [ia / mv, ja / mv]]);
+      piles.push({ e: ea + oa[0] * 0.32, n: na + oa[1] * 0.32, k: piles.length });
+      for (let c = Math.round(seg * (edge.riprap_per_m ?? 0.8) * (0.6 + rand() * 0.8)); c > 0; c -= 1) {
+        const f = rand(); const out = 0.5 + rand() * 2.6;
+        const e = ea + (eb - ea) * f + on[0] * out; const n = na + (nb - na) * f + on[1] * out;
+        rocks.push({ e, n, y: -0.35 + rand() * 0.55 - out * 0.12, s: 0.45 + rand() ** 1.5 * 0.75, yaw: rand() * 6.283, tilt: (rand() - 0.5) * 0.6, tone: 0.72 + rand() * 0.28 });
+      }
+      run += seg;
+    }
+    census.cribs_m += Math.round(run);
+  }
+  const meshes = []; const mats = [];
+  const mat = (name, l, colour, extra = {}) => {
+    const m = new THREE.MeshStandardMaterial({ color: l ? 0xffffff : colour, roughness: 0.92, metalness: 0, ...extra });
+    if (l) { m.map = l.map; m.normalMap = l.normalMap ?? null; m.roughnessMap = l.orm ?? null; }
+    m.name = name; confidence?.patch(m); mats.push(m); return m;
+  };
+  const merged = (name, b, m) => {
+    if (!b.pos.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(b.pos.length / 3).fill(1), 1));
+    g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(g, m);
+    mesh.name = name; mesh.receiveShadow = true; mesh.castShadow = false;
+    group.add(mesh); meshes.push(mesh);
+  };
+  merged('railway-crib-timber', timber, mat('railway-crib-timber', timberLib, 0x6b6153, { color: timberLib ? 0xcfc6b8 : 0x6b6153 }));
+  merged('railway-crib-fill', stone, mat('railway-crib-fill', stoneLib, 0x8a8476, { color: stoneLib ? 0x9a958c : 0x8a8476 }));
+  merged('railway-crib-top', made, mat('railway-crib-top', madeLib, 0x7d7566, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
+  const e3 = new THREE.Euler(); const col = new THREE.Color();
+  const inst = (name, geo, m, list, place, colour = null) => {
+    if (!list.length) return;
+    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
+    const mesh = new THREE.InstancedMesh(geo, m, list.length);
+    list.forEach((it, k) => { place(it); mesh.setMatrixAt(k, m4); if (colour) mesh.setColorAt(k, colour(it)); });
+    mesh.computeBoundingSphere();
+    mesh.name = name; mesh.castShadow = false; mesh.receiveShadow = true;
+    mesh.userData.railwayStaticMatrix = true;
+    group.add(mesh); meshes.push(mesh);
+  };
+  const hGeo = new THREE.BoxGeometry(1, 1, 1);
+  inst('railway-crib-headers', hGeo, mat('railway-crib-headers', tieLib, 0x5f564a), headers, (h) => {
+    q.setFromEuler(e3.set(0, Math.atan2(h.o[1], h.o[0]), 0, 'YXZ'));
+    m4.compose(v3.set(h.e + h.o[0] * 0.02, h.y, -(h.n + h.o[1] * 0.02)), q, s3.set(0.5, gap * 0.92, 0.3));
+  });
+  const pr = (edge.pile_d_m ?? 0.3) / 2;
+  const pGeo = new THREE.CylinderGeometry(pr * 0.92, pr, 1, 8, 1, false); pGeo.translate(0, 0.5, 0);
+  inst('railway-crib-piles', pGeo, mat('railway-crib-piles', null, 0x5a5146), piles, (p) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (p.k * 2.399) % 6.283);
+    m4.compose(v3.set(p.e, -2.5, -p.n), q, s3.set(1, top + 2.5 + 0.22 + ((p.k * 7) % 5) * 0.03, 1));
+  });
+  const rGeo = new THREE.DodecahedronGeometry(0.5, 0);
+  inst('railway-crib-riprap', rGeo, mat('railway-crib-riprap', blockLib, 0x8f897d), rocks, (r) => {
+    q.setFromEuler(e3.set(r.tilt, r.yaw, r.tilt * 0.5, 'YXZ'));
+    m4.compose(v3.set(r.e, r.y, -r.n), q, s3.set(r.s, r.s * 0.62, r.s * 0.9));
+  }, (r) => col.setScalar(r.tone));
+  census.piles = piles.length; census.headers = headers.length; census.riprap = rocks.length;
+  return {
+    group, census,
+    dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of mats) m.dispose(); },
+  };
+}
+
+/**
+ * Where a track stops (T-3944; the owner, 2026-12-01: "the train ends at a wall?"): every
+ * `buffer` end gets its bumper, a timber buffer stop of the period: a head block across the
+ * rails on two posts, braced back along the rails; every turntable its pit, a coped stone ring
+ * with the timber bridge across it and its rails. The forms are reconstructed
+ * (L-1871-railways-3944). Two instanced meshes and one merged.
+ */
+export function buildEnds({ tracks, paths, turntables = [], maps, confidence = null, gauge = 1.435 }) {
+  const group = new THREE.Group();
+  group.name = 'railway-ends';
+  const posts = []; const heads = []; const struts = [];
+  tracks.forEach((t, i) => {
+    const p = paths[i];
+    (t.ends ?? []).forEach((end, k) => {
+      if (end !== 'buffer' || p.length < 4) return;
+      const s = k === 0 ? 0.8 : p.length - 0.8;
+      const a = p.at(s);
+      const dir = k === 0 ? -1 : 1;                 // out past the end
+      const te = a.te * dir; const tn = a.tn * dir;
+      const y = a.y + 0.05;
+      const yaw = Math.atan2(tn, te);
+      heads.push({ e: a.e, n: a.n, y: y + 0.95, yaw });
+      for (const side of [-1, 1]) {
+        const o = side * (gauge / 2 + 0.05);
+        const e = a.e + tn * o; const n = a.n - te * o;
+        posts.push({ e, n, y, yaw });
+        // a raking strut back along the rail, from the head block to the rail 2.2 m behind
+        struts.push({ e: e - te * 1.05, n: n - tn * 1.05, y: y + 0.5, yaw, tilt: Math.atan2(0.95, 2.1) });
+      }
+    });
+  });
+  const tie = maps?.get?.('tie_timber') ?? null; const cap = maps?.get?.('cap_timber') ?? null;
+  const mats = [];
+  const mat = (name, l, colour) => {
+    const m = new THREE.MeshStandardMaterial({ color: l ? 0xd0c8bc : colour, roughness: 0.9, metalness: 0 });
+    if (l) { m.map = l.map; m.normalMap = l.normalMap ?? null; m.roughnessMap = l.orm ?? null; }
+    m.name = name; confidence?.patch(m); mats.push(m); return m;
+  };
+  const m4 = new THREE.Matrix4(); const q = new THREE.Quaternion(); const v3 = new THREE.Vector3(); const s3 = new THREE.Vector3();
+  const e3 = new THREE.Euler();
+  const parts = [
+    ...posts.map((p) => ({ ...p, sx: 0.3, sy: 1.25, sz: 0.3, cy: p.y + 0.62, tilt: 0 })),
+    ...heads.map((h) => ({ ...h, sx: 0.36, sy: 0.38, sz: 2.7, cy: h.y, tilt: 0 })),
+    ...struts.map((st) => ({ ...st, sx: Math.hypot(2.1, 0.95), sy: 0.2, sz: 0.2, cy: st.y })),
+  ];
+  const meshes = [];
+  if (parts.length) {
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
+    const mesh = new THREE.InstancedMesh(geo, mat('railway-bumpers', cap ?? tie, 0x5f564a), parts.length);
+    parts.forEach((p, k) => {
+      // x along the track, z across it; a strut leans down toward the rail behind
+      q.setFromEuler(e3.set(0, p.yaw, p.tilt || 0, 'YXZ'));
+      m4.compose(v3.set(p.e, p.cy, -p.n), q, s3.set(p.sx, p.sy, p.sz));
+      mesh.setMatrixAt(k, m4);
+    });
+    mesh.computeBoundingSphere(); mesh.name = 'railway-bumpers';
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.railwayStaticMatrix = true;
+    group.add(mesh); meshes.push(mesh);
+  }
+  // turntables: the pit's stone ring and dark floor, the bridge and its rails
+  const stone = maps?.get?.('limestone_block') ?? null; const ground = maps?.get?.('made_ground') ?? null;
+  for (const tt of turntables) {
+    const [e, n] = tt.at; const r = (tt.diameter_m ?? 15.2) / 2;
+    const y = 3.2;
+    const ring = new THREE.CylinderGeometry(r + 0.45, r + 0.45, 1.1, 40, 1, true); ring.translate(0, y - 0.5, 0);
+    const wall = new THREE.CylinderGeometry(r, r, 1.1, 40, 1, true); wall.translate(0, y - 0.5, 0);
+    const coping = new THREE.RingGeometry(r, r + 0.5, 40, 1); coping.rotateX(-Math.PI / 2); coping.translate(0, y + 0.05, 0);
+    const floor = new THREE.CircleGeometry(r, 40); floor.rotateX(-Math.PI / 2); floor.translate(0, y - 1.0, 0);
+    for (const [g, m, name] of [[coping, mat('railway-turntable-coping', stone, 0x8f897d), 'coping'],
+      [wall, mat('railway-turntable-wall', stone, 0x7d776b), 'wall'], [floor, mat('railway-turntable-pit', ground, 0x4a4540), 'pit']]) {
+      if (name === 'wall') m.side = THREE.BackSide;
+      g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
+      const mesh = new THREE.Mesh(g, m); mesh.position.set(e, 0, -n); mesh.name = `railway-turntable-${name}`;
+      mesh.receiveShadow = true; group.add(mesh); meshes.push(mesh);
+    }
+    ring.dispose();
+    // the bridge: a deep timber girder each side under the rails, a deck across, at grade
+    const yaw = ((tt.bridge_bearing_deg ?? 90) * Math.PI) / 180;
+    const bridge = new THREE.Group(); bridge.position.set(e, 0, -n); bridge.rotation.y = -yaw + Math.PI / 2;
+    const bm = mat('railway-turntable-bridge', tie, 0x5f564a);
+    for (const [sx, sy, sz, x, yy, z] of [[2 * r - 0.3, 0.9, 0.35, 0, y - 0.45, -0.85], [2 * r - 0.3, 0.9, 0.35, 0, y - 0.45, 0.85], [2 * r - 0.3, 0.12, 2.6, 0, y + 0.02, 0], [0.9, 0.9, 0.9, 0, y - 0.55, 0]]) {
+      const g = new THREE.BoxGeometry(sx, sy, sz);
+      g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
+      const mesh = new THREE.Mesh(g, bm); mesh.position.set(x, yy, z); mesh.castShadow = true; mesh.receiveShadow = true;
+      bridge.add(mesh); meshes.push(mesh);
+    }
+    const im = mat('railway-turntable-rails', null, 0x3a3836); im.metalness = 0.5; im.roughness = 0.5;
+    for (const z of [-gauge / 2, gauge / 2]) {
+      const g = new THREE.BoxGeometry(2 * r - 0.4, 0.12, 0.07);
+      g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
+      const mesh = new THREE.Mesh(g, im); mesh.position.set(0, y + 0.14, z); bridge.add(mesh); meshes.push(mesh);
+    }
+    bridge.name = 'railway-turntable-bridge';
+    group.add(bridge);
+  }
+  return {
+    group, census: { bumpers: heads.length, turntables: turntables.length },
+    dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of mats) m.dispose(); },
+  };
+}

@@ -24,6 +24,9 @@ import * as THREE from 'three';
 import { patchSeason } from './season.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
+import { buildDockHeaps } from './dock-heaps-1871.js';
+import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
+import { resolveBases } from './scene-loader.js';
 
 const CYL_SEGMENTS = { full: 12, balanced: 10, light: 8 };
 
@@ -133,6 +136,18 @@ const GROUND_BEND_M = 0.08;
 // what is left lifts it (with a pad for the terrain mesh's own diagonal, within 2.5 cm of bilinear)
 const GROUND_RISE_SPLIT_M = 0.05;
 const GROUND_RISE_FINE_M = 4;
+/** T-3951: an edge with water this near either side of it is a shore edge, and does not fray. */
+const SHORE_EDGE_REACH_M = 3;
+// T-3951: how far off a ground's edge another ground must lie for the edge to be covered, not frayed
+const COVER_REACH_M = 1.5;
+/** T-3951: how far under the streets' top a ground is held, and the finest it is cut to get there.
+ *  A triangle reaching further than GROUND_CEILING_SPAN_M below the streets' top is on a bank,
+ *  and is cut finer, to GROUND_CEILING_BANK_M, before it is held (held larger, it would tip under
+ *  the bank's top); a street runs down to the water there, at a dock or a slip. */
+const GROUND_CEILING_GAP_M = 0.004;
+const GROUND_CEILING_FINE_M = 4;
+const GROUND_CEILING_SPAN_M = 0.15;
+const GROUND_CEILING_BANK_M = 1.5;
 const GROUND_RISE_PAD_M = 0.025;        // a triangle is halved where the ground leaves its plane by more
 const GROUND_SNOW_KIND = 0.55;
 const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken below this height
@@ -167,9 +182,11 @@ function partSolids(L) {
 }
 
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
-function groundSoup(doc, terrain, colourOfHex, edgeM) {
+function groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   const pos = []; const col = []; const ranges = [];
   const wpos = []; const wcol = [];   // the ways over the ground: frontages, lanes, ruts, tracks
+  const lay = [];                     // T-3951: each ground vertex's photographed surface
+  let curLayer = PHOTO_LAYER.dirt;
   const kinds = doc.ground_kinds ?? {};
   const h = heightOf(terrain, doc);
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
@@ -220,9 +237,10 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   // between the lines of its grid, so its highest points over a plane are at the triangle's corners
   // (0 there), the grid's nodes inside it and where its edges cross a grid line; those are sampled.
   const grid = terrain.grid ?? null;
-  const rise = (a, b, c) => {
+  // (`ys`, T-3951: the corners' heights, when the triangle is laid other than on the field)
+  const rise = (a, b, c, ys = null) => {
     if (!grid || !(grid.cellM > 0)) return 0;
-    const ha = h(a[0], a[1]); const hb = h(b[0], b[1]); const hc = h(c[0], c[1]);
+    const ha = ys ? ys[0] : h(a[0], a[1]); const hb = ys ? ys[1] : h(b[0], b[1]); const hc = ys ? ys[2] : h(c[0], c[1]);
     const det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
     if (!(Math.abs(det) > 1e-9)) return 0;
     const plane = (e, n) => {
@@ -232,12 +250,39 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     };
     const cm = grid.cellM; const oe = grid.originE; const on = grid.originN;
     let worst = 0;
-    const at = (e, n) => { const d = h(e, n) - plane(e, n); if (d > worst) worst = d; };
+    // T-3951 (the owner, 2026-12-01, the depot grounds' lake edge: "surfaces that poke
+    // through"): the terrain DRAWN is not the bilinear field but a mesh of the field's
+    // samples cut into triangles, and a cell's two triangles stand above the bilinear
+    // surface along one diagonal or the other by up to a quarter of the cell's twist,
+    // most where a bank drops to the water (a metre and more on a ten-metre cell). So the
+    // ground is held over the higher of the two ways a cell can be cut, and sampled where
+    // its edges cross either diagonal as well as the grid lines.
+    const hUp = (e, n) => {
+      const gx = (e - oe) / cm; const gy = (n - on) / cm;
+      const x0 = Math.floor(gx); const y0 = Math.floor(gy); const fx = gx - x0; const fy = gy - y0;
+      const E0 = oe + x0 * cm; const N0 = on + y0 * cm;
+      const h00 = h(E0, N0); const h10 = h(E0 + cm, N0); const h01 = h(E0, N0 + cm); const h11 = h(E0 + cm, N0 + cm);
+      const p = fx + fy <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fy : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fy);
+      const q = fx >= fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h01 - h00) * fy + (h11 - h01) * fx;
+      return Math.max(p, q, h(e, n));
+    };
+    const at = (e, n) => { const d = hUp(e, n) - plane(e, n); if (d > worst) worst = d; };
+    for (const p of [a, b, c]) at(p[0], p[1]);
+    at((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3);
     for (const [p, q] of [[a, b], [b, c], [c, a]]) {
       for (const [k, o] of [[0, oe], [1, on]]) {
         const lo = Math.min(p[k], q[k]); const hi = Math.max(p[k], q[k]);
         for (let g = Math.ceil((lo - o) / cm) * cm + o; g < hi; g += cm) {
           const t = (g - p[k]) / (q[k] - p[k]);
+          at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t);
+        }
+      }
+      // the diagonals: gx + gy and gx - gy run linearly along the edge, a crossing at each whole value
+      for (const sgn of [1, -1]) {
+        const sp = (p[0] - oe) / cm + sgn * (p[1] - on) / cm; const sq = (q[0] - oe) / cm + sgn * (q[1] - on) / cm;
+        if (!(Math.abs(sq - sp) > 1e-9)) continue;
+        for (let s = Math.ceil(Math.min(sp, sq)); s < Math.max(sp, sq); s++) {
+          const t = (s - sp) / (sq - sp);
           at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t);
         }
       }
@@ -254,17 +299,91 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     }
     return worst;
   };
+  // T-3951 (the owner, 2026-12-01, the depot grounds' lake edge: "surfaces that poke through"):
+  // an edge that runs along the shore does not fray. Its midpoint alone was asked, and an edge
+  // drawn down the bank, its middle a hand's breadth above the water, frayed: the bank's grass
+  // showed through the yard's cinders in long shards. An edge most of whose length has the
+  // water on it or a few metres either side of it is a shore edge too (an edge that only
+  // touches the water at one end, a dock's side or a street's end, still frays).
+  const atShore = (a, b) => {
+    if (wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) return true;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!(L > 0)) return false;
+    const pe = -(b[1] - a[1]) / L * SHORE_EDGE_REACH_M; const pn = (b[0] - a[0]) / L * SHORE_EDGE_REACH_M;
+    const steps = Math.max(2, Math.ceil(L / 4)); let near = 0;
+    for (let i = 0; i <= steps; i++) {
+      const e = a[0] + (b[0] - a[0]) * i / steps; const n = a[1] + (b[1] - a[1]) * i / steps;
+      if (wet(e, n) || wet(e + pe, n + pn) || wet(e - pe, n - pn)) near++;
+    }
+    return near * 2 > steps + 1;
+  };
+  // T-3951 (the owner, 2026-12-01, the lake edge east of the depot yard: "surfaces that poke
+  // through"): where two grounds, or two pieces of one ground, meet without a `seams` entry,
+  // both frayed toward each other and the terrain's grass showed between them in long strips. An
+  // edge with another drawn polygon on its outer side along most of its length is covered there
+  // and does not fray.
+  const coverPolys = [];
+  for (const g of doc.grounds ?? []) for (const poly of g.polys ?? []) {
+    if ((kinds[poly.kind] ?? {}).draw === false || !(poly.pts?.length >= 3)) continue;
+    const xs = poly.pts.map(p => p[0]), ys = poly.pts.map(p => p[1]);
+    coverPolys.push({ poly, pts: poly.pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+  }
+  const insidePts = (pts, e, n) => {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > n) !== (yj > n) && e < (xj - xi) * (n - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const coveredBy = (self, e, n) => coverPolys.some(c => c.poly !== self && e >= c.box[0] && e <= c.box[2]
+    && n >= c.box[1] && n <= c.box[3] && insidePts(c.pts, e, n));
+  const covered = (self, pts, a, b) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!(L > 0)) return false;
+    const oe = -(b[1] - a[1]) / L * COVER_REACH_M, on = (b[0] - a[0]) / L * COVER_REACH_M;
+    const steps = Math.max(2, Math.ceil(L / 4)); let hits = 0;
+    for (let i = 0; i <= steps; i++) {
+      const e = a[0] + (b[0] - a[0]) * i / steps, n = a[1] + (b[1] - a[1]) * i / steps;
+      // the outer side is the one off this polygon
+      const [pe, pn] = insidePts(pts, e + oe, n + on) ? [e - oe, n - on] : [e + oe, n + on];
+      if (coveredBy(self, pe, pn)) hits++;
+    }
+    return hits * 2 > steps + 1;
+  };
+  // T-3951 (the owner, 2026-12-01: "this dirt road animates in front of you as you walk towards
+  // it", and the river street's paving that "is animating as we move"): the city's streets are
+  // flat ribbons laid over the ground without writing depth, so a ground lifted over a bank's top
+  // (T-3915's rise) stood a few centimetres OVER the street wherever its polygon ran under one
+  // (the river docks under South Water Street and Michigan Avenue's north end), and won or lost
+  // the street pixel by pixel as the eye's distance changed. No ground stands above the streets'
+  // top on the level land the streets run over: a triangle that would is cut finer, then held.
+  const ceiling = Number.isFinite(streetTopY) ? streetTopY - GROUND_CEILING_GAP_M : null;
+  let holding = false;
+  const held = (y, ground) => (holding && ground < ceiling && y > ceiling ? ceiling : y);
   let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
   const emit = (a, b, c, rgb, jit, up = 0) => {
+    // T-3951: at the shore a yard's ground is laid with stone, as the made land's edges were
+    const kindLayer = curLayer;
+    holding = ceiling !== null && (Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M
+      || Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) <= GROUND_CEILING_BANK_M);
+    // a bank's triangle is held only where, held, it still lies over the bank's top
+    if (holding && up > 0 && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < ceiling - GROUND_CEILING_SPAN_M) {
+      const ys = [a, b, c].map(([e, n]) => held(h(e, n) + up + lift, h(e, n)) - lift);
+      if (rise(a, b, c, ys) > 0) holding = false;
+    }
+    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < WATER_Y + SHORE_STONE_Y) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
       const y = h(e, n) + up;
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
       if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
-      pos.push(e, y + lift, -n);
+      pos.push(e, held(y + lift, y - up), -n);
       col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)),
         Math.round(fadeAt(e, n) * 255));
+      lay.push(curLayer);
     }
+    curLayer = kindLayer;
   };
   const refine = (a, b, c, rgb, jit, depth) => {
     const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]); const d1 = Math.hypot(c[0] - b[0], c[1] - b[1]); const d2 = Math.hypot(a[0] - c[0], a[1] - c[1]);
@@ -302,7 +421,16 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       return;
     }
-    emit(a, b, c, rgb, jit, over > 0 ? over + GROUND_RISE_PAD_M : 0);
+    const up = over > 0 ? over + GROUND_RISE_PAD_M : 0;
+    if (ceiling !== null && up > 0 && depth < 24
+      && L > (Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
+      && Math.max(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) + up + lift - ceiling > GROUND_RISE_PAD_M / 2) {
+      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
+      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      return;
+    }
+    emit(a, b, c, rgb, jit, up);
   };
   for (const g of doc.grounds ?? []) {
     const first = pos.length / 9;
@@ -316,6 +444,7 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
       // scene, so the faded yard meets the grass through it rather than at a pale line
       const rgb = colourOfHex(kind.hex, kind.fade === false);
+      curLayer = groundPhotoLayer(poly.kind);
       // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
       // yards' worn halo fades; the pens' floors on it do not)
       // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
@@ -328,7 +457,7 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       // an edge a polygon shares with the next piece of the same ground (`seams`) does not fray
       const seams = new Set(poly.seams ?? []);
       fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
-        .filter(([a, b, i]) => !seams.has(i) && !wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)).map(([a, b]) => [a, b]) : [];
+        .filter(([a, b, i]) => !seams.has(i) && !atShore(a, b) && !covered(poly, pts, a, b)).map(([a, b]) => [a, b]) : [];
       indexEdges();
       const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
       for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
@@ -389,7 +518,38 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
       strip(ln.a[0], ln.a[1], ln.b[0], ln.b[1], ln.w, TRACK_LIFT_M, colourOfHex(kinds[ln.kind]?.hex ?? '#e9e5d8'), 0, 3);
     }
   }
-  return { pos, col, ranges, wpos, wcol };
+  return { pos, col, ranges, wpos, wcol, lay };
+}
+
+/* T-3951: which photographed surface (photo-surfaces-1871.js) a ground kind and a massing's
+ * material wear. Planked floors and wood stacks take weathered boards, everything trodden takes
+ * dry dirt; glass and the yards' stock take none. A reconstruction (L-1871-photo-surfaces-3951). */
+// T-3951: which surface each ground kind wears: a yard's cinders and ballast its trodden cinders,
+// the made ground its fill, a dock or a lumber yard its boards, everything else trodden dirt.
+const GROUND_PHOTO = {
+  dock: 'boards', pens: 'boards', lumber: 'boards', cordwood: 'boards',
+  cinders: 'cinders', cinder_lane: 'cinders', track: 'cinders', coal: 'cinders', packing_yard: 'cinders',
+  yard_alley: 'cinders', fill: 'fill', sand: 'fill',
+};
+/** Below this height over the water a ground's triangle is the shore's edge: fill and stone. */
+const SHORE_STONE_Y = 1.2;
+function groundPhotoLayer(kind) { return PHOTO_LAYER[GROUND_PHOTO[kind] ?? 'dirt']; }
+function massPhotoLayer(mat) {
+  if (!mat || mat.startsWith('stock') || mat.startsWith('glass')) return -1;
+  if (mat.startsWith('brick')) return PHOTO_LAYER.brick;
+  if (mat.startsWith('stone')) return PHOTO_LAYER.stone;
+  if (mat === 'frame_white') return PHOTO_LAYER.clapboard;
+  if (mat.startsWith('timber') || mat === 'lumber') return PHOTO_LAYER.boards;
+  if (mat === 'slate') return PHOTO_LAYER.slate;
+  if (mat.startsWith('roof')) return PHOTO_LAYER.shingle;
+  if (mat.startsWith('iron')) return PHOTO_LAYER.metal;
+  return -1;
+}
+let photoBase = null;
+function photoAssetBase() {
+  if (photoBase) return photoBase;
+  try { photoBase = resolveBases().assetBase; } catch { photoBase = null; }
+  return photoBase;
 }
 
 /** The card the working ground opens: what kind of ground, on whose word, how sure. */
@@ -420,7 +580,7 @@ export function groundCard(g, doc) {
   };
 }
 
-function groundMaterial(confidence, ways = false) {
+function groundMaterial(confidence, ways = false, detail = 'full') {
   // The ways are drawn after the ground, pulled further toward the eye and without writing
   // depth, so each piece lies over the last in the order laid (frontage, lane, ruts, track):
   // millimetre lifts alone are lost to the depth buffer at a bird's-eye distance.
@@ -449,6 +609,8 @@ float chiYardNoise(vec2 p) {
   }`);
   };
   material.customProgramCacheKey = () => 'chicago4d-context-grounds';
+  // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
+  patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
   patchSeason(material, GROUND_SNOW_KIND);
   return material;
@@ -501,7 +663,7 @@ export function landmarkCard(r, doc) {
  * @param {object} [o.dressSheets] the K02 fabrics a dressed landmark names (landmark-dress.js
  *   loadDressSheets); given, a landmark carrying `dress` is built from it in place of its parts
  */
-export function createLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null }) {
+export function createLandmarks({ doc, terrain, footprints = [], confidence = null, fade = null, detail = 'full', fireTier = false, dressSheets = null, streetTopY = null }) {
   const group = new THREE.Group();
   group.name = `landmarks:${doc.scene}`;
   const placed = (footprints ?? []).filter((f) => f.pts?.length >= 3);
@@ -522,7 +684,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     if (placed.some((f) => touches(L.pts, f.pts))) { dropped++; continue; }
     kept.push(L);
   }
-  const pos = []; const nor = []; const col = []; const idx = []; const ranges = [];
+  const pos = []; const nor = []; const col = []; const idx = []; const ranges = []; const lay = [];
   const dressMeshes = []; const dressCensus = [];
   for (const L of kept) {
     const t = (L.bearing * Math.PI) / 180;
@@ -548,6 +710,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
       const c = colourOf(mat, jitter);
       const cr = Math.min(255, Math.round(c.r * 255)); const cg = Math.min(255, Math.round(c.g * 255)); const cb = Math.min(255, Math.round(c.b * 255));
+      const photo = massPhotoLayer(mat);
       for (const f of faces(shape, w, h, d, segs)) {
         const v0 = pos.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
@@ -557,6 +720,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
           pos.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
           nor.push(wn[0], wn[1], wn[2]);
           col.push(cr, cg, cb);
+          lay.push(photo);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
         for (let k = 1; k < f.p.length - 1; k++) {
@@ -580,7 +744,7 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   }
   // the working ground (T-3871): one mesh of its own, under everything
   const colourOfHex = (hex, keep = false) => (doc.fade && fade && !keep ? fade(hex, 0) : hexRGB(hex));
-  const soup = groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full);
+  const soup = groundSoup(doc, terrain, colourOfHex, GROUND_EDGE_M[detail] ?? GROUND_EDGE_M.full, streetTopY);
   let groundMesh = null; let groundGeo = null; let groundMat = null;
   if (soup.pos.length) {
     groundGeo = new THREE.BufferGeometry();
@@ -588,8 +752,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     groundGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     groundGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.col), 4, true));
     groundGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.pos.length / 3).fill(1), 1));
+    groundGeo.setAttribute('aPhoto', new THREE.Float32BufferAttribute(soup.lay, 1));
     groundGeo.computeBoundingSphere(); groundGeo.computeBoundingBox();
-    groundMat = groundMaterial(confidence);
+    groundMat = groundMaterial(confidence, false, detail);
     groundMesh = new THREE.Mesh(groundGeo, groundMat);
     groundMesh.name = `grounds:${doc.scene}`;
     groundMesh.castShadow = false; groundMesh.receiveShadow = true;
@@ -603,8 +768,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     waysGeo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     waysGeo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(soup.wcol), 4, true));
     waysGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length / 3).fill(1), 1));
+    waysGeo.setAttribute('aPhoto', new THREE.Float32BufferAttribute(new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt), 1));
     waysGeo.computeBoundingSphere(); waysGeo.computeBoundingBox();
-    waysMat = groundMaterial(confidence, true);
+    waysMat = groundMaterial(confidence, true, detail);
     waysMesh = new THREE.Mesh(waysGeo, waysMat);
     waysMesh.name = `ground-ways:${doc.scene}`;
     waysMesh.renderOrder = 1;
@@ -614,6 +780,9 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   }
   const groundTriangles = (soup.pos.length + soup.wpos.length) / 9;
   for (const m of dressMeshes) group.add(m);
+  // T-3947: the docks' heaps stood up off their patches of ground (dock-heaps-1871.js)
+  const heaps = doc.scene === '1871' ? buildDockHeaps({ doc, groundH, detail, confidence }) : null;
+  for (const m of heaps?.meshes ?? []) group.add(m);
   const out = {
     group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
@@ -654,16 +823,19 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   };
   const disposeDress = () => { for (const m of dressMeshes) { m.geometry.dispose(); m.material.dispose(); } };
   out.pickAt = (ndc, camera) => pickDress(ndc, camera) ?? pickGround(ndc, camera);
-  out.dispose = () => { disposeDress(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
+  out.dispose = () => { disposeDress(); heaps?.dispose(); groundGeo?.dispose(); groundMat?.dispose(); group.clear(); };
   if (!idx.length) return out;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(col), 3, true));
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1));
+  geometry.setAttribute('aPhoto', new THREE.Float32BufferAttribute(lay, 1));
   geometry.setIndex(new THREE.BufferAttribute(pos.length / 3 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1));
   geometry.computeBoundingSphere(); geometry.computeBoundingBox();
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0, name: 'context-landmarks' });
+  // T-3951: brick, stone, boards, shingle, slate and iron photographed in each face's own plane
+  patchPhotoSurface(material, { assetBase: photoAssetBase(), bump: detail !== 'light' });
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = `landmarks:${doc.scene}`;
@@ -686,6 +858,6 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
     const record = landmarkCard(r.landmark, doc);
     return { id: record.id, record, point: hit.point.clone(), distance: hit.distance };
   };
-  out.dispose = () => { disposeDress(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
+  out.dispose = () => { disposeDress(); heaps?.dispose(); geometry.dispose(); material.dispose(); groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); };
   return out;
 }

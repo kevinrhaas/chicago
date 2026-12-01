@@ -643,7 +643,8 @@
         "z0": 24.2,
         "h": 8.5,
         "w": 1.6,
-        "d": 0.8
+        "d": 0.8,
+        "cap": true
        },
        {
         "at": [
@@ -653,7 +654,8 @@
         "z0": 24.2,
         "h": 8.5,
         "w": 1.6,
-        "d": 0.8
+        "d": 0.8,
+        "cap": true
        },
        {
         "at": [
@@ -663,13 +665,66 @@
         "z0": 24.2,
         "h": 8.5,
         "w": 1.6,
-        "d": 0.8
+        "d": 0.8,
+        "cap": true
+       },
+       {
+        "at": [
+         44.2,
+         4.2
+        ],
+        "z0": 27.8,
+        "h": 6.4,
+        "w": 1.4,
+        "d": 0.8,
+        "cap": true,
+        "confidence": "inferred",
+        "note": "A tall chimney stack standing up out of the mansard behind the Quincy Street front, as the Andreas engraving (p. 509) draws three of them; placed by the engraving's camera at an assumed top height."
+       },
+       {
+        "at": [
+         35.8,
+         4.2
+        ],
+        "z0": 27.8,
+        "h": 6.4,
+        "w": 1.4,
+        "d": 0.8,
+        "cap": true,
+        "confidence": "inferred",
+        "note": "A tall chimney stack standing up out of the mansard behind the Quincy Street front, as the Andreas engraving (p. 509) draws three of them; placed by the engraving's camera at an assumed top height."
+       },
+       {
+        "at": [
+         27.8,
+         4.2
+        ],
+        "z0": 27.8,
+        "h": 6.4,
+        "w": 1.4,
+        "d": 0.8,
+        "cap": true,
+        "confidence": "inferred",
+        "note": "A tall chimney stack standing up out of the mansard behind the Quincy Street front, as the Andreas engraving (p. 509) draws three of them; placed by the engraving's camera at an assumed top height."
        }
       ],
-      "note": "The fronts read off P. B. Greene's photograph 'Palmer House, cor. State and Quincy Sts.' (No. 142 of his Views in Chicago & Vicinity, 1871; Library of Congress LOT 112054-1, read in the Chicago History Museum's copy) and the engraving in Andreas (vol. 2, p. 509), which was drawn from the same view; eight storeys with 'handsome stone fronts' (p. 509). The State Street front's length is read through the engraving's camera; the Quincy Street front's far end is reconstructed.",
+      "note": "The fronts read off P. B. Greene's photograph 'Palmer House, cor. State and Quincy Sts.' (No. 142 of his Views in Chicago & Vicinity, 1871; Library of Congress LOT 112054-1, read in the Chicago History Museum's copy) and the engraving in Andreas (vol. 2, p. 509), which was drawn from the same view; eight storeys with 'handsome stone fronts' (p. 509). The State Street front's length is read through the engraving's camera; the Quincy Street front's far end is reconstructed. T-3949 detail pass: three tall chimney stacks rising out of the mansard behind the Quincy Street front and an urn finial on the State Street pavilion, read off the engraving; chimney tops capped.",
       "sources": [
        "greene_1871_palmer_house_no142",
        "andreas_1885_v2_downtown_plates"
+      ],
+      "finials": [
+       {
+        "at": [
+         46.8,
+         12.5,
+         32.2
+        ],
+        "h": 2.6,
+        "w": 0.8,
+        "confidence": "inferred",
+        "note": "The urn finial on the top of the State Street pavilion's tall mansard, as the Andreas engraving (p. 509) draws it."
+       }
       ]
      },
      "confidence": "attested",

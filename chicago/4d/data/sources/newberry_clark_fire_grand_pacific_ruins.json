@@ -5,22 +5,22 @@
   "author": "Charles R. Clark, compiler of the album; the photographer is not named",
   "date": "1871",
   "describes_date": "1871-10-10/1871-12-31",
-  "repository": "The Newberry Library digital collections (collections.newberry.org, identifiers NL1Z9OB, NL1Z9O9, NL1Z9O8). Not committed.",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifiers NL1Z9OB, NL1Z9O9, NL1Z9O8). NL1Z9O8, cropped from its mount, is committed at data/sources/assets/landmarks_1871_t3953/newberry_clark_fire_pacific_hotel_nl1z9o8.jpg.",
   "locator": "The three whole prints: the hotel's burnt-out walls from the street at three corners, roofless: an open ground storey of square piers and columns, round arches on paired columns in a middle pavilion, five storeys of windows over it in pairs, the corner pavilions carried up past the main walls, one with a steep pavilion roof's gable still standing, chimney stacks standing free; rubble and burnt trees in the street.",
   "tier": 1,
   "rights_status": "public_domain",
   "rights_note": "Photographs made in 1871 and mounted in the album; the Newberry's rights statement for the digital items is 'No Copyright - United States'.",
   "asset_use": "cross_check",
   "verified": true,
-  "access_notes": "Read 2026-11-30 (T-3920) through the Newberry's search API at 2000 px tall. Not committed and not solved as cameras: they show the ruin, not the finished hotel, and are read for its storeys, openings, pavilions and fate.",
+  "access_notes": "Read 2026-11-30 (T-3920) through the Newberry's search API at 2000 px tall, and again 2026-12-01 (T-3953): NL1Z9O8 (the south-east corner from across Jackson and Clark Streets, the widest of the three) cropped from its mount and re-saved at 1398 x 1880 px, sha256 76f4f5bf54506402a9c05c1d300e211bb7d5309f5583ff22d90fdaba5d2b3ccd, and solved as a camera in data/reference_views/grand_pacific_hotel_1871/newberry_clark_nl1z9o8.json. The other two were read and not committed.",
   "note": "The only pictures of the first Grand Pacific found; no picture of it finished is known. The scene's fire record reads 'walls_stand' from them.",
   "what_it_supplies": [
     "the hotel's storeys, its open ground storey, its windows in pairs and its pavilions carried up past the walls",
-    "its fate in the fire: walls stand, roof gone"
+    "its fate in the fire: walls stand, roof gone",
+    "through the solved camera of NL1Z9O8: the storey heights, the place of the Jackson Street entrance about 18 m from the corner, and the corner pavilions' width"
   ],
   "what_it_does_not_supply": [
-    "the roofs, the cornices or anything above the walls",
-    "measured heights (no camera solved)",
-    "the hotel as it stood on 8 October 1871"
+    "the roofs, the cornices' full height or anything above the broken walls",
+    "the hotel as it stood on 8 October 1871 (it is pictured as a ruin)"
   ]
 }

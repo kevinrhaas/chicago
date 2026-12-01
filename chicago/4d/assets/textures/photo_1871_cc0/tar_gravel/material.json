@@ -1,0 +1,58 @@
+{
+  "id": "tar_gravel",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "a flat roof's tar and gravel (the source is a bitumen sheet)",
+  "tile_m": [
+    20.0,
+    20.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "bitumen",
+    "url": "https://polyhaven.com/a/bitumen",
+    "license": "CC0 1.0",
+    "name": "Bitumen",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      19999.996185302734,
+      19999.996185302734
+    ],
+    "originals_sha256": {
+      "bitumen_diff_1k.jpg": "fa09ed33d59c3bb90ef70d36352207e2e1ca5564cfc61295c0124d1a7d785808",
+      "bitumen_nor_gl_1k.jpg": "a584bd64cac6ce37153b48a481612bc20be5d5f1d36cac572119560f67c1c756",
+      "bitumen_rough_1k.jpg": "ae78d0e22b3c771d8ae8fd392c721daf545bbc24f137aad978ddd899dd376b39"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.5, gain 1.15, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    65.4,
+    63.0,
+    61.7
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "tar_gravel_basecolor.jpg",
+      "bytes": 98241,
+      "sha256": "37fc1aa66b9c8bc4d34df44f971f63511aaeafc928c1956bdff5321b74ad13a5"
+    },
+    "normal_gl": {
+      "file": "tar_gravel_normal_gl.jpg",
+      "bytes": 170498,
+      "sha256": "e08b719a78e10628f267fb56cdcaee24de6d2cc4b7af7993d29b8baa5ca8d017"
+    },
+    "roughness": {
+      "file": "tar_gravel_roughness.jpg",
+      "bytes": 10367,
+      "sha256": "d292a1a042013db44b78b5d48f75bcb22d6355c1497b192b7b97a34c120856c4"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

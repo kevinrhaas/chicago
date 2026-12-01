@@ -1,0 +1,37 @@
+{
+  "structure_id": "rush_medical_college_1871",
+  "view": "andreas_p521",
+  "glb": "assets/gltf/rush_medical_college_1871__college_1867_1871.glb",
+  "glb_sha256": "4506a6d121e5d4dd17d83379b98fe0ec0e081d73ca0591ce9f46e49184bed35e",
+  "camera_sha256": "7eea00b20cea86e62d6e791eba74170daac1102d60f467ade2f156dac71b88b9",
+  "photo_sha256": "afbae00da90e1f68cdaba820a95f958899f3175a7015ed82ad86d010a099db1c",
+  "side_by_side": "docs/RESEARCH/photo-match/rush_medical_college_1871/andreas_p521-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Massing: a corner block of a basement and four storeys under a bracketed cornice at about 19.7 m, pediments over the middle of both fronts, the order of the windows storey by storey (round-headed, flat, tall round-headed, small round-headed)",
+      "status": "fixed"
+    },
+    {
+      "what": "The college's name, RUSH over MEDICAL COLLEGE on two boards over the Indiana Street front's middle, was a plain board elsewhere; now lettered where the engraving draws it",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving groups the tall third-storey windows in pairs and threes and draws more and slimmer chimney stacks than the model's four",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving draws the cornice in corbelled brick; the model's is pale stone with brackets",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The parts sit up to about 9 px off their places (the camera fits 5.5 px rms on a drawn perspective)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The trees that hide most of the Dearborn Street front, the street and the people",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

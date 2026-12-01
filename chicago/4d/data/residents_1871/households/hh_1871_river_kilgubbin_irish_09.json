@@ -53,14 +53,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "37-37",
-    "low": 37,
-    "high": 37,
+    "value": "31-31",
+    "low": 31,
+    "high": 31,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "mate on a lake vessel",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -90,7 +90,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 37",
+     "value": "About 31",
      "grade": "reconstructed"
     },
     {
@@ -105,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Mate on a lake vessel",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in County Tipperary, Ireland and came to Chicago about 1851. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a propeller at her quay on the North Branch, and sees her cargo over the side."
+     "He was born about 1840 in County Tipperary, Ireland and came to Chicago about 1851. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
     ]
    }
   },
@@ -144,7 +144,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "longshoreman",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Longshoreman",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1837 in County Waterford, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the North Branch."
+     "He was born about 1837 in County Waterford, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
     ]
    }
   },
@@ -278,7 +278,7 @@
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the North Branch",
+     "value": "A canal boat at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1837 in County Sligo, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the North Branch."
+     "He was born about 1837 in County Sligo, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a canal boat at her quay on the North Branch."
     ]
    }
   },
@@ -312,7 +312,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "freight handler",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Freight handler",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in County Cork, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the North Branch."
+     "He was born about 1830 in County Cork, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
     ]
    }
   },
@@ -396,7 +396,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "freight handler",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -441,12 +441,12 @@
     },
     {
      "label": "Work",
-     "value": "Freight handler",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A propeller at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -457,7 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1845 in County Tipperary, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a propeller at her quay on the North Branch."
+     "He was born about 1845 in County Tipperary, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
     ]
    }
   },
@@ -473,14 +473,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "32-32",
-    "low": 32,
-    "high": 32,
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "mate on a lake vessel",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -510,7 +510,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 32",
+     "value": "About 28",
      "grade": "reconstructed"
     },
     {
@@ -525,7 +525,7 @@
     },
     {
      "label": "Work",
-     "value": "Mate on a lake vessel",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in County Mayo, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a mate on a lake vessel. In the shipping season he is the mate aboard a schooner at her quay on the North Branch, and sees her cargo over the side."
+     "He was born about 1843 in County Mayo, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
     ]
    }
   },
@@ -564,7 +564,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -609,12 +609,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the North Branch",
+     "value": "A three-masted schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -625,7 +625,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in County Mayo, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
+     "He was born about 1834 in County Mayo, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a sailor. In the shipping season he is a hand aboard a three-masted schooner at her quay on the North Branch, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -698,7 +698,7 @@
     },
     {
      "label": "Works at",
-     "value": "A schooner at her quay on the North Branch",
+     "value": "A three-masted schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -709,7 +709,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1833 in County Waterford, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
+     "He was born about 1833 in County Waterford, Ireland. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the North Branch."
     ]
    }
   }

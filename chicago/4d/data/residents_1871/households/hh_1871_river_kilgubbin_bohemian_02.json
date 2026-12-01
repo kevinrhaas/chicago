@@ -137,14 +137,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "42-42",
-    "low": 42,
-    "high": 42,
+    "value": "35-35",
+    "low": 35,
+    "high": 35,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "canal boatman",
+    "value": "lumber shover",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -174,7 +174,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 42",
+     "value": "About 35",
      "grade": "reconstructed"
     },
     {
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Canal boatman",
+     "value": "Lumber shover",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A canal boat at her quay on the North Branch",
+     "value": "A schooner at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch, come up the Illinois and Michigan Canal."
+     "He was born about 1836 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a schooner at her quay on the North Branch."
     ]
    }
   },
@@ -221,14 +221,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "42-42",
-    "low": 42,
-    "high": 42,
+    "value": "35-35",
+    "low": 35,
+    "high": 35,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "canal boatman",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -258,7 +258,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 42",
+     "value": "About 35",
      "grade": "reconstructed"
     },
     {
@@ -273,12 +273,12 @@
     },
     {
      "label": "Work",
-     "value": "Canal boatman",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A canal boat at her quay on the North Branch",
+     "value": "A propeller at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch, come up the Illinois and Michigan Canal."
+     "He was born about 1836 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the North Branch."
     ]
    }
   },
@@ -312,7 +312,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "lumber shover",
+    "value": "freight handler",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Lumber shover",
+     "value": "Freight handler",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A three-masted schooner at her quay on the North Branch",
+     "value": "A propeller at her quay on the North Branch",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the North Branch."
+     "He was born about 1839 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a propeller at her quay on the North Branch."
     ]
    }
   },
@@ -389,93 +389,9 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "40-40",
-    "low": 40,
-    "high": 40,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "lumber shover",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 40",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bohemia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Lumber shover",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A three-masted schooner at her quay on the North Branch",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1831 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a lumber shover. In the shipping season he unloads the lumber vessels at the docks of the branches; this week, a three-masted schooner at her quay on the North Branch."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_bohemian_02_6",
-   "name": "Jan Procházka",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "31-31",
-    "low": 31,
-    "high": 31,
+    "value": "48-48",
+    "low": 48,
+    "high": 48,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -510,7 +426,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 31",
+     "value": "About 48",
      "grade": "reconstructed"
     },
     {
@@ -541,175 +457,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch canal, come up the Illinois and Michigan Canal."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_bohemian_02_7",
-   "name": "Jan Marek",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "52-52",
-    "low": 52,
-    "high": 52,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "canal boatman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 52",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bohemia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Canal boatman",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A canal boat at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1819 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch canal, come up the Illinois and Michigan Canal."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_river_kilgubbin_bohemian_02_8",
-   "name": "Karel Horák",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "20-20",
-    "low": 20,
-    "high": 20,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "freight handler",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3553",
-    "liberty": "L-river-work-1871-3553",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 20",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Bohemia",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Freight handler",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A canal boat at her quay on the North Branch canal",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1851 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a freight handler. In the shipping season he trucks the goods up and down the dock between the vessels and the warehouses; this week, a canal boat at her quay on the North Branch canal."
+     "He was born about 1823 in Bohemia. He lodges in a boarding house of river men by the North Branch near Kinzie Street, and works as a canal boatman. He works aboard a canal boat at her quay on the North Branch canal, come up the Illinois and Michigan Canal."
     ]
    }
   }

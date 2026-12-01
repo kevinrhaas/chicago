@@ -116,7 +116,8 @@
         "cornice": {
          "kind": "bracketed",
          "proj": 0.9,
-         "brackets": 1.15
+         "brackets": 1.15,
+         "dentils": 0.3
         },
         "roof": {
          "kind": "mansard",
@@ -608,7 +609,7 @@
         "material": "marble_wall"
        }
       ],
-      "note": "Read off Carbutt's stereograph No. 140 and Jevne & Almini's lithograph, which agree, scaled on the front's 93 feet; Andreas (vol. 2, p. 358) gives the hall's height and the triple window.",
+      "note": "Read off Carbutt's stereograph No. 140 and Jevne & Almini's lithograph, which agree, scaled on the front's 93 feet; Andreas (vol. 2, p. 358) gives the hall's height and the triple window. T-3949: the lithograph solved as a second camera; the bank and Chamber boards it and the stereograph show are lettered on the fronts, and the cornice carries a dentil course.",
       "porches": [
        {
         "block": 1,
@@ -626,13 +627,79 @@
          "h": 1.0
         }
        }
+      ],
+      "sheet": "chamber_of_commerce_1871",
+      "lettered": [
+       {
+        "board": "chamber",
+        "block": 1,
+        "face": "N",
+        "s0": 0.7,
+        "s1": 8.3,
+        "z": [
+         8.76,
+         9.18
+        ],
+        "d": 0.78,
+        "confidence": "attested",
+        "note": "CHAMBER OF COMMERCE across the entrance bay under its balcony, as the 1866 lithograph letters it.",
+        "sources": [
+         "jevne_almini_1866_chicago_illustrated"
+        ]
+       },
+       {
+        "board": "city_national",
+        "block": 0,
+        "face": "N",
+        "s0": 0.6,
+        "s1": 9.0,
+        "z": [
+         8.42,
+         8.97
+        ],
+        "d": 0.17,
+        "back": "wood_trim",
+        "confidence": "inferred",
+        "note": "CITY NATIONAL BANK over the ground storey east of the entrance, as Carbutt's stereograph No. 140 and Jevne and Almini's 1866 lithograph both place it (the stereograph's board reads '...Y NATION...'); the 1871 directory lists the bank on Washington Street."
+       },
+       {
+        "board": "northwestern_front",
+        "block": 0,
+        "face": "N",
+        "s0": 19.3,
+        "s1": 27.7,
+        "z": [
+         8.42,
+         8.97
+        ],
+        "d": 0.17,
+        "back": "wood_trim",
+        "confidence": "inferred",
+        "note": "The board west of the entrance, as Carbutt's stereograph No. 140 and Jevne and Almini's 1866 lithograph both place it; the pictures letter it SOLOMON STURGES' SONS, and the 1871 directory puts that firm's successor, the Northwestern National Bank (George Sturges, president), in room 1 of the building, so the 1871 board carries its name (reconstructed wording)."
+       },
+       {
+        "board": "northwestern_side",
+        "block": 0,
+        "face": "W",
+        "s0": 0.6,
+        "s1": 15.2,
+        "z": [
+         8.42,
+         8.97
+        ],
+        "d": 0.17,
+        "back": "wood_trim",
+        "confidence": "inferred",
+        "note": "The long board along the LaSalle Street side by the corner, as Carbutt's stereograph No. 140 and Jevne and Almini's 1866 lithograph both place it; lettered for the Northwestern National Bank as the front's (reconstructed wording)."
+       }
       ]
      },
      "confidence": "inferred",
      "sources": [
       "nypl_carbutt_140_chamber_of_commerce",
       "jevne_almini_1866_chicago_illustrated",
-      "andreas_1885_v2_buildings"
+      "andreas_1885_v2_buildings",
+      "edwards_chicago_directory_1871"
      ],
      "note": "Read off Carbutt's stereograph and Jevne & Almini's lithograph, which agree. THREE STOREYS under a mansard: a basement of shops at street level (iron shop fronts on LaSalle, small windows on the front), the first storey of business rooms lit by round-arched windows (singles on the front, pairs on the sides), and the grand hall, 44 feet floor to ceiling (13.4 m, the letterpress; built 13.0 m), lit by tall round-arched windows; the wall head 22 m above the street (the photograph, scaled on the front's 93 feet). THE FRONT on Washington Street: five bays, two and one and two, the centre bay projecting with the triple-arched entrance up a short flight of steps, a great triple window over it and a scrolled pediment with a clock above the cornice; the outer bays' hall windows are paired lights under one arch. Andreas (vol. 2, p. 358) agrees: the facade above the first storey divided in three by bold quoins, the middle a circular-topped triple window thirty feet high and twelve wide (built 9.2 by 3.6 m), the side spaces two windows each. THE SIDE on LaSalle: ten bays in three groups (three, four, three) divided by rusticated pilaster strips, rusticated corner piers; the letterpress's eighteen hall windows are nine a side over the 143-foot hall. The whole wall is banded with channelled joints. A bracketed cornice, and a curved mansard of slate with oval dormers on the front and small square dormers along the sides, iron cresting at its curb. The east wall on Exchange Place is built like the LaSalle side without shop fronts and the south wall blank (reconstructed: no picture found shows them). The balustraded balcony over the three-arched entrance and the large curved pediments on consoles over the upper windows are read off Carbutt's stereograph (T-3688)."
     },

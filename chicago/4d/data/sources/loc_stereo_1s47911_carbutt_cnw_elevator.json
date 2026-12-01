@@ -1,0 +1,26 @@
+{
+  "id": "loc_stereo_1s47911_carbutt_cnw_elevator",
+  "type": "photograph",
+  "citation": "John Carbutt, '195.—Directors Car, Elevator and Depot, C. & N. W. R. R.', stereograph, Stereographs of Chicago (Chicago: J. Carbutt, 131 Lake Street, [between 1860 and 1870]). Library of Congress Prints and Photographs Division, LOT 12069; LC-DIG-stereo-1s47911; catalogue record 2023636838.",
+  "author": "John Carbutt (1832-1905), photographer and publisher",
+  "date": "[between 1860 and 1870] (the Library's date); the Chicago & North-Western's name on the cars dates it after the Galena road's merger of 1864",
+  "describes_date": "1864-1870",
+  "repository": "Library of Congress, Prints and Photographs Division. The card's left half, cropped from the Library's master TIFF and re-saved at 1400 x 1400 px, is committed at data/sources/assets/landmarks_1871_t3946/carbutt_195_cnw_elevator_left.jpg.",
+  "url": "https://www.loc.gov/item/2023636838/",
+  "locator": "The card's left half: from the North-Western's track looking west, the directors' car standing on it with a man on its rear platform, a 'C. & N.W.R.' box car beside it, the long brick wall of the elevator at left with its cupola above, and in the distance the arched front lettered 'Chicago & North Western Railway Passenger Depot'.",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "A photograph published before 1871. The Library's catalogue states no restriction for the Carbutt series (LOT 12069).",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-01 (T-3946) from the Library's master TIFF (tile.loc.gov master/pnp/stereo/1s40000/1s47000/1s47900/1s47911u.tif, 5919 x 3031 px); the committed crop's sha256 is 193ad896819ff77d3df18b809c7f4f7f452524b70fb5502906057be5b3696d35. Its camera is solved in data/reference_views/galena_elevator_1871/carbutt_195.json.",
+  "note": "The only photograph of a North Water Street elevator found for the 1871 scene. The wall is fine-coursed brick with the tie-rod plates of the timber cribbing in regular rows through it and a downpipe; the body is windowless to a moulded eave; the cupola set on it has small shuttered windows in staggered pairs and stops short of the body's far end. Which of the two elevators on that track it shows (the Galena elevator or Munger & Armour's, Andreas vol. 2, p. 374) the caption does not say; the record that cites it says how it is read.",
+  "what_it_supplies": [
+    "the North-Western's elevator's brick wall, eave and cupola, and its windows",
+    "the track beside it, its cars, and the depot's place at the end of the track"
+  ],
+  "what_it_does_not_supply": [
+    "the elevator's name, its length or its river face",
+    "colour"
+  ]
+}

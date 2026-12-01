@@ -1,0 +1,58 @@
+{
+  "id": "dirt",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "dry trodden street dirt",
+  "tile_m": [
+    1.3,
+    1.3
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "brown_mud_dry",
+    "url": "https://polyhaven.com/a/brown_mud_dry",
+    "license": "CC0 1.0",
+    "name": "Brown Mud Dry",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1299.996018409729,
+      1299.996018409729
+    ],
+    "originals_sha256": {
+      "brown_mud_dry_diff_1k.jpg": "a56281b644de614787340f3db45e28d2f72ec32fc19a442f99002bae0ab11398",
+      "brown_mud_dry_nor_gl_1k.jpg": "4dd82ecb3e810d4de49d34c7d6cc30152129434a58b3bd786bc9952bc8874877",
+      "brown_mud_dry_rough_1k.jpg": "31fb99629f533924b1150a7dac8d9432de85450bb45cda5033e3eb723f8dda04"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.1, gain 1.0, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    113.1,
+    90.8,
+    64.9
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "dirt_basecolor.jpg",
+      "bytes": 470670,
+      "sha256": "abe301de816b324b1e6f3f3086ecd1aafaa314445d6725885de6b8168f25e716"
+    },
+    "normal_gl": {
+      "file": "dirt_normal_gl.jpg",
+      "bytes": 658830,
+      "sha256": "a6df40db38a6ca6dd1a067982747a00b73ac3b842484c8635b20138720c66521"
+    },
+    "roughness": {
+      "file": "dirt_roughness.jpg",
+      "bytes": 64027,
+      "sha256": "6e4888a893e0ca3227b4dec04553aa7b34011ffb9a540a2e42a967885eacaaf4"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

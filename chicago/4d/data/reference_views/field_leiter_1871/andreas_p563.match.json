@@ -2,7 +2,7 @@
   "structure_id": "field_leiter_1871",
   "view": "andreas_p563",
   "glb": "assets/gltf/field_leiter_1871__store_1868_1871.glb",
-  "glb_sha256": "77226e5a2533fbdbc0dca88c259685dbeef9bdef8ffd061b1cca2502d287febe",
+  "glb_sha256": "d1d608bea4487ae9730b0e5a0c34c7e8709a988ae2a2d7169742604c48e75666",
   "camera_sha256": "f5f290ae29fecdce2a91a6f72ef84dfa7cfaad065ab5b6dd0d891a171c1aa740",
   "photo_sha256": "035511ffa5cb029b35d816665aef796761728c2a2a691a74e12991be607b0cd9",
   "side_by_side": "docs/RESEARCH/photo-match/field_leiter_1871/andreas_p563-side-by-side.jpg",
@@ -34,6 +34,14 @@
     },
     {
       "what": "The marble reads as the 1904 kit's marble, a shade warmer than the engraving's white paper",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The dentil course under the main cornice and the pavilions' cornices, as the engraving draws it",
+      "status": "fixed"
+    },
+    {
+      "what": "The pavilions' dormers are simpler than the engraving's carved and pedimented ones",
       "status": "within tolerance"
     }
   ],

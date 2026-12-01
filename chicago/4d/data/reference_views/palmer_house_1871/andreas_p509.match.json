@@ -2,7 +2,7 @@
   "structure_id": "palmer_house_1871",
   "view": "andreas_p509",
   "glb": "assets/gltf/palmer_house_1871__hotel_1870_1871.glb",
-  "glb_sha256": "a70976e7bb1cd7d798fa2e0b77497e1ea2f2d0f4457fa54b70cc1eb7cb58d550",
+  "glb_sha256": "dff9400f11a33f1ebbf11c98ba550ae05489a2be9aa64f00f06cc3aa222a8386",
   "camera_sha256": "e2e8bedf107ec36d2c5072735fb9650291799172b85c21ff9f1ed6986c539cb0",
   "photo_sha256": "f677d336429b6d8fdbdc81839893391cdccaea707d5c1bd179a2a79f406265d1",
   "side_by_side": "docs/RESEARCH/photo-match/palmer_house_1871/andreas_p509-side-by-side.jpg",
@@ -43,6 +43,18 @@
     {
       "what": "Its balcony's railing is built open, rails, bars and posts, as the picture draws it (T-3688, the landmarks' shared railing)",
       "status": "fixed"
+    },
+    {
+      "what": "Three tall chimney stacks rising out of the mansard behind the Quincy Street front, and the urn finial on the top of the State Street pavilion, where the engraving draws them",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving draws the whole building taller than its eight storeys stood, so the chimney stacks are placed through the camera at an assumed height; their tops sit a little lower in the picture than the engraving draws them",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The chimneys read as plain brick where the engraving draws panelled stone stacks with heavy caps",
+      "status": "within tolerance"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

@@ -1,0 +1,30 @@
+{
+ "id": "loc_stereo_1s01449_corlies_ic_depot_1863",
+ "type": "photograph",
+ "author": "S. Fisher Corlies, for the Amateur Photographic Exchange Club",
+ "tier": 1,
+ "asset_use": "cross_check",
+ "verified": true,
+ "citation": "'Depot of the Ill. Central R.R. Chicago, Illinois', stereograph, card no. 550 (Amateur Photographic Exchange Club, 1863). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s01449.",
+ "date": "1863",
+ "describes_date": "1863",
+ "repository": "Library of Congress, Prints and Photographs Division.",
+ "url": "https://www.loc.gov/item/2005683836/",
+ "locator": "The whole card: the Great Central Depot's south front from the tracks in the yard, its pale coursed stone screen with three round arches, the stepped gable rising to a raised centre bay with three small round-headed windows under a small pitched roof, a round-headed window over each side arch and three over the centre one, and a square pavilion with a low hipped roof and a tall round-headed window at its west end; a switch target and a switchman's hut in the planked track ground before it.",
+ "rights_status": "no_known_restrictions",
+ "rights_note": "The Library of Congress: 'No known restrictions on publication.' A photograph published in 1863.",
+ "access_notes": "Read 2026-12-01 (T-3944) from the Library's 1024 px reproduction of the card (tile.loc.gov storage-services, service/pnp/stereo/1s00000/1s01000/1s01400/1s01449v.jpg); the original is kept at chicago-evidence/evidence/1871-perfect-2026-12-01/T-3944/.",
+ "note": "The depot eight years before the fire. Monochrome; the stone's colour, the shed behind the screen and the north end are not in it.",
+ "what_it_supplies": [
+  "the south front's three round arches and their proportions",
+  "the stepped gable and its raised centre bay",
+  "the round-headed windows over the arches",
+  "the square pavilion at the front's west end"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions",
+  "colour",
+  "the shed's roof behind the screen",
+  "the north end"
+ ]
+}

@@ -121,6 +121,12 @@
       "asset": "gltf/adams_70_front_1871__store_1870_1871.glb"
     },
     {
+      "id": "armour_dole_elevator_1871",
+      "name": "Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A)",
+      "sidecar": "sidecars/1871/armour_dole_elevator_1871.json",
+      "asset": "gltf/armour_dole_elevator_1871__elevator_1871.glb"
+    },
+    {
       "id": "batehams_match_factory_1871",
       "name": "The match factory behind Bateham's mills",
       "sidecar": "sidecars/1871/batehams_match_factory_1871.json",
@@ -167,6 +173,18 @@
       "name": "The cemetery's dead-house",
       "sidecar": "sidecars/1871/cemetery_dead_house_1871.json",
       "asset": "gltf/cemetery_dead_house_1871__dead_house_1860_1871.glb"
+    },
+    {
+      "id": "central_elevator_a_1871",
+      "name": "Illinois Central Elevator A",
+      "sidecar": "sidecars/1871/central_elevator_a_1871.json",
+      "asset": "gltf/central_elevator_a_1871__elevator_1871.glb"
+    },
+    {
+      "id": "central_elevator_b_1871",
+      "name": "Illinois Central Elevator B",
+      "sidecar": "sidecars/1871/central_elevator_b_1871.json",
+      "asset": "gltf/central_elevator_b_1871__elevator_1871.glb"
     },
     {
       "id": "chamber_of_commerce_1871",
@@ -301,10 +319,22 @@
       "asset": "gltf/forbes_cottage_1871__cottage_1871.glb"
     },
     {
+      "id": "galena_elevator_1871",
+      "name": "Galena Elevator",
+      "sidecar": "sidecars/1871/galena_elevator_1871.json",
+      "asset": "gltf/galena_elevator_1871__elevator_1871.glb"
+    },
+    {
       "id": "grand_pacific_hotel_1871",
       "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets",
       "sidecar": "sidecars/1871/grand_pacific_hotel_1871.json",
       "asset": "gltf/grand_pacific_hotel_1871__hotel_shell_1871.glb"
+    },
+    {
+      "id": "great_central_depot_1871",
+      "name": "The Great Central Depot",
+      "sidecar": "sidecars/1871/great_central_depot_1871.json",
+      "asset": "gltf/great_central_depot_1871__depot_1856_1871.glb"
     },
     {
       "id": "green_room_saloon_1871",
@@ -323,6 +353,12 @@
       "name": "The Illinois Central Land Department, Michigan Avenue",
       "sidecar": "sidecars/1871/illinois_central_land_department_1871.json",
       "asset": "gltf/illinois_central_land_department_1871__office_1871.glb"
+    },
+    {
+      "id": "illinois_river_elevator_1871",
+      "name": "Illinois River Elevator",
+      "sidecar": "sidecars/1871/illinois_river_elevator_1871.json",
+      "asset": "gltf/illinois_river_elevator_1871__elevator_1871.glb"
     },
     {
       "id": "lake_shore_sands_1871",
@@ -365,6 +401,18 @@
       "name": "The Michigan Avenue Hotel, Michigan Avenue and Congress Street",
       "sidecar": "sidecars/1871/michigan_avenue_hotel_1871.json",
       "asset": "gltf/michigan_avenue_hotel_1871__hotel_1870_1871.glb"
+    },
+    {
+      "id": "munger_armour_elevator_1871",
+      "name": "Munger & Armour's Elevator",
+      "sidecar": "sidecars/1871/munger_armour_elevator_1871.json",
+      "asset": "gltf/munger_armour_elevator_1871__elevator_1871.glb"
+    },
+    {
+      "id": "national_elevator_1871",
+      "name": "National Elevator",
+      "sidecar": "sidecars/1871/national_elevator_1871.json",
+      "asset": "gltf/national_elevator_1871__elevator_1871.glb"
     },
     {
       "id": "ogden_house_1871",
@@ -419,6 +467,18 @@
       "name": "Reed's Temple of Music, 47 and 49 Dearborn Street",
       "sidecar": "sidecars/1871/reeds_temple_of_music_1871.json",
       "asset": "gltf/reeds_temple_of_music_1871__store_1866_1871.glb"
+    },
+    {
+      "id": "rock_island_elevator_a_1871",
+      "name": "Rock Island Elevator A",
+      "sidecar": "sidecars/1871/rock_island_elevator_a_1871.json",
+      "asset": "gltf/rock_island_elevator_a_1871__elevator_1871.glb"
+    },
+    {
+      "id": "rock_island_elevator_b_1871",
+      "name": "Rock Island Elevator B",
+      "sidecar": "sidecars/1871/rock_island_elevator_b_1871.json",
+      "asset": "gltf/rock_island_elevator_b_1871__elevator_1871.glb"
     },
     {
       "id": "roelle_works_1871",
@@ -545,6 +605,12 @@
       "name": "The Water Tower's grounds",
       "sidecar": "sidecars/1871/water_tower_grounds_1871.json",
       "asset": "gltf/water_tower_grounds_1871__grounds_1867_1871.glb"
+    },
+    {
+      "id": "wheeler_elevator_franklin_1871",
+      "name": "Hiram Wheeler's Elevator",
+      "sidecar": "sidecars/1871/wheeler_elevator_franklin_1871.json",
+      "asset": "gltf/wheeler_elevator_franklin_1871__elevator_1871.glb"
     },
     {
       "id": "white_stockings_ball_grounds_1871",
