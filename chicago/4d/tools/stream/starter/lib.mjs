@@ -166,7 +166,7 @@ export function google({ project, fetchFn = fetch, tokenFn }) {
       const r = await call(`${C}/aggregated/instances?filter=${encodeURIComponent('labels.app=chicago-stream')}`);
       if (!r.ok) throw new Error(`list ${r.status}`);
       return Object.values(r.body?.items ?? {}).flatMap((z) => z.instances ?? []).map((i) => ({
-        name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
+        cloud: 'google', name: i.name, zone: i.zone.split('/').pop(), status: i.status, labels: i.labels ?? {}, created: i.creationTimestamp,
         ip: i.networkInterfaces?.[0]?.accessConfigs?.[0]?.natIP ?? '',
         token: i.metadata?.items?.find((m) => m.key === 'session-token')?.value ?? '',
         play: i.metadata?.items?.find((m) => m.key === 'play-host')?.value ?? '',
@@ -257,7 +257,7 @@ export function sessionRows(ledger, now = Date.now()) {
     const ready = s.ready ? Date.parse(s.ready) : NaN;
     return {
       name, uid: s.uid || '', year: s.year || '', gpu: s.gpu || 'l4', spot: s.spot !== false, zone: s.zone || '',
-      by: s.by || '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
+      by: s.by || '', site: s.site === 'dev' || s.site === 'live' ? s.site : '', start: s.start || '', ready: s.ready || '', end: s.end || '', live: !s.end,
       ended: s.end ? (ENDINGS.includes(s.ended) ? s.ended : '') : '',
       waitSeconds: Number.isFinite(ready) && ready >= start ? Math.round((ready - start) / 1000) : null,
       connectedMinutes: Number.isFinite(s.connected) ? s.connected : null,

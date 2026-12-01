@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Shoemaker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1819 in Hanover and came to Chicago about 1855. He works as a shoemaker, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "He was born about 1819 in Hanover and came to Chicago about 1855. He works as a shoemaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a boot and shoe store on Lake Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in Hanover and came to Chicago about 1855. She keeps house for her husband Johann and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1821 in Hanover and came to Chicago about 1855. She keeps house for her husband Johann and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Hanover and came to Chicago about 1855."
+     "She was born about 1854 in Hanover and came to Chicago about 1855. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Washington Street and along the street."
     ]
    }
   },

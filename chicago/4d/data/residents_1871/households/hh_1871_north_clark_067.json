@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dry goods merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in the Rhine Province of Prussia and came to Chicago about 1864. He works as a dry goods merchant, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "He was born about 1826 in the Rhine Province of Prussia and came to Chicago about 1864. He works as a dry goods merchant, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a store on Lake Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in the Rhine Province of Prussia and came to Chicago about 1864. She keeps house for her husband Peter and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1833 in the Rhine Province of Prussia and came to Chicago about 1864. She keeps house for her husband Peter and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in the Rhine Province of Prussia and came to Chicago about 1864. He lives at home and works as a laborer."
+     "He was born about 1855 in the Rhine Province of Prussia and came to Chicago about 1864. He lives at home and works as a laborer. On a working day he goes down town to a dry goods store on Madison Street."
     ]
    }
   },
@@ -408,6 +418,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +432,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in the Rhine Province of Prussia and came to Chicago about 1864. He lives at home and works as an errand boy."
+     "He was born about 1856 in the Rhine Province of Prussia and came to Chicago about 1864. He lives at home and works as an errand boy. On a working day he goes down town to an insurance office on Washington Street."
     ]
    }
   },

@@ -186,6 +186,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -195,7 +200,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a newsboy."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he goes down town to a shop on Lake Street."
     ]
    }
   },

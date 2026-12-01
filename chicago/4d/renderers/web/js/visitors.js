@@ -115,12 +115,34 @@ export function toCsv(rows, columns) {
 /** What Export offers: each list's columns. Bugs leave out the picture and the black box. */
 export const EXPORTS = Object.freeze({
   people: ['email', 'name', 'method', 'rights', 'note', 'grantedBy', 'grantedAt', 'firstSeen', 'lastSeen', 'visits', 'years'],
-  visits: ['uid', 'email', 'method', 'year', 'device', 'at'],
+  visits: ['uid', 'email', 'method', 'year', 'device', 'site', 'at'],
   waitlist: ['email', 'name', 'year', 'check', 'at'],
   messages: ['name', 'email', 'topic', 'message', 'page', 'at'],
   bugs: ['id', 'kind', 'email', 'uid', 'year', 'site', 'place', 'device', 'gpu', 'build', 'comment', 'link', 'at'],
-  sessions: ['name', 'uid', 'year', 'gpu', 'spot', 'zone', 'start', 'live', 'ended', 'waitSeconds', 'connectedMinutes', 'hours', 'cost'],
+  sessions: ['name', 'uid', 'year', 'site', 'gpu', 'spot', 'zone', 'start', 'live', 'ended', 'waitSeconds', 'connectedMinutes', 'hours', 'cost'],
 });
+/** The console's site switch (the owner, 2026-11-30: "is there a separate monitoring for prod
+ * and dev?"). One Firebase project serves both; each row says where it came from. A row from
+ * before its list recorded the site counts as live (visits before 2026-11-30; cloud sessions
+ * before the starter passes `site` through). */
+export const SITES = Object.freeze([['live', 'Live'], ['dev', 'Dev'], ['both', 'Both']]);
+export const rowSite = (r) => r?.site || 'live';
+/** → { visitors, visits, bugs, sessions } for one site. People come with their visits: a person
+ * is on a site when a loaded visit of theirs is; one with no visit in the last 30 days counts as
+ * live. Cloud spend stays whole (one bill), only the session list is split. Null stays null. */
+export function scopeToSite(raw = {}, site = 'live') {
+  if (site === 'both') return { visitors: raw.visitors ?? null, visits: raw.visits ?? null, bugs: raw.bugs ?? null, sessions: raw.sessions ?? null };
+  const keep = (r) => rowSite(r) === site;
+  const seen = new Map();
+  for (const v of raw.visits || []) (seen.get(v.uid) || seen.set(v.uid, new Set()).get(v.uid)).add(rowSite(v));
+  return {
+    visits: raw.visits ? raw.visits.filter(keep) : raw.visits ?? null,
+    bugs: raw.bugs ? raw.bugs.filter(keep) : raw.bugs ?? null,
+    visitors: raw.visitors ? raw.visitors.filter((p) => (seen.has(p.id) ? seen.get(p.id).has(site) : site === 'live')) : raw.visitors ?? null,
+    sessions: raw.sessions?.rows ? { ...raw.sessions, rows: raw.sessions.rows.filter((r) => !r.site || r.site === site) } : raw.sessions ?? null,
+  };
+}
+
 /** Save a text file in the browser. */
 export function saveFile(name, text, type = 'text/plain') {
   const blob = new Blob([text], { type });
@@ -247,7 +269,7 @@ export function demoRows(now = Date.now()) {
     const entered = years.filter((_, k) => (i + k) % 2 === 0 || k === i % 4);
     for (let k = 0; k <= i % 5; k++) {
       visits.push({ uid, email: `visitor${i + 1}@example.com`, year: entered[k % entered.length], device: devices[(i + k) % 4],
-        method, at: new Date(now - (i * 2 + k) * DAY / 3).toISOString() });
+        method, site: i % 4 === 3 ? 'dev' : 'live', at: new Date(now - (i * 2 + k) * DAY / 3).toISOString() });
     }
     visitors.push({ id: uid, email: `visitor${i + 1}@example.com`, name: method === 'google' || method === 'microsoft' ? `Sample Visitor ${i + 1}` : '',
       method, firstSeen: first, lastSeen: new Date(now - i * DAY / 2).toISOString(), visits: (i % 5) + 1 + i, years: entered, lastDevice: devices[i % 4] });

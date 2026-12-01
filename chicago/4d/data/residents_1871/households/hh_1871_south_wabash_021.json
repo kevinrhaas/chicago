@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Commission merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in Massachusetts and came to Chicago about 1858. He works as a commission merchant, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "He was born about 1818 in Massachusetts and came to Chicago about 1858. He works as a commission merchant, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a hardware store on Lake Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Massachusetts and came to Chicago about 1858. He lives at home and works as an errand boy."
+     "He was born about 1854 in Massachusetts and came to Chicago about 1858. He lives at home and works as an errand boy. On a working day he goes down town to a jeweller's on Fifth Avenue."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Massachusetts and came to Chicago about 1858. He lives at home and works as a newsboy."
+     "He was born about 1855 in Massachusetts and came to Chicago about 1858. He lives at home and works as a newsboy. On a working day he goes down town to a wholesale grocer's on Lake Street."
     ]
    }
   },

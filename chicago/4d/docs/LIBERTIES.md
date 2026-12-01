@@ -25104,7 +25104,7 @@ and its draft attributes are gone.
 
 ### L-draft-prairie-20-22-west-2351 — The west side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, the Robbins house rising, one coach house for 2108 and 2110, and 2140's towers in one roof state
 
-**Covers:** `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft_elevation`, `murdoch_house_2130_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`
+**Covers:** `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft_elevation`, `buckingham_house_2036_prairie_coach_house.draft_1904.form.draft`, `house_2000_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2000_prairie_coach_house.draft_1904.form.draft`, `house_2010_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2010_prairie_coach_house.draft_1904.form.draft`, `house_2018_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2018_prairie_coach_house.draft_1904.form.draft`, `house_2026_prairie_coach_house.draft_1904.form.draft_elevation`, `house_2026_prairie_coach_house.draft_1904.form.draft`, `robbins_house_2126_prairie.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie.draft_1904.form.draft`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft_elevation`, `robbins_house_2126_prairie_coach_house.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_alley_building.draft_1904.form.draft`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft_elevation`, `tucker_smith_house_2140_prairie_coach_house.draft_1904.form.draft`
 **Decision:** the district draft's 20th-22nd block, west side (T-2351, piece 1 of T-2161), run
 by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is invented"
 and "What is not" hold here word for word, reading sheet 35's trace (T-2340) and the T-1842
@@ -25159,6 +25159,7 @@ buildings are T-1937's.
 **Retired in part:** 2100's alley building, the Sherman wagon house and stable, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2100-wagon-house-1937`, under the same id `sherman_house_2100_prairie_coach_house`, as one rectangle under the hip and deck the sheet draws; its draft attributes are gone.
 **Retired in part:** 2112's alley building, the Rothschild barn, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2112-barn-1937`, under the same id `rothschild_house_2112_prairie_coach_house`, as one rectangle between two party walls on the outline and window marks the sheet draws; its draft attributes are gone.
 **Retired in part:** 2120's alley building, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2120-stone-front-1937`, under the same id `house_2120_prairie_coach_house`, as one brick rectangle with a stone front toward the house between two party walls, on the outline and window marks the sheet draws; its draft attributes are gone.
+**Retired in part:** 2130's alley building, the stable the sheet crosses, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2130-stable-1937`, under the same id `murdoch_house_2130_prairie_coach_house`, as one brick rectangle with a stone front toward the house between two party walls, on the outline and window mark the sheet draws; its draft attributes are gone.
 **Retired in part:** the coach house 2108 and 2110 shared, by T-1937, which refined it in place on the K12 coach-house kit under `L-k12-2108-2110-coach-house-1937`, under the same id `mark_kimball_house_2108_prairie_coach_house`, as one building divided on the lot line under a flat roof; its draft attributes are gone.
 **Ticket:** T-2351 (piece 1 of T-2161, the district draft's 20th-22nd block).
 **Review:** `docs/RESEARCH/prairie-draft-20-22-west-2351/README.md`.
@@ -25227,10 +25228,8 @@ solved camera; the roof's form and pitch behind the gable; the walls' thickness;
 beyond the bay of them the photographs show; the stack; the gutters and downpipe; the stoop's steps and landing;
 the kits' sash and door; the keys over the round heads; the iron railing on a curb at the walk's inner edge, its gate and the flagged walk to the stoop (no picture shows 217's strip in 1904); the stone: K02 has no red sandstone and its brown stands in.
 **What is not built.** The steep gable with a finial over the east flank (photograph 106) and its small turreted
-dormer: K01 stands a shaped gable on the street front only. The oriel turning the corner onto the east flank: K01
-keeps 0.3 m of wall between a bay and its corner, so the oriel stands on the front 1.9 m in from the corner, 3.2 m on
-its chord and 0.8 m out, and its top stops a metre under the eave where the photographs carry it up to a copper
-cornice at the wall head. The east flank's large round-headed ground light (photograph 220; the flank's lights are
+dormer: K01 stands a shaped gable on the street front only. The oriel's pierced copper cresting over its cornice at the wall head
+(photograph 106): its cap is a low copper cone. The east flank's large round-headed ground light (photograph 220; the flank's lights are
 the kit's flat-headed ones). The door's carved sandstone surround and transom panel (photograph 223). The sheet's
 frame strip across the plan and the rear range's cut south-west corner (built square). The copper's green is
 2009's patina: in 1904 the sheet would have been younger and browner, its colour unread.
@@ -25242,6 +25241,15 @@ source, would settle the copper's colour.
 **Ticket:** T-3781 (piece 1 of T-1939, the X01 package of T-1837).
 **Review:** `docs/RESEARCH/k01-217-e20th-3781/README.md`.
 **Recorded:** 2026-11-27 (T-3781).
+**Revised:** 2026-11-30 (T-3783). The oriel now turns the corner and rises to the wall head, as photographs 106
+and 220 show it: K01 lays a round oriel ACROSS its house's corner (`across_corner`, the ring K08 builds 2140
+Prairie's corner tower on, T-3800), 1.8 m in radius, its centre 0.6 m behind the front's face and 1.5 m in from
+the flank's plane, so it stands 1.2 m out of the front, meets the front 3.2 m from the corner (the sheet's bow
+about 3.4 m), buries the corner and stands 0.3 m out of the flank; its walls are carried to the eave at 10.95 m,
+three broad lights to a tier round the corner's diagonal. Invented in it: the ring's radius and how far it stands
+out of the flank (no picture measures either; the sheet's 0.8 m bow is read at 0.2 m a row, and a ring that buries
+the corner and runs the sheet's length along the front needs about 1.2 m), the lights' size and bearings (read by
+eye off the two pictures), the cone. The flank gable, its turreted dormer and the cresting stay unbuilt.
 
 ### L-k01-2140-tucker-3770 — 2140 Prairie, the Tucker/Smith corner mansion, refined from the district draft onto K01: its plan off the 1911 sheet, its banded brick, mansard and three towers off the two Chicagology photographs, its towers' crested caps the state the draft declared, the rest the kits'
 
@@ -25590,7 +25598,7 @@ darker than its brown sandstone, which a buff brick cannot do) and laid in the f
 
 ### L-draft-prairie-20-22-east-2352 — The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open
 
-**Covers:** `armour_house_2115_prairie_coach_house.draft_1904.form.draft_elevation`, `armour_house_2115_prairie_coach_house.draft_1904.form.draft`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`.
+**Covers:** `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`.
 **Decision:** the district draft's 20th-22nd block, east side (T-2352, piece 2 of T-2161), run
 by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is invented"
 and "What is not" hold here word for word, reading sheet 35's trace (T-2340) and the T-1842
@@ -25673,6 +25681,10 @@ one-storey south end as the kit's range; its draft attributes are gone.
 `house_2101_prairie_coach_house` now stands as a K12 coach house under `L-k12-2101-garage-1938`, under the same id,
 on the outline, storeys, brick and window mark the sheet draws, free at its north gable on the 21st Street lot line,
 with its one-storey south end as the kit's range against 2109's stable; its draft attributes are gone.
+**2115's alley building retired from this liberty by T-1938 (2026-11-30):**
+`armour_house_2115_prairie_coach_house` now stands as a K12 coach house under `L-k12-2115-stable-1938`, under the same
+id, on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line against
+2109's stable and its open gable to the south; its draft attributes are gone.
 **Recorded:** 2026-10-11 (T-2352).
 
 ### L-k01-2115-armour-3712 — 2115 Prairie, the Kelley/Armour house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, roof and stoop off the Armour photograph, its unseen flanks and rear the kits'
@@ -33210,7 +33222,7 @@ setback or in the court before 1946, when the court was paved for parking.
 ### L-draft-district-edges-2982 — The district's four named context buildings stood up as drafts: the three East Twentieth Street rowhouses, the Hanford and Wheeler-Kohn houses on Calumet, and Second Presbyterian with its 1904 spire
 
 **Covers:** `hanford_house_2008_calumet_coach_house.draft_1904.form.draft_elevation`, `hanford_house_2008_calumet_coach_house.draft_1904.form.draft`, `wheeler_kohn_house_2018_calumet.draft_1904.form.draft_elevation`, `wheeler_kohn_house_2018_calumet.draft_1904.form.draft`, `wheeler_kohn_house_2018_calumet_coach_house.draft_1904.form.draft_elevation`, `wheeler_kohn_house_2018_calumet_coach_house.draft_1904.form.draft`, `second_presbyterian_church_1936_michigan.draft_1904.form.draft_elevation`, `second_presbyterian_church_1936_michigan.draft_1904.form.draft`, `second_presbyterian_church_1936_michigan.draft_1904.position`, `second_presbyterian_church_1936_michigan.draft_1904.form.stories`
-**Retired in part:** 217 East Twentieth Street, the corner rowhouse, by T-3781 (piece 1 of T-1939), which refined it in place on the K01 frontage kit under `L-k01-217-e20th-3781`, under the same id; its draft attributes are gone. 213 and 215 by T-3782 (piece 2 of T-1939), which refined them in place on the K01 frontage kit under `L-k01-213-215-e20th-3782`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by T-3790 (piece 1 of T-1940, the X02 package), which refined it in place on the K01 frontage kit under `L-k01-2008-calumet-3790`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are T-3791's). Second Presbyterian's tower and east front, in part, by T-3837 (piece 1 of T-1942): its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `L-2ndpres-tower-front-3837`; its south flank and the hall's south gable, in part, by T-3838 (piece 2 of T-1942), dressed from HABS IL-328 sheet 4 and the 1901 Tribune cut under `L-2ndpres-flank-hall-3838`; the north aisle range and the hall's other faces keep the draft's sash.
+**Retired in part:** 217 East Twentieth Street, the corner rowhouse, by T-3781 (piece 1 of T-1939), which refined it in place on the K01 frontage kit under `L-k01-217-e20th-3781`, under the same id; its draft attributes are gone. 213 and 215 by T-3782 (piece 2 of T-1939), which refined them in place on the K01 frontage kit under `L-k01-213-215-e20th-3782`, under the same ids; their draft attributes are gone. 2008 Calumet, the Hanford house, by T-3790 (piece 1 of T-1940, the X02 package), which refined it in place on the K01 frontage kit under `L-k01-2008-calumet-3790`, under the same id; its draft attributes are gone (its coach house is still this draft's; its cameras and image-gate sign-off are T-3791's). Second Presbyterian's tower and east front, in part, by T-3837 (piece 1 of T-1942): its openings on the tower and the east front are no longer the draft's rows of sash but the Gothic dressing read off Sloan's photograph through its solved camera, under `L-2ndpres-tower-front-3837`; its south flank and the hall's south gable, in part, by T-3838 (piece 2 of T-1942), dressed from HABS IL-328 sheet 4 and the 1901 Tribune cut under `L-2ndpres-flank-hall-3838`; and its east front's north half and open belfry, by T-3838's second piece, under `L-2ndpres-north-front-belfry-3838`; the north aisle range and the hall's other faces keep the draft's sash.
 **Decision:** the district draft's named context buildings off Prairie Avenue (T-2982, piece 1 of
 T-2162), run by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is
 invented" and "What is not" hold here word for word. The five houses are read off sheet 35 in a
@@ -44949,9 +44961,10 @@ door's hinge and swing, as L-prairie-front-passages-3554's.
 **Decision:** the owner, 2026-11-27, after asking about *"adding voices background dialog for the people in 1904"*: *"Let's do great fire plus street talk"*. On the 1904 street, now and then someone within about 9 m of the visitor, out of doors and not a jaunt's host, says a short line aloud: a greeting fit for the hour when the visitor greets them or passes close in front, otherwise a remark to the street (`renderers/web/js/street-talk.js`). The 141 lines are written in `docs/RESEARCH/street-talk-3812/1904.txt` and built into `data/narration/street/1904.json` (`tools/build_street_talk.mjs`). Each is voiced once by the narration workflow in one of seven stock synthetic voices (`data/narration/voices.json` `street:<voice>`): gentleman, lady, young man, young lady, manservant, maid and cook. Who speaks in which voice is read off the roles, sex, age and origin the tales library already holds for each person (`data/tales/1904.json` `tellers`); a person with a voice of their own (the Glessner household) keeps it and is left out, and children are not voiced. A caption names who said what, for anyone without sound.
 **Invented:** every line. They are what such a person might say on this street in 1904, kept to the town's own business (callers and calling days, carriages and the first automobiles, the Illinois Central's smoke, the stockyards on a southwest wind, the Iroquois Theater fire of December 1903, the St. Louis fair, servants' half days, the coal and ice men) and to things the tales and asks libraries already record; none is a quotation or anything a source says a person said. The voices are chosen by ear and shared by everyone of a kind: none is a recording of anyone, or claims to be how a particular person sounded. The 9 m reach, the 16-34 s between remarks and the 150 s before the same person speaks again unasked are listening choices.
 **Conversations (revised 2026-11-28):** the owner: *"they deliver a line very loud and it like it's directed at me, I want to overhear their conversations and it should use the same distance algorithm for close up far away and they should be conversations not just a one off line"*. Nobody now speaks to the visitor unasked: a greeting is answered only when the visitor greets. Two people the day has standing together in a chat (`human-days.js` `chats`) talk one of 26 written conversations for their two voices through, four to six turns, each turn from the speaker's own place, panned in space and as loud as the street's other sounds at that distance (level × (1 − d / 22 m)^1.5, the wheels' and hooves' falloff), and the day keeps them at it until it ends. The conversations are written for the pairs households put together most (gentleman and maid, cook and maid, lady and maid, gentleman and lady, maid and manservant, two maids, and the young people with each of the others), most of them for the evening hours when households come out to talk; 19 of their turns are lines already recorded. When both are of one kind the second speaks in a second stock voice (maid, lady). **Invented:** every conversation, as every line above; the names they use are of the street's real households (the Pullmans, Kimballs, Fields, Palmers, Mrs. Glessner and her Monday reading class), the city's (McClurg's books, the Calumet Club, the Grand Opera House) and the year's real news (the Iroquois fire, the St. Louis fair, the White Sox's Nick Altrock), never words a source gives anyone. The 22 m reach and the 0.6 level at the speaker's side are listening choices. **Quieter (revised 2026-11-29):** the owner: *"the overheard conversation as you walk down the street are a little loud you can turn them down by like maybe 20-25 so that you hear them when you walk on the sidewalk past them but harder nearly cant hear them from the street"*. A voice is now 0.45 at the speaker's side (a quarter under 0.6), holds it out to 1.5 m, then falls more steeply than the wheels and hooves: level × (1 − (d − 1.5 m) / 9.5 m)^2.5, silent from 11 m, captioned within 5 m. Passing them on the walk it is about a fifth quieter than before; from the roadway's middle, 5-8 m off, 9-22 dB quieter; across it, gone. These numbers are listening choices too.
-**Re-opens on:** a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded.
-**Ticket:** T-3812.
-**Recorded:** 2026-11-27. **Revised:** 2026-11-29.
+**1871, from 1904's recordings (2026-11-30, T-3553):** the owner, walking the 1871 city before the fire: *"when there is no one around and i walk up to just a couple people i hear crowd noises not a discussion, i know we dont have much credit to add voices at this point but the audio in 1871 is odd"*. The 1871 city's people talk the same way (`docs/RESEARCH/street-talk-3812/1871.txt` → `data/narration/street/1871.json`), made only of words already recorded for 1904 in the same voices, so no new recording is made (`tools/build_street_talk.mjs` refuses any 1871 line that is not a 1904 one word for word): the greetings, and nine conversations whose every turn an 1871 Chicagoan could have said (nothing of automobiles, the Fair, the Iroquois fire, a Prairie Avenue household by name, bicycles or ball clubs; the stockyards had been open since 1865). A gentleman or tradesman speaks in the gentleman's voice, a lady in the lady's, a workman or driver in the manservant's, a working woman, needlewoman or servant girl in the maid's (the cook's from forty-five), a lad or girl of sixteen or more in the young man's or young lady's. Two whose voices have no conversation here are not voiced; and the crowd's murmur (`L-city-audio-1871-3865`) is no longer heard for them. Nobody chats on the fire night or in the ruins after it. **Invented:** as above, and that 1904's words and voices stand for 1871's; a pair of the same kind other than two maids or two ladies has nothing to say until lines are recorded for them.
+**Re-opens on:** a diary, letter or memoir of Prairie Avenue that records what its people talked about in the street, which replaces a line; a recording or description of how one of them sounded; for 1871, lines written and recorded for its own people.
+**Ticket:** T-3812; 1871 T-3553.
+**Recorded:** 2026-11-27. **Revised:** 2026-11-29, 2026-11-30.
 
 ### L-kimball-1801-return-slate-lean-1890 — 1801 Prairie's slate over its south return leans in as one face to the deck, read off HABS photograph 1's coursing
 
@@ -45121,7 +45134,7 @@ which the cresting and the dormer are re-read on it.
 
 ### L-1812-adult-jaunts — The adults tellings of the two 1812 story jaunts: the fighting staged, and what is still held back
 
-**Decision:** the owner, 2026-11-15: *"add a jaunt for the 1812 thst shows battle of fort Dearborn with more of the actual conflicts in place, the knifing of la lime, people being attacked, tomahawks, this one is targeted at adults and shows everything incredibly graphically"*; *"Both the murder and battle jaunts"*; *"We can alter some of these internal rules to accomplish this goal"*. Two jaunts, *The Battle of Fort Dearborn (18+)* and *Chicago's First Murder (18+)* (the owner, 2026-11-15: *"That adults band you can call 18+"*), are each a `version_of` its students' jaunt with `audience: "adults"` and a `content_warning`; the app lists them only once the visitor has said in Settings that they are 18 or over, shows the warning on the card and before the start, and never suggests them in a teacher's handout. They play the students' scenes (L-1812-staged-jaunts-3553) with the fighting added: weapons in the hand (`arm`) and what is done with them (`act`: strike, stab, aim, fire, lower, struck), the fallen going down where they are hit, written by `docs/RESEARCH/jaunt-stage-1812-3553/adults.py` (words in `adult_texts.py`). **What is read.** Every event staged is in an eyewitness account Kirkland (1893) prints: at Lee's place the two shots and White's knife wounds (Heald's letter of 15 April; Mrs. Kinzie's narrative); on the beach the volley from the sand-hills, the company's one round and its charge, the veteran falling, Ronan fighting on one knee, the surgeon wounded and then tomahawked, the blow on Mrs. Helm's shoulder and Black Partridge carrying her into the lake (Margaret Helm's story); Hays and Nau-non-gee killing each other (Wau-Bun); the militia cut down at the wagons (Quaife); Wells shot through the lungs, taking his niece's hand, firing and killing one, and shot dead, and Mrs. Heald wounded (Rebekah Heald's story, through her son); at the gate Lalime's pistol and the knife, and the two men falling together (Porthier; Mrs. Kinzie through Hubbard). Which soldiers fall is each soldier's card (Quaife's count). **What is invented.** Who strikes whom and when beyond those accounts; every weapon each man of the gathering holds (one in three a gun, the rest tomahawks, war clubs and knives) and which of them fall (about as many as Heald's "about fifteen"); every hand-to-hand pairing; that Mrs. Heald, who rode, is on foot (a woman's figure does not yet sit a saddle), and that Wells and the surgeon's mate, who ride (L-stage-horses-3560), get down where their horses were shot under them, the horses left standing, Wells, pinned by his horse in the account, on one knee beside it; how often the knife strikes; that the knife at the gate passes from Lalime's hand to Kinzie's as they close (Porthier: "That is what they all said. I didn't see the knife at all."). The weapons are drawn plain (renderers/web/js/human-fight.js), no particular piece. **Scalping.** The owner, 2026-11-15: *"Yes scalpings did occur so we want to be honest about it"*. The dead are scalped where they fall, seen from the stop and not close to: a man kneels at the body with his knife and cuts. The accounts for it: Heald's letter (the Frenchman at Lee's place 'shot through the neck and scalped'), A. H. Edwards's letter (Cooper's daughter 'saw her father's scalp'), Mrs. Helm (Pee-so-tum holding Wells's scalp), and the Niles letter that the British commander 'bought the scalps of our murdered garrison'. Which of the dead are scalped on the stage, and by whom, is invented. **What is held back on purpose, even at 18+.** No child is shown struck or scalped: the young man who climbed into the baggage wagon is shown reaching it, and its children stay seated; the scalped Cooper girl is told, not shown. The worst of what was done to the dead (White's wounds, Wells's body cut open and his heart) is told in the stop's text and not staged. **Blood and wounds.** Where a blow, a ball or a scalping knife lands, a `wound` beat on the one hit (body, head, neck, shoulder, scalp) draws its blood (renderers/web/js/human-blood.js): drops thrown out of the wound that fall and lie on the ground, a stain on the figure's own clothing or skin on the side the blow came from (on the crown for a scalping), a few drops still falling from someone wounded who is up, and a pool that spreads on the ground under the wound once they are down. Where each wound is follows the accounts where they say (Cardin and Kinzie in the neck, Mrs. Helm on the shoulder, White's and Lalime's knife wounds in the body); the rest is the weapon's: a tomahawk or club to the head, a knife or a ball to the body. How much blood, the colour, the size of each stain and pool and how fast it spreads are invented; the side a wound faces is the nearest armed man's, not read. No child is wounded.
+**Decision:** the owner, 2026-11-15: *"add a jaunt for the 1812 thst shows battle of fort Dearborn with more of the actual conflicts in place, the knifing of la lime, people being attacked, tomahawks, this one is targeted at adults and shows everything incredibly graphically"*; *"Both the murder and battle jaunts"*; *"We can alter some of these internal rules to accomplish this goal"*. Two jaunts, *The Battle of Fort Dearborn (18+)* and *Chicago's First Murder (18+)* (the owner, 2026-11-15: *"That adults band you can call 18+"*), are each a `version_of` its students' jaunt with `audience: "adults"` and a `content_warning`; the app lists them only once the visitor has said in Settings that they are 18 or over (Move › 18+ jaunts, or, since the owner's 2026-11-30 *"if you're 18+ in settings you see and can do the 18+ jaunt"*, the 18+ reading age), tags them 18+ on the card, the first page and every stop, shows the warning on the card and before the start, and never suggests them in a teacher's handout. They play the students' scenes (L-1812-staged-jaunts-3553) with the fighting added: weapons in the hand (`arm`) and what is done with them (`act`: strike, stab, aim, fire, lower, struck), the fallen going down where they are hit, written by `docs/RESEARCH/jaunt-stage-1812-3553/adults.py` (words in `adult_texts.py`). **What is read.** Every event staged is in an eyewitness account Kirkland (1893) prints: at Lee's place the two shots and White's knife wounds (Heald's letter of 15 April; Mrs. Kinzie's narrative); on the beach the volley from the sand-hills, the company's one round and its charge, the veteran falling, Ronan fighting on one knee, the surgeon wounded and then tomahawked, the blow on Mrs. Helm's shoulder and Black Partridge carrying her into the lake (Margaret Helm's story); Hays and Nau-non-gee killing each other (Wau-Bun); the militia cut down at the wagons (Quaife); Wells shot through the lungs, taking his niece's hand, firing and killing one, and shot dead, and Mrs. Heald wounded (Rebekah Heald's story, through her son); at the gate Lalime's pistol and the knife, and the two men falling together (Porthier; Mrs. Kinzie through Hubbard). Which soldiers fall is each soldier's card (Quaife's count). **What is invented.** Who strikes whom and when beyond those accounts; every weapon each man of the gathering holds (one in three a gun, the rest tomahawks, war clubs and knives) and which of them fall (about as many as Heald's "about fifteen"); every hand-to-hand pairing; that Mrs. Heald, who rode, is on foot (a woman's figure does not yet sit a saddle), and that Wells and the surgeon's mate, who ride (L-stage-horses-3560), get down where their horses were shot under them, the horses left standing, Wells, pinned by his horse in the account, on one knee beside it; how often the knife strikes; that the knife at the gate passes from Lalime's hand to Kinzie's as they close (Porthier: "That is what they all said. I didn't see the knife at all."). The weapons are drawn plain (renderers/web/js/human-fight.js), no particular piece. **Scalping.** The owner, 2026-11-15: *"Yes scalpings did occur so we want to be honest about it"*. The dead are scalped where they fall, seen from the stop and not close to: a man kneels at the body with his knife and cuts. The accounts for it: Heald's letter (the Frenchman at Lee's place 'shot through the neck and scalped'), A. H. Edwards's letter (Cooper's daughter 'saw her father's scalp'), Mrs. Helm (Pee-so-tum holding Wells's scalp), and the Niles letter that the British commander 'bought the scalps of our murdered garrison'. Which of the dead are scalped on the stage, and by whom, is invented. **What is held back on purpose, even at 18+.** No child is shown struck or scalped: the young man who climbed into the baggage wagon is shown reaching it, and its children stay seated; the scalped Cooper girl is told, not shown. The worst of what was done to the dead (White's wounds, Wells's body cut open and his heart) is told in the stop's text and not staged. **Blood and wounds.** Where a blow, a ball or a scalping knife lands, a `wound` beat on the one hit (body, head, neck, shoulder, scalp) draws its blood (renderers/web/js/human-blood.js): drops thrown out of the wound that fall and lie on the ground, a stain on the figure's own clothing or skin on the side the blow came from (on the crown for a scalping), a few drops still falling from someone wounded who is up, and a pool that spreads on the ground under the wound once they are down. Where each wound is follows the accounts where they say (Cardin and Kinzie in the neck, Mrs. Helm on the shoulder, White's and Lalime's knife wounds in the body); the rest is the weapon's: a tomahawk or club to the head, a knife or a ball to the body. How much blood, the colour, the size of each stain and pool and how fast it spreads are invented; the side a wound faces is the nearest armed man's, not read. No child is wounded. **Shots heard.** Each shot staged is heard from its muzzle (the owner, 2026-11-30, the 18+ battle with *"no battle shooting"*; renderers/web/js/battle-audio.js): one recording of a real musket fired outdoors in France in 2009 (Freesound 538795, CC0, `musket-outdoors`), played for every musket, rifle and pistol, a little off pitch each time, fainter, duller and later with distance. The recording is not of any gun at Chicago; its loudness and how it carries are invented.
 **How to resolve:** a fuller account of who fought whom on the beach puts them there; a saddle horse replaces what is left out.
 **Ticket:** T-3553.
 **Review:** `docs/RESEARCH/jaunt-stage-1812-3553/` (adults.py, adult_texts.py).
@@ -46348,8 +46361,9 @@ gate's sign-off.
 **Liberties within it:** every name, age, birthplace, year of arrival, trade, household, servant and boarder, every day and hour, every place, every body, face, complexion, hair and height. No source names anyone here. A name is common in the period among the household's community; any likeness to a real Chicagoan of 1871 is that commonness. A household's community follows its neighbourhood's broad mix and its trade follows its means; nobody's ancestry is read from a real person. The densest neighbourhood, about State and Madison, draws some 1,200 people a square kilometre, fewer than the wards about it housed, and its people on a Sunday are drawn from everywhere. Children under twelve play near their door with a grown-up of the household.
 **Re-opens on:** a ward-level count of 1870 or 1871 (a household then takes its ward's share); a directory listing placed on a street (a household then takes that name, trade and address); any record of who walked which street that afternoon.
 **Ticket:** T-3690.
+**Down town on a working day (T-3553, 2026-11-30).** The owner, walking State and Madison on a July afternoon: *"there are not many people i would think there would be a much more crowded street on this day"*. Until then everyone in work was off the scene from seven to six on a weekday, and the business streets held only the few who lived on them. Now 1,164 of the people (most gentlemen, clerks, salesmen, bookkeepers and lads in work, the milliners and dressmakers, the porters and freight handlers, a quarter of the other tradesmen and workmen, and in the afternoon three ladies in four and a working woman in four, with some older girls) go down town on a working day to one of 736 places of business on State, Lake, Clark, Randolph, Washington, Madison, LaSalle, Dearborn, South Water, Wabash, Fifth Avenue, Franklin, Monroe and Adams streets (`workplaces` in `data/humans/inside_1871.json`), in and out of its door, on its walk on errands, at noon and at the door, and home again at evening. **Not invented:** that the city's stores, offices and wholesale and commission houses stood in the South Division's business streets between the river and Van Buren Street (`mitchell_1870_chicago_map`, the business addresses of `edwards_chicago_directory_1871`). **Liberties within it:** who goes, which place and street, its kind (a store, an office, a wholesale house) and the words for it, every hour of the working day, and the drawn crowd's size, still one drawn person for about 85 of the city's. The Sunday of 8 October and the days after the fire, when the business district was ash, keep the days they had.
 **Review:** `tools/town_people_1871.py`, `renderers/web/js/town-1871.js`, `tools/qa_town_people_1871_t3690.mjs`.
-**Recorded:** 2026-11-19 (T-3690).
+**Recorded:** 2026-11-19 (T-3690); down town on a working day 2026-11-30 (T-3553).
 
 ### L-wardrobe-1871 — What the 1871 city's people wear on a Sunday in October
 
@@ -47093,6 +47107,40 @@ and the two window marks' places are the sheet's.
 **Ticket:** T-1937.
 **Recorded:** 2026-11-29 (T-1937).
 
+### L-k12-2130-stable-1937 — The stable behind 2130 Prairie, built from the K12 kit between two party walls with the stone front the 1911 sheet draws toward the house
+
+**Decision:** the district draft's alley building behind 2130 Prairie Avenue (T-1937) is refined in place, under its
+own id `murdoch_house_2130_prairie_coach_house`, onto the K12 coach-house kit (L-k12-coach-house-kit-2320), facing the
+alley on its west (`alley_side: west`), under the kit's gable, with a party wall at both ends (`east_end: party`) and its
+yard wall laid in stone (`yard_face: stone`), as 2120's (L-k12-2120-stone-front-1937) is.
+**What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, by darkness centroids
+through the sheet's fitted similarity (each wall line the centroid of its one-pixel ink line at every clear row or column,
+the median kept; on 2112's and 2120's committed alley and yard lines it gives 474.19, 520.35, 474.51 and 525.30 against
+474.00, 520.37, 474.23 and 525.49): one plain two-storey rectangle on the alley line, 9.56 m deep (columns 474.43 and
+525.86) and 13.35 m between its own wall lines (rows 1463.00 and 1534.83); pink, the key's brick, with the key's blue
+strip along its whole yard face, the key's 'Brick building with stone front'; crossed corner to corner, the key's
+stable; '2' storeys; no use lettered; no roof line, wing or porch; the key's fire-wall sign at the alley end of its north
+and its south wall; one of the key's window marks on the alley wall, centred 9.48 m south of the north wall line. Its
+north wall stands 0.37 m from 2126's crossed stable. The draft had fitted an 11.0 x 8.5 m rectangle short of both end
+walls, and its census row read the stone as an alley face; both are gone. Not read: the wall-thickness figures inside
+the south wall and a filled dot beside them.
+**The date.** The 1911 sheet and the T-1842 census's carry-back (present_as_mapped); the range claims 1904 and no more.
+**What is invented.** The roof: the kit's 40-degree gable, its ridge along the alley between the two party walls (the
+sheet draws none); the party walls' parapets and their 0.5 m returns past both eaves. The use for 1904 (a stable and
+coach house, carried back from the 1911 sheet's sign). The split of the two storeys into the kit's 3.6 m carriage room
+and 2.7 m loft. The stone: the sheet gives that the face toward the house is stone, not its kind, tone or coursing, so
+the wall keeps the kit's 13-inch thickness on the outline and is laid in the kit's plain dressed stone. Every opening but
+the mark's place: on the alley, a carriage bay 3.0 m clear north of the mark under the loft hatch and hoist, a man door,
+a loft sash over the mark and over the door; on the stone yard face, a door toward the house and two stable sash, a loft
+sash over each. The kit's 1.8 m basement, its brick colour and 13-inch walls, its slate. **What is not.** The outline,
+its place, the two storeys, the brick, the stone front's face, the two party walls and the window mark's place are the
+sheet's.
+**How to resolve:** a view down the alley or from the house's rear, a permit, or a full-resolution copy of sheet 35
+(which would read the wall figures and the dot) would place the openings, the roof and the stone.
+**Covers:** `murdoch_house_2130_prairie_coach_house.as_standing_1904.form.coach_house`, `murdoch_house_2130_prairie_coach_house.as_standing_1904.form.stories`, `murdoch_house_2130_prairie_coach_house.as_standing_1904.form.construction`
+**Ticket:** T-1937.
+**Recorded:** 2026-11-30 (T-1937).
+
 ### L-k12-2031-stable-1938 — The brick stable behind 2031 Prairie, built from the K12 kit between two party walls on the outline the 1911 sheet draws and its window mark
 
 **Decision:** the district draft's alley building behind 2031 Prairie Avenue (T-1938) is refined in place, under its
@@ -47352,6 +47400,52 @@ true form.
 **Covers:** `house_2101_prairie_coach_house.as_standing_1904.form.coach_house`, `house_2101_prairie_coach_house.as_standing_1904.form.stories`, `house_2101_prairie_coach_house.as_standing_1904.form.construction`, `house_2101_prairie_coach_house.function`
 **Ticket:** T-1938.
 **Recorded:** 2026-11-29 (T-1938).
+
+### L-k12-2115-stable-1938 — The brick stable behind 2115 Prairie, the largest on the east alley, built from the K12 kit with its party wall against 2109's on the outline the 1911 sheet draws and its window marks
+
+**Decision:** the district draft's alley building behind 2115 Prairie Avenue (T-1938) is refined in place, under its
+own id `armour_house_2115_prairie_coach_house`, onto the K12 coach-house kit (L-k12-coach-house-kit-2320), facing the
+alley on its east (`alley_side: east`) and built in mirror image (`mirror`), as 2123's stable is
+(L-k12-2123-stable-1938), so that its party wall stands on the north lot line against 2109's stable and its open gable
+is the south end. The kit is unchanged.
+**What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, measured between line
+centres by median darkness profiles and carried by the sheet's fitted similarity: the alley line at column 1172.91, on
+which the alley wall is drawn (2123's record read 1172.93 south of it); the west wall at column 1090.10, so 15.39 m
+deep; the north wall at row 1200.74, where 2109's stable stands against it (its record read its south wall 1200.53),
+reading 1201.17 west of 2109's, on the 2109/2115 lot line; the south wall at row 1298.98, free, 0.19 m inside the
+2115/2123 lot line (row 1299.99) and 0.43 m short of 2123's stable, whose party wall the key's fire-wall ticks on the
+alley line mark. So 18.26 m along the alley: the largest building on it. '2' in the north-east corner; pink (brick);
+GARAGE lettered in it; a window mark (a cross) on the alley wall 10.18 m from the north wall; a second on the north wall
+2.12 m from the yard wall, in the 5.02 m of that wall that stands clear of 2109's 10.37 m deep stable; a third on the
+line between this building and 2123's, 8.42 m back from the alley line; a small open circle inside each of the
+north-east and south-east corners; small figures inside the north and south wall lines. The house's rear range stands
+7.66 m west of the yard wall (column 1048.91, rows 1205-1255). The draft had fitted one rectangle, 15.25 x 16.75 m, two
+storeys. Inferred for 1904 as every reading of these sheets is.
+**The date.** Nothing read dates the building before the 1911 sheet; that it stood by 1904 is the census's carry-back
+(s35-2115-rear, present_as_mapped), which the district draft already made. GARAGE is the 1911 sheet's word and is not
+read as the 1904 use (the kit's restriction no_1911_use_labels); the building is built as the house's stable and coach
+house, and that use is reconstructed.
+**What is invented.** The north end is the kit's party wall, rising past the roof under its coping, since 2109's stable
+stands against it on the same line; the part of it clear of 2109's is a plain wall. The south end is the kit's open
+gable. The third window mark is read as this building's, in its south gable, since 2123's record reads its own marks and
+not this one; it looks into the 0.43 m gap at 2123's party wall. The sheet draws no roof form. The openings are the
+kit's laid out for this plan: on the alley wall, from the north party wall, a man door, a carriage bay 3.0 m clear
+under the loft hatch and hoist, a stable sash, the window mark as a stable sash (centred 10.18 m from the north wall),
+a second carriage bay and a stable sash, each but the first carriage bay with a loft sash over it; on the south gable
+its mark as a stable sash with a loft sash; on the yard wall, from the gable end, three stable sash, a door where the
+walk from the house meets it and a stable sash, each with a loft sash. The workyard is the kit's: a 2.4 m brick apron
+along the yard wall and a walk to the house's rear range. The roof is the kit's gable with the ridge along the alley at
+30 degrees, as the 14.7 m deep stables 2031 and 2033 take, its ridge about level with 2109's 40-degree one, a verge at
+the south gable; no dormer and no ventilator. The kit's storey heights (3.6 m and 2.7 m to the eave) and its 1.8 m
+basement, reached by nothing. Flat colours.
+**Left out.** The north wall's window mark: the kit's party wall takes no opening, as 2109's own north mark is not built
+(L-k12-2109-stable-1938). The open circles and the figures, too coarse on this copy to read. **What is not.** The
+outline, its place on the lot, the storeys, the brick and the window marks' places are the map's.
+**How to resolve:** a photograph of the alley behind the 2100 block, a finer copy of sheet 35, or a building permit for
+the building, entered as a source, gives its openings, roof, use and date their true form.
+**Covers:** `armour_house_2115_prairie_coach_house.as_standing_1904.form.coach_house`, `armour_house_2115_prairie_coach_house.as_standing_1904.form.stories`, `armour_house_2115_prairie_coach_house.as_standing_1904.form.construction`, `armour_house_2115_prairie_coach_house.function`
+**Ticket:** T-1938.
+**Recorded:** 2026-11-30 (T-1938).
 
 ### L-k12-2125-stable-1938 — The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws
 
@@ -47708,16 +47802,37 @@ free roam, within 90 m of a stop's stand from ten minutes before its hour (never
 after, that stop's scene (the student telling's, under `L-1871-great-fire-jaunt`) plays at its place,
 held at its end and played again when the visitor comes back (`fire-scenes.js` `stopAt`). That the
 scene goes on that long about its hour is a device of free roam, not a claim that it did.
-**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam).
+**The scenes the accounts set at the stops (T-3817, 2026-11-30):** read: at the Court House, "the
+released prisoners, all bareheaded, many barefooted, rushed into the street ... A large truck, loaded
+with ready-made clothing, was passing the corner of Randolph Street at the time. In an instant the
+ex-prisoners swarmed upon it, emptied it of its contents" (Andreas vol. 2 p. 725); at the Parmelee
+stable, "Messrs. J. W. Parmelee and J. E. Sullivan ... were at the stable, hoping to be able to prevent
+the destruction of the building" until the fire "compel[led] them to flee for their lives", in a stable
+that "would have been occupied for the first time on Wednesday" (p. 719); at the Water Works, "men with
+buckets of water were stationed upon the roof and between that and the ceiling" (the Board of Public
+Works' report for 1871, p. 742). Reconstructed: the six prisoners, their way out along the Court House's
+south front and up Clark Street, the truck (an express wagon of the town's teams, its load drawn as dry
+goods) stopped at the Clark Street corner of Randolph, the moment it is empty and the ways they scatter
+with the clothes (north and east, away from the fire); their dress, the town's shirt and waistcoat with
+no hat, and their shoes, the figure's own (it has no bare foot to show, so "many barefooted" is not
+drawn); Parmelee's and Sullivan's dress (a 1904 gentleman's and an 1835 merchant's, until 1871 dress is
+drawn), their places before the westmost carriage door on Jackson Street, the moment they run and their
+way up Franklin Street, and the watchers at the corner stepping back as they come; the three men on the
+engine house roof, their places in its south half, their buckets and their stooping and straightening.
+They are not shown leaving: the men were "driven from the buildings" a few minutes before four, after the
+stop's hour. Not staged: the men charged with murder led away in handcuffs, the people standing in the
+lake on the North Side sands (no stop has the lake in view) and the gunpowder at Harrison Street and
+Wabash Avenue (no stop stands there at that hour), which T-3917 carries on.
+**Ticket:** T-3814; T-3815 (the runaway and the loads alight); T-3816 (the night's crowd; the scenes and the traffic in free roam); T-3817 (the prisoners, the Parmelee stable, the Water Works roof).
 **Review:** `docs/RESEARCH/jaunt-great-fire-3691/build.py` (`crowd`, `mattress`, `loaders`, the
-stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`),
+stops' `carry`, `teams`, `props`; T-3815 `runaway`, `burning_load`, `give_way`; T-3817 `prisoners`, `parmelee_men`, `draw_back`, `roof_men`),
 `renderers/web/js/stage-props.js` (GOODS), `renderers/web/js/jaunt-stage.js` (`take`, `goodsFrame`,
-`loadFrame`, `lightLoad`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
+`loadFrame`, `lightLoad`; T-3817 `upFrame`, a team's `unload`), `renderers/web/js/human-wear.js` (`bareheaded_1871`), `renderers/web/js/city-fire.js` (`alight`), `renderers/web/js/town-transport.js`
 (`createTeamsterAssembly` `loose`), `renderers/web/js/fire-crowd.js` (`BANDS`, `PACES`, `LOAD_SHARES`),
 `renderers/web/js/crowd.js` (`LOADS`, the run frames, `placeRoute`), `renderers/web/js/fire-scenes.js`
 (`GROUPS`, `WALKING`, `planScenes`; `MOVERS`, `TRAFFIC`, `planTraffic`), `renderers/web/js/transport-loop.js` (`stageHide`),
 `data/transport/riding/saddle_horses.json` (`stage_scenes`, tack `1871`).
-**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam).
+**Recorded:** 2026-11-27 (T-3814); 2026-11-28 (T-3815, T-3816); 2026-11-29 (T-3816, the scenes and the traffic in free roam); 2026-11-30 (T-3817, the scenes the accounts set at the stops).
 
 ### L-1871-directory-signs — The 1871 shop signs round the jaunt stops: real firms by their listed numbers, set on generated fronts, in reconstructed sign forms
 
@@ -48072,8 +48187,9 @@ generic ocular detail, not measured individual anatomy; existing iris maps are r
 **What is read.** Only what each day record already says a person is at; no record or grade changes.
 **What is invented.** Which kind each span's words are read as, every pose, key, timing and amplitude, the tools' and ground things' make, and the ordinary work given to someone whose span names none. Seeded per person, the same on every load. The hour and the season choose among them (owner, 2026-11-29: "time of day and season dependent activities so people don't garden at night in winter"): work that wants light is done from half an hour before sunrise to half an hour after sunset at Chicago (mid-month sunrise and sunset in local standard hours); a garden is weeded April to September, hoed to October, raked in the spring and the fall and left alone in the frozen months, when the wash, the scrubbing and the fishing out of doors stop too. Past those, a person at such work takes up the fire, the pipe, the pail or the firewood instead, and a child after dark only stands; the person card does not offer what the hour or the season rules out.
 **How to resolve:** motion capture of the period's handwork, reviewed in the town; a record naming the tool or the work outright.
+**Revised 2026-11-30 (owner, of a boy and a girl at play on an 1871 plank walk: "he does not appear to be sitting on anything").** A crouch (a child's play, a kettle stirred) is set from each body's own thigh and shin, so a child's short legs fold as far as a grown body's instead of holding a seat with nothing under it, and a child's hands reach only as far before the feet as their legs allow. A child at play has a game on the ground before them: a few pebbles or clay marbles, the shooter nearer the hand (invented: the game, the number, the make and the places). A woman out on a walk with the children no longer sits down on the walk to sew at its stops.
 **Ticket:** T-3553.
-**Recorded:** 2026-11-29.
+**Recorded:** 2026-11-29. **Revised:** 2026-11-30.
 
 ### L-1871-side-walls-3843 — The 1871 street walls' side walls round the jaunt stops: corner sides finished as second fronts, party walls in common brick, the alleys' mouths kept open
 
@@ -48212,7 +48328,7 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 
 **Decision:** the owner, 2026-11-29: *"How are we on audio for the great fire and 1871 I would think we would have a lot of distance based ambiance, like the sound of fire lots of background street talk and horses noise, the sounds of the activity ... we should have the same in 1871 pre and during the fire"*. 1871 played only its jaunts' narration and music and a faint leaf rustle. It now hears, on the existing recorded-audio layers (`renderers/web/js/city-audio.js`, `transport-audio.js`, `recorded-audio.js`), only things the scene draws:
 - **The fire** on the fire clock: a roar from the buildings alight round the listener (`city-fire.js` `heard`), each adding heat × size over 1 + (d / 25 m)², the sum saturating to the roar's level, heard from the weighted middle of the nearest six and losing its top with their distance, so a burning district a kilometre off is a low rumble and a street alight beside you is the roar at full; and the crackle of the nearest building alight, within 45 m.
-- **The crowd**: talk from the people drawn within 40 m (the near figures out of doors and the crowd layer's), each counted 1 − d / 40, full at eight. On the fire night, shouting and screaming rise as the nearest building alight comes within 160 m, and away from the front the talk falls to a third: the accounts have both (Andreas vol. 2 p. 736, Frear: *"A mob of men and women, all screaming and shouting, ran about wildly"*; p. 746: *"Very little was said by anyone; there was no loud talking or shouting, though the streets were crowded"*; docs/RESEARCH/fire-night-scenes-3814). No people about, no talk.
+- **The crowd**: talk from the people drawn within 40 m (the near figures out of doors and the crowd layer's), each counted 1 − d / 40; since 2026-11-30 (T-3553, the owner: *"when i walk up to just a couple people i hear crowd noises not a discussion"*) silent up to four, so a pair or a knot is heard as its own talk (`L-street-talk-3812`) or not at all, and rising to full at eighteen, a busy business street. On the fire night, shouting and screaming rise as the nearest building alight comes within 160 m, and away from the front the talk falls to a third: the accounts have both (Andreas vol. 2 p. 736, Frear: *"A mob of men and women, all screaming and shouting, ran about wildly"*; p. 746: *"Very little was said by anyone; there was no loud talking or shouting, though the streets were crowded"*; docs/RESEARCH/fire-night-scenes-3814). No people about, no talk.
 - **The Court House bell**, from the Court House (data/fire/1871.json control `court_house`), from 9:28, when the watchman Mathias Schaffer signalled Box 342 from the tower (Andreas pp. 711-712), until half past one, when he and Dennis Denene, who "caused the Court-house bell to be rung constantly until they were driven from the tower", left it (pp. 724-725); heard across the city, its top falling away with distance.
 - **The ruins** after the fire (the burnt-district roam): the crackle again, quieter and with its top taken off, from the nearest ruin within 60 m still glowing or smoking on the fire map (city-fire.js `heard` `smoulder`) or coal heap alight, heard within 40 m; the people drawn there talk as a street does, not hushed as on the fire night.
 - **Open wind**: a strong wind over open farmland, only while the fire clock is set: the fire night's gale from the south-west (data/fire/1871.json wind, Andreas p. 727: *"the wind was blowing a gale from a southwesterly direction"*), and four-fifths of it over the burnt district after, nothing left standing to rustle. The city before the fire keeps its leaf rustle.
@@ -48243,6 +48359,17 @@ The T-3860 profile review extends Shortall’s reviewed moustache silhouette ove
 **Ticket:** T-3838.
 **Review:** `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/tribune_1901-side-by-side.jpg`, `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg`.
 **Recorded:** 2026-11-29 (T-3838).
+
+### L-2ndpres-north-front-belfry-3838 — Second Presbyterian's east front north half and open belfry, read off a drawn cut
+
+**Decision:** Second Presbyterian's east front north half (1936 S. Michigan Avenue) is worked to the 1901 Tribune cut through its solved camera (`data/reference_views/second_presbyterian_church_1936_michigan/tribune_1901.json`; about 33 px/m at the front's foot): the nave's gable stands from the tower to a pinnacle turret, its feet at v 5.46 and 16.38 on the coping line the front already had, so the gable is symmetric on the great window as the cut draws it; the turret (v 16.18-17.78) rises as a stepped buttress to a lantern at about 21.2-26.2 m and a spirelet to 31.0 m; beyond it the north bay carries its own gable (spring 11.8 m, apex 14.5 m, a finial) with a roundel, a lancet and a paired lower window, and a pinnacled angle buttress to 16.4 m at the north corner. The nave's roof stops its north slope at a clerestory wall over the turret, keeping its ridge, and the north aisle carries its own gabled roof back to the chancel. The tower's belfry stage (25.25-34.5 m) is open through on all four faces, and a bell hangs in it, as Sloan's photograph shows.
+**What is attested:** the turret, its lantern and spirelet, the north bay's gable, roundel, lancet and lower window, its corner pinnacle and the apex finials, all in the cut; the gable's feet at the tower and the turret; the sky through the belfry's south arch and the bell in it, in Sloan's photograph.
+**What is inferred:** the gable's north foot is placed at 16.38 m, mirroring its south foot about the great window, where the cut's back-projection puts it near v 14-15 (a drawn cut, fitted at RMS 11.6 px); the north aisle's own roof behind its gable, which neither picture sees, follows from the cut's sky over the bay and the plan's aisle; the belfry's north and west faces repeat its east and south ones.
+**What is reconstructed:** the turret's width (1.6 m), its stage heights and its square lantern (the cut may draw it octagonal); the north bay's openings' sizes; the clerestory wall's height (where the roof's own slope reaches it, 19.2 m) and the leaded gutter strip between it and the aisle roof; the belfry walls' depth (0.9 m); the bell's profile and its headstock.
+**How to resolve:** a photograph of the east front square-on, Renwick's 1874 east elevation, or a HABS IL-328 east-elevation sheet (the Library of Congress refused automated fetches on 2026-11-30) would place the turret and the north bay's openings exactly.
+**Ticket:** T-3838.
+**Review:** `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/tribune_1901-side-by-side.jpg`, `docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg`.
+**Recorded:** 2026-11-30 (T-3838).
 
 
 ### L-living-plant-wind-3866 — Kitchen crops and grown trees share a rooted world gust
@@ -48358,6 +48485,38 @@ a conical hood.
 **Review:** `docs/RESEARCH/photo-match/post_office_custom_house_1871/`, `docs/RESEARCH/photo-match/first_national_bank_1871/`, `docs/RESEARCH/photo-match/drake_block_1871/`, `docs/RESEARCH/photo-match/booksellers_row_1871/`, `docs/RESEARCH/photo-match/terrace_row_1871/`.
 **Recorded:** 2026-11-29 (T-3886).
 
+
+### L-human-expressions-3902 — Reconstructed coordinated facial expressions
+
+**Decision:** Nearby portable humans can ease between neutral, smile, laughter, surprise, anger, fear, sadness and indifference. Six bounded action fields coordinate brows, cheeks and mouth with the existing lids, smile and jaw. The current rig supplies blink and jaw targets, not an anatomically scanned expression set. Neutral preserves the existing likeness exactly; natural blinks retain full closure. Ordinary greetings request a restrained smile. Other emotions require an explicit action and do not assert a historical person's mood.
+**Bounds:** Fields are derived from each loaded face and remain within millimetres of its neutral surface. Full admits at most four expressing heads and 32 MiB of additional measured CPU/GPU shape residency; Balanced admits at most two and 16 MiB. Actual byte cost can admit fewer. Light adds no expression shape buffers. Construction uses the existing sliced build queue, prepares the native morph shader before showing it, and releases shapes when hidden, far, transferred, re-levelled or disposed. These are rendering limits, not a physical-GPU frame-rate qualification. Existing facial anatomy, eye shading, teeth and speech remain approximations.
+**How to resolve:** Replace the reconstructed fields with licensed, identity-preserving captured facial action shapes and a calibrated rig; compare actual app motion and reference imagery across detail levels and on physical devices.
+**Ticket:** T-3902.
+**Recorded:** 2026-11-30.
+
+### L-human-hand-contacts-3903 — Carrying thumbs and seated finger flexion
+
+**Decision:** A carried handle receives a bounded thumb arc rather than the hanging hand's generic closure. Seated drivers flex each finger around its local hinge, with decreasing joint angles, instead of rotating every finger around a figure-wide axis. These poses are reconstructed for the existing MakeHuman skeleton and retained period garments, not observed poses of any named historical person.
+**Bounds:** Existing meshes, rigs, carrying actions and driver arm/rein motion remain the basis. Proven opaque glove coverage may remove interior skin triangles while retaining the wrist cuff; transparent, open, fingerless or uncertain covers keep their source skin. Geometry regressions measure actual skinned finger, palm and handle intersections. Late livery uses actor-owned index wrappers and restores them on undo; shared source vertices and morph attributes remain borrowed. Coarse source hand anatomy and seated thumb splay remain limitations; no new image assets or draw calls are required.
+**How to resolve:** Use a licensed anatomical hand rig with captured carrying and driving contact references, retaining per-pose skin and garment clearance at every level.
+**Ticket:** T-3903.
+**Recorded:** 2026-11-30.
+
+### L-human-turn-contact-3904 — Planted shoe direction during a walking turn
+
+**Decision:** A planted walking shoe retains the world direction it had at contact while the torso turns. Its next swing releases that direction and its next contact plants anew. This is reconstructed contact behaviour on the existing route, gait and foot rig, not an attested historical motion.
+**Bounds:** Existing walking speed, stride, ground support, life motion and distance levels remain authoritative. Measured actual skinned shoes verify heading and sole contact through turns and level changes. This removes turning scrub; it does not replace the whole walking animation or simulate every uneven-ground contact.
+**How to resolve:** Compare against licensed turning-walk capture and measured shoe/ground contacts on the application's actual terrain.
+**Ticket:** T-3904.
+**Recorded:** 2026-11-30.
+
+### L-scalp-undercoat-continuity-3905 — Matching scalp undercoats to existing strands
+
+**Decision:** The generic short04 scalp cap takes its undercoat pigment from the person's existing strand palette, preserving bounded texture variation and a subdued sheen. Surface-ID inspection found that the apparent interior holes were pale cards over a near-black cap, with no exposed skin in the sampled region. The correction changes the mismatched pigment rather than filling texture masks or enlarging the head.
+**Bounds:** The cap's original texture, alpha mask, fringe, UVs, geometry and skinning are retained. Authored photographic heads, bald cuts and explicit cap tints retain their own treatment. Palette values and the undercoat response are reconstructed rendering choices, not historical hair-colour evidence. The same palette must survive detail changes; no new geometry, texture or draw is needed. Existing strand cards can still be discernible at close range.
+**How to resolve:** Replace generic scalp caps with licensed, consistently coloured scalp-and-strand assets and compare matched near/far views without losing each person's hairline or identity.
+**Ticket:** T-3905.
+**Recorded:** 2026-11-30.
 ### L-facial-hair-balance-3864 — Balanced grooming and thick eyelid closure
 
 **Decision:** Smooth and balance reviewed photographed moustache/beard envelopes about the native mouth axis after photographic registration. McKinlock and Charles use the owner-preferred viewer-right half as the coarse guide; other reviewed contours average signed distances, retaining bounded small edge variation. Mouth/lip exclusion and drooping outer ends are anatomical rendering choices. Monochrome sources keep the existing chosen hair palette, bounded nonperiodic source fibre contrast. Five explicitly reviewed colour-library styles retain their photographed pigments and grey/stubble detail. Other clean-shaven and already natural photographic regions are retained. Paired procedural roots project onto each cheek's own triangles, with independent fine strands and the previous per-style card ceiling. This is a shared grooming reconstruction, not evidence that historical faces or facial hair were perfectly symmetrical.
@@ -48395,6 +48554,15 @@ a conical hood.
 **What is reconstructed.** The whole field: where each cloud stands, its size and shape, how much of the sky is covered, the wind's direction and speed, and that the sun is clear.
 **How to resolve:** a weather observation for a scene's own day and hour (an observer's journal, a newspaper's weather column, a photograph of that day's sky) would set that day's cover and kind; for 8 October 1871 the accounts of the fire's smoke and the drought's clear dry air.
 **Ticket:** T-3900.
+**Recorded:** 2026-11-30.
+
+### L-sky-low-sun-3921 — The clouds' shadows, reflections and fire glow, and the low sun's sky away from the sun
+
+**Decision:** the owner, 2026-11-30: *"to make it realistic if its possible to not drag things down lets fix these: clouds cast no shadows on the ground, water doesn't reflect them, and the 1871 fire doesn't light them. Separately, the existing sky (with or without clouds) stays near-black low on the horizon opposite a low sun, around 6:30 pm."* The clouds of `L-sky-clouds-3900` now take the sun off the ground beneath them along the sun's own line (soft by tens of metres, drifting with them, weaker as the sun lowers and gone under 4°); the spot the visitor stands on keeps the sun, as the sky keeps its disc clear. The river and lake mirror them along a gently waved surface. On the fire's night (8–10 October 1871) their bases take an orange glow over the burning district, in proportion to the fire's heat. Under a low sun (from 45° down to just after sunset), the sky away from the sun gains the pale blue of light scattered more than once, which the single-scattering sky model leaves out and which photographs of an evening sky show.
+**What is read, not invented.** That a cloud's shadow and its reflection fall where the sun's and the eye's lines say they do; that a fire lights the underside of cloud over it; that a clear evening sky stays blue opposite the sun.
+**What is reconstructed.** That there was cloud over the fire for it to light (the field is a season's typical cloud), and the strength of each: how dark a shadow is (about a fifth of the sun left under a thick cloud), how much a cloud's reflection keeps, how strongly the fire lights the cloud base, and the colour and brightness of the evening sky away from the sun.
+**How to resolve:** a photograph of a Chicago evening sky in a scene's season, or of cloud shadows over the period city, would set the strengths.
+**Ticket:** T-3921.
 **Recorded:** 2026-11-30.
 
 ### L-street-signs-3906 — The street names lettered on the corner gas lamps' glass, 1871 and 1904
@@ -48474,3 +48642,21 @@ a conical hood.
 **How to resolve:** nothing to resolve in the sources; it is a rendering of the accounts' light.
 **Ticket:** T-3869.
 **Recorded:** 2026-11-29.
+
+### L-skirt-tools-3553 — How a woman in a full skirt holds her tools
+
+**Decision:** Nothing she carries or works with passes through her skirt. Walking, she carries a broom, hoe or rake on her shoulder (the hand before it, the head behind and above), a pestle stood up over it, a long ladle or a stave upright before her, and a brush, a bowl or other small thing in her hand before her at the waist; a pail hangs out from her side as far as it must. At work the broom, hoe or rake head goes out along the ground until the handle clears the cloth, and a tool held in the fist turns out from it; sat on the ground, the bowl, the sewing and the stave are held up over the lap; at the kettle she stands bent over it and stirs with a long-handled hearth ladle instead of crouching into her skirt.
+**What is attested:** women carrying a hoe or rake over the shoulder to and from the fields, and a broom, in period drawings and photographs; long-handled iron ladles for open-fire cooking.
+**What is reconstructed:** every hold's exact place and angle, the clearance kept from the cloth (2.5 cm), and the standing cook's pose and the ladle's length (0.7 m).
+**How to resolve:** a photograph of a woman of the period at one of these tasks in a full skirt.
+**Ticket:** T-3553.
+**Recorded:** 2026-11-30.
+### L-1871-lake-park-3915 — Lake Park drawn as its pictures show it: grass, a fenced avenue front with a file of shade trees, paths, and raw fill only at the basin's edge
+
+**Decision:** the owner, 2026-11-30, on the lakefront east of Michigan Avenue near Washington Street, drawn as a flat grey fill with grass breaking through it: "wasn't this called lake park? like was there some park there like grass and trees and plants? confirm from images what this area around fronting michigan ave looked like". The strip had been drawn wholly as raw fill (`lake_park_fill_1871`, T-3871).
+**What is attested:** that the strip between Michigan Avenue and the basin was an open grass park, fenced along the avenue, with a file of shade trees along the park side of the avenue's walk: Whitefield's 1863 print of Michigan Terrace (`loc_whitefield_1863_michigan_terrace`), the Chicago Illustrated plate "Michigan Avenue from Park Row" of February 1866 (`jevne_almini_1866_chicago_illustrated`), and Carbutt's stereographs Nos. 133, 146, 175 and 176 (`loc_stereo_1s47903_carbutt_park_row`, `loc_stereo_1s47908_carbutt_view_from_breakwater`, `loc_stereo_1s47909_carbutt_michigan_from_jackson`, `loc_stereo_1s12645_carbutt_michigan_from_adams`); the fence's posts and two broad pale boards (Carbutt No. 133); that some fourteen acres of the basin were filled in the four years to March 1871, part of it still being graded (Colbert and Chamberlin, p. 140).
+**What is reconstructed:** where the fill lay (a band nine metres wide along the 1870 plan's lagoon edge and the filled north end by the ball grounds); the paths (from each cross street's end to a walk along the basin), their lines and widths; the gates' places at the cross streets; the fence's height (about 3 ft 9 in, read off the men in the 1866 plate) and post spacing (8 ft); each tree's spot, the file's spacing (about 30 ft) and its gaps, the few trees standing free in the wider south end, and their kind (drawn as the street trees' elm); the grass's colour. The pictures date from 1863 to 1870; the park is drawn as they show it in 1871.
+**How to resolve:** the South Park or Board of Public Works' reports on Lake Park for 1869-71, a plan of the park, or a photograph of 1871 itself would place the fill, the paths and the trees.
+**Ticket:** T-3915.
+**Review:** `data/landmarks/research.json` (`lake_park_lawn_1871`, `lake_park_fill_1871`, `lake_park_fence_*_1871`, laid by `docs/RESEARCH/lake-park-1871-3915/build.py`), `python3 tools/build_landmarks.py --check`, `python3 tools/lay_1871_street_furniture.py --check` (`LAKE_PARK`).
+**Recorded:** 2026-11-30 (T-3915).

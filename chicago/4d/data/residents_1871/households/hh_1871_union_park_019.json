@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dry goods merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Holstein and came to Chicago about 1855. He works as a dry goods merchant, and the household lives on the West Side near Union Park. The family's church is St. Michael's."
+     "He was born about 1834 in Holstein and came to Chicago about 1855. He works as a dry goods merchant, and the household lives on the West Side near Union Park. On a working day he goes down town to a law office on LaSalle Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Holstein and came to Chicago about 1855. She keeps house for her husband Jacob and their family on the West Side near Union Park. The family's church is St. Michael's."
+     "She was born about 1839 in Holstein and came to Chicago about 1855. She keeps house for her husband Jacob and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Wabash Avenue and along the street. The family's church is St. Michael's."
     ]
    }
   },

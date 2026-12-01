@@ -121,7 +121,10 @@ export const bandOfAge = (age) => (age === WRITTEN ? ADULTS : gradeOfLevel(age))
 
 // T-2631: `plateFor(row)` gives a credited picture of the route's stops, or null; `kept(row)`
 // says the visitor holds this outing's keepsake.
-export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor = () => null, kept = () => false, preferredMode = () => null, modeNote = () => '', choice = readingChoice() }) {
+// The owner, 2026-11-30 ("if you're 18+ in settings you see and can do the 18+ jaunt"): `allowed(row)`
+// says whether a telling may be listed now. It is asked on every redraw, so picking the 18+ age
+// lists the 18+ tellings at once, without the catalog being shown again.
+export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor = () => null, kept = () => false, preferredMode = () => null, modeNote = () => '', choice = readingChoice(), allowed = () => true }) {
   const scroll = root.closest('.welcome-region') || root;
   const modes = new Map(), estimates = new Map(), open = new Set();
   let query = '', family = '', offset = 0, savedScroll = 0, focusKey = null;
@@ -130,6 +133,7 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
   const picked = () => choice.get().map(bandOfAge).filter(Boolean);
   choice.subscribe(() => { if (list?.isConnected !== false && grades) { offset = 0; windowRows(); } });
   let rows = [], list, search, pills, grades, listens, clear, previous, more;
+  const seen = () => rows.filter((row) => allowed(row));
   const node = (tag, text = '', cls = '') => {
     const el = document.createElement(tag); el.textContent = text; el.className = cls; return el;
   };
@@ -260,10 +264,10 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     // T-2944/T-3584: ranked first, then by group, featured first within each (jauntOrder); no second sort here.
     // T-3629: one telling of each jaunt, the picked grade's where it has one.
     // T-3735: the Listen picks judge the telling for the reader's ages, not one in its place.
-    const matches = listTellings(rows, { query, group: family, bands: picked(), listen: [...listen] });
+    const matches = listTellings(seen(), { query, group: family, bands: picked(), listen: [...listen] });
     offset = Math.min(offset, Math.max(0, Math.floor((matches.length - 1) / WINDOW_SIZE) * WINDOW_SIZE));
     list.replaceChildren(...matches.slice(offset, offset + WINDOW_SIZE).map(row => card(row, 'all')));
-    if (!matches.length) list.append(node('p', rows.length ? 'No matching outings.' : 'No jaunts are available yet. You can explore on your own.', 'jaunt-empty'));
+    if (!matches.length) list.append(node('p', seen().length ? 'No matching outings.' : 'No jaunts are available yet. You can explore on your own.', 'jaunt-empty'));
     list.querySelector('.jaunt-empty')?.setAttribute('role', 'listitem');
     previous.hidden = offset === 0; more.hidden = offset + WINDOW_SIZE >= matches.length;
     clear.hidden = !query.trim() && !family && !listen.size;

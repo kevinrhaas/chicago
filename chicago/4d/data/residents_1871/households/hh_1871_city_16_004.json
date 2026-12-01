@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Salesman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in the North of Ireland and came to Chicago about 1857. He works as a salesman, and the household lives in the city's outer streets. The family's church is St. James's."
+     "He was born about 1844 in the North of Ireland and came to Chicago about 1857. He works as a salesman, and the household lives in the city's outer streets. On a working day he goes down town to a boot and shoe store on Madison Street. The family's church is St. James's."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Real estate dealer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in the Rhine Province of Prussia and came to Chicago about 1868. He works as a real estate dealer, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is St. Michael's."
+     "He was born about 1820 in the Rhine Province of Prussia and came to Chicago about 1868. He works as a real estate dealer, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a law office on Adams Street. The family's church is St. Michael's."
     ]
    }
   },

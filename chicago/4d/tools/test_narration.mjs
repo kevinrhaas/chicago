@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -753,6 +753,62 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(t.greet('m'), true, 'a greeting is answered');
     assert.equal(el1.src, 'https://media.test/narration/g.mp3');
   }
+}
+
+// ---- trims (the owner, 2026-11-30: the battle ends before the Wau-Bun sentence) ---------------
+{
+  // A 64 kbit/s, 44.1 kHz mono MPEG-1 Layer III frame is 208 or 209 bytes and 1152 samples.
+  const frame = (pad, fill) => { const f = Buffer.alloc(208 + pad, fill); f[0] = 0xff; f[1] = 0xfb; f[2] = 0x50 | (pad << 1); f[3] = 0xc4; return f; };
+  const info = frame(0, 0); info.write('Info', 4 + 17, 'latin1');
+  const id3 = Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 5, 1, 2, 3, 4, 5]);
+  const frames = Array.from({ length: 100 }, (_, i) => frame(i % 2, i + 1));
+  const whole = Buffer.concat([id3, info, ...frames]);
+  const cut = cutMp3(whole, 1.0);
+  const keep = Math.ceil(1.0 * 44100 / 1152);
+  assert.equal(cut.length, frames.slice(0, keep).reduce((n, f) => n + f.length, 0), 'cut on whole frames, the tag and the Info frame dropped');
+  assert.equal(cut[3], 0xc4); assert.equal(cut[4], 1, 'the first audio frame leads');
+  assert.throws(() => cutMp3(whole, 10), /shorter/, 'a cut past the end is refused');
+  assert.throws(() => cutMp3(Buffer.from('not an mp3 at all'), 1), /not an MPEG-1/);
+
+  const trims = loadTrims();
+  for (const [k, t] of trims) {
+    const [jid] = k.split('/');
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jaunts', `${jid}.json`), 'utf8'));
+    const side = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars', doc.scene, 'jaunts', `${jid}.json`), 'utf8'));
+    const s = narrationScripts(side).find(s => `${s.part}:${s.id}` === t.part);
+    assert.ok(s, `${k}: the trimmed script exists`);
+    assert.notEqual(sha(s.text), t.from_text_sha256, `${k}: a trim stands for new words, not the old ones`);
+  }
+  for (const id of ['battle-of-fort-dearborn', 'battle-of-fort-dearborn-grades-3-5', 'battle-of-fort-dearborn-grades-9-10', 'battle-of-fort-dearborn-grades-11-12', 'battle-of-fort-dearborn-adults']) {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1812/jaunts', `${id}.json`), 'utf8'));
+    assert.ok(!/Wau-Bun|Heald 'grave injustice'|unfair to Captain Heald/.test(doc.endings.map(e => e.text).join(' ')),
+      `${id}: the closing ends on the story, before the Wau-Bun sentence (the owner, 2026-11-30)`);
+  }
+
+  // A listed script is cut from its source clip, never voiced; no source, no spend.
+  const config = { version: 1, model_id: 'm', output_format: 'mp3_44100_64', voice_settings: {}, narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA' } }, voices: {}, jaunts: [] };
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const oldWords = 'Old words. And a last line.', newWords = 'Old words.';
+  const script = { part: 'ending', id: 'e', speaker: NARRATOR, text: newWords, jaunt: 'j', scene: '1812', text_sha256: sha(newWords),
+    spoken: newWords, spoken_sha256: sha(newWords), directed: false, narrator: 'essayist', key: clipKey(sha(newWords), NARRATOR, 'essayist') };
+  const map = new Map([['j/ending:e', { jaunt: 'j', part: 'ending:e', from_text_sha256: sha(oldWords), end_s: 1 }]]);
+  const none = plan([script], config, { version: 1, clips: {} }, null, map);
+  assert.deepEqual([none.todo.length, none.trim.length, none.chars], [0, 0, 0], 'no source clip: skipped, nothing voiced');
+  assert.match(none.skipped[0].reason, /source clip/);
+  const source = { text_sha256: sha(oldWords), file: 'narration/old.mp3', bytes: whole.length, sha256: sha(whole), settings_sha256: v.settings_sha256,
+    voice_id: 'AAAAAAAAAAAAAAAAAAAA', voice: 'AAAAAAAAAAAAAAAAAAAA', model_id: 'm', output_format: 'mp3_44100_64', speaker: NARRATOR, narrator: 'essayist', generated: 'then' };
+  const index = { version: 1, clips: { [clipKey(sha(oldWords), NARRATOR, 'essayist')]: source } };
+  const p = plan([script], config, index, null, map);
+  assert.deepEqual([p.todo.length, p.trim.length, p.chars], [0, 1, 0], 'a source clip: one trim, no characters');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'trim-'));
+  const served = async url => ({ ok: String(url).endsWith('narration/old.mp3'), status: 200, arrayBuffer: async () => whole });
+  const { index: next, made } = await trimClips(p.trim, index, out, { fetcher: served, base: 'https://media.test/', now: () => 'now' });
+  const clip = next.clips[script.key];
+  assert.equal(made.length, 1); assert.equal(clip.text_sha256, sha(newWords)); assert.equal(clip.trimmed_from, 'narration/old.mp3');
+  assert.equal(clip.bytes, fs.readFileSync(path.join(out, clip.file)).length);
+  assert.equal(clipFor(next, sha(newWords), NARRATOR, 'essayist'), clip, 'the app finds the cut clip by the new words');
+  assert.deepEqual(plan([script], config, next, null, map).trim, [], 'once made, it is current');
+  fs.rmSync(out, { recursive: true, force: true });
 }
 
 console.log('NARRATION PASS — one script for app and voicer, keyed by its words; only changed words or voices are voiced; the index only grows; the player follows, queues, ducks and stops on mute, and says who is speaking and how loud');

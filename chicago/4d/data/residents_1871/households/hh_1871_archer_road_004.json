@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Freight handler",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1822 in New Hampshire. He works as a freight handler, and the household lives on the South Branch near Archer Road. The family's church is Second Presbyterian."
+     "He was born about 1822 in New Hampshire. He works as a freight handler, and the household lives on the South Branch near Archer Road. On a working day he goes down town to a wholesale grocer's on Lake Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -255,6 +260,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in New Hampshire. He lives at home and works as an errand boy."
+     "He was born about 1854 in New Hampshire. He lives at home and works as an errand boy. On a working day he goes down town to a hardware store on Lake Street."
     ]
    }
   },
@@ -403,6 +413,11 @@
      "label": "Work",
      "value": "Hod carrier",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -412,7 +427,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in Michigan. He boards with the Bradley household and works as a hod carrier."
+     "He was born about 1842 in Michigan. He boards with the Bradley household and works as a hod carrier. On a working day he goes down town to a wholesale grocer's on Lake Street."
     ]
    }
   }

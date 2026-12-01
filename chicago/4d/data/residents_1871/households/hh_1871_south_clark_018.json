@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Württemberg and came to Chicago about 1854. She keeps house for her husband Christian and their family on the South Side near Clark Street. The family's church is St. Michael's."
+     "She was born about 1822 in Württemberg and came to Chicago about 1854. She keeps house for her husband Christian and their family on the South Side near Clark Street. On a weekday afternoon she goes down town to the stores, to a jeweller's on Washington Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -329,6 +329,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +343,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to a boot and shoe store on Lake Street."
     ]
    }
   }

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A printing office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in Maine and came to Chicago about 1845. He works as a printer, and the household lives in the city's outer streets. The family's church is Second Presbyterian."
+     "He was born about 1824 in Maine and came to Chicago about 1845. He works as a printer, and the household lives in the city's outer streets. On a working day he goes down town to a printing office on LaSalle Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Illinois and born in Chicago."
+     "She was born about 1854 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a jeweller's on Clark Street and along the street."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to a drug store on Dearborn Street."
     ]
    }
   },

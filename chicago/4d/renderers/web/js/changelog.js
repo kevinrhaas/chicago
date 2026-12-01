@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3439, ts: '2026-12-01T00:54:09.284Z', date: 'Nov 30, 2026, 6:54 PM CT', title: 'More natural faces, hands, footsteps and hair', kind: 'feature',
+    items: [
+      'Nearby greetings gain a restrained smile, with coordinated brows, cheeks and mouth for other expressions.',
+      'Carrying thumbs and drivers’ fingers bend more naturally; planted shoes keep their direction through turns.',
+      'Short hairstyles blend their scalp undercoat with their existing strand colour.',
+    ] },
+  { v: 3438, ts: '2026-11-30T23:47:36.253Z', date: 'Nov 30, 2026, 5:47 PM CT', title: 'Console: Live, Dev or Both', kind: 'feature',
+    items: [
+      'A switch at the top of the console shows the live site\'s numbers, the dev preview\'s, or both.',
+      'Each visit now records which site it came from.',
+    ] },
+  { v: 3437, ts: '2026-11-30T22:36:40.133Z', date: 'Nov 30, 2026, 4:36 PM CT', title: 'Cloud play has a second cloud to draw on', kind: 'improvement',
+    items: [
+      'When no Google graphics machine is free near Chicago, play starts on one in Ohio instead.',
+      'Two players can now be in the cloud at once.',
+    ] },
   { v: 3436, ts: '2026-11-30T21:00:27.892Z', date: 'Nov 30, 2026, 3:00 PM CT', title: 'Google sign-in names chicago.polecat.live', kind: 'improvement',
     items: [
       'Signing in with Google or Microsoft now happens on chicago.polecat.live, not a firebaseapp.com project address.',

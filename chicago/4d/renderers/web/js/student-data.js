@@ -30,7 +30,7 @@ export const ACCOUNT_ROWS = Object.freeze(['visits', 'bugs']);
 
 /** Trees under users/<uid>/: T-3777's cloud save (js/cloud-save.js CLOUD_PARTS), and T-3778's
  * note of the class a student is in. */
-export const ACCOUNT_TREES = Object.freeze({ users: Object.freeze(['notebook', 'metfound', 'settings', 'classes']) });
+export const ACCOUNT_TREES = Object.freeze({ users: Object.freeze(['notebook', 'metfound', 'settings', 'classes', 'routes']) });
 /** T-3778: records in classes/ the account wrote or owns (js/classes.js § deleteClassData):
  * a student's member rows and hand-ins, and every class it teaches with its code. */
 export const ACCOUNT_CLASSES = Object.freeze(['classes', 'codes']);

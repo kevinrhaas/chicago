@@ -408,6 +408,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +422,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1846 in County Kilkenny, Ireland. He boards with the Hennessy household and works as a laborer."
+     "He was born about 1846 in County Kilkenny, Ireland. He boards with the Hennessy household and works as a laborer. On a working day he goes down town to a shop on Wabash Avenue."
     ]
    }
   }

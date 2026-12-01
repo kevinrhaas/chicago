@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1816 in County Kerry, Ireland and came to Chicago about 1861. He works as a policeman, and the household lives on the West Side by the river, near Canal Street. The family's church is Holy Family."
+     "He was born about 1816 in County Kerry, Ireland and came to Chicago about 1861. He works as a policeman, and the household lives on the West Side by the river, near Canal Street. On a working day he goes down town to a wholesale grocer's on Fifth Avenue. The family's church is Holy Family."
     ]
    }
   },

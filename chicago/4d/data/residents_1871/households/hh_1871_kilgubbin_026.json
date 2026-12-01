@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Insurance agent",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A real estate office on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1833 in County Waterford, Ireland and came to Chicago about 1853. He works as a insurance agent, and the household lives by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "He was born about 1833 in County Waterford, Ireland and came to Chicago about 1853. He works as a insurance agent, and the household lives by the North Branch near Kinzie Street. On a working day he goes down town to a real estate office on State Street. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in County Waterford, Ireland and came to Chicago about 1853. She keeps house for her husband Dennis and their family by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "She was born about 1835 in County Waterford, Ireland and came to Chicago about 1853. She keeps house for her husband Dennis and their family by the North Branch near Kinzie Street. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Fifth Avenue and along the street. The family's church is Holy Family."
     ]
    }
   },

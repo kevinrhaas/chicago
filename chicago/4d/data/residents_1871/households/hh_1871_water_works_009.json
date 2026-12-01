@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Physician",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in Baden and came to Chicago about 1849. He works as a physician, and the household lives on the North Side near the Water Works. The family's church is St. Michael's."
+     "He was born about 1844 in Baden and came to Chicago about 1849. He works as a physician, and the household lives on the North Side near the Water Works. On a working day he goes down town to a clothing store on Lake Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in Baden and came to Chicago about 1849. She keeps house for her husband Carl and their family on the North Side near the Water Works. The family's church is St. Michael's."
+     "She was born about 1844 in Baden and came to Chicago about 1849. She keeps house for her husband Carl and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a drug store on Dearborn Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

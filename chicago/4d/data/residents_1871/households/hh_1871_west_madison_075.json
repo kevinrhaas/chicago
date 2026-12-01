@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Hesse and came to Chicago about 1861. He lives at home and works as a clerk."
+     "He was born about 1856 in Hesse and came to Chicago about 1861. He lives at home and works as a clerk. On a working day he goes down town to a dry goods store on State Street."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Monroe Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Hesse and came to Chicago about 1861. He lives at home and works as a clerk."
+     "He was born about 1857 in Hesse and came to Chicago about 1861. He lives at home and works as a clerk. On a working day he goes down town to a drug store on Monroe Street."
     ]
    }
   },

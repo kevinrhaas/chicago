@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Brewer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Prussia and came to Chicago about 1854. He works as a brewer, and the household lives on the West Side near DeKoven Street. The family's church is St. Michael's."
+     "He was born about 1821 in Prussia and came to Chicago about 1854. He works as a brewer, and the household lives on the West Side near DeKoven Street. On a working day he goes down town to a dry goods store on Madison Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Prussia and came to Chicago about 1854. She keeps house for her husband Ludwig and their family on the West Side near DeKoven Street. The family's church is St. Michael's."
+     "She was born about 1825 in Prussia and came to Chicago about 1854. She keeps house for her husband Ludwig and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Randolph Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
