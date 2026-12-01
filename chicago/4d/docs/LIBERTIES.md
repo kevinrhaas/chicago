@@ -47617,10 +47617,18 @@ hip; the stone is rock-faced. **The pointed roof** is stood on a 6.0 m corner bl
 together, 0.45 m proud), because through the camera its apex stands over v about 3-4 m, not over the middle of a 4.05 m
 pavilion; the plate draws the pavilion's own face 4.05 m wide and a step to the window bay that the record no longer
 has, and its end pitch is held at K05's slated 65 degrees where the plate's is steeper. **Still not built, and named
-open in the match record:** the chamber storey's one light over the three; the two gabled dormers on the pointed roof's faces (street and south: K01's hipped crown
-carries no dormer), so the street face has one dormer where the plate has two; the pointed roof's apex about 0.8 m
+open in the match record:** the chamber storey's one light over the three; the pointed roof's apex about 0.8 m
 behind the plate's; the step at the pavilion's north edge. The stoop, the north and rear faces' fabric and the
 unbuilt plan projections stand as above.
+
+**The pointed roof's own dormers (T-3791, 2026-12-01).** K01's hipped crown now carries dormers on its own faces
+(`mansard.crown.dormers`), and the plate's two are built: a gabled dormer on the street end over the window bay (v
+3.65 m) and one on the south side beside the stack (u 23.4 m), each rising from the crown's cornice, placed through the
+plate's camera (both render within its 26 px rms). Read off the plate at the faces' scale: their places, their sash
+heights (1.5 m and 1.6 m) and their pediments' apex heights. **Invented:** their sash widths (1.0 m and 0.9 m) and
+surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader),
+and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it
+(the crown's mass, still open above, stands its hips where the plate's do not).
 **Covers:** `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_front_m`, `hanford_house_2008_calumet.as_mapped_1904.form.wall_thickness_side_m`, `hanford_house_2008_calumet.as_mapped_1904.form.service_wall_brick`, `hanford_house_2008_calumet.as_mapped_1904.form.roof_pitch_deg`, `hanford_house_2008_calumet.as_mapped_1904.form.eave_overhang_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_tread_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stair_landing_depth_m`, `hanford_house_2008_calumet.as_mapped_1904.form.stoop_width_m`, `hanford_house_2008_calumet.as_mapped_1904.form.north_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rear_bays`, `hanford_house_2008_calumet.as_mapped_1904.form.rainwater`, `hanford_house_2008_calumet.as_mapped_1904.form.window_kit`, `hanford_house_2008_calumet.as_mapped_1904.form.yard`
 **Ticket:** T-3790 (piece 1 of T-1940, the X02 package of T-1837).
 **Review:** `docs/RESEARCH/k01-2008-calumet-3790/README.md`.

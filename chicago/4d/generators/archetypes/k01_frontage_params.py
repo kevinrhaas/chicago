@@ -994,7 +994,7 @@ def _mansard_crown(c: dict, m: dict, bays: tuple, depth: float, width: float, ea
         raise ParamError(f"mansard.crown.overhang_m {co}: past the main cornice's {overhang} m, by at most 0.5 m "
                          f"(an equal one would lay the two fascias in one plane on the corner)")
     if c.get("form", "mansard") == "hip":
-        return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang)
+        return _hip_crown(c, m, bay, proud, a, b, cd, co, depth, eave, overhang, chimneys)
     if c.get("form", "mansard") != "mansard":
         raise ParamError(f"mansard.crown.form {c.get('form')!r}: mansard or hip")
     bulge = float(c.get("bulge", m["bulge"]))
@@ -1142,7 +1142,7 @@ def _front_crown(c: dict, m: dict, depth: float, width: float, eave: float, pitc
 
 
 def _hip_crown(c: dict, m: dict, bay: dict, proud: float, a: float, b: float, cd: float, co: float,
-               depth: float, eave: float, overhang: float) -> dict:
+               depth: float, eave: float, overhang: float, chimneys=()) -> dict:
     """T-2465: a crown that is a steep hip and not a mansard — 1637's wing in its engraving,
     under its own hipped roof as high as the main one, a stack at its ridge. Its plan is the
     mansard crown's (the pavilion's face and junctions, `depth_m` back into the main roof,
@@ -1243,14 +1243,100 @@ def _hip_crown(c: dict, m: dict, bay: dict, proud: float, a: float, b: float, cd
             raise ParamError(f"mansard.crown.finial.form {form!r}: turned (the default) or cross")
         fn = {"height_m": float(fn["height_m"]), "radius_m": float(fn["radius_m"]),
               **({"form": form} if form != "turned" else {})}
+    # T-3791: gabled or round-headed dormers on the crown's own slated faces (2008 Calumet's
+    # pointed roof in the 1883 plate: one on its street end over the window bay, one on its
+    # south side beside the stack)
+    ds = _hip_crown_dormers(c.get("dormers") or [], x1 - cd - co, x1 + co, -b - co, -a + co, side, end,
+                            back_pitch, rise, si or ci, chimneys)
     return {"over_bay": bay["id"], "form": "hip", "x0": round(x1 - cd, 4), "x1": round(x1, 4),
             "z0": round(-b, 4), "z1": round(-a, 4), "pitch_deg": side, "end_pitch_deg": end,
+            **({"dormers": ds} if ds else {}),
             "overhang_m": co, "ridge_m": round(E + rise, 4), **({"side_inset_m": si} if si else {}),
             **({"cheek_inset_m": ci, "depth_m": cd} if ci else {}),
             **({"point": True, "back_pitch_deg": back_pitch} if point else {}),
             "ridge_x_m": (round(back, 4), round(apex, 4)),
             **({"attic_m": attic, "eave_m": round(E, 4)} if attic else {}),
             **({"finial": fn} if fn else {})}
+
+
+#: T-3791: the faces of a hipped crown a dormer may stand on: its fascia's side of the plan
+#: (X1 the street end, Z1 the south side, Z0 the north) and which pitch it is slated at
+HIP_CROWN_DORMER_FACES = ("street", "south", "north")
+
+
+def _hip_crown_dormers(entries, X0: float, X1: float, Z0: float, Z1: float, side: float, end: float,
+                       back: float, rise: float, inset: float, chimneys) -> list:
+    """T-3791: dormers on a hipped crown's slated faces — 2008 Calumet's pointed roof, which
+    the 1883 Inland Architect plate draws with a gabled dormer on its street end (over the
+    window bay) and one on its south side. Each is the lower-face dormer's construction
+    (`_round_dormer`, a gable or round head) on the crown's straight face: its face
+    `face_setback_m` in from the crown's fascia, `along_m` its centre along that face (v on
+    the street end, u on a side), and its body run back until its head is buried. The crown
+    is four planes over its fascia's rectangle X0..X1 by Z0..Z1 (the back at `back`, the
+    street end at `end`, the sides at `side` degrees), so a dormer stands on its face only
+    where that face is the lowest of the four: every corner of its outline, 0.3 m out past
+    its cheeks, must meet its own face before a hip, and its body's back must stand under
+    all four. Its head stays 0.3 m under the crown's ridge or point."""
+    if not entries:
+        return []
+    if inset:
+        raise ParamError("mansard.crown.dormers stand on a crown slated from its fascia's edge "
+                         "(no side_inset_m or cheek_inset_m)")
+    tan = {k: math.tan(math.radians(x)) for k, x in (("back", back), ("end", end), ("side", side))}
+
+    def heights(u, z):   # each plane's height over the crown's eave at (u, z)
+        return {"back": (u - X0) * tan["back"], "street": (X1 - u) * tan["end"],
+                "south": (Z1 - z) * tan["side"], "north": (z - Z0) * tan["side"]}
+
+    def at(face, c, inward, lat):   # (u, z) of a point `inward` from the face's fascia, `lat` along it
+        if face == "street":
+            return X1 - inward, c + lat
+        return c + lat, (Z1 - inward if face == "south" else Z0 + inward)
+
+    out, rects = [], []
+    for i, e in enumerate(entries):
+        what = f"mansard.crown.dormers[{i}]"
+        face = e.get("face")
+        if face not in HIP_CROWN_DORMER_FACES:
+            raise ParamError(f"{what}.face {face!r}: one of {', '.join(HIP_CROWN_DORMER_FACES)}")
+        ft = tan["end"] if face == "street" else tan["side"]
+        d = _round_dormer(e, what, rise / ft)
+        if d["head"] not in ("gable", "round") or "over_curb" in d:
+            raise ParamError(f"{what}.head {d['head']!r}: a crown's dormer is gabled or round-headed")
+        along = float(e["along_m"])
+        c = -along if face == "street" else along   # its centre in the K01 frame's z or u
+        r = d["width_m"] / 2
+        foot = d["face_setback_m"] * ft
+        top = foot + d["sill_m"] + d["head_m"]
+        if top > rise - 0.3:
+            raise ParamError(f"{what}: its head {top:.2f} m over the crown's eave is not 0.3 m under its "
+                             f"{rise:.2f} m point")
+        eaves = top if d["head"] == "round" else \
+            foot + d["sill_m"] + d["sash_height_m"] + d["surround_m"] + d.get("frieze_m", 0.0)
+        # its outline, 0.3 m out past each cheek, meets its own face before a hip
+        for lat, y in ((-r - 0.3, foot), (r + 0.3, foot), (-r - 0.3, eaves), (r + 0.3, eaves),
+                       (-0.3, top), (0.3, top)):
+            h = heights(*at(face, c, y / ft, lat))
+            if min(v for k, v in h.items() if k != face) < y - 1e-9:
+                raise ParamError(f"{what}.along_m {along}: it crosses the crown's hip (0.3 m clear of its cheeks)")
+        # its body runs back until its head is 0.3 m inside its own face, under the other three
+        bk = top / ft + 0.3
+        for lat, y in ((-r, eaves), (r, eaves), (0.0, top)):
+            if min(heights(*at(face, c, bk, lat)).values()) < y + 0.05:
+                raise ParamError(f"{what}: run back {bk:.2f} m to bury its head, it stands out of the crown")
+        (u0, z0), (u1, z1) = at(face, c, 0.0, -r), at(face, c, bk, r)
+        rect = (min(u0, u1), max(u0, u1), min(z0, z1), max(z0, z1))
+        for j, q in enumerate(rects):
+            if rect[0] < q[1] + 0.3 and q[0] - 0.3 < rect[1] and rect[2] < q[3] + 0.3 and q[2] - 0.3 < rect[3]:
+                raise ParamError(f"{what}: within 0.3 m of mansard.crown.dormers[{j}]")
+        for ch in chimneys:
+            sx, sz = ch["plan_m"]
+            if rect[0] < ch["u_m"] + sx / 2 and ch["u_m"] - sx / 2 < rect[1] and \
+                    rect[2] < -ch["v_m"] + sz / 2 and -ch["v_m"] - sz / 2 < rect[3]:
+                raise ParamError(f"{what}: a chimney stands in its body")
+        rects.append(rect)
+        out.append(dict(d, face=face, along_m=along, foot_m=round(foot, 4), back_m=round(bk, 4)))
+    return out
 
 
 def mansard_cover(m: dict, depth: float, width: float, eave: float, pitch: float, overhang: float):
