@@ -48688,7 +48688,8 @@ door's end of the front and its stoop, the face brick's colours, the chimneys, t
 and the open front yard with its flagged walk. The north arm stands 2.5 m out, the flank step's most,
 0.17 m short of the sheet; the canted bay is the kit's 3.7 m by 1.1 m, about 0.4 m further out than
 the sheet's. The arms are flat-topped under the main cornice; a cross plan of the period may have
-carried gables over its arms, which K01 cannot raise off a K08 projection.
+carried gables over its arms, which K01 cannot raise off a K08 projection. The arms' sashes stand at even places along each arm's face, none on
+their short returns, and the north-west piece's north face carries a pair of 0.8 m sashes.
 **What is not built.** The small one-storey frame porch the sheet draws on the south arm's face:
 K08 hosts no projection on a projection. The figures printed against the arms' walls (the key's wall
 thicknesses) are not legible enough on this copy to read as a size. The 2½-storey brick stable on
@@ -48700,6 +48701,7 @@ raise gables over side projections may re-roof the arms.
 **Ticket:** T-3935 (piece 1 of T-3841).
 **Review:** `docs/RESEARCH/k01-1623-indiana-3935/README.md`.
 **Recorded:** 2026-12-01 (T-3935).
+
 ### L-1871-greene-clark-refinements-3918 — Field & Leiter, the Palmer House and the Second Presbyterian Church re-read from their photographs: what the pictures do not say
 
 **Decision:** the owner, 2026-11-30, choosing from the 1871 pictures he shared: rebuild the Palmer House and Field, Leiter & Co. to their photographs and build the Second Presbyterian Church from its photograph and its 1866 lithograph (T-3918). This entry adds to L-1871-downtown-landmarks-3688, which stands for both stores except where this replaces it.
