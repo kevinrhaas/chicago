@@ -54,9 +54,7 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   assert.deepEqual([...SETTINGS_SECTIONS], ['settings', 'whatsnew']);
   assert.match(html, /<nav class="set-tabs" id="settings-tabs" role="tablist" aria-label="Settings" hidden><\/nav>/,
     'the bar is on the page, empty until settings-app.js draws it');
-  // The mouse-sensitivity row is on the Look tab.
-  const controls = settingsHtml.slice(settingsHtml.indexOf('id="s-look"'));
-  assert(controls.indexOf('id="s-look-speed"') > 0 && controls.indexOf('id="s-look-speed"') < controls.indexOf('<h4>Movement</h4>'));
+  // The mouse-sensitivity row (on Display; see the order check below).
   assert.match(settingsHtml, /<input type="range" id="s-look-speed" min="0\.2" max="3" step="0\.1"/);
   const kept = ['s-units', 's-fov', 'v-fov', 's-road-aid', 'v-road-aid', 's-brightness', 'v-brightness',
     's-detail', 's-quality', 's-governor', 's-antialias', 'governor-line', 'device-line', 'pacing-read', 's-pacing-read',
@@ -71,9 +69,10 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) ?? []).length, 1, `#${id} is on the page once`);
     assert(settingsHtml.includes(`id="${id}"`), `#${id} is in Settings`);
   }
-  // Display holds light or dark, text size, brightness, field of view and road visibility, in that order.
+  // Display holds light or dark, text size, brightness, field of view, mouse sensitivity (out of
+  // Expert's Look tab, the owner 2026-12-01) and road visibility, in that order.
   const display = settingsHtml.slice(settingsHtml.indexOf('id="s-display"'), settingsHtml.indexOf('id="s-machine"'));
-  const at = ['s-theme', 's-text-size', 's-brightness', 's-fov', 's-road-aid'].map((id) => display.indexOf(`id="${id}"`));
+  const at = ['s-theme', 's-text-size', 's-brightness', 's-fov', 's-look-speed', 's-road-aid'].map((id) => display.indexOf(`id="${id}"`));
   assert(at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])), `Display's rows in order: ${at}`);
   // Text size offers 100 % to 140 %, then 160 %, 180 % and 200 % (T-3671, WCAG 1.4.4), and only those.
   const sizes = [...settingsHtml.slice(settingsHtml.indexOf('id="s-text-size"')).matchAll(/<option value="([\d.]+)">(\d+) %<\/option>/g)].slice(0, TEXT_SCALES.length);

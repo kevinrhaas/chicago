@@ -1,0 +1,8 @@
+{
+  "title": "Mouse sensitivity is in Settings › Display for everyone",
+  "kind": "change",
+  "items": [
+    "The slider sits under Field of view, so it no longer needs Expert mode.",
+    "On a touch screen it reads Look sensitivity, as before."
+  ]
+}

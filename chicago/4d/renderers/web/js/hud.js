@@ -114,7 +114,7 @@ const DEFAULT_SETTINGS = {
   jauntsFollowChoice: false,
   // T-2653: a drag to look on a touch screen turns in steps (Move › Comfort).
   snapTurn: false,
-  // T-3563: Settings › Look › Mouse (on a touch screen, Look) sensitivity, a multiple of
+  // T-3563: Settings › Display › Mouse (on a touch screen, Look) sensitivity, a multiple of
   // the app's own turn rate (settings-app.js § LOOK_SPEED). 1 is Standard, the turn it always had.
   lookSpeed: 1,
   // T-2656: Settings › Display › Text size, the Navigator's text at 100-140 %.
