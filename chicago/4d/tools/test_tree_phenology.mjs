@@ -213,6 +213,50 @@ for (const key of ['arborvitae', 'column', 'globe', 'standard']) {
   }
 }
 
+// T-3930: a clipped crown carries its foliage over joined supporting wood,
+// rather than projecting branches onto the outer face as a bark cage. Check
+// actual tube overlap and the outer foliage band, independently of the growth
+// routine's chosen inset. The globe uses the reported Cunningham dimensions.
+const segmentDistance = (p, a, b) => {
+  const d = b.map((v, i) => v - a[i]);
+  const length2 = d.reduce((n, v) => n + v * v, 0);
+  const f = Math.max(0, Math.min(1,
+    p.reduce((n, v, i) => n + (v - a[i]) * d[i], 0) / Math.max(1e-20, length2)));
+  return { f, distance: Math.hypot(...p.map((v, i) => v - a[i] - f * d[i])) };
+};
+for (const key of ['arborvitae', 'column', 'globe', 'standard']) {
+  const plant = { ...YARD_PLANTS[key], form: 'yard_shrub',
+    ...(key === 'globe' ? { h: [1.08, 1.08], crownW: [1.19, 1.19] } : {}) };
+  for (const seed of [1, 29, 3866, 3930]) {
+    const t = buildTreeTemplate(plant, seed, 'near');
+    try {
+      const sk = t.skeleton, seen = [];
+      for (const b of sk.branches) {
+        assert(b.pts.length >= 2, `${key}/${seed}: a retained branch has a run`);
+        if (Math.hypot(...b.pts[0]) > 1e-6) {
+          let gap = Infinity;
+          for (const parent of seen) for (let j = 1; j < parent.pts.length; j++) {
+            const q = segmentDistance(b.pts[0], parent.pts[j - 1], parent.pts[j]);
+            const parentR = parent.rad[j - 1] * (1 - q.f) + parent.rad[j] * q.f;
+            gap = Math.min(gap, q.distance - parentR - b.rad[0]);
+          }
+          assert(gap <= 0.001, `${key}/${seed}: supporting branch joins wood (gap ${gap} m)`);
+        }
+        const samples = [...b.pts, ...b.pts.slice(1).map((p, i) =>
+          p.map((v, j) => (v + b.pts[i][j]) * 0.5))];
+        for (const p of samples) {
+          if (p[1] <= sk.baseY + sk.crownH * 0.12) continue;
+          const reach = Math.hypot(p[0] - sk.off[0], p[2] - sk.off[2]);
+          assert(reach <= sk.envR(p) * 0.85 + 1e-5,
+            `${key}/${seed}: supporting wood remains beneath the foliage`);
+        }
+        seen.push(b);
+      }
+    } finally { retire(t); }
+  }
+}
+console.log('PASS clipped supporting branches join existing wood beneath the outer foliage band');
+
 // Exercise the reported parcel's actual two plants through the real settings,
 // seasonal and fire/reset callers. Winter keeps the evergreen leaf masks.
 const yardDoc = JSON.parse(await readFile(new URL('../data/front_yards/1904.json', import.meta.url), 'utf8'));
