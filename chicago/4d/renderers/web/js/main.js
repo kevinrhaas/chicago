@@ -1975,7 +1975,13 @@ function cityHeard1871() {
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
-  onGesture: () => { void loadSound().then((sound) => sound?.sync()); } });
+  onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
+  // T-3922 (the owner, 2026-11-30, iPhone: "if I move to an app and back the audio ends … I can
+  // click listen and it still does not work"): every tap after the first wakes sound, and a tap
+  // that finds the context stuck makes a new one. Inside that tap the buses move to it and the
+  // voice under way follows, at the same moment in its clip.
+  onRenew: () => { api.sound?.sync(); api.narration?.renew?.(); },
+  onWake: () => { api.sound?.wake?.(); } });
 api.gesture = gesture;
 // T-3532: the arrival's explicit speaker control works while the scene is loading.
 // T-3571: the Navigator's MUTE ALL and MUTE MUSIC keys flip the same levels (sound-keys.js).

@@ -1,0 +1,9 @@
+{
+  "title": "Jaunt sound comes back after switching apps on iPhone",
+  "kind": "fix",
+  "items": [
+    "Narration pauses when you leave the page and carries on from the same moment when you come back.",
+    "If an iPhone leaves sound stuck after another app, the lock screen or a call, your next tap anywhere brings it back.",
+    "Listen always brings a silent voice back instead of stopping it."
+  ]
+}
