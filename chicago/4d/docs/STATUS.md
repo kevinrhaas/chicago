@@ -1,3 +1,7 @@
+## T-3930 — The 1871 house lots' gardens move in the wind (1 December 2026)
+
+The 1871 lot layer's garden rows, flower beds and bushes (T-3895, `lots-1871.js`) were the last planting in the city that stood still in a gust. They now take the 1835/1904 kitchen gardens' rooted wind (`garden-wind.js`) on the town's shared gust clock: each card's foot stays on the soil, the bend grows with height squared, bushes' tips move about half as freely as leaves, and Light keeps the bend without tip flutter. Fences, hedges, sheds, rigs and ground pieces are untouched. A hedge caught by the fire in winter now chars as the summer branch already did. `tools/test_lots_1871_wind.mjs` checks the per-vertex bend/tip byte, that only the three plant meshes are patched, and the Light switch. Unverified: no physical-GPU frame time was measured (the change adds vertex work only to the plant cards already drawn, inside the 130/95/60 m plant reach); the reach and 12 m redeal were not re-audited for popping.
+
 ## T-3924..T-3927 — 1871 neighbours read from the landmarks' own pictures (30 November 2026)
 
 The owner, 2026-11-30, asked for the buildings around the rebuilt landmarks to be inferred and photo-matched
