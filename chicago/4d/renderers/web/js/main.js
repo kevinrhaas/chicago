@@ -5001,7 +5001,7 @@ async function boot() {
   // (horse-railway-1871.js). Read without holding up the boot.
   api.horseRailway = null;
   if (String(YEAR) === '1871') {
-    import('./horse-railway-1871.js').then(({ mountHorseRailway1871 }) => mountHorseRailway1871({
+    import('./horse-railway-1871.js').then(({ mountHorseRailway1871, transitMap }) => mountHorseRailway1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
       detail: () => detailLevel,
       height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
@@ -5011,6 +5011,10 @@ async function boot() {
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       visitor: () => (walker.state.flying ? null : walker.state),
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
+    }).then((rail) => {
+      // T-3898: the lines, the omnibus runs and the departure points on the minimap and the Map
+      try { navigation.setTransit?.(transitMap(rail?.doc)); } catch (error) { problems.push(`transit map: ${error.message}`); }
+      return rail;
     })).then((rail) => { if (rail) { api.horseRailway = rail; scene3d.add(rail.group); } })
       .catch((error) => { problems.push(`horse railways: ${error.message}`); });
   }
@@ -9221,6 +9225,10 @@ async function boot() {
   const FLORA_SLICE_MS = 4;
   let stepFloraSpread = false;
 
+  // T-3553: whether something carried the visitor this frame (a crossing's boat, a team's seat,
+  // the helm, a saddle): the frame governor then keeps every frame's shadow fresh, because the
+  // horses, the teamster and the wagon beside the eye move with it (frame-governor.js).
+  let visitorCarried = false;
   function tick(floraBudget = FLORA_SLICE_MS, force = false) {
     // Keep visual simulation stable, but do not make a visitor crawl in direct
     // proportion to a slow renderer. At 2 fps the former 0.05 s clamp advanced
@@ -9284,18 +9292,20 @@ async function boot() {
     }
     if (heldStick) Object.assign(intent, heldStick);
     // T-3510: while a crossing runs, the visitor sits in the boat whatever the walk did.
-    crossings.holdVisitor(walker, WALK);
-    teamRide?.hold(walker, WALK);
+    visitorCarried = !!crossings.holdVisitor(walker, WALK);
+    if (teamRide?.hold(walker, WALK)) visitorCarried = true;
     // T-3612: the boat at the visitor's helm makes her way, the vessels sail and ride the water,
     // and the eye goes with the helm.
     api.pilot?.update(visualDt);
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
-    api.pilot?.hold(walker, WALK);
+    if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
-    api.riding?.hold(walker, WALK);
+    if (api.riding?.hold(walker, WALK)) visitorCarried = true;
+    // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
+    world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
     if (xrMode.presenting) xrMode.sync();
     // Before the render, after the walker: the near plane is a function of where
@@ -9584,7 +9594,7 @@ async function boot() {
       else if (!governor.shouldDraw(t)) return;
       applyGovernor();
       tick();
-      governor.frameDrawn(t, cameraMoved() || weakOverlook());
+      governor.frameDrawn(t, cameraMoved() || weakOverlook(), { carried: visitorCarried });
     } catch (err) {
       renderer.setAnimationLoop(null);
       if (bootController.readyAt === null) rejectFirstFrame(err);
