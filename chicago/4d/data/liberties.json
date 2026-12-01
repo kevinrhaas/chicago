@@ -82898,7 +82898,11 @@
         },
         {
           "label": "Still not built, and named\nopen in the match record",
-          "text": "the chamber storey's one light over the three; the two gabled dormers on the pointed roof's faces (street and south: K01's hipped crown carries no dormer), so the street face has one dormer where the plate has two; the pointed roof's apex about 0.8 m behind the plate's; the step at the pavilion's north edge. The stoop, the north and rear faces' fabric and the unbuilt plan projections stand as above."
+          "text": "the chamber storey's one light over the three; the pointed roof's apex about 0.8 m behind the plate's; the step at the pavilion's north edge. The stoop, the north and rear faces' fabric and the unbuilt plan projections stand as above. **The pointed roof's own dormers.** K01's hipped crown now carries dormers on its own faces (`mansard.crown.dormers`), and the plate's two are built: a gabled dormer on the street end over the window bay (v 3.65 m) and one on the south side beside the stack (u 23.4 m), each rising from the crown's cornice, placed through the plate's camera (both render within its 26 px rms). Read off the plate at the faces' scale: their places, their sash heights (1.5 m and 1.6 m) and their pediments' apex heights."
+        },
+        {
+          "label": "Invented",
+          "text": "their sash widths (1.0 m and 0.9 m) and surrounds, the street pediment's 60-degree pitch (K01's steepest for a dormer; the plate's reads steeper and broader), and the south one's place held 0.3 m clear of the crown's south-east hip, about 12 px west of where the plate draws it (the crown's mass, still open above, stands its hips where the plate's do not)."
         },
         {
           "label": "Covers",
