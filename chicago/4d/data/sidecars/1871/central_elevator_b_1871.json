@@ -1,0 +1,1059 @@
+{
+  "id": "central_elevator_b_1871",
+  "phase": "elevator_1871",
+  "name": "Illinois Central Elevator B",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/central_elevator_b_1871__elevator_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "harpers_weekly_1859_illinois_central_depot"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Built 1858 (Andreas vol. 2, pp. 374-375); standing after the fire (p. 373). The phase opens no earlier than 1866, the form the 1871 scene shows."
+  },
+  "change_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
+  "placement": {
+    "local_e": 1456.628,
+    "local_n": 132.691,
+    "rotation_deg": 92.29,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Beside A at the mouth on the railway's ground (Andreas vol. 2, p. 374), east of it as the engraving draws them; 'the Illinois Central elevator, just north of the once magnificent depot of the company', the one building left standing there (p. 739). Its spot along the bank, where T-3859 first set it, is the project's. Its river face is on the dock line 38 m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E 1456.63 N 132.69.",
+    "symbolic_location": "On the Illinois Central's ground at the mouth of the river, its south bank, east of A.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        21.48,
+        0
+      ],
+      [
+        21.48,
+        -12.0
+      ],
+      [
+        30.48,
+        -12.0
+      ],
+      [
+        30.48,
+        91.44
+      ],
+      [
+        0,
+        91.44
+      ]
+    ],
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2",
+      "harpers_weekly_1859_illinois_central_depot"
+    ],
+    "note": "'Elevator \"B\" is 100 by 300 feet on the ground' (Andreas vol. 2, p. 375). Its heights are the 1859 engraving's proportions to its 100-foot width (the shoulders' wall 16 m, the bin house 15 m wide to its eave at 34 m, its ridge 37 m, the small lantern on the ridge); the engraving was made ten years before the 1869 enlargement, so its length is Andreas's and its height the picture's. The engine house adjoins at its west end, on the land side."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "tint": {
+          "clapboard": [
+            0.42,
+            0.2,
+            0.14
+          ]
+        },
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Listed among the elevators remaining on 9 October 1871 (Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871')."
+        },
+        "blocks": [
+          {
+            "name": "the working floors and the shoulders' lean-to roofs over the bins' foot",
+            "box": [
+              0,
+              0,
+              30.48,
+              91.44
+            ],
+            "storeys": [
+              4.2,
+              11.8
+            ],
+            "wall": "clapboard_bare",
+            "trim": "wood_trim",
+            "confidence": "attested",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 10.971,
+              "eave": 0.45,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 9,
+                  "margin": 6.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.6,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 9,
+                  "margin": 5.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.2,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 7.62
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 5.3100000000000005
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 7.62
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 5.3100000000000005
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "the bin house and its cupola floors (garners, scales, the distributing floor)",
+            "box": [
+              7.64,
+              -0.25,
+              22.84,
+              91.69
+            ],
+            "z0": 16.0,
+            "storeys": [
+              5.9,
+              4.033,
+              4.033,
+              4.034
+            ],
+            "wall": "clapboard_bare",
+            "trim": "wood_trim",
+            "confidence": "attested",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.0,
+              "eave": 0.4,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8148500000000003
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8148500000000003
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8153
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8148500000000003
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8148500000000003
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8153
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 10,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  null,
+                  null,
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8153
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 10,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  null,
+                  null,
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.8153
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "the lantern on the ridge",
+            "box": [
+              13.64,
+              43.52,
+              16.84,
+              47.92
+            ],
+            "z0": 36.4,
+            "storeys": [
+              2.6
+            ],
+            "wall": "clapboard_bare",
+            "trim": "wood_trim",
+            "confidence": "attested",
+            "roof": {
+              "kind": "hip",
+              "h": 1.2,
+              "eave": 0.25,
+              "covering": "shingle"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 1.1,
+                    "hood": "none",
+                    "sill": 0.9
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 1.1,
+                    "hood": "none",
+                    "sill": 0.9
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 1.1,
+                    "hood": "none",
+                    "sill": 0.9
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 1.1,
+                    "hood": "none",
+                    "sill": 0.9
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "the engine house",
+            "box": [
+              21.48,
+              -12.0,
+              30.48,
+              0.0
+            ],
+            "storeys": [
+              6.0
+            ],
+            "wall": "brick_red",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "roof": {
+              "kind": "gable",
+              "h": 2.0,
+              "eave": 0.3,
+              "covering": "tin_dark",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.2,
+                    "sill": 1.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "a box car at the doors",
+            "box": [
+              32.28,
+              10.94,
+              35.08,
+              19.54
+            ],
+            "z0": 1.05,
+            "storeys": [
+              2.55
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "roof": {
+              "kind": "gable",
+              "h": 0.3,
+              "eave": 0.12,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "a box car at the doors",
+            "box": [
+              32.28,
+              41.42,
+              35.08,
+              50.02
+            ],
+            "z0": 1.05,
+            "storeys": [
+              2.55
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "roof": {
+              "kind": "gable",
+              "h": 0.3,
+              "eave": 0.12,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "a box car at the doors",
+            "box": [
+              32.28,
+              71.9,
+              35.08,
+              80.5
+            ],
+            "z0": 1.05,
+            "storeys": [
+              2.55
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "roof": {
+              "kind": "gable",
+              "h": 0.3,
+              "eave": 0.12,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              25.98,
+              -10.4
+            ],
+            "w": 1.8,
+            "d": 1.8,
+            "z0": 0.0,
+            "h": 30.0,
+            "material": "brick_wall",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              25.98,
+              -10.4
+            ],
+            "w": 2.1,
+            "d": 2.1,
+            "z0": 29.1,
+            "h": 0.5,
+            "material": "brick_wall",
+            "confidence": "reconstructed"
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              -1.5,
+              17.738,
+              -0.1,
+              18.838
+            ],
+            "z": [
+              2.2,
+              17.0
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.7,
+              17.538,
+              0.0,
+              19.038
+            ],
+            "z": [
+              17.0,
+              18.4
+            ],
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.5,
+              36.026,
+              -0.1,
+              37.126
+            ],
+            "z": [
+              2.2,
+              17.0
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.7,
+              35.826,
+              0.0,
+              37.326
+            ],
+            "z": [
+              17.0,
+              18.4
+            ],
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.5,
+              54.314,
+              -0.1,
+              55.414
+            ],
+            "z": [
+              2.2,
+              17.0
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.7,
+              54.114,
+              0.0,
+              55.614
+            ],
+            "z": [
+              17.0,
+              18.4
+            ],
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.5,
+              72.602,
+              -0.1,
+              73.702
+            ],
+            "z": [
+              2.2,
+              17.0
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.7,
+              72.402,
+              0.0,
+              73.902
+            ],
+            "z": [
+              17.0,
+              18.4
+            ],
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "line": [
+              [
+                33.68,
+                -18.0
+              ],
+              [
+                33.68,
+                109.44
+              ]
+            ],
+            "every": 0.9,
+            "w": 0.22,
+            "depth": 2.5,
+            "z": [
+              0.0,
+              0.14
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "line": [
+              [
+                33.68,
+                -18.0
+              ],
+              [
+                33.68,
+                109.44
+              ]
+            ],
+            "d": -0.72,
+            "w": 0.07,
+            "depth": 0.07,
+            "z": [
+              0.14,
+              0.26
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          },
+          {
+            "line": [
+              [
+                33.68,
+                -18.0
+              ],
+              [
+                33.68,
+                109.44
+              ]
+            ],
+            "d": 0.72,
+            "w": 0.07,
+            "depth": 0.07,
+            "z": [
+              0.14,
+              0.26
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              32.58,
+              11.34,
+              34.78,
+              19.14
+            ],
+            "z": [
+              0.32,
+              1.05
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              32.58,
+              41.82,
+              34.78,
+              49.62
+            ],
+            "z": [
+              0.32,
+              1.05
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              32.58,
+              72.3,
+              34.78,
+              80.1
+            ],
+            "z": [
+              0.32,
+              1.05
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          }
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                -0.2,
+                19.288,
+                13.5
+              ],
+              [
+                -0.2,
+                19.788,
+                13.5
+              ],
+              [
+                -7.5,
+                19.788,
+                4.2
+              ],
+              [
+                -7.5,
+                19.288,
+                4.2
+              ]
+            ],
+            "t": 0.35,
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                -0.2,
+                37.576,
+                13.5
+              ],
+              [
+                -0.2,
+                38.076,
+                13.5
+              ],
+              [
+                -7.5,
+                38.076,
+                4.2
+              ],
+              [
+                -7.5,
+                37.576,
+                4.2
+              ]
+            ],
+            "t": 0.35,
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                -0.2,
+                55.864,
+                13.5
+              ],
+              [
+                -0.2,
+                56.364,
+                13.5
+              ],
+              [
+                -7.5,
+                56.364,
+                4.2
+              ],
+              [
+                -7.5,
+                55.864,
+                4.2
+              ]
+            ],
+            "t": 0.35,
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                -0.2,
+                74.152,
+                13.5
+              ],
+              [
+                -0.2,
+                74.652,
+                13.5
+              ],
+              [
+                -7.5,
+                74.652,
+                4.2
+              ],
+              [
+                -7.5,
+                74.152,
+                4.2
+              ]
+            ],
+            "t": 0.35,
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          }
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "harpers_weekly_1859_illinois_central_depot"
+      ],
+      "note": "Illinois Central Elevator B, built by T-3946 (Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois Central Elevator B, J. & E. Buckingham, receiving from the Illinois Central R. R. and Canal, nominal capacity 1,600,000 bushels.). Its form is the picture's; the marine legs, the siding with its cars, and the engine house where no picture shows them are reconstructed, as the period's elevators had them. Its top stands 39.6 m. Liberty L-1871-grain-elevators-3946."
+    },
+    "wall_material": {
+      "value": "Weathered horizontal boarding on the timber cribbing, a shingle roof",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2",
+        "harpers_weekly_1859_illinois_central_depot"
+      ],
+      "note": "The engraving draws the gable ends in horizontal boards; the boarding's grey and the shingles are reconstructed. No iron cladding is attested for any elevator before the fire.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "grain_elevator",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois Central Elevator B, J. & E. Buckingham, receiving from the Illinois Central R. R. and Canal, nominal capacity 1,600,000 bushels."
+    },
+    "built": {
+      "value": 1858,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "'Two years later they built another, of equal size, which they called elevator \"B\"'; enlarged in 1869 'to a capacity of one million five hundred thousand bushels' (Andreas vol. 2, pp. 374-375)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "harpers_weekly_1859_illinois_central_depot",
+      "citation": "'Part of the Illinois Central Railroad Depot at Chicago', wood engraving, Harper's Weekly, 1859. Library of Congress Prints and Photographs Division, LOT 4429-I; reproduction LC-USZ62-65013 (b&w film copy negative); catalogue record 2006690201.",
+      "url": "https://www.loc.gov/item/2006690201/",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the form of the Central elevators: the shouldered bin house, its gable, the boarded gable ends and their windows",
+        "the engine-house stack before A's gable end and the lantern on B's ridge",
+        "the two elevators' relative heights and their proportions of height to width"
+      ],
+      "what_it_does_not_supply": [
+        "measured heights or B's 1871 length",
+        "the river faces, their marine legs and the tracks behind",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "ILLINOIS CENTRAL ELEVATOR B, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois Central Elevator B, J. & E. Buckingham, receiving from the Illinois Central R. R. and Canal, nominal capacity 1,600,000 bushels. 'Two years later they built another, of equal size, which they called elevator \"B\"'; enlarged in 1869 'to a capacity of one million five hundred thousand bushels' (Andreas vol. 2, pp. 374-375). It is built to the 1859 Harper's Weekly engraving of the Illinois Central's depot (Library of Congress LC-USZ62-65013). Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
+  "research_doc": "",
+  "review_required": false
+}

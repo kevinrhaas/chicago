@@ -106,7 +106,8 @@
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
@@ -735,7 +736,8 @@
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
@@ -954,7 +956,8 @@
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
@@ -1104,7 +1107,8 @@
             "cornice": {
               "kind": "bracketed",
               "proj": 1.0,
-              "brackets": 0.8
+              "brackets": 0.8,
+              "dentils": 0.3
             },
             "roof": {
               "kind": "mansard",
@@ -1444,7 +1448,7 @@
             "h": 7.0
           }
         ],
-        "note": "The fronts read off the C. R. Clark album's photograph of the store before the fire (the Newberry Library), its camera solved against the plan; the pavilions and the flagstaff also off the 1870 trade card (Edwards family photographs, the Newberry) and Andreas's engraving (vol. 2, p. 563), which draws a sixth storey the photograph does not show. 'Pure marble and iron' (Horace White, Andreas vol. 2, p. 734). The walls behind are not pictured.",
+        "note": "The fronts read off the C. R. Clark album's photograph of the store before the fire (the Newberry Library), its camera solved against the plan; the pavilions and the flagstaff also off the 1870 trade card (Edwards family photographs, the Newberry) and Andreas's engraving (vol. 2, p. 563), which draws a sixth storey the photograph does not show. 'Pure marble and iron' (Horace White, Andreas vol. 2, p. 734). The walls behind are not pictured. T-3949 detail pass: the dentil course under the cornice that the engraving and the photograph both show.",
         "sources": [
           "newberry_clark_prefire_field_leiter"
         ]

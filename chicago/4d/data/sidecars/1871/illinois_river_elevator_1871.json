@@ -1,0 +1,640 @@
+{
+  "id": "illinois_river_elevator_1871",
+  "phase": "elevator_1871",
+  "name": "Illinois River Elevator",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/illinois_river_elevator_1871__elevator_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Built 1865 (Andreas vol. 2, pp. 374-375); standing after the fire (p. 373). The phase opens no earlier than 1866, the form the 1871 scene shows."
+  },
+  "change_note": "Built T-3946 (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
+  "placement": {
+    "local_e": -78.489,
+    "local_n": -315.511,
+    "rotation_deg": 181.28,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "The Journal: across the river from the distilleries at the east end of Madison Street bridge stood the Oriental Mills, and 'if the fire crossed the river it would sweep the Illinois River elevator, the Eagle Iron Works, and perhaps the whole West Side' (Andreas vol. 2, p. 737); set north of the mills on the west bank, where T-3859 first set it. Its river face is on the dock line 38 m off the channel's centre on the 1871 plan's river (traced from Mitchell's 1870 map), its long side along the bank. The footprint's origin is local E -78.49 N -315.51.",
+    "symbolic_location": "The West Side, on the South Branch near the west end of Madison Street bridge.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        11.29,
+        0
+      ],
+      [
+        11.29,
+        -8.0
+      ],
+      [
+        18.29,
+        -8.0
+      ],
+      [
+        18.29,
+        24.38
+      ],
+      [
+        0,
+        24.38
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "No picture of it is known. Its 60 by 80 feet are reconstructed from its 200,000 bushels, its form and heights the Central elevators' as the 1859 engraving draws them. It took its grain from the canal boats only, so its siding is the dock's tramway rather than a railway's. The engine house adjoins at its north end, on the land side."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "reconstructed",
+        "tint": {
+          "clapboard": [
+            0.42,
+            0.2,
+            0.14
+          ]
+        },
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Listed among the elevators remaining on 9 October 1871 (Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871')."
+        },
+        "blocks": [
+          {
+            "name": "the working floors and the shoulders' lean-to roofs over the bins' foot",
+            "box": [
+              0,
+              0,
+              18.29,
+              24.38
+            ],
+            "storeys": [
+              4.2,
+              5.3
+            ],
+            "wall": "clapboard_bare",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 7.875,
+              "eave": 0.45,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 3,
+                  "margin": 6.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.6,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 5.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.2,
+                    "h": 2.8,
+                    "sill": 0.6,
+                    "hood": "none"
+                  },
+                  null
+                ]
+              },
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 4.5725
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 2.385
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 4.5725
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 2.385
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "the bin house and its cupola floors (garners, scales, the distributing floor)",
+            "box": [
+              4.645,
+              -0.25,
+              13.645,
+              24.63
+            ],
+            "z0": 9.5,
+            "storeys": [
+              4.4,
+              3.05,
+              3.05
+            ],
+            "wall": "clapboard_bare",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 2.6,
+              "eave": 0.4,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.3725
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.3725
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.3725
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.75,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.3725
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 3,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  null,
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.3725
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  null,
+                  null,
+                  {
+                    "kind": "flat",
+                    "w": 0.8,
+                    "h": 1.0,
+                    "hood": "none",
+                    "sill": 1.3725
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "the engine house",
+            "box": [
+              11.29,
+              -8.0,
+              18.29,
+              0.0
+            ],
+            "storeys": [
+              5.0
+            ],
+            "wall": "brick_red",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "roof": {
+              "kind": "gable",
+              "h": 2.0,
+              "eave": 0.3,
+              "covering": "tin_dark",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.2,
+                    "sill": 1.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "a box car at the doors",
+            "box": [
+              20.09,
+              7.89,
+              22.89,
+              16.49
+            ],
+            "z0": 1.05,
+            "storeys": [
+              2.55
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "confidence": "reconstructed",
+            "roof": {
+              "kind": "gable",
+              "h": 0.3,
+              "eave": 0.12,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 1
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 1.95,
+                    "sill": 0.2,
+                    "hood": "none"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              14.79,
+              -6.4
+            ],
+            "w": 1.8,
+            "d": 1.8,
+            "z0": 0.0,
+            "h": 22.0,
+            "material": "brick_wall",
+            "confidence": "reconstructed"
+          },
+          {
+            "at": [
+              14.79,
+              -6.4
+            ],
+            "w": 2.1,
+            "d": 2.1,
+            "z0": 21.1,
+            "h": 0.5,
+            "material": "brick_wall",
+            "confidence": "reconstructed"
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              -1.5,
+              11.64,
+              -0.1,
+              12.74
+            ],
+            "z": [
+              2.2,
+              10.5
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              -1.7,
+              11.44,
+              0.0,
+              12.94
+            ],
+            "z": [
+              10.5,
+              11.9
+            ],
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "line": [
+              [
+                21.49,
+                -18.0
+              ],
+              [
+                21.49,
+                42.38
+              ]
+            ],
+            "every": 0.9,
+            "w": 0.22,
+            "depth": 2.5,
+            "z": [
+              0.0,
+              0.14
+            ],
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          },
+          {
+            "line": [
+              [
+                21.49,
+                -18.0
+              ],
+              [
+                21.49,
+                42.38
+              ]
+            ],
+            "d": -0.72,
+            "w": 0.07,
+            "depth": 0.07,
+            "z": [
+              0.14,
+              0.26
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          },
+          {
+            "line": [
+              [
+                21.49,
+                -18.0
+              ],
+              [
+                21.49,
+                42.38
+              ]
+            ],
+            "d": 0.72,
+            "w": 0.07,
+            "depth": 0.07,
+            "z": [
+              0.14,
+              0.26
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          },
+          {
+            "box": [
+              20.39,
+              8.29,
+              22.59,
+              16.09
+            ],
+            "z": [
+              0.32,
+              1.05
+            ],
+            "material": "iron",
+            "confidence": "reconstructed"
+          }
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                -0.2,
+                13.19,
+                7.0
+              ],
+              [
+                -0.2,
+                13.69,
+                7.0
+              ],
+              [
+                -7.5,
+                13.69,
+                4.2
+              ],
+              [
+                -7.5,
+                13.19,
+                4.2
+              ]
+            ],
+            "t": 0.35,
+            "material": "wood_trim",
+            "confidence": "reconstructed"
+          }
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Illinois River Elevator, built by T-3946 (Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois River Elevator, Edward Hempstead, receiving from the Canal, nominal capacity 200,000 bushels.). Its form is the type the 1859 engraving of the Central elevators shows; the marine legs, the siding with its cars, and the engine house where no picture shows them are reconstructed, as the period's elevators had them. Its top stands 22.6 m. Liberty L-1871-grain-elevators-3946."
+    },
+    "wall_material": {
+      "value": "Weathered horizontal boarding on the timber cribbing, a shingle roof",
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "The engraving draws the gable ends in horizontal boards; the boarding's grey and the shingles are reconstructed. No iron cladding is attested for any elevator before the fire.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "grain_elevator",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois River Elevator, Edward Hempstead, receiving from the Canal, nominal capacity 200,000 bushels."
+    },
+    "built": {
+      "value": 1865,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "'Finley & Ballard ... built the Illinois River Elevator, and commenced business in 1865' (Andreas vol. 2, p. 374)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "ILLINOIS RIVER ELEVATOR, built by T-3946 for the 1871 scene. Andreas vol. 2, p. 373, the table 'Elevators remaining, October 9, 1871': Illinois River Elevator, Edward Hempstead, receiving from the Canal, nominal capacity 200,000 bushels. 'Finley & Ballard ... built the Illinois River Elevator, and commenced business in 1865' (Andreas vol. 2, p. 374). No picture of it is known; it is built in the form the pictures of the Central and North-Western elevators show. Every elevator in Chicago had 'one side fronting navigable water, the other adjoining their tracks' (Andreas vol. 2, p. 373): the marine legs and spouts on its river face, the siding and car doors on its land side, the engine house and stack at one end.",
+  "research_doc": "",
+  "review_required": false
+}

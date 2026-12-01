@@ -246,6 +246,12 @@
    "jitter": 0.1,
    "layer": 1,
    "what": "a path trodden across a park's grass"
+  },
+  "flag_walk": {
+   "hex": "#9a948a",
+   "jitter": 0.05,
+   "layer": 1,
+   "what": "a flagged stone walk"
   }
  },
  "count": 30,

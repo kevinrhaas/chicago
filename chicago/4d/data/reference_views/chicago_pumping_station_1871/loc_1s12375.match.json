@@ -2,7 +2,7 @@
   "structure_id": "chicago_pumping_station_1871",
   "view": "loc_1s12375",
   "glb": "assets/gltf/chicago_pumping_station_1871__works_1869_1871.glb",
-  "glb_sha256": "73235d4172e77c62765952cfe3503047ab38e052ee1fa656d8caab134ff77bf8",
+  "glb_sha256": "5897db934ba673123e2e9bf9d41c2728e8604aa68f4239aca9d4b3a4384b1582",
   "camera_sha256": "e0158e9818c140e6fc0077d67066a7db7bfe71457ecf5e9a751b9e82259f9e1b",
   "photo_sha256": "fa813beebf89ee89bff37f9735d5cedbeb04fd8650f1c3501b88fca1ef94308d",
   "side_by_side": "docs/RESEARCH/photo-match/chicago_pumping_station_1871/loc_1s12375-side-by-side.jpg",
@@ -23,7 +23,15 @@
     {
       "what": "The pavilion's pinnacles and the corbel table under the parapet are drawn simpler than the print",
       "status": "within tolerance"
+    },
+    {
+      "what": "The front's corner towers are square, with a small turret on each of their corners, and corbel tables run under the battlements, as the stereograph shows them; they were round turrets",
+      "status": "fixed"
+    },
+    {
+      "what": "The corner towers' turrets stand about a metre lower than the stereograph shows them",
+      "status": "within tolerance"
     }
   ],
-  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

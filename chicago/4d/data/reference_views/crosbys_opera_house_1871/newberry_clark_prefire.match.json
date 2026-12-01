@@ -1,0 +1,33 @@
+{
+  "structure_id": "crosbys_opera_house_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/crosbys_opera_house_1871__opera_house_1865_1871.glb",
+  "glb_sha256": "dea429018d8e55fd107a93dcdb99049b6d6a380292a64cdc62a440741875d6e8",
+  "camera_sha256": "a9ca45d14ce2f3b33ebb92e4cc34e6895c67ef814e0b8c253a4e01a0c6f7a507",
+  "photo_sha256": "9bfd642a301ef24df96386d4d85017983318db9f18e63fc5f49af3582c91fa8c",
+  "side_by_side": "docs/RESEARCH/photo-match/crosbys_opera_house_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The Washington Street front seen from the west along the street: five storeys of stone under the mansard with its pedimented dormers, the round-arched windows, the raised centre over the entrance, the ART GALLERY board and the flagstaff, where the Clark album's photograph shows them",
+      "status": "fixed"
+    },
+    {
+      "what": "The pair of gas lamps at the kerb either side of the main entrance",
+      "status": "fixed"
+    },
+    {
+      "what": "The camera is carried over from the west neighbour's fit to the same photograph; the front's far (east) end stands a little nearer the camera than the photograph shows, about a storey's width",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The entrance's tall carved stone frame round its arch is drawn as a plain arched door with a small balcony over it; the ground storey's shop fronts are glazed arches where the photograph shows square-headed shop windows",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The street, the telegraph poles, the carriages and the neighbouring blocks are not part of this model",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

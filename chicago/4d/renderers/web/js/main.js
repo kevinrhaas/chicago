@@ -2853,6 +2853,8 @@ async function boot() {
   let contextCity = await createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
     confidence, problems: layerProblems('context'), detail: detailLevel,
+    // T-3944: a scene that lays its railways (data/railway/<scene>.json) drops the context's own rail strips
+    trackLaid: Boolean(layerBase('railway')),
   });
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
@@ -2862,7 +2864,7 @@ async function boot() {
   walker.setContextFootprints(typeof contextCity.footprintsNear === 'function'
     ? (e, n) => contextCity.footprintsNear(e, n) : null);
   walker.setContextFloor(typeof contextCity.floorHeight === 'function'
-    ? (e, n) => contextCity.floorHeight(e, n) : null);
+    ? (e, n, fromY) => contextCity.floorHeight(e, n, fromY) : null);
   // T-3887 (the owner, 2026-11-29: the river tunnels "with open ramps cut into the streets", the
   // crib "two miles out in the lake with the Lake Tunnel", and "we should be able to walk or ride
   // the crib through the tunnel"): the Washington and LaSalle street tunnels, the Lake Tunnel and
@@ -4184,6 +4186,7 @@ async function boot() {
           next.contextCity = await createContext({
             dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR,
             terrain, footprints, confidence, problems: contextProblems, detail: level,
+            trackLaid: Boolean(layerBase('railway')),
           });
           if (contextProblems.length) throw new Error(contextProblems.join('; '));
           next.contextCity.group.visible = contextCity.group.visible;
@@ -4879,7 +4882,12 @@ async function boot() {
     keepOut: lodgeWalls });
   // T-3553 (owner, 2026-11-14: "you should not see inside people's heads and bodies"): every
   // drawn figure is solid to the visitor on foot, who slides round them (walker.js).
-  walker.setBodies((e, n, y0, y1) => api.humans?.bodiesNear?.(e, n, 2.5, y0, y1) ?? null);
+  // T-3945: and the 1871 trains, standing and running, are solid too (discs along each car).
+  walker.setBodies((e, n, y0, y1) => {
+    const people = api.humans?.bodiesNear?.(e, n, 2.5, y0, y1) ?? null;
+    const trains = api.trains1871?.bodiesNear?.(e, n, 2.5, y0, y1);
+    return trains?.length ? [...(people ?? []), ...trains] : people;
+  });
   const eyeAtDraw = new THREE.Vector3();
   /**
    * T-3439 (owner, 2026-11-07): Settings › Show › People and › Carriages and horses. A
@@ -5002,6 +5010,20 @@ async function boot() {
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
     })).then((rail) => { if (rail) { api.horseRailway = rail; scene3d.add(rail.group); } })
       .catch((error) => { problems.push(`horse railways: ${error.message}`); });
+  }
+  // T-3945 (owner, 2026-12-01: "the train lines seem not great and there are not trains"): the
+  // steam railways' trains, standing in the yards and running in and out of the depots
+  // (trains-1871.js). Read without holding up the boot.
+  api.trains1871 = null;
+  if (String(YEAR) === '1871') {
+    import('./trains-1871.js').then(({ mountTrains1871 }) => mountTrains1871({
+      dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
+      detail: () => detailLevel,
+      hour: () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; },
+      hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
+      trackLaid: Boolean(layerBase('railway')),
+    })).then((trains) => { if (trains) { api.trains1871 = trains; scene3d.add(trains.group); } })
+      .catch((error) => { problems.push(`trains: ${error.message}`); });
   }
 
   // T-3560 (owner, 2026-11-17: "definite prioritize the horse riding"): a saddle horse near
@@ -9311,6 +9333,8 @@ async function boot() {
     api.townTransport?.refreshInteractions();
     // T-3806: the horse cars on their runs (their own clock, the scene's hour).
     api.horseRailway?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
+    // T-3945: the 1871 trains on their timetable (their own clock from the scene's hour).
+    api.trains1871?.update(visualDt, camera, { paused: animationHold || gateOpen || document.hidden });
     api.trafficCards?.update(visualDt, camera, { hidden: confidence.hidden.reconstructed || !shownLayers.vehicles || document.hidden,
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })() });
     // T-3557: the team has moved this frame; the eye goes with it, and the bar says so.

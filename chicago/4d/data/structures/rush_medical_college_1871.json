@@ -18,7 +18,7 @@
     ],
     "note": "The new building of 1867, 'erected on the vacant college-lot' (Andreas vol. 2, p. 521)."
   },
-  "research_note": "RUSH MEDICAL COLLEGE, rebuilt by T-3888 from Andreas's engraving 'Rush Medical College' (vol. 2, p. 521) on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: the new edifice was 'sixty feet on Dearborn Street, by seventy-two feet on Indiana Street', with two lecture rooms of 625 seats each. The engraving shows a brick building of four storeys over a raised basement, round-headed windows, the tall windows of the lecture rooms, a bracketed cornice, square brick pinnacles at the corners and a gable over the Indiana Street face with the college's name over its door. The corner (north-east of the crossing) is the earlier massing's choice, kept; the storey heights are scaled to the engraving.",
+  "research_note": "RUSH MEDICAL COLLEGE, rebuilt by T-3888 from Andreas's engraving 'Rush Medical College' (vol. 2, p. 521) on Kevin's 2026-11-29 ruling that the 1871 landmarks read as photographic matches. Andreas: the new edifice was 'sixty feet on Dearborn Street, by seventy-two feet on Indiana Street', with two lecture rooms of 625 seats each. The engraving shows a brick building of four storeys over a raised basement, round-headed windows, the tall windows of the lecture rooms, a bracketed cornice, square brick pinnacles at the corners and a gable over the Indiana Street face with the college's name over its door. The corner (north-east of the crossing) is the earlier massing's choice, kept; the storey heights are scaled to the engraving. T-3953 (2026-12-01): the engraving's camera was solved (data/reference_views/rush_medical_college_1871/) and the building matched to it: the cornice is level all round at about 19.7 m, with a pediment over the middle of each front and the roof flat behind; the gable to Indiana Street the earlier massing drew is not in the engraving.",
   "phases": [
     {
       "id": "college_1867_1871",
@@ -86,11 +86,11 @@
                   18.56
                 ],
                 "storeys": [
-                  0.9,
-                  4.5,
+                  0.85,
                   4.2,
-                  7.4,
-                  4.0
+                  3.95,
+                  6.95,
+                  3.75
                 ],
                 "wall": "brick_red",
                 "belts": [
@@ -106,11 +106,8 @@
                   "brackets": 0.9
                 },
                 "roof": {
-                  "kind": "gable",
-                  "h": 3.6,
-                  "eave": 0.0,
-                  "covering": "slate",
-                  "ridge": "y"
+                  "kind": "flat",
+                  "covering": "tin"
                 },
                 "faces": {
                   "W": {
@@ -356,9 +353,10 @@
                 },
                 "confidence": "inferred",
                 "sources": [
-                  "andreas_1885_v2"
+                  "andreas_1885_v2",
+                  "andreas_1885_v2_rush_medical_college_plate"
                 ],
-                "note": "Brick, four storeys over a raised basement, the lecture rooms' tall round-headed windows in the third storey, a bracketed cornice and the gable to Indiana Street, as Andreas's engraving 'Rush Medical College' shows it; 60 by 72 feet (Andreas). Storey heights scaled to the engraving's windows."
+                "note": "Brick, four storeys over a raised basement, the lecture rooms' tall round-headed windows in the third storey, a bracketed cornice level all round with a pediment over the middle of each front, as Andreas's engraving 'Rush Medical College' shows it; 60 by 72 feet (Andreas). Storey heights scaled to the engraving's windows. T-3953: the engraving's solved camera reads the cornice at 19.7 m; the storeys are scaled to it, and the roof is flat behind the cornice, with a pediment over each front's middle, as the engraving draws them."
               }
             ],
             "chimneys": [
@@ -369,8 +367,8 @@
                 ],
                 "w": 1.1,
                 "d": 1.1,
-                "z0": 20.6,
-                "h": 2.4,
+                "z0": 19.7,
+                "h": 3.0,
                 "material": "brick_wall"
               },
               {
@@ -380,8 +378,8 @@
                 ],
                 "w": 1.1,
                 "d": 1.1,
-                "z0": 20.6,
-                "h": 2.4,
+                "z0": 19.7,
+                "h": 3.0,
                 "material": "brick_wall"
               },
               {
@@ -391,8 +389,8 @@
                 ],
                 "w": 1.1,
                 "d": 1.1,
-                "z0": 20.6,
-                "h": 2.4,
+                "z0": 19.7,
+                "h": 3.0,
                 "material": "brick_wall"
               },
               {
@@ -402,8 +400,8 @@
                 ],
                 "w": 1.1,
                 "d": 1.1,
-                "z0": 20.6,
-                "h": 2.4,
+                "z0": 19.7,
+                "h": 3.0,
                 "material": "brick_wall"
               },
               {
@@ -413,8 +411,8 @@
                 ],
                 "w": 1.1,
                 "d": 1.1,
-                "z0": 24.2,
-                "h": 3.2,
+                "z0": 19.7,
+                "h": 4.2,
                 "material": "brick_wall"
               },
               {
@@ -424,8 +422,8 @@
                 ],
                 "w": 1.1,
                 "d": 1.1,
-                "z0": 24.2,
-                "h": 3.2,
+                "z0": 19.7,
+                "h": 4.2,
                 "material": "brick_wall"
               }
             ],
@@ -449,8 +447,8 @@
                   1.25
                 ],
                 "z": [
-                  23.0,
-                  23.35
+                  22.7,
+                  23.05
                 ],
                 "material": "stone_trim"
               },
@@ -462,8 +460,8 @@
                   1.25
                 ],
                 "z": [
-                  23.0,
-                  23.35
+                  22.7,
+                  23.05
                 ],
                 "material": "stone_trim"
               },
@@ -475,8 +473,8 @@
                   18.71
                 ],
                 "z": [
-                  23.0,
-                  23.35
+                  22.7,
+                  23.05
                 ],
                 "material": "stone_trim"
               },
@@ -488,8 +486,8 @@
                   18.71
                 ],
                 "z": [
-                  23.0,
-                  23.35
+                  22.7,
+                  23.05
                 ],
                 "material": "stone_trim"
               },
@@ -501,8 +499,8 @@
                   1.25
                 ],
                 "z": [
-                  27.4,
-                  27.75
+                  23.9,
+                  24.25
                 ],
                 "material": "stone_trim"
               },
@@ -514,23 +512,10 @@
                   18.71
                 ],
                 "z": [
-                  27.4,
-                  27.75
+                  23.9,
+                  24.25
                 ],
                 "material": "stone_trim"
-              },
-              {
-                "box": [
-                  15.7,
-                  -0.12,
-                  17.5,
-                  -0.02
-                ],
-                "z": [
-                  4.0,
-                  4.9
-                ],
-                "material": "wood_white"
               }
             ],
             "note": "From Andreas's engraving; sizes from his text.",
@@ -541,7 +526,90 @@
                 "andreas_1885_v2"
               ],
               "note": "Andreas's engraving 'Ruins, Rush Medical College' shows its walls standing after the fire."
-            }
+            },
+            "pediments": [
+              {
+                "block": 0,
+                "face": "S",
+                "s": 11.5,
+                "w": 7.2,
+                "h": 2.3,
+                "depth": 0.6,
+                "material": "stone_trim",
+                "covering": "tin_dark",
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ],
+                "note": "The pediment over the Indiana Street front's middle bays, as Andreas's engraving (vol. 2, p. 521) draws it."
+              },
+              {
+                "block": 0,
+                "face": "W",
+                "s": 9.28,
+                "w": 6.2,
+                "h": 2.0,
+                "depth": 0.6,
+                "material": "stone_trim",
+                "covering": "tin_dark",
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ],
+                "note": "The pediment over the Dearborn Street front's middle, as the engraving draws it."
+              }
+            ],
+            "sheet": "rush_medical_college_1871",
+            "lettered": [
+              {
+                "board": "rush",
+                "line": [
+                  [
+                    10.4,
+                    -0.15
+                  ],
+                  [
+                    11.8,
+                    -0.15
+                  ]
+                ],
+                "z": [
+                  3.05,
+                  3.6
+                ],
+                "d": 0.0,
+                "back": "wood_white",
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ],
+                "note": "T-3953: RUSH on a board over the Indiana Street front's middle, as Andreas's engraving (vol. 2, p. 521) letters it; its height is read through the engraving's solved camera."
+              },
+              {
+                "board": "college",
+                "line": [
+                  [
+                    9.0,
+                    -0.15
+                  ],
+                  [
+                    13.2,
+                    -0.15
+                  ]
+                ],
+                "z": [
+                  2.2,
+                  2.85
+                ],
+                "d": 0.0,
+                "back": "wood_white",
+                "confidence": "inferred",
+                "sources": [
+                  "andreas_1885_v2_rush_medical_college_plate"
+                ],
+                "note": "T-3953: MEDICAL COLLEGE on a board under it, as the engraving letters it."
+              }
+            ]
           },
           "confidence": "inferred",
           "sources": [
@@ -559,7 +627,7 @@
           "geometry": "record_only"
         }
       },
-      "change_note": "Rebuilt T-3888 (2026-11-30) from Andreas's engraving, replacing the massing."
+      "change_note": "Rebuilt T-3888 (2026-11-30) from Andreas's engraving, replacing the massing. T-3953 (2026-12-01): matched to Andreas's engraving through its solved camera (cornice height, the two pediments, a flat roof)."
     }
   ],
   "land_owner": {

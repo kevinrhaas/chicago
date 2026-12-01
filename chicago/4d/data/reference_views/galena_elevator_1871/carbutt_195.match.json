@@ -1,0 +1,37 @@
+{
+  "structure_id": "galena_elevator_1871",
+  "view": "carbutt_195",
+  "glb": "assets/gltf/galena_elevator_1871__elevator_1871.glb",
+  "glb_sha256": "8c5559eb3a518833c7e6293f0f72d5d496dc9d32ce33258e58a81871a8675e29",
+  "camera_sha256": "516c01374f8a248b8f3957f0d98b4334704b84c6a7d30821ec13d543bc586760",
+  "photo_sha256": "193ad896819ff77d3df18b809c7f4f7f452524b70fb5502906057be5b3696d35",
+  "side_by_side": "docs/RESEARCH/photo-match/galena_elevator_1871/carbutt_195-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "massing: T-3859's generic box is now the photograph's elevator: a long brick body to a moulded eave with the cupola (the scale and garner floors) set on it short of its far end; the body's end at x 500 px and the cupola's end at x 380 px fall within about 10 px of the photograph's",
+      "status": "fixed"
+    },
+    {
+      "what": "the cupola's small shuttered windows in staggered pairs, two rows",
+      "status": "fixed"
+    },
+    {
+      "what": "the cribbing's tie-rod plates: first drawn as nine full-height dark stripes; now small dark squares in columns up the wall, and the pale downpipe near the corner, as the photograph's enlargement shows",
+      "status": "fixed"
+    },
+    {
+      "what": "the brick's tone: the photograph is monochrome on toned paper and reads the wall pale; the buff brick's colour is reconstructed, and the render's overcast light reads it darker",
+      "status": "not shown"
+    },
+    {
+      "what": "the directors' car, the box car and the depot's arch in the photograph's foreground and distance are the railway's (T-3944), not the elevator's; the elevator's own siding cars stand along its wall",
+      "status": "not shown"
+    },
+    {
+      "what": "the camera's scale rests on a box car's height (solve note); the body's eave and the cupola's eave match to within a few pixels",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

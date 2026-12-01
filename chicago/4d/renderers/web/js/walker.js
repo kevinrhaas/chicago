@@ -465,7 +465,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     // A context city's rendered roads/boardwalks are real walk surfaces too.
     // The optional spatial lookup leaves every earlier scene's path unchanged.
     if (contextFloor) {
-      const y=contextFloor(e,n);
+      // T-3944: from where the walker stands, so a deck overhead is not stepped onto
+      const y=contextFloor(e,n,state.groundY);
       if (Number.isFinite(y)) deckY=y;
     }
     for (const d of decksNear(e, n)) {

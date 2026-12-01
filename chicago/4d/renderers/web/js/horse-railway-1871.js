@@ -54,7 +54,7 @@ import { loadMeshoptDecoder } from './scene-loader.js';
 import { acquireDraftHorse, draftHorseTextureCap } from './draft-horse-assets.js';
 import { loadHorseRecipe, applyHorseAppearance } from './horse-appearance.js';
 import { attachHorseLods, createHorseGait, loadGaitClip } from './horse-rig.js';
-import { STREET_DECAL_ORDER } from './street-surfaces-1871.js';
+import { STREET_DECAL_ORDER, DECAL_OFFSET } from './street-surfaces-1871.js';
 import { footprintOfPose } from './team-drive.js';
 import { overlaps } from './transport-crossings.js';
 import { createFireMap, minutesOf } from './fire-map.js';
@@ -646,10 +646,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const gradeOf = rail => gradeValue(sectionGrade.get(rail.section));
   const trackMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_track', vertexColors: true, roughness: .6, metalness: .25 });
   trackMat.depthWrite = false;
+  // T-3951: pulled toward the eye as the street layers are (DECAL_OFFSET), or a ground under the
+  // street came out over the rails past a walker's first 20 m ("the tracks animate as i walk up")
+  for (const m of [trackMat]) { m.polygonOffset = true; m.polygonOffsetFactor = DECAL_OFFSET.factor; m.polygonOffsetUnits = DECAL_OFFSET.units; }
   confidence?.patch?.(trackMat);
   // T-3844: the horse path under each track, multiplied over the paving (unlit: it only darkens)
   const pathMat = new THREE.MeshBasicMaterial({ name: '1871_horse_railway_horse_path', vertexColors: true,
-    blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, toneMapped: false, fog: false });
+    blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, toneMapped: false, fog: false,
+    polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
   confidence?.patch?.(pathMat);
   // T-3844: the rails the fire threw up (warpedPieceInto), built a cell at a time once the fire has passed it
   const warpMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_warped', vertexColors: true, roughness: .78, metalness: .3,

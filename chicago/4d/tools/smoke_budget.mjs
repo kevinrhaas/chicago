@@ -786,6 +786,15 @@ const COVERAGE = [
   // the laid data, the timetable, the hours, the track cells and the car.
   ['renderers/web/js/horse-railway-1871.js', NONE, 'the 1871 horse railways\u2019 tracks and cars: test_horse_railway_1871.mjs'],
   ['data/transport/horse_railways_1871.json', NONE, 'the 1871 horse railways as laid: lay_horse_railways_1871.py --check'],
+  // T-3945: the 1871 trains mount only in 1871 (main.js, YEAR === '1871'); the smoke body walks 1835
+  // and never loads them. tools/test_trains_1871.mjs (check.sh) holds the ways, timetable, stock and
+  // the rule that no train appears in view; train_shots_1871.mjs renders them.
+  ['renderers/web/js/trains-1871.js', NONE, 'the 1871 trains as drawn: test_trains_1871.mjs, train_shots_1871.mjs'],
+  ['data/transport/trains_1871.json', NONE, 'the 1871 trains as laid: lay_trains_1871.py --check'],
+  ['data/transport/trains_1871_spec.json', NONE, 'the 1871 trains\u2019 spec: lay_trains_1871.py --check'],
+  ['tools/lay_trains_1871.py', NONE, 'the 1871 trains\u2019 writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/test_trains_1871.mjs', NONE, 'the 1871 trains\u2019 test, run by check.sh'],
+  ['tools/train_shots_1871.mjs', NONE, 'the 1871 trains\u2019 before-and-after camera (T-3945), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,
   // YEAR === '1871'); the smoke body walks 1835 and never loads them. test_tunnels_1871.mjs
   // (check.sh) walks them; tunnel_shots_1871.mjs renders them.

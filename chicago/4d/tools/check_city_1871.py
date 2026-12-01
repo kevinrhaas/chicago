@@ -323,6 +323,51 @@ def main():
         expected_triangles.extend(tuple(sorted(vertices[k] for k in triangle)) for triangle in ((0,1,2),(0,2,3)))
     check(collections.Counter(visible_triangles)==collections.Counter(expected_triangles),"rendered quay triangles leave a walk-surface gap or extra floor")
     check(any(n.get("extras",{}).get("layer")=="quay_piles" for n in gltf["nodes"]),"quay platforms have no generated timber support")
+    # T-3947 (the owner, 2026-12-01: "and more jagged lines", "flashy jagged edge along the bridge"):
+    # a raised plank walk (11 cm over a bridge deck, 6 cm over a quay) or a roadway or crossing laid
+    # over a quay broke up through the planks. Measured as the area of each surface's strip inside
+    # each deck: a walk may only touch a bridge deck at its end (0.5 m2), nothing may lie on a quay.
+    def clip(poly,q0,q1):
+        side=lambda p:(q1[0]-q0[0])*(p[1]-q0[1])-(q1[1]-q0[1])*(p[0]-q0[0])
+        out=[]
+        for i,cur in enumerate(poly):
+            prev=poly[i-1];ci,pi=side(cur)>=0,side(prev)>=0
+            if ci!=pi:
+                s0,s1=side(prev),side(cur);t=s0/(s0-s1);out.append((prev[0]+(cur[0]-prev[0])*t,prev[1]+(cur[1]-prev[1])*t))
+            if ci:out.append(cur)
+        return out
+    def area(poly):return abs(sum(poly[i-1][0]*poly[i][1]-poly[i][0]*poly[i-1][1] for i in range(len(poly))))/2
+    def overlap(strip,deck):
+        d=[tuple(p) for p in deck]
+        if (d[1][0]-d[0][0])*(d[2][1]-d[0][1])-(d[1][1]-d[0][1])*(d[2][0]-d[0][0])<0:d.reverse()
+        poly=strip
+        for i in range(len(d)):
+            poly=clip(poly,d[i],d[(i+1)%len(d)])
+            if len(poly)<3:return 0.
+        return area(poly)
+    strips=collections.defaultdict(list)
+    for w in doc["walk_surfaces"]:
+        a,b=w["a"],w["b"];L=math.dist(a,b)
+        if L<1e-6:continue
+        nx,nn=-(b[1]-a[1])/L*w["width_m"]/2,(b[0]-a[0])/L*w["width_m"]/2
+        rect=[(a[0]+nx,a[1]+nn),(b[0]+nx,b[1]+nn),(b[0]-nx,b[1]-nn),(a[0]-nx,a[1]-nn)]
+        if (rect[1][0]-rect[0][0])*(rect[2][1]-rect[0][1])-(rect[1][1]-rect[0][1])*(rect[2][0]-rect[0][0])<0:rect.reverse()
+        for i in range(math.floor(min(p[0] for p in rect)/100),math.floor(max(p[0] for p in rect)/100)+1):
+            for j in range(math.floor(min(p[1] for p in rect)/100),math.floor(max(p[1] for p in rect)/100)+1):
+                strips[i,j].append((w,rect))
+    def over(d,kinds):
+        seen=set();total=0.
+        for i in range(math.floor(min(p[0] for p in d["pts"])/100),math.floor(max(p[0] for p in d["pts"])/100)+1):
+            for j in range(math.floor(min(p[1] for p in d["pts"])/100),math.floor(max(p[1] for p in d["pts"])/100)+1):
+                for w,rect in strips[i,j]:
+                    if w["kind"] in kinds and id(w) not in seen:seen.add(id(w));total+=overlap(rect,d["pts"])
+        return total
+    for d in bridges:
+        m2=over(d,("walk",))
+        check(m2<=.5,f"raised walk over bridge deck {d['id']}: {m2:.1f} m2")
+    for d in quays:
+        m2=over(d,("walk","road","crossing"))
+        check(m2<=.2,f"street surface over quay deck {d['id']}: {m2:.1f} m2")
     for name in ("terrain","water"):
         p=ROOT/f"assets/gltf/{name}__e1871_prefire.glb";raw=p.read_bytes()
         check(struct.unpack_from("<III",raw)==(0x46546c67,2,len(raw)),f"invalid GLB container: {name}")

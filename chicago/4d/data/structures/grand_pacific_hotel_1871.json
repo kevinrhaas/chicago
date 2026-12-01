@@ -18,7 +18,7 @@
   ],
   "note": "Begun after July 1870; standing at full height under its roof in October 1871 (Andreas vol. 2, p. 510)."
  },
- "research_note": "THE GRAND PACIFIC HOTEL, built by T-3920 for the 1871 scene: the Pacific Hotel Company's hotel on the whole block bounded by Clark, Jackson, LaSalle and Quincy Streets, 'six stories in height, built in the modern Italian style, with four grand entrances', W. W. Boyington architect; in October 1871 it 'had risen to its full stature, and was protected by a substantial covering', and on the 9th it burned, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510). No picture of it finished is known; it is built from the text and from the C. R. Clark album's three photographs of its ruins (the Newberry).",
+ "research_note": "THE GRAND PACIFIC HOTEL, built by T-3920 for the 1871 scene: the Pacific Hotel Company's hotel on the whole block bounded by Clark, Jackson, LaSalle and Quincy Streets, 'six stories in height, built in the modern Italian style, with four grand entrances', W. W. Boyington architect; in October 1871 it 'had risen to its full stature, and was protected by a substantial covering', and on the 9th it burned, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510). No picture of it finished is known; it is built from the text and from the C. R. Clark album's three photographs of its ruins (the Newberry). T-3953 (2026-12-01): the Clark album's three photographs were read again and one (NL1Z9O8, the south-east corner from across Jackson and Clark Streets) solved as a camera; the hotel was rebuilt to it: square piers, not arches, in the ground storey; the Jackson Street entrance some 18 m from the corner, not in the front's middle, with its three-arched arcade through the second storey; five tiers of openings to the main cornice at about 24.6 m; the corner pavilions 5.4 m on Jackson Street under steep mansards. It is still shown roofed and unopened, as on 8 October 1871.",
  "phases": [
   {
    "id": "hotel_shell_1871",
@@ -103,17 +103,18 @@
          48.3
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
         "cornice": {
@@ -129,231 +130,843 @@
          "S": {
           "bays": {
            "n": 24,
-           "margin": 2.2
+           "margin": 2.0
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
            }
           ]
          },
          "N": {
           "bays": {
            "n": 24,
-           "margin": 2.2
+           "margin": 2.0
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.32,
+              6.82,
+              9.39,
+              10.89,
+              13.46,
+              14.96,
+              17.53,
+              19.03,
+              21.6,
+              23.1,
+              25.67,
+              27.17,
+              29.74,
+              31.24,
+              33.81,
+              35.31,
+              37.88,
+              39.38,
+              41.95,
+              43.45,
+              46.02,
+              47.52,
+              50.08,
+              51.58,
+              54.15,
+              55.65,
+              58.22,
+              59.72,
+              62.29,
+              63.79,
+              66.36,
+              67.86,
+              70.43,
+              71.93,
+              74.5,
+              76.0,
+              78.57,
+              80.07,
+              82.64,
+              84.14,
+              86.71,
+              88.21,
+              90.78,
+              92.28,
+              94.85,
+              96.35
+             ]
+            }
            }
           ]
          },
          "E": {
           "bays": {
            "n": 12,
-           "margin": 2.2
+           "margin": 2.0
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
            }
           ]
          },
          "W": {
           "bays": {
            "n": 12,
-           "margin": 2.2
+           "margin": 2.0
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.25,
+              2.75,
+              5.21,
+              6.71,
+              9.18,
+              10.68,
+              13.14,
+              14.64,
+              17.1,
+              18.6,
+              21.07,
+              22.57,
+              25.03,
+              26.53,
+              29.0,
+              30.5,
+              32.96,
+              34.46,
+              36.92,
+              38.42,
+              40.89,
+              42.39,
+              44.85,
+              46.35
+             ]
+            }
            }
           ]
          }
         },
         "confidence": "inferred",
-        "note": "Six storeys of stone in the 'modern Italian style' (Andreas vol. 2, p. 510): a ground storey of round arches on stone piers, the storeys over it in segmental-headed windows under hoods, under a bracketed cornice, as the Clark album's photographs of the ruins show the walls. The storey heights are reconstructed, bounded by the ruins' proportions."
+        "note": "Five tiers of openings under the main cornice, as the C. R. Clark album's photographs of the ruins show the walls (the Newberry; NL1Z9O8 solved as a camera): a ground storey of square stone piers carrying a continuous entablature over shop-front openings, a tall second storey of round-headed windows in pairs, two storeys of square-headed windows in pairs under cornice hoods and an attic storey, with belts at every floor, the main cornice at about 24.6 m. The storey heights are read through the solved camera."
        },
        {
         "name": "the Clark Street pavilion",
         "box": [
-         98.1,
+         89.5,
          18.5,
          99.0,
          30.5
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7,
-         4.2
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -363,8 +976,8 @@
          "kind": "mansard",
          "h": 4.4,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "E": {
@@ -375,94 +988,177 @@
          }
         },
         "faces": {
-         "S": "none",
-         "N": "none",
+         "S": "blank",
+         "N": "blank",
          "E": {
           "bays": {
-           "n": 3,
-           "margin": 1.6
+           "at": [
+            1.8,
+            6.0,
+            10.2
+           ]
           },
           "storeys": [
            {
+            "kind": "store",
+            "w": 2.7,
+            "h": 5.0,
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              1.8,
+              6.0,
+              10.2
+             ]
+            }
+           },
+           {
             "kind": "round",
-            "w": 3.0,
+            "w": 3.2,
             "h": 5.0,
             "sill": 0.3,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.8,
+              6.0,
+              10.2
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
            },
            {
             "kind": "round",
-            "w": 1.2,
-            "h": 2.4,
-            "sill": 0.8,
-            "hood": "arch"
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": -0.3,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 3.9,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 8.1,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 12.3,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
            }
           ]
          },
-         "W": "none"
+         "W": "blank"
         },
-        "confidence": "inferred",
-        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
        },
        {
         "name": "the LaSalle Street pavilion",
         "box": [
          0.0,
          18.5,
-         0.9,
+         9.5,
          30.5
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7,
-         4.2
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -472,8 +1168,8 @@
          "kind": "mansard",
          "h": 4.4,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "W": {
@@ -484,94 +1180,177 @@
          }
         },
         "faces": {
-         "S": "none",
-         "N": "none",
-         "E": "none",
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
          "W": {
           "bays": {
-           "n": 3,
-           "margin": 1.6
+           "at": [
+            1.8,
+            6.0,
+            10.2
+           ]
           },
           "storeys": [
            {
+            "kind": "store",
+            "w": 2.7,
+            "h": 5.0,
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              1.8,
+              6.0,
+              10.2
+             ]
+            }
+           },
+           {
             "kind": "round",
-            "w": 3.0,
+            "w": 3.2,
             "h": 5.0,
             "sill": 0.3,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.8,
+              6.0,
+              10.2
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
            },
            {
             "kind": "round",
-            "w": 1.2,
-            "h": 2.4,
-            "sill": 0.8,
-            "hood": "arch"
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.05,
+              2.55,
+              5.25,
+              6.75,
+              9.45,
+              10.95
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": -0.3,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 3.9,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 8.1,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 12.3,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
            }
           ]
          }
         },
-        "confidence": "inferred",
-        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
        },
        {
-        "name": "the Jackson Street pavilion",
+        "name": "the Jackson Street east entrance",
         "box": [
-         42.5,
+         67.6,
          0.0,
-         56.5,
-         0.9
+         81.1,
+         9.5
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7,
-         4.2
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -581,8 +1360,8 @@
          "kind": "mansard",
          "h": 4.4,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "S": {
@@ -595,92 +1374,176 @@
         "faces": {
          "S": {
           "bays": {
-           "n": 3,
-           "margin": 1.6
+           "at": [
+            2.55,
+            6.75,
+            10.95
+           ]
           },
           "storeys": [
            {
+            "kind": "store",
+            "w": 2.7,
+            "h": 5.0,
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
+           },
+           {
             "kind": "round",
-            "w": 3.0,
+            "w": 3.2,
             "h": 5.0,
             "sill": 0.3,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
            },
            {
             "kind": "round",
-            "w": 1.2,
-            "h": 2.4,
-            "sill": 0.8,
-            "hood": "arch"
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 4.65,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 8.85,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 13.05,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
            }
           ]
          },
-         "N": "none",
-         "E": "none",
-         "W": "none"
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
         },
         "confidence": "inferred",
-        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ],
+        "note": "The Jackson Street entrance nearer Clark Street, about 18 m from the corner (13.5 m wide, read through the solved camera on NL1Z9O8): over the ground storey's paired columns, three tall round arches on paired columns through the second storey, three storeys of paired windows over them and an attic storey past the main cornice, as the Clark album's photographs show it. The other three entrances are this one mirrored (Andreas's 'four grand entrances'), reconstructed."
        },
        {
-        "name": "the Quincy Street pavilion",
+        "name": "the Jackson Street west entrance",
         "box": [
-         42.5,
-         48.1,
-         56.5,
-         49.0
+         17.9,
+         0.0,
+         31.4,
+         9.5
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7,
-         4.2
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -690,8 +1553,200 @@
          "kind": "mansard",
          "h": 4.4,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.55,
+            6.75,
+            10.95
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.7,
+            "h": 5.0,
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 3.2,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           },
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 4.65,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 8.85,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 13.05,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           }
+          ]
+         },
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
+       },
+       {
+        "name": "the Quincy Street east entrance",
+        "box": [
+         67.6,
+         39.5,
+         81.1,
+         49.0
+        ],
+        "storeys": [
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "N": {
@@ -702,93 +1757,177 @@
          }
         },
         "faces": {
-         "S": "none",
+         "S": "blank",
          "N": {
           "bays": {
-           "n": 3,
-           "margin": 1.6
+           "at": [
+            2.55,
+            6.75,
+            10.95
+           ]
           },
           "storeys": [
            {
+            "kind": "store",
+            "w": 2.7,
+            "h": 5.0,
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
+           },
+           {
             "kind": "round",
-            "w": 3.0,
+            "w": 3.2,
             "h": 5.0,
             "sill": 0.3,
-            "hood": "arch"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
            },
            {
             "kind": "round",
-            "w": 1.2,
-            "h": 2.4,
-            "sill": 0.8,
-            "hood": "arch"
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 4.65,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 8.85,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 13.05,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
            }
           ]
          },
-         "E": "none",
-         "W": "none"
+         "E": "blank",
+         "W": "blank"
         },
-        "confidence": "inferred",
-        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
        },
        {
-        "name": "the south-east corner",
+        "name": "the Quincy Street west entrance",
         "box": [
-         89.5,
-         0.0,
-         99.0,
-         9.5
+         17.9,
+         39.5,
+         31.4,
+         49.0
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -798,8 +1937,200 @@
          "kind": "mansard",
          "h": 4.4,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
+         "covering": "slate",
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": "blank",
+         "N": {
+          "bays": {
+           "at": [
+            2.55,
+            6.75,
+            10.95
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.7,
+            "h": 5.0,
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 3.2,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.55,
+              6.75,
+              10.95
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.6,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           },
+           {
+            "kind": "segment",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.8,
+              3.3,
+              6.0,
+              7.5,
+              10.2,
+              11.7
+             ]
+            }
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.45,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 4.65,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 8.85,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           },
+           {
+            "s": 13.05,
+            "w": 0.9,
+            "proj": 0.35,
+            "from": 0,
+            "to": 2
+           }
+          ]
+         },
+         "E": "blank",
+         "W": "blank"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
+       },
+       {
+        "name": "the south-east corner",
+        "box": [
+         93.6,
+         0.0,
+         99.0,
+         9.5
+        ],
+        "storeys": [
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 6.0,
+         "inset": 0.5,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "S": {
@@ -817,133 +2148,175 @@
         "faces": {
          "S": {
           "bays": {
-           "n": 2,
-           "margin": 1.6
+           "at": [
+            2.7
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            }
           ]
          },
-         "N": "none",
+         "N": "blank",
          "E": {
           "bays": {
-           "n": 2,
-           "margin": 2.4
+           "at": [
+            2.4,
+            7.1
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
+            "sill": 0.25,
+            "hood": "none"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
+            "sill": 0.9,
             "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.9,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.9,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.8,
             "h": 2.4,
-            "sill": 0.9,
+            "sill": 0.7,
             "hood": "segment"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch"
            }
           ]
          },
-         "W": "none"
+         "W": "blank"
         },
         "confidence": "inferred",
-        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ],
+        "note": "The south-east corner pavilion, carried up a storey past the main cornice under a steep mansard, as the Clark album's photographs show the corner pavilions (one with its steep roof's gable still standing), its piers and paired windows; 5.4 m on Jackson Street and 9.5 on Clark, read through the solved camera."
        },
        {
         "name": "the south-west corner",
         "box": [
          0.0,
          0.0,
-         9.5,
+         5.4,
          9.5
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -951,10 +2324,10 @@
         },
         "roof": {
          "kind": "mansard",
-         "h": 4.4,
+         "h": 6.0,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "S": {
@@ -972,133 +2345,174 @@
         "faces": {
          "S": {
           "bays": {
-           "n": 2,
-           "margin": 1.6
+           "at": [
+            2.7
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            }
           ]
          },
-         "N": "none",
-         "E": "none",
+         "N": "blank",
+         "E": "blank",
          "W": {
           "bays": {
-           "n": 2,
-           "margin": 2.4
+           "at": [
+            2.4,
+            7.1
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
+            "sill": 0.25,
+            "hood": "none"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
+            "sill": 0.9,
             "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.9,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.9,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.8,
             "h": 2.4,
-            "sill": 0.9,
+            "sill": 0.7,
             "hood": "segment"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch"
            }
           ]
          }
         },
-        "confidence": "inferred",
-        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
        },
        {
         "name": "the north-east corner",
         "box": [
-         89.5,
+         93.6,
          39.5,
          99.0,
          49.0
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -1106,10 +2520,10 @@
         },
         "roof": {
          "kind": "mansard",
-         "h": 4.4,
+         "h": 6.0,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "N": {
@@ -1125,135 +2539,176 @@
          }
         },
         "faces": {
-         "S": "none",
+         "S": "blank",
          "N": {
           "bays": {
-           "n": 2,
-           "margin": 1.6
+           "at": [
+            2.7
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            }
           ]
          },
          "E": {
           "bays": {
-           "n": 2,
-           "margin": 2.4
+           "at": [
+            2.4,
+            7.1
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
+            "sill": 0.25,
+            "hood": "none"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
+            "sill": 0.9,
             "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.9,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.9,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.8,
             "h": 2.4,
-            "sill": 0.9,
+            "sill": 0.7,
             "hood": "segment"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch"
            }
           ]
          },
-         "W": "none"
+         "W": "blank"
         },
-        "confidence": "inferred",
-        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
        },
        {
         "name": "the north-west corner",
         "box": [
          0.0,
          39.5,
-         9.5,
+         5.4,
          49.0
         ],
         "storeys": [
-         6.0,
-         4.6,
-         4.3,
-         4.1,
-         3.9,
-         3.7
+         6.4,
+         5.6,
+         4.4,
+         4.2,
+         4.0,
+         3.6
         ],
         "wall": "limestone",
         "belts": [
          1,
-         2
+         2,
+         3,
+         4
         ],
         "water_table": 0.4,
-        "quoins": true,
         "cornice": {
          "kind": "bracketed",
          "proj": 1.1,
@@ -1261,10 +2716,10 @@
         },
         "roof": {
          "kind": "mansard",
-         "h": 4.4,
+         "h": 6.0,
          "inset": 0.5,
-         "run": 1.4,
-         "curve": 0.12,
+         "run": 1.0,
+         "curve": 0.08,
          "covering": "slate",
          "dormers": {
           "N": {
@@ -1280,157 +2735,221 @@
          }
         },
         "faces": {
-         "S": "none",
+         "S": "blank",
          "N": {
           "bays": {
-           "n": 2,
-           "margin": 1.6
+           "at": [
+            2.7
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
-            "hood": "arch"
+            "sill": 0.25,
+            "hood": "none",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
             "sill": 0.9,
-            "hood": "segment"
+            "hood": "arch",
+            "bays": {
+             "at": [
+              2.7
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.05,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
+           },
+           {
+            "kind": "flat",
+            "w": 1.05,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.0,
             "h": 2.4,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.7,
+            "hood": "segment",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              1.95,
+              3.45
+             ]
+            }
            }
           ]
          },
-         "E": "none",
+         "E": "blank",
          "W": {
           "bays": {
-           "n": 2,
-           "margin": 2.4
+           "at": [
+            2.4,
+            7.1
+           ]
           },
           "storeys": [
            {
-            "kind": "round",
-            "w": 3.0,
+            "kind": "store",
+            "w": 2.7,
             "h": 5.0,
-            "sill": 0.3,
+            "sill": 0.25,
+            "hood": "none"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.9,
+            "sill": 0.9,
             "hood": "arch"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.8,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "flat",
+            "w": 1.9,
+            "h": 2.7,
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
+            "kind": "flat",
+            "w": 1.9,
             "h": 2.6,
-            "sill": 0.9,
-            "hood": "segment"
+            "sill": 0.8,
+            "hood": "cornice"
            },
            {
             "kind": "segment",
-            "w": 1.25,
-            "h": 2.5,
-            "sill": 0.9,
-            "hood": "segment"
-           },
-           {
-            "kind": "segment",
-            "w": 1.25,
+            "w": 1.8,
             "h": 2.4,
-            "sill": 0.9,
+            "sill": 0.7,
             "hood": "segment"
            },
            {
-            "kind": "segment",
-            "w": 1.25,
-            "h": 2.2,
-            "sill": 0.9,
-            "hood": "segment"
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.0,
+            "sill": 0.6,
+            "hood": "arch"
            }
           ]
          }
         },
-        "confidence": "inferred",
-        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ]
        }
       ],
       "porches": [
        {
-        "block": 1,
-        "face": "E",
-        "s0": 3.5,
-        "s1": 8.5,
-        "h": 6.2,
-        "depth": 2.6,
-        "columns": 4,
-        "balcony": true,
-        "confidence": "reconstructed"
-       },
-       {
-        "block": 2,
-        "face": "W",
-        "s0": 3.5,
-        "s1": 8.5,
-        "h": 6.2,
-        "depth": 2.6,
-        "columns": 4,
-        "balcony": true,
-        "confidence": "reconstructed"
-       },
-       {
         "block": 3,
         "face": "S",
-        "s0": 4.5,
-        "s1": 9.5,
+        "s0": 0.6,
+        "s1": 12.9,
         "h": 6.2,
-        "depth": 2.6,
-        "columns": 4,
+        "depth": 1.4,
+        "columns": 8,
         "balcony": true,
-        "confidence": "reconstructed"
+        "capitals": true,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ],
+        "note": "The ground storey's columns in pairs before each entrance, carrying the balcony under the arcade, as the photographs show the Jackson Street entrance."
        },
        {
         "block": 4,
-        "face": "N",
-        "s0": 4.5,
-        "s1": 9.5,
+        "face": "S",
+        "s0": 0.6,
+        "s1": 12.9,
         "h": 6.2,
-        "depth": 2.6,
-        "columns": 4,
+        "depth": 1.4,
+        "columns": 8,
         "balcony": true,
-        "confidence": "reconstructed"
+        "capitals": true,
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ],
+        "note": "The ground storey's columns in pairs before each entrance, carrying the balcony under the arcade, as the photographs show the Jackson Street entrance."
+       },
+       {
+        "block": 5,
+        "face": "N",
+        "s0": 0.6,
+        "s1": 12.9,
+        "h": 6.2,
+        "depth": 1.4,
+        "columns": 8,
+        "balcony": true,
+        "capitals": true,
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ],
+        "note": "The ground storey's columns in pairs before each entrance, carrying the balcony under the arcade, as the photographs show the Jackson Street entrance."
+       },
+       {
+        "block": 6,
+        "face": "N",
+        "s0": 0.6,
+        "s1": 12.9,
+        "h": 6.2,
+        "depth": 1.4,
+        "columns": 8,
+        "balcony": true,
+        "capitals": true,
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2",
+         "newberry_clark_fire_grand_pacific_ruins"
+        ],
+        "note": "The ground storey's columns in pairs before each entrance, carrying the balcony under the arcade, as the photographs show the Jackson Street entrance."
        }
       ],
       "chimneys": [
@@ -1439,7 +2958,7 @@
          20.0,
          12.0
         ],
-        "z0": 26.6,
+        "z0": 24.6,
         "h": 3.2,
         "w": 1.4,
         "d": 0.9,
@@ -1450,7 +2969,7 @@
          20.0,
          37.0
         ],
-        "z0": 26.6,
+        "z0": 24.6,
         "h": 3.2,
         "w": 1.4,
         "d": 0.9,
@@ -1461,7 +2980,7 @@
          79.0,
          12.0
         ],
-        "z0": 26.6,
+        "z0": 24.6,
         "h": 3.2,
         "w": 1.4,
         "d": 0.9,
@@ -1472,14 +2991,14 @@
          79.0,
          37.0
         ],
-        "z0": 26.6,
+        "z0": 24.6,
         "h": 3.2,
         "w": 1.4,
         "d": 0.9,
         "confidence": "reconstructed"
        }
       ],
-      "note": "The hotel as the text gives it, six storeys in the modern Italian style with four grand entrances over the whole block, and as the Clark album's three photographs of its ruins show its walls: the arcaded ground storey, the hooded segmental windows, the pavilions carried up past the cornice. No picture of it finished is known; it stands roofed and empty, 'protected by a substantial covering', as it did on 8 October 1871."
+      "note": "The hotel as the text gives it, in the modern Italian style with four grand entrances over the whole block, and as the C. R. Clark album's three photographs of its ruins show its walls, one of them (NL1Z9O8) solved as a camera: the ground storey of square piers and the entrances' paired columns, the tall second storey with the entrances' three-arched arcades, paired windows over it, the pavilions carried up past the cornice under steep roofs. No picture of it finished is known; it stands roofed and empty, 'protected by a substantial covering', as it did on 8 October 1871."
      },
      "confidence": "inferred",
      "sources": [
@@ -1498,7 +3017,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3920 (2026-11-30): the unopened Grand Pacific Hotel stands in the 1871 scene on the landmark_1871 archetype."
+   "change_note": "Built T-3920 (2026-11-30): the unopened Grand Pacific Hotel stands in the 1871 scene on the landmark_1871 archetype. T-3953 (2026-12-01): rebuilt to the Clark album's photograph of the ruins through its solved camera (ground storey, entrances, storey heights, corner pavilions)."
   }
  ]
 }

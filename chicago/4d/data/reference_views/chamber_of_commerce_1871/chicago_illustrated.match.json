@@ -1,0 +1,29 @@
+{
+  "structure_id": "chamber_of_commerce_1871",
+  "view": "chicago_illustrated",
+  "glb": "assets/gltf/chamber_of_commerce_1871__chamber_1865_1871.glb",
+  "glb_sha256": "ee533a51a9795d80b618751f2dcd74836858d4ec7ec9db3f84aeb1fab55ea9bf",
+  "camera_sha256": "ff71185b66da05a8ef68b85c61a6761474e65dd65c9b1f4adf534a89622d3ec4",
+  "photo_sha256": "9e1a7af19fbb354ea25fe844364c669115642dfde5085e2dc2df238cde1a4eaa",
+  "side_by_side": "docs/RESEARCH/photo-match/chamber_of_commerce_1871/chicago_illustrated-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The corner of Washington and LaSalle Streets, the entrance front with its three arched doors and balcony, the lettered boards over the ground storey, the long LaSalle Street side with its tall round-arched windows, the mansard with its round dormers and the flagstaff, where the 1866 lithograph draws them",
+      "status": "fixed"
+    },
+    {
+      "what": "The lithograph draws the entrance front about twice as wide and the whole building about a fifth taller than the model, which follows Carbutt's photograph No. 140; the two pictures disagree and the photograph is kept",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The boards on the west side name the Northwestern National Bank, the Sturges family's bank in the building in the 1871 directory, where the 1866 lithograph letters the earlier firm SOLOMON STURGES' SONS: the picture is older than the scene",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The trees, the Court House square's fence and the street crowd are not part of this model",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

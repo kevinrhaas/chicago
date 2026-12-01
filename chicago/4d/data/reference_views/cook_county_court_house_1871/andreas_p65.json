@@ -1,0 +1,26 @@
+{
+ "structure_id": "cook_county_court_house_1871",
+ "source_id": "andreas_1885_v2_court_house_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3688/andreas_v2_p65_court_house_before_the_fire.jpg",
+ "image_px": [
+  2306,
+  1221
+ ],
+ "principal_px": [
+  1153.0,
+  836.7
+ ],
+ "focal_px": 3149.3,
+ "eye": [
+  170.84,
+  -142.17,
+  1.6
+ ],
+ "yaw_deg": 324.06,
+ "solve": "FITTED (T-3949, 2026-12-01) on Andreas's engraving 'The Court-House before the fire' (vol. 2, p. 65; 2306 x 1221 px, the committed crop of the Internet Archive's leaf 67), in the footprint frame (u east from the west wing's street pavilion, v north; the wings' south fronts at v 0, the east wing from u 59.86 to 84.24). A level camera at a person's height (1.6 m, held), least squares on ten points read off the plate: the east wing's south-east corner at the cornice (1405, 402) and the walk (1405, 882), its south front's west end at the cornice (1085, 432), the south crest's base on its axis (1238, 377), the Clark Street front's north end at the cornice (1750, 442) and the walk (1745, 860), the west wing's south-west corner at the cornice (418, 495) and the walk (418, 815), the south portico's pediment apex (750, 452) and the cupola's gallery on its axis (1000, 318). Result: eye u 170.84, v -142.17 (across Clark and Washington Streets to the south-east), heading 324.06 degrees, focal 3149 px, horizon y 836.7; 41.8 px rms, the worst the portico's apex (91 px: the draughtsman set the south portico about 3 m west of the middle of the 1853 house, where the plan and the stereograph have it) and the west wing's foot (49 px, under the trees). An engraving drawn fourteen years after the fire, most likely from a photograph, so its perspective is drawn, not optical; it is read for parts and their places and checked against the stereograph (loc_1s12325) for size. Light from the south-west: the south fronts left white, the east fronts hatched dark.",
+ "sun_uvy": [
+  -0.5,
+  -0.8,
+  0.6
+ ]
+}

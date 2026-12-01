@@ -1,0 +1,27 @@
+{
+  "id": "newberry_clark_fire_bigelow_house",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Bigelow House', five mounted photographs in the C. R. Clark photograph book of Chicago before and after the fire of 1871 (1871). The Newberry Library, Chicago, Midwest MS Clark; digital items NL111HMW, NL111HMX, NL111HMZ, NL1Z9NV and NL1Z9P1.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "1871",
+  "describes_date": "1871-10-10/1871-12-31",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifiers NL111HMW, NL111HMX, NL111HMZ, NL1Z9NV, NL1Z9P1). NL111HMX, cropped from its mount, is committed at data/sources/assets/landmarks_1871_t3953/newberry_clark_fire_bigelow_house_nl111hmx.jpg.",
+  "locator": "NL111HMX and NL111HMZ: the hotel's ruins from Dearborn Street, the middle pavilion of the Dearborn Street front standing alone to its full height: a great round-arched entrance through its lower levels between rusticated quoins, two storeys of three round-headed windows over it, the cornice and a stage of the tower over that, broken at the top; either side the colonnade of the front's ground storey, its columns standing under their entablature. NL111HMW: the colonnade close to, from the north. NL1Z9P1: the great arch close to. NL1Z9NV: a general view in which the ruin stands far off.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Photographs made in 1871 and mounted in the album; the Newberry's rights statement for the digital items is 'No Copyright - United States'.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-01 (T-3953) through the Newberry's search API, the 2000 px renditions; NL111HMX cropped from its mount and re-saved at 1640 x 1820 px, sha256 8b344e1018737a851691fc759dcc9ba56fdebba418e96d0c888f1fe3247e2924. Its camera is solved in data/reference_views/bigelow_house_1871/newberry_clark_nl111hmx.json. The other four were read and not committed.",
+  "note": "The best pictures of the Bigelow House found: it burned the day it was to open, and no picture of it standing is known. Andreas's engraving 'Ruins, Bigelow House' (vol. 2, p. 507) draws the same pavilion.",
+  "what_it_supplies": [
+    "the Dearborn Street front's middle pavilion: its great arched entrance, its storeys and windows, its quoins and its height into the tower",
+    "the colonnade along the front's ground storey",
+    "its fate in the fire: the pavilion's front wall and the colonnade left standing"
+  ],
+  "what_it_does_not_supply": [
+    "the mansard, the tower's top and the walls that fell",
+    "the Adams Street front",
+    "colour"
+  ]
+}

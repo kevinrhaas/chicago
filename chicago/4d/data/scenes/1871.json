@@ -79,7 +79,18 @@
     "university_of_chicago_1871",
     "university_grounds_1871",
     "rush_medical_college_1871",
-    "chicago_historical_society_1871"
+    "chicago_historical_society_1871",
+    "central_elevator_a_1871",
+    "central_elevator_b_1871",
+    "galena_elevator_1871",
+    "munger_armour_elevator_1871",
+    "wheeler_elevator_franklin_1871",
+    "national_elevator_1871",
+    "illinois_river_elevator_1871",
+    "rock_island_elevator_a_1871",
+    "rock_island_elevator_b_1871",
+    "armour_dole_elevator_1871",
+    "great_central_depot_1871"
   ],
   "lighting": {
     "local_time": "16:00",
@@ -385,7 +396,8 @@
     "lots",
     "humans",
     "house_numbers",
-    "vessels"
+    "vessels",
+    "railway"
   ],
   "released": false,
   "note": "T-3654: a complete municipal context baseline, within the reconstructed 1869 city boundary. The 1870 Mitchell map and 1869 ward map guide the geography, with explicit reconstructed extensions. Building instances are anonymous period types, differentiated by district, not identified historical properties. The explicit empty structure_ids allowlist prevents broad phases from importing named buildings authored for other years. Each researched 1871 property can later replace context. See data/context/1871/plan.json and docs/LIBERTIES.md L-1871-city-baseline.",

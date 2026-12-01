@@ -35,18 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1137,
+    "structures_placed": 1148,
     "structures_reached": 147,
     "structures_reached_by_grade": {
       "inferred": 38,
       "reconstructed": 109
     },
     "structures_unreached_by_section": {
-      "09": 610,
-      "10": 1,
+      "09": 614,
+      "10": 4,
       "15": 2,
-      "16": 77,
-      "outside the four sections": 300
+      "16": 80,
+      "outside the four sections": 301
     },
     "school_section": {
       "parcels": {
@@ -40039,12 +40039,14 @@
       "first_national_bank_1871",
       "first_presbyterian_church",
       "frederick_thomas_shop",
+      "galena_elevator_1871",
       "goss_cobb_saddlery",
       "green_tree_tavern",
       "h_jones_store",
       "harmon_log_cabin",
       "harmon_loomis_store",
       "hogan_store",
+      "illinois_river_elevator_1871",
       "inf_artisan_dwelling_west_a",
       "inf_artisan_dwelling_west_b",
       "inf_bakery_lake",
@@ -40094,6 +40096,7 @@
       "miller_tannery",
       "miller_tanyard_bark_shed",
       "miller_tanyard_drying_shed",
+      "munger_armour_elevator_1871",
       "new_york_house",
       "new_york_house_stable",
       "newberry_dole_packing_house_south_branch",
@@ -40611,6 +40614,7 @@
       "west_approach_wagon_camp",
       "western_hotel",
       "western_hotel_stable",
+      "wheeler_elevator_franklin_1871",
       "wolf_point_tavern",
       "wolf_point_tavern_stable",
       "wolf_point_trading_camp",
@@ -40619,6 +40623,9 @@
       "wrights_stable_1871"
     ],
     "10": [
+      "central_elevator_a_1871",
+      "central_elevator_b_1871",
+      "great_central_depot_1871",
       "south_pier"
     ],
     "15": [
@@ -40629,6 +40636,7 @@
       "academy_of_design_1871",
       "adams_64_front_1871",
       "adams_70_front_1871",
+      "armour_dole_elevator_1871",
       "batehams_match_factory_1871",
       "batehams_mill_1871",
       "batehams_west_mill_1871",
@@ -40650,6 +40658,7 @@
       "madison_front_west_of_corner_block_1871",
       "madison_low_front_east_of_green_room_1871",
       "mcvickers_theatre_1871",
+      "national_elevator_1871",
       "oleary_barn_1871",
       "oleary_cottage_1871",
       "palmer_house_1871",
@@ -40696,6 +40705,7 @@
       "recon_1835_blk_school_section_tier_95_d5_02",
       "recon_1835_blk_school_section_tier_95_d6_06",
       "recon_1835_blk_school_section_tier_95_d6_07",
+      "rock_island_elevator_a_1871",
       "roelle_works_1871",
       "st_pauls_church_1871",
       "st_pauls_priests_house_1871",
@@ -40973,6 +40983,7 @@
       "reid_house_2013_prairie_coach_house",
       "robbins_house_2126_prairie",
       "robbins_house_2126_prairie_coach_house",
+      "rock_island_elevator_b_1871",
       "roloson_house_2109_prairie",
       "roloson_house_2109_prairie_coach_house",
       "rothschild_house_2112_prairie",

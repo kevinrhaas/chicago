@@ -6158,6 +6158,92 @@
       "projection": "mitchell_1870_affine_28fit_8check",
       "raster_reading_note": "T-3868: read on the 1870 raster at twice its scale, the printed diagonal labelled 'Cottage Grove Av.' from its junction with Twenty-second Street (by Indiana Avenue) south-south-east to the sheet's foot at Thirty-first Street, with the Chicago City company's horse railway drawn along its whole length (the double dotted line); the centre was followed every six raster rows by the line's dark centroid and these five points lie on it within two pixels. Edwards' 1871 street list: 'COTTAGE GROVE AV. fr. 22d se. to city limits'. Read as a generalized printed centreline, not a survey. No held-out control target is used.",
       "overlay": "T-3868"
+    },
+    {
+      "id": "north_water_street_1870",
+      "name": "North Water Street",
+      "points": [
+        [
+          330.4,
+          196.4
+        ],
+        [
+          452.9,
+          191.0
+        ],
+        [
+          580.0,
+          195.5
+        ],
+        [
+          880.0,
+          196.4
+        ],
+        [
+          1050.0,
+          295.0
+        ],
+        [
+          1110.0,
+          311.0
+        ],
+        [
+          1210.0,
+          313.0
+        ],
+        [
+          1331.2,
+          315.4
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 2.3,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          1287.8,
+          1309.0
+        ],
+        [
+          1317.8,
+          1310.3
+        ],
+        [
+          1349.0,
+          1309.3
+        ],
+        [
+          1422.7,
+          1309.1
+        ],
+        [
+          1464.6,
+          1285.0
+        ],
+        [
+          1479.3,
+          1281.1
+        ],
+        [
+          1503.9,
+          1280.7
+        ],
+        [
+          1533.6,
+          1280.1
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map",
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-north-water-street. The course is read from the 1870 map; the line is held at least 9 m north of the 1871 context's own north bank (its river is drawn wider than the map's) and clear of the McCormick works' massing, so east of State it stands up to about 30 m north of the printed diagonal. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "Read on the 1870 raster at six times its scale (x 1190-1510, y 1250-1380): the street lettered 'Water' runs straight along the north bank one block south of Kinzie at raster y 1305-1308 from the North Branch to State Street, with the river lots between it and the river lettered 'Elevator' (Andreas vol. 2 pp. 333, 374 put the Adams Mills and the Galena Elevator between the river and North Water Street), then turns north-east along the bend past Rush Street towards the point where today's East North Water Street begins. West of Wells Street the North-Western's depot yard holds the line, so the street is laid from Wells eastward. The North-Western's track runs in the street (Andreas vol. 2 p. 374, 'on the Galena & Chicago Union Railroad track'). Points are the drawn line's centre, moved onto dry ground as the liberty says.",
+      "overlay": "T-3947",
+      "through_core": true
     }
   ],
   "grid": {

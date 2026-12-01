@@ -549,7 +549,8 @@
         "z0": 30.0,
         "h": 2.2,
         "w": 1.6,
-        "d": 0.8
+        "d": 0.8,
+        "cap": true
        },
        {
         "at": [
@@ -559,7 +560,68 @@
         "z0": 30.0,
         "h": 2.2,
         "w": 1.6,
-        "d": 0.8
+        "d": 0.8,
+        "cap": true
+       },
+       {
+        "at": [
+         5.2,
+         2.5
+        ],
+        "z0": 30.0,
+        "h": 3.8,
+        "w": 1.0,
+        "d": 0.7,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "note": "T-3949: a chimney over the Randolph Street front, read off Carbutt's stereograph through its camera (its top's place on the roof taken 2.5 m behind the front wall, where a front range's flues rise)."
+       },
+       {
+        "at": [
+         8.6,
+         2.5
+        ],
+        "z0": 30.0,
+        "h": 3.8,
+        "w": 1.0,
+        "d": 0.7,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "note": "T-3949: a chimney over the Randolph Street front, read off Carbutt's stereograph through its camera (its top's place on the roof taken 2.5 m behind the front wall, where a front range's flues rise)."
+       },
+       {
+        "at": [
+         13.6,
+         2.5
+        ],
+        "z0": 30.0,
+        "h": 3.8,
+        "w": 1.0,
+        "d": 0.7,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "note": "T-3949: a chimney over the Randolph Street front, read off Carbutt's stereograph through its camera (its top's place on the roof taken 2.5 m behind the front wall, where a front range's flues rise)."
+       },
+       {
+        "at": [
+         21.5,
+         2.5
+        ],
+        "z0": 30.0,
+        "h": 5.2,
+        "w": 1.5,
+        "d": 0.9,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim",
+        "confidence": "inferred",
+        "note": "T-3949: a chimney over the Randolph Street front, read off Carbutt's stereograph through its camera (its top's place on the roof taken 2.5 m behind the front wall, where a front range's flues rise)."
        }
       ],
       "flagpoles": [
@@ -572,7 +634,7 @@
         "h": 9.0
        }
       ],
-      "note": "Read off the Library of Congress stereograph 1s12371 (Carbutt No. 52) through its solved camera; Andreas gives the six storeys and the two fronts."
+      "note": "Read off the Library of Congress stereograph 1s12371 (Carbutt No. 52) through its solved camera; Andreas gives the six storeys and the two fronts. T-3949: the chimneys along the Randolph Street front, with capped tops, as the stereograph shows them over the cornice."
      },
      "confidence": "inferred",
      "sources": [
