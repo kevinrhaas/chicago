@@ -26,6 +26,16 @@
  *           does not move during a walk, only the eye does. A weak computer
  *           (T-3728) does the same at every tier, and draws every moving frame
  *           at `weakScale` from the first.
+ *           T-3553 (Kevin, 2026-12-01, aboard Nolan's wagon in 1871: "the horse
+ *           leader and the top of the tails and part of the horses are
+ *           jittery"): that holds only while what is near the eye stands still.
+ *           A visitor CARRIED by something (a team's seat, a saddle, a boat)
+ *           moves with the horses, the teamster and the wagon beside them, so a
+ *           shadow map drawn a frame ago puts their shadows a frame's travel
+ *           behind them on every second frame, and the shadows on their own
+ *           bodies (a tail on a rump, a hat brim, a harness strap) jump back and
+ *           forth. While carried, every drawn frame has a fresh shadow, on every
+ *           tier and on a weak computer too; scale and pace still adapt.
  *
  * At rest — the camera has not moved for `restFrames` drawn frames, which is a
  * twentieth of a second at 60 and short of the frame a mouse look skips an
@@ -152,6 +162,8 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
   let pacedMs = 0;
   let drawn = 0;
   let shadowFresh = true;
+  // T-3553: the visitor is carried (see the header): every frame's shadow is fresh.
+  let carried = false;
   let decisions = 0;
   let lastP80 = null;
   let good = 0;
@@ -163,12 +175,12 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
 
   const snapshot = () => ({
     mode: on ? 'adaptive' : 'fixed', scale, pace, fps: pace === 2 ? 30 : 60,
-    moving, shadowEvery: on && (weakOn || (moving && level !== 'full')) ? 2 : 1, fast: on && weakOn,
+    moving, shadowEvery: on && !carried && (weakOn || (moving && level !== 'full')) ? 2 : 1, fast: on && weakOn,
     decisions, p80: lastP80, tier: level, scaleHeld: futile,
   });
   let told = '';
   const tell = () => {
-    const key = `${on}|${weakOn}|${scale}|${pace}|${moving}`;
+    const key = `${on}|${weakOn}|${scale}|${pace}|${moving}|${carried}`;
     if (key === told) return;
     told = key;
     onChange?.(snapshot());
@@ -239,10 +251,12 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
   }
 
   /**
-   * After a drawn frame. `moved` = the camera moved during that frame.
+   * After a drawn frame. `moved` = the camera moved during that frame;
+   * `carried` (T-3553) = the visitor rides something that moves with them.
    * Decides the scale, pace and shadow cadence of the NEXT drawn frame.
    */
-  function frameDrawn(t, moved) {
+  function frameDrawn(t, moved, { carried: aboard = false } = {}) {
+    carried = !!aboard;
     const interval = lastDrawT === null ? null : t - lastDrawT;
     lastDrawT = t;
     drawn += 1;
@@ -257,7 +271,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
         rest();
         if (weakOn) scale = G.weakStillScale;
       }
-      shadowFresh = !weakOn || drawn % 2 === 0;
+      shadowFresh = !weakOn || carried || drawn % 2 === 0;
       tell();
       return;
     }
@@ -274,7 +288,7 @@ export function createFrameGovernor({ enabled = true, tier = 'full', weak = fals
       decide(p80, p50);
     }
     if (weakOn && scale > G.weakScale) scale = G.weakScale;
-    shadowFresh = (level === 'full' && !weakOn) || drawn % 2 === 0;
+    shadowFresh = (level === 'full' && !weakOn) || carried || drawn % 2 === 0;
     tell();
   }
 
