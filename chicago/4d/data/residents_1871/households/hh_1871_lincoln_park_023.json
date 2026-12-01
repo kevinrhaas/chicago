@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in Norway and came to Chicago about 1865. He works as a tailor, and the household lives on the North Side near Lincoln Park. The family's church is Our Saviour's."
+     "He was born about 1844 in Norway and came to Chicago about 1865. He works as a tailor, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a hardware store on Lake Street. The family's church is Our Saviour's."
     ]
    }
   },

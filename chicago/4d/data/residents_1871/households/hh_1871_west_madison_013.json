@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Hesse and came to Chicago about 1848. He works as a tailor, and the household lives on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "He was born about 1821 in Hesse and came to Chicago about 1848. He works as a tailor, and the household lives on the West Side near Halsted and Madison streets. On a working day he goes down town to a clothing store on Madison Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in Hesse and came to Chicago about 1848. She keeps house for her husband Ludwig and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1826 in Hesse and came to Chicago about 1848. She keeps house for her husband Ludwig and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a shop on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a laborer. On a working day he goes down town to a jeweller's on State Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as a newsboy."
+     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as a newsboy. On a working day he goes down town to a boot and shoe store on State Street."
     ]
    }
   }

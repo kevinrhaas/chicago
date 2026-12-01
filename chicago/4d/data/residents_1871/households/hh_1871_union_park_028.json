@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Bookkeeper",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1812 in Michigan. He works as a bookkeeper, and the household lives on the West Side near Union Park. The family's church is Second Presbyterian."
+     "He was born about 1812 in Michigan. He works as a bookkeeper, and the household lives on the West Side near Union Park. On a working day he goes down town to an office on Madison Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -185,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in Michigan. She keeps house for her husband Thomas and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1818 in Michigan. She keeps house for her husband Thomas and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to an office on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in County Kerry, Ireland and came to Chicago about 1847. He works as a clerk, and the household lives near the Court House square. The family's church is Holy Family."
+     "He was born about 1842 in County Kerry, Ireland and came to Chicago about 1847. He works as a clerk, and the household lives near the Court House square. On a working day he goes down town to a jeweller's on Madison Street. The family's church is Holy Family."
     ]
    }
   }

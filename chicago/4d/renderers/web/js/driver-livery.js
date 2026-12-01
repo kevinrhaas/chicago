@@ -23,6 +23,7 @@
  * moves exactly with its parent, so the drape is unchanged.
  */
 import * as THREE from 'three';
+import { createLiveryHandCover } from './human-hands.js';
 
 export const LIVERY_SCHEMA = 'chicago4d_wardrobe_v1';
 
@@ -150,6 +151,7 @@ export function dressInLivery(body, livery, { colours = null } = {}) {
     body.meshes.push(mesh);
     added.push(mesh);
   }
+  const handCover = createLiveryHandCover(body);
   const W = new THREE.Matrix4(), head = new THREE.Vector3(), target = new THREE.Vector3(), d = new THREE.Vector3(),
     rd = new THREE.Vector3(), a = new THREE.Vector3(), acc = new THREE.Vector3(), pp = new THREE.Vector3(), ps = new THREE.Vector3(),
     pq = new THREE.Quaternion(), q = new THREE.Quaternion(), I = new THREE.Quaternion();
@@ -195,12 +197,14 @@ export function dressInLivery(body, livery, { colours = null } = {}) {
     }
   };
   const undo = () => {
+    handCover.dispose();
     for (const t of tails) t.bone.removeFromParent();
     tails.length = 0;
     for (const mesh of added) {
       mesh.removeFromParent(); mesh.geometry.dispose();
       const i = body.meshes.indexOf(mesh); if (i >= 0) body.meshes.splice(i, 1);
     }
+    skeleton.dispose(); // This livery owns its native bone texture, separately from the body.
     for (const m of materials.values()) m.dispose();
     for (const d of dyed) d.material.color.copy(d.color);
     for (const [shared, { copy, meshes }] of owned) {
@@ -211,5 +215,15 @@ export function dressInLivery(body, livery, { colours = null } = {}) {
   };
   undo.update = update;
   undo.tails = tails;
+  // The assembly loader supplies its frame checkpoint. Direct CPU callers can
+  // await the same preparation without a browser or a separate fitting path.
+  let handsReady = null;
+  undo.prepareHands = (checkpoint = () => null) => handsReady ??= (async () => {
+    const steps = handCover.steps();
+    for (;;) {
+      const next = steps.next(); if (next.done) return next.value;
+      const wait = checkpoint(); if (wait) await wait;
+    }
+  })();
   return undo;
 }

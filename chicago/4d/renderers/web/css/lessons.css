@@ -34,3 +34,7 @@
   .lesson-print .lesson-claim { break-inside: avoid; }
   .lesson-print .lesson-response { line-height: 3; }
 }
+/* Share with a class (js/share-class.js): Google Classroom, Teams, or a link for Canvas or Schoology. */
+.share-class { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
+.share-class[hidden] { display: none; }
+.share-class-key { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: normal; }

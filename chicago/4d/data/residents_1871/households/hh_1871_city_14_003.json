@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Limerick, Ireland and came to Chicago about 1867. He lives at home and works as a clerk."
+     "He was born about 1854 in County Limerick, Ireland and came to Chicago about 1867. He lives at home and works as a clerk. On a working day he goes down town to a fancy goods store on Randolph Street."
     ]
    }
   },

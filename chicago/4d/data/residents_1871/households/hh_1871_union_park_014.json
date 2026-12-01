@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tinsmith",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A printing office on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1828 in County Donegal, Ireland and came to Chicago about 1856. He works as a tinsmith, and the household lives on the West Side near Union Park. The family's church is Holy Family."
+     "He was born about 1828 in County Donegal, Ireland and came to Chicago about 1856. He works as a tinsmith, and the household lives on the West Side near Union Park. On a working day he goes down town to a printing office on Dearborn Street. The family's church is Holy Family."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an apprentice. On a working day he goes down town to a shop on Dearborn Street."
     ]
    }
   },

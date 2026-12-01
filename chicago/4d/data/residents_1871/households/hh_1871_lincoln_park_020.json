@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Cigar maker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in Saxony and came to Chicago about 1850. He works as a cigar maker, and the household lives on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "He was born about 1843 in Saxony and came to Chicago about 1850. He works as a cigar maker, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a law office on State Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Saxony and came to Chicago about 1850. She keeps house for her husband Heinrich and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1846 in Saxony and came to Chicago about 1850. She keeps house for her husband Heinrich and their family on the North Side near Lincoln Park. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

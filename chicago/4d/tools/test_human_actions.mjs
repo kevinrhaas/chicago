@@ -12,6 +12,7 @@
 // weight; and standing with no gait, exactly as before.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { handTriangles, handCrossings } from './human_hand_geometry.mjs';
 const here = new URL('../', import.meta.url);
 const vendor = new URL('renderers/web/vendor/three-0.185.1/', here);
 const three = new URL('three.core.js', vendor).href;
@@ -30,7 +31,8 @@ const { GLTFLoader } = await import(data(loaderSource));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
-const js = async (name) => (await fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8')).replace("from 'three'", `from '${three}'`);
+const js = async (name) => (await fs.readFile(name === 'human-actions.js' && process.env.HUMAN_ACTIONS_MODULE
+  ? process.env.HUMAN_ACTIONS_MODULE : new URL(`renderers/web/js/${name}`, here), 'utf8')).replace("from 'three'", `from '${three}'`);
 const driverLife = data(await js('driver-life.js'));
 const { createHumanLife } = await import(data((await js('human-life.js')).replace("from './driver-life.js'", `from '${driverLife}'`)));
 const { createHumanActions } = await import(data((await js('human-actions.js')).replace("from './driver-life.js'", `from '${driverLife}'`)));
@@ -572,5 +574,59 @@ const excursion = (rows, s) => { const v = rows.map(x => x[s].flex); return Math
     }
   }
   assert.deepEqual(runs[0], runs[1], 'same person, same actions');
+}
+// T-3903: a carrying arm bypasses the hanging hand, so its thumb must be shaped
+// with its fingers. The hanging thumb's arc cannot simply be reused: it cuts
+// through the basket handle and the curled index. Check the posed skin against
+// both surfaces, plus the same grip supplied later by setCarry on either hand.
+{
+  const asset = 'nelson_christine_1904_errand';
+  const bytes = await fs.readFile(new URL(`assets/humans/web/${asset}.lod0.glb`, here));
+  const extras = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12))).scenes[0].extras.chicago4d_human;
+  const carry = JSON.parse(extras.wardrobe_assembly_json).carry;
+  function inspect(r, s, props = []) {
+    let skin;
+    r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+    assert(skin, 'actual carrying hand skin found');
+    const thumb = handTriangles(skin, n => /^thumb_0[123]_[lr]$/.test(n) && n.endsWith(`_${s}`));
+    const index = handTriangles(skin, n => /^index_0[123]_[lr]$/.test(n) && n.endsWith(`_${s}`));
+    const palm = handTriangles(skin, n => n === `hand_${s}`);
+    assert(thumb.length && index.length && palm.length, `${s}: thumb, index and palm skin triangles found`);
+    assert.equal(handCrossings(thumb, index), 0, `${s}: the carrying thumb stays outside the index skin`);
+    assert.equal(handCrossings(thumb, palm), 0, `${s}: the carrying thumb stays outside the palm skin`);
+    if (props.length) {
+      const handle = props.flatMap(m => handTriangles(m, () => true));
+      assert(handle.length, 'actual carried handle triangles found');
+      assert.equal(handCrossings(thumb, handle), 0, `${s}: the carrying thumb stays outside the handle`);
+    }
+    const palmLength = world(r.bone(`index_01_${s}`)).distanceTo(world(r.bone(`hand_${s}`)));
+    const gap = world(r.bone(`thumb_03_${s}`)).distanceTo(world(r.bone(`index_02_${s}`)));
+    assert(gap < palmLength * 0.55, `${s}: thumb folds beside the grip (${(gap * 1000).toFixed(1)} mm from index, palm ${(palmLength * 1000).toFixed(1)} mm)`);
+  }
+  for (const lod of [0, 1, 2, 3]) for (const state of ['standing', 'walking']) {
+    const r = await rig(asset, lod, state === 'walking' ? 'walk' : 'idle');
+    const life = createHumanLife({ id: 'carry-skin', scene: r.scene });
+    const acts = createHumanActions({ id: 'carry-skin', scene: r.scene, greeting: 'nod', skirt: true, carry });
+    const props = [];
+    r.scene.traverse(o => { if (o.isSkinnedMesh && /basket/.test(o.name)) props.push(o); });
+    assert(props.length, `${asset} LOD${lod}: actual basket found`);
+    for (let frame = 0; frame < 90; frame++) {
+      step(r, life, acts, 1 / 30, { state, root: r.root });
+      if (frame % 30 === 0) inspect(r, 'l', props);
+    }
+  }
+  for (const lod of [0, 3]) for (const s of ['l', 'r']) {
+    const r = await rig('private_first_infantry_1812', lod, 'walk'), sx = s === 'l' ? 1 : -1;
+    const life = createHumanLife({ id: 'late-carry-skin', scene: r.scene }), acts = createHumanActions({ id: 'late-carry-skin', scene: r.scene });
+    acts.setCarry({ side: s, wrist_from_shoulder: [sx * 0.06, 0.1, 0.16], elbow_pole: [sx * 0.55, -0.75, 0.35],
+      fingers: [sx * 0.15, 0.45, -0.88], palm: [sx * 0.25, -0.2, -0.95], curl: 0.85 });
+    for (let frame = 0; frame < 90; frame++) {
+      step(r, life, acts, 1 / 30, { state: 'walking', root: r.root });
+      if (frame % 30 === 0) inspect(r, s);
+    }
+    acts.setCarry(null);
+    assert.equal(acts.carrying, null, 'late carry can still be released');
+  }
+  console.log('carrying thumbs: basket at four LODs walking/standing, late carry on both sides, no thumb/index/palm/handle crossings: PASS');
 }
 console.log('human actions: PASS');

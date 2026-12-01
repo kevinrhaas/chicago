@@ -25,7 +25,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | Record | Fields | Why | Who can read it |
 | --- | --- | --- | --- |
 | `visitors/<uid>` | email, name (from Google or Microsoft, else blank), sign-in method, first and last seen, first and last year, last device class, years entered, entry count | The owner's list of who has visited | The visitor, the owner |
-| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), time | Usage by year, device and day | The visitor, the owner |
+| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), site (live, dev or local; since 2026-11-30), time | Usage by year, device and day | The visitor, the owner |
 | `readers/<uid>` | reading ages, time | The same reading level on every device | The visitor |
 | `people/<uid>` | the visitor's own person (look and dress), time | The same person on every device | The visitor |
 | `bugs/<id>` | uid, email, the report, build, device, graphics chip, place in the town, recent errors, an optional screenshot | Fixing what broke | The visitor (to delete), the owner |
@@ -33,8 +33,10 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | `classes/<id>` | Classes (T-3778): the teacher's uid and name (from their Google or Microsoft account), the class's name and year group, its current join code, when it was made | The teacher's class | The teacher; a student in it (its name and teacher only) |
 | `classes/<id>/members/<uid>` | The name the student gave their teacher, the code they joined with, when they joined and were last in | The teacher's roster | The teacher, that student |
 | `classes/<id>/handins/<uid>_<entry>` | One notebook entry the student chose to hand in (a copy of it, with its kind and whether it is a reflection), and when | The teacher reads the work handed in | The teacher, that student |
+| `classes/<id>/routes/<id>` | A route the teacher assigned to the class (T-3779): its title, year and stops with the teacher's own notes and questions (the same bounded object as its share link), the teacher's name, when assigned | The route at the top of each member's Jaunts | The teacher, the class's students |
 | `codes/<code>` | Which class the code admits to, its name and teacher's name, the teacher's uid, until when (30 days) | A student finds the class by its code | Anyone signed in who types the code (it cannot be listed) |
 | `users/<uid>/classes/<id>` | The class a student is in, and the name they gave | The same class on every device | The visitor |
+| `users/<uid>/routes/<id>` | A route a teacher saved to their account (T-3779): its title, year, stops, notes and questions, when made | The teacher's routes on any device, to assign again | The visitor |
 | `access/<email>` | Launch access (T-3797): the sign-in address the owner gave rights to, the rights (cloud play, admin), his note, who added it and when | Who may start a cloud machine and who may manage people | That person (their own), the owner and admins |
 | `waitlist/<email>` | The cloud play waitlist (T-3797): the address and name of a player who asked for cloud play, the year they had chosen, the system check's verdict, when | The owner lets people in, those who need it most first | That person, the owner and admins |
 | `invites/<id>` | An invitation email (T-3850): the address an admin gave rights to and emailed, the admin's address, which site (live or dev), when, and whether the mail function sent it | The Admin sheet says whether the email went; at most 3 to one person in 10 minutes | The owner and admins; removed with that person's `access/<email>` row |
@@ -99,7 +101,7 @@ Until the visitor deletes it, or until the owner removes a record on request. Th
 set bug reports and visits to go after a number of days (console phase 2, Control › Keep for;
 off by default), deleted each night. A class's records
 (T-3778) are deleted when its teacher closes the class: the class, its roster, everything handed
-in and its code go together, after the page offers the teacher a CSV and a printed copy. A
+in (route answers too, T-3779), the routes assigned to it and its code go together, after the page offers the teacher a CSV and a printed copy. A
 student who leaves, or whom the teacher removes, takes their row and hand-ins with them. The
 agreement also promises deletion at the end of the school year. That does not run by itself yet
 (it needs a scheduled job with access to the database); until it does, the teacher's page asks

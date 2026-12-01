@@ -444,6 +444,10 @@ step "Field notebook preserves evidence and notes, bounds storage, and reports f
   node tools/test_field_notebook.mjs
 step "A teacher's route travels whole in one bounded link or file, degrades with a message, and shows the teacher's words as text (T-3672)" \
   node tools/test_teacher_route.mjs
+step "Share with a class: Google Classroom, Teams, or a link for Canvas or Schoology, only an http(s) link and its title" \
+  node tools/test_share_class.mjs
+step "Ask your own question answers only with the person's record, word for word, or says the record does not say (T-3929)" \
+  node tools/test_own_question.mjs
 step "Jaunt reflections use only cited visited claims across all reading bands (T-3656)" \
   node tools/test_jaunt_understanding.mjs
 step "Make your case: every case table row uses its telling's cited claims, refuses gaps, saves only on request (T-3663, T-3678)" \
@@ -458,6 +462,8 @@ step "Browser magnification preserves viewport size and independent movement and
   node tools/test_viewport_accessibility.mjs
 step "A lifted thumb always stops the phone's stick, even when the browser loses its pointer end, and a new thumb clears a latched stick (T-3899)" \
   node tools/test_touch_release.mjs
+step "A person card the visitor walks into never covers a screen they opened, and on a phone a pull down or its close key puts it away (T-3553, Kevin 2026-11-30)" \
+  node tools/test_walkup_card.mjs
 step "Focused menus own arrows and Space while world controls and card closing remain available (T-3658)" \
   node tools/test_keyboard_ownership.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
@@ -952,8 +958,12 @@ step "Where a person's hair stands out of their skin the near levels draw it fin
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
+step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
+  node tools/test_human_expression.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
+step "Scalp undercoats follow their strand palette without changing skin, hairlines or source assets (T-3905)" \
+  node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
@@ -962,6 +972,8 @@ step "The shared body-and-face kit reproduces from its pinned MakeHuman targets,
   python3 tools/human_variation_kit.py --check
 step "Every person gets their own face, height and build: no two of 400 alike, a seated driver's face only, clothes outside the skin, LODs agree (T-3412)" \
   node tools/test_human_variation.mjs
+step "A year with its own persons table fetches it alone: it carries every row the main table files under that year, so 1835's first visit never downloads 1812's and 1904's people (T-3873)" \
+  node tools/test_scene_persons_table.mjs
 step "A named resident's face fitted to a cited portrait reproduces from its marks, and the card's still is of this fit (T-3413)" \
   python3 tools/fit_portrait_face.py --check
 step "A pictured stand-in's skin, hair and eyes sheet is the bytes its record names, laid out as the app reads it, under a liberty and a source cleared for use as a texture (T-3553)" \

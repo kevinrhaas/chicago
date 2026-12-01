@@ -259,6 +259,29 @@ def gable(m: Mesh, mat, u0, u1, v0, v1, y, pitch, along="u", o=0.3, end_mat="bri
     return y + h
 
 
+def gable_cut(m: Mesh, mat, u0, u1, v0, v1, y, pitch, cut, o=0.3, end_mat="brick", verge=0.12):
+    """A gable along u whose v1 slope stops `cut` short of the v1 wall, at a clerestory wall
+    dropping to the eave (T-3838): a nave's roof over its south aisle and not its north one,
+    the ridge where the whole width's gable puts it, so a north aisle can carry its own roof."""
+    t = math.tan(math.radians(pitch))
+    h = (v1 - v0) / 2 * t
+    vm = (v0 + v1) / 2
+    vc = v1 - cut
+    yc = y + cut * t
+    e0 = v0 - o
+    dy = o * t
+    U0, U1 = u0 - verge, u1 + verge
+    r0, r1 = (U0, vm, y + h), (U1, vm, y + h)
+    cen = ((u0 + u1) / 2, vm, y + h / 3)
+    m.face(mat, [(U0, e0, y - dy), (U1, e0, y - dy), r1, r0], cen)
+    m.face(mat, [(U1, vc, yc), (U0, vc, yc), r0, r1], cen)
+    m.face(end_mat, [(U0, vc, y), (U1, vc, y), (U1, vc, yc), (U0, vc, yc)], cen)
+    m.face("cornice", [(U0, e0, y - dy), (U1, e0, y - dy), (U1, vc, y - dy), (U0, vc, y - dy)], cen)
+    for U in (U0, U1):
+        m.face(end_mat, [(U, e0, y - dy), (U, vm, y + h), (U, vc, yc), (U, vc, y - dy)], cen)
+    return y + h
+
+
 def mansard(m: Mesh, u0, u1, v0, v1, y, lower_h, lower_pitch=72.0, upper_pitch=18.0, o=0.3):
     """Mansard: a steep lower face from the eave to a curb, a low hip above it."""
     U0, U1, V0, V1 = u0 - o, u1 + o, v0 - o, v1 + o
@@ -1321,7 +1344,11 @@ def build(params, structure_id: str):
                 # flat roof behind a cornice (the 1887 plate's north foot, T-3103)
                 m.box("cornice", u0 - 0.2, u1 + 0.2, v0 - 0.2, v0 + inset, eave - 0.4, eave)
                 m.box("roof", u0, u1, v0, v0 + inset, eave, eave + 0.06)
-            top = gable(m, "roof", u0, u1, v0 + inset, v1, eave, pitch, along=along, end_mat=mat)
+            cut = float(gothic.get("gable_cut_v1_m", 0.0)) if gothic and role == "main" and along == "u" else 0.0
+            if cut:
+                top = gable_cut(m, "roof", u0, u1, v0 + inset, v1, eave, pitch, cut, end_mat=mat)
+            else:
+                top = gable(m, "roof", u0, u1, v0 + inset, v1, eave, pitch, along=along, end_mat=mat)
         elif roof == "mansard":
             # a part read off a picture may state its own cornice and lower face (T-1936: the
             # Field coach house's bracketed cornice and mansard in the 1870s photograph)
@@ -1483,7 +1510,14 @@ def build(params, structure_id: str):
             ring = [(cu + r * math.cos(math.radians(half + step * k)), cv + r * math.sin(math.radians(half + step * k)))
                     for k in range(ns)]
             y1 = main_eave + float(feat.get("above_eave_m", 2.8))
-            prism(m, front_mat, ring, 0.0, y1)
+            # an open belfry stage (T-3838): `open_m` [y0, y1] leaves the prism out between
+            # them, for a Gothic dressing's `pierced` walls to stand there with real arches
+            ob = feat.get("open_m")
+            if ob:
+                prism(m, front_mat, ring, 0.0, float(ob[0]))
+                prism(m, front_mat, ring, float(ob[1]), y1)
+            else:
+                prism(m, front_mat, ring, 0.0, y1)
             prism(m, "cornice", [(cu + (r + 0.25) * math.cos(math.radians(half + step * k)),
                                   cv + (r + 0.25) * math.sin(math.radians(half + step * k))) for k in range(ns)],
                   y1 - 0.35, y1)
@@ -1677,20 +1711,36 @@ def gothic_opening(m: Mesh, P, o):
     # end that stands a verge proud of the wall below it still meets the wall
     seat = -float(o.get("seat", 0.15))
     outer, _ = pointed(s, w + 2 * fr, sill - 0.12, head + fr)
-    slab(m, "trim", P, outer, seat, 0.06)
     inner, ys = pointed(s, w, sill, head)
     fill = o.get("fill", "glass")
-    # 'open': a belfry's open arch (T-3837), read as the dark void behind its shafts
-    slab(m, {"glass": "glass", "door": "door", "louvre": "cornice", "open": "glass"}[fill], P, inner, seat, 0.08)
+    if fill == "through":
+        # the surround as a ring of quads, outer point i to inner point i (both outlines
+        # are drawn with the same count of points), leaving the arch itself open
+        n_ = len(outer)
+        for i in range(n_):
+            j = (i + 1) % n_
+            slab(m, "trim", P, [outer[i], outer[j], inner[j], inner[i]], seat, 0.06)
+    else:
+        slab(m, "trim", P, outer, seat, 0.06)
+    # 'open': a belfry's open arch (T-3837), read as the dark void behind its shafts;
+    # 'through': an arch in a `pierced` wall (T-3838), with no fill, so the sky shows
+    # through it, and its surround a ring round the hole rather than a slab across it
+    if fill == "through":
+        inner, ys = pointed(s, w, sill, head)
+    else:
+        slab(m, {"glass": "glass", "door": "door", "louvre": "cornice", "open": "glass"}[fill], P, inner, seat, 0.08)
     if o.get("door_to") is not None:
         dt = float(o["door_to"])
         slab(m, "door", P, [(s - w / 2, sill), (s + w / 2, sill), (s + w / 2, dt), (s - w / 2, dt)], 0.0, 0.1)
         slab(m, "trim", P, [(s - w / 2, dt), (s + w / 2, dt), (s + w / 2, dt + 0.18), (s - w / 2, dt + 0.18)], 0.0, 0.12)
     n = int(o.get("lights", 1))
     low = float(o["door_to"]) + 0.18 if o.get("door_to") is not None else sill
+    # an open arch's mullions are shafts through the wall's depth, not ribs on glass
+    m0 = -float(o.get("depth", 0.9)) if fill == "through" else 0.08
+    mw = 0.12 if fill == "through" else 0.06
     for k in range(1, n):
         x = s - w / 2 + w * k / n
-        slab(m, "trim", P, [(x - 0.06, low), (x + 0.06, low), (x + 0.06, ys), (x - 0.06, ys)], 0.08, 0.12)
+        slab(m, "trim", P, [(x - mw, low), (x + mw, low), (x + mw, ys), (x - mw, ys)], m0, 0.12)
     if fill == "louvre":
         y = sill + 0.25
         while y < ys - 0.1:
@@ -1749,6 +1799,29 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
         z0, z1 = sb.get("z", [0.0, 0.08])
         slab(m, sb.get("mat", "stone"), boards[sb["plane"]], [tuple(map(float, q)) for q in sb["poly"]],
              float(z0), float(z1))
+    # T-3838: walls pierced by real arches ({plane, s: [s0, s1], h: [y0, y1], t, holes: [{s, w,
+    # sill, head}]}), standing where a corner tower's `open_m` leaves its prism out: piers
+    # beside each hole, the wall under its sill, and over its head one upright trapezoid per
+    # segment of the arch, all `t` deep into the tower from the board
+    for pw in feat.get("pierced", []):
+        P = boards[pw["plane"]]
+        s0, s1 = (float(x) for x in pw["s"])
+        y0, y1 = (float(x) for x in pw["h"])
+        t = float(pw.get("t", 0.9))
+        holes = sorted(pw.get("holes", []), key=lambda h: float(h["s"]))
+        x = s0
+        for h in holes:
+            hs_, hw = float(h["s"]), float(h["w"])
+            obox(m, "stone", P, x, hs_ - hw / 2, y0, y1, -t, 0.0)
+            if float(h["sill"]) > y0:
+                obox(m, "stone", P, hs_ - hw / 2, hs_ + hw / 2, y0, float(h["sill"]), -t, 0.0)
+            outline, _ = pointed(hs_, hw, float(h["sill"]), float(h["head"]))
+            arc = sorted(outline[2:], key=lambda q: q[0])
+            for a, b in zip(arc, arc[1:]):
+                if b[0] - a[0] > 1e-6:
+                    slab(m, "stone", P, [a, b, (b[0], y1), (a[0], y1)], -t, 0.0)
+            x = hs_ + hw / 2
+        obox(m, "stone", P, x, s1, y0, y1, -t, 0.0)
     for li in feat.get("lights", []):
         P = boards[li["plane"]]
         s, w, sill, head = float(li["s"]), float(li["w"]), float(li["sill"]), float(li["head"])
@@ -1757,6 +1830,26 @@ def gothic_church(m: Mesh, feat: dict, facts: dict) -> tuple[int, int]:
         for y in li.get("bars", []):
             obox(m, "trim", P, s - w / 2, s + w / 2, float(y) - 0.05, float(y) + 0.05, 0.08, 0.12)
         windows += 1
+    # a bell hung in an open belfry (T-3838): a waisted octagonal bell from `y` [lip, crown],
+    # its mouth `r` wide, on a timber headstock across the stage
+    bl = feat.get("bell")
+    if bl:
+        bu, bv = au + float(bl["at"][0]), av + float(bl["at"][1])
+        b0, b1 = (float(x) for x in bl["y"])
+        r = float(bl["r"])
+        rings = [(b0, r), (b0 + (b1 - b0) * 0.3, r * 0.72), (b1, r * 0.55)]
+        for (ya, ra), (yb, rb) in zip(rings, rings[1:]):
+            for k in range(8):
+                a0, a1 = math.radians(22.5 + 45 * k), math.radians(67.5 + 45 * k)
+                m.face("roof", [(bu + ra * math.cos(a0), bv + ra * math.sin(a0), ya),
+                                (bu + ra * math.cos(a1), bv + ra * math.sin(a1), ya),
+                                (bu + rb * math.cos(a1), bv + rb * math.sin(a1), yb),
+                                (bu + rb * math.cos(a0), bv + rb * math.sin(a0), yb)], (bu, bv, (b0 + b1) / 2))
+        m.face("roof", [(bu + r * 0.55 * math.cos(math.radians(22.5 + 45 * k)),
+                         bv + r * 0.55 * math.sin(math.radians(22.5 + 45 * k)), b1) for k in range(8)],
+               (bu, bv, b0))
+        hw = float(bl.get("span_m", 3.0)) / 2
+        m.box("frame", bu - 0.15, bu + 0.15, bv - hw, bv + hw, b1, b1 + 0.3)
     # the gabled stone porch
     pc = feat.get("porch")
     if pc:

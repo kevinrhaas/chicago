@@ -1,3 +1,50 @@
+## T-3929 — Ask your own question, answered only from the record (30 November 2026)
+
+The owner, 2026-11-30, of the educators' list: "and ask your own questions too is good". A person's card
+(Inspect's People tab, the People screen) and the Ask card in town, under the five authored questions,
+now carry **Ask your own question**: a text field, Ask, and up to three suggested questions the record
+can answer. `renderers/web/js/own-question.js` makes the answer from the person-card model alone
+(`personModel`, which now also carries the household's entries and its arrival note): the facts the card
+shows, each sentence of the written story, the research notes, the census line as written, the Blue Book
+line, the name basis, and "In the household record: <name>, <relationship>". It picks at most three by
+topic (born, from, work, home, family, staff, death, name, the day, how we know; English and Spanish
+words) and by the words the question shares with a line, and quotes them with their grade and the
+record's sources. Nothing is composed: a question nothing answers gets "The record doesn't say." and the
+topics it can tell. The card's general line about a trade (what any coachman did) is left out, because it
+is not about the person. The question is never sent or stored. A figure no record names (a crowd
+stand-in) gets no box. `tools/test_own_question.mjs` holds the questions a teacher would ask of John J.
+Glessner, Charles Nelson and Nathan Heald, and sweeps about 300 people in 1812, 1835 and 1904 with twelve
+questions each, checking every line against the household file and the written story word for word.
+
+## T-3779, T-3928 — Teachers keep routes, assign them to a class, and share to Google Classroom or Teams (30 November 2026)
+
+The owner, 2026-11-30: "claim and work them here … let's close out all the teacher features". Stage 1
+on Firebase, behind `cloudFeatures`. **Saved routes** (`renderers/web/js/classes.js` § T-3779): a
+signed-in teacher keeps up to 50 routes on their account (`users/<uid>/routes/<id>`, cloud save's
+`{ v, deleted, at }` shape), each the same bounded object the `?route=` link carries, normalized on the
+way in and out; Guide › For teachers › *Your saved routes* opens, renames, duplicates and deletes them.
+**Assign to** a class writes the packed route to `classes/<id>/routes/<id>` (title, year, the packed
+route up to 8,000 characters, the teacher's name, the server's time); only that class's teacher writes
+it, its members read it. A member's Jaunts leads with *From your teacher*: Open for this year's routes, a
+link to the route's own year for the others. Saving an answer to an assigned route keeps it in the
+notebook as before and hands it in at once (`topic: 'route'`, `routeRef: { id, stop }`, the stop numbered
+as in the teacher's route even when this town skipped one), so the teacher's class card lists each
+stop's question with every student's latest answer. Taking a route back leaves the answers under its
+title; closing the class deletes its routes with everything else; Delete my saved data takes a
+teacher's saved routes. Routes are built in 1871 as well now (`ROUTE_YEARS`).
+**Share with your class** (`renderers/web/js/share-class.js`, T-3928, the first step of classroom
+feature 12): Google Classroom's and Microsoft Teams' own public share pages, opened in a new tab with
+the link and its title, and Copy for Canvas or Schoology (title, then link), on a route's share link,
+each saved route, and each lesson guide (its jaunt, as a route that holds the jaunt alone). The app
+sends nothing to either provider.
+Checks: `tools/test_classes.mjs` (every write is its rule's fields; keep, duplicate, rename, assign,
+answer by stop, take back, close), `tools/test_share_class.mjs`, `tools/test_teacher_route.mjs`,
+`tools/test_sign_in.mjs`, `tools/test_cloud_save.mjs`; and the rules themselves in the Firestore
+emulator, `tools/test_classes_emulator.mjs`, 63 checks (a student cannot assign or take back a route,
+someone outside the class cannot read it, an email-only sign-in cannot keep one).
+Owner step: none; the rules publish from `docs/SIGN-IN.md` on merge (chicago-4d-firestore-rules.yml).
+Left over: an add-on with grade sync, Clever/ClassLink sign-in and Canvas LTI wait for a school.
+
 ## T-3895 — The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys (29 November 2026)
 
 The owner, 2026-11-29: "alleys and front yards and fences and gardens and furniture all over the city is
@@ -28387,6 +28434,17 @@ The existing Charles1904 coat is the only proposed visible adoption. Four valida
 **Farm box qualified.** `farm-box-master/QUALIFICATION.json` holds the matched views, ground and tree clearance (1812 routes: no trunk within 60 m of the fort loop, 33.6 m at the nearest on the shore road; 1835 stands: none within 30 m, 4.1 m), the levels and their costs; `check_farm_box_master.py` now ties `photographic_acceptance` to it.
 **Measured in the published site, swiftshader, same pose before/after** (frames also hold moving people): 1904 desktop quarter 1,054 → 1,052 draws; 1904 phone 480 → 491 draws, 731k → 666k triangles; 1835 desktop Wolf Point 825 → 844 draws, 1.08M → 1.15M triangles; 1835 phone 612 → 610 draws. **Not measured here:** the resident-memory gate (`measure_memory.mjs`) was not re-run in this container; the parked layer does not load at spawn. Pictures: kevinrhaas/chicago-evidence `evidence/T-3558-wagons-brougham-2026-11-17/`.
 
+
+### T-3902–T-3905 — Human expressions, carrying hands, turn contact and scalp continuity (30 November 2026)
+
+The owner-authorized parallel pass adds coordinated facial action fields with subtle greeting smiles, a carrying-thumb contact arc, local finger hinges for seated drivers, and world-oriented planted shoes during turns. A shared per-layer pool bounds additional expression shape memory at 32 MiB/four heads on Full and 16 MiB/two heads on Balanced; Light adds none. The byte bound includes both CPU shape arrays/staging and the padded native GPU morph texture, and can admit fewer than the head limit. Builds use the existing sliced queue and native shader preparation. Neutral returns to the original face; complete natural blinks and speech remain authoritative. Hidden, far, transferred, re-levelled and disposed actors release expression residency.
+
+The short04 hair correction follows the surface-ID diagnosis: the sampled apparent scalp holes contained zero skin pixels and instead showed pale cards over a near-black cap. Match that undercoat to the existing strand palette while preserving masks, fringe, bald cuts, explicit tints and authored photographic heads. Do not describe this as filling exposed skin. All poses and rendering responses are declared reconstructions in the four corresponding LIBERTIES entries.
+
+The integrated focused CPU and actual HumanActor browser checks pass, including complete blinks, zero-delta holds, level changes, greeting coordination, draw counts and reservation cleanup. Matched component views also show expressions on Sarah and Dorothy, bounded driver/carrying finger contacts, reduced scalp checker contrast and reduced planted-shoe turning scrub. Those component captures are not a published-city or physical-GPU qualification. Full project/preflight and published desktop/phone results belong to the grouped PR's final evidence. This pass does not claim movie-perfect anatomy, captured historical moods or completion of T-3553's photo input command/page and physical-GPU crowd timing. PR #2495's earlier photo/eyelid work remains a separate merge handoff.
+
+
+The actual fitted driver probe measures a 76,356-byte private skin index on CPU and GPU, with no copied vertex or morph arrays. First preparation happens before the body is drawn and uses one native 1,572,864-byte body morph texture. Rendering the restored body between undo and redo can retain its baseline morph texture alongside the wrapper's texture, plus matching CPU staging, until teardown; this is a measured Three.js geometry-cache cost, not zero additional residency. Undo now disposes the livery's own 4,096-byte bone texture exactly once while preserving the body's texture. Native probe counts return to the same eight textures after both undo cycles, with zero page errors. These are component measurements on the LOD0 fitted driver, not physical-GPU timing or a whole-city memory qualification.
 ### 2026-11-29 — T-3864 shared facial-hair balance and eyelid thickness
 
 Photographed moustaches and beards now use smooth, balanced envelopes in the native mouth frame, with bounded edge variation, mouth/lip clearance and directional fine detail. McKinlock and Charles retain the owner-preferred viewer-right coarse guide. Explicitly reviewed colour-library facial hair keeps its actual pigments and grey/stubble detail; sources, head fits and labels remain intact. Procedural moustaches, beards and sideburns pair roots on the two real cheek surfaces, keep fine strand differences and retain the previous per-style card ceiling. Eyelid outer rims no longer rotate through the lower lid during closure; original rest geometry, morph slots and texture sizes remain exact. Reviewed photo hair has a bounded near-only strand layer following the same UV envelope, with a CPU bit mask, its own hair palette and all triangles charged to shared admission; Light keeps the photographic undercoat. Pale-strand sky fill matches the skin through the shared r185 environment bridge; no per-person environment texture is allocated.

@@ -1,5 +1,5 @@
 /** Lazy catalog, route preview and session handoff. */
-import { addTable, tellingTable } from './reading-level.js';
+import { addTable, tellingTable, readingChoice, WRITTEN } from './reading-level.js';
 import { understandingQuestions, createUnderstandingDraft } from './jaunt-understanding.js';
 import { renderUnderstandingCheck } from './jaunt-understanding-view.js';
 import { jauntInvestigation, createInvestigationDraft } from './jaunt-investigation.js';
@@ -13,7 +13,7 @@ import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
 import { currentStop, routeCount } from './jaunts.js';
 
-export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, allowAdults = () => false }) {
+export function createJauntPreview({ root, scene = '1835', dataBase, destinations, api, fetcher = fetch, onStart, onResume, onDismiss = () => {}, getSession = () => null, estimate = () => null, storage, plateFor = () => null, preferredMode = () => null, modeNote = () => '', license = null, narration = null, allowAdults = () => false, choice = readingChoice() }) {
   const base = new URL(`sidecars/${encodeURIComponent(scene)}/jaunts/`, dataBase);
   let catalogPromise, daybookPromise, journal = null, serial = 0, outcomeSeen = null;
   const contents = new Map();
@@ -31,7 +31,7 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
     doc.head.append(style);
   }
   const menu = createJauntMenu({ root, estimate, onStart, onPreview: select, plateFor,
-    kept: row => !!journal?.keepsakes.some(e => e.jaunt === row.id), preferredMode, modeNote });
+    kept: row => !!journal?.keepsakes.some(e => e.jaunt === row.id), preferredMode, modeNote, choice, allowed: (row) => allowed(row) });
   const node = (tag, text, className) => {
     const el = document.createElement(tag); el.textContent = text;
     if (className) el.className = className;
@@ -52,9 +52,10 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
     const el = button('Back to Jaunts', action); el.classList.add('jaunt-back'); el.prepend(icon('back', 16)); return el;
   };
   // The owner, 2026-11-15: an adults jaunt (audience adults, the 1812 fighting shown) is listed,
-  // previewed and started only for a visitor who has turned on Move › 18+ jaunts.
-  const allowed = (row) => row?.audience !== 'adults' || allowAdults() === true;
-  const shown = (rows) => (Array.isArray(rows) ? rows.filter(allowed) : rows);
+  // previewed and started only for a visitor who says they are 18 or over. The owner, 2026-11-30
+  // ("if you're 18+ in settings you see and can do the 18+ jaunt"): picking the 18+ reading age
+  // (Settings › Reading age, or the Jaunts menu's Your age row) says so, as Move › 18+ jaunts does.
+  const allowed = (row) => row?.audience !== 'adults' || allowAdults() === true || choice.has(WRITTEN);
   async function json(name, options) {
     const response = await fetcher(new URL(name, base), options);
     if (name === 'catalog.json' && response.status === 404) return { scene: String(scene), jaunts: [] };
@@ -237,7 +238,7 @@ export function createJauntPreview({ root, scene = '1835', dataBase, destination
       // In progress, it leads the list; an outcome follows the daybook chip as before.
       if (session.phase === 'menu') prefix.unshift(note); else prefix.push(note);
     }
-    menu.show(shown(rows), prefix, returnId, focusStart);
+    menu.show(rows, prefix, returnId, focusStart);
     // T-3432: a fresh Outing complete is seen at the top, with the list right under it.
     if (session?.phase === 'outcome' && outcomeSeen !== session.session) {
       outcomeSeen = session.session; const scroller = root.closest('.welcome-region') || root; scroller.scrollTop = 0;

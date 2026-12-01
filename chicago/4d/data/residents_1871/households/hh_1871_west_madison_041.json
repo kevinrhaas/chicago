@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in Mecklenburg and came to Chicago about 1848. He works as a merchant, and the household lives on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "He was born about 1830 in Mecklenburg and came to Chicago about 1848. He works as a merchant, and the household lives on the West Side near Halsted and Madison streets. On a working day he goes down town to a clothing store on Madison Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Mecklenburg and came to Chicago about 1848. She keeps house for her husband Johann and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1831 in Mecklenburg and came to Chicago about 1848. She keeps house for her husband Johann and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a hat and cap store on State Street."
     ]
    }
   },

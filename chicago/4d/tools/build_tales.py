@@ -682,7 +682,9 @@ def roles_1871(person, sex, child, routine):
         return ['child']
     out = {'gentleman': ['gentleman'], 'lady': ['lady'], 'tradesman': ['tradesman'], 'workman': ['workman'],
            'woman': ['woman'], 'woman_trade': ['needlewoman', 'woman'], 'servant': ['servant'],
-           'lad': ['youth'], 'girl': ['youth'], 'driver': ['driver', 'workman']}.get(routine, ['woman'] if sex == 'f' else ['tradesman'])
+           'lad': ['youth'], 'girl': ['youth'], 'driver': ['driver', 'workman']}.get(
+        # T-3553: one who goes down town on a working day (`<role>_town`) is of the same role.
+        str(routine or '').removesuffix('_town'), ['woman'] if sex == 'f' else ['tradesman'])
     facts = {f.get('label'): f.get('value') for f in person.get('card_facts') or [] if isinstance(f, dict)}
     com = COMMUNITY_1871.get(facts.get('Community'))
     if com:

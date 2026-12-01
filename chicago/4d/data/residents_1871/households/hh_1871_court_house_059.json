@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Real estate dealer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in County Tipperary, Ireland and came to Chicago about 1848. He works as a real estate dealer, and the household lives near the Court House square. The family's church is Holy Family."
+     "He was born about 1829 in County Tipperary, Ireland and came to Chicago about 1848. He works as a real estate dealer, and the household lives near the Court House square. On a working day he goes down town to a law office on Washington Street. The family's church is Holy Family."
     ]
    }
   },

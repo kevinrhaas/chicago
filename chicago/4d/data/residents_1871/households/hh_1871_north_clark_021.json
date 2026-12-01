@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Moulder",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on Franklin Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1839 in Lower Canada and came to Chicago about 1860. He works as a moulder, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Notre Dame."
+     "He was born about 1839 in Lower Canada and came to Chicago about 1860. He works as a moulder, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a wholesale house on Franklin Street. The family's church is Notre Dame."
     ]
    }
   },

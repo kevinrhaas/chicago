@@ -18530,7 +18530,7 @@ for (const [label, viewport, touch] of [
     // thresholds). Reload at 4 is read from storage here and resumed; Skip at 6 ends it
     // cleanly; Replay starts again, and a full pass ends on Finish. T-2954: step 05 is the
     // release (Esc with a keyboard, the card's Close on touch); T-3642: 06 Interact, 07 Jaunts,
-    // 08 Move, 09 Settings; T-3742: the words of 06, 07, 09 and 10.
+    // 08 Move (Go to since T-3897), 09 Settings; T-3742: the words of 06, 07, 09 and 10.
     await page.evaluate(() => { window.__chicago4d.navigator.dock(); window.__chicago4d.popup.close(); });
     // T-2620: the drawer's Guide section opens in the Navigator's Guide, under its sheet.
     await openSection('controls');
@@ -18596,7 +18596,7 @@ for (const [label, viewport, touch] of [
       dim: document.documentElement.hasAttribute('data-tour'), stored: JSON.parse(localStorage.getItem('chicago4d.tour') || 'null') }));
     // Replay, and a full pass to Finish: 06 on the Interact key's use (T-3642; its press is
     // counted by main.js's onPress, driven here through the key's own module), 07 on Jaunts,
-    // 08 on Move, 09 on Settings, 10 on Finish.
+    // 08 on Home's Go to (T-3897), 09 on Settings, 10 on Finish.
     await page.evaluate(() => { window.__chicago4d.popup.close(); window.__chicago4d.tour.start(); });
     await clickChrome('#tour-next');
     await page.evaluate(() => { const w = window.__chicago4d.walker; w.teleport({ local_e: w.state.e, local_n: w.state.n, yaw_deg: 200 }); });
@@ -18616,7 +18616,8 @@ for (const [label, viewport, touch] of [
     await page.evaluate(async () => { await window.__chicago4d.navigator.select('jaunts'); });
     await tourWait(7);
     const moveStep = await tourView();
-    await page.evaluate(async () => { await window.__chicago4d.navigator.select('move'); });
+    // T-3897: step 08 is Home's Go to (the simple Navigator has no Move tile).
+    await page.evaluate(async () => { await window.__chicago4d.navigator.select('home'); await window.__chicago4d.openJaunts('goto'); });
     await tourWait(8);
     const settingsStep = await tourView();
     await page.evaluate(async () => { await window.__chicago4d.navigator.select('settings'); });
@@ -18642,7 +18643,7 @@ for (const [label, viewport, touch] of [
       await api.navigator.select('home');
       api.navigator.dock();
     });
-    check(`${label}: the Field Check moves on only on each step's own action — select, release, Interact, Jaunts, Move, Settings, then Report a bug on its key — resumes at 4, skips cleanly at 6, replays and finishes (T-2663, T-2954, T-3445, T-3642, T-3742, T-3743)`,
+    check(`${label}: the Field Check moves on only on each step's own action — select, release, Interact, Jaunts, Go to, Settings, then Report a bug on its key — resumes at 4, skips cleanly at 6, replays and finishes (T-2663, T-2954, T-3445, T-3642, T-3742, T-3743, T-3897)`,
       t1.shown && t1.count === 'Field check · 1 / 11' && t1.pips === 11 && t1.ring && !t1.waiting && /^This is your Navigator/.test(t1.bubble ?? '')
       && t2.step === 1 && t2.waiting && turned.step === 2 && walked.step === 3
       && new RegExp(`^${touch ? 'Tap' : 'Click'} the `).test(walked.bubble ?? '')
@@ -18651,7 +18652,7 @@ for (const [label, viewport, touch] of [
       && released.step === 5 && releasedCard === null && /^Walk up to someone\. (Press R|Tap Interact): .*story.*question\.$/.test(released.bubble ?? '')
       && !skipped.running && !skipped.shown && !skipped.dim && skipped.stored?.active === false
       && interactStep.step === 5 && jauntsStep.step === 6 && /Jaunts/.test(jauntsStep.bubble ?? '')
-      && moveStep.step === 7 && /^Open (the Navigator, then )?Move/.test(moveStep.bubble ?? '')
+      && moveStep.step === 7 && /^Open (the Navigator, then )?Go to on Home/.test(moveStep.bubble ?? '')
       && settingsStep.step === 8 && /Settings[^:]*: language/.test(settingsStep.bubble ?? '')
       && bugStep.step === 9 && /bug key/.test(bugStep.bubble ?? '') && bugRing
       && last.step === 10 && /^Ready\. Pick a Jaunt/.test(last.bubble ?? '') && last.lit === 11 && !done.running && done.finished && !done.shown,

@@ -14,7 +14,7 @@
       "baked_ao": false,
       "bytes": 4921896,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "807c33d45e80d32f5af8f0b83272b1f268ad8510a498425d2ab81d120383fc46",
+      "inputs_sha256": "0282ed675d123b109e484b8fef1163539246cde044014f3c9deda7d38e8c228f",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "armour_corwith_house_1945_prairie"
@@ -24,7 +24,7 @@
       "baked_ao": false,
       "bytes": 78608,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "569a815afbc907f520a1187c6fc2c81fdb7d6165b47ce2523890f468295dbabf",
+      "inputs_sha256": "d6b7af60a9570567b362f398e4c42bfdb10bae2131a4a195127e284e3ae1a463",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "armour_corwith_house_1945_prairie_coach_house"
@@ -34,19 +34,19 @@
       "baked_ao": false,
       "bytes": 8737480,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "9357ae787e75c62454baf05fb38bad7488756b4a25b2503040cb666c5e4cebd3",
+      "inputs_sha256": "20fda151572035605f7aeca670525aa0bb84abf88654ace99cf2eda5a35e5830",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "armour_house_2115_prairie"
     },
-    "armour_house_2115_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "armour_house_2115_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 123516,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "6e2432d4ded8be237bdbd5294d30fe8b80b205498638fc6b35494e29535e1620",
+      "bytes": 192612,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "a0d8cb21c27b7f10c6e4bce3121bd0f368643c08438e25f4a1b14b14696556fc",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "armour_house_2115_prairie_coach_house"
     },
     "batehams_match_factory_1871__factory_1871.glb": {
@@ -178,7 +178,7 @@
       "baked_ao": false,
       "bytes": 9377168,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "2bb9b0ae467a50ec30c2f21758f1e59d23c112f882334553ae91b2e12dee7986",
+      "inputs_sha256": "e9f87e36ac4c0790cd4bf1c98c33698a9d8dd0dacd81ed168f33a1b77946c10f",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "buckingham_house_2036_prairie"
@@ -188,7 +188,7 @@
       "baked_ao": false,
       "bytes": 84212,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "002b544b55e58eb45a2c43e23f6f229f6d62ad5e7887e0e1b57eaadb54c8a1bd",
+      "inputs_sha256": "530dee6ceb382b6496f3fef0f5ad2fba73af92bf0c66c2f299e45017d18597ba",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "buckingham_house_2036_prairie_coach_house"
@@ -387,7 +387,7 @@
       "baked_ao": false,
       "bytes": 5780436,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "15c038f7baf49af1b5e06f50c6529378176c26fb39beb723a815fcdad6876afe",
+      "inputs_sha256": "1b71a138735f8f72b20d46f9e6f9a829faa5ea1bb673f39aa5093389a091534b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "coleman_ames_house_1811_prairie"
@@ -397,7 +397,7 @@
       "baked_ao": false,
       "bytes": 93576,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "cfdaaa326aa4bf362ee76239e0790b9628bf751f0dc070d70db8a3d169f257bf",
+      "inputs_sha256": "4e06479737669ec055a4603f37ef959e28e6684c1ef96ce15299624f0faefa42",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "coleman_ames_house_1811_prairie_coach_house"
@@ -417,7 +417,7 @@
       "baked_ao": false,
       "bytes": 712592,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "211b9d323ae5722a744a31086b4dc9e11243d65262b745a97df5530a2e93919e",
+      "inputs_sha256": "f3ed4c7d73a6701807c2fdba99ad5641e434c029192170d7080ee3e29d8f15c2",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "corner_block_2133_indiana"
@@ -494,7 +494,7 @@
       "baked_ao": false,
       "bytes": 6697300,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "e9f0721d496bf40f4c3b766ba23c0384699c6e93cb56e3f07756b88b815cfb13",
+      "inputs_sha256": "ae5f5f52c82a4306eb32c29cab50e42bf9f697f976a518b96a9a13a694e747db",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "dent_house_1823_prairie"
@@ -504,7 +504,7 @@
       "baked_ao": false,
       "bytes": 4762548,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "0fe0d6bf4f2cb09974fb243e02ba3f2f15a4dfa0f96f62cdd583fc5a3f616fb5",
+      "inputs_sha256": "676bcc95db66eed535555a49be5fadd85721dc40b1b0a278a8eb765f16182618",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "dexter_house_1721_prairie"
@@ -514,7 +514,7 @@
       "baked_ao": false,
       "bytes": 103808,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ab40e4d53b3d0d8b8558c9e3426f38a5c5d8e9dec1a4c228c4d200255fd742d9",
+      "inputs_sha256": "e95ef7625df80b723b3618fee7b9eb8245677cc6ccbccf9e8cae52cabe0f574e",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "dexter_house_1721_prairie_coach_house"
@@ -524,7 +524,7 @@
       "baked_ao": false,
       "bytes": 3393836,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "a439b2b433a43b9501b7503dd95a749e4f5fa36ad560c594c5941cce5aa094af",
+      "inputs_sha256": "cb5d4e2b474c97a22be9cec44163e2e1ea0dd6d737a07f6886359df3090d50ce",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "dexter_house_1721_prairie_frame_house"
@@ -534,7 +534,7 @@
       "baked_ao": false,
       "bytes": 9772092,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "ce476947f2dfed422f157641454849a122ed55b4a373fb44090561a72f3ec2aa",
+      "inputs_sha256": "c29973ebb5db790ccc4275a5d6f86234a87cd4e043e8adf270be26f15a96b20f",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "doane_house_1827_prairie"
@@ -544,7 +544,7 @@
       "baked_ao": false,
       "bytes": 89060,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8c32849886de91d18df99e8a0f4f05c23041dbc5a909bd377e5682bb70a430a9",
+      "inputs_sha256": "066dc52b9a15d3158e8b3c1353f87ab06c486ca883ed0d993ebc269632a43ed2",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "doane_house_1827_prairie_coach_house"
@@ -573,7 +573,7 @@
       "baked_ao": false,
       "bytes": 7454820,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "6f40a06d248ef9ce736fd5280e69354fb686ed0b6e8aa231a81bd2670c670e2d",
+      "inputs_sha256": "20a32693549b37206d23055f140214c98ac6a9c59082ef532df984b557cd7aed",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "edson_keith_house_1906_prairie"
@@ -583,7 +583,7 @@
       "baked_ao": false,
       "bytes": 199616,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "e235cb0cec7efcc7e164de91dbbe85c413b4719a1c414d60d23d09b4c27acbd6",
+      "inputs_sha256": "4aaa0cf3acfb4e0763a3246ab531056a35426c7ada22f7bad68e91ffe78a5447",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "edson_keith_house_1906_prairie_coach_house"
@@ -593,7 +593,7 @@
       "baked_ao": false,
       "bytes": 4970860,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "056d09e44efeff611a79357681eec5551f4cc5d05094a49c955df918f454870c",
+      "inputs_sha256": "7d84fbb482555497c0536c61e1558d17fc4eedf9d2aebec2b9c45dee871172fb",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "elbridge_keith_house_1900_prairie"
@@ -603,7 +603,7 @@
       "baked_ao": false,
       "bytes": 154712,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "6ce10aeb7c2745ccbee2893b7d7015d705a5fd738d5759a343bbfabc72c950f8",
+      "inputs_sha256": "877b39fb5f5d89a170397d2aeb938c61ec8517decde6df0e432f25d58776480a",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "elbridge_keith_house_1900_prairie_coach_house"
@@ -948,7 +948,7 @@
       "baked_ao": false,
       "bytes": 734360,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "b47c91d458e7a379691d0bd1f41038b64ccb4e6cc7776e8e27918e6e95eb0654",
+      "inputs_sha256": "14dac4e00ba14fada7a7d6bf21fbe5271c5b95d5cf766fea27abb364f5aa0215",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "first_presbyterian_church_2029_indiana"
@@ -958,7 +958,7 @@
       "baked_ao": false,
       "bytes": 44832,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "637004fe559748dce3e4b62a592ea17aa832a0bd5dedc33abeb20e64cfb7c40b",
+      "inputs_sha256": "c62172d4a0bba94d205eeea2783ecd082913ba6915243bfd8ef0db7ea7f7a104",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "first_presbyterian_church_2029_indiana_dwelling"
@@ -968,7 +968,7 @@
       "baked_ao": false,
       "bytes": 13956,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "5dbc2653524c2936977221326c59f645a030665bc46d626468a3608dade9c2f8",
+      "inputs_sha256": "f30348ab8a383dd0ac674163e9dc6bf6f8714607f89e39e70c0d7cdda2f3e724",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "first_presbyterian_church_2029_indiana_stable"
@@ -987,7 +987,7 @@
       "baked_ao": false,
       "bytes": 4047040,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "a6299e7cb7f886716e118d064eb3ec69d1df51e54f2cba79b2c0c1743338d5c0",
+      "inputs_sha256": "6556e4bd3de6b2e43e991b3e1674bdfce3c4d13dd5fcb3018fef2d74e3c41ae8",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "flats_2127_prairie"
@@ -1034,7 +1034,7 @@
       "baked_ao": false,
       "bytes": 45844,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e6baec042dcdd276818170a499fe5afc57a08b7148767f6c53a8525734934006",
+      "inputs_sha256": "dcc3c7f308c3bbb6cac13a95b00c782da7ad883b6d75419a2616fb7942f10291",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "forsyth_house_1635_prairie"
@@ -1252,7 +1252,7 @@
       "baked_ao": false,
       "bytes": 3483084,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "b174dd60a55606cbe216742e6bed43d589d6d990de6d7161f39f10f4cf379fb1",
+      "inputs_sha256": "b60654a2aa7d615e651ee2d181fec476def015cf963f94dfc1e08c42d08fab9d",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "george_glessner_house_1706_prairie"
@@ -1282,7 +1282,7 @@
       "baked_ao": false,
       "bytes": 3398796,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "290565aeb885ee30b87717251902788443dfd0d827f9e0afd8202ca57ec17cec",
+      "inputs_sha256": "d2a88b4c6e912083df3b4b5661d2da4b1fb6045deac3b4eab3a23dd39023a717",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "glessner_lee_house_1700_prairie"
@@ -1292,7 +1292,7 @@
       "baked_ao": false,
       "bytes": 123232,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "806a2e25e6def48a1a440f1175834a13430fefc0612938ca8d6ca392dcdfc898",
+      "inputs_sha256": "bac7f2eb0f0d6c22efc9fd2e14cb800d222c0751a89b5db631c96c9313950871",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "glessner_lee_house_1700_prairie_coach_house"
@@ -1302,7 +1302,7 @@
       "baked_ao": false,
       "bytes": 5263048,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "9881cd73ac8d7a7022b4372eb0e839a0ff40fa6f3093db8c2eddf3588b8ac965",
+      "inputs_sha256": "a1c57fed990a5d12d16b8424cd71e714eec35b20b1a7e9e6f33c2c2ca6c04eff",
       "kind": "generated",
       "phase_id": "as_built_1869",
       "structure_id": "goodman_house_1612_prairie"
@@ -1312,7 +1312,7 @@
       "baked_ao": false,
       "bytes": 103328,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "8276dc1bcd0edf27539ecd515bf4806282010aaab694f0d3dd09b6bd6b418008",
+      "inputs_sha256": "4defa4dad3fbb8970ed01a96ce9e461943beefe53ff3c27a9af9a50cc8eb1158",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "goodman_house_1612_prairie_coach_house"
@@ -1349,7 +1349,7 @@
       "baked_ao": false,
       "bytes": 6843332,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "ee6c252cfd9b32c17c37baab23d54775d6b2ca6d7837d8ef4fbebac0ca19cc7f",
+      "inputs_sha256": "06a5769b886a98273236ab8f01250d24297018d674323b136b5ce1509e15ce86",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "hanford_house_2008_calumet"
@@ -1359,7 +1359,7 @@
       "baked_ao": false,
       "bytes": 97996,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "a36bbc566f350bf06d8e111aad1eb356a6bc442b278ea5cbee8915d978f37116",
+      "inputs_sha256": "5bf5484f7e251acf09d93e9ca20985bedd06dab80f625a70db70a98bf7e8d3cb",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "hanford_house_2008_calumet_coach_house"
@@ -1396,7 +1396,7 @@
       "baked_ao": false,
       "bytes": 8084704,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "1a2d98b49bca01ec5c00c4d43323b9176cbbdc89f13dbb91276fc2cd353aeee4",
+      "inputs_sha256": "d2e66d7339162a5fd6cf152025168ee763015aa2c426156858a478546f93497c",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "henderson_house_1816_prairie"
@@ -1406,7 +1406,7 @@
       "baked_ao": false,
       "bytes": 167948,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "99561357bc01ec0858d5a6c9f4db2257a8d2964b7d3d38ae876368b8ea4ba04c",
+      "inputs_sha256": "6e84ca063a059bc48503542d13664e2be80d3ff57c9e203f087aa1cbd5e9f518",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "henderson_house_1816_prairie_coach_house"
@@ -1416,7 +1416,7 @@
       "baked_ao": false,
       "bytes": 8652308,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "4f54db27099a33f90e5477a3f205024cb0a0db0a41c874dda95f61982b285912",
+      "inputs_sha256": "b2cf178a71d3be13209883f00d400f79f33e565724fcd9e9bbc93e603d2f878e",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "hibbard_house_1701_prairie"
@@ -1426,7 +1426,7 @@
       "baked_ao": false,
       "bytes": 111840,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4c6cdeccac6052945c40f12aab4f02be91b6b568de1c44df47cae85df46d5eaf",
+      "inputs_sha256": "0eeed2b50cc00ee892ca526d539892982d4f358b30170ad3b3456b1fdac49fc5",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "hibbard_house_1701_prairie_coach_house"
@@ -1436,7 +1436,7 @@
       "baked_ao": false,
       "bytes": 3448740,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "db76994ae75160a6108316cb5521fc3aba6f78f2e09e004a3ce984ed805080ab",
+      "inputs_sha256": "e452b90c780023bc76672ab4349996373e1ce2c9e2be08064e6544007d815e3a",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "high_house_2021_prairie"
@@ -1446,7 +1446,7 @@
       "baked_ao": false,
       "bytes": 129908,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "213270cf0f58be9d12845ebaf8df79d03fd443b21bbb53c9a6f0999fa48d328e",
+      "inputs_sha256": "57508478a5ff2948e472c834d1b6b24c21ed130bd0f5955ca054d1bdc7b8ee67",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "high_house_2021_prairie_coach_house"
@@ -1465,7 +1465,7 @@
       "baked_ao": false,
       "bytes": 4422248,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "507494a0e0d972f02376767c04b2449c9151adfa82b957af1cda9ae7e1d2d6e5",
+      "inputs_sha256": "2b473fcc5a41fbd9c14b50d11a5cf2b7e333215e422fd5e4c7f943c18cd7eeb9",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1600_prairie"
@@ -1475,7 +1475,7 @@
       "baked_ao": false,
       "bytes": 128212,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "7693ff90ac5d5314e59efc0d2434b9491928d60598b1e9450f0097afab8fd755",
+      "inputs_sha256": "fc404957e80191168e5ac3d4c8beaf96bdfaba4c3cf8db3bcca0d86ffbb99ebc",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1601_indiana"
@@ -1485,7 +1485,7 @@
       "baked_ao": false,
       "bytes": 1721868,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "62e1016d6ae0f19c8a8bcd414fd5f9c4126e616aaef4dc7b83f4aeba2ffd4315",
+      "inputs_sha256": "7af66c054701219c9bb2c6b7d1337e961a06053a27a8b754e5e5077fe1d9dddd",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1601_prairie"
@@ -1495,7 +1495,7 @@
       "baked_ao": false,
       "bytes": 4113572,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "18ac2d2ba955039c9730b63dfc8efda27b8f20540578e25cd8d64bc7bb0809a9",
+      "inputs_sha256": "d3933ebb0e530ce37eb53516dfbf2948d3ce24f3c686e7660784449091b358ce",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1604_prairie"
@@ -1505,7 +1505,7 @@
       "baked_ao": false,
       "bytes": 3422768,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "4475d9c83f68b8cb20ea3ea472f08d68763d6964cdb47542ba7d28816d95bd32",
+      "inputs_sha256": "a61e787d672056340ddae74fa9ba757251784568c39e5905b98462a168ded09b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1608_prairie"
@@ -1515,7 +1515,7 @@
       "baked_ao": false,
       "bytes": 760972,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "0d34426972e499e4cd472fc9986aa76f90e605444ab57f43a80464827efdec2b",
+      "inputs_sha256": "f914069d2f5059efd42551b0a6d2c150364ffde3de5b04869816b6a727c73411",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1609_prairie"
@@ -1525,7 +1525,7 @@
       "baked_ao": false,
       "bytes": 837416,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "5169c098b564d08239c8a26e7ff832735512a2096045385deff694ea4e2951fe",
+      "inputs_sha256": "34c475d162010c3e124f3ca8773fa8bf3fb0c7e4d73b65f82feb43bcca837a58",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1611_prairie"
@@ -1535,7 +1535,7 @@
       "baked_ao": false,
       "bytes": 2677608,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "63f07c3e5886835dc5ee3cfce5437a6af5206340a1743c8c50dc61643aea0fab",
+      "inputs_sha256": "a6cf03ad5c20bc69ec6d8f3b394abd346fa70b8030fa2b410ed0c63208dbab9b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1613_prairie"
@@ -1545,7 +1545,7 @@
       "baked_ao": false,
       "bytes": 173136,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "fccda500c2880cba9051efe0f9573340bc922d8a5d3328ae234994fb1b4f88d7",
+      "inputs_sha256": "e24723feb9323f5ed49e2d0a5359fd0c3bdfd9bc7e9e54e0bcbfc680180a008d",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1615_indiana"
@@ -1555,7 +1555,7 @@
       "baked_ao": false,
       "bytes": 71056,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9453d1433f746ccac8ec190d7147eff91fcde7ee8d93c3ed7fe553173a8b7588",
+      "inputs_sha256": "dbf6c340baaf89664e0680f4f5e6822fc3120448e453146bfce5ca8e6b5e3df9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1615_indiana_coach_house"
@@ -1565,7 +1565,7 @@
       "baked_ao": false,
       "bytes": 2657524,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "737be492a64fdfbb6de334ff7a7a65622de3fd49c4a8a6a2dc720e8444bcfe26",
+      "inputs_sha256": "9d9771167b64b9201ccd2e48101a187da9a3b67d4d71c270da44c75be0dd0281",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1615_prairie"
@@ -1575,7 +1575,7 @@
       "baked_ao": false,
       "bytes": 3363684,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "6a17f5ecfcb52d8702d5c72149bdaa91a0523292b058b67a12fe90267ca7b511",
+      "inputs_sha256": "e5d3e272c271322a55d9432b1ff630ae5a213a3e0abae62dafe426f7bedb86a2",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1616_prairie"
@@ -1585,7 +1585,7 @@
       "baked_ao": false,
       "bytes": 96680,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "80b6c212f7df39c224f3b30c636f8d30529bbedff4944da18734f9abcefdd350",
+      "inputs_sha256": "48655125e60bdbdf0f69033dbe98264e94991f0e9ab22f3618a5f71a8d46d4c3",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1616_prairie_coach_house"
@@ -1595,7 +1595,7 @@
       "baked_ao": false,
       "bytes": 136852,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9f012c2c6b383fe2a637f9adcb7753a23446dbe22f13751e4102738db0ac6f85",
+      "inputs_sha256": "26ac07a6677030004baf6831d7af6bdb9f9b7b7a64aa8be52396d5809764e767",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1619_indiana"
@@ -1605,7 +1605,7 @@
       "baked_ao": false,
       "bytes": 78556,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "f46f94dc8683dd7174c65533434781f5e3790edf293cc70d756c8d63d5c51f1f",
+      "inputs_sha256": "784df2cc1f0efc2d4ffbcc6e693000cfcdc8a8117a22a9e6d5eebeb8b1853138",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1619_indiana_coach_house"
@@ -1615,7 +1615,7 @@
       "baked_ao": false,
       "bytes": 5732160,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "386715172a6a59bc8da4d5513b0e93ae8011bcf6a0d410a9908186120b35f241",
+      "inputs_sha256": "736b7808ee8464c55dcb906eaa8a01909c09ee85f19af8101753710ed483d6fe",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1619_prairie"
@@ -1625,7 +1625,7 @@
       "baked_ao": false,
       "bytes": 4389508,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "15fc52348f99e3725e83a69621bc9a7c6e98bd951b9ffa2863253b6005feab87",
+      "inputs_sha256": "b339aa75fcf758afd42f312fbedb93b7b209d7f0940f21b1d84e4ed22289899b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1621_prairie"
@@ -1635,7 +1635,7 @@
       "baked_ao": false,
       "bytes": 304196,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "0346258b59c0075c6e2f0f9f41be34f2ff27844a5ca9c196134c41485ac59224",
+      "inputs_sha256": "32e9253b6eeaf2a2efec1160f854c68d4844eb3c469c693dab3320091054031e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1623_indiana"
@@ -1645,7 +1645,7 @@
       "baked_ao": false,
       "bytes": 86040,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "1f61805c845eec48ce79203dd5989e042d784a90fc365c804e130e0e3d265ffa",
+      "inputs_sha256": "8bef8afea5f3c28e9c43be7421cf1d3694f5004ad5f6c3a0a6ee6e60d6c97d2c",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1623_indiana_coach_house"
@@ -1655,7 +1655,7 @@
       "baked_ao": false,
       "bytes": 3849832,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "493bbb903c4017b7bf54360c7ed92bf838b737cfdfa013baaf2f4af0afde75be",
+      "inputs_sha256": "5034fc416833eeb2b7a10d222dcd5b6b5abc71eef609ba1218bafaa7754e6e86",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1623_prairie"
@@ -1665,7 +1665,7 @@
       "baked_ao": false,
       "bytes": 4361804,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "9d03066471cced4d11be9c23331edf2328e102966717b3e05b339b3460fba828",
+      "inputs_sha256": "bd1c9bc21f154f14bfdb29ccd1ed1ee5b8eec389829115698a9cc9011d24619a",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1625_prairie"
@@ -1675,7 +1675,7 @@
       "baked_ao": false,
       "bytes": 3412228,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "db8610b54ee8462681bbcc7f6299e9374f744d96ea527fa83c34a73b7095b7f5",
+      "inputs_sha256": "3b003e0d21f5c2d15bc43dc22b208ec52f474460cb58430c0c55cc1f3d73af1b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1626_prairie"
@@ -1685,7 +1685,7 @@
       "baked_ao": false,
       "bytes": 109940,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ac47f8105d3babd19a38f35984ca4055af41736f4d58a1a9ada9fe0a489e99c6",
+      "inputs_sha256": "f4fdd5741dc4a74ec6f9e69d2f86a3ef4b980f7f9beb03a51a210d5168900b32",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1626_prairie_coach_house"
@@ -1695,7 +1695,7 @@
       "baked_ao": false,
       "bytes": 3019272,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "7da88d24b9162e42b68700d6ae8c4c1c18d6f5f250491ab2eb5495ae3e1c3aee",
+      "inputs_sha256": "743506b5916881a0802fbb265035b664674466e9fa92345c9f35119d22645fc3",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1628_prairie"
@@ -1705,7 +1705,7 @@
       "baked_ao": false,
       "bytes": 96672,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "531d1ecb30a2ea382f4a89595ca77f1e67617e617f92d11ca0cc9c32f38672f8",
+      "inputs_sha256": "dcc916db9235068395dec29cf628b6b6ce6c9b9a4b72bb2efceb727cfd8103d8",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1628_prairie_coach_house"
@@ -1715,7 +1715,7 @@
       "baked_ao": false,
       "bytes": 1736088,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "00a819458e6256b421b4875011f300e25029abe370c841b5968a19ce7f43f99d",
+      "inputs_sha256": "9ec95c9b871c2e7e832ce7eb8072519416856a6946b0e8990571261ad5fc0b0d",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1630_prairie"
@@ -1725,7 +1725,7 @@
       "baked_ao": false,
       "bytes": 284480,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "503d5a37edec1053d01f084414dfc2bedc38b6e3d6bd62f6f5953a51a6f98a60",
+      "inputs_sha256": "77c4cbc9868ecaea4b9c6fdbcd1d2645eda2ab2a9b6196cc33dd867813a6ca39",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1630_prairie_coach_house"
@@ -1735,7 +1735,7 @@
       "baked_ao": false,
       "bytes": 3977328,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "e50b1232e0124c48624f3946bb4905762e6509800c06f50e8fecec8815dc4730",
+      "inputs_sha256": "13ac5cda09ea8f0da5ea7320adb3a480dbefd938118f377ea25daf34eb03a9cf",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1634_prairie"
@@ -1745,7 +1745,7 @@
       "baked_ao": false,
       "bytes": 4108672,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "534d548e64c04a208662833e4b5da8a5673ec23f06683a8d8c1657e86f6c5858",
+      "inputs_sha256": "b56f5e87172a482ac8cb16289e0f9ff5d1367a015f1b9852863ed30a245f2001",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1636_prairie"
@@ -1755,7 +1755,7 @@
       "baked_ao": false,
       "bytes": 172928,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "b3ac12c5ea2e97fc0f699effca3a190bf28d7b5c5b79f9ebb19ff5b08856fdec",
+      "inputs_sha256": "d99fb53b298b348f9022615524d091982c41349a049ba2e9b1b45a3e4cf63938",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1637_indiana"
@@ -1765,7 +1765,7 @@
       "baked_ao": false,
       "bytes": 48584,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "a322042b17ab16a181851c03905aaed39c4db15b9e7e546c8cfd125af8597148",
+      "inputs_sha256": "a76fc24282c562349e4dd58e50cca3315449d218f8f44a57e592b6dbabbc079a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1637_indiana_coach_house"
@@ -1775,7 +1775,7 @@
       "baked_ao": false,
       "bytes": 226480,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "babd6fe7fa226bad7a0fcd05a11ec726184e22473ad90ef1bf86e6c69416fb9c",
+      "inputs_sha256": "4156f0b1577cee9e69e2c93be0dd3b82bfcb5037fab7e8891e2ad2bec67bb07a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1641_indiana"
@@ -1785,7 +1785,7 @@
       "baked_ao": false,
       "bytes": 86040,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8a7e951ff50d1d9a95296a4eb9a44ba6109305c1ef805e70deab54476115f410",
+      "inputs_sha256": "be3bd488327165904e0add241bb51c660087825d0b68ed7a8f622637dca9a5fa",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1641_indiana_coach_house"
@@ -1795,7 +1795,7 @@
       "baked_ao": false,
       "bytes": 166756,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "27bda9c959efd26e06c667408ff3c9b536cd73d4f0f304108c484da84d081ee7",
+      "inputs_sha256": "9837725104f0438e19b5412dd1631405d4b43076c2fa72ae242f3cca7938be1f",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1703_indiana"
@@ -1805,7 +1805,7 @@
       "baked_ao": false,
       "bytes": 142900,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9a10809d289c42b4587647fc60497f6f7cd00ae294271e61569df93c00b1ce82",
+      "inputs_sha256": "58e9288a118dc2123a75efb6a82a3a3de9636d695c6f88b7dad2330d212a19c9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1703_indiana_coach_house"
@@ -1815,7 +1815,7 @@
       "baked_ao": false,
       "bytes": 3777224,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "e6583ea9ee5e31641898b64ad773fdbaf8b803bece9ce2858f986f36b0207a9b",
+      "inputs_sha256": "2f726692b2450084a3a34f4eb91a2c64130495897828533e2b70bc5c2b379200",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1708_prairie"
@@ -1825,7 +1825,7 @@
       "baked_ao": false,
       "bytes": 4881928,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "dafeb02f725be261cd689f2dcb0500dd2a16f2b4657b736f7bc8022876c9743b",
+      "inputs_sha256": "913d99b94da3b271f03fa4604e7458db1ba8e37c9be400f6ff687878437649ec",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1712_prairie"
@@ -1835,7 +1835,7 @@
       "baked_ao": false,
       "bytes": 96664,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "300eddac60c268cd295b392ffdfa52e780a4623689e7d862f17046129b934825",
+      "inputs_sha256": "e710e6fecb55111b63925783697bb99c3db479569236f8aedb293765b0ad6768",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1712_prairie_coach_house"
@@ -1845,7 +1845,7 @@
       "baked_ao": false,
       "bytes": 227412,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "b009a3cc699139e7089350d4d3121cf7bd2ddc03300e5447910864313cdb606e",
+      "inputs_sha256": "9980681432da0cae8736c67dce6a0d3fe6abc72aef40363793555df3a6b236f8",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1713_indiana"
@@ -1855,7 +1855,7 @@
       "baked_ao": false,
       "bytes": 86040,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "533f84b956a4709928d75e2d2c255a65b145e6ca160225ecbf327cd3163a8087",
+      "inputs_sha256": "b4269e78395a9db03725feeba021f1a31feeba95d92b09ebaae6e788c6dac9d7",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1713_indiana_coach_house"
@@ -1865,7 +1865,7 @@
       "baked_ao": false,
       "bytes": 3532740,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "5b18c369a5445c828fcecdc8af9e0c702627cceac1d2555830233c62eb38462c",
+      "inputs_sha256": "182c0353964c3f3a7df9f250a6964300c0a33c2622a3e02ed09651a46f33bbff",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1726_prairie"
@@ -1875,7 +1875,7 @@
       "baked_ao": false,
       "bytes": 109928,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "7ca20f6af39c76c396314e5f76cd1b7f13b01fd90d392d66c87667e331bdad5e",
+      "inputs_sha256": "b61413fbf844303502893eb1467e35efb89b9be2a0440599674938b7bacdf759",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1726_prairie_coach_house"
@@ -1885,7 +1885,7 @@
       "baked_ao": false,
       "bytes": 174860,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "5516da09f26aeba7899cbd483153fb3247b2205b50e0b52b202389da9b8495b4",
+      "inputs_sha256": "60b619f6c4bd79814622e1d32c6089135a2244af633e992fec34394058c76f6c",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1727_indiana"
@@ -1895,7 +1895,7 @@
       "baked_ao": false,
       "bytes": 3580748,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "bd4ad35a1146bb40cd453a8f7d06985598e4e53799b1a54469b43e8eabb73474",
+      "inputs_sha256": "c36489a0b6e610883c651be8e266a39e2b7de2d3de2df483c67cb44baa011511",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1730_prairie"
@@ -1905,7 +1905,7 @@
       "baked_ao": false,
       "bytes": 117284,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "b726ad950b80b742445578d1fdb8ea2bec3cc2041913686d789c45845dd7966e",
+      "inputs_sha256": "316c0a7508b63e7fcebaeba0fc36e6f107ae8dfef626550d3b1c051e9a4b0c92",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1730_prairie_coach_house"
@@ -1915,7 +1915,7 @@
       "baked_ao": false,
       "bytes": 127276,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "fbd9717919576b5b8be2b95800a0c76ff5029106b7ae172f892a10046ea668c4",
+      "inputs_sha256": "d951560af679aee1996edd05ecb7581aaa445269b8b2c6bbbbf99a816f77c088",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1735_indiana"
@@ -1925,7 +1925,7 @@
       "baked_ao": false,
       "bytes": 3697952,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "c70016f0656e83b38dc6ee4aee043bcf077d5101075b7dc63eb26202af042fb4",
+      "inputs_sha256": "509ca15feb985ac1f251244db7f98f76d0916df9b339d4063e09ec025d738eb9",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1736_prairie"
@@ -1935,7 +1935,7 @@
       "baked_ao": false,
       "bytes": 120496,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ca49c9118c692818273b73201a2a8869d86561587d66bd3a24e3f924dd095db4",
+      "inputs_sha256": "24ba08748830009fc0f63c7211fb5035b801d37f34abc66c40f249f9b16c4e5a",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_1736_prairie_coach_house"
@@ -1945,7 +1945,7 @@
       "baked_ao": false,
       "bytes": 60008,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "c2c53e19401bf498e0d27e58f817c926cec6368c8caaf80c05f80b427f57622e",
+      "inputs_sha256": "9b6fee4041c288085ba52fe6b28c4a39ee100ca376393c54d318d723929bc903",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1801_indiana"
@@ -1955,7 +1955,7 @@
       "baked_ao": false,
       "bytes": 68452,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9cf0e9ac9ee80d926585149341fa8f439c475d66e531ad2691b30d74bf793c2e",
+      "inputs_sha256": "67269c9f983758dded3eb0c31aa6d9eceadf26ea1b6498c7b3b364d1801a5331",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1803_indiana"
@@ -1965,7 +1965,7 @@
       "baked_ao": false,
       "bytes": 33576,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8ef19201c995cfb1bd6f0af84cf1af7eac5a22b31ab1e35008e944f3e45f41d2",
+      "inputs_sha256": "520627b1b11544a8a50a75358239dea6ba5771dce487048b911130ff357daf14",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1803_indiana_shed"
@@ -1975,7 +1975,7 @@
       "baked_ao": false,
       "bytes": 60016,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "eae343100f8cfece919324b9b4721cfff58b930662f9fe3ccd16c0db1a4a9a22",
+      "inputs_sha256": "6695efd453b462dec571799d0f5079bf40fe62f93e8b72f00d1b63d7346c1165",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1805_indiana"
@@ -1985,7 +1985,7 @@
       "baked_ao": false,
       "bytes": 18556,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9b595c50a9be6e3f3da01f4112ce409504aaf5f2fd86974c6479c9353ed3d28a",
+      "inputs_sha256": "d1867ad4d3d2b2d16e9aafdd41c4b70bb9b04c709ad993d844c8032fd5998eb2",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1805_indiana_shed"
@@ -1995,7 +1995,7 @@
       "baked_ao": false,
       "bytes": 60008,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "7cb60fbb9590468968c3e38c2a90640c6e9e177aed138b61811a7762dca4569b",
+      "inputs_sha256": "5392982dfb5ccebc1845687d5e52fa07c5f7328d583fdf5bf10d559abc9accc4",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1807_indiana"
@@ -2005,7 +2005,7 @@
       "baked_ao": false,
       "bytes": 33572,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "44ba3758f6c6693e10684eb51794edf70707c89f35fbebec34f588a744b08111",
+      "inputs_sha256": "7c5c3607ed9269550978999db5cc6f19ee3f6498982dd68d8feb20dc9460e2e0",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1807_indiana_shed"
@@ -2015,7 +2015,7 @@
       "baked_ao": false,
       "bytes": 207784,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "248e92bbe7db03368ec283407cbfa6d722bfefe8cf6f40acb29753d01a55fb79",
+      "inputs_sha256": "91c8029faf816ae01edc99276a1d0e2e84b7abf21bb934bef8fefe514c628fb2",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1809_indiana"
@@ -2025,7 +2025,7 @@
       "baked_ao": false,
       "bytes": 26092,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "d881fabf05588db38d557bf692821e2f445c183658a72bf7a00362e1ae564374",
+      "inputs_sha256": "e0b6f5f33b42b69851682b99bd8b3ffd714132fe7a11b9840e0d424b0101dfdc",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1809_indiana_coach_house"
@@ -2035,7 +2035,7 @@
       "baked_ao": false,
       "bytes": 81384,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "59f075f21aa8e48b89a2985627de6b6b0cd7c0c5459fca03eb6bff7e83e12b69",
+      "inputs_sha256": "7ca2e3ebf9bbeaa15f02603a4984020888ac4fdac6ae4578ec27ed9c23c544ff",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1813_indiana"
@@ -2045,7 +2045,7 @@
       "baked_ao": false,
       "bytes": 26096,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "19762338a4acc938a142c3dddbd0b60decac59a407e0fc1b1deae5c4f936e349",
+      "inputs_sha256": "0e9c1ecdccc5c833c0c430fbbb3aceeb89170657396aa74783e4526517d3fcf3",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1813_indiana_coach_house"
@@ -2055,7 +2055,7 @@
       "baked_ao": false,
       "bytes": 210344,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "74bf4afd96205462dd2055b0f1675f1cb1b957aa06c89512d5d7d33c56c5aab4",
+      "inputs_sha256": "21f134de01ca558a80cde2f9b6c01a40b50c218250c668b391f10e60f98aab12",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1815_indiana"
@@ -2065,7 +2065,7 @@
       "baked_ao": false,
       "bytes": 48584,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "01d1c1401642a4f581f1d9ce854cea60960de769353ac6018e6a92eb81ecd23f",
+      "inputs_sha256": "e41cec1f8ed85d80d824d259528369b6b2e8d23b6e0a5aaa353db0bf58e434bc",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1815_indiana_coach_house"
@@ -2075,7 +2075,7 @@
       "baked_ao": false,
       "bytes": 283584,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "dcf3955bbbe5a00bfe602fb2d3eada038d857d1a45f56f7fa99a76b766f693cd",
+      "inputs_sha256": "b2b7b066b2f33b22c29fcc4cfc2a2c86d1a91540dac8e9c4073cab174e73a075",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1819_indiana"
@@ -2085,7 +2085,7 @@
       "baked_ao": false,
       "bytes": 44032,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "b16e9913a057cfa5709a4f4a98fadcbc6c030fb88539dd4ae52db34a5a2f7845",
+      "inputs_sha256": "5dd775ee9dd1673be6b2400ae585077524472621c44e8c0f9f3a19ee255fd7b0",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1821_indiana"
@@ -2095,7 +2095,7 @@
       "baked_ao": false,
       "bytes": 146132,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e8c464109e3a7417b966a721bf6ce505e30adc0d777577257320b8e0564b449f",
+      "inputs_sha256": "95f9c9e3a145399d895517a272d6e57cbba04b3d6b3ca3e524e6ec694f7b5d99",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1825_indiana"
@@ -2105,7 +2105,7 @@
       "baked_ao": false,
       "bytes": 10428180,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "c1ea80fbcd64e5c8b2baa21edcee16bec922b43798cc756ea49a972d85ce2ada",
+      "inputs_sha256": "22c7acd9fc8ff50aab17baab4148d80610f92540e0f48262eb0107e97520da98",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1828_prairie"
@@ -2115,7 +2115,7 @@
       "baked_ao": false,
       "bytes": 93536,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8f409084635ef72780ef9cd0e74df255980752ce1ef0a61182994b95de1d4221",
+      "inputs_sha256": "3a0d3bd295cb7eb043e30831a155ad53f1c1007aabd1d66989524444f25ea420",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1828_prairie_coach_house"
@@ -2125,7 +2125,7 @@
       "baked_ao": false,
       "bytes": 139404,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "0c14f682c644cb848098220001928d0fdb23fb099f995e9113dedb4ee9984c45",
+      "inputs_sha256": "aa31b39809e1ac4cb03b7bc297aef2bbbf678060eef885999ed6d6d27ae401f2",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1829_indiana"
@@ -2135,7 +2135,7 @@
       "baked_ao": false,
       "bytes": 93516,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "eca2d72a37d3040d6832fa9e8f9aa98d87dc8ebd50f14d18a4308a10fa74d1ae",
+      "inputs_sha256": "94e2212b7a0707e3694116a47a6e423bc2c935fb5ad6cafa946b69666c96ab4b",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1829_indiana_coach_house"
@@ -2145,7 +2145,7 @@
       "baked_ao": false,
       "bytes": 189048,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "aca33440f0a6d407d8e4ee391223dba9efc5c1ddaa43ee796410770cc019d747",
+      "inputs_sha256": "df5e4193d8497fe1f731d46b5d0993c84bc807ffea9f73dfd571c9688367d3ee",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1830_calumet"
@@ -2155,7 +2155,7 @@
       "baked_ao": false,
       "bytes": 208912,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "1a10f06ed55ac92082b66779310affa2f234ff884b69c78399a65b2f20a7b710",
+      "inputs_sha256": "1098fef2625fcc396a9c3d487bd4a7411888440c71c0be89add3dabc689c8329",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1832_calumet"
@@ -2165,7 +2165,7 @@
       "baked_ao": false,
       "bytes": 70812,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "31cf6ab4c9c2464563fd3d62bac010e9ed4955b5d99619eace9a4388be63dc08",
+      "inputs_sha256": "923fbea3f48b7b311275561524108c7131d3902e5ea58c8d8473858fa6e57478",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1833_indiana"
@@ -2175,7 +2175,7 @@
       "baked_ao": false,
       "bytes": 26104,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "ee18654310a4b6fbaaabfb0f9d680821a9d3caaf2300b82218ecfc7fbda5d348",
+      "inputs_sha256": "b1ef7c81984dbb68d8aabce8c6c858d1a48cd28fb387ff306bc5a746248c4acc",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1833_indiana_coach_house"
@@ -2185,7 +2185,7 @@
       "baked_ao": false,
       "bytes": 161808,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "86bbc0324633e586b18b11871bc3f72c5d93aa44222fccee05e926873e98c792",
+      "inputs_sha256": "7e4f12870cf148e60be636df84e1c711126d0f1199c3d6c76bfa10bf59624da8",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1836_calumet"
@@ -2195,7 +2195,7 @@
       "baked_ao": false,
       "bytes": 102868,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "c95c8145138eb16ca2e02c389ced8dfed2ff01c52f1597b3cc0fea5f7bbef07b",
+      "inputs_sha256": "897aafc167dff1f6154c0436d1288ec211ef4fa9ce76b8210e9629fc2960724b",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1836_calumet_coach_house"
@@ -2205,7 +2205,7 @@
       "baked_ao": false,
       "bytes": 98008,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "ff1afa4767656bead966637e07cb46ec5abc4f39623a0d0dacf491d6967f6e68",
+      "inputs_sha256": "12fcc5b2ca4904967bce746d7ed9c79d591169d983b77ef387fad1c0adca3677",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1837_indiana"
@@ -2215,7 +2215,7 @@
       "baked_ao": false,
       "bytes": 188056,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "527cacff903d90035b2bf1bb83a56f7ce27b3c9565afd20e4a6155de38e8f9a7",
+      "inputs_sha256": "4c14485cc39d13c56ae30add0427b8de2a315e4a0b11d0b8d1a105be5ff62f57",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1839_indiana"
@@ -2225,7 +2225,7 @@
       "baked_ao": false,
       "bytes": 217144,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "a88b256e084d6b9c40bd21a7a4af1636b4990e426cb83f48486e030d1a6afeb3",
+      "inputs_sha256": "54734326ddb2e5d11ff8d4721057af1936120ed1da754de8227dd0aaf6cf9271",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1840_calumet"
@@ -2235,7 +2235,7 @@
       "baked_ao": false,
       "bytes": 173836,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3c8328936dce60d93569a314730861a9aca6371b5ed518e1d7a9c9d2277e4111",
+      "inputs_sha256": "7d8adcad422f55864193ef05edf3e9d111a4cf3bce50769b2b1493c499dec6f5",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1900_calumet"
@@ -2245,7 +2245,7 @@
       "baked_ao": false,
       "bytes": 110340,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3d45021f419c09f58fba48af0412a8aa52ddc662510b8fdc543c53b771163089",
+      "inputs_sha256": "99bfe6567cbb1cca3c5442719e7058703aac521c26ea67de3dbb82c33e59268d",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1900_calumet_coach_house"
@@ -2255,7 +2255,7 @@
       "baked_ao": false,
       "bytes": 100060,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "461d82b56178f6c3f1ee661d937e6c18a7a4f9b13ba1db3b5afdb82eecc47f6b",
+      "inputs_sha256": "9bb012366cf53f14ff4b42ab1539a055fc718c069b306d8d0019025328a0e7c9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1901_indiana"
@@ -2265,7 +2265,7 @@
       "baked_ao": false,
       "bytes": 48556,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "634f8627f3383595c2cb38af264510e4d3ebdb844875bb3291e7194763f1d66b",
+      "inputs_sha256": "7faac0ab84f17a3b748e99daaf887297bc110e68d6f3ba0d12e8af36e6e113ee",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1901_indiana_shed"
@@ -2275,7 +2275,7 @@
       "baked_ao": false,
       "bytes": 119708,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "5b788955a04f65bd78328593fca7886551195b239fb7f52e4d0695cb395830ae",
+      "inputs_sha256": "6b9510dc15e8f5ff9f18434135609bd9f5289e01761a9a63079ead867721ab8f",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1909_indiana"
@@ -2285,7 +2285,7 @@
       "baked_ao": false,
       "bytes": 58832,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "158f25a3a4b61afcce5adb9b12173a00ae1c2cd3e09bcc02ae0dfed2f338dc0f",
+      "inputs_sha256": "db46f19685fc2cbef86bacba1b334ec6fd02575c99a80a309073b12e3f41b679",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1909_indiana_shed"
@@ -2295,7 +2295,7 @@
       "baked_ao": false,
       "bytes": 268748,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3d4782ae1a0d93eb921f57563a0b77c4bc8b0900c0c5cd2997bfeff886306e40",
+      "inputs_sha256": "4940b1989cb909abe4b08e482e463318178b962dc82298df6ef26b25b1ccf78b",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1910_calumet"
@@ -2305,7 +2305,7 @@
       "baked_ao": false,
       "bytes": 159948,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9d58ebcc2e0ab7fdf51f7e2e7c1aa0a4b0f87d2c2a01ca50e43a15c3070e04d7",
+      "inputs_sha256": "c21443a109ac673240576820babb9e2ec2641ec3fb34a8c19a784dd9a7e196b4",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1910_calumet_coach_house"
@@ -2315,7 +2315,7 @@
       "baked_ao": false,
       "bytes": 110600,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "6b70d53fc7cb8e4670b8b443d2be77294133ddcbd506af4a26cd21b637502997",
+      "inputs_sha256": "9bb4d691e145a7a10567e976389ce1c61a8db5a53b58f54c02d00d8fe320d9ab",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1913_indiana"
@@ -2325,7 +2325,7 @@
       "baked_ao": false,
       "bytes": 17616,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "dbe98f2b0d56b212ccc048691c9e260c973b728ec678b738292c346638fedfa6",
+      "inputs_sha256": "4c5ab824e1ef12d7dd19f2e922ccb0f4233f3b8b247cef19fc5045d464124a5d",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1913_indiana_shed"
@@ -2335,7 +2335,7 @@
       "baked_ao": false,
       "bytes": 83452,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e5d3a71709434d1a85574303b1152d41fc8282c0c1822603a791f60a9d9a096a",
+      "inputs_sha256": "3f9d4da41573e1d8e4a51bd8bd0a1072db065076af338518ecf3d837748fd14e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1915_indiana"
@@ -2345,7 +2345,7 @@
       "baked_ao": false,
       "bytes": 118736,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "92db1bf616b9b8206fbc8dfa8a6e6f4745ae7d85ae95f4a538f22d89a7a3e5b8",
+      "inputs_sha256": "7361e2acd071d244484ae4e89e81646c081387affa4caed4bfc24c83e98134b8",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1917_indiana"
@@ -2355,7 +2355,7 @@
       "baked_ao": false,
       "bytes": 8268808,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "ae8124d694a701ae95f021235a4a9b6748e78b29ba53204e6c7cd0aa3636e030",
+      "inputs_sha256": "201f30671fb98709376f2ea80fabfd1604e1df59ce4b274886a1a5d74238749e",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_1918_prairie"
@@ -2365,7 +2365,7 @@
       "baked_ao": false,
       "bytes": 168444,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "f8b66f84556666577fe6dc2bd0ed33c9b0d5cf43c538d03177ee2f672400b2fc",
+      "inputs_sha256": "a63bc2cd333cc07f44dbda5f1cd3de248d7dd895a85a0ef4ab06d7cefc64a722",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1918_prairie_coach_house"
@@ -2375,7 +2375,7 @@
       "baked_ao": false,
       "bytes": 239748,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "96f01af1b89f198dbf1600b1b59449882c5f0ad8ef09788d108362524cd5ecab",
+      "inputs_sha256": "8a0e38930d3ae2f90d606d50b7f493c43195a7e819467459b18764054625be69",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1921_indiana"
@@ -2385,7 +2385,7 @@
       "baked_ao": false,
       "bytes": 93524,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "f097e4fac2494bdb1b5cf2a98620377a3c4f305e02113d19629a435dce88c011",
+      "inputs_sha256": "fe2873ac31551fb43dfbe07bba96ed7013aed55dbaf936c5b6f609a09887d22f",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1921_indiana_coach_house"
@@ -2395,7 +2395,7 @@
       "baked_ao": false,
       "bytes": 379764,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "038df8053df5e0e3e7bf75e514799892fce0bf5edc60232495e2a6b938c4f352",
+      "inputs_sha256": "fbdee1d9869adaf4f06069c59c9e27577d40861482dee7c82185303642c09b0d",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1922_calumet"
@@ -2405,7 +2405,7 @@
       "baked_ao": false,
       "bytes": 115996,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "6fe8bf4d8f89b78a73d597a64e8c0f77c7eda43e7d51833fc1483d44e160d646",
+      "inputs_sha256": "793d81fa399e5f4ce4b581e48f97fd723b40e76c582b7fb1cb684cd3b94b98c6",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1922_calumet_coach_house"
@@ -2415,7 +2415,7 @@
       "baked_ao": false,
       "bytes": 13868,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3a29a5423ac57885c760ed1d4fecc155a3f14e4f64449753d2032dd8c98d286f",
+      "inputs_sha256": "469ffda5094451f7346b3f7583a344a42764160874e0a3afe9b112c161b3030f",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1922_calumet_stable_strip"
@@ -2425,7 +2425,7 @@
       "baked_ao": false,
       "bytes": 174308,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "aabf99a3a31700cd106bcadd016c42196f964a2beaba8eb5b51055f1659e6ad4",
+      "inputs_sha256": "7b4f1b06d8405c44df131f45f9b396eb3e188d55ba0d7270c0685d9bda810e3c",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1928_calumet"
@@ -2435,7 +2435,7 @@
       "baked_ao": false,
       "bytes": 189048,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "869e2e11e5fd844ba559282cdc3dd0f94d3f01215e41af83fdd2853fb2c98650",
+      "inputs_sha256": "40564e9be1023ab6b0bebced1a77c596e4fdaee5ac08d49417288352c217fd96",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1931_indiana"
@@ -2445,7 +2445,7 @@
       "baked_ao": false,
       "bytes": 86032,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "b58ccac49b0c2d76842b54f791a088e5d581bdf93d317872a32bb6ce1bdf165c",
+      "inputs_sha256": "cbc9ad3c47ab632085a60d1848aac176624f550fbbf339a70f279459ef3d79d5",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1931_indiana_rear_dwelling"
@@ -2455,7 +2455,7 @@
       "baked_ao": false,
       "bytes": 131700,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3d0e6a2eaf8adac20af08e47d53eac76c362146958089fca68748633a82b334b",
+      "inputs_sha256": "77e69fcfe2c94d384fff3392b597a39b14a9ef1195fa68148a184eb4c0d54c23",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1932_calumet"
@@ -2465,7 +2465,7 @@
       "baked_ao": false,
       "bytes": 78552,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "0f142e6898561f335a1bbe3cee99177f4803020c923cbd242e721c43fb90d53c",
+      "inputs_sha256": "7974ca2387fcc0fd9543fabef5dbcfee591891c09936e1314605dabce8087b88",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_1932_calumet_coach_house"
@@ -2475,7 +2475,7 @@
       "baked_ao": false,
       "bytes": 220880,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3469b931ff29c319eba889a1ab736a79dbb9bdf3989e92804200bf69db594843",
+      "inputs_sha256": "044662005f570b4e587d9831fb3e5e6502521c5c3d4b225feeff975bbe9c201f",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2000_calumet"
@@ -2485,7 +2485,7 @@
       "baked_ao": false,
       "bytes": 48592,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "12aa93ba705616a8b0c152afef8df616307ddec903125314abc4406cf2ab1c34",
+      "inputs_sha256": "dd03c1d45819bd31ab807d65d6d15d3d2bea3c6055607d67b3a5f028759542a3",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2000_calumet_coach_house"
@@ -2495,7 +2495,7 @@
       "baked_ao": false,
       "bytes": 5156088,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "abb079ea78e288c78e17826be9d1e54b8916c6ad1a416b6034a932646f61b1c7",
+      "inputs_sha256": "db2a82c1f63b6c01f47db9e772249930fc661ea15ed4f803bb5dc29fe22261ee",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2000_prairie"
@@ -2505,7 +2505,7 @@
       "baked_ao": false,
       "bytes": 78552,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3903be1ac442390b06e2ee69a1eb6004415b15f1039cc477c7a78569cf8bfe3d",
+      "inputs_sha256": "e633befc0fba34e89cda0fe17f14c6d5d897de956e867ff88574d55d2ec34e75",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2000_prairie_coach_house"
@@ -2515,7 +2515,7 @@
       "baked_ao": false,
       "bytes": 3677820,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "583aceaf3b1fdec317ce63a6b57b734a2f48ab50f7ed727c85db575c570dc8c6",
+      "inputs_sha256": "910394efdf4e12d85dea502041bd8d68da9b8e40f0f5f4100b891b9ef5a6efbf",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2001_prairie"
@@ -2525,7 +2525,7 @@
       "baked_ao": false,
       "bytes": 116568,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "5315d4d41116e674e40bcb7d7ae346fd65834e60df1abb137e0c008d4d79f6d0",
+      "inputs_sha256": "8b7c5b6e0842066a228ad76efb16755cc2a554bdb110281ecd3568b1dac9ae99",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2001_prairie_coach_house"
@@ -2535,7 +2535,7 @@
       "baked_ao": false,
       "bytes": 2813344,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "31edf0944b81b0dbcf970c662595548483a01b372e51d2e0ddc9c0d0c825386e",
+      "inputs_sha256": "4779b9ffb3690f022da678a58a2cc4dd7f71d8498c5e8fbe239a7cf3d6a97ef8",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2003_prairie"
@@ -2545,7 +2545,7 @@
       "baked_ao": false,
       "bytes": 182500,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e0886011cc4fb328a01aae9896eaba08dbc013dbfccbd9f826447786f51a6701",
+      "inputs_sha256": "dd630943232992c5dc42949d9817f1b46e6ae3385f372c49d9f37e55d0807a15",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2004_calumet"
@@ -2555,7 +2555,7 @@
       "baked_ao": false,
       "bytes": 71056,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e4fc1e866496e1a069d4cce087019e2bbbcdb83440656464ca8087f988534121",
+      "inputs_sha256": "c4d3fe5109236b17d4599ce98337fbc827a5938423e68d5eb00fedffdc322ad3",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2004_calumet_coach_house"
@@ -2565,7 +2565,7 @@
       "baked_ao": false,
       "bytes": 2868364,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "e1f73e732bd6f19a30bb18469a630a776b40319c30b5563b2a3fe84c90dd0aa3",
+      "inputs_sha256": "d288a7a713674513d7d2bbbe014c1d69ba8e9c62e4e94f9cfdfdd9f71a1834f4",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2005_prairie"
@@ -2575,7 +2575,7 @@
       "baked_ao": false,
       "bytes": 72936,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e0d559e4848ab5e7e864429295aac9bb19166244ff92858ea150baeb60c6150f",
+      "inputs_sha256": "151941b22422c9e538821c23751b9a33d97c4fab440e30044ff71624df0f5c52",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2007_indiana"
@@ -2585,7 +2585,7 @@
       "baked_ao": false,
       "bytes": 111276,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9e76f088246edc0dcf63b1df5cdb87c42d31febcaff51ae00eba6cdde6b6000c",
+      "inputs_sha256": "39505e4eea9beadeed99552a6f34160cafe4f41dd8f96dda97c3b08dc8f2b87f",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2009_indiana"
@@ -2595,7 +2595,7 @@
       "baked_ao": false,
       "bytes": 17628,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "abd5b79e93b36b95f0dd1c42b0efbf8c6fdb8da808484df90334e307ff2d8eaa",
+      "inputs_sha256": "b26260a3f228bd2e84fb0d7cb80fec9a1a742e0cdf3e904b00c1e8d95c83f37a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2009_indiana_rear_dwelling"
@@ -2605,7 +2605,7 @@
       "baked_ao": false,
       "bytes": 5074700,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "4af8bbb7c8f3584a9e48e47dce933e2c8abe23d2ca7dd6db0e5f79e74258e324",
+      "inputs_sha256": "53cfc837360bc1f7917fd926d94c68500dae5418a376005e1b522d65cd5d991f",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2010_prairie"
@@ -2615,7 +2615,7 @@
       "baked_ao": false,
       "bytes": 101012,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "252b660bbb4cf6830719fb3e311ef3657626b70c511aef1e014166ca1833fcd7",
+      "inputs_sha256": "303dea884dca9af63ad29171bbbd733de1720f53895d68f030ba7a67ddd866c9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2010_prairie_coach_house"
@@ -2625,7 +2625,7 @@
       "baked_ao": false,
       "bytes": 162832,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e730017daa1d85b7d3d178691d5efa6b61f24c67a992a48c63a5a861ab9f4b8b",
+      "inputs_sha256": "512fb6c78b9be75ebc77c47cc4e525e8fa3dea58afef35b710c918e9c2dbfa13",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2011_indiana"
@@ -2635,7 +2635,7 @@
       "baked_ao": false,
       "bytes": 5356,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "72d464348c50e1479dd6f9ae5285d06e60112543b173ada6cf46b33413b42037",
+      "inputs_sha256": "fb7e8da609bc7c588b87a1ce8d69ff2ec4487b7322726005d082b4190c6f546a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2011_indiana_coach_house"
@@ -2645,7 +2645,7 @@
       "baked_ao": false,
       "bytes": 4287384,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "baa3ff9d9771df0636ed3a03b5f25a1cd9276d7a188b9dcbf6da99eda04f60a8",
+      "inputs_sha256": "16cd5a5e68b8fb7269a90dbcf8651002a461600c8f21c75960e34834dbf848af",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2011_prairie"
@@ -2655,7 +2655,7 @@
       "baked_ao": false,
       "bytes": 89632,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ed3ccf72e1439ba9ddaaeeddac9f2e6772f12a3e26c6a6257f952af6b2068c7a",
+      "inputs_sha256": "3e36ac3b244118c07ed3a91b002695366d99fe4a477711598bf28048dfd9b756",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2011_prairie_coach_house"
@@ -2665,7 +2665,7 @@
       "baked_ao": false,
       "bytes": 67308,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "724571c8372d094d1080664896e26eda43c483bef508cefc7685e2f5aa68f61b",
+      "inputs_sha256": "99c35a4dd292864c119bad00c0593e45a8aedd563a0914d0a6cbb9cbb701f406",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2013_indiana"
@@ -2675,7 +2675,7 @@
       "baked_ao": false,
       "bytes": 47620,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "2fa883d03ce49f8fecddee23b1626078c81d993b200542b4193611917455f36d",
+      "inputs_sha256": "167b4020f9ab18e9020fafb12ee12d18f778db533e1633b137dcb69bb2e1d326",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2013_indiana_coach_house"
@@ -2685,7 +2685,7 @@
       "baked_ao": false,
       "bytes": 119752,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "6153163ddc3b6f3d6414f3edf75ef1228f84964ce7318b3c066576e91c74597b",
+      "inputs_sha256": "16e9dca84c183a40c4e832a6ca0a323a1fcd1ec6f50f0f19b1232f943b1b5e20",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2016_calumet"
@@ -2695,7 +2695,7 @@
       "baked_ao": false,
       "bytes": 26096,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "c81a4f3272ed32b8fd9d40d2dc01f472eae102fcaf2ba67677512910a34f4cee",
+      "inputs_sha256": "e9ce658132af5a3ee11425152b65651883c4ba98c40818260df3851d83f5b667",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2016_calumet_coach_house"
@@ -2705,7 +2705,7 @@
       "baked_ao": false,
       "bytes": 69180,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "1983247c58734420c98e0ae0e27d76f84bd55bfeb8cfec5e40ad8df6fc7fee28",
+      "inputs_sha256": "b5efedad688ef207397556fadcaf3b2805fa4c6972d79ba913b287f87d2b93f6",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2017_indiana"
@@ -2715,7 +2715,7 @@
       "baked_ao": false,
       "bytes": 5356,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "dd8d0b3bfdc0e87f339436272098e3a70a60225036514994a66d023d41ea9b4d",
+      "inputs_sha256": "4c6d7c8be503de404d906da3b497e8e52fc4af4309c6a20c89c9fe846cf018f9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2017_indiana_coach_house"
@@ -2725,7 +2725,7 @@
       "baked_ao": false,
       "bytes": 4781888,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "b4aeb1d97bf6aeb3f591bf8bdef8195c89e7bb35d72196401c0971a5ace8b78d",
+      "inputs_sha256": "be5553b002a094c2166f2cb80be08a7a5bd8ee3ca9caa4aa17c85e0b613e37d5",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2017_prairie"
@@ -2735,7 +2735,7 @@
       "baked_ao": false,
       "bytes": 152844,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ce038b22cfe45416d9e24afa714867bda855ef2dacee2e5e7e289d7f6014e33c",
+      "inputs_sha256": "69bf2b31ed49d3c87e8b9175956d4a1489fba490bfd59083db6bd65552b1befb",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2017_prairie_coach_house"
@@ -2745,7 +2745,7 @@
       "baked_ao": false,
       "bytes": 4936676,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "03002f84bbc555b2bbae0a8e8e12b8cb32c2c2b39b1980aae4f0e3f973a52a40",
+      "inputs_sha256": "a0777991cafc46f2c678f5932e677c6dba517bff2a34236c8af589065235d3c4",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2018_prairie"
@@ -2755,7 +2755,7 @@
       "baked_ao": false,
       "bytes": 56060,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4a162d179247bb69bdff4748c9b503899b29af2b907b26486ff7a61db567d65f",
+      "inputs_sha256": "2598270ffb727df8063066129e3522267d2bb1e44e8daa68c4cf929acc8f0a60",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2018_prairie_coach_house"
@@ -2765,7 +2765,7 @@
       "baked_ao": false,
       "bytes": 159084,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "c78de722764b370d25d812da8c4703462e0a1884a6d438065edef13b885c10ad",
+      "inputs_sha256": "71f807fb8d569773e72ca1927bf58af4e3e44bc094cf0fcad716ee2ad6269c3e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2019_indiana"
@@ -2775,7 +2775,7 @@
       "baked_ao": false,
       "bytes": 26092,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e919d97617b657649d4ca8581c2e528bdc018d13e57073ab74b9171222d9d5eb",
+      "inputs_sha256": "95b2af08d883af17fa11226e5199076d1a2e9d12796b447e8f02e3552ca77bfd",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2019_indiana_coach_house"
@@ -2785,7 +2785,7 @@
       "baked_ao": false,
       "bytes": 100112,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "02885075e93dba789f9dd896e8cd3d498eb38361200a26bc092cbcb6dc9ec106",
+      "inputs_sha256": "4593de2d5d2a5757281e3a3e9e750a0c72da025ab8d72e928d5728e9bb6edd46",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2021_indiana"
@@ -2795,7 +2795,7 @@
       "baked_ao": false,
       "bytes": 26088,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "208f73622dab6f2d4eb779102cebd87065a8944a3e756621c26fb45739411f68",
+      "inputs_sha256": "f23a192f6c212b203dfaba35c50fe26917152fb212260cb0dcdbb7e092dbf216",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2021_indiana_coach_house"
@@ -2805,7 +2805,7 @@
       "baked_ao": false,
       "bytes": 159084,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "2fcfedae6e861ad28dcecac2b5ae2d74caacd504540023b5e4a259cbf4b7a0b2",
+      "inputs_sha256": "7682a5996dd9dcd56595cbb6bfe2d98a5d2f34cbf7cbc2956d625de0b56222db",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2023_indiana"
@@ -2815,7 +2815,7 @@
       "baked_ao": false,
       "bytes": 40124,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4549a9b5a5cf53e3e44590018bb2439e6a901bb294d7f8301b53248a2d82d6b9",
+      "inputs_sha256": "4c10e451a06b78474fa3fac77bca44b9e393e125e2861b5b2a43b37e3c7c767e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2023_indiana_coach_house"
@@ -2825,7 +2825,7 @@
       "baked_ao": false,
       "bytes": 8749268,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "18ecf855cbe21a7b0df71f9bb1cabf6aeb896c7e4bb5a6e9f03b9cc1a4c99f32",
+      "inputs_sha256": "2968871e89807a15187f4e3c0f5a550d43346d2fd9df13fe097ca66c87b6c097",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2026_prairie"
@@ -2835,7 +2835,7 @@
       "baked_ao": false,
       "bytes": 108508,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "422b6dd3d84cc696c4341c822856bb12b8122b188476b717748fc41d953c3430",
+      "inputs_sha256": "6571de3cd09636aac58f8ba44bafbfb06551b33a75f69155bc903df9521dd26e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2026_prairie_coach_house"
@@ -2845,7 +2845,7 @@
       "baked_ao": false,
       "bytes": 69184,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "966c7ad8314809ce1dc1694cca53f128cd729d822c8cb7e0b1bdeb6659f2b7d7",
+      "inputs_sha256": "9d7ad0249b5f207da02ad0f354723400dd1513301e7bb5bedb6e18d8928615a9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2027_indiana"
@@ -2855,7 +2855,7 @@
       "baked_ao": false,
       "bytes": 54152,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "ebc82dcbdc995d890eafa5ffd76b4a049abd1c446566f02bb3306b4d7b518878",
+      "inputs_sha256": "bb5178f1e32beb6c30a346b6fcd3ede5868dc8c6ccff08167838fa8778e5b4cd",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2027_indiana_coach_house"
@@ -2865,7 +2865,7 @@
       "baked_ao": false,
       "bytes": 3464544,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "f63b19dcf4040351f9095baca1ed51b9af297ff37a7de3dd0cef341aafb04098",
+      "inputs_sha256": "35fbb7275edccd0bcf9f9c987d4121fb6ccdc4494e8cbc0c716da97e17b7966e",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2027_prairie"
@@ -2875,7 +2875,7 @@
       "baked_ao": false,
       "bytes": 126328,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "3961be92b8ea1f60b210148d4449e185ea69335af1787ba7a5fcc026c88dbe0f",
+      "inputs_sha256": "3a417cea1e1becb16b07ac3892817c4630a75cf6f69e14417c80e789a0cb080e",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2027_prairie_coach_house"
@@ -2885,7 +2885,7 @@
       "baked_ao": false,
       "bytes": 279768,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "20c032938a00f67f09d43d4c2d68b3bb16cbf7817953d5102e9098cd25c080fd",
+      "inputs_sha256": "5899463fe6dc968760a49231ed7dda2d55769ac20274a3edbeef4543d3dc10a3",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2032_calumet"
@@ -2895,7 +2895,7 @@
       "baked_ao": false,
       "bytes": 151584,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "65c125d0d2272a181079d4cbe62f32e1d9fb46ef9473e8db0b466e396fb31009",
+      "inputs_sha256": "0ecf1b7d6ad0dd16cc061377e59349e89132630f64b7201cf3a0c42f3694bd24",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2032_calumet_coach_house"
@@ -2905,7 +2905,7 @@
       "baked_ao": false,
       "bytes": 32616,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "18d1f618f233c892a81db03fbaf49f26c519d8b8ede2e981bbaa1c7df5e4cf71",
+      "inputs_sha256": "43b6dbcfca1d45739ab1fde98e2cb25b99f5928fc058287c4d0cf25fe747ba34",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2032_calumet_shed"
@@ -2915,7 +2915,7 @@
       "baked_ao": false,
       "bytes": 199080,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "a241a472697e411bed2e818efe54919a0a2408ec9388da018b0478616e87a9cd",
+      "inputs_sha256": "2b6ff43b4c0fc540dfaab59204c86ed41e5438a64f5a6f987b5ecd11a2397f49",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_209_e16th"
@@ -2925,7 +2925,7 @@
       "baked_ao": false,
       "bytes": 260116,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "a152f9feeb922a335ed5887ed0143399e0986505fc1396e7203c691acf95c97d",
+      "inputs_sha256": "7b59725c97e5a599652d2631f4d3f6bd1f86fa85deb7599c93759787ef1732cf",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2100_calumet"
@@ -2935,7 +2935,7 @@
       "baked_ao": false,
       "bytes": 78552,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "ca5c6154ac6df80dffef93fdb0cb33705f40d909eaa4b0d5543004681c6ea136",
+      "inputs_sha256": "10e129fba1d19feb0d00e7381add4f1b87aff29c63050346b0eac2848b2d7618",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2100_calumet_coach_house"
@@ -2945,7 +2945,7 @@
       "baked_ao": false,
       "bytes": 3642544,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "8e4c60af2b2d0b04db67b109400aeb5ec8bac7e57b78164b37ec87394f34de47",
+      "inputs_sha256": "102c9e4c59794844ffa74f269d3ee267a984f56b9ce952e69b4fb186267c056e",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2101_prairie"
@@ -2955,7 +2955,7 @@
       "baked_ao": false,
       "bytes": 188464,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "75a5621faed98357e7cd3db4c23b57d85de6babfd9b25ba0fea4abf97b26200e",
+      "inputs_sha256": "592c3d160e67197123cbc376995e10897653f5436514908f18d52d5726c91b9c",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2101_prairie_coach_house"
@@ -2965,7 +2965,7 @@
       "baked_ao": false,
       "bytes": 194616,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "6efc9b041c100687b1c1ea46ee6b62d7becf4714af636ebd0a74f92e0fb39957",
+      "inputs_sha256": "a5304c995ca0cd8ab8008e4194b6c755af7cac8150cc682a143a7a89e3c84782",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2106_calumet"
@@ -2975,7 +2975,7 @@
       "baked_ao": false,
       "bytes": 116012,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8d387dd83337174b1a8adbbde39e7cfe8c497f93420492acc91a22437647b412",
+      "inputs_sha256": "051a32d8f5d0d1cb196bef3c07868716e9d64a5080d7b1a80942ac9c434d68aa",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2106_calumet_coach_house"
@@ -2985,7 +2985,7 @@
       "baked_ao": false,
       "bytes": 133796,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "0dc37b41051ab882a54b6decbfd8c4b05aeb40fa9db07f17e489575aee53ad2a",
+      "inputs_sha256": "f87096ea5092924df207ae41550ca2083988a87e452b047d79198dc96718f22e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2107_indiana"
@@ -2995,7 +2995,7 @@
       "baked_ao": false,
       "bytes": 73816,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e4ae9dcf93752d7d1e4b8bd01df42fca4a44e6adc0729a996f1df5079b7f28dd",
+      "inputs_sha256": "e77529121ff643fa561d2280dcb32772085d09a3753392bf76548fce29667591",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2107_indiana_coach_house"
@@ -3005,7 +3005,7 @@
       "baked_ao": false,
       "bytes": 118860,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "ea77545a2fd9c404feae37abb21600c941aca1f6ed51f023ca3f3a3def130811",
+      "inputs_sha256": "5775dd2a2059b278c844bca2e638a6af67dc4a0ec652f1366f1e654a0586e94e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2111_indiana"
@@ -3015,7 +3015,7 @@
       "baked_ao": false,
       "bytes": 86040,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "e1b445ec787a19d7dc2068cc577c4b3af099722f5ae1a0dd214d365da584db88",
+      "inputs_sha256": "63faed7aacfd50373b79cecc583e1b2fda8a50378d65ebbf33732d42bf36b72c",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2111_indiana_coach_house"
@@ -3025,7 +3025,7 @@
       "baked_ao": false,
       "bytes": 234820,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "65f49b48f4610092e71a9eb1745cdd0fa76a853eea89d0177f30cd19522c8ee5",
+      "inputs_sha256": "9136442e8dc87af7c6a7e3e27de89a5b56a2467d17fc577c302777dab95c7fb9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2114_calumet"
@@ -3035,7 +3035,7 @@
       "baked_ao": false,
       "bytes": 129100,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "9a9c45f6002728066679b46e70fc614689516a1ad986fc852bb8be625bacd370",
+      "inputs_sha256": "47cbbbd6d0ce502da0a567dd0b17b694fa3348a0f056882c319d1e7ff15b5bc2",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2114_calumet_coach_house"
@@ -3045,7 +3045,7 @@
       "baked_ao": false,
       "bytes": 256384,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "2b736455ed568706f40134b5c98e8dc4757acaa8a8ac16994dadcb4a1fc04362",
+      "inputs_sha256": "74d551c222695305753869378189ad3040efbb1f01cb299c7cce710d13ba9706",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2115_indiana"
@@ -3055,7 +3055,7 @@
       "baked_ao": false,
       "bytes": 153456,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3c48412309fe77f09d68e40e631bbd02cba045ed7ca72d8bf3cf7e1d939e235c",
+      "inputs_sha256": "547fbe31b699a45367de72f78e38332ce0b0471d549cb72917863b6700473211",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2119_indiana"
@@ -3065,7 +3065,7 @@
       "baked_ao": false,
       "bytes": 4140672,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "7c1d608719c2b9c6f2f2e2533050f54b4ba50b6f974841ca26ce7be51876b831",
+      "inputs_sha256": "568285e00ce6786a435f210751224493f9c676997e1f5ce4a7f0b13cb2d2fd5b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2120_prairie"
@@ -3075,7 +3075,7 @@
       "baked_ao": false,
       "bytes": 129352,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "5175232724a42720f686b3bb7d01feab0676c23ce37b6d3040f113ef541c4d74",
+      "inputs_sha256": "c28633b90d88589d7d21e2a9461b23564225f005439783696217ce26bf140f7d",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2120_prairie_coach_house"
@@ -3085,7 +3085,7 @@
       "baked_ao": false,
       "bytes": 8741524,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "0f8232ef8d72b2960431c6250fcd914f004f2de9ebfcbfdfdb9377b350aedbf5",
+      "inputs_sha256": "2e138e20ee2b0cd1cc2edf691a8235ab32ae7afd79b65f18a7b3cde3af48f072",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2123_prairie"
@@ -3095,7 +3095,7 @@
       "baked_ao": false,
       "bytes": 116552,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "0bbebdb08780707ab6f9030a7501ef17ce48da3c4be0eaca950ae8dae215f950",
+      "inputs_sha256": "6c02230921df44544bdfc6c83eece5435d8d332035da14deb8ce3f704af88736",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2123_prairie_coach_house"
@@ -3105,7 +3105,7 @@
       "baked_ao": false,
       "bytes": 172840,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3ce084ff59ff9db8e1442ba06be4d037a3f3322a825a56dd7510eef8cdbbea23",
+      "inputs_sha256": "398a21a1759ade432a3497443a4143ccfb99312c068a0ccffcbfddc656ee0546",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2124_calumet"
@@ -3115,7 +3115,7 @@
       "baked_ao": false,
       "bytes": 2244812,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "2e57ce87008eca9101b0a90f14a7de6831efa8d5c32e580d1d455bab0c3e06ba",
+      "inputs_sha256": "ba01e49d5203ca3d81f43dc2624e090d4bc636e6089d61f31eee22ba971517b3",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_2125_prairie"
@@ -3125,7 +3125,7 @@
       "baked_ao": false,
       "bytes": 127004,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "6a8c3b5c9afe3428fb9643cf3c38ed9b63b348937e7d7abb50f8145902d8dc80",
+      "inputs_sha256": "e4fc5912b9c66022fbb1e14cc3800667ec761b4ba99b7b8f28f2f4ec91d37403",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "house_2125_prairie_coach_house"
@@ -3135,7 +3135,7 @@
       "baked_ao": false,
       "bytes": 156240,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "d2f3959cd19eea25302f162c93f72d653495e63c50df102db22af871a546e05d",
+      "inputs_sha256": "ec39d885e7a71575ba777577032e4d5df9ddf87d2133664e55109afaf4893f37",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2128_calumet"
@@ -3145,7 +3145,7 @@
       "baked_ao": false,
       "bytes": 54192,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "575962fd8df9f54e0193deb298f8910efcc41d6d309ac25f24277a50ee0bce92",
+      "inputs_sha256": "f2479ab7217c7f79560feb8a80ebf4c7b3af14111b878b0fbc741f4c5c5c40db",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2128_calumet_coach_house"
@@ -3155,7 +3155,7 @@
       "baked_ao": false,
       "bytes": 82384,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "2e920cbd91971234f6e419ec06aa6ac7dc25c09583412ce7392ee6017cbfcebe",
+      "inputs_sha256": "3a3ef9eb51a2db907176480533f3b265874770d575bc65062a8bdbe992cfb3fd",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_212_e22nd"
@@ -3165,7 +3165,7 @@
       "baked_ao": false,
       "bytes": 280772,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "d405fbfceedafdff7e682f04a3a8d12f6abe8a55fb3c731f1a54e13be8d9152a",
+      "inputs_sha256": "097bf02a57f029dc8de741b622a28f5c3b8ca197a5fa210f76b97dbcc119da8d",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_213_e18th"
@@ -3175,7 +3175,7 @@
       "baked_ao": false,
       "bytes": 3112876,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "7dfc9488aa0070af1efc825deb3e303917af9c74f04f5ac1b11bd50d1dae9d2f",
+      "inputs_sha256": "0ad64320c545b5aaa6646c1dacddcda7f29bbe6b20a88b9f0ee071a24cd5e0e1",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_213_e20th"
@@ -3185,7 +3185,7 @@
       "baked_ao": false,
       "bytes": 136824,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "897c58fbd11a9269017eff7b9bb20aa80a6deeafb5544e747997ecded30b7390",
+      "inputs_sha256": "fba35a91a159d5f50ffdbebfa22ade9511e04d6058ddc06740c92564fe1739c5",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2140_calumet"
@@ -3195,7 +3195,7 @@
       "baked_ao": false,
       "bytes": 120452,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "59a5549592b6190a1f60983af26befb15553e6a5585fa29331d092baa849db5a",
+      "inputs_sha256": "c04f2425ecda514adb690be68cdea0014a175f9bbf96732ef395517995bb96fc",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2140_calumet_coach_house"
@@ -3205,7 +3205,7 @@
       "baked_ao": false,
       "bytes": 26968,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "cf070ed02b6cbf386af71443e287287c236d7024050eecebb9da6990de43071a",
+      "inputs_sha256": "03a35cbe27722d7faccbd2188d9d9de8deb633f8fc0e0d6600cc2f07c4c81ae9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "house_2140_calumet_shed"
@@ -3215,7 +3215,7 @@
       "baked_ao": false,
       "bytes": 2090400,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "6d1efd7425f639b03bec9612003771503ed724af501007c7e25c795aba2d2889",
+      "inputs_sha256": "5a98b506b74bdbab37c5722ae81e17d265e33534172ddfec1366190296b85eae",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_215_e20th"
@@ -3223,9 +3223,9 @@
     "house_217_e20th__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 4274248,
+      "bytes": 4572904,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "7a494dd49e07ef7be0700d5baace9ea45d5a984d764968de349528b3a955e567",
+      "inputs_sha256": "429555d14be4db04dde9dfa00eaa0c8b9e81be2209bdbae279acb762649d744b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "house_217_e20th"
@@ -3245,7 +3245,7 @@
       "baked_ao": false,
       "bytes": 311644,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "34194bdc161a4603975647745164f2356eeacc69f6e2d59dc1ca37221e152e54",
+      "inputs_sha256": "624158f5b5506a8816b7d51a0a08f2a17726f312eb225f0b87a14c25f3fc76de",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "ic_16th_street_station_1605_prairie"
@@ -3255,7 +3255,7 @@
       "baked_ao": false,
       "bytes": 245340,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "99ffb1f0d92ec084b340b91ce6d56f108272e5196862e540617dfc9430931506",
+      "inputs_sha256": "2098796051f8172debffcbc2b2c717a33c363e1e7f1f4ba660f2920d94880932",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "ice_cream_works_1605_indiana"
@@ -3571,7 +3571,7 @@
       "baked_ao": false,
       "bytes": 5396776,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "8223d7207e170223fde29c0fc9084f0969f895be3a48217ad557af7a5f46917a",
+      "inputs_sha256": "c4987c8ccc15125a92d4164bdbeee379c9cacb3d212354182ca7e805d079be4b",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "jones_house_1834_prairie"
@@ -3581,7 +3581,7 @@
       "baked_ao": false,
       "bytes": 140968,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "0d4cf3171108fa62e63e64bca2341d712308a358cd83b17e34f838296f279c97",
+      "inputs_sha256": "59e4e58b4ce6e19185376a23db628f13d44c89f6e21f9df675926487701b3510",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "jones_house_1834_prairie_coach_house"
@@ -3591,7 +3591,7 @@
       "baked_ao": false,
       "bytes": 9154692,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "ba5e831581b8b5defa6f59c8d9f8f21cd4d30e8082927040c0f4f469ebc4ebe4",
+      "inputs_sha256": "411b4725de0839c204cf8e5553220481727be90c1a6351c2967a0b3fd5379c73",
       "kind": "generated",
       "phase_id": "as_built_1886",
       "structure_id": "keith_house_1808_prairie"
@@ -3601,7 +3601,7 @@
       "baked_ao": false,
       "bytes": 6505144,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "41ad2b2d1f72dda16765849feac2a3bb6f16411a5d43f6fab9a7e69cc811a6eb",
+      "inputs_sha256": "2f5f8574194301e70c0a269d4a857cf6b9f9684fddc90079fc1c855b6b8d8339",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "kellogg_house_1709_prairie"
@@ -3611,7 +3611,7 @@
       "baked_ao": false,
       "bytes": 81184,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ec1c84e663932df6488a520a4a61e1c30c5b1b04265fd8b552a551ad8f37f08c",
+      "inputs_sha256": "11fc414d482c376df400fe66f709452957fa02a9a4a35df4c3c16a51b8755cff",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "kellogg_house_1709_prairie_coach_house"
@@ -3621,7 +3621,7 @@
       "baked_ao": false,
       "bytes": 6463484,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "01dbcd35369ccba85b0d8418c647ba33fac4114d2e84da751d9fb63635e8d6cd",
+      "inputs_sha256": "cd977bf7f47f6612e9428adfd87cbadfe223c0246ef53588363fd050a6218b04",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "kellogg_house_1923_prairie"
@@ -3631,7 +3631,7 @@
       "baked_ao": false,
       "bytes": 85120,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "7b8aafbd2696bc283b3a5de6c526bdea7031b18bef3c881ce5ebed1adac18600",
+      "inputs_sha256": "da89ff6019012c446efbb7c477b0fa81f2adf33e899cd29502a66e1c18975afd",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "kellogg_house_1923_prairie_coach_house"
@@ -3650,7 +3650,7 @@
       "baked_ao": false,
       "bytes": 14265060,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "2593554c98b7143e75791fec068935af62cec760e444f03dd4e32d2bf12ecb7e",
+      "inputs_sha256": "eaad5694f74a13ba2613a2c4a39defff05b93f6f4da3a325ef53c91943a102b8",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "kimball_house_1801_prairie"
@@ -3814,7 +3814,7 @@
       "baked_ao": false,
       "bytes": 7450988,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "633f6d7d0483d72b8d57fc40db042eb8912b1c21c8327fb5d5be4074e817dcfc",
+      "inputs_sha256": "ae02761073463b771061a01fc957191a5b5236722380d0ce03162e329b5b89f8",
       "kind": "generated",
       "phase_id": "restored_1904",
       "structure_id": "law_house_1620_prairie"
@@ -3824,7 +3824,7 @@
       "baked_ao": false,
       "bytes": 123184,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "e9a423fb7b642c727fbbe2185814d9ceb2a43c974b54b4376537952ae124aafd",
+      "inputs_sha256": "1ccc9b680954d79093a0fff3ee10412048176f6e0c6be283dff1e48fa98ecd01",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "law_house_1620_prairie_coach_house"
@@ -3910,7 +3910,7 @@
       "baked_ao": false,
       "bytes": 200000,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "6fe463c045638cee1e13638577e698763ac5d352fa258251cc446857c685272b",
+      "inputs_sha256": "1d74be5097d14b12af83955734d8dba9400fff2ac0f5a36a1d5c499af4b3f529",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "livery_2123_indiana"
@@ -3920,7 +3920,7 @@
       "baked_ao": false,
       "bytes": 239048,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "270bab3de10c771c7b84d0b36b889b88db71e67fabb64f3d22445007ad124ada",
+      "inputs_sha256": "1de608748cb850a23982da4072cb0bc3506b9a0dd898708842ef1fe6983313ac",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "livery_2129_indiana"
@@ -3975,7 +3975,7 @@
       "baked_ao": false,
       "bytes": 3138008,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "35ef3a033ed60128018fd77dccb533be44d4f80ba50d9840429f21aafc146b0b",
+      "inputs_sha256": "aa8a38b2a778b47cfb65f5e89eeb877199d48657ff6a6649121372bef1e3b2d5",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "mark_kimball_house_2108_prairie"
@@ -3985,7 +3985,7 @@
       "baked_ao": false,
       "bytes": 186248,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "8efca4961a382dfefa599e80dcb9ac228ae0a0699b53c48dd3a6a813e9b82d26",
+      "inputs_sha256": "3628bb60f72be8453c2af67298440b740f2ec47b9dd28d3ae78b92d4d05dcaa4",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "mark_kimball_house_2108_prairie_coach_house"
@@ -3995,7 +3995,7 @@
       "baked_ao": false,
       "bytes": 5071764,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "d59c740aa34caa2a18ec6ed188d0768fd7b79d2fb335367ed869e17f3084c229",
+      "inputs_sha256": "5cc25c0e0e94a4af97b9fa6c19f194c2fe0a9a68953a51eb7afaf2844d2981cb",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "marsh_house_1824_prairie"
@@ -4005,7 +4005,7 @@
       "baked_ao": false,
       "bytes": 141404,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "c2454ef62be36644de232c59bfaa71f4c156a2c3df798279c99635c0ee916b06",
+      "inputs_sha256": "45a54435dc2ed4eeb12690852557da712a82bb241115baee2e7428cc077e3eaf",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "marsh_house_1824_prairie_coach_house"
@@ -4015,7 +4015,7 @@
       "baked_ao": false,
       "bytes": 10128260,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "9640cf292f8a98e957c7faf0d017a52c44e19dc3a193923268b2d03da14e7c7f",
+      "inputs_sha256": "7d8adf018ac074719d349f0670fc8a4cc79f29aaa884ccb90d4713b68c868ee8",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "marshall_field_house_1905_prairie"
@@ -4025,7 +4025,7 @@
       "baked_ao": false,
       "bytes": 363024,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "4833fe4444dc38b5c478fea0748eea184dbb9d3c0672e2e022406e875bdda0d6",
+      "inputs_sha256": "ca05a3914356e9ee4a8f1227f677bb041262271a777b70fd76c36cc349041a8a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "marshall_field_house_1905_prairie_coach_house"
@@ -4035,7 +4035,7 @@
       "baked_ao": false,
       "bytes": 235436,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "3bd4331dfe0cc1d29b7b067fe0778f2f93a1c7f42a12c57ed23d41b46a186285",
+      "inputs_sha256": "df6aa90af9ee55eda95078d8c454867b296207f87a0960af15c902e07a3718fc",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "marshall_field_house_1905_prairie_conservatory"
@@ -4045,7 +4045,7 @@
       "baked_ao": false,
       "bytes": 8548924,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "2422b73ca966078d2b2f7570c0dd00b6b1caab7b0b3e673f2dd8b13e2983b7e8",
+      "inputs_sha256": "d7a8a64de318956b517812269a758fc9b26b948eaf7df2d47b44865869f85b56",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "marshall_field_jr_house_1919_prairie"
@@ -4064,7 +4064,7 @@
       "baked_ao": false,
       "bytes": 4259860,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "a07a2dfb3a648b5691b6e0b69149edb4ba2331fa06b41fac15d5f1439f35dc3c",
+      "inputs_sha256": "a32ac662dfde805fa684434ac7a9dd43b59b347018931d6f5283fcebac2d9c58",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "mayer_house_2009_prairie"
@@ -4074,7 +4074,7 @@
       "baked_ao": false,
       "bytes": 67956,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "b95560ebf54f6f64e04f64106ad6f12b0c7562ae91ce95e4958ba4fe17f5878d",
+      "inputs_sha256": "ca27426ef5ed3cd1ff9ad4f646995e11c5e8b8c18adf534d410be0027f2cf6e6",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "mayer_house_2009_prairie_coach_house"
@@ -4159,7 +4159,7 @@
       "baked_ao": false,
       "bytes": 12890320,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "3ae8ce77320b2df758096dd382c53eede7acb8f1744152f060ce7b02b1d99e22",
+      "inputs_sha256": "cd17cd2c767ebe09ee9355737150c686caf9523fc963b446c8a9ca47dd79e197",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "moulton_lowden_house_1912_prairie"
@@ -4169,7 +4169,7 @@
       "baked_ao": false,
       "bytes": 166908,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "cd721ea0ba66a4067e8cccd8b1a10e3366dcb98f7c82407e4de148972cc013e3",
+      "inputs_sha256": "b0358db36380ae904ad42fdc87d70ad08ec089acc5a44645d801f7573eee28f8",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "moulton_lowden_house_1912_prairie_coach_house"
@@ -4179,19 +4179,19 @@
       "baked_ao": false,
       "bytes": 6192980,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "8202cc9440595c5aeb12d70983c4302652a1ad4dfde8b1f0c3d7358e664e8e4c",
+      "inputs_sha256": "e455d4180200555be3cdaa9ef33e4cb49d641cb41392e425a5aff7015945e848",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "murdoch_house_2130_prairie"
     },
-    "murdoch_house_2130_prairie_coach_house__draft_1904.glb": {
-      "archetype": "prairie_draft",
+    "murdoch_house_2130_prairie_coach_house__as_standing_1904.glb": {
+      "archetype": "k12_coach_house",
       "baked_ao": false,
-      "bytes": 78580,
-      "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8a1f0820df831bd915e2eea6926fae0e1b02ef0235145043ae86a4709a58836e",
+      "bytes": 102888,
+      "generator": "generators/k12_emit.py",
+      "inputs_sha256": "6904950f7fca29645b51ccf47386b06f0467bfe5255c54487dcf2f2dce6eab91",
       "kind": "generated",
-      "phase_id": "draft_1904",
+      "phase_id": "as_standing_1904",
       "structure_id": "murdoch_house_2130_prairie_coach_house"
     },
     "new_york_house__frame_1834.glb": {
@@ -4383,7 +4383,7 @@
       "baked_ao": false,
       "bytes": 3721464,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "8bf867d82a5ff5c2216ea13f6d26d674a3737a98a02877829aac1df5c1cd9f17",
+      "inputs_sha256": "a5a3f1963630681814b0dcdfda2c32b6bf3bcb55ab92a39554d7a1a2994a246a",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "otis_house_2033_prairie"
@@ -4393,7 +4393,7 @@
       "baked_ao": false,
       "bytes": 91888,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "b67ef0e3103ef14dfa0879b048f8d9849afe11b4c729c58d0e57c3953a41b845",
+      "inputs_sha256": "af350a0287e4e80e602c990b25a80cdc80a1a9ffdd5ffaa9394cd4d55c7838c9",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "otis_house_2033_prairie_coach_house"
@@ -4627,7 +4627,7 @@
       "baked_ao": false,
       "bytes": 337740,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "e8b7bb0de2b209ac6e4d822abdcc18abf3af7b054bfda3a86c58182e13f882b2",
+      "inputs_sha256": "2e83fd9d163fe62bc2a88fe4667cf255b941790f961d86bd2c3ddd422e9c3bf0",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_east"
@@ -4637,7 +4637,7 @@
       "baked_ao": false,
       "bytes": 183688,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "d7a00bea0fafb6645030ceb16994e672bc3c2ff5fb868503d9669dcf634b3908",
+      "inputs_sha256": "5e740d13dc79ea021f57f02a935187da15f4ce8b5810158c2fb19fdbe8ae7e9b",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_east_end"
@@ -4647,7 +4647,7 @@
       "baked_ao": false,
       "bytes": 692204,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "3b6cf56b99883af4f5089dea1efe684c2a8c4b932b73cfd085206c3843e955c0",
+      "inputs_sha256": "656b4bbc17773a8f83397f010fdcc841887587a75c17a64a9f30ec67d900be51",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_north"
@@ -4657,7 +4657,7 @@
       "baked_ao": false,
       "bytes": 1772832,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "22427fa649daab126b131129dfcda5e427bed475a7290c0f8c03aed1ee307012",
+      "inputs_sha256": "2397a4ff725c17f277bfffef72dab2e69ed7d28432ee7a6d166215a9f58b0558",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_glasshouse_1800_calumet_pavilion"
@@ -4667,7 +4667,7 @@
       "baked_ao": false,
       "bytes": 18888416,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "2619bf8bcbedbec1a0c0bf5894fa0adcb862dae8388afa3a83b5ea3ecb1b2f99",
+      "inputs_sha256": "38a932353b81c74a415086f282bb3d77e08ce4ca751d2657bcd47db756263ea6",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "pullman_house_1729_prairie"
@@ -4677,7 +4677,7 @@
       "baked_ao": false,
       "bytes": 737692,
       "generator": "generators/k13_emit.py",
-      "inputs_sha256": "e4fb3b4730e8dee49cbdac0f132bf4bd7b67f9e6b59e592ac32c8df71584d461",
+      "inputs_sha256": "9b2aa7991ef46f56ee7793d20c77cad5dc47eb0599fc9e995f833eeb623be57d",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_house_1729_prairie_conservatory"
@@ -4687,7 +4687,7 @@
       "baked_ao": false,
       "bytes": 663084,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "fe11a5c22a43345943ff3cac0a9b78bbb9a0cfc66c0308cd1a2da4bbf8f3907f",
+      "inputs_sha256": "4051126ffb960f4aedb844e253d789066a6467bb5c82037b4b3138026c7c923c",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "pullman_house_1729_prairie_ranges"
@@ -4697,7 +4697,7 @@
       "baked_ao": false,
       "bytes": 165032,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "8480ef4b29723a0d652edea99dd08e79df7d26d981e9245c04683943a5d2d969",
+      "inputs_sha256": "ff6aa161fb73711bbb756c53775676c2865ce93b46a93d6233b94f0c737ef220",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "pullman_lodge_1800_calumet"
@@ -4717,7 +4717,7 @@
       "baked_ao": false,
       "bytes": 11252084,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "189a1fd6472ba14555d7445e8bdc5f1ffd81de37a75a3f22d90dfe49ba886976",
+      "inputs_sha256": "4c908532171e3db84d045e306171b061845048c98147091bdf6d362d14e70424",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "ream_house_1901_prairie"
@@ -4727,7 +4727,7 @@
       "baked_ao": false,
       "bytes": 138476,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "446fbaf52da6363bd78e80d097b9c4dced1025e33a5ae52d3dcf199c6da4a143",
+      "inputs_sha256": "0dbd21a36daf5e42d2d2b1a2456b94e1edbf8f8e14e3d3006bc5caeaef51691d",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "ream_house_1901_prairie_coach_house"
@@ -10200,7 +10200,7 @@
       "baked_ao": false,
       "bytes": 6464440,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "0a7deede246fba4f57ce79ee8e81a93e1450a6abc765a331e639c0cc7f787d9b",
+      "inputs_sha256": "62278f87f38398f931120b9819358a8c8a0030fdb210da030e5484fabf3be803",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "rees_house_2110_prairie"
@@ -10210,7 +10210,7 @@
       "baked_ao": false,
       "bytes": 3727848,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "bdcabf8e67cb55cbd57427267e6ecbe84c1ce186b2c805c4041b94c60104cf01",
+      "inputs_sha256": "45a86e6157eb2b4667c34032d9162bfe85b291c24ea59297864cb02dd724caea",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "reid_house_2013_prairie"
@@ -10220,7 +10220,7 @@
       "baked_ao": false,
       "bytes": 63584,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "d5567212f55e36907b2a2ae2cd4ad2bf8eddef0e1af3b34ee12d0486af7a15bf",
+      "inputs_sha256": "4d9cb0a764370d6321c3518e345b7e564caf77df2b935d04114e792523e8a210",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "reid_house_2013_prairie_coach_house"
@@ -10230,7 +10230,7 @@
       "baked_ao": false,
       "bytes": 135840,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "bdab2286ac3ac657a34bc3b1f41d31775baf9084919efdd748a19f8c15bea965",
+      "inputs_sha256": "a541e4cd06f367f8108de54db30e8e02ee477b00629816766b5fbe0fd258c34e",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "robbins_house_2126_prairie"
@@ -10240,7 +10240,7 @@
       "baked_ao": false,
       "bytes": 86068,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "bccb1a7ceb20efc6b9b6e00eb2401fba994cb1f0e5d6f71722ec97791b6d5cf9",
+      "inputs_sha256": "09df946e7865b86ffbefd7e5992d5e50e24de0c4c603cf18ef6cdaa972d2e484",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "robbins_house_2126_prairie_coach_house"
@@ -10278,7 +10278,7 @@
       "baked_ao": false,
       "bytes": 5078152,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "14a00331830f3e9ea1709eab57bd4839ab02992c72a21e664741029e562694f7",
+      "inputs_sha256": "1163e6810b36c8b741fded1de92ce09b264406cacd9fc914922b0c1a72793211",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "roloson_house_2109_prairie"
@@ -10288,7 +10288,7 @@
       "baked_ao": false,
       "bytes": 141428,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "496c9881d6fb10525a12e0fbf10c52f288a4f79f6ac9b777b8a6c2d555f32d7f",
+      "inputs_sha256": "6050e0a59ba8fb39cd18571e73e6fff626f3744654b984c4d881b4938c5a1630",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "roloson_house_2109_prairie_coach_house"
@@ -10298,7 +10298,7 @@
       "baked_ao": false,
       "bytes": 4739920,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "78d52c352367b26bbf64a7c9f72a7278a8e0d0efa5d5376354e10950fbe32d81",
+      "inputs_sha256": "4bcc18df5b5a80bb3ea7f5a14fda2d9c7ec4a4c8ac51648152d705cd94889db1",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "rothschild_house_2112_prairie"
@@ -10308,7 +10308,7 @@
       "baked_ao": false,
       "bytes": 129392,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "d7410e886cbb43deb41f28b35fb9b8849d6730a8483d5ac15d69a7141014fae4",
+      "inputs_sha256": "2134b0c9e8861e3f28cd766519c8a9ab546f714bc0af1c6e89fe6ba534c4ceb0",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "rothschild_house_2112_prairie_coach_house"
@@ -10346,7 +10346,7 @@
       "baked_ao": false,
       "bytes": 8144680,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "d3f886f25deb77631470dc15ae919732149123e5db7a052ff032ec0cb10ecebf",
+      "inputs_sha256": "2bb044d39bdef96dfab3b90f6d1b30e02b291234d83206f8c045dbe1cd091f53",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "sears_meeker_house_1815_prairie"
@@ -10356,7 +10356,7 @@
       "baked_ao": false,
       "bytes": 110408,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "f27549be96c5d195417e78dbb36b033b2bff08c9d04b9c6974fee2ab3fd39f55",
+      "inputs_sha256": "7f46673562459275e2fa994a7dae20c8c6dacf6432637616b22ec5ed80dd8b62",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "sears_meeker_house_1815_prairie_coach_house"
@@ -10364,9 +10364,9 @@
     "second_presbyterian_church_1936_michigan__draft_1904.glb": {
       "archetype": "prairie_draft",
       "baked_ao": false,
-      "bytes": 1037128,
+      "bytes": 1211288,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "ed5a83d2659e76b07ed6ef45053902d5000ba329d045a00273c8f8b1bf3d7792",
+      "inputs_sha256": "9d01269441869672ae57b694de0cdc943b5b3203d2664b45315bc1a3d6675e31",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "second_presbyterian_church_1936_michigan"
@@ -10376,7 +10376,7 @@
       "baked_ao": false,
       "bytes": 83136,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "203068d38600ffafc553fd43dc99120512c9bb8c2104a9766b94c66d0cdda2b0",
+      "inputs_sha256": "8b013cd9ac00d766f63d500f67799a3930223e9544855997d75b1ea0e499c0fa",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "shed_1834_1900_prairie"
@@ -10396,7 +10396,7 @@
       "baked_ao": false,
       "bytes": 11172660,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "60a93d9e0a54d33055ad1d8c8bb8f6fd3f81a8ff731a01511386cbfeca3a9249",
+      "inputs_sha256": "540e930150f2bc4a41e6fa5851b85629025e9c8db4c566517585a9009016938c",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "sherman_house_2100_prairie"
@@ -10406,7 +10406,7 @@
       "baked_ao": false,
       "bytes": 175164,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "6ee01729ee02900eb8d82bbf8c714bab6adf29c2931527bd70cf8f3009d24629",
+      "inputs_sha256": "f4b60169719e65468a03620b56e649cf96328ae82244f744afacd9d246ff44b2",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "sherman_house_2100_prairie_coach_house"
@@ -10416,7 +10416,7 @@
       "baked_ao": false,
       "bytes": 103364,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "f21dc15f04768cb6e5c25c80a2fab9b36b0a51b9c008e3fea936e3d7cb9b06ad",
+      "inputs_sha256": "d5e028f578915b134ef4b162a2f6bd35efaad4abdc1b98d46ffcf741ba9c3f76",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "shortall_gregory_house_1638_prairie_coach_house"
@@ -10426,7 +10426,7 @@
       "baked_ao": false,
       "bytes": 4096960,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "40733f1064b6e6138c59a7f9bab87602343a22435f2b59567e9511ccbd00b018",
+      "inputs_sha256": "8b3b100194e3b1f606840caa86aeda87585e5b7c18cbd84707d8eabaf7885a06",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "shortall_gregory_house_1638_prairie_front"
@@ -10472,7 +10472,7 @@
       "baked_ao": false,
       "bytes": 5823640,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "dca6d2b9502efbaccbdd87c0d5567aca028a0a16ad60a4670e4aa0bf5a557263",
+      "inputs_sha256": "2f339112859312e4e43349033a7457d7d662372725a31ab112252ad2003a454d",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "spalding_house_1637_prairie"
@@ -10482,7 +10482,7 @@
       "baked_ao": false,
       "bytes": 147516,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "ebff235e0eab376fe9978549c3cca42f0e950539380ed3e33aab9ed4316ae7a0",
+      "inputs_sha256": "ac536efaa3f160ca571a5306e13aca3f070e74ab738226604ec0136a61064193",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "spalding_house_1637_prairie_coach_house"
@@ -10559,7 +10559,7 @@
       "baked_ao": false,
       "bytes": 5130920,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "71a73c9119639fbf01f88043848546c1dcb4a803411e4745b0e7c7759bf1e209",
+      "inputs_sha256": "a78ac0926d63f68bcc66130434178725d4a3b8f5537db6f83fcde12dd88d2157",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "stone_house_2035_prairie"
@@ -10569,7 +10569,7 @@
       "baked_ao": false,
       "bytes": 26120,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "0327eb61f337081f6fb9fedb0658ec90d6cc1c4f9d862dc9f6515e10c8a042c7",
+      "inputs_sha256": "6442a2c6a123a06e2b086a42f6ee8404d3b804ca609f653328922fa96123cf4a",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "stone_house_2035_prairie_rear_building"
@@ -10682,7 +10682,7 @@
       "baked_ao": false,
       "bytes": 3448988,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "56bd0ec217362886d642e21259e008322559c91d0e148b106d1319913c1585e6",
+      "inputs_sha256": "0cced36daabf33fdd5b076630d4f148f473ba3484268bc19cb27978d7188cc96",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "tolman_house_2031_prairie"
@@ -10692,7 +10692,7 @@
       "baked_ao": false,
       "bytes": 91900,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "4a7db5275d8f242327cfb468a517c0f9323908552383db523e01e029bdc45815",
+      "inputs_sha256": "88743d0c23cb0a025eb686cd301cb13e1a5e5bdac0889f3eaed50d01e4777644",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "tolman_house_2031_prairie_coach_house"
@@ -10738,9 +10738,9 @@
     "tucker_smith_house_2140_prairie__as_mapped_1904.glb": {
       "archetype": "k01_frontage",
       "baked_ao": false,
-      "bytes": 10010828,
+      "bytes": 10195948,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "b60baa5048c63898aae09c62503a47b2a1e6b6ff9ee0c98ec88ea65f0b288732",
+      "inputs_sha256": "3921505bd026cffed5501cab9089cf33a16fc3be3baf9f0982eab789ab1d823d",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "tucker_smith_house_2140_prairie"
@@ -10750,7 +10750,7 @@
       "baked_ao": false,
       "bytes": 191876,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "63f7fd937b481b2d7cf5d0989023b44942bb27ddfcba3824b2836da31ed6ffc8",
+      "inputs_sha256": "a9c4dbc0e944d83a46c6698e797c67adf3457989867e280ea66511b1df8607b9",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "tucker_smith_house_2140_prairie_alley_building"
@@ -10760,7 +10760,7 @@
       "baked_ao": false,
       "bytes": 116048,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "3489cbc80f2b111396ebd2cdfd692596c20b54ba4e9e6808ed0a7a21d83396ba",
+      "inputs_sha256": "d5bdcf1e0d89f30b166fc3a7e91315ebdbb888fc86e5a0bd97eb8bd242c84c57",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "tucker_smith_house_2140_prairie_coach_house"
@@ -10808,7 +10808,7 @@
       "baked_ao": false,
       "bytes": 3483212,
       "generator": "generators/k16_emit.py",
-      "inputs_sha256": "9935732562e1cc013dc9bb253d11a28d3047832eddfdbedffb412efb4864f63d",
+      "inputs_sha256": "34b1ed657b6e86827ff97377873963177732424588fbda49d8720390118c0e24",
       "kind": "generated",
       "phase_id": "as_mapped_1904",
       "structure_id": "walker_house_1720_prairie"
@@ -10818,7 +10818,7 @@
       "baked_ao": false,
       "bytes": 123572,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "5cb9e6e93191cc1049aebb8da203378e828f8410d926abf351602ba79e824d92",
+      "inputs_sha256": "b14cf9337af406eb01fefc83fb7b6861e515a50c9b3bf563f657bdebe582a4a6",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "walker_house_1720_prairie_coach_house"
@@ -10931,7 +10931,7 @@
       "baked_ao": false,
       "bytes": 4461616,
       "generator": "generators/k01_emit.py",
-      "inputs_sha256": "d8d1359821cb4548eba842327e7e87221e360907b812a575391aadbf4a13d396",
+      "inputs_sha256": "88cdc97238b885c9599477c879ebf017a83f8c29a9a4c1744b6b81b575d68e46",
       "kind": "generated",
       "phase_id": "as_built_1884",
       "structure_id": "wheeler_house_1812_prairie"
@@ -10941,7 +10941,7 @@
       "baked_ao": false,
       "bytes": 98532,
       "generator": "generators/k12_emit.py",
-      "inputs_sha256": "e0a370027b5e89414df1cd403792b68614f8729f8159205f0548abfda5b3d616",
+      "inputs_sha256": "6ecd0362fc8ea38eee08deb5e57e9bb103a5b1caa81b85b8ef6862218a8c1ac2",
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "wheeler_house_1812_prairie_coach_house"
@@ -10951,7 +10951,7 @@
       "baked_ao": false,
       "bytes": 240180,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "f0c68cb2e98fa53d31fe6d482407be7f1dda94e6b0821d9bb6763747867bf52d",
+      "inputs_sha256": "2a72f6db91be537f6e4ce71357743f5425407cf74a5f1adf824f761d8bfbe3d1",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "wheeler_kohn_house_2018_calumet"
@@ -10961,7 +10961,7 @@
       "baked_ao": false,
       "bytes": 131024,
       "generator": "generators/draft_emit.py",
-      "inputs_sha256": "aae60bf2557db2609402b2db7bbf6e52febd2e9b2230fd764d4c79b94d23ddc6",
+      "inputs_sha256": "99da2a41f0c5e417c5a2c583131909fae5df91baf37b9c5b0fe3116dbeccc315",
       "kind": "generated",
       "phase_id": "draft_1904",
       "structure_id": "wheeler_kohn_house_2018_calumet_coach_house"

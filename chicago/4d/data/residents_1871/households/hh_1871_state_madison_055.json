@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in New York and came to Chicago about 1866. He works as a printer, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1829 in New York and came to Chicago about 1866. He works as a printer, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a law office on Washington Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in New York and came to Chicago about 1866. He lives at home and works as a newsboy."
+     "He was born about 1854 in New York and came to Chicago about 1866. He lives at home and works as a newsboy. On a working day he goes down town to a boot and shoe store on State Street."
     ]
    }
   },

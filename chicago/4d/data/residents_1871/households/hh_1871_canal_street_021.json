@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Porter",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1829 in County Sligo, Ireland and came to Chicago about 1865. He works as a porter, and the household lives on the West Side by the river, near Canal Street. The family's church is Holy Family."
+     "He was born about 1829 in County Sligo, Ireland and came to Chicago about 1865. He works as a porter, and the household lives on the West Side by the river, near Canal Street. On a working day he goes down town to a shop on Wabash Avenue. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Sligo, Ireland and came to Chicago about 1865. He lives at home and works as a clerk."
+     "He was born about 1854 in County Sligo, Ireland and came to Chicago about 1865. He lives at home and works as a clerk. On a working day he goes down town to a dry goods store on Randolph Street."
     ]
    }
   },
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in County Sligo, Ireland and came to Chicago about 1865."
+     "She was born about 1855 in County Sligo, Ireland and came to Chicago about 1865. On a weekday afternoon she goes down town to the stores, to a clothing store on Clark Street and along the street."
     ]
    }
   },
@@ -408,6 +418,11 @@
      "label": "Work",
      "value": "Policeman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -417,7 +432,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1850 in County Waterford, Ireland. He boards with the Burke household and works as a policeman."
+     "He was born about 1850 in County Waterford, Ireland. He boards with the Burke household and works as a policeman. On a working day he goes down town to a hat and cap store on Clark Street."
     ]
    }
   }

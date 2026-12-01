@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Bookkeeper",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Scotland and came to Chicago about 1869. He works as a bookkeeper, and the household lives on the West Side near Union Park. The family's church is St. James's."
+     "He was born about 1840 in Scotland and came to Chicago about 1869. He works as a bookkeeper, and the household lives on the West Side near Union Park. On a working day he goes down town to a shop on Madison Street. The family's church is St. James's."
     ]
    }
   }

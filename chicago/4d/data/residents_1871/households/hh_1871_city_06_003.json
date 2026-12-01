@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Kerry, Ireland and came to Chicago about 1854. He lives at home and works as a newsboy."
+     "He was born about 1854 in County Kerry, Ireland and came to Chicago about 1854. He lives at home and works as a newsboy. On a working day he goes down town to a dry goods store on Wabash Avenue."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Planing mill hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale grocer's on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in County Sligo, Ireland. He boards with the Tierney household and works as a planing mill hand."
+     "He was born about 1838 in County Sligo, Ireland. He boards with the Tierney household and works as a planing mill hand. On a working day he goes down town to a wholesale grocer's on Wabash Avenue."
     ]
    }
   }

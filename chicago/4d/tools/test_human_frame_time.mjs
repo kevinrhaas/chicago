@@ -2,9 +2,11 @@
 // Execute the native shared clock/latches, actor update and route; no browser or copied clock implementation.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import { THREE, createHumanExpression, expressionTestScope } from './human_expression_test_scope.mjs';
 
 const main = await readFile(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../renderers/web/js/humans.js', import.meta.url), 'utf8');
+const { standaloneExpressionPool } = expressionTestScope(engine, THREE);
 const standing = await readFile(new URL('../renderers/web/js/standing-horses.js', import.meta.url), 'utf8');
 function required(match, label) { assert(match, `Actual native ${label} must resolve`); return match; }
 const clockSource = required(main.match(/function tick\([^\n]*\) \{([\s\S]*?)\n    if \(!gateOpen\)/), 'tick clock')[1];
@@ -78,17 +80,18 @@ const dispose = required(engine.match(/\n  dispose\(\) \{([\s\S]*?)\n  \}\n\}/),
 const skin = await readFile(new URL('../renderers/web/js/human-skin.js', import.meta.url), 'utf8');
 const lid = required(skin.match(/export const AGE = [^;]+;/), 'face age constants')[0].replace(/^export /,'')
   + '\n' + required(skin.match(/export function restingLid\([\s\S]*?\n\}/), 'resting lid')[0].replace(/^export /,'');
-const actorUpdate = new Function('dt','cameraPosition','visualDt = dt',`${constants}\n${lid}\n${choose}\n${update}`);
+const actorUpdate = new Function('THREE', 'standaloneExpressionPool', `return function(dt, cameraPosition, visualDt = dt) {${constants}\n${lid}\n${choose}\n${update}}`)(THREE, standaloneExpressionPool);
 const actorDispose = new Function(dispose);
-function body() { const values = []; return {values,faces:[{}],mixer:{update(dt) { values.push(dt); }}}; }
+function body() { const values = []; return {values,scene:new THREE.Group(),faces:[{}],mixer:{update(dt) { values.push(dt); }}}; }
 function actor() {
-  const a = {disposed:false,recheck:0,inRange:true,tier:'full',lod:0,wanted:0,instance:{lod:{}},root:{position:{},visible:true,removeFromParent(){}},
+  const a = {disposed:false,recheck:0,inRange:true,tier:'full',lod:0,wanted:0,instance:{lod:{}},root:new THREE.Group(),
     counters:{updates:0,animated:0,faced:0},body:body(),visualIdleBody:null,state:'standing',clipName:'idle_natural_v1',
     blinkClock:0,expression:{},walks:[],walk(dt) { this.walks.push(dt); },setLod(lod) { this.wanted=lod; return Promise.resolve(); },applyFace(){},applyCosts(){},teardown(){},
     // T-3439: parked levels, pruned when the figure leaves range.
     parked:new Map(),clock:0,pruned:[],prune(all=false) { this.pruned.push(all); if (all) this.parked.clear(); },
     // T-3553: work at a task (human-tasks.js) eases its posture in on the bounded dt.
     stepTask(){},dropTaskThings(){}};
+  a.emotion = createHumanExpression({ id: 'clock-fixture', scene: a.root, pool: standaloneExpressionPool('full') });
   a.distanceForTest = 2;
   a.step = (dt, visualDt) => actorUpdate.call(a,dt,{distanceTo() { return a.distanceForTest; }},visualDt);
   return a;

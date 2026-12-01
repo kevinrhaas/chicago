@@ -128,7 +128,12 @@ const LANE_LIFT_M = 0.019;        // a lane over its yard, its ruts just over it
 const TRACK_WIDTH_M = 2.6;        // the ties' length, which is what a track reads as from above
 const GROUND_EDGE_M = { full: 40, balanced: 56, light: 80 };
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
-const GROUND_BEND_M = 0.08;        // a triangle is halved where the ground leaves its plane by more
+const GROUND_BEND_M = 0.08;
+// T-3915: a triangle the terrain stands more than this over is halved, down to GROUND_RISE_FINE_M;
+// what is left lifts it (with a pad for the terrain mesh's own diagonal, within 2.5 cm of bilinear)
+const GROUND_RISE_SPLIT_M = 0.05;
+const GROUND_RISE_FINE_M = 4;
+const GROUND_RISE_PAD_M = 0.025;        // a triangle is halved where the ground leaves its plane by more
 const GROUND_SNOW_KIND = 0.55;
 const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken below this height
 const SHORE_Y_M = -0.1;            // terrain.js SHORE_Y: the water's face
@@ -200,10 +205,48 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     return d;
   };
   const fadeAt = (e, n) => (feather > 0 ? Math.max(0, Math.min(1, edgeDist(e, n, feather) / feather)) : 1);
+  // T-3915: how far the terrain stands over a triangle's plane at its worst. The terrain is bilinear
+  // between the lines of its grid, so its highest points over a plane are at the triangle's corners
+  // (0 there), the grid's nodes inside it and where its edges cross a grid line; those are sampled.
+  const grid = terrain.grid ?? null;
+  const rise = (a, b, c) => {
+    if (!grid || !(grid.cellM > 0)) return 0;
+    const ha = h(a[0], a[1]); const hb = h(b[0], b[1]); const hc = h(c[0], c[1]);
+    const det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (!(Math.abs(det) > 1e-9)) return 0;
+    const plane = (e, n) => {
+      const u = ((e - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (n - a[1])) / det;
+      const v = ((b[0] - a[0]) * (n - a[1]) - (e - a[0]) * (b[1] - a[1])) / det;
+      return ha + (hb - ha) * u + (hc - ha) * v;
+    };
+    const cm = grid.cellM; const oe = grid.originE; const on = grid.originN;
+    let worst = 0;
+    const at = (e, n) => { const d = h(e, n) - plane(e, n); if (d > worst) worst = d; };
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+      for (const [k, o] of [[0, oe], [1, on]]) {
+        const lo = Math.min(p[k], q[k]); const hi = Math.max(p[k], q[k]);
+        for (let g = Math.ceil((lo - o) / cm) * cm + o; g < hi; g += cm) {
+          const t = (g - p[k]) / (q[k] - p[k]);
+          at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t);
+        }
+      }
+    }
+    const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+    const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+    const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const s0 = Math.sign(det);
+    for (let e = Math.ceil((e0 - oe) / cm) * cm + oe; e < e1; e += cm) {
+      for (let n = Math.ceil((n0 - on) / cm) * cm + on; n < n1; n += cm) {
+        const r = [e, n];
+        if (side(a, b, r) * s0 >= 0 && side(b, c, r) * s0 >= 0 && side(c, a, r) * s0 >= 0) at(e, n);
+      }
+    }
+    return worst;
+  };
   let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
-  const emit = (a, b, c, rgb, jit) => {
+  const emit = (a, b, c, rgb, jit, up = 0) => {
     for (const [e, n] of [a, b, c]) {
-      const y = h(e, n);
+      const y = h(e, n) + up;
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
       if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
@@ -236,7 +279,19 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     // slope is steep, and a triangle the water's face cuts across would otherwise leave a strip
     // of the bank bare between the dock and the water
     if (wetBank ? (wa && wb && wc && wm) : ((wa ? 1 : 0) + (wb ? 1 : 0) + (wc ? 1 : 0) > 1 || (wm && (wa || wb || wc)))) return;
-    emit(a, b, c, rgb, jit);
+    // T-3915: the triangle is flat and the terrain under it is not: where the ground bends inside
+    // it (a bank's top, the terrain's grid lines) the terrain stands above the triangle's plane
+    // and its grass broke through the ground in long shards (the owner, 2026-11-30, Lake Park's
+    // fill: "look how rough this is jagged peeking"). Halve while it stands well over, then lift
+    // the triangle by what is left, so the ground lies over the terrain everywhere.
+    const over = rise(a, b, c);
+    if (over > GROUND_RISE_SPLIT_M && L > GROUND_RISE_FINE_M && depth < 18) {
+      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
+      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
+      return;
+    }
+    emit(a, b, c, rgb, jit, over > 0 ? over + GROUND_RISE_PAD_M : 0);
   };
   for (const g of doc.grounds ?? []) {
     const first = pos.length / 9;
@@ -244,6 +299,9 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
     wetBank = !!g.wet_bank;
     for (const poly of g.polys ?? []) {
       const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
+      // T-3915: a kind that is the terrain's own grass (`draw: false`, a park's lawn) marks where the
+      // ground is and lays nothing: the terrain's textured sward is the better grass
+      if (kind.draw === false) continue;
       // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
       // scene, so the faded yard meets the grass through it rather than at a pale line
       const rgb = colourOfHex(kind.hex, kind.fade === false);

@@ -1,0 +1,18 @@
+{
+  "id": "Grass005",
+  "role": "lawn",
+  "description": "Short mown lawn grass",
+  "span_m": 2.0,
+  "source": "https://ambientcg.com/view?id=Grass005",
+  "download": "https://ambientcg.com/get?file=Grass005_2K-JPG.zip",
+  "license": "CC0 1.0 (ambientCG)",
+  "derived": "basecolor and normal_dx re-encoded as JPEG; orm = R AmbientOcclusion, G Roughness, B 0 (metallic)",
+  "source_sha1": {
+    "Color": "bc3762d038db13b37de2c74508a331bf27040fdd",
+    "NormalDX": "890498e3289e8ca41cff7cf3f5a4fa8773d4be8f",
+    "AmbientOcclusion": "1446869ec05e63fc2496d5845c623aca72446292",
+    "Roughness": "db851e2c695c12daef27366cf0dae40080d9cfa9"
+  },
+  "span_note": "span_m is a reconstructed scale choice, not a measured one",
+  "used_by": "renderers/unreal/web_slice only (not the web renderer, not published)"
+}

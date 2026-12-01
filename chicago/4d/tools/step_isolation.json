@@ -6382,6 +6382,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_expression.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_fight.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6547,6 +6551,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_rounds.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_scalp_coverage.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7098,6 +7106,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_own_question.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_pacing_read.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7306,6 +7318,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_scene_persons_table.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_scene_selection.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7331,6 +7347,10 @@
       "wrote_ignored": []
     },
     "tools/test_settings_app.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_share_class.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7651,6 +7671,10 @@
       "wrote_ignored": []
     },
     "tools/test_walker_passage.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_walkup_card.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

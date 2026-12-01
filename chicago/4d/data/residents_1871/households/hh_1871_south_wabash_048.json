@@ -255,6 +255,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +269,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Connecticut. He lives at home and works as an apprentice."
+     "He was born about 1854 in Connecticut. He lives at home and works as an apprentice. On a working day he goes down town to a hat and cap store on Clark Street."
     ]
    }
   },

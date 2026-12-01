@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Physician",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A law office on Monroe Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in Westphalia and came to Chicago about 1860. He works as a physician, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "He was born about 1818 in Westphalia and came to Chicago about 1860. He works as a physician, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a law office on Monroe Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in Westphalia and came to Chicago about 1860. She keeps house for her husband Franz and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1825 in Westphalia and came to Chicago about 1860. She keeps house for her husband Franz and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a fancy goods store on Washington Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A clothing store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Westphalia and came to Chicago about 1860. He lives at home and works as a clerk."
+     "He was born about 1854 in Westphalia and came to Chicago about 1860. He lives at home and works as a clerk. On a working day he goes down town to a clothing store on Washington Street."
     ]
    }
   },
@@ -339,6 +349,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Westphalia and came to Chicago about 1860. He lives at home and works as an errand boy."
+     "He was born about 1856 in Westphalia and came to Chicago about 1860. He lives at home and works as an errand boy. On a working day he goes down town to a hat and cap store on Madison Street."
     ]
    }
   }

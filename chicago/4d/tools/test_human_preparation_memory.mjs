@@ -3,6 +3,8 @@
 // query radius, cell size or ordering changes are allowed by this memory correction.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import './human_expression_test_scope.mjs';
+const { coverGlovedHandsSteps } = await import('../renderers/web/js/human-hands.js');
 const here = new URL('../', import.meta.url);
 const three = new URL('renderers/web/vendor/three-0.185.1/three.core.js', here).href;
 const source = (await fs.readFile(new URL('renderers/web/js/human-drape.js', here), 'utf8'))
@@ -59,6 +61,7 @@ const end = humans.indexOf('/** Hit proxy:', begin);
 assert(begin >= 0 && end > begin);
 const code = humans.slice(begin, end).replace(/^export /gm, '');
 const dependencies = {
+  coverGlovedHandsSteps,
   globalThis: {}, THREE: {},
   createCheckpoint: () => () => null,
   shareImageSources() {},
@@ -70,7 +73,7 @@ const bytes = new ArrayBuffer(20 + header.length);
 new DataView(bytes).setUint32(12, header.length, true);
 new Uint8Array(bytes, 20).set(header);
 const material = { color: 'fixture' };
-const scene = { traverse(f) { f({ geometry, material }); } };
+const scene = { userData: {}, traverse(f) { f({ geometry, material }); } };
 const geometry = { attributes: { position: { array: new Float32Array([1, 2, 3]) } } };
 const clips = [{ name: 'walk' }], metadata = { author: 'fixture' };
 const shared = geometry.attributes.position.array;
@@ -129,7 +132,7 @@ jobs.cullHiddenSteps = function* () { active--; };
 const make = new Function(...Object.keys(jobs), code + '\nreturn createHumanAssets;')(...Object.values(jobs));
 const queued = make({ assetBase: new URL('https://fixture.invalid/assets/'),
   fetchImpl: async () => ({ ok: true, arrayBuffer: async () => bytes }),
-  loader: { async parseAsync(input, base) { decoded++; return { parser: { input }, scene: { traverse() {} }, animations: [] }; } },
+  loader: { async parseAsync(input, base) { decoded++; return { parser: { input }, scene: { userData: {}, traverse() {} }, animations: [] }; } },
 });
 const both = Promise.all([queued.acquire('one', 0), queued.acquire('two', 0)]);
 for (let i = 0; i < 30 && (decoded < 2 || active < 1); i++) await Promise.resolve();
@@ -140,7 +143,7 @@ queued.release('one', 0); queued.release('two', 0);
 let attempts = 0;
 const resilient = make({ assetBase: new URL('https://fixture.invalid/assets/'),
   fetchImpl: async () => ({ ok: true, arrayBuffer: async () => bytes }),
-  loader: { async parseAsync() { return { parser: {}, scene: { fail: ++attempts === 1, traverse() {} }, animations: [] }; } },
+  loader: { async parseAsync() { return { parser: {}, scene: { userData: {}, fail: ++attempts === 1, traverse() {} }, animations: [] }; } },
 });
 const failed = resilient.acquire('bad', 0), next = resilient.acquire('good', 0);
 await assert.rejects(failed, /fixture clothing failure/); await next;
@@ -163,7 +166,7 @@ console.log('OK: source decoding stays parallel, clothing preparation holds one 
   const named = new Map();
   const store = makeRanked({ assetBase: new URL('https://fixture.invalid/assets/'),
     fetchImpl: async (href) => { const buf = bytes.slice(0); named.set(buf, String(href).match(/web\/(.+)\.glb$/)[1]); return { ok: true, arrayBuffer: async () => buf }; },
-    loader: { async parseAsync(input) { return { parser: {}, scene: { name: named.get(input), traverse() {} }, animations: [] }; } },
+    loader: { async parseAsync(input) { return { parser: {}, scene: { userData: {}, name: named.get(input), traverse() {} }, animations: [] }; } },
   });
   let near = 40;
   const asks = [

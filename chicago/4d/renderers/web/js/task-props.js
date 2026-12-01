@@ -176,6 +176,8 @@ export const TOOLS = Object.freeze({
   pestle(g) { handle(g, -0.38, 0.5, 0.028, 'oak'); P(g, 'cyl', 'oak', [0.085, 0.3, 0.085], [0, 0.65, 0]); },
   // A ladle: an iron bowl on a long handle.
   ladle(g) { handle(g, -0.06, 0.38, 0.009, 'dark'); P(g, 'ball', 'iron', [0.08, 0.05, 0.08], [0, 0.41, 0.02]); },
+  // T-3553: a hearth ladle, its handle long enough to stir the kettle standing (a woman in a full skirt).
+  ladle_long(g) { handle(g, -0.02, 0.64, 0.009, 'dark'); P(g, 'ball', 'iron', [0.08, 0.05, 0.08], [0, 0.67, 0.02]); },
   // A piece of leather or cloth being stitched, in the left hand.
   leather(g) { P(g, 'box', 'leather', [0.01, 0.16, 0.13], [0.02, 0.06, 0.02]); },
   // A stave being shaved: a long split rod of ash held in the left hand.
@@ -368,6 +370,13 @@ export const GROUND = Object.freeze({
     P(g, 'box', 'hide', [0.72, 0.012, 1.0], [0, 0.006, 0]);
     for (const [x, z] of [[-0.34, -0.48], [0.34, -0.48], [-0.38, 0.44], [0.38, 0.44]]) P(g, 'cyl6', 'oak', [0.02, 0.08, 0.02], [x, 0.03, z]);
   },
+  // A child's game on the ground: pebbles or clay marbles, a few in a little ring and the shooter
+  // nearer the hand (owner, 2026-11-30: a child at play crouched over nothing).
+  marbles(g) {
+    const at = [[0.02, 0.06], [-0.05, 0.03], [0.07, -0.02], [-0.02, -0.05], [0.05, 0.1], [-0.08, -0.08]];
+    for (const [i, [x, z]] of at.entries()) P(g, 'ball', i % 3 ? 'clay' : 'stone', [0.026, 0.024, 0.026], [x, 0.012, z]);
+    P(g, 'ball', 'cut', [0.03, 0.028, 0.03], [0.02, 0.014, -0.17]);
+  },
   // A board on the ground with the meat or squash being cut.
   board(g) {
     P(g, 'box', 'oak', [0.5, 0.04, 0.3], [0, 0.02, 0]);
@@ -384,6 +393,38 @@ export function createTaskThing(kind, { ground = false } = {}) {
   make(g);
   g.userData.fightWeapon = 'task';
   return g;
+}
+
+const SAMPLE_STEP_M = 0.06;
+const samples = new Map();
+/**
+ * T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
+ * their dresses"): points over the outside of a tool or a hauled thing of `kind`, in its own frame
+ * (as built, before it is placed or scaled), each part's box about every SAMPLE_STEP_M, for
+ * humans.js to keep outside the hanging cloth (human-skirt.js `depth`). Made once a kind.
+ */
+export function toolSamples(kind) {
+  if (samples.has(kind)) return samples.get(kind);
+  const g = createTaskThing(kind);
+  if (!g) { samples.set(kind, null); return null; }
+  g.updateMatrixWorld(true);
+  const pts = [], v = new THREE.Vector3();
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    const geo = o.geometry;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    const { min, max } = geo.boundingBox;
+    const size = v.copy(max).sub(min).multiply(o.scale), n = [size.x, size.y, size.z].map((d) => Math.max(1, Math.ceil(Math.abs(d) / SAMPLE_STEP_M)));
+    for (let i = 0; i <= n[0]; i++) for (let j = 0; j <= n[1]; j++) for (let k = 0; k <= n[2]; k++) {
+      if (i > 0 && i < n[0] && j > 0 && j < n[1] && k > 0 && k < n[2]) continue;   // the outside only
+      const p = new THREE.Vector3(min.x + (max.x - min.x) * i / n[0], min.y + (max.y - min.y) * j / n[1], min.z + (max.z - min.z) * k / n[2]);
+      p.applyMatrix4(o.matrixWorld);
+      pts.push(p.x, p.y, p.z);
+    }
+  });
+  const out = new Float32Array(pts);
+  samples.set(kind, out);
+  return out;
 }
 
 const basis = new THREE.Matrix4(), inv = new THREE.Matrix4(), S = new THREE.Vector3();

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Jeweller",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1813 in Sweden and came to Chicago about 1859. He works as a jeweller, and the household lives on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "He was born about 1813 in Sweden and came to Chicago about 1859. He works as a jeweller, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a drug store on Clark Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Sweden and came to Chicago about 1859. She keeps house for her husband Anders and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "She was born about 1816 in Sweden and came to Chicago about 1859. She keeps house for her husband Anders and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a clothing store on Madison Street and along the street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -328,7 +333,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Sweden and came to Chicago about 1859."
+     "She was born about 1855 in Sweden and came to Chicago about 1859. On a weekday afternoon she goes down town to the stores, to a store on Randolph Street and along the street."
     ]
    }
   }

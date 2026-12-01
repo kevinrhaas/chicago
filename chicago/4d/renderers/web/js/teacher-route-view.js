@@ -20,6 +20,9 @@ import {
   routeFileName, routeFileText, routeLink, savedAnswer,
 } from './teacher-route.js';
 import { fieldNotebook } from './field-notebook.js';
+import { classSession, classNet, handInRouteAnswer } from './classes-view.js';
+import { myRoutes, saveRoute, deleteRoute, assignRoute, myClasses, ROUTE_KEEP } from './classes.js';
+import { shareRow } from './share-class.js';
 
 const tr = (key, params) => t(`route.${key}`, params);
 function useStyle(doc) {
@@ -56,7 +59,7 @@ export function mountRouteBuilder(container, ctx = {}, { win = container?.ownerD
   container.append(root);
   const say = (text) => { status.textContent = text; };
 
-  const state = { title: '', jaunt: null, stops: [] };
+  const state = { title: '', jaunt: null, stops: [], savedId: null };
   let catalog = null, opened = false;
 
   open.addEventListener('click', async () => {
@@ -197,7 +200,9 @@ export function mountRouteBuilder(container, ctx = {}, { win = container?.ownerD
     const link = n('input'); link.type = 'text'; link.readOnly = true; link.id = 'route-link';
     linkLabel.append(link); linkLabel.hidden = true;
     const copy = n('button', 'setting-button', tr('build.copy')); copy.type = 'button'; copy.hidden = true;
-    function stale() { linkLabel.hidden = true; copy.hidden = true; link.value = ''; }
+    // Share with a class: Google Classroom, Teams, or a link for Canvas or Schoology.
+    const shareHost = n('div', 'route-share'); shareHost.hidden = true;
+    function stale() { linkLabel.hidden = true; copy.hidden = true; link.value = ''; shareHost.hidden = true; shareHost.replaceChildren(); }
     const current = () => normalRoute({ year, title: state.title, jaunt: state.jaunt, stops: state.stops });
     button('link', () => {
       const route = current();
@@ -205,6 +210,7 @@ export function mountRouteBuilder(container, ctx = {}, { win = container?.ownerD
       const href = routeLink(route, win?.location?.href);
       if (!href) { stale(); say(tr('build.tooLong')); return; }
       link.value = href; linkLabel.hidden = false; copy.hidden = false; say('');
+      shareHost.replaceChildren(shareRow(doc, { href, title: route.title || tr('panel.untitled'), say, win })); shareHost.hidden = false;
       link.focus?.({ preventScroll: true }); link.select?.();
     });
     copy.addEventListener('click', async () => {
@@ -247,8 +253,145 @@ export function mountRouteBuilder(container, ctx = {}, { win = container?.ownerD
       if (ok !== false) say(tr('build.tried'));
     });
     content.replaceChildren(titleLabel, jauntRow, jauntLine, findLabel, hint, results, n('h4', null, tr('build.stops')), count, list,
-      actions, file, linkLabel, copy);
+      actions, file, linkLabel, copy, shareHost, savedBlock({ current, load: (saved) => {
+        state.title = saved.route.title; title.value = saved.route.title;
+        state.jaunt = saved.route.jaunt && catalog.jaunt(saved.route.jaunt) ? saved.route.jaunt : null;
+        state.stops = saved.route.stops.filter((st) => catalog.get(st.kind, st.id)).map((st) => ({ ...st }));
+        state.savedId = saved.id;
+        paintStops(); stale(); title.focus?.({ preventScroll: true });
+      } }));
     paintStops();
+  }
+
+  // ---- T-3779: routes kept on the account, assigned to a class ----------------------- //
+  function savedBlock({ current, load }) {
+    const box = n('section', 'route-saved'); box.id = 'route-saved';
+    box.append(n('h4', null, tr('saved.title')), n('p', 'nav-sub', tr('saved.intro')));
+    const gate = n('p', 'nav-sub'); const body = n('div', 'route-saved-body');
+    const top = n('div', 'route-actions');
+    const sayHere = n('p', 'route-status'); sayHere.setAttribute('role', 'status'); sayHere.setAttribute('aria-live', 'polite');
+    const tell = (text) => { sayHere.textContent = text; };
+    const list = n('ul', 'route-saved-list'); list.setAttribute('aria-label', tr('saved.title'));
+    body.append(top, sayHere, list);
+    box.append(gate, body);
+    let saved = [], classes = [], loaded = false;
+    const net = () => classNet();
+    const keep = async (asNew) => {
+      const route = current();
+      if (!route) { tell(tr('build.needStop')); return; }
+      if (asNew || !state.savedId) { if (saved.length >= ROUTE_KEEP.saved) { tell(tr('saved.full', { n: saved.length })); return; } }
+      const old = !asNew && state.savedId ? saved.find((x) => x.id === state.savedId) : null;
+      const r = await saveRoute({ ...net(), id: old ? old.id : null, route, made: old?.made ?? null });
+      if (!r.ok) { tell(r.why === 'too big' ? tr('saved.tooBig') : tr('saved.error')); return; }
+      saved = [r.saved, ...saved.filter((x) => x.id !== r.saved.id)];
+      state.savedId = r.saved.id;
+      paintSaved(); paintTop();
+      tell(tr('saved.saved', { title: r.saved.title || tr('panel.untitled') }));
+    };
+    function paintTop() {
+      top.replaceChildren();
+      const b = (key, fn) => { const x = n('button', 'setting-button', tr(key)); x.type = 'button'; x.dataset.saved = key; x.addEventListener('click', fn); top.append(x); };
+      if (state.savedId && saved.some((x) => x.id === state.savedId)) { b('saved.saveChanges', () => keep(false)); b('saved.saveCopy', () => keep(true)); }
+      else b('saved.save', () => keep(true));
+    }
+    function paintSaved() {
+      list.replaceChildren();
+      if (!saved.length) { list.append(n('li', 'nav-sub', tr('saved.none'))); return; }
+      for (const item of saved) {
+        const li = n('li', 'route-saved-item'); li.dataset.savedRoute = item.id;
+        const head = n('div', 'route-stop-head');
+        const words = n('div');
+        words.append(n('strong', null, item.title || tr('panel.untitled')), ' ', n('span', 'route-kind', item.year),
+          ' ', n('span', 'nav-sub', plural(item.route.stops.length, 'panel.countOne', 'panel.count', { year: item.year })));
+        head.append(words);
+        const tools = n('div', 'route-stop-tools');
+        const tool = (key, fn) => { const x = n('button', 'setting-button', tr(key)); x.type = 'button'; x.dataset.tool = key;
+          x.setAttribute('aria-label', `${tr(key)}: ${item.title}`); x.addEventListener('click', fn); tools.append(x); return x; };
+        if (item.year === year) tool('saved.open', () => { load(item); paintTop(); tell(tr('saved.opened', { title: item.title || tr('panel.untitled') })); });
+        else tools.append(n('span', 'nav-sub', tr('saved.otherYear', { year: item.year })));
+        tool('saved.copy', async () => {
+          if (saved.length >= ROUTE_KEEP.saved) { tell(tr('saved.full', { n: saved.length })); return; }
+          const title = tr('saved.copyTitle', { title: item.title || tr('panel.untitled') }).slice(0, ROUTE_LIMITS.title);
+          const r = await saveRoute({ ...net(), route: { ...item.route, title } });
+          if (!r.ok) { tell(tr('saved.error')); return; }
+          saved = [r.saved, ...saved]; paintSaved(); tell(tr('saved.copied', { title }));
+        });
+        const rename = tool('saved.rename', () => {
+          const row = n('form', 'field row route-rename');
+          const input = n('input'); input.type = 'text'; input.maxLength = ROUTE_LIMITS.title; input.value = item.title;
+          input.setAttribute('aria-label', tr('saved.renameLabel', { title: item.title }));
+          const ok = n('button', 'setting-button', tr('saved.rename')); ok.type = 'submit';
+          const no = n('button', 'setting-button', tr('saved.cancel')); no.type = 'button';
+          no.addEventListener('click', () => { row.remove(); rename.focus?.(); });
+          row.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const r = await saveRoute({ ...net(), id: item.id, route: { ...item.route, title: input.value }, made: item.made });
+            if (!r.ok) { tell(tr('saved.error')); return; }
+            saved = saved.map((x) => (x.id === item.id ? r.saved : x));
+            if (state.savedId === item.id) { state.title = r.saved.title; const t0 = content.querySelector('#route-title'); if (t0) t0.value = r.saved.title; }
+            paintSaved(); tell(tr('saved.renamed', { title: r.saved.title }));
+          });
+          row.append(input, ok, no); li.append(row); input.focus?.();
+        });
+        const del = tool('saved.delete', () => {
+          const row = n('div', 'field row route-confirm');
+          const yes = n('button', 'setting-button danger', tr('saved.deleteYes')); yes.type = 'button';
+          const no = n('button', 'setting-button', tr('saved.cancel')); no.type = 'button';
+          no.addEventListener('click', () => { row.remove(); del.focus?.(); });
+          yes.addEventListener('click', async () => {
+            const r = await deleteRoute({ ...net(), id: item.id });
+            if (!r.ok) { tell(tr('saved.error')); return; }
+            saved = saved.filter((x) => x.id !== item.id);
+            if (state.savedId === item.id) state.savedId = null;
+            paintSaved(); paintTop(); tell(tr('saved.deleted', { title: item.title }));
+          });
+          row.append(n('span', null, tr('saved.deleteAsk', { title: item.title })), yes, no); li.append(row); yes.focus?.();
+        });
+        head.append(tools);
+        li.append(head);
+        // Assign to one of the teacher's classes.
+        const assign = n('div', 'field row route-assign');
+        if (!classes.length) assign.append(n('span', 'nav-sub', tr('saved.noClasses')));
+        else {
+          const label = n('label', 'route-field');
+          const pick = n('select');
+          const first = n('option', null, tr('saved.assignPick')); first.value = ''; pick.append(first);
+          for (const cls of classes) { const o = n('option', null, cls.name); o.value = cls.id; pick.append(o); }
+          label.append(n('span', null, tr('saved.assign')), pick);
+          const go = n('button', 'setting-button', tr('saved.assignButton')); go.type = 'button'; go.disabled = true;
+          go.setAttribute('aria-label', `${tr('saved.assignButton')}: ${item.title}`);
+          pick.addEventListener('change', () => { go.disabled = !pick.value; });
+          go.addEventListener('click', async () => {
+            const cls = classes.find((c) => c.id === pick.value);
+            if (!cls) return;
+            go.disabled = true;
+            const r = await assignRoute({ ...net(), cls, id: item.id, route: item.route, teacherName: classSession.state.account?.name ?? '' });
+            go.disabled = false;
+            tell(r.ok ? tr('saved.assigned', { title: item.title, name: cls.name }) : tr('saved.error'));
+          });
+          assign.append(label, go);
+        }
+        li.append(assign);
+        const href = routeLink(item.route, win?.location?.href, { year: item.year });
+        if (href) li.append(shareRow(doc, { href, title: item.title || tr('panel.untitled'), say: tell, win }));
+        list.append(li);
+      }
+    }
+    async function refresh() {
+      const on = classSession.state.on;
+      gate.hidden = on; body.hidden = !on;
+      gate.textContent = tr('saved.needSignIn');
+      if (!on || loaded) return;
+      loaded = true;
+      tell(tr('saved.reading'));
+      const [r, c] = await Promise.all([myRoutes(net()), myClasses(net())]);
+      if (!r.ok) { loaded = false; tell(tr('saved.failed')); return; }
+      saved = r.routes; classes = c.ok ? c.classes.filter((x) => x.open !== false) : [];
+      tell(''); paintTop(); paintSaved();
+    }
+    classSession.subscribe(() => { void refresh(); });
+    void refresh();
+    return box;
   }
   return { root, get state() { return state; }, destroy() { root.remove(); } };
 }
@@ -260,11 +403,45 @@ export function mountRoutePanel(host, ctx = {}, { notebook = fieldNotebook, stor
   const n = maker(doc);
   let context = ctx;
   const drafts = new Map();
+  function paintAssigned() {
+    // T-3779: the routes the student's teacher assigned to their class, top of Jaunts.
+    const routes = classSession.state.routes ?? [];
+    if (!routes.length) return false;
+    useStyle(doc);
+    const root = n('section', 'nav-block route-panel route-assigned'); root.id = 'route-assigned';
+    root.setAttribute('aria-labelledby', 'route-assigned-title');
+    const heading = n('h3', 'nav-place', tr('assigned.k')); heading.id = 'route-assigned-title';
+    root.append(heading);
+    const list = n('ul', 'route-saved-list');
+    const here = sceneYear(context);
+    for (const r of routes) {
+      const li = n('li', 'route-saved-item'); li.dataset.assignedRoute = r.id;
+      const words = n('div');
+      words.append(n('strong', null, r.title || tr('panel.untitled')), ' ', n('span', 'route-kind', r.year));
+      if (r.teacherName) words.append(' ', n('span', 'nav-sub', r.teacherName));
+      const head = n('div', 'route-stop-head'); head.append(words);
+      const assigned = { classId: r.classId, id: r.id, teacherName: r.teacherName };
+      if (r.year === here) {
+        const open = n('button', 'setting-button', tr('assigned.open')); open.type = 'button';
+        open.setAttribute('aria-label', `${tr('assigned.open')}: ${r.title}`);
+        open.addEventListener('click', () => { void context.actions?.beginRoute?.(r.route, assigned); });
+        head.append(open);
+      } else {
+        const link = routeLink(r.route, doc.defaultView?.location?.href, { year: r.year });
+        if (link) { const a = n('a', 'setting-button route-year-link', tr('assigned.otherYear', { year: r.year })); a.href = link; head.append(a); }
+      }
+      li.append(head);
+      list.append(li);
+    }
+    root.append(list);
+    host.append(root);
+    return true;
+  }
   function paint() {
     const session = store.get();
     host.replaceChildren();
-    host.hidden = !session;
-    if (!session) return;
+    if (!session) { host.hidden = !paintAssigned(); return; }
+    host.hidden = false;
     useStyle(doc);
     const root = n('section', 'nav-block route-panel'); root.id = 'route-panel';
     root.setAttribute('aria-labelledby', 'route-panel-title');
@@ -280,6 +457,9 @@ export function mountRoutePanel(host, ctx = {}, { notebook = fieldNotebook, stor
       return;
     }
     root.append(n('p', 'nav-sub', plural(session.stops.length, 'panel.countOne', 'panel.count', { year: session.year })));
+    const mine = classSession.state.mine;
+    const handTo = session.assigned && mine && !mine.closed && mine.classId === session.assigned.classId ? mine : null;
+    if (handTo) root.append(n('p', 'nav-sub route-handin-line', tr('assigned.handIn', { name: handTo.className })));
     if (session.skipped) root.append(n('p', 'route-skipped', plural(session.skipped, 'panel.skippedOne', 'panel.skipped')));
     if (session.jaunt) {
       const line = n('div', 'route-panel-jaunt');
@@ -331,7 +511,7 @@ export function mountRoutePanel(host, ctx = {}, { notebook = fieldNotebook, stor
         const saveRow = n('div', 'route-answer-row');
         const save = n('button', 'setting-button', tr('panel.save')); save.type = 'button';
         const said = n('p', 'route-status'); said.setAttribute('role', 'status');
-        save.addEventListener('click', () => {
+        save.addEventListener('click', async () => {
           const entry = answerEntry(session, stop, area.value);
           if (!entry) { said.textContent = tr('panel.emptyAnswer'); return; }
           const state = notebook.read();
@@ -339,6 +519,15 @@ export function mountRoutePanel(host, ctx = {}, { notebook = fieldNotebook, stor
           const r = old ? notebook.update(old.id, entry.text) : notebook.add(entry);
           said.textContent = r.ok ? tr(old ? 'panel.updated' : 'panel.saved') : t(`notebook.error.${r.reason}`, null, tr('panel.emptyAnswer'));
           if (r.ok) drafts.delete(key);
+          // T-3779: an assigned route's answer is handed in to the class as it is saved.
+          if (r.ok && handTo) {
+            const id = old?.id ?? r.entry?.id;
+            const kept = notebook.read().entries.find((e) => e.id === id);
+            save.disabled = true;
+            const sent = kept ? await handInRouteAnswer(kept, session.assigned, stop.routeN ?? stop.n) : null;
+            save.disabled = false;
+            if (sent) said.textContent = sent.ok ? tr('assigned.handed', { name: handTo.className }) : tr('assigned.notHanded');
+          }
         });
         saveRow.append(save, said);
         // The student's answer sits under the teacher's words, outside their mark.
@@ -348,14 +537,15 @@ export function mountRoutePanel(host, ctx = {}, { notebook = fieldNotebook, stor
       }
       list.append(li);
     }
-    root.append(list, n('p', 'nav-sub route-words', tr('panel.words')), n('p', 'nav-sub', tr('panel.notebook')), close);
+    root.append(list, n('p', 'nav-sub route-words', tr('panel.words')), n('p', 'nav-sub', tr(handTo ? 'panel.notebookHanded' : 'panel.notebook')), close);
     host.append(root);
   }
   const off = store.subscribe(() => { drafts.clear(); paint(); });
+  const offClass = classSession.subscribe(() => { if (!store.get()) paint(); });
   paint();
   return {
     refresh(next) { if (next) context = next; paint(); },
-    destroy() { off(); host.replaceChildren(); },
+    destroy() { off(); offClass(); host.replaceChildren(); },
   };
 }
 

@@ -1,0 +1,18 @@
+{
+  "id": "Ground102",
+  "role": "packed_dirt",
+  "description": "Compressed dry dirt",
+  "span_m": 2.0,
+  "source": "https://ambientcg.com/view?id=Ground102",
+  "download": "https://ambientcg.com/get?file=Ground102_2K-JPG.zip",
+  "license": "CC0 1.0 (ambientCG)",
+  "derived": "basecolor and normal_dx re-encoded as JPEG; orm = R AmbientOcclusion, G Roughness, B 0 (metallic)",
+  "source_sha1": {
+    "Color": "60c52c2e04f077530cbecb25810227b16033b767",
+    "NormalDX": "0c11b93b7c44d224afe3bb1fb150fc1643d32c5b",
+    "AmbientOcclusion": "04893799ca8e14d7c7f3c592acf6d1c25a0a86d2",
+    "Roughness": "6d9d7e429b802ab26077a6ea08613ca281872e35"
+  },
+  "span_note": "span_m is a reconstructed scale choice, not a measured one",
+  "used_by": "renderers/unreal/web_slice only (not the web renderer, not published)"
+}

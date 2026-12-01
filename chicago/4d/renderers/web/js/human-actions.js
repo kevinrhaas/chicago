@@ -62,6 +62,10 @@ const KNUCKLE = 0.0025;
 // hand, the web at the root of the thumb folds through itself and tears.
 const THUMB_ROOT = 0.55;
 const THUMB = Object.freeze([['01', [0.8, 0.45, 0.4]], ['02', [0.92, 0.32, -0.12]], ['03', [0.85, 0.42, -0.15]]]);
+// T-3903: carrying folds the thumb beside the grip. Its middle segment stays on the
+// back of the handle before the tip curls toward it: the hanging thumb's palmward
+// arc passes through Christine's basket handle and her closed index finger.
+const CARRY_THUMB = Object.freeze([['01', [0.6, 0, 0.8]], ['02', [0.98, -0.15, 0.1]], ['03', [0.85, 0.4, -0.1]]]);
 // The greeting's touch of a worn hat (hatBrim): how far round from straight ahead toward the
 // right hand, and how wide a bearing the brim's edge is looked for in (radians); the lowest
 // share of the hat's height that is its brim; how far every part of the hand stays off the
@@ -602,7 +606,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     h.updateWorldMatrix(true, false);
     const hq = h.getWorldQuaternion(new THREE.Quaternion());
     const along = ax.along.clone().applyQuaternion(hq), palm = ax.palm.clone().applyQuaternion(hq), index = ax.index.clone().applyQuaternion(hq);
-    for (const [seg, [a, p, i]] of THUMB) {
+    for (const [seg, [a, p, i]] of (s === hold?.side ? CARRY_THUMB : THUMB)) {
       const n = `thumb_${seg}_${s}`;
       if (!local[n]) continue;
       aimAlong(n, along.clone().multiplyScalar(a).addScaledVector(palm, p).addScaledVector(index, i), w * (seg === '01' ? THUMB_ROOT : 1));
@@ -959,6 +963,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         bones[`lowerarm_${s}`].updateMatrixWorld(true);
         orientHand(s, toWorldDir(hold.fingers), toWorldDir(hold.palm), 1);
         curl(s, hold.curl);
+        thumbIn(s, 0.95);
       }
       // Adults jaunts (owner, 2026-11-15): the weapon in the hand, and the blow, the thrust or the
       // shot it makes (human-fight.js), over everything above; both hands for a long gun.
