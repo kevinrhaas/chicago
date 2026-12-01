@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Drayman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A produce house on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1830 in Mecklenburg and came to Chicago about 1857. He works as a drayman, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "He was born about 1830 in Mecklenburg and came to Chicago about 1857. He works as a drayman, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a produce house on Lake Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Mecklenburg and came to Chicago about 1857. She keeps house for her husband Joseph and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1830 in Mecklenburg and came to Chicago about 1857. She keeps house for her husband Joseph and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a hardware store on Wabash Avenue and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Mecklenburg and came to Chicago about 1857. He lives at home and works as a laborer."
+     "He was born about 1854 in Mecklenburg and came to Chicago about 1857. He lives at home and works as a laborer. On a working day he goes down town to a jeweller's on State Street."
     ]
    }
   },

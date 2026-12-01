@@ -250,6 +250,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in New York. He lives at home and works as a laborer."
+     "He was born about 1855 in New York. He lives at home and works as a laborer. On a working day he goes down town to a drug store on State Street."
     ]
    }
   },

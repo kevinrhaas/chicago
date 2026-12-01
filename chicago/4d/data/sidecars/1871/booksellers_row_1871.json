@@ -1,0 +1,476 @@
+{
+  "id": "booksellers_row_1871",
+  "phase": "row_1869_1871",
+  "name": "Booksellers' Row, State Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/booksellers_row_1871__row_1869_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_davis_landmark_plates"
+    ]
+  },
+  "documented_range": {
+    "from": "1869-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "sheahan_upton_1871_great_conflagration",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1869-70; burned 9 October 1871."
+  },
+  "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype.",
+  "placement": {
+    "local_e": 850.094,
+    "local_n": -497.111,
+    "rotation_deg": 357.95,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the east building line of State Street. Its place along the block is read from the 1871 directory's numbers: odd numbers on the east side, Collins, Kessler & Co. at 129 State on the south-east corner of Madison, so the row's 113-123 stand between a quarter and four-fifths of the way from Washington to Madison, and the camera's 56 m front fits that span. State Street's plan line bends 2 degrees west of north here, and the row is turned with it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 850.09 N -497.11.",
+    "symbolic_location": "East side of State Street between Washington and Madison Streets (113-123 State).",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        57.9,
+        0
+      ],
+      [
+        57.9,
+        56.15
+      ],
+      [
+        0,
+        56.15
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "sheahan_upton_1871_great_conflagration",
+      "andreas_1885_v2_davis_landmark_plates"
+    ],
+    "note": "190 feet deep (Sheahan and Upton, p. 193); the front's length read through the engraving's camera (56 m, six lots of about 31 feet for 113 to 123)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2_buildings"
+          ],
+          "note": "Its ruins are pictured beside it (Andreas vol. 2, p. 484). The hour is the fire map's own for the block, after Field, Leiter & Co. and Crosby's.",
+          "time": "1871-10-09T04:15"
+        },
+        "blocks": [
+          {
+            "name": "the marble fronts",
+            "box": [
+              0,
+              0,
+              1.2,
+              56.15
+            ],
+            "storeys": [
+              5.8,
+              4.4,
+              4.2,
+              4.0,
+              4.6
+            ],
+            "wall": "marble",
+            "belts": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "water_table": 0.25,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.2,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 18,
+                  "margin": 1.6
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.3,
+                    "h": 4.4,
+                    "sill": 0.1,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.5,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.5,
+                    "h": 2.6,
+                    "sill": 0.7,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.45,
+                    "h": 2.5,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.4,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 9.36,
+                    "w": 0.7,
+                    "proj": 0.2
+                  },
+                  {
+                    "s": 18.72,
+                    "w": 0.7,
+                    "proj": 0.2
+                  },
+                  {
+                    "s": 28.07,
+                    "w": 0.7,
+                    "proj": 0.2
+                  },
+                  {
+                    "s": 37.43,
+                    "w": 0.7,
+                    "proj": 0.2
+                  },
+                  {
+                    "s": 46.79,
+                    "w": 0.7,
+                    "proj": 0.2
+                  }
+                ]
+              },
+              "E": "none",
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "inferred",
+            "note": "Five storeys of marble fronts, iron shop fronts under round-arched windows with hoods, a heavy bracketed cornice, as Andreas's engraving draws them."
+          },
+          {
+            "name": "the stores behind",
+            "box": [
+              1.2,
+              0,
+              57.9,
+              56.15
+            ],
+            "storeys": [
+              5.8,
+              4.4,
+              4.2,
+              4.0,
+              4.6
+            ],
+            "wall": "brick_red",
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": "none",
+              "N": "blank",
+              "S": "blank",
+              "E": "blank"
+            },
+            "confidence": "reconstructed",
+            "note": "The stores' brick side and back walls, 190 feet deep (Sheahan and Upton, p. 193); the south wall is the bare one the engraving shows."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "W",
+            "s": 39.5,
+            "w": 4.0,
+            "h": 2.2,
+            "kind": "scroll",
+            "depth": 0.6,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The carved crest over the middle front, as the engraving draws it."
+          },
+          {
+            "block": 0,
+            "face": "W",
+            "s": 53.6,
+            "w": 4.6,
+            "h": 2.6,
+            "kind": "scroll",
+            "depth": 0.6,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The crest over the Western News Company's front at the south end, as the engraving draws it."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              20.0,
+              0.5
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              20.0,
+              18.7
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              20.0,
+              37.4
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              20.0,
+              55.6
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              50.0,
+              0.5
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              50.0,
+              18.7
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              50.0,
+              37.4
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          },
+          {
+            "at": [
+              50.0,
+              55.6
+            ],
+            "z0": 23.0,
+            "h": 1.8,
+            "w": 0.8,
+            "d": 1.2
+          }
+        ],
+        "note": "The front read off Andreas's engraving (vol. 2, p. 484), its north end at left and the bare south wall at right; 190 feet deep (Sheahan and Upton). The front's length read through its camera."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_davis_landmark_plates",
+        "sheahan_upton_1871_great_conflagration"
+      ],
+      "note": "The front read off Andreas's engraving (vol. 2, p. 484), its north end at left and the bare south wall at right; 190 feet deep (Sheahan and Upton). The front's length read through its camera."
+    },
+    "wall_material": {
+      "value": "Marble",
+      "confidence": "attested",
+      "sources": [
+        "sheahan_upton_1871_great_conflagration"
+      ],
+      "note": "'marble fronts' (Sheahan and Upton, p. 193): the 1904 kit's marble; the bare side and back walls brick.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2_buildings"
+      ],
+      "note": "The booksellers' and stationers' stores: W. B. Keen & Cooke (113 and 115 State), S. C. Griggs & Co. (117 and 119), the Western News Company and S. S. White's Dental Depot (121 and 123) (Edwards's 1871 directory; Andreas vol. 2, p. 484)."
+    },
+    "built": {
+      "value": 1869,
+      "confidence": "inferred",
+      "sources": [
+        "sheahan_upton_1871_great_conflagration"
+      ],
+      "note": "New marble fronts shortly before the fire (Sheahan and Upton, p. 193)."
+    },
+    "land_owner": {
+      "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+      "confidence": "reconstructed",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS ONLY 12 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2_buildings",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the size, storeys, stone, architect, cost and date of the 1871 scene's landmark buildings",
+        "when and how each burned on 8-9 October 1871"
+      ],
+      "what_it_does_not_supply": [
+        "measured drawings or surveyed positions: street corners only",
+        "the walls no writer describes"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_davis_landmark_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Post-office' (the Post Office and Custom House), p. 385; 'Bookseller's Row and ruins', p. 484; 'Ruins, Bigelow House', p. 507; 'Drake Block and ruins', p. 574; 'First National Bank and ruins', p. 626; 'Terrace Row, Michigan Avenue', p. 738.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "each building's fronts, storeys, bays, arches, pavilions, cornices, crests and entrances",
+        "the fronts' proportions, as drawn",
+        "that walls of each stood after the fire"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the walls the draughtsman did not draw",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "sheahan_upton_1871_great_conflagration",
+      "citation": "Sheahan, James W., and George P. Upton. The Great Conflagration. Chicago: Its Past, Present and Future. Philadelphia: Union Publishing Co., 1871.",
+      "url": "https://archive.org/details/cu31924028806855",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the authors' count of the people made homeless by the fire of October 1871: 98,860",
+        "the tunnels' passages and the lake tunnel's size and railway",
+        "the crowd through the LaSalle Street tunnel at two in the morning of 9 October, and the dark when the gas gave out"
+      ],
+      "what_it_does_not_supply": [
+        "anything about the buildings of 1812 or 1835: the town those scenes show was gone long before 1871"
+      ]
+    }
+  ],
+  "research_note": "BOOKSELLERS' ROW, built by T-3886 from Davis's bird's-eye view (key no. 4) and Andreas's engraving (vol. 2, p. 484): the row of five-storey marble fronts on State Street, 190 feet deep (Sheahan and Upton, p. 193), that held Keen & Cooke at 113-115, S. C. Griggs at 117-119 and the Western News Company at 121-123 State Street (Edwards's 1871 directory). The engraving draws the Western News Company's name painted on the row's bare south wall. Burned 9 October 1871; its ruins are pictured beside it.",
+  "research_doc": "",
+  "review_required": false
+}

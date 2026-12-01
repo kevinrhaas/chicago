@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Real estate dealer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An insurance office on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Massachusetts and came to Chicago about 1845. He works as a real estate dealer, and the household lives in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "He was born about 1832 in Massachusetts and came to Chicago about 1845. He works as a real estate dealer, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to an insurance office on Washington Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Massachusetts and came to Chicago about 1845. She keeps house for her husband Benjamin and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1832 in Massachusetts and came to Chicago about 1845. She keeps house for her husband Benjamin and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Dearborn Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Illinois and born in Chicago."
+     "She was born about 1854 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street."
     ]
    }
   },

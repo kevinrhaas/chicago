@@ -1,0 +1,464 @@
+/**
+ * street-canopy.js — T-3885: the 1871 city's outer street trees, tens of thousands of them,
+ * drawn at the cost of a few draws.
+ *
+ * WHY. The owner, 2026-11-29, against Davis's 1871 and Ruger's 1868 bird's-eye views: the North
+ * and West Sides read as streets lined with trees, and the model planted only the core's house
+ * streets. tools/lay_1871_street_furniture.py now plants the house streets beyond the core too
+ * (`outer_trees` in data/street_trees/1871.json, about 36,000). The core's grown elms
+ * (tree-instances.js) cost a CPU pass per stem per frame in three's BatchedMesh cull, about
+ * 10 ms a frame at 50,000 stems (measured, T-3885), which a weak PC or a phone cannot pay.
+ *
+ * HOW. Every outer tree is the street elm, drawn with the very crowns the core's wood grows
+ * (`templatesFor`: its `far` and `distant` levels, so a tree reads the same in both):
+ *
+ *   NEAR THE EYE   the nearest few (`nearest`) are handed to the core's wood as POOL stems
+ *                  (street-trees.js), so the tree a visitor walks under is a grown elm with its
+ *                  near levels, shadow, dissolve and card;
+ *   OUT TO R_FAR   the rest within the street rings' `distant` reach are the `far` crown, the
+ *                  trees within it copied into the draw as the eye walks (FAR_CELL_M cells);
+ *   BEYOND         the `distant` crown's leaves (a trunk under a crown is a pixel or two that far
+ *                  off), one instanced draw per variant, out to the tier's REACH (DISTANT_REACH_M):
+ *                  the cells of DISTANT_CELL_M within it are copied into the draw when the eye has
+ *                  moved DISTANT_STEP_M, so a phone draws the trees around it and not the city's.
+ *
+ * A vertex patch puts away an instance that is pooled, burnt bare (its leaves), or on the other
+ * side of R_FAR from the eye (`uCanopyEye`, so the sun's pass hides what the view hides); no
+ * CPU work is done per tree per frame. The Season grows new crowns (street-trees.js rebuilds
+ * the wood and this with it); the fire's bare is a flag per tree.
+ */
+import * as THREE from 'three';
+import { stemOf } from './tree-instances.js';
+
+/** The `far` crowns' cells (metres), and how far the eye moves before the far set is refilled. */
+export const FAR_CELL_M = 50;
+const FAR_STEP_M = 8;
+/** The fire's bare is re-read at most this often (ms of wall time): it is tens of thousands of tests. */
+const BARE_EVERY_MS = 900;
+/**
+ * How far from the eye the outer trees are drawn at all, and from where on as a crown's mass of
+ * eight faces (`blob`) instead of the `distant` crown's 24 or so, per Sharpness (metres). Measured
+ * T-3885 against the ceilings in main.js (Full 3.63M, Balanced 2.75M, Light 1.305M triangles; the
+ * busiest 1871 stand, LaSalle and Madison, read 2.29M Full and 1.17M Light before): the city's
+ * 71,000 as `distant` crowns were 1.7M, more than Light's whole ceiling. A crown 1.5 km off is a
+ * few pixels across, which its mass in its own colour draws the same; Light draws the trees within
+ * 1.5 km (Balanced 3 km), past which its haze has the streets anyway.
+ */
+export const DISTANT_REACH_M = { full: 9000, balanced: 3000, light: 1500 };
+export const BLOB_FROM_M = { full: 1500, balanced: 1000, light: 600 };
+/** The `distant` crowns' cells, and how far the eye moves before the cells in reach are looked at again. */
+const DISTANT_CELL_M = 200;
+const DISTANT_STEP_M = 90;
+
+/** A tree's packed code is species * SPECIES_CODE + (yard ? YARD_CODE : 0) + variant
+ * (tools/lay_1871_street_furniture.py OUTER_SPECIES_CODE / YARD_VARIANT); the file names both. */
+const SPECIES_CODE = 24, YARD_CODE = 12;
+/** The packed rows of `outer_trees` as trees: { e, n, y, variant, species, scale, young, yard }. */
+export function decodeOuter(outer) {
+  const rows = outer?.rows;
+  const fields = outer?.fields ?? [];
+  if (!Array.isArray(rows) || fields.length !== 4 || rows.length % 4) return [];
+  const y = Number(outer.y_m);
+  const sc = outer.species_code ?? SPECIES_CODE, yc = outer.yard_code ?? YARD_CODE;
+  const out = [];
+  for (let i = 0; i < rows.length; i += 4) {
+    const s = rows[i + 3], v = rows[i + 2];
+    out.push({ e: rows[i] / 100, n: rows[i + 1] / 100, y: Number.isFinite(y) ? y : null, variant: (v % sc) % yc,
+      species: Math.floor(v / sc), scale: Math.abs(s) / 100, young: s < 0, yard: (v % sc) >= yc });
+  }
+  return out;
+}
+
+/** A crown's mass: eight faces spanning the template's own box (a bare crown's a little inside its wood's). */
+function blobGeometry(template, stateAttr) {
+  const leaves = template.levels.distant.leaves;
+  const bare = !leaves || !(leaves.index ? leaves.index.count : leaves.attributes.position?.count);
+  const src = bare ? template.levels.distant.wood : leaves;
+  let box = src.boundingBox;
+  if (!box && src.attributes.position?.array?.length) { src.computeBoundingBox(); box = src.boundingBox; }
+  if (!box && src.boundingSphere) box = src.boundingSphere.getBoundingBox(new THREE.Box3());
+  if (!box) box = new THREE.Box3(new THREE.Vector3(-5, 6, -5), new THREE.Vector3(5, 20, 5));
+  const c = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).multiplyScalar(bare ? 0.36 : 0.46);
+  const y0 = bare ? c.y : box.min.y + (box.max.y - box.min.y) * 0.52;
+  const P = [[c.x + h.x, y0, c.z], [c.x - h.x, y0, c.z], [c.x, y0, c.z + h.z], [c.x, y0, c.z - h.z],
+    [c.x, box.max.y - (bare ? h.y * 0.3 : 0), c.z], [c.x, box.min.y + (box.max.y - box.min.y) * (bare ? 0.45 : 0.28), c.z]];
+  const F = [[4, 0, 3], [4, 3, 1], [4, 1, 2], [4, 2, 0], [5, 3, 0], [5, 1, 3], [5, 2, 1], [5, 0, 2]];
+  const pos = new Float32Array(F.length * 9);
+  F.forEach((f, i) => f.forEach((p, j) => pos.set(P[p], i * 9 + j * 3)));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  g.setAttribute('aCanopy', stateAttr);
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+
+/**
+ * A crown's colour seen from far off: its map's mean (where the map is drawn into a canvas; a
+ * compressed or missing one falls back) by its vertex colours' mean, so the Season's tint carries.
+ */
+function massColour(material, geometry, bare) {
+  const out = bare ? new THREE.Color(0.36, 0.31, 0.26) : new THREE.Color(0.3, 0.4, 0.17);
+  try {
+    const img = material?.map?.image;
+    const w = img?.width, h = img?.height;
+    if (w && h && typeof document !== 'undefined' && !material.map.isCompressedTexture) {
+      const cv = document.createElement('canvas');
+      cv.width = 16; cv.height = 16;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, 16, 16);
+      const d = cx.getImageData(0, 0, 16, 16).data;
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let i = 0; i < d.length; i += 4) { const k = d[i + 3] / 255; r += d[i] * k; g += d[i + 1] * k; b += d[i + 2] * k; a += k; }
+      if (a > 4) out.setRGB(r / a / 255, g / a / 255, b / a / 255, THREE.SRGBColorSpace);
+    }
+  } catch { /* the fallback stands */ }
+  const col = geometry?.attributes?.color;
+  if (col?.array?.length) {
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < col.count; i++) { r += col.getX(i); g += col.getY(i); b += col.getZ(i); }
+    out.r *= r / col.count; out.g *= g / col.count; out.b *= b / col.count;
+  }
+  if (material?.color) out.multiply(material.color);
+  // Lit as eight flat faces it reads darker than the crown it stands for (its leaves are lit through
+  // and from every side): judged against the `distant` crown at the hand-off, half again lighter.
+  if (!bare) out.multiplyScalar(1.5);
+  return out;
+}
+
+const PARS = `attribute float aCanopy;
+uniform vec3 uCanopyEye;
+uniform vec2 uCanopyBand;
+uniform float uCanopyLeaves;
+uniform vec3 uCanopyBare;
+`;
+/** The instance's own state: bit 1 bare (the fire), bit 2 pooled (drawn by the core's wood). */
+const STATE = `float chiCanBare = mod(aCanopy, 2.0);
+float chiCanPooled = mod(floor(aCanopy * 0.5), 2.0);`;
+const HIDE = `{
+  vec3 chiCanAt = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float chiCanD = distance(chiCanAt.xz, uCanopyEye.xz);
+  if (chiCanPooled > 0.5 || chiCanD < uCanopyBand.x || chiCanD >= uCanopyBand.y
+    || (uCanopyLeaves > 0.5 && chiCanBare > 0.5)) transformed = vec3(0.0);
+}`;
+
+function patchCanopy(material, uniforms, { leaves, depth = false }) {
+  const prior = material.onBeforeCompile;
+  const isDefaultKey = material.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
+  const priorKey = isDefaultKey ? String(prior) : material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    prior.call(material, shader, renderer);
+    Object.assign(shader.uniforms, uniforms, { uCanopyLeaves: { value: leaves ? 1 : 0 } });
+    let v = PARS + shader.vertexShader;
+    if (!depth && v.includes('#include <color_vertex>')) {
+      v = v.replace('#include <color_vertex>', `#include <color_vertex>
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+vColor.rgb *= mix(vec3(1.0), uCanopyBare, mod(aCanopy, 2.0) * (1.0 - uCanopyLeaves));
+#endif`);
+    }
+    v = v.replace('#include <begin_vertex>', `#include <begin_vertex>
+${STATE}
+${HIDE}`);
+    shader.vertexShader = v;
+  };
+  material.customProgramCacheKey = () => `${priorKey}|street-canopy-t3885-${leaves ? 'l' : 'w'}${depth ? 'd' : ''}`;
+  material.needsUpdate = true;
+  return material;
+}
+
+/**
+ * @param {object} o
+ *   rows        decodeOuter's trees
+ *   spec        the street elm's spec (street-trees.js elmSpec), as the core's wood was given it
+ *   templates   the core wood's kept levels for that spec ([{ H, levels: { far, distant } }])
+ *   materials   { woodMat, leafMat } (createGrownTreeMaterials'), whose maps the canopy shares
+ *   rings       { far } metres: where the `far` crown gives way to the `distant`
+ *   confidence  the Confidence view (its patch), or null
+ *   castShadow  the `far` crowns cast (the sun's box reaches 240 m)
+ *   lowSpec     the phone's tier: no relief map on the leaf
+ *   problems    where a failure is said
+ */
+export function createStreetCanopy({ rows, spec, templates, materials, rings, reach = 1e9, blobM = 1e9, confidence = null,
+  castShadow = true, lowSpec = false, problems = [] } = {}) {
+  const group = new THREE.Group();
+  group.name = 'street-canopy';
+  const stats = { trees: 0, built: 0, drawCalls: 0, pooled: 0, bare: 0, triangles: 0 };
+  const empty = { group, stats, update() {}, setBare() {}, nearest: () => [], row: () => null, setPooled() {}, flush() {}, dispose() {} };
+  if (!rows?.length || !templates?.length || !templates.every((t) => t.levels?.far && t.levels?.distant)) {
+    if (rows?.length) problems.push('street canopy: the street elm\'s far crowns were not kept; the outer trees are not drawn');
+    return empty;
+  }
+  const nv = templates.length;
+  const uniforms = {
+    uCanopyEye: { value: new THREE.Vector3() },
+    uCanopyBand: { value: new THREE.Vector2(0, rings.far) },
+    uCanopyBare: { value: new THREE.Vector3(0.16, 0.13, 0.1) },
+  };
+  const bandFar = { ...uniforms, uCanopyBand: { value: new THREE.Vector2(0, rings.far) } };
+  const reachFor = Math.max(Number.isFinite(reach) ? reach : 1e9, rings.far);
+  const blobAt = Math.min(Math.max(Number.isFinite(blobM) ? blobM : 1e9, rings.far), reachFor);
+  const bandDistant = { ...uniforms, uCanopyBand: { value: new THREE.Vector2(rings.far, blobAt) } };
+  const bandBlob = { ...uniforms, uCanopyBand: { value: new THREE.Vector2(blobAt, reachFor) } };
+  const { woodMat, leafMat } = materials;
+  const own = new Set();
+  const make = (base, leaves, band, depth = false) => {
+    let m;
+    if (depth) {
+      m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves ? leafMat.map : null,
+        alphaTest: leaves ? leafMat.alphaTest : 0, side: leaves ? THREE.DoubleSide : THREE.FrontSide });
+    } else {
+      m = new THREE.MeshStandardMaterial({ vertexColors: true, map: base.map, roughness: base.roughness, metalness: 0,
+        side: base.side, alphaTest: base.alphaTest, bumpMap: leaves && !lowSpec ? base.bumpMap : null, bumpScale: base.bumpScale });
+      m.name = `${base.name}-canopy`;
+    }
+    confidence?.patch(m);
+    patchCanopy(m, band, { leaves, depth });
+    own.add(m);
+    return m;
+  };
+  const mats = {
+    far: { wood: make(woodMat, false, bandFar), leaves: make(leafMat, true, bandFar),
+      woodDepth: make(woodMat, false, bandFar, true), leavesDepth: make(leafMat, true, bandFar, true) },
+    distant: { leaves: make(leafMat, true, bandDistant) },
+  };
+  {
+    const leaves = templates[0].levels.distant.leaves;
+    const bare = !leaves || !(leaves.index ? leaves.index.count : leaves.attributes.position?.count);
+    const mat = new THREE.MeshStandardMaterial({ color: massColour(bare ? woodMat : leafMat,
+      bare ? templates[0].levels.distant.wood : leaves, bare), roughness: 1, metalness: 0 });
+    mat.name = 'street-canopy-blob';
+    confidence?.patch(mat);
+    patchCanopy(mat, bandBlob, { leaves: true });
+    own.add(mat);
+    mats.blob = mat;
+  }
+
+  // Each tree's matrix, by the rule the core's wood stands a stem with (tree-instances.js stemOf).
+  const sink = spec.sinkM ?? 0.2;
+  const items = rows.map((r, i) => ({ r, i, v: ((r.variant ?? 0) % nv + nv) % nv }));
+  items.sort((a, b) => a.v - b.v || a.i - b.i);
+  const N = items.length;
+  const matrices = new Float32Array(N * 16);
+  const state = new Float32Array(N);
+  const at = new Float32Array(N * 3);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  const pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  items.forEach((it, k) => {
+    const { r } = it;
+    const x = r.e, z = -r.n, y = r.y ?? 0;
+    const s = stemOf(spec, x, z, r.scale);
+    const k0 = s.h / templates[it.v].H;
+    q.setFromAxisAngle(up, s.turn);
+    pos.set(x, y - sink * k0, z);
+    const w = k0 * (0.92 + s.pick * 0.16);
+    scl.set(w, k0, w);
+    m.compose(pos, q, scl).toArray(matrices, k * 16);
+    at[k * 3] = x; at[k * 3 + 1] = y; at[k * 3 + 2] = z;
+    it.k = k;
+  });
+  // Contiguous runs per variant.
+  const byVariant = [];
+  for (const it of items) (byVariant[it.v] ??= { start: it.k, count: 0 }).count++;
+  stats.trees = N;
+
+  const tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  // A geometry the instance attribute is added to: share the template's buffers.
+  const withState = (g, stateAttr) => {
+    const out = new THREE.BufferGeometry();
+    for (const [key, a] of Object.entries(g.attributes)) out.setAttribute(key, a);
+    out.setIndex(g.index);
+    out.setAttribute('aCanopy', stateAttr);
+    out.boundingBox = g.boundingBox; out.boundingSphere = g.boundingSphere;
+    return out;
+  };
+  const sphereOf = (start, count, pad) => {
+    const box = new THREE.Box3();
+    for (let k = start; k < start + count; k++) box.expandByPoint(pos.set(at[k * 3], at[k * 3 + 1], at[k * 3 + 2]));
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    sphere.radius += pad;
+    return sphere;
+  };
+
+  // THE SETS. Each level's draws hold their own copy of the matrices and states of the trees within
+  // their reach (`slot` says whose), refilled from a grid of `cellM` cells when the eye has moved
+  // `step`; a draw draws `count`, so what is counted is what is in reach (the shader trims the band's
+  // edges to the metre). `far`: the far crown, wood and leaves, one pair of draws per variant, the
+  // sun's pass too; `distant`: its leaves, one draw per variant; `blob`: the mass, one draw.
+  const sets = [];
+  const makeSet = (level, start, count, radius, cellM, step) => {
+    const grid = new Map();
+    for (let k = start; k < start + count; k++) {
+      const key = `${Math.floor(at[k * 3] / cellM)},${Math.floor(at[k * 3 + 2] / cellM)}`;
+      let list = grid.get(key);
+      if (!list) grid.set(key, list = []);
+      list.push(k);
+    }
+    const set = { level, radius, cellM, step, grid, cells: [...grid.entries()].map(([key, ks]) => {
+      const [i, j] = key.split(',').map(Number);
+      return { x: (i + 0.5) * cellM, z: (j + 0.5) * cellM, ks };
+    }), matrices: new Float32Array(count * 16), state: new Float32Array(count), slot: new Int32Array(count),
+    filled: 0, meshes: [], perTree: 0, last: null };
+    set.matrixAttr = new THREE.InstancedBufferAttribute(set.matrices, 16);
+    set.stateAttr = new THREE.InstancedBufferAttribute(set.state, 1);
+    set.matrixAttr.setUsage(THREE.DynamicDrawUsage); set.stateAttr.setUsage(THREE.DynamicDrawUsage);
+    sets.push(set);
+    return set;
+  };
+  const addMesh = (set, geometry, material, name, start, count, cast, depth) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.instanceMatrix = set.matrixAttr;
+    mesh.name = name;
+    mesh.boundingSphere = sphereOf(start, count, 30);
+    mesh.castShadow = cast; mesh.receiveShadow = true;
+    if (cast && depth) mesh.customDepthMaterial = depth;
+    mesh.count = 0; mesh.visible = false;
+    mesh.userData.perTree = tris(geometry);
+    mesh.userData.triangles = 0;
+    set.meshes.push(mesh);
+    group.add(mesh);
+  };
+  const reachM = reachFor, blobFrom = blobAt;
+  for (let v = 0; v < nv; v++) {
+    const run = byVariant[v];
+    if (!run) continue;
+    const far = makeSet('far', run.start, run.count, rings.far, FAR_CELL_M, FAR_STEP_M);
+    for (const part of ['wood', 'leaves']) {
+      addMesh(far, withState(templates[v].levels.far[part], far.stateAttr), mats.far[part], `street-canopy-far-${part}`,
+        run.start, run.count, castShadow, mats.far[`${part}Depth`]);
+    }
+    if (blobFrom > rings.far) {
+      const dist = makeSet('distant', run.start, run.count, blobFrom, DISTANT_CELL_M, DISTANT_STEP_M);
+      addMesh(dist, withState(templates[v].levels.distant.leaves, dist.stateAttr), mats.distant.leaves,
+        'street-canopy-distant-leaves', run.start, run.count, false);
+    }
+  }
+  if (reachM > blobFrom) {
+    const set = makeSet('blob', 0, N, reachM, DISTANT_CELL_M, DISTANT_STEP_M);
+    addMesh(set, blobGeometry(templates[0], set.stateAttr), mats.blob, 'street-canopy-blob', 0, N, false);
+  }
+
+  const fill = (set, eye) => {
+    if (set.last && (set.last.x - eye.x) ** 2 + (set.last.z - eye.z) ** 2 < set.step ** 2) return false;
+    set.last = { x: eye.x, z: eye.z };
+    const r = set.radius + set.cellM * Math.SQRT1_2 + set.step;
+    let n = 0;
+    const take = (ks) => {
+      for (const k of ks) {
+        set.matrices.set(matrices.subarray(k * 16, k * 16 + 16), n * 16);
+        set.state[n] = state[k]; set.slot[n] = k; n++;
+      }
+    };
+    const span = Math.ceil(r / set.cellM);
+    if ((2 * span + 1) ** 2 < set.cells.length) {
+      const ci = Math.floor(eye.x / set.cellM), cj = Math.floor(eye.z / set.cellM);
+      for (let i = ci - span; i <= ci + span; i++) {
+        for (let j = cj - span; j <= cj + span; j++) {
+          const ks = set.grid.get(`${i},${j}`);
+          if (ks && ((i + 0.5) * set.cellM - eye.x) ** 2 + ((j + 0.5) * set.cellM - eye.z) ** 2 <= r * r) take(ks);
+        }
+      }
+    } else {
+      for (const c of set.cells) if ((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 <= r * r) take(c.ks);
+    }
+    set.filled = n;
+    for (const mesh of set.meshes) {
+      mesh.count = n; mesh.visible = n > 0;
+      mesh.userData.triangles = mesh.userData.perTree * n;
+    }
+    // Upload only what is drawn: a whole set is megabytes, its reach a few hundred trees.
+    set.matrixAttr.clearUpdateRanges(); set.matrixAttr.addUpdateRange(0, Math.max(1, n) * 16);
+    set.stateAttr.clearUpdateRanges(); set.stateAttr.addUpdateRange(0, Math.max(1, n));
+    set.matrixAttr.needsUpdate = true; set.stateAttr.needsUpdate = true;
+    return true;
+  };
+
+  const update = (eye) => {
+    if (!eye) return;
+    uniforms.uCanopyEye.value.set(eye.x, eye.y, eye.z);
+    let moved = false;
+    for (const set of sets) moved = fill(set, eye) || moved;
+    if (!moved) return;
+    let draws = 0, triangles = 0, near = 0;
+    for (const mesh of group.children) if (mesh.visible) { draws++; triangles += mesh.userData.triangles ?? 0; }
+    for (const set of sets) if (set.level === 'far') near += set.filled;
+    stats.drawCalls = draws; stats.triangles = triangles; stats.built = near;
+  };
+
+  // The spatial index for `nearest`: 50 m cells of the trees' slots.
+  const CELL = 50;
+  const cells = new Map();
+  for (let k = 0; k < N; k++) {
+    const key = `${Math.floor(at[k * 3] / CELL)},${Math.floor(at[k * 3 + 2] / CELL)}`;
+    let list = cells.get(key);
+    if (!list) cells.set(key, list = []);
+    list.push(k);
+  }
+  /** The slots of the `limit` trees nearest (x, z) within `radius`, nearest first. */
+  const nearest = (x, z, radius, limit) => {
+    const found = [];
+    const r2 = radius * radius;
+    for (let i = Math.floor((x - radius) / CELL); i <= Math.floor((x + radius) / CELL); i++) {
+      for (let j = Math.floor((z - radius) / CELL); j <= Math.floor((z + radius) / CELL); j++) {
+        for (const k of cells.get(`${i},${j}`) ?? []) {
+          const d = (at[k * 3] - x) ** 2 + (at[k * 3 + 2] - z) ** 2;
+          if (d <= r2) found.push([d, k]);
+        }
+      }
+    }
+    found.sort((a, b) => a[0] - b[0]);
+    return found.slice(0, limit).map((f) => f[1]);
+  };
+  const row = (k) => {
+    const it = items[k];
+    return it ? { ...it.r, slot: k, x: at[k * 3], y: at[k * 3 + 1], z: at[k * 3 + 2], variant: it.v } : null;
+  };
+  let dirty = false;
+  const setPooled = (k, on) => {
+    const s = state[k];
+    const was = Math.floor(s / 2) % 2 === 1;
+    if (was === !!on) return;
+    state[k] = s + (on ? 2 : -2);
+    stats.pooled += on ? 1 : -1;
+    dirty = true;
+  };
+  const flush = () => {
+    if (!dirty) return;
+    dirty = false;
+    for (const set of sets) {
+      for (let n = 0; n < set.filled; n++) set.state[n] = state[set.slot[n]];
+      set.stateAttr.clearUpdateRanges(); set.stateAttr.addUpdateRange(0, Math.max(1, set.filled));
+      set.stateAttr.needsUpdate = true;
+    }
+  };
+
+  let bareAt = -Infinity, bareTimer = null, bareTest = null;
+  const applyBare = () => {
+    bareTimer = null;
+    bareAt = performance.now();
+    let bare = 0;
+    for (let k = 0; k < N; k++) {
+      const b = bareTest ? !!bareTest(at[k * 3], -at[k * 3 + 2]) : false;
+      const s = state[k], was = s % 2 === 1;
+      if (b) bare++;
+      if (b !== was) { state[k] = s + (b ? 1 : -1); dirty = true; }
+    }
+    stats.bare = bare;
+    flush();
+  };
+  /** The fire's bare (street-trees.js setBurnt): `test(e, n)` true where it has been through. */
+  const setBare = (test) => {
+    bareTest = typeof test === 'function' ? test : null;
+    if (!bareTest) { if (bareTimer) clearTimeout(bareTimer); applyBare(); return; }
+    const wait = BARE_EVERY_MS - (performance.now() - bareAt);
+    if (wait <= 0) applyBare();
+    else if (!bareTimer) bareTimer = setTimeout(applyBare, wait);
+  };
+
+  const dispose = () => {
+    if (bareTimer) clearTimeout(bareTimer);
+    for (const set of sets) for (const mesh of set.meshes) { group.remove(mesh); mesh.geometry.dispose(); mesh.dispose?.(); }
+    for (const mat of own) mat.dispose();
+    group.clear();
+  };
+  return { group, stats, update, setBare, nearest, row, setPooled, flush, dispose, uniforms };
+}

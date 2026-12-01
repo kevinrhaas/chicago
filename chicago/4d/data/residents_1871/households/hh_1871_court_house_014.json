@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Manufacturer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A real estate office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1815 in Ohio and came to Chicago about 1860. He works as a manufacturer, and the household lives near the Court House square. The family's church is Second Presbyterian."
+     "He was born about 1815 in Ohio and came to Chicago about 1860. He works as a manufacturer, and the household lives near the Court House square. On a working day he goes down town to a real estate office on LaSalle Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Monroe Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Ohio and came to Chicago about 1860. He lives at home and works as a laborer."
+     "He was born about 1856 in Ohio and came to Chicago about 1860. He lives at home and works as a laborer. On a working day he goes down town to a shop on Monroe Street."
     ]
    }
   },

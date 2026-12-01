@@ -17,6 +17,8 @@
  * (teacher-route-view.js § mountRoutePanel).
  */
 import { mountRoutePanel } from '../teacher-route-view.js';
+import { t } from '../strings/index.js';
+import '../strings/after-fire.js';
 
 export const SEGMENTS = [
   { id: 'jaunts', label: 'Jaunts' },
@@ -86,7 +88,41 @@ export function mount(el, ctx = {}) {
   roamKey.className = 'nav-key nav-roam';
   roamKey.textContent = 'Free roam';
   roamKey.addEventListener('click', () => ctx.actions?.freeRoam?.() ?? ctx.navigator?.dock?.());
-  panels.roam.append(roamText, roamKey);
+  // T-3863: in 1871 the three roams (before the fire, the fire, after it), any of them from
+  // inside another, the one the visitor is in marked (ctx.actions.roams; null elsewhere).
+  const roamList = doc.createElement('div');
+  roamList.className = 'nav-roams';
+  roamList.setAttribute('role', 'group');
+  roamList.setAttribute('aria-label', t('afterfire.roams'));
+  roamList.hidden = true;
+  panels.roam.append(roamText, roamKey, roamList);
+  const ROAM_WORDS = { before: ['afterfire.before', 'afterfire.beforeSub'], fire: ['afterfire.fire', 'afterfire.fireSub'],
+    after: ['afterfire.welcome', 'afterfire.welcomeSub'] };
+  function renderRoams() {
+    let roams = null;
+    try { roams = ctx.actions?.roams?.() ?? null; } catch { roams = null; }
+    const many = Array.isArray(roams) && roams.length > 1;
+    roamKey.hidden = many; roamList.hidden = !many;
+    roamText.textContent = many ? t('afterfire.roamLine') : 'Pocket the Navigator and wander the town on your own.';
+    if (!many) return;
+    roamList.replaceChildren(...roams.map((r) => {
+      const b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'nav-key nav-roam-choice';
+      b.dataset.roam = r.id;
+      const [head, sub] = ROAM_WORDS[r.id] ?? [r.id, ''];
+      const strong = doc.createElement('strong'); strong.textContent = t(head);
+      const span = doc.createElement('span'); span.textContent = sub ? t(sub) : '';
+      b.append(strong, span);
+      if (r.current) {
+        b.classList.add('is-on'); b.setAttribute('aria-current', 'true');
+        const now = doc.createElement('em'); now.className = 'nav-roam-now'; now.textContent = t('afterfire.now');
+        b.append(now);
+      }
+      b.addEventListener('click', () => { try { r.go(); } finally { renderRoams(); } });
+      return b;
+    }));
+  }
 
   el.append(tabs, ...Object.values(panels));
   // T-3672: the teacher's route, if one is open, leads the Jaunts segment.
@@ -116,6 +152,8 @@ export function mount(el, ctx = {}) {
       if (picker) picker.hidden = false;
       ctx.actions?.gotoList?.();
       if (by === 'hand') doc.getElementById('welcome-search')?.focus?.({ preventScroll: true });
+    } else if (id === 'roam') {
+      renderRoams();
     }
     return true;
   }

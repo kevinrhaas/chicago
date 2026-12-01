@@ -519,6 +519,8 @@ def site_record(rules, site, datum, grid) -> dict:
     mu0, mv0, mu1, mv1 = parts_m[0]["rect_m"]
     parts = [{"id": f"r{n + 1}", "role": q["role"], "storeys": q["storeys"], "roof": q["roof"],
               **({"pitch_deg": q["pitch_deg"]} if "pitch_deg" in q else {}),
+              # an eave read off a measured elevation (T-3838: the church's aisle and hall)
+              **({"eave_m": q["eave_m"]} if "eave_m" in q else {}),
               "rect": [round(q["rect_m"][0] - mu0, 3) + 0.0, round(q["rect_m"][1] - mv0, 3) + 0.0,
                        round(q["rect_m"][2] - mu0, 3) + 0.0, round(q["rect_m"][3] - mv0, 3) + 0.0],
               "from": q["from"]} for n, q in enumerate(parts_m)]

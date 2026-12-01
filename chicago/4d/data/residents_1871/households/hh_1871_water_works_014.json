@@ -186,6 +186,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -195,7 +200,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1854 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a drug store on State Street."
     ]
    }
   },
@@ -344,6 +349,11 @@
      "label": "Work",
      "value": "Errand boy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -353,7 +363,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an errand boy."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as an errand boy. On a working day he goes down town to a shop on Madison Street."
     ]
    }
   }

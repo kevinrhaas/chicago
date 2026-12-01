@@ -1,0 +1,24 @@
+{
+  "id": "newberry_clark_fire_ic_land_office_ruins",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Illinois Central Rail Road Land Office', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 (1871). The Newberry Library, Chicago, Midwest MS Clark, Box 2, Folder 145; digital item NL111HN3.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "1871",
+  "describes_date": "1871-10-10/1871-12-31",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifier NL111HN3). Not committed.",
+  "locator": "The whole print: a fallen brick building, one end wall standing, the iron beams of its floors hanging in the rubble, a board in the ruins giving the office's new address.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made in 1871 and mounted in the album; the Newberry's rights statement for the digital item is 'No Copyright - United States'.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3920) through the Newberry's search API at 1995 x 2000 px. Not committed and not solved as a camera.",
+  "note": "Shows only the ruin: the building's brick, its iron floors and its collapse. No picture of it standing was found.",
+  "what_it_supplies": [
+    "that it was brick with iron floor beams",
+    "its fate in the fire: it fell in"
+  ],
+  "what_it_does_not_supply": [
+    "its front, its height or its size"
+  ]
+}

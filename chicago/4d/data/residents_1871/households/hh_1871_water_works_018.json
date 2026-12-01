@@ -102,6 +102,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -111,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1814 in Vermont. He works as a architect, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "He was born about 1814 in Vermont. He works as a architect, and the household lives on the North Side near the Water Works. On a working day he goes down town to a dry goods store on Randolph Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -185,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1814 in Vermont. She keeps house for her husband Edwin and their family on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "She was born about 1814 in Vermont. She keeps house for her husband Edwin and their family on the North Side near the Water Works. On a weekday afternoon she goes down town to the stores, to a fancy goods store on Washington Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -255,6 +260,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Vermont. He lives at home and works as an apprentice."
+     "He was born about 1854 in Vermont. He lives at home and works as an apprentice. On a working day he goes down town to a dry goods store on State Street."
     ]
    }
   },

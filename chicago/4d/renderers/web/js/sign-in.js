@@ -42,6 +42,8 @@
  */
 import { SIGN_IN } from './sign-in-config.js';
 import { deviceClass, recordEntry } from './visitor-store.js';
+// Console phase 2: a blocked address is refused here, after sign-in (js/blocks.js; fails open).
+import { blockedOut } from './blocks.js';
 
 const FIREBASE = 'https://www.gstatic.com/firebasejs/13.3.0/';
 export const EMAIL_KEY = 'chicago4d.signin.email';
@@ -127,6 +129,22 @@ function timeout(promise, ms, what) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} timed out`)), ms))]);
 }
 
+/** T-3913: the sign-in address this host would like to use. Pure, so the self-test holds it. */
+export function authDomainFor(hostname = '', config = SIGN_IN) {
+  return (config.sameSiteAuth || []).includes(hostname) ? hostname : config.firebase?.authDomain;
+}
+
+/** The site's own address when its copy of Firebase's sign-in pages answers, else firebaseapp.com. */
+async function signInAddress(cfg) {
+  const own = typeof location === 'undefined' ? '' : authDomainFor(location.hostname, SIGN_IN);
+  if (!own || own === cfg.authDomain) return cfg.authDomain;
+  try {
+    const res = await timeout(fetch('/__/auth/handler.js', { method: 'HEAD', cache: 'no-store' }), 3000, 'sign-in pages');
+    if (res.ok) return own;
+  } catch { /* not there: fall back */ }
+  return cfg.authDomain;
+}
+
 let loading = null;
 function loadFirebase(cfg) {
   loading ??= startFirebase(cfg);
@@ -134,12 +152,13 @@ function loadFirebase(cfg) {
 }
 
 async function startFirebase(cfg) {
-  const [appMod, authMod] = await Promise.all([
+  const [appMod, authMod, authDomain] = await Promise.all([
     import(`${FIREBASE}firebase-app.js`),
     import(`${FIREBASE}firebase-auth.js`),
+    signInAddress(cfg),
   ]);
   const app = appMod.initializeApp({
-    apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId,
+    apiKey: cfg.apiKey, authDomain, projectId: cfg.projectId, appId: cfg.appId,
     ...(cfg.measurementId ? { measurementId: cfg.measurementId } : {}),
   });
   const auth = authMod.getAuth(app);
@@ -446,6 +465,7 @@ export async function signInGate({
   const current = auth.currentUser;
   const storedEmail = read(storage, EMAIL_KEY);
   if (current && (!current.isAnonymous || storedEmail)) {
+    await blockedOut({ gate, user: current, projectId: config.firebase.projectId, signOut: accountOf(current, '').signOut });
     enter(current, current.isAnonymous ? storedEmail : '');
     return { how: 'returning', account: accountOf(current, current.isAnonymous ? storedEmail : '') };
   }
@@ -519,6 +539,7 @@ export async function signInGate({
     },
   });
   logLogin(how);
+  await blockedOut({ gate, user: auth.currentUser, projectId: config.firebase.projectId, signOut: accountOf(auth.currentUser, '')?.signOut });
   enter(auth.currentUser, how === 'email' ? typed : '');
   return { how, account: accountOf(auth.currentUser, how === 'email' ? typed : '') };
 }

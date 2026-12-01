@@ -2795,6 +2795,8 @@ files; originals are never copied to the published site. The app's Audio library
 | `audio/originals/1904-ragtime/Brass-Trolley.mp3`, `audio/originals/1904-ragtime/Main-Street-Trot.mp3`, `audio/originals/1904-ragtime/Nickel-Stroll.mp3`, `audio/originals/1904-ragtime/Patent-Leather.mp3`, `audio/originals/1904-ragtime/Pocket-Change.mp3`, `audio/originals/1904-ragtime/Ragtime-Avenue.mp3`, `audio/originals/1904-ragtime/Sidewalk-Ticker.mp3`, `audio/originals/1904-ragtime/Sunday-Best.mp3`, `audio/originals/1904-ragtime/Tin-Pan-Stroll.mp3`, `audio/originals/1904-ragtime/Trolley-Hop.mp3` | Owner-supplied ragtime (file tags: artist Kevin R Haas, album "Made with Mozart"), the 1904 playlist since 2026-11-12 (T-3569). Owner asked for them in the app in chat that day. No open asset license or archival performance is asserted. |
 | `audio/originals/score-v1/23-theme-remembrance.mp3`, `audio/originals/score-v1/30-jaunt-opening-1812.mp3`, `audio/originals/score-v1/30-jaunt-opening-1904.mp3`, `audio/originals/score-v1/31-jaunt-closing-1812.mp3`, `audio/originals/score-v1/31-jaunt-closing-1904.mp3`, `audio/originals/score-v1/40-bed-1812-fort.mp3`, `audio/originals/score-v1/41-bed-1812-mystery.mp3`, `audio/originals/score-v1/42-battle-1-buildup.mp3`, `audio/originals/score-v1/43-battle-2-march.mp3`, `audio/originals/score-v1/44-battle-3-fight.mp3`, `audio/originals/score-v1/45-battle-4-aftermath.mp3`, `audio/originals/score-v1/46-bed-1904-places.mp3`, `audio/originals/score-v1/47-bed-1904-household.mp3`, `audio/originals/score-v1/48-bed-1904-people.mp3`, `audio/originals/score-v1/49-bed-1904-stories.mp3`, `audio/originals/score-v1/50-bed-1904-architecture.mp3`, `audio/originals/score-v1/51-bed-1904-ghosts.mp3`, `audio/originals/score-v1/52-bed-1904-bronze.mp3` | The jaunts' score, set v1 (T-3710): generated for the app on the owner's fal account (ElevenLabs Music; Stable Audio 2.5 inpainting for joins) from the cue plans in `data/music/score.json`, and selected by the owner on 2026-11-20, who asked for it in the jaunts that day. The main theme's phrases are cut from his fixed recording. Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
 | `audio/originals/score-v1/32-jaunt-opening-1835.mp3`, `audio/originals/score-v1/32-jaunt-opening-1871.mp3`, `audio/originals/score-v1/33-jaunt-closing-1835.mp3`, `audio/originals/score-v1/33-jaunt-closing-1871.mp3`, `audio/originals/score-v1/53-bed-1904-scandal.mp3`, `audio/originals/score-v1/54-bed-1835-town.mp3`, `audio/originals/score-v1/55-bed-1835-river.mp3`, `audio/originals/score-v1/56-bed-1835-trades.mp3`, `audio/originals/score-v1/57-bed-1871-city.mp3`, `audio/originals/score-v1/58-bed-1871-inquiry.mp3`, `audio/originals/score-v1/59-fire-1-rising.mp3`, `audio/originals/score-v1/60-fire-2-inferno.mp3`, `audio/originals/score-v1/61-fire-3-ruins.mp3` | The jaunts' score, the 1835, 1871 and scandal cues (T-3811): generated for the app on the owner's fal account (ElevenLabs Music) from the cue plans in `data/music/score.json`, and approved by the owner on 2026-11-27. The openings' fanfare phrase and the closings' cadence are cut from his fixed recording. Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
+| `audio/originals/score-v1/10-overture-1812.mp3`, `audio/originals/score-v1/10-overture-1835.mp3`, `audio/originals/score-v1/10-overture-1871.mp3`, `audio/originals/score-v1/10-overture-1904.mp3` | The era overtures of the jaunts' score, set v1 (T-3710): generated for the app on the owner's fal account (ElevenLabs Music) from the cue plans in `data/music/score.json`, and selected by the owner on 2026-11-20. Their first 17 s are the fixed Portage fanfare, cut from his fixed recording. Cut into the jaunts' openings and closings at the owner's request on 2026-11-30 (T-3923). Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
+| `audio/originals/score-v1/62-portal-now.mp3`, `audio/originals/score-v1/63-portal-1904.mp3`, `audio/originals/score-v1/64-portal-1871.mp3`, `audio/originals/score-v1/65-portal-1835.mp3`, `audio/originals/score-v1/66-portal-1812.mp3` | The arrival's time-portal cues (T-3889): generated whole for the app on the owner's fal account (ElevenLabs Music) from the cue plans in `data/music/score.json`, made in run 46316220622 of the music workflow (fal's receipt: `audio/originals/score-v1/receipts/run-46316220622.json`), and chosen by the owner on 2026-11-29. Nothing in them is cut from his fixed recording. Instrumental; a modern score in period colours, not an archival performance. No open asset license is asserted. |
 | `audio/originals/4-Reel-of-the-Frontier.m4a`, `audio/originals/6-Reel-of-the-Frontier-2.m4a`, `audio/originals/7-Reel-of-the-Frontier-3.m4a` | Same owner authorization; assigned to 1812. Separate collection from 1835, per owner. |
 | `audio/originals/475448_7009965-hq.mp3` | o_ciz, Wind(leaves).WAV, https://freesound.org/people/o_ciz/sounds/475448/ — CC0 1.0; HQ preview acquired 2026-11-10. |
 | `audio/originals/577323_97550-hq.mp3` | TRP, Waves, gentle lapping, river, water, close, PEI, 2011.wav, https://freesound.org/people/TRP/sounds/577323/ — CC0 1.0; HQ preview acquired 2026-11-10. |
@@ -2887,6 +2889,33 @@ audio/evidence/steam-whistle-proxy.json
 audio/evidence/horse-harness.json
 audio/evidence/dirt-footstep.json
 audio/evidence/church-bell-proxy.json
+```
+
+1871 city and Great Fire recordings (T-3865):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/196619_3184722-hq.mp3` | 7778 — https://freesound.org/people/7778/sounds/196619/ | CC0-1.0 |
+| `audio/originals/intake/675047_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675047/ | CC0-1.0 |
+| `audio/originals/intake/491405_9616576-hq.mp3` | IENBA — https://freesound.org/people/IENBA/sounds/491405/ | CC0-1.0 |
+| `audio/originals/intake/438222_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438222/ | CC0-1.0 |
+| `audio/originals/intake/487541_10432520-hq.mp3` | tbsound101 — https://freesound.org/people/tbsound101/sounds/487541/ | CC0-1.0 |
+| `audio/originals/intake/675899_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675899/ | CC0-1.0 |
+| `audio/originals/intake/675900_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675900/ | CC0-1.0 |
+| `audio/originals/intake/244926_3983630-hq.mp3` | hnhnh — https://freesound.org/people/hnhnh/sounds/244926/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/fire-roar-1871.json
+audio/evidence/crowd-walla-1871.json
+audio/evidence/crowd-panic-1871.json
+audio/evidence/bell-strike-1871.json
+audio/evidence/wind-open-1871.json
+audio/evidence/wall-fall-1871.json
+audio/evidence/chimney-fall-1871.json
+audio/evidence/frame-fall-1871.json
+audio/evidence/roof-whoosh-1871.json
 ```
 
 
@@ -3501,6 +3530,7 @@ humans/web/photo_faces/historical/page_01_hair_full.png
 humans/web/photo_faces/historical/page_01_hair_light.png
 humans/web/photo_faces/historical/recipe.json
 humans/web/photo_faces/historical/review.json
+humans/web/photo_faces/historical/runtime.json
 ```
 
 ## T-3762 additional fictional reference pools
@@ -3691,4 +3721,45 @@ humans/web/likeness/pa1904_stirling_william_r_c1900_alice_m_sterling_front.jpg
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_portrait.jpg
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.jpg
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
+```
+
+## 1871 landmark painted sheets (T-3888)
+
+`textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.jpg` and its layout record `textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.json`: original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/white_stockings_ball_grounds_1871.json` (the ball grounds' fascia, entrance board, scoreboard and advertisers' boards). Lettering in a system font and flat paint; no third-party image pixels are embedded or sampled. The firms named on the boards are read from the 1871 city directory; that they advertised at the ball grounds is reconstructed (L-1871-birdseye-edges-3888).
+
+`textures/landmark_1871_sheets/tremont_house_1871.jpg` / `textures/landmark_1871_sheets/tremont_house_1871.json` and `textures/landmark_1871_sheets/crosbys_opera_house_1871.jpg` / `textures/landmark_1871_sheets/crosbys_opera_house_1871.json` (T-3919): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/tremont_house_1871.json` and `data/landmarks/sheets/crosbys_opera_house_1871.json` (the shops' name boards, Crosby's name panel and Art Gallery board, and a 37-star flag). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Jevne and Almini's 1866 lithographs, Carbutt's stereograph, the C. R. Clark album's photograph and the 1871 directory (L-1871-signs-balconies-3919).
+
+`textures/landmark_1871_sheets/mcvickers_theatre_1871.jpg` / `textures/landmark_1871_sheets/mcvickers_theatre_1871.json`, `textures/landmark_1871_sheets/farwell_hall_1871.jpg` / `textures/landmark_1871_sheets/farwell_hall_1871.json` and `textures/landmark_1871_sheets/illinois_central_land_department_1871.jpg` / `textures/landmark_1871_sheets/illinois_central_land_department_1871.json` (T-3920): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from the specs of the same names in `data/landmarks/sheets/` (McVicker's lettered name and a 37-star flag; Farwell Hall's and the Land Department's name boards). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. McVicker's words are read from Andreas's engraving; the other two boards' wording follows the 1871 directory and is reconstructed (L-1871-missing-five-3920).
+
+`textures/landmark_1871_sheets/green_room_saloon_1871.jpg` / `textures/landmark_1871_sheets/green_room_saloon_1871.json` and `textures/landmark_1871_sheets/washington_block_west_of_wabash_1871.jpg` / `textures/landmark_1871_sheets/washington_block_west_of_wabash_1871.json` (T-3925, T-3926): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from the specs of the same names in `data/landmarks/sheets/` (the Green Room's lettered false front; the DENTAL and FLORIST boards on Washington Street). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving and the Clark photograph; faces and colours are reconstructed (L-1871-neighbours-3924).
+
+## CC0 photo-scanned ground sets — `textures/cc0_ambientcg/`
+
+Four 2K sets from ambientCG, downloaded 2026-11-30 with the owner's approval for the Unreal
+target (T-3907). `textures/cc0_ambientcg/README.md` lists them and the role each plays.
+**Not published**: `tools/publish.sh` copies named files and `assets/web/*.glb` and does not
+read this directory; the web renderer never loads it.
+
+| item | licence | cleared for | NOT cleared for |
+|---|---|---|---|
+| `textures/cc0_ambientcg/**` — [Grass004](https://ambientcg.com/view?id=Grass004), [Grass005](https://ambientcg.com/view?id=Grass005), [Ground080](https://ambientcg.com/view?id=Ground080), [Ground102](https://ambientcg.com/view?id=Ground102), ambientCG | **CC0 1.0** (public domain dedication; no attribution required, credited here anyway) | Use, modification and redistribution, including the re-encoded maps and the packed ORM written from them | **Being described as evidence.** They are modern photographs of modern ground, a surface finish for the engine; no confidence tier rises because of them. |
+
+```
+textures/cc0_ambientcg/README.md
+textures/cc0_ambientcg/Grass004/Grass004_basecolor.jpg
+textures/cc0_ambientcg/Grass004/Grass004_normal_dx.jpg
+textures/cc0_ambientcg/Grass004/Grass004_orm.jpg
+textures/cc0_ambientcg/Grass004/material.json
+textures/cc0_ambientcg/Grass005/Grass005_basecolor.jpg
+textures/cc0_ambientcg/Grass005/Grass005_normal_dx.jpg
+textures/cc0_ambientcg/Grass005/Grass005_orm.jpg
+textures/cc0_ambientcg/Grass005/material.json
+textures/cc0_ambientcg/Ground080/Ground080_basecolor.jpg
+textures/cc0_ambientcg/Ground080/Ground080_normal_dx.jpg
+textures/cc0_ambientcg/Ground080/Ground080_orm.jpg
+textures/cc0_ambientcg/Ground080/material.json
+textures/cc0_ambientcg/Ground102/Ground102_basecolor.jpg
+textures/cc0_ambientcg/Ground102/Ground102_normal_dx.jpg
+textures/cc0_ambientcg/Ground102/Ground102_orm.jpg
+textures/cc0_ambientcg/Ground102/material.json
 ```

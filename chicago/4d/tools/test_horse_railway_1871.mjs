@@ -107,6 +107,37 @@ for (const sv of doc.services) {
   for (let i = 1; i < outs.length; i++) assert.ok(outs[i] - outs[i - 1] > 40, `${sv.id}: cars bunched (${(outs[i] - outs[i - 1]).toFixed(1)} m)`);
   for (const p of places) assert.ok(p.speed <= car.speed_m_s + 1e-6 && p.s >= 0 && p.s <= path.length + 1e-6);
 }
+// T-3868: two cars never stand on one stub. Over a whole timetable period, sampled every half second,
+// no two cars of a double line overlap (each the car from its back dash to its leaders' noses, and at a
+// stand both ends, where the team is walked round); where a stand at the stub would outlast the headway
+// (State Street at Lake: a car a minute) the next car waits back at the stub's crossover.
+{
+  const { footprintOfPose } = await import(new URL('renderers/web/js/team-drive.js', here).href);
+  const { overlaps } = await import(new URL('renderers/web/js/transport-crossings.js', here).href);
+  const hw = car.width_m / 2 + .05, team = car.horse_ahead_m + 1.4, tail = car.body_m / 2 + car.platform_m, both = Math.max(team, tail);
+  for (const sv of doc.services.filter(s => !s.single)) {
+    assert.ok(sv.stub && sv.stub.hold_m > 0 && sv.stub.clear_m > 0, `${sv.id}: its stubs' room`);
+    const path = R.pathOf(sv.loop, true);
+    const tt = R.createTimetable({ ...sv, length_m: path.length }, car);
+    assert.ok(tt.stand >= R.STAND_MIN_S, `${sv.id}: a stand at the stub of ${tt.stand.toFixed(1)} s is time to walk the team round`);
+    if (tt.hold) assert.ok(tt.wait < sv.headway_s - 10, `${sv.id}: a car waits ${tt.wait.toFixed(1)} s, gone before the next comes up`);
+    let held = 0;
+    for (let t = 0; t < tt.period; t += 0.5) {
+      const prints = [];
+      for (let k = 0; k < tt.count; k++) {
+        const pl = tt.place(t + k * sv.headway_s), p = path.at(pl.s);
+        if (pl.hold) held++;
+        prints.push({ k, pl, print: footprintOfPose({ e: p.e, n: p.n, yaw: Math.atan2(p.de, -p.dn) }, pl.dwell ? [-hw, -both, hw, both] : [-hw, -tail, hw, team]) });
+        const standing = prints.filter(x => x.pl.dwell);
+        assert.ok(new Set(standing.map(x => x.pl.dwell.end)).size === standing.length, `${sv.id}: two cars stand at one stub at t=${t}`);
+      }
+      for (let i = 0; i < prints.length; i++) for (let j = i + 1; j < prints.length; j++) {
+        assert.ok(!overlaps(prints[i].print, prints[j].print), `${sv.id}: cars ${prints[i].k} and ${prints[j].k} overlap at t=${t} (s ${prints[i].pl.s.toFixed(1)}, ${prints[j].pl.s.toFixed(1)})`);
+      }
+    }
+    if (sv.id === 'state_street') assert.ok(tt.hold > 0 && held > 0, 'State Street: a following car waits at the stub crossover');
+  }
+}
 assert.equal(R.runDistance(0, 100, 2), 0);
 assert.ok(Math.abs(R.runDistance(R.runTime(100, 2), 100, 2) - 100) < 1e-6);
 
@@ -194,6 +225,27 @@ for (const c of cells) {
   }
 }
 
+// T-3868: the crews. Each car's driver and conductor wear the 1871 town's own carded dress, for the
+// body that dress was cut for, and are drawn at one level (on `auto` a moving car's crew never landed).
+{
+  const persons = JSON.parse(fs.readFileSync(new URL('assets/humans/web/hm08_variation_persons_1871.json', here), 'utf8')).persons;
+  const garment = { mahoney_patrick_1835: 'garment_upper__shirt_unbleached_1835', glessner_john_j_1904: 'garment_outer__frock_coat_black' };
+  assert.equal(doc.crew?.liberty, 'L-1871-horse-railways-3868');
+  assert.ok(liberties.includes('### L-1871-horse-railways-3868'), 'the crew liberty is recorded');
+  for (const role of ['driver', 'conductor']) {
+    const k = doc.crew[role];
+    assert.ok(garment[k.asset_id], `${role}: a body the town dresses (${k.asset_id})`);
+    assert.ok(k.dress_of.length >= 5, `${role}: a few dresses to go round the cars`);
+    for (const id of k.dress_of) {
+      const d = persons[id]?.dress;
+      assert.ok(d && d.colours?.[garment[k.asset_id]], `${role}: ${id} is a carded 1871 dress cut for ${k.asset_id}`);
+    }
+  }
+  const src = fs.readFileSync(new URL('renderers/web/js/horse-railway-1871.js', here), 'utf8');
+  assert.ok(/lod: \{ policy: 'fixed', fixed: 3 \}/.test(src) && /crewLevel\(actor, /.test(src), 'the crew is drawn at a level it holds to, stepped only once drawn');
+  assert.equal(R.CREW_NEAR_M, 25);
+}
+
 // car
 const g = R.carGeometry(car, doc.companies.ccr.livery, doc.gauge_m);
 g.computeBoundingBox();
@@ -222,4 +274,54 @@ night.update(.016, new THREE.Vector3(830, 4, 300));
 assert.equal(night.running, false);
 assert.equal(night.snapshot().built.length, 0);
 rail.dispose(); night.dispose();
+
+// T-3898: Parmelee's omnibuses, Edwards' departure points and the network on the maps
+const bus = doc.omnibus;
+assert.ok(liberties.includes(bus.liberty), `${bus.liberty} is in docs/LIBERTIES.md`);
+for (const run of bus.runs) {
+  for (const src of run.sources) assert.ok(fs.existsSync(new URL(`data/sources/${src.id}.json`, here)), `${run.id}: ${src.id}`);
+  const path = R.pathOf(run.loop, true);
+  assert.ok(Math.abs(path.length - run.length_m) < .05, `${run.id}: its round closes (${path.length.toFixed(1)} m)`);
+  assert.ok(run.cusp_m[1] > 100 && run.cusp_m[1] < run.length_m - 100, `${run.id}: the depot's stand is out on the round`);
+  assert.ok(run.stand_from_door_m.every((d) => d < 70), `${run.id}: each stand is at its building (${run.stand_from_door_m})`);
+  const table = R.createTimetable({ ...run, length_m: path.length }, bus);
+  assert.equal(table.count, run.cars, `${run.id}: ${run.cars} omnibuses at its headway`);
+  assert.ok(table.layover >= bus.dwell_s - 1, `${run.id}: each stands its layover at the doors`);
+  // it never turns sharper than a team can: no corner of the round under 6 m radius
+  for (let i = 1; i + 1 < run.loop.length; i++) {
+    const [a, b, c] = [run.loop[i - 1], run.loop[i], run.loop[i + 1]];
+    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const turn = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])));
+    if (turn > .02) assert.ok(Math.min(l1, l2) / turn > 1.5 || (l1 + l2) / 2 / turn > 6, `${run.id}: a corner at ${b} is too sharp`);
+  }
+}
+for (const src of bus.sources) assert.ok(fs.existsSync(new URL(`data/sources/${src.id}.json`, here)), src.id);
+const bg = R.omnibusGeometry(bus, bus.proprietor.livery);
+bg.computeBoundingBox();
+const bl = bg.boundingBox.max.z - bg.boundingBox.min.z, bw = bg.boundingBox.max.x - bg.boundingBox.min.x, bh = bg.boundingBox.max.y;
+assert.ok(bl > 4.4 && bl < 5.6, `omnibus length ${bl.toFixed(2)}`);
+assert.ok(bw > 1.9 && bw < 2.3, `omnibus width ${bw.toFixed(2)}`);
+assert.ok(bh > 2.6 && bh < 3.1, `omnibus height ${bh.toFixed(2)}`);
+assert.ok(bg.boundingBox.min.y >= -0.05, 'the omnibus stands on its wheels');
+assert.ok(bg.getAttribute('position').count / 3 < 8000, `the omnibus is cheap (${bg.getAttribute('position').count / 3})`);
+assert.equal(doc.departures.length, 7, "Edwards' seven departure points");
+for (const d of doc.departures) {
+  const toSeg = ([ae, an], [be, bn]) => {
+    const de = be - ae, dn = bn - an, l2 = de * de + dn * dn || 1;
+    const t = Math.max(0, Math.min(1, ((d.at[0] - ae) * de + (d.at[1] - an) * dn) / l2));
+    return Math.hypot(ae + t * de - d.at[0], an + t * dn - d.at[1]);
+  };
+  const dist = Math.min(...doc.sections.flatMap((s) => s.centre.slice(1).map((q, i) => toSeg(s.centre[i], q))));
+  assert.ok(dist < 60, `${d.id}: on a line (${dist.toFixed(0)} m)`);
+}
+assert.ok(doc.not_laid.some((x) => x.line === 'Graceland'), 'the Graceland cars are recorded as not laid');
+const tm = R.transitMap(doc);
+assert.equal(tm.lines.length, doc.sections.length + bus.runs.length);
+assert.equal(tm.stops.length, doc.departures.length);
+assert.ok(tm.key.some((k) => k.dash) && tm.key.filter((k) => !k.stop).length === Object.keys(doc.companies).length + 1, 'the key names every company and the omnibuses');
+const omni = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08' });
+omni.update(.016, new THREE.Vector3(-6000, 0, 6000));
+assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length, 'every omnibus run is a line of the layer');
+omni.dispose();
+console.log(`test_horse_railway_1871: ${bus.runs.length} omnibus runs, ${doc.departures.length} departure points`);
 console.log(`test_horse_railway_1871: ok (${doc.sections.length} sections, ${doc.services.length} car lines, ${cells.length} track cells, ${tris} triangles)`);

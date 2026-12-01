@@ -246,7 +246,7 @@ for (const marker of ['chiSkinH = ( - chiSkin.x * pore', 'roughnessFactor = clam
 // The wrapper must follow three's own definition, and the normal step the begin step.
 assert(s.fragmentShader.indexOf('#include <lights_physical_pars_fragment>') < s.fragmentShader.indexOf('void chiSkinDirect('));
 assert(s.vertexShader.includes('vChiSkinP = ( chiSkinRest * vec4( position, 1.0 ) ).xyz;'));
-assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
+assert.deepEqual(Object.keys(s.uniforms).sort(), ['chiBrowTint', 'chiEnvironmentScale', 'chiFace', 'chiFaceLib', 'chiFaceLibAt', 'chiFaceLibEdge', 'chiFaceLibGain', 'chiFaceLibMask', 'chiFaceLibTone', 'chiFaceLook', 'chiFaceMarks', 'chiLike', 'chiLikeAxis', 'chiLikeBack', 'chiLikeFront', 'chiLikeFrontAt', 'chiLikeFrontTo', 'chiLikeFrontU', 'chiLikeFrontV',
   'chiLikeGrow', 'chiLikeHat', 'chiLikeMap', 'chiLikeMask', 'chiLikeTeeth', 'chiLikeTint', 'chiLikeUv', 'chiSkin', 'chiSkinEven', 'chiSkinLipTone', 'chiSkinRest', 'chiSkinSheen']);
 // T-3553 (Kevin, 2026-11-12: "when the sun is behind people their lips have a pink line too much"):
 // lips found in the map's own colour (the complexion divided out) and turned partway to the skin's
@@ -265,7 +265,7 @@ assert.equal(restingLid(null), 0);
 assert.equal(restingLid(AGE.lid_from), 0, 'no resting lid before its age');
 assert(Math.abs(restingLid(AGE.lid_full) - AGE.lid_most) < 1e-9 && restingLid(99) === AGE.lid_most, 'full by its age, no further');
 assert.deepEqual(s.uniforms.chiSkin.value.toArray(), [SKIN.pores, SKIN.lines, SKIN.mottle, SKIN.scatter]);
-assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v3', 'the key names the chain');
+assert.equal(skin.customProgramCacheKey(), 'chicago4d-confidence|chicago-skin-v4', 'the key names the chain');
 assert.equal(skin.map ?? null, null, 'no texture added');
 
 const hair = dressOne('hair__makehuman_short04');
@@ -771,6 +771,32 @@ const faceMask = (u, v) => {
     const world = Float32Array.from({length:n*3},(_,i)=>0), point = new THREE.Vector3();
     for(let i=0;i<n;i++) point.fromBufferAttribute(p,i).applyMatrix4(R).toArray(world,3*i);
     const rims = lidEdges({P:world,index:g.index.array,count:n},frame);
+    // T-3864: inspect the OUTER, thick lid rim as well as the hole's
+    // boundary. The old angular turn closed the inner margin but drove the
+    // upper front rim 2–3 mm through the lower one on this actual topology.
+    let inspectedRim=0;
+    for(const side of [-1,1]) {
+      const line=up=>rims.filter(e=>e.side===side&&e.upper===up).flatMap(e=>[e.la,e.lb])
+        .map(q=>[Math.abs(q[0])/100,q[1]/100,q[2]/100]).sort((a,b)=>a[0]-b[0]);
+      const U=line(true),D=line(false),lo=Math.max(U[0][0],D[0][0]),hi=Math.min(U.at(-1)[0],D.at(-1)[0]);
+      const at=(line,x)=>{for(let j=1;j<line.length;j++)if(x<=line[j][0]){const t=(x-line[j-1][0])/Math.max(1e-9,line[j][0]-line[j-1][0]);return [x,...[1,2].map(k=>line[j-1][k]+t*(line[j][k]-line[j-1][k]))];}return line.at(-1);};
+      const move=g.morphAttributes.position[mesh.morphTargetDictionary[side>0?'eyeBlinkLeft':'eyeBlinkRight']];
+      for(let i=0;i<n;i++) {
+        point.fromArray(world,3*i).sub(frame.o);
+        const x=Math.abs(point.dot(frame.x)),y=point.dot(frame.y),z=point.dot(frame.z);
+        if(Math.sign(point.dot(frame.x))!==side||x<lo+.3*(hi-lo)||x>lo+.7*(hi-lo))continue;
+        const u=at(U,x),d=at(D,x),up=y>(u[1]+d[1])*.5,edge=up?u:d;
+        if(Math.abs(y-edge[1])>.0015||z<edge[2]+.002||z>edge[2]+.012)continue;
+        const seam=d[1]+.3*(u[1]-d[1]);
+        point.fromBufferAttribute(p,i).add(new THREE.Vector3().fromBufferAttribute(move,i)).applyMatrix4(R).sub(frame.o);
+        const closedY=point.dot(frame.y);
+        assert(up?closedY>=seam-.00025:closedY<=seam+.00025,
+          `${asset}/${lod}: thick ${up?'upper':'lower'} rim cannot cross the seam (${1000*(closedY-seam)} mm)`);
+        inspectedRim++;
+      }
+    }
+    assert(inspectedRim>=4,`${asset}/${lod}: thick lid rims independently inspected (${inspectedRim})`);
+    console.log(`T-3864 ${asset}/${lod}: ${inspectedRim} thick-rim vertices retain closure order: PASS`);
     const upper = new Set(rims.filter(e=>e.upper).flatMap(e=>[e.a,e.b]));
     const lower = new Set(rims.filter(e=>!e.upper).flatMap(e=>[e.a,e.b]));
     const place=i=>[0,1,2].map(c=>Math.round(positions[3*i+c]*1e6)).join(',');
@@ -1003,6 +1029,24 @@ const faceMask = (u, v) => {
         assert.deepEqual(compile(skin.material).uniforms.chiSkinEven.value.toArray(), [1, 1, 1], `${what}: ${JSON.stringify(bad)} brings nothing`);
       }
       delete root.userData.chiSkinEven;
+      // T-3881: native exposed skin uses the colour reference's own complexion.
+      // This is a uniform of the existing program, not another texture/draw.
+      const originalPositions=skin.geometry.attributes.position.array.slice(),originalMap=skin.material.map;
+      for(const tone of [[.43,.25,.20],[.12,.065,.035]]) {
+        root.userData.chiPhotoFace={id:'skin-calibration-reference',tone_rgb:tone};
+        dressSkin(root,{age:34,person:'colour-reference'});
+        const compiled=compile(skin.material);
+        assert.deepEqual(compiled.uniforms.chiFaceLibTone.value.toArray(),[...tone,1],`${what}: neck/body carries this reference's measured tone`);
+        assert(compiled.fragmentShader.indexOf('c = target * clamp( value, 0.85, 1.15 );')<compiled.fragmentShader.indexOf('c = mix( c, fc * chiFaceLibGain.rgb * diffuse, fa );'),'native-body calibration must precede the photographic face');
+        assert.equal(skin.material.map,originalMap,'skin calibration adds no texture');
+        assert.deepEqual(skin.geometry.attributes.position.array,originalPositions,'skin calibration does not reshape the person');
+      }
+      root.userData.chiPhotoFace.historical={monochrome:true};
+      dressSkin(root,{age:34,person:'monochrome-reference'});
+      assert.equal(compile(skin.material).uniforms.chiFaceLibTone.value.w,0,'a monochrome scan cannot supply body hue');
+      delete root.userData.chiPhotoFace;
+      dressSkin(root,{age:70,person:'someone'});
+      assert.deepEqual(compile(skin.material).uniforms.chiFaceLibTone.value.toArray(),[0,0,0,0],'stock skin keeps its original palette');
     }
     // A sheet with its own teeth takes the drawn ones away.
     if (lod === 0) {
@@ -1148,7 +1192,13 @@ const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'u
 assert(/import \{ dressSkin(, dressPhotoLooks)?(, restingLid)? \} from '\.\/human-skin\.js';/.test(humans), 'humans.js imports dressSkin');
 // T-3412 put per-person variation between the clone and the dressing, so the window
 // allows build()'s whole preamble, not just the lines that were there first.
-assert(/const scene = cloneSkinned\(gltf\.scene\);[\s\S]{0,1700}dressSkin\(scene[,)]/.test(humans), 'build() dresses the clone');
+const buildStart = humans.indexOf('*buildSteps(gltf, lod, variation = null)');
+const buildEnd = humans.indexOf('\n  teardown(body)', buildStart);
+assert(buildStart >= 0 && buildEnd > buildStart, 'the real sliced body build has explicit method boundaries');
+const buildSource = humans.slice(buildStart, buildEnd);
+const clonedAt = buildSource.indexOf('const scene = cloneSkinned(gltf.scene);');
+const dressedAt = buildSource.search(/dressSkin\(scene[,)]/);
+assert(clonedAt >= 0 && dressedAt > clonedAt, 'build() dresses its own clone inside the same method');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
 assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),

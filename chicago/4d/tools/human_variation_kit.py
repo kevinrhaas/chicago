@@ -41,6 +41,9 @@ OUT_JSON = ROOT / 'assets/humans/web/hm08_variation_kit.json'
 PERSONS = ROOT / 'assets/humans/web/hm08_variation_persons.json'  # beside the kit: humans.js reads both from its asset base
 # T-3556: a scene whose townspeople are thousands keeps their rows in a table of its own, which only
 # that scene fetches (humans.js SCENE_PERSONS): everyone drawn only from its inside file.
+# T-3873: and that table carries the scene's other people too (copies of their rows in PERSONS), so
+# the scene fetches it ALONE. PERSONS is 1812's and 1904's people (0.26 MB on the wire) and an 1835
+# or 1871 visitor draws none of them, yet every 1835 first visit downloaded it whole at boot.
 SCENE_PERSONS = {'1835': ROOT / 'assets/humans/web/hm08_variation_persons_1835.json',
                  # T-3690: the 1871 city's carded people (tools/town_people_1871.py).
                  '1871': ROOT / 'assets/humans/web/hm08_variation_persons_1871.json'}
@@ -267,12 +270,14 @@ def drawn_people():
         if inst.get('person_id'):
             d = out.setdefault(inst['person_id'], {'scene': str(inst['scene']), 'drawn_as': []})
             d['drawn_as'].append(str(path.relative_to(ROOT)))
+            d.setdefault('scenes', set()).add(str(inst['scene']))
             d.setdefault('bodies', []).append((inst.get('appearance') or {}).get('asset_id'))
     loops = json.loads((ROOT / 'data/transport/driven/loops.json').read_text())
     for row in loops.get('rows', []):
         if row.get('person_id'):
             d = out.setdefault(row['person_id'], {'scene': str(row['scene']), 'drawn_as': []})
             d['drawn_as'].append(f"data/transport/driven/loops.json#{row['id']}")
+            d.setdefault('scenes', set()).add(str(row['scene']))
             d.setdefault('bodies', []).append(row.get('driver_asset'))
     # Carded people drawn only when asked for at their door (T-3500): their figure is built
     # then, from the same row as anyone's.
@@ -281,6 +286,7 @@ def drawn_people():
         for row in json.loads(inside.read_text()).get('people', []) if inside.exists() else []:
             d = out.setdefault(row['person'], {'scene': scene, 'drawn_as': []})
             d['drawn_as'].append(f"data/humans/inside_{scene}.json#{row['person']}")
+            d.setdefault('scenes', set()).add(scene)
             d.setdefault('bodies', []).append(row.get('asset_id'))
     for path in sorted(FITS.glob('*.json')) if FITS.exists() else []:
         fit = json.loads(path.read_text())
@@ -577,10 +583,21 @@ def persons_tables():
             'generated_by': 'tools/human_variation_kit.py',
             '_doc': 'Each drawn person\'s age (from their own record: a birth date, else an age band), any face fitted to a picture of them, any skin sheet baked on that face (T-3553), any looks (complexion, hair, eyes, stature; T-3491), their dress (T-3506, T-3553), and for a person drawn on bodies of more than one skin the body whose skin they wear on all of them (`skin_of`, T-3553). photo_pool is a reconstructed artistic reference group from existing community/card facts; unknown town residents take the existing European-majority reconstruction, never an ancestry claim. Personal portraits and unrestricted visitor choices override it. One person a line. renderers/web/js/human-variation.js seeds everything else from the person id. Regenerate; never edit by hand.'}
     tables = {PERSONS: persons_text({k: v for k, v in out.items() if not own_table(drawn[k])}, head)}
+    # T-3873: a row whose figure is drawn in an own-table scene must say that scene, or the scene,
+    # fetching its own table alone, would draw that person with no row at all. Today no person id
+    # is drawn in two years; refuse the day one is, rather than lose their face and looks quietly.
+    for pid, d in drawn.items():
+        elsewhere = sorted(s for s in SCENE_PERSONS if s != d['scene'] and s in d.get('scenes', ()))
+        if elsewhere:
+            raise SystemExit(f'{pid}: drawn in {", ".join(elsewhere)} but filed under {d["scene"]}; '
+                             f'that scene fetches only its own table (T-3873), so give the person one id a year')
     for scene, path in SCENE_PERSONS.items():
-        rows = {k: v for k, v in out.items() if own_table(drawn[k]) and drawn[k]['scene'] == scene}
-        bases = {lk[2] for pid, lk in look_sets().items() if pid in rows and lk[2]}
-        tables[path] = persons_text(rows, {**head, 'scene': scene, '_doc': head['_doc'] + f' This is the {scene} scene\'s own table: its townspeople drawn only from data/humans/inside_{scene}.json, fetched by that scene alone (renderers/web/js/humans.js SCENE_PERSONS). An age is its record\'s band; `looks_basis` is every row\'s looks basis.'},
+        own = {k: v for k, v in out.items() if own_table(drawn[k]) and drawn[k]['scene'] == scene}
+        bases = {lk[2] for pid, lk in look_sets().items() if pid in own and lk[2]}
+        # T-3873: then the scene's other people, row for row as PERSONS carries them (their looks keep
+        # their own basis, so `looks_basis` never fills them), and the scene needs no other table.
+        rows = {**own, **{k: v for k, v in out.items() if not own_table(drawn[k]) and drawn[k]['scene'] == scene}}
+        tables[path] = persons_text(rows, {**head, 'scene': scene, '_doc': head['_doc'] + f' This is the {scene} scene\'s own table, the only persons table that scene fetches (renderers/web/js/humans.js SCENE_PERSONS): its townspeople drawn only from data/humans/inside_{scene}.json, then every other person drawn in {scene}, whose rows the main table carries too (T-3873). A townsperson\'s age is their record\'s band; `looks_basis` is every townsperson\'s looks basis.'},
                                     {'looks_basis': ' '.join(sorted(bases))} if bases else None)
     return tables
 

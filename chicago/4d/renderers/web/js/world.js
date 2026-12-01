@@ -21,10 +21,18 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import {
+  cloudSkyUniforms, createSkyClouds, installCloudShade, SKY_UNIFORMS_GLSL, SKY_COMPOSITE_GLSL,
+} from './sky-clouds.js';
+import {
   gradeAt, resolveTime, minutesOf, isHorizonReference, publishDaylight, NIGHT_KEY, NIGHT_KEY_COLOR,
   NIGHT_KEY_AZIMUTH, NIGHT_KEY_ELEVATION, LOW_SUN_COLOR, NIGHT_SKY_ZENITH,
   NIGHT_SKY_HORIZON, TWILIGHT_GLOW, DUSK_SKY_ZENITH, DUSK_SKY_HORIZON,
+  SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH,
 } from './time-of-day.js';
+
+// T-3921: the clouds' shadows go into three's lit-material chunks before anything
+// compiles (sky-clouds.js installCloudShade; off until the clouds' first picture).
+installCloudShade();
 
 const DEG = Math.PI / 180;
 
@@ -723,12 +731,12 @@ export function createWorld({
   sky.material.uniforms.mieDirectionalG.value = 0.82;
   sky.material.uniforms.sunPosition.value.copy(dir).multiplyScalar(45000 * 0.9);
 
-  // No clouds. The vendored Sky ships an fbm cloud layer on by default
-  // (coverage 0.4) whose `time` uniform nothing in this renderer drives, so what
-  // it actually produces is one frozen noise field — an invented cloudscape over
-  // a specific hour of a specific day, held still. There is no weather record
-  // for 1 July 1835; drawing no clouds claims less than drawing those, so the
-  // layer is switched off rather than animated.
+  // The vendored Sky's own cloud layer stays off. It is an fbm field on by default
+  // (coverage 0.4) whose `time` uniform nothing here drives: one frozen flat noise
+  // field over a specific hour of a specific day. The clouds this sky draws are
+  // sky-clouds.js's (T-3900): a lit volume marched into a sky picture, composited
+  // below, recorded as liberty L-sky-clouds-3900 (there is no weather record for any
+  // scene's day, so they are a season's typical sky, never a claim about that one).
   sky.material.uniforms.cloudCoverage.value = 0.0;
   sky.material.uniforms.cloudDensity.value = 0.0;
 
@@ -755,6 +763,13 @@ export function createWorld({
   sky.material.uniforms.nightZenith = { value: new THREE.Vector3(...NIGHT_SKY_ZENITH) };
   sky.material.uniforms.nightHorizon = { value: new THREE.Vector3(...NIGHT_SKY_HORIZON) };
   sky.material.uniforms.twilightGlow = { value: new THREE.Vector3(...TWILIGHT_GLOW) };
+  // T-3921: how far the model's sunset term reads the SUN's air path (gradeAt lowSunSky).
+  sky.material.uniforms.lowSunSky = { value: 0 };
+  // T-3921: the sky's many-times-scattered light, opposite a low sun (gradeAt skyFloor).
+  sky.material.uniforms.floorHorizon = { value: new THREE.Vector3() };
+  sky.material.uniforms.floorZenith = { value: new THREE.Vector3() };
+  // Clouds (sky-clouds.js): off until their first picture is marched.
+  Object.assign(sky.material.uniforms, cloudSkyUniforms());
 
   const skyFrag = sky.material.fragmentShader;
   const declared = skyFrag.replace('uniform float time;', /* glsl */`uniform float time;
@@ -766,13 +781,34 @@ export function createWorld({
 		uniform float glowAmount;
 		uniform vec3 nightZenith;
 		uniform vec3 nightHorizon;
-		uniform vec3 twilightGlow;`);
+		uniform vec3 twilightGlow;
+		uniform float lowSunSky;
+		uniform vec3 floorHorizon;
+		uniform vec3 floorZenith;
+		${SKY_UNIFORMS_GLSL}`);
   // `direction` is the vendored shader's own view ray, already normalised, so
   // direction.y IS sin(elevation) and no trig is needed. Clamped at 0 because
   // the box is drawn below the horizon too and a negative elevation would run
   // the exponential the wrong way; the sliver of sky under the horizontal is
   // a tenth of a degree at eye height and the ground covers it.
-  const patched = declared.replace('gl_FragColor = vec4( texColor, 1.0 );', /* glsl */`
+  // T-3921 — the low-sun sky away from the sun. Preetham's sunset term multiplies the
+  // in-scatter by the extinction along the VIEW ray, which at a low sun turns every
+  // horizon ray but the sun's own red-black (blue gone, red 0.12 at 2° up): a navy to
+  // near-black sky opposite an 18:30 July sun. The light that reaches that air is
+  // reddened by the SUN's path, which is the same for every view; the larger of the
+  // two keeps the zenith as it was and lets the far horizon carry the sun's own pink.
+  // Weighted by lowSunSky, 0 from 14° up, so a daytime sky is unchanged to the bit.
+  const lowSunTerm = 'pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * Fex, vec3( 1.0 / 2.0 ) )';
+  const lowSunFixed = declared.replace(lowSunTerm, /* glsl */`pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * chiSunsetFex, vec3( 1.0 / 2.0 ) )`)
+    .replace('vec3 Lin = pow(', /* glsl */`float chiSunZen = acos( clamp( dot( up, vSunDirection ), 0.0, 1.0 ) );
+			float chiSunPath = 1.0 / ( cos( chiSunZen ) + 0.15 * pow( 93.885 - ( ( chiSunZen * 180.0 ) / pi ), -1.253 ) );
+			vec3 chiSunFex = exp( -( vBetaR * rayleighZenithLength + vBetaM * mieZenithLength ) * chiSunPath );
+			vec3 chiSunsetFex = mix( Fex, max( Fex, chiSunFex ), lowSunSky );
+			vec3 Lin = pow(`);
+  if (!lowSunFixed.includes('chiSunsetFex, vec3') || !lowSunFixed.includes('vec3 chiSunsetFex')) {
+    problems.push('world: the low-sun sky term could not be patched; the sky away from a low sun draws near-black');
+  }
+  const patched = lowSunFixed.replace('gl_FragColor = vec4( texColor, 1.0 );', /* glsl */`
 			// Restore the wavelength dependence Preetham's saturated (1 - Fex)
 			// term loses at the horizon. See HORIZON_RESTORE. Red and green only:
 			// the blue channel already matches the reference photograph.
@@ -788,7 +824,11 @@ export function createWorld({
 				/ max( length( chiDirH ) * length( chiSunH ), 1e-4 );
 			chiOut += nightAmount * mix( nightHorizon, nightZenith, sqrt( chiUp ) );
 			chiOut += glowAmount * twilightGlow * chiToward * chiToward * chiToward * exp( -chiUp * 6.0 );
-
+			// T-3921 — the sky's many-times-scattered light, which the single-scatter model
+			// leaves out and a low sun shows: strongest opposite the sun, paler to the horizon.
+			float chiAway = 0.4 + 0.6 * ( 0.5 - 0.5 * dot( direction, vSunDirection ) );
+			chiOut += chiAway * mix( floorHorizon, floorZenith, sqrt( chiUp ) );
+${SKY_COMPOSITE_GLSL}
 			gl_FragColor = vec4( chiOut, 1.0 );`);
   if (!patched.includes('nightAmount * mix')) {
     problems.push('world: the night sky could not be patched into the sky shader; night will draw a black sky');
@@ -801,7 +841,7 @@ export function createWorld({
   // one that actually broke rather than guessing.
   const lost = [];
   if (declared === skyFrag) lost.push('the exposure uniform (the sky will read as a white wash)');
-  if (patched === declared) lost.push('the horizon restore (the skyline will read grey, not blue)');
+  if (!patched.includes('chiOut')) lost.push('the horizon restore (the skyline will read grey, not blue)');
   if (lost.length) {
     const said = `world: the vendored Sky shader no longer carries ${lost.join(' or ')}`;
     problems.push(said);
@@ -941,15 +981,38 @@ export function createWorld({
   const bakeEnvironment = () => {
     const envScene = new THREE.Scene();
     const skyParent = sky.parent;
+    // The town is lit by the clear sky: the clouds are a picture over it, never a fill.
+    const cloudsOn = sky.material.uniforms.uCloudOn.value;
+    sky.material.uniforms.uCloudOn.value = 0;
     sky.material.uniforms.showSunDisc.value = false;
+    // Nor by the low-sun sky floor (T-3921): the fill's own collapse is envBoost's.
+    const floorH = sky.material.uniforms.floorHorizon.value.clone();
+    const floorZ = sky.material.uniforms.floorZenith.value.clone();
+    sky.material.uniforms.floorHorizon.value.set(0, 0, 0);
+    sky.material.uniforms.floorZenith.value.set(0, 0, 0);
     envScene.add(groundDome);
     envScene.add(sky);
     const rt = pmrem.fromScene(envScene);
     skyParent.add(sky);
     sky.material.uniforms.showSunDisc.value = true;
+    sky.material.uniforms.uCloudOn.value = cloudsOn;
+    sky.material.uniforms.floorHorizon.value.copy(floorH);
+    sky.material.uniforms.floorZenith.value.copy(floorZ);
     return rt;
   };
   let envRT = bakeEnvironment();
+
+  // Clouds (sky-clouds.js): marched into a sky picture on the first frame, relit with
+  // the sun. Null where WebGL2 is missing, and then the sky is the clear one.
+  let clouds = null;
+  try {
+    clouds = createSkyClouds({
+      renderer, sky, seed: String(sceneJson.target_date ?? ''), lowSpec, problems,
+    });
+  } catch (err) {
+    problems.push(`world: the clouds could not be made (${err?.message ?? err}); the sky stays clear`);
+    clouds = null;
+  }
 
   scene.environment = envRT.texture;
   scene.environmentIntensity = ENV_INTENSITY;
@@ -1004,6 +1067,8 @@ export function createWorld({
     texelM: (2 * half) / light.shadow.mapSize.x,
     /** R-BUG6. Whether `follow` quantises the box onto its own texel grid. */
     snapped: true,
+    /** T-3553: the visitor is carried; the box rides with them unquantised (`setCarried`). */
+    carried: false,
   };
 
   /**
@@ -1052,7 +1117,7 @@ export function createWorld({
   const snapCentre = new THREE.Vector3();
   function centreFor(position) {
     snapCentre.set(position.x, 0, position.z);
-    if (!shadowRig.snapped) return snapCentre;
+    if (!shadowRig.snapped || shadowRig.carried) return snapCentre;
     const texel = shadowRig.texelM;
     const e = snapCentre.dot(snapRight);
     const u = snapCentre.dot(snapUp);
@@ -1093,6 +1158,13 @@ export function createWorld({
     u.value = sceneSkyExposure;
     try { return fn(); } finally { u.value = held; }
   };
+  // The env bake and the haze sample read the clear sky (sky-clouds.js).
+  const withoutClouds = (fn) => {
+    const u = sky.material.uniforms.uCloudOn;
+    const held = u.value;
+    u.value = 0;
+    try { return fn(); } finally { u.value = held; }
+  };
   function applyGrade() {
     grade = gradeAt(sun.elevationDeg);
     sunDirection(sun.azimuthDeg, sun.elevationDeg, skySun);
@@ -1104,7 +1176,11 @@ export function createWorld({
     sky.material.uniforms.nightHorizon.value.set(...NIGHT_SKY_HORIZON)
       .lerp(new THREE.Vector3(...DUSK_SKY_HORIZON), grade.dusk);
     scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift();
+    sky.material.uniforms.lowSunSky.value = grade.lowSunSky;
+    sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
+    sky.material.uniforms.floorZenith.value.set(...SKY_FLOOR_ZENITH).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.skyExposure.value = sceneSkyExposure * skyHold();
+    clouds?.setSun({ dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure });
     if (grade.sunK > 0) {
       // A sun on the horizon is held a degree up for the shadow map: a light from
       // under the ground plane would cast every shadow through it.
@@ -1141,6 +1217,10 @@ export function createWorld({
 
   return {
     sky, light,
+    /** sky-clouds.js, or null. */
+    get clouds() { return clouds; },
+    /** Once a frame, before the draw: the clouds' re-projection and background march. */
+    updateClouds(camera, dt) { clouds?.update(camera, dt, skyHold()); },
     get sun() { return sun; },
     get direction() { return dir.clone(); },
     /** The sampled horizon sky, or null where the sampler could not read it. */
@@ -1275,6 +1355,25 @@ export function createWorld({
       light.updateMatrixWorld();
     },
     /**
+     * T-3553 (Kevin, 2026-12-01, aboard Nolan's wagon: "the horse leader and the top of the
+     * tails and part of the horses are jittery"). R-BUG6's lattice is anchored to the WORLD,
+     * which is right for everything that stands still. A visitor carried by a team, a saddle
+     * or a boat travels with the horses, the teamster and the wagon beside the eye, so those
+     * slide through the world's lattice at the team's pace: every shadow edge on them (a tail
+     * on a rump, a harness strap, a hat brim) is re-quantised to the next 11.7 cm texel (23.4
+     * cm on a phone) as they go, which is the jitter. Carried, the box rides with the visitor
+     * unquantised, so what travels with them holds still in the lattice and their shadows hold
+     * still on them; the street's own shadows, going by anyway, are the ones re-quantised.
+     * On foot the world-anchored lattice is back the next frame.
+     */
+    setCarried(on) {
+      const carried = !!on;
+      if (shadowRig.carried === carried) return false;
+      shadowRig.carried = carried;
+      light.shadow.needsUpdate = true;
+      return true;
+    },
+    /**
      * Harness only — R-BUG6's own liveness handle, and it exists for the reason
      * R-A1 wrote down: "the box did not move" passes identically on a rig that
      * quantises and on a rig whose `follow` is never called, so the gate takes
@@ -1337,7 +1436,7 @@ export function createWorld({
       old.dispose();
       // A scene's own hour is not necessarily the measured July 1835 timestamp.
       // Keep its guard exactly there; every other sky supplies its own haze.
-      ring = atCalibratedSky(() => sampleHorizonRing(renderer, sky, [], isHorizonReference(sunDate, sunTime))) ?? ring;
+      ring = atCalibratedSky(() => withoutClouds(() => sampleHorizonRing(renderer, sky, [], isHorizonReference(sunDate, sunTime)))) ?? ring;
       hazeSlot = -1;
       snapBasis();
       this.follow(lastFollow);

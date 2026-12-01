@@ -92,6 +92,15 @@ stop's first host, else the narrator) and each ending (the narrator). The app an
 both use that one function on the compiled jaunt the app loads, so what is voiced is exactly
 what the panel shows. Each script is keyed by the SHA-256 of its words.
 
+**Trims (T-3923).** The owner, 2026-11-30, had the Battle of Fort Dearborn's closing end before
+its last sentence (Wau-Bun and Quaife's "grave injustice") in every telling. New words would be
+voiced again, so `data/narration/trims.json` names, for each voiced telling, the clip of its old
+words and a time inside the pause before the cut sentence; `narrate_jaunts.mjs` makes the new
+words' clip by cutting that recording on a whole MP3 frame (`cutMp3`: no re-encoding; the ID3
+tag and the encoder's Info frame, whose counts would be stale, are dropped) and indexes it under
+the new words, at no ElevenLabs cost. A listed script is never sent to ElevenLabs: with no
+source clip in the index, the run skips it and says why.
+
 **Closing lines (T-3755).** The owner, 2026-11-26: "End each scene's narration with an invitation
 to proceed to the next stop or explore the current location. Vary the language ... do what you can
 to minimize [re-recording] so we save eleven labs tokens". Every stop also has an `onward` script:
@@ -248,6 +257,35 @@ standing together and chatting and not walking around aimlessly"*): two found at
 (`pairUp(a, b, s)`: their work or round waits, then resumes), or are not voiced; a day's chat
 still walking its last steps is not listed; and a talk stops the moment either sets off walking.
 
+### 1871 and the Great Fire heard — T-3865 (2026-11-29)
+
+The owner asked for "a lot of distance based ambiance, like the sound of fire lots of background
+street talk and horses noise" in 1871 before and during the fire, music of its own for each 1871
+roam, and sound for the burnt district after. `renderers/web/js/city-audio.js` (on the ambience
+bus, created by `recorded-audio.js`) reads `environment.city1871` from `main.js` four times a
+second; every voice is owned by something the scene draws:
+
+| Layer | Recording (CC0, Freesound) | Owned by |
+|---|---|---|
+| Fire roar | `fire-roar-1871` (7778, a layered house fire) | `city-fire.js` `heard`: the nearest six buildings alight plus the rest of the district, saturating; top falls with distance |
+| Fire crackle | `wood-fire` (the library's campfire) | the nearest building alight, within 45 m |
+| Smoulder | `wood-fire`, quieter, lowpassed at 2.5 kHz | the nearest ruin still glowing or smoking (`heard` `smoulder`) or coal heap alight (`api.postFire.coalHeaps`) |
+| Street talk | `crowd-walla-1871` (craigsmith, a large outdoor picnic walla) | people drawn within 40 m (figures outdoors, `crowd.js` `heard`, `api.postFire.people`); a third of it on the fire night away from the front |
+| Shouting | `crowd-panic-1871` (IENBA, a performed panic) | the fire night, within 160 m of the front |
+| Court House bell | `bell-strike-1871` (craigsmith, one strike) | Box 342 from 9:28 pm, rung steadily from 10 until 1:30 am |
+| Open wind | `wind-open-1871` (tbsound101, Lincolnshire farmland) | the fire night's gale and the burnt district; not before the fire |
+| Teams | `horse-harness`, `wood-wagon`, `horse-walking` | the thirteen 1871 driven teams, at 1871's season dates and the fire night |
+| River | the river loop | the 1871 river lines (`river_line` water zones) |
+| Falls (T-3891) | `wall-fall-1871`, `frame-fall-1871`, `chimney-fall-1871`, `roof-whoosh-1871` (one-shots, not loops) | `city-fire.js` `heard().falls`: each roof, wall section and chimney drawn falling (`fire-collapse.js`), within each recording's reach (300 to 700 m), at most four at once (a near fall takes a faint one's voice), pitch varied by piece |
+
+Five loops at most and 16 MiB decoded (`CITY_AUDIO_LIMITS`). Each roam's bed comes from the
+jaunts' score by `data/music/roams.json` → `catalog.roam_score` (`recorded-audio.js`
+`roamCueFor`): the city bed before the fire, the fire's rising, inferno and ruins cues by the fire
+clock, the ruins cue in the burnt district; a jaunt's own cue always wins. Levels and the bell's
+pattern are listening choices (liberty L-city-audio-1871-3865). Tests:
+`node --test tools/test_city_audio_1871.mjs`. Falls: `node tools/test_fire_collapse.mjs`.
+Not yet heard: steam fire engines (T-3830), salvage crews' tools.
+
 ## Generated music trials (T-3710)
 
 The owner (2026-11-20) wanted to hear what generated period music might sound like, without
@@ -266,6 +304,14 @@ nothing it makes is played by the app.
   run's `music-takes` artifact with fal's receipt; hosted deliveries go to the media host as
   `media/<sha256>.<ext>` and are verified there. Clear `cues` after a run: every change to the
   file runs it again, including the merge into dev.
+- **Keeping takes (T-3889).** A session cannot download a run's artifact, so the workflow takes
+  the owner's chosen takes in itself: `make.json` `keep` (`{"run": <id>, "files": {"<take>":
+  "<original name>"}}`) reads that run's `music-takes` back and commits the files, and fal's
+  receipt as `receipts/run-<id>.json`, under `assets/audio/originals/score-v1/` on the pushed
+  branch (never main), without making anything again. Clear `keep` after.
+- **The time portal (T-3889).** The arrival's trip has five cues of its own (`portal-*`, one per
+  stretch of years, `js/transit-music.js`), encoded with the jaunts' cues as seamless loops at
+  -20 LUFS, since no voice sits over them.
 - **Plan first.** `node tools/fal_music.mjs --plan` lists every clip and its list price
   (read from each model's `https://fal.ai/models/<id>/llms.txt` on 2026-11-20; three cues on
   four models is $2.75). `--make --out DIR` refuses a run over `--max-usd` (default $5).
@@ -322,6 +368,36 @@ nothing it makes is played by the app.
   build_jaunt_music.py lists what a scene may borrow from another era: now only Remembrance
   for 1871. A rebuild keeps every unchanged cue's row and bytes, so hosted deliveries stand;
   new deliveries are hosted by the music workflow's `host` list.
+- **Openings and closings that bookend a jaunt (T-3923, 2026-11-30).** The owner: "opening and
+  closing music that is more engaging and cross fades into background jaunt music", music
+  "coming in and then fading out towards the end of the jaunt" so it feels complete. Both come
+  from score set v1's four era overtures (`10-overture-<era>.mp3`, selected 2026-11-20, never in
+  the app before): each starts with the fixed Portage fanfare cut from the owner's recording
+  (0-17.0 s, the same in all four) and goes on into its era's own development to a full close.
+  Every jaunt, the battle and the Great Fire included, OPENS on `overture-<era>` (the first
+  23 s, its last 6 s faded) and CLOSES on `finale-<era>` (17.0 s to the end, about 40 s); the
+  battle, the fire and the 1871 jaunts that end at the fire keep Remembrance as their close.
+  These cues are `score_statement`s (build_jaunt_music.py STATEMENTS; prepare_audio.py `cut`,
+  loudness matched on the kept span, -19 LUFS against the beds' -23). The player decodes a
+  statement and plays it from a buffer on the music bus beside the streamed element, so the two
+  truly overlap (`recorded-audio.js § STATEMENT`): the element fades out under a statement over
+  6 s, the bed rises under an opening's last 6 s, and a closing statement waits under the bed
+  while the closing scene's last words are spoken, then swells in over 3 s on Outing complete
+  and plays to its final chord, never cut (closing the card keeps it; the playlist waits). An
+  opening still sounding ends with its outing. A statement over 24 MiB decoded, or one that
+  cannot be decoded, streams on the element as cues always have. Nothing new was generated.
+  Round 2, the owner the same evening: "have the music start toward the end faded under as a
+  bed during the closing maybe 20 seconds ... then the closing themes can continue at full
+  background volume, and when you hit end they fade instead of cutting ... music should always
+  fade in and out". The closing statement now begins `STATEMENT.under_s` (20 s) before the
+  closing scene's last words are done (sound.js hands the engine `jaunt.left`, from the ending's
+  voice or the closing clock's reading time, main.js `jauntClosingLeft`), rising over 8 s to a
+  bed's level (`under` 0.63: -4 dB, the statements' -19 LUFS against the beds' -23) while the
+  bed fades out under it; it swells to its lead over 3 s when the words are done. Ending the
+  jaunt while it is still under fades it away over 4 s (`end_s`); after the words it still plays
+  to its close. And the element never starts or stops dead (`MUSIC_FADE`): every cue or track
+  change fades out over 3 s and the next rises over 3 s; music turned off and a change of year
+  fade it away over 3 s before it is released.
 
 ## Implemented foundation
 

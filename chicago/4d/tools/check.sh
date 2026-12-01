@@ -297,6 +297,12 @@ step "Crash-aware boot: a dead session steps down once, a lost context reloads a
   node tools/test_crash_guard.mjs
 step "The sign-in gate asks only where it is switched on, never locks a visitor out, and writes only what its Firestore rules allow (T-3576)" \
   node tools/test_sign_in.mjs
+step "Archive and reports: the nightly backup is locked, lists itself and restores only what is missing; the weekly report counts what the console counts; an import asks first and never takes a right away" \
+  node tools/test_console_archive.mjs
+step "The management console merges people, counts, exports and checks health as it shows them, runs on the untouched Polecat Shell, and asks before every change" \
+  node tools/test_console.mjs
+step "Console Control: a block is refused at the gate and the starter (failing open), only the owner deletes a person's data or blocks an admin, and every change is logged (console phase 2)" \
+  node tools/test_console_control.mjs
 step "Cloud save merges two browsers without dropping an entry, stays offline-safe, writes only what its rule allows, and a lesson stays inside the free tier (T-3777)" \
   node tools/test_cloud_save.mjs
 step "Classes: join codes read clearly, every write is its rule's fields, a class runs make to close without leaking a classmate's work, and no grade appears (T-3778)" \
@@ -345,6 +351,8 @@ step "Settings lays out Display, Machine, Performance with Auto, Sound, Units an
   node tools/test_settings_app.mjs
 step "The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)" \
   node tools/test_sound_keys.mjs
+step "The map's ring: the heading pill on the face's rim, every key in a slot hugging the face in the visitor's order, a second orbit when the first is full, Sound on it, a context key hidden or dimmed, words in both languages (T-3939)" \
+  node tools/test_instrument_ring.mjs
 step "Recorded audio: era isolation, terrain water types, silent defaults, bounded memory, stale requests, mute and hidden-tab cleanup (T-3532)" \
   node tools/test_sound.mjs
 step "Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)" \
@@ -357,6 +365,8 @@ step "Dated habitat audio qualifies real fauna, leaves silence and bounds voices
   node tools/test_habitat_audio.mjs
 step "Recorded transport follows moving dated actors with bounded spatial voices and mute cleanup (T-3544)" \
   node tools/test_transport_audio.mjs
+step "1871 heard: the fire by distance on its clock, the crowd, the Court House bell, the teams, the river, the ruins and each roam's bed (T-3865)" \
+  node --test tools/test_city_audio_1871.mjs
 step "1812 nature follows actual seasonal habitats with sparse wildlife and cold-season silence (T-3551)" \
   node tools/test_habitat_audio_1812.mjs
 step "1904 nature sounds perch in the parkway elms by season: robins, afternoon cicadas, dusk crickets, silent winter (T-3585)" \
@@ -436,6 +446,10 @@ step "Field notebook preserves evidence and notes, bounds storage, and reports f
   node tools/test_field_notebook.mjs
 step "A teacher's route travels whole in one bounded link or file, degrades with a message, and shows the teacher's words as text (T-3672)" \
   node tools/test_teacher_route.mjs
+step "Share with a class: Google Classroom, Teams, or a link for Canvas or Schoology, only an http(s) link and its title" \
+  node tools/test_share_class.mjs
+step "Ask your own question answers only with the person's record, word for word, or says the record does not say (T-3929)" \
+  node tools/test_own_question.mjs
 step "Jaunt reflections use only cited visited claims across all reading bands (T-3656)" \
   node tools/test_jaunt_understanding.mjs
 step "Make your case: every case table row uses its telling's cited claims, refuses gaps, saves only on request (T-3663, T-3678)" \
@@ -448,6 +462,10 @@ step "Watch a block grow shows each year only the buildings recorded standing by
   node tools/check_block_grow.mjs
 step "Browser magnification preserves viewport size and independent movement and look controls (T-3658)" \
   node tools/test_viewport_accessibility.mjs
+step "A lifted thumb always stops the phone's stick, even when the browser loses its pointer end, and a new thumb clears a latched stick (T-3899)" \
+  node tools/test_touch_release.mjs
+step "A person card the visitor walks into never covers a screen they opened, and on a phone a pull down or its close key puts it away (T-3553, Kevin 2026-11-30)" \
+  node tools/test_walkup_card.mjs
 step "Focused menus own arrows and Space while world controls and card closing remain available (T-3658)" \
   node tools/test_keyboard_ownership.mjs
 step "People met and places found count only talks and footsteps in town, per year, bounded and local (T-3673)" \
@@ -537,6 +555,10 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
+step "1871 outer street trees: the packed rows decode, the canopy hands its nearest trees to the wood's pool, draws the wood's own crowns, and goes bare where the fire has been (T-3885)" \
+  node tools/test_street_canopy_t3885.mjs
+step "A Season chosen in town re-grows the woods, parkway trees and front yards on the in-town 40 ms budget (T-3867)" \
+  node tools/test_season_regrow_budget.mjs
 step "a visitor walks into Fort Dearborn through a gate Interact opens, 1835 and 1812 (T-3319)" \
   node tools/test_fort_gates.mjs
 step "a goal nobody can walk to is refused at once, and only such a goal (T-3695)" \
@@ -795,6 +817,10 @@ step "The vessels' rows are what their layer writes: the 1835 schooners of the M
   python3 tools/lay_vessels.py --check
 step "Every vessel kind builds and rigs, the boom clears the helmsman, the helm's rule stops a schooner at a pier, the draw and the bank, crews' vessels sail by day, rest at night and lie up in winter, and the visitor takes the helm and goes ashore (T-3612)" \
   node tools/test_vessels.mjs
+step "The 1871 port's vessels are what their layer writes: at the quays, in the outer basin and the offing, clear of bridges, piers and each other, the nine losses Andreas names on burnt quays (T-3877)" \
+  python3 tools/lay_fleet_1871.py --check
+step "Every 1871 vessel template builds near and far within budget; the fleet moves by day, rests at night, lies up in winter, burns its named losses and tows off the rest on the fire clock (T-3877)" \
+  node tools/test_fleet_1871.mjs
 step "A seated driver breathes, looks round and holds his reins, bounded and deterministic, on the real 1904 driver (T-1790)" \
   node tools/test_driver_life.mjs
 step "People on foot breathe, shift weight with feet planted, look at a close visitor and blink irregularly, bounded and deterministic (T-3402)" \
@@ -821,6 +847,12 @@ step "The Great Fire in free roam: a clock from before the barn catches to the f
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
   node tools/test_fire_scenes.mjs
+step "The burnt district after the Great Fire in free roam: a day clock from Tuesday to Friday, the places in English and Spanish, a mile of coal heaps alight in the burnt South Division, Kerfoot's shanty in Washington Street, the ruins cold and weathered, the burnt streets walked both ways by sightseers and the salvaging, men meeting, gazers, the shanty's gathering, fewer on a phone (T-3863)" \
+  node tools/test_after_fire.mjs
+step "The time navigator: the year chip reads year, date and time and opens it; one clock held by a jaunt, a fire roam or the visitor, run at the fire clock's speeds and relit as it runs, a jaunt's stops its timeline, Other years through Jump, words in English and Spanish (T-3893)" \
+  node tools/test_time_nav.mjs
+step "The Great Fire's buildings come down in pieces: a frame house's roof falls in before its walls go, section by section a face at a time inside the fire file's fall window, two in five chimneys drop after; a stone or brick block's roof falls in, its walls thrown down only where the fire file throws them and its whole shells kept; the shader cuts the sections the pieces show; every kit's walls, roof and chimney read; a wall goes over in a second or two and is heard once, brick breaks to rubble, a roof drops with a whoosh, the pool holds by detail (T-3891)" \
+  node tools/test_fire_collapse.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
@@ -869,6 +901,8 @@ step "No two 1812 townspeople dressed alike; each hat made for its wearer's head
   node tools/test_human_town_dress.mjs
 step "Every Prairie Avenue lady her own dress, trims and hat for summer, spring/fall and winter, none alike, from the finery sources; the cook's print and check, and 1812's calico, checks and stripes, drawn at their recorded mean colour, in the one cloth program (T-3553)" \
   node tools/test_human_finery.mjs
+step "Every man his own coat cut, cloth, shirt, tie, waistcoat, trousers and hat, dealt by his id from the menswear sources; recorded and chosen dress kept; sack coats cut at the hip and the lapel silk split from the tie (T-3553)" \
+  node tools/test_human_menswear.mjs
 step "People on foot walk heel to toe at a real pace and stride, the stance foot planted, the pelvis turning and rising over it, deterministic across LOD swaps; a child at a child's pace and stride, never on its knees, even nudged aside (T-3472, T-3520, T-3529)" \
   node tools/test_human_gait.mjs
 step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
@@ -893,6 +927,8 @@ step "The 1904 lady's skirt is close at the hips and flares from the knee, with 
   node tools/test_human_gown.mjs
 step "Clothing preparation preserves nearest points and releases loader scratch while retaining live assets (T-3747 integration)" \
   node tools/test_human_preparation_memory.mjs
+step "Clothes are worked as cloth in background workers on a computer, the same passes in the same order as the page, laid onto the page's parse exactly, and the page works any source a worker cannot (T-3553)" \
+  node tools/test_human_cloth_worker.mjs
 step "Clothes hang, lie and are trimmed as cloth at load: nothing under shows through more than drawn, standing or striding; John J. Glessner's coat has its lapels, collar, front buttons and seams, the lapels off his shoulders; a lady's collar under her chin; skin rows whole, every step short (T-3553)" \
   node tools/test_human_drape.mjs
 step "Each man of the 1812 garrison has his own complexion, hair, eyes and height from the period's registers, drawn on clones, on his card with a stand-in portrait (T-3491)" \
@@ -924,8 +960,12 @@ step "Where a person's hair stands out of their skin the near levels draw it fin
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
+step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
+  node tools/test_human_expression.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
+step "Scalp undercoats follow their strand palette without changing skin, hairlines or source assets (T-3905)" \
+  node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
@@ -934,6 +974,8 @@ step "The shared body-and-face kit reproduces from its pinned MakeHuman targets,
   python3 tools/human_variation_kit.py --check
 step "Every person gets their own face, height and build: no two of 400 alike, a seated driver's face only, clothes outside the skin, LODs agree (T-3412)" \
   node tools/test_human_variation.mjs
+step "A year with its own persons table fetches it alone: it carries every row the main table files under that year, so 1835's first visit never downloads 1812's and 1904's people (T-3873)" \
+  node tools/test_scene_persons_table.mjs
 step "A named resident's face fitted to a cited portrait reproduces from its marks, and the card's still is of this fit (T-3413)" \
   python3 tools/fit_portrait_face.py --check
 step "A pictured stand-in's skin, hair and eyes sheet is the bytes its record names, laid out as the app reads it, under a liberty and a source cleared for use as a texture (T-3553)" \
@@ -1472,6 +1514,17 @@ step "the 1871 house numbers are each building's own record's reading, on its fr
   python3 tools/place_1871_house_numbers.py --check
 selftest "the 1871 house-number check refuses an unread number, a context front's, a sourceless one, an attested unpictured form, a duplicate, a letter and foot-tall figures (T-3738)" \
   python3 tools/place_1871_house_numbers.py --self-test
+
+# T-3906. ...and the street names on the corner lamps of both years: the city put them on the lamps
+# (the 1865 ordinance, the 1871 Board of Public Works report, the 1881 and 1905 codes), so every corner
+# lamp whose own street the data can tell carries its two names; the file is what the tool writes, and
+# the bands read left to right on the right panes.
+step "the street names on the 1871 and 1904 corner lamps are what the tool letters (T-3906)" \
+  python3 tools/lay_street_signs.py --check
+selftest "the street-sign check refuses a mid-block lamp lettered, a lamp lettered twice, one name both ways, a lower-case sign, an unknown source and most corners unlettered (T-3906)" \
+  python3 tools/lay_street_signs.py --self-test
+step "the street names read left to right on the panes facing the cross street, in one atlas (T-3906)" \
+  node tools/test_street_signs.mjs
 
 # T-3488. ...and the back and side yards behind them: a back door and its steps on each house's
 # rear wall, a paved terrace at their foot, walks to the coach house, the alley and the front, drying
@@ -2273,10 +2326,10 @@ selftest "…and a lifted picket, a 6 mm rail, a curb across the gate, a one-hin
 # solid footprint stands across. The 1600 and 1700 blocks' houses that fail it today are in its
 # PENDING list, each naming the lane that fixes it (T-3204, T-3205); a pending house that passes
 # fails the gate until it is taken out.
-step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the walker can follow (T-3206)" \
+step "every worked 1904 house has a walk from the public walk to its door, through an opening, that the walker can follow and that stands clear of the lawn (T-3206, T-3883)" \
   python3 tools/check_house_walks.py --check
 
-selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint across it, a coping run across it and a stale PENDING entry are each refused" \
+selftest "…and no walk, a fence with no gate on the walk, a walk short of the public walk, a footprint across it, a coping run across it, ground through its flags and a stale PENDING entry are each refused" \
   python3 tools/check_house_walks.py --self-test
 
 # T-2320. ...and what stands at the back of the lot. The K12 kit's parts are sized in
@@ -4955,6 +5008,16 @@ selftest "…and its own assertions still fire when broken" \
 step "context landmarks rebuild from their research file, clear of the streets (T-3859)" \
   python3 tools/build_landmarks.py --check
 
+# T-3887: the 1871 river tunnels, the Lake Tunnel and the crib are laid by
+# tools/build_tunnels_1871.py from data/tunnels/research.json on the 1870 plan (a portal too
+# shallow for its arch, a cut that leaves no roadway, a crib ashore or a source not on disk
+# fails), and walked as tunnels-1871-walk.js walks them: down a ramp, under the river, out to
+# the crib and back, kept off the railings from the street.
+step "1871 river tunnels, Lake Tunnel and crib rebuild from their research file (T-3887)" \
+  python3 tools/build_tunnels_1871.py --check
+step "1871 tunnels walk: ramps, covered ways, cages, the tunnel railway, the crib's deck, the fire night's crowd (T-3887)" \
+  node tools/test_tunnels_1871.mjs
+
 # The renderer reads the sidecars and never the dataset, which only keeps the
 # walkthrough and the archive together if a record edited without a recompile is
 # a failure here rather than a discovery on the deployed site.
@@ -4980,14 +5043,23 @@ step "1869 harbor relative traces retain their verified raster and unregistered 
 step "1871 portable period kit is reproducible" \
   python3 generators/city_context_emit.py --check
 
+# T-3896: when it is not, tools/explain_1871_emit.py names the meshes and the first vertex
+# that moved, so a red on a runner the sandboxes cannot reproduce says where to look.
 step "1871 city, infrastructure and terrain are reproducible" \
-  python3 generators/city_1871_emit.py --check
+  bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 
 # T-3686. The 1871 streetscape (owner, 2026-11-21): the lamps, telegraph poles and wires and
 # hitching posts on the walks, and the street trees on the house streets, are laid from the
 # city above; the committed files are what the tool writes, item for item.
 step "1871 street furniture and street trees re-lay from the city (T-3686)" \
   python3 tools/lay_1871_street_furniture.py --check
+
+# T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
+# and furniture all over the city is missing"): every house's fences, yards, outbuildings,
+# gardens, rigs and alley are laid from the city above and its households; the committed file
+# is what the tool writes, and none of it stands on a building or a named structure.
+step "1871 house lots re-lay from the city and its households (T-3895)" \
+  python3 tools/lay_1871_lots.py --check
 
 # T-3805: the street dress round the jaunt stops is laid clear of doorways, board crossings,
 # carriage ways and the walk's through-path; the furniture check refuses each of those.
@@ -5156,6 +5228,12 @@ step "launch access: rights by email, owner-only admin, the Admin panel's import
 # the budget; the machine scripts parse and gate the stream by the session's token.
 step "cloud play starter: tokens, rights, the machine, hours cap, budget stop (T-3793..T-3795)" \
   node tools/test_stream_starter.mjs
+
+# Console phase 3 (Cost and keys): the starter's admin calls answer admins only, list and stop
+# every machine on every cloud, sum the ledgers and hold the settings in range; the key register
+# keeps names and dates only (the page and the rules refuse anything like a key); bills add up.
+step "console cost and keys: starter admin calls, settings, key register, bills (console phase 3)" \
+  node tools/test_console_costs.mjs
 
 # Cloud play looks by dragging (?look=drag): a streamed browser cannot pass the pointer lock to
 # the player's own, so the left button held turns the view and a plain click stays a click.
@@ -9169,6 +9247,11 @@ selftest "…and each planted fault (no grade, no source, an invented source, to
   python3 tools/check_timestream.py --self-test
 step "time-stream: shown only as the ticker passes, about 2 s each, 3 fast and 8 slow, once each (T-2611)" \
   node tools/test_time_stream.mjs
+# T-3889. The arrival as a time portal: the ticker's year sets the portal's era colours, the
+# stream's NOW row and the era themes from the score (opt-in, held against a fast trip's
+# stutter, let go on landing); a passed caption moves onto the tape, so there is one stream.
+step "time portal: era colours and themes off the ticker, one stream, opt-in music (T-3889)" \
+  node tools/test_time_portal.mjs
 # T-2612. The arrival telemetry: YEARS TO GO, the four lamps named for what a visitor sees
 # (STREETS, BUILDINGS, TREES, PEOPLE) on the real boot phases, and the log's lines from the
 # destination's deck — held against the real boot controller for all three destinations.
@@ -9346,6 +9429,18 @@ step "Actual Charles MASTER and canonical WEB metadata retain exact glTF default
 
 step "Charles immutable inputs require the exact recipe/tree and trusted promisor before any acquisition (T-1789)" \
   node tools/test_human_charles_coat_inputs.mjs --check
+
+# T-3931–T-3933: costly landmark fitting is an operator action, never a visitor
+# boot task. These checks exercise the producer/HTTP boundary, actual decoding
+# contracts, real head geometry ownership and exact anonymous-instance lifetime.
+step "Six-view preparation preserves originals, rights, crops, smile metadata and atomic fitted output (T-3931)" \
+  python3 tools/test_photo_template.py
+step "Fitted face imports validate hashes, decoded bounds and a bounded device vault across all four years (T-3932)" \
+  node tools/test_photo_template.mjs
+step "Imported head geometry, textures and asynchronous actor leases retire without changing shared sources (T-3932)" \
+  node tools/test_photo_appearance.mjs
+step "Local face previews preserve historical identities and restore exact unnamed instances or period extras (T-3933)" \
+  node tools/test_photo_town_preview.mjs
 
 check_summary
 exit $CHECK_FAILED

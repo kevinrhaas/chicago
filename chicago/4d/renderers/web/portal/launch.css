@@ -197,7 +197,11 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 @media (max-width:520px){.admin-people li{grid-template-columns:minmax(0,1fr)}.admin-people .acts{grid-column:1;grid-row:auto;margin-top:6px}}
 
 /* The jump. */
-.launching{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--page);color:var(--screen-ink);font-family:var(--font-mono);animation:fadein .35s ease both}
+/* T-3889: the veil is the time portal itself (walk/css/time-portal.css), opening from the chosen
+   tile; the year and the line ride on it, as they do on the arrival's far side. */
+.launching{position:fixed;inset:0;z-index:50;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#010105;color:var(--screen-ink);font-family:var(--font-mono);text-shadow:0 0 18px rgba(0,0,0,.7)}
+.launching .launching-year{color:#fff;mix-blend-mode:screen;text-shadow:0 0 30px color-mix(in srgb,var(--accent) 60%,transparent);animation:launching-year 1s cubic-bezier(.2,.8,.25,1) both}
+@keyframes launching-year{from{opacity:0;transform:scale(.6);letter-spacing:.1em}}
 .launching[hidden]{display:none}
 .launching-eyebrow{margin:0;font-size:11px;letter-spacing:.24em}
 .launching-year{margin:0;font:var(--display-weight) clamp(96px,20vw,220px)/1 var(--font-display);letter-spacing:-.05em;color:var(--ink)}
@@ -237,3 +241,28 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* T-3884: cloud play asks first. A terse status line, the cost in plain words, this computer's
+   reading, then two ways on: Play here (free) or the cloud. The lead way carries the accent. */
+.cloud-ask{width:min(480px,calc(100% - 24px))}
+.cloud-ask .sheet-body{gap:12px}
+.ask-status{margin:0;font:500 12px/1.4 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lamp)}
+.ask-status[data-kind="good"]{color:var(--screen-ink)}
+.ask-text{margin:0;font-size:14.5px;line-height:1.5}
+.ask-sub{margin:0;font-size:12.5px;color:var(--ink-dim)}
+.ask-device{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--screen-ink) 30%,var(--edge));border-radius:var(--r-control);background:color-mix(in srgb,var(--screen) 88%,transparent);color:var(--screen-ink);font:400 12px/1.45 var(--font-mono)}
+.ask-device span{display:grid;gap:2px;min-width:0}
+.ask-device b{font-weight:500;letter-spacing:.06em;overflow-wrap:anywhere}
+.ask-device small{font-size:11.5px;opacity:.85}
+.ask-device[data-kind="lower"] small,.ask-device[data-kind="cloud"] small,.ask-device[data-kind="blocked"] small{color:var(--lamp);opacity:1}
+.ask-acts{display:grid;gap:8px;margin-top:4px}
+.ask-acts .depart{font:inherit;background:transparent;border:1px solid var(--edge-strong);color:var(--ink)}
+.ask-acts .depart b,.ask-acts .depart small{white-space:normal}
+.ask-acts .depart small{color:var(--ink-dim)}
+.ask-acts .depart svg{color:var(--accent)}
+.ask-acts .depart:hover{border-color:var(--accent)}
+.ask-acts .depart.is-lead{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ask-acts .depart.is-lead svg{color:currentColor}
+.ask-acts .depart.is-lead small{color:color-mix(in srgb,var(--accent-ink) 72%,transparent)}
+.ask-acts .depart:disabled{opacity:.6;cursor:progress}
+.ask-device[hidden]{display:none}

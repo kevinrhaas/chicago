@@ -91,7 +91,8 @@ export async function loadVariationKit(base, fetchImpl = fetch) {
       }catch{/* Keep the child's existing appearance if its own source library fails. */}
       const portraitsOff=typeof location!=='undefined'&&new URLSearchParams(location.search).get('personPhotos')==='off';
       if(!portraitsOff)try{
-        const url=new URL('photo_faces/historical/review.json',jsonURL),r=await fetchImpl(url);
+        // T-3872: the portraits' runtime.json too (photo_face_runtime.mjs); the card keeps the review.
+        const url=new URL('photo_faces/historical/runtime.json',jsonURL),r=await fetchImpl(url);
         if(r.ok)attachPhotoPortraits(kit,await r.json(),url);
       }catch{/* A missing personal photograph never substitutes another person's face. */}
     }
@@ -380,6 +381,22 @@ export function personVariation({ kit, key, record = null, assetId = null, scene
     for (const a of kit.axes) if (a.draw_as === k && !a.drive) values[a.id] = values[k];
   }
   const face = record?.face;
+  const photoTemplate = /^[a-f0-9]{64}$/.test(record?.photo_template ?? '') ? record.photo_template : null;
+  if (photoTemplate) {
+    // The offline fitter starts on the calibration body's bias and adds these
+    // five priors; it does not seed a new neck/build for each preview identity.
+    // Preserve that composition when the same file wears another period outfit.
+    const calibration = kit.header.assets?.[record.skin_of] ?? {};
+    for (const k of ['weight', 'muscle', 'belly', 'neck_width', 'double_chin']) {
+      if (!(k in values)) continue;
+      const prior = Number.isFinite(looks?.build?.[k]) ? looks.build[k] : 0;
+      values[k] = clip(calibration.face_bias?.[k] ?? 0, -L, L) + clip(prior, -L, L);
+      for (const a of kit.axes) if (a.draw_as === k && !a.drive) values[a.id] = values[k];
+    }
+    // Carriage is a posture draw, absent from the fitted rest head. Animation
+    // still supplies pose; a different preview ID must not refit the lower head.
+    if ('carriage' in values) values.carriage = 0;
+  }
   if (face?.values) {
     for (const [k, v] of Object.entries(face.values)) {
       if (k === 'height') height = v;
@@ -422,9 +439,12 @@ export function personVariation({ kit, key, record = null, assetId = null, scene
   // left the face looking pasted on. Correct the reference/actual body ratio too
   // (a coachman may wear the same face seated and on foot).
   const even = colourPhoto ? photo.body_gain.map((v,i)=>v*(referenceBody?.gain[i]??1)/(actualBody?.gain[i]??1))
-    : ownSkin ? null : skinEven(kit, assetId, record?.skin_of ?? null);
+    : ownSkin ? (photoTemplate ? skinEven(kit, assetId, record?.skin_of ?? null) : null) : skinEven(kit, assetId, record?.skin_of ?? null);
   const balancedEven = (even ?? [1, 1, 1]).map((v, i) => v * balance[i]);
-  return { key, assetId, sex: record?.sex ?? asset.sex ?? 'male', age, height, values, option,
+  // Imported appearances have their own immutable revision. Keep the deterministic
+  // draw above on the original identity; never reuse an older uploaded head's fit.
+  return { key: photoTemplate ? `${key}|photo:${photoTemplate}:${record.photo_template_tier ?? 'light'}` : key,
+    photoTemplate, assetId, sex: record?.sex ?? asset.sex ?? 'male', age, height, values, option,
     photoFace: photoLib ? { ...photo, customize_colour:!!record?.visitor } : null,
     trace: face?.trace ?? null, grade: face?.grade ?? 'reconstructed', sceneYear,
     // T-3553: a standing collar worn lower on the neck than the body's own (`dress.collar`).
@@ -671,6 +691,30 @@ function quantised(attr, values) {
 }
 
 const variants = new WeakMap();   // source geometry -> Map(variation key -> variant geometry)
+// Uploaded heads belong to their actors, rather than this page-long shared cache.
+// They borrow source attributes; detach those before retiring their own buffers.
+const privateSources = new WeakMap();
+
+export function disposePrivateVariations(scene) {
+  const own = scene?.userData?.chiPrivatePhotoGeometries;
+  if (!own) return 0;
+  let count = 0;
+  for (const g of own) {
+    const src = privateSources.get(g);
+    if (!src) continue;
+    privateSources.delete(g);
+    if (g.index === src.index) g.setIndex(null);
+    for (const [name, a] of Object.entries(g.attributes)) if (a === src.attributes[name]) g.deleteAttribute(name);
+    const borrowed = new Set(Object.values(src.morphAttributes ?? {}).flat());
+    g.morphAttributes = Object.fromEntries(Object.entries(g.morphAttributes ?? {})
+      .map(([name, a]) => [name, a.filter((v) => !borrowed.has(v))]));
+    g.dispose(); // also releases fine/teeth derivatives through their existing listeners
+    count++;
+  }
+  own.clear();
+  delete scene.userData.chiPrivatePhotoGeometries;
+  return count;
+}
 
 /** Free every variant made of these source geometries (call before disposing the source). */
 export function disposeVariants(geometries) {
@@ -973,6 +1017,8 @@ export function applyVariation(scene, kit, variation, options) {
  */
 export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } = {}) {
   if (!kit || !variation || scope === 'none') return null;
+  const privatePhoto = !!variation.photoTemplate;
+  if (privatePhoto) scene.userData.chiPrivatePhoto = true;
   // T-3553: the skin sheet goes with the fitted face, at every level of detail (human-skin.js reads it).
   const like = likenessSkin(kit, variation);
   if (like) scene.userData.chiLikenessSkin = like;
@@ -980,7 +1026,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
   else if (variation.lib) scene.userData.chiFaceSkin = variation.lib;
   if (variation.photoFace) scene.userData.chiPhotoFace = variation.photoFace;
   // ...and the skin of the body they wear on every body they are drawn on (skinEven).
-  if (!like && variation.even) scene.userData.chiSkinEven = variation.even.slice();
+  if (variation.even && (!like || privatePhoto)) scene.userData.chiSkinEven = variation.even.slice();
   // ...and who this is (a person's id, or an unnamed figure's own): human-skin.js draws an
   // unnamed figure's teeth and the run of its talk by it, so two strangers differ.
   if (typeof variation.key === 'string') scene.userData.chiVariationKey = variation.key;
@@ -997,7 +1043,14 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
   let grin;
   const smile = () => (grin === undefined ? (grin = like?.smile ? smileField(kit, like.smile) : null) : grin);
   let touched = 0;
-  const assign = (mesh, g) => { if (g) { mesh.geometry = g; touched++; } };
+  const assign = (mesh, g, src) => {
+    if (!g) return;
+    if (privatePhoto) {
+      const own = scene.userData.chiPrivatePhotoGeometries ??= new Set();
+      own.add(g); privateSources.set(g, src);
+    }
+    mesh.geometry = g; touched++;
+  };
   // 1. The body, and its shape before and after for what it wears.
   const bodyFits = [], post = { pts: [], nrm: [] };
   for (const mesh of bodies) {
@@ -1012,7 +1065,7 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     }
     const { at, map } = fit;
     if (!map) return null;
-    let g = cached(src, key);
+    let g = privatePhoto ? undefined : cached(src, key);
     if (g === undefined) {
       const d = delta(), out = new Float32Array(at.n * 3);
       let moved = false;
@@ -1041,9 +1094,9 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
       if (moved) fit.rawNormals ??= vertexNormals(at.raw, src.index?.array ?? null, at.n);
       g = moved ? variantGeometry(src, mesh, key, at.raw, out, fit.rawNormals, lids?.morphAttributes) : null;
       if (g && S) addSmile(g, src, S, out, at.n);
-      remember(src, key, g);
+      if (!privatePhoto) remember(src, key, g);
     }
-    assign(mesh, g);
+    assign(mesh, g, src);
     if (g) g.userData.chiVariedSkin = true;
     nameSmile(mesh, g);
     const idx = src.index?.array ?? null;
@@ -1073,8 +1126,8 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
   for (const mesh of skinned) {
     if (isBody(mesh)) continue;
     const src = mesh.geometry;
-    const hit = cached(src, key);
-    if (hit !== undefined) { assign(mesh, hit); continue; }
+    const hit = privatePhoto ? undefined : cached(src, key);
+    if (hit !== undefined) { assign(mesh, hit, src); continue; }
     const q = dequant(mesh);
     if (!q || !src.attributes.position) continue;
     const eyes = /^eyes(__|$)/.test(mesh.material?.name ?? '');
@@ -1146,8 +1199,8 @@ export function* applyVariationSteps(scene, kit, variation, { scope = 'full' } =
     }
     if (moved) fit.rawNormals ??= vertexNormals(at.raw, src.index?.array ?? null, at.n);
     const g = moved ? variantGeometry(src, mesh, key, at.raw, out, fit.rawNormals) : null;
-    remember(src, key, g);
-    assign(mesh, g);
+    if (!privatePhoto) remember(src, key, g);
+    assign(mesh, g, src);
     yield;
   }
   const height = scope === 'full' ? variation.height : 1;

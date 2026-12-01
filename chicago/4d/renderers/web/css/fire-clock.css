@@ -14,6 +14,11 @@
 .fire-clock h2 { margin: 0; font-size: .95rem; letter-spacing: .02em; color: #F4A261; }
 .fire-clock h2:focus { outline: none; }
 .fire-clock-time { display: block; font: 700 1.35rem/1.15 Georgia, 'Times New Roman', serif; font-variant-numeric: tabular-nums; }
+/* The time with back and on a quarter hour either side of it (the owner, 2026-11-29). */
+.fire-clock-when { display: flex; align-items: center; gap: .4rem; }
+.fire-clock-when .fire-clock-time { flex: 1 1 auto; min-width: 0; text-align: center; }
+.fire-clock-when .fire-clock-step { flex: none; min-height: 36px !important; min-width: 44px; font-size: .875rem !important; padding: .2rem .45rem !important; }
+.fire-clock-titles { flex: 1 1 auto; min-width: 0; }
 .fire-clock button, .fire-clock select {
   font: inherit; color: var(--ink, #ECE6D8); background: var(--panel-raised, #1A3052);
   border: 1px solid var(--edge, #2A3F63); border-radius: 6px; min-height: 44px; min-width: 44px;
@@ -25,18 +30,21 @@
 .fire-clock-ends { display: flex; gap: .3rem; flex: none; align-items: center; }
 .fire-clock-fold { font-size: 1rem !important; line-height: 1; }
 .fire-clock-body { display: flex; flex-direction: column; gap: inherit; }
-.fire-clock-quick { display: none; }
+.fire-clock .fire-clock-quick { display: none; }
 .fire-clock[data-folded="yes"] .fire-clock-body { display: none; }
-.fire-clock[data-folded="yes"] .fire-clock-quick { display: inline-block; min-width: 4em !important; }
+.fire-clock[data-folded="yes"] .fire-clock-ends .fire-clock-quick { display: inline-flex; min-width: 3em !important; }
+.fire-clock[data-folded="yes"] .fire-clock-when .fire-clock-step { display: none; }
+.fire-clock[data-folded="yes"] .fire-clock-when .fire-clock-time { text-align: left; }
 .fire-clock[data-folded="yes"] .fire-clock-head { align-items: center; }
 .fire-clock[data-folded="yes"] h2 { font-size: .8rem; }
 .fire-clock[data-folded="yes"] .fire-clock-time { font-size: 1rem; white-space: nowrap; }
 .fire-clock-line { margin: 0; font-size: .875rem; color: var(--ink-dim, #A7B4C8); min-height: 1.2em; }
 .fire-clock-controls { display: flex; align-items: center; gap: .3rem; }
 .fire-clock-step { font-size: 1rem !important; line-height: 1; }
-.fire-clock-play { min-width: 4.8em !important; background: #E8742A !important; color: #1A0E05 !important;
+.fire-clock-play { display: inline-flex; align-items: center; justify-content: center; min-width: 3.4em !important; background: #E8742A !important; color: #1A0E05 !important;
   border-color: #E8742A !important; font-weight: 700 !important; }
 .fire-clock[data-running="yes"] .fire-clock-play { background: var(--panel-raised, #1A3052) !important; color: var(--ink, #ECE6D8) !important; }
+.fire-clock-through { margin: 0; font-size: .8125rem; color: var(--ink-dim, #A7B4C8); text-align: center; }
 .fire-clock-speed { flex: 1 1 0; min-width: 0; text-align: center; font-size: .8125rem; line-height: 1.2; color: var(--ink-dim, #A7B4C8); }
 .fire-clock-slider { width: 100%; min-height: 32px; margin: 0; accent-color: #E8742A; }
 .fire-clock-places { display: flex; gap: .4rem; }
@@ -49,10 +57,23 @@
   .fire-clock-speed { font-size: .75rem; }
   .fire-clock button, .fire-clock select { min-height: 40px; }
   .fire-clock-step { min-width: 38px !important; padding: .3rem .4rem !important; }
-  .fire-clock-play { min-width: 4em !important; }
+  .fire-clock-play { min-width: 3em !important; }
+  .fire-clock-when .fire-clock-step { min-width: 40px; min-height: 34px !important; }
+  .fire-clock-through { font-size: .75rem; }
 }
 #nav-fire-clock { margin-block: 1rem; }
 #nav-fire-clock > summary { cursor: pointer; padding: .75rem; font-weight: 600; }
 .nav-fire-clock { padding: 0 .75rem .75rem; display: flex; flex-direction: column; gap: .5rem; }
 .nav-fire-clock p { margin: .2rem 0; }
 .nav-fire-clock button { min-height: 44px; }
+/* T-3863: the day clock over the burnt district: the same bar, edged in ash, not flame. */
+.fire-clock.after-fire { border-top-color: #A89C8E; }
+.fire-clock.after-fire h2 { color: #D8CEC0; }
+.fire-clock.after-fire .fire-clock-play { background: #C9BCAA !important; border-color: #C9BCAA !important; color: #17120D !important; }
+.fire-clock.after-fire[data-running="yes"] .fire-clock-play { background: var(--panel-raised, #1A3052) !important; color: var(--ink, #ECE6D8) !important; }
+.fire-clock.after-fire .fire-clock-slider { accent-color: #C9BCAA; }
+.after-fire-day { font-size: .8125rem !important; }
+@media (max-width: 600px) { .after-fire-day { min-width: 36px !important; padding: .3rem .3rem !important; } }
+/* T-3863: on a phone the open Navigator sheet and a roam's bar share the bottom of the screen;
+   while the sheet is up (choosing another roam, say) the bar steps aside, and comes back when it docks. */
+html[data-sheet="half"] .fire-clock, html[data-sheet="full"] .fire-clock { visibility: hidden; pointer-events: none; }

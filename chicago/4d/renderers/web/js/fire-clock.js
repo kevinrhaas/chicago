@@ -21,6 +21,19 @@ import { streetChains, alongChain } from './fire-crowd.js';
 
 export const FIRE_START = '1871-10-08T21:00';
 export const FIRE_END = '1871-10-10T04:00';
+/** The rain, about eleven on Monday night (Andreas v2 p. 757; data/fire/1871.json `rain`): after it
+ *  nothing new catches, so the fire has burned through the city. */
+export const FIRE_SPREAD_END = '1871-10-09T23:00';
+/**
+ * How long, in real seconds, the fire takes to burn through the city from `minute` at `rate`
+ * (fire seconds to the real second), or null once it has (the owner, 2026-11-29: "would be nice
+ * to have a 'the fire will burn through the city in xx mins' based on what you select").
+ */
+export function burnThroughSeconds(minute, rate) {
+  const left = minutesOf(FIRE_SPREAD_END) - Math.max(minutesOf(FIRE_START), Number.isFinite(minute) ? minute : minutesOf(FIRE_START));
+  if (!(left > 0) || !(rate > 0)) return null;
+  return (left * 60) / rate;
+}
 /** The clock runs from a quarter hour before the barn catches to the end of the fire. */
 export const CLOCK_FROM = '1871-10-08T20:45';
 export const CLOCK_TO = FIRE_END;
@@ -158,7 +171,9 @@ export function createEdgeFinder({ rows = [], catchAt = () => null } = {}) {
 export const IN_FIRE_M = 12;
 /** Where the front has come, buildings alight within this are named by their distance. */
 export const CLOSE_M = 150;
-export function standing(state, minute, { alightM = null } = {}) {
+/** Where nothing beside the visitor burns, ground the fire has been over within this (m) is named. */
+export const BURNT_NEAR_M = 250;
+export function standing(state, minute, { alightM = null, goodsM = null, burntM = null } = {}) {
   if (!Number.isFinite(minute)) return { kind: 'safe' };
   if (minute < minutesOf(FIRE_START)) return { kind: 'before', minutes: Math.max(1, Math.round(minutesOf(FIRE_START) - minute)) };
   if (minute >= minutesOf(FIRE_END)) return { kind: 'out' };
@@ -167,8 +182,12 @@ export function standing(state, minute, { alightM = null } = {}) {
   // in sight): the map's front passes over yards and streets, but what burns is the buildings.
   // With their distance known, "in the fire" is a building alight beside the visitor; otherwise
   // how far off the nearest is, where the front has come.
+  // The owner, 2026-11-29, beside a heap of furniture burning on the old cemetery at 6:45 on the
+  // Monday, told "The fire is not near you": the families' goods are fire too (fire-goods.js).
+  const goods = Number.isFinite(goodsM) && goodsM <= CLOSE_M && !(Number.isFinite(alightM) && alightM <= goodsM);
   if (Number.isFinite(alightM) || alightM === Infinity) {
     if (alightM <= IN_FIRE_M) return { kind: 'burning' };
+    if (goods) return goodsM <= IN_FIRE_M ? { kind: 'goodsBeside' } : { kind: 'goods', metres: Math.max(IN_FIRE_M, Math.round(goodsM)) };
     if (alightM <= CLOSE_M && phase !== 'before') return { kind: 'close', metres: Math.max(IN_FIRE_M, Math.round(alightM)) };
     // The front has come but nothing near is alight (a yard, a street; or between one building
     // burning out and the next catching): said so, not "in the fire", not "burnt".
@@ -177,5 +196,27 @@ export function standing(state, minute, { alightM = null } = {}) {
   if (phase === 'burning' || phase === 'burnt') return { kind: 'burnt' };
   const dm = state?.minutesToFront;
   if (phase === 'before' && Number.isFinite(dm) && dm <= 60) return { kind: 'ahead', minutes: Math.max(1, Math.round(dm)) };
+  // Out of its way (a park it never crossed, a street it passed by), the ruins in sight: said so.
+  if (Number.isFinite(burntM) && burntM <= BURNT_NEAR_M) return { kind: 'burntNear', metres: Math.max(IN_FIRE_M, Math.round(burntM)) };
   return { kind: 'safe' };
+}
+
+/** Rings and bearings `burntWithin` looks over (m; twelve bearings a ring). */
+const BURNT_RINGS = [15, 35, 70, 120, 180, BURNT_NEAR_M];
+/**
+ * How far (m, to the nearest ring) the nearest ground the fire has already been over lies from
+ * `at` ({ e, n }) at `minute`, by `catchAt(e, n)` (city-fire.js catchMinute), or Infinity past
+ * BURNT_NEAR_M. 0 where the visitor stands on it.
+ */
+export function burntWithin(catchAt, at, minute) {
+  if (!at || !Number.isFinite(minute)) return Infinity;
+  const gone = (e, n) => { const m = catchAt(e, n); return Number.isFinite(m) && m <= minute; };
+  if (gone(at.e, at.n)) return 0;
+  for (const r of BURNT_RINGS) {
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      if (gone(at.e + r * Math.cos(a), at.n + r * Math.sin(a))) return r;
+    }
+  }
+  return Infinity;
 }

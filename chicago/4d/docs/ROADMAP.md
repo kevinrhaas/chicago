@@ -7031,3 +7031,28 @@ published desktop/phone and original performance gates before
 merging to Dev. See [STATUS](STATUS.md) and the [review dossier](RESEARCH/tree-refinement-3833/README.md).
 No production promotion is part of this pass.
 
+
+### T-3864 — Shared natural facial hair and smooth eyelid closure
+
+Owner-requested implementation: balanced photographed moustache/beard envelopes, paired procedural roots with natural fine variation, protected lips and thick eyelid closure. Original identities, head fits, photo-page residency and Light floor retained. Release qualification and dev deployment are tracked on T-3864 and its PR; see STATUS and L-facial-hair-balance-3864.
+
+
+### T-3881 — Moderate photo skin and join exposed-skin tone
+
+Owner-requested shared correction for Arthur George Parker's mottled face and differently coloured neck: moderate fictional-adult skin pigment, protect facial features/facial hair, and carry each colour reference's own complexion through the native neck, ears and hands and unpictured tile margins. Preserve original references, identity/head fits, selection-tone anchors, child treatment and Light/page/geometry limits. Complete current-source qualification, actual app review and dev verification accompany T-3864 in the same PR; see STATUS and L-photo-skin-continuity-3881.
+
+
+## T-3866 - Living flora coverage and first integration (2026-11-29)
+
+Owner-requested garden, wind and seasonal-vine implementation, continuing merged PR #2443. The coverage inventory, condition boundaries, graphics behavior, evidence requirements and remaining realism gaps are recorded in docs/RESEARCH/flora-living-3866/README.md. Ticket state remains in the separate canonical tickets repository. The bounded K13 indoor-foliage snow defect is included in this batch. Next planting work starts with a period-picture reading for Water Tower shrub beds; orchard blossom/fruit, stable short turf/lawns, old wild heads, baked ivy/rail tufts and broader exposure/weather treatment remain explicit follow-ups.
+
+
+### T-3902–T-3905 — First human presence pass (30 November 2026)
+
+The owner-authorized group adds restrained greeting smiles and coordinated expression controls; carrying-thumb and seated-finger contacts; planted-shoe direction through turns; and consistent scalp/strand pigment. Keep exact neutral likeness, full blinks, existing identities and the low-power floor. Additional expression memory is lazy and bounded per layer; Light allocates no new expression shapes. Record invented poses and pigment responses as reconstruction, with actual CPU/GPU residency accounting and matched runtime evidence. The grouped PR carries full project and published desktop/phone validation. Further anatomical refinement, reference-calibrated expression shapes and physical-GPU crowd timing remain distinct from this bounded pass.
+
+## Photo template intake and application — T-3931, T-3932, T-3933 (30 November 2026)
+
+The reusable adult path now separates costly reference preparation from runtime rendering: supplied six-view originals or explicitly cropped sheets go through the existing head model/baker once, then a bounded fitted file is reviewed and applied in the character creator. The visitor's period wardrobe works in all four years. An anonymous town preview is an exact local-instance overlay or a deliberate local extra; historical people and global ownership remain separate. PHOTO-TEMPLATES.md records the command, page, file contract, source/lineage requirements, resource bounds and measured preparation cost.
+
+The next fidelity questions remain natural gaze and lid edges/blinks, consistent face/ear/neck/hand colour, and depth constrained by real front/profile observations. Six textures alone are not a verified profile fit. Future shared claims need atomic account ownership and a separate storage policy; this local visitor preview does not supply that service. These are limitations and the reasoning archive, not new queue rankings.

@@ -1,0 +1,26 @@
+{
+  "id": "chicago_laws_ordinances_1873",
+  "type": "legal",
+  "citation": "Laws and Ordinances Governing the City of Chicago, January 1, 1873. Chicago: Bulletin Printing Company, 1873.",
+  "author": "City of Chicago (compiled by the city's law department)",
+  "date": "1873",
+  "describes_date": "the ordinances in force on 1 January 1873, each with the date it was passed",
+  "repository": "Internet Archive, digitized by Google from a library copy",
+  "url": "https://archive.org/details/lawsandordinanc00illgoog",
+  "archived_url": "https://archive.org/download/lawsandordinanc00illgoog/lawsandordinanc00illgoog_djvu.txt",
+  "locator": "Revised Ordinances, ch. 54 'Streets', sec. 9 'Street signs', printed p. 182 (T-3906); the chapter's contents list it as 'Street signs, how placed', and the index as 'Street signs to be erected' and, under Street Lamps, 'Street signs placed on'.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A municipal publication of 1873; public domain in the United States.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3906) in the Internet Archive's OCR text of the Google scan (the djvu.txt at archived_url, 2,768,910 bytes), quoted as the OCR gives it with the scanning errors corrected. The page images were not opened.",
+  "note": "Ch. 54 sec. 9, 'Ord. Oct. 15, 1865': 'The board of public works are hereby authorized to erect signs designating the names of the streets in the city of Chicago at all street corners; such signs in the lamp districts to be painted on the corner street lamps, and to pay for said signs out of the money appropriated for street work in the city.' In force on the 1871 scene date (8 October 1871): the ordinance dates from 1865 and stands in the 1873 compilation unrepealed.",
+  "what_it_supplies": [
+    "That Chicago's street names were to be shown at the street corners, and in the lamp districts painted on the corner street lamps (from 1865)"
+  ],
+  "what_it_does_not_supply": [
+    "How the names were lettered: the letter, its colour, its size, or which pane of the lantern carried which name",
+    "How far the work had gone by 1871 (the Board's report of that year says so)"
+  ]
+}

@@ -28,8 +28,8 @@
     512,
     512
    ],
-   "bytes": 69462,
-   "sha256": "d95ffb8b1e587bb5b3af62913f3d98d8f475bae5b440f4fd5699b474e0cd9610",
+   "bytes": 61983,
+   "sha256": "3f390726ced556b8634a2fcb97dead7e0125ace51c8bff37bf849a0e575effc8",
    "gpu_bytes_rgba8_mipmaps": 1398102
   }
  },
@@ -49,8 +49,8 @@
       1024,
       1024
      ],
-     "bytes": 174482,
-     "sha256": "62d241d1b70b5aa6e3df29ca77f20b31fb0572c38ec52e4d98eef1152bdd2f50",
+     "bytes": 141933,
+     "sha256": "81dc73520996ca3c200d2490b44e000fc2bda7cc5a1aad430ac2d4ba83e74f81",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -59,8 +59,8 @@
       512,
       512
      ],
-     "bytes": 55864,
-     "sha256": "447fae5511c9ac041194ea594503eb7a123d14e53914fbaf1d0db317c7464486",
+     "bytes": 47661,
+     "sha256": "a7338ee1f6cbd1c67096ed42db0ac8a8eee74fe4da919f098095a4b9af6bc04a",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -102,8 +102,8 @@
       1024,
       1024
      ],
-     "bytes": 171997,
-     "sha256": "30c767d7f102cd33bc5bb1172605cb3b94c6f686ac2ffb2cd3459c9ba215a684",
+     "bytes": 138997,
+     "sha256": "74ae7a776bdccc7303349f49e220ba91de5c645decac687c8da8ca23d11f164e",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -112,8 +112,8 @@
       512,
       512
      ],
-     "bytes": 54117,
-     "sha256": "dec773a955921694b57f2c21e063c9c9c5303f9704e91b1b24c708dfeed18388",
+     "bytes": 45398,
+     "sha256": "9a2149f63a62be47c5ac91dc60396e37e8bf7d43b11e6c4be520635838752985",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -155,8 +155,8 @@
       1024,
       1024
      ],
-     "bytes": 170530,
-     "sha256": "ef43221cebdc79a85a50fba8df3e71cb495effba92c2e7aefbb8b56c3d4257bb",
+     "bytes": 141748,
+     "sha256": "7cd8824fc27936da813d2abadcbfc19c193760c0ada5f4704d9fef92b1a88861",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -165,8 +165,8 @@
       512,
       512
      ],
-     "bytes": 54152,
-     "sha256": "e5b5c1a0f8668df1317f4b72054097cfbc71fb36bac9f01fc022c01c36cf9b89",
+     "bytes": 46881,
+     "sha256": "1eb17f8122ed5ac2d4c9aaf58cb4ac9e6f1129c8e198f10e1f4836363dde0497",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -208,8 +208,8 @@
       1024,
       1024
      ],
-     "bytes": 158923,
-     "sha256": "6a08ce34c6fe1ea3a81c768445b78bcb25a124afcff122e84f8fe44bbc33f02b",
+     "bytes": 127422,
+     "sha256": "6b445d233f5f48eabf2a6dbcc8f08f377e96e16544a367bb2d93123b44d7b41a",
      "gpu_bytes_rgba8_mipmaps": 5592406
     },
     "light": {
@@ -218,8 +218,8 @@
       512,
       512
      ],
-     "bytes": 50724,
-     "sha256": "ddef5a7b271cb42803265bfa2e50d3b7bd8a8415e200e9cca8951d95ccb333d0",
+     "bytes": 42400,
+     "sha256": "b754c36894880038752ad429e022841c94795ea6dec15ee1868bfff683d72b6f",
      "gpu_bytes_rgba8_mipmaps": 1398102
     }
    },
@@ -400,7 +400,12 @@
     0.08650046203654976
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -541,7 +546,12 @@
     0.30946892281750854
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -682,7 +692,12 @@
     0.25415209433082675
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -823,7 +838,12 @@
     0.21586050011389926
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.48999999999999994
+    "fictional_child_pigment_softening": 0.48999999999999994,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -964,7 +984,12 @@
     0.20685780326778636
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1105,7 +1130,12 @@
     0.14702726649759498
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1246,7 +1276,12 @@
     0.2704977910130658
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1387,7 +1422,12 @@
     0.09084171118340768
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1528,7 +1568,12 @@
     0.1119324278369056
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1669,7 +1714,12 @@
     0.3162677457504047
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1810,7 +1860,12 @@
     0.1651321945016676
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -1951,7 +2006,12 @@
     0.2704977910130658
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.48999999999999994
+    "fictional_child_pigment_softening": 0.48999999999999994,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -2092,7 +2152,12 @@
     0.18782077230067787
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -2233,7 +2298,12 @@
     0.29177064981753587
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -2374,7 +2444,12 @@
     0.2788942634768104
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -2515,7 +2590,12 @@
     0.20863687014525575
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "population": "child",
    "texture_only": true
@@ -2656,7 +2736,12 @@
     0.24620132670783548
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -2798,7 +2883,12 @@
     0.19806931955994886
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -2940,7 +3030,12 @@
     0.1946178304415758
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -3082,7 +3177,12 @@
     0.184474994500441
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -3224,7 +3324,12 @@
     0.2232279573168085
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -3366,7 +3471,12 @@
     0.19806931955994886
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -3508,7 +3618,12 @@
     0.2232279573168085
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -3650,7 +3765,12 @@
     0.2195261997292692
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -3792,7 +3912,12 @@
     0.19806931955994886
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -3934,7 +4059,12 @@
     0.1651321945016676
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4076,7 +4206,12 @@
     0.16826940018969075
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4218,7 +4353,12 @@
     0.14995978981060856
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4360,7 +4500,12 @@
     0.19120168274079138
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4502,7 +4647,12 @@
     0.14995978981060856
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4644,7 +4794,12 @@
     0.15292615199615017
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4786,7 +4941,12 @@
     0.17464740365558504
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -4928,7 +5088,12 @@
     0.09530746663096469
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5070,7 +5235,12 @@
     0.07618538148130784
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5212,7 +5382,12 @@
     0.06301001765316767
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5354,7 +5529,12 @@
     0.06480326669290577
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5496,7 +5676,12 @@
     0.09758734714186246
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5638,7 +5823,12 @@
     0.09084171118340768
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5780,7 +5970,12 @@
     0.08437621154414882
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -5922,7 +6117,12 @@
     0.07324270953123355
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -6064,7 +6264,12 @@
     0.238397573812271
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -6206,7 +6411,12 @@
     0.1946178304415758
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -6348,7 +6558,12 @@
     0.18782077230067787
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -6490,7 +6705,12 @@
     0.16826940018969075
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -6632,7 +6852,12 @@
     0.24228112246555486
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -6774,7 +6999,12 @@
     0.20155625379439707
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -6916,7 +7146,12 @@
     0.19806931955994886
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.41999999999999993
+    "fictional_child_pigment_softening": 0.41999999999999993,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -7058,7 +7293,12 @@
     0.1946178304415758
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.35
+    "fictional_child_pigment_softening": 0.35,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -7200,7 +7440,12 @@
     0.238397573812271
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -7342,7 +7587,12 @@
     0.20507873639031693
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -7484,7 +7734,12 @@
     0.19120168274079138
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -7626,7 +7881,12 @@
     0.20507873639031693
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "european",
    "population": "child",
@@ -7768,7 +8028,12 @@
     0.19806931955994886
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -7910,7 +8175,12 @@
     0.20507873639031693
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -8052,7 +8322,12 @@
     0.13286832155381798
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -8194,7 +8469,12 @@
     0.14126329114027164
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "native_metis",
    "population": "child",
@@ -8336,7 +8616,12 @@
     0.13286832155381798
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -8478,7 +8763,12 @@
     0.1559264637078274
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -8620,7 +8910,12 @@
     0.06662593864377289
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -8762,7 +9057,12 @@
     0.09989872824711389
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "black",
    "population": "child",
@@ -8904,7 +9204,12 @@
     0.20863687014525575
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -9046,7 +9351,12 @@
     0.20507873639031693
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -9188,7 +9498,12 @@
     0.18116424424986022
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -9330,7 +9645,12 @@
     0.1714411007328226
    ],
    "skin_calibration": {
-    "fictional_child_pigment_softening": 0.7
+    "fictional_child_pigment_softening": 0.7,
+    "native_body_hue": "measured_reference_skin",
+    "native_body_value_range": [
+     0.85,
+     1.15
+    ]
    },
    "reference_pool": "east_asian",
    "population": "child",
@@ -9339,11 +9659,11 @@
  ],
  "capacity": 512,
  "inputs_sha256": {
-  "tools/photo_face_library.py": "b2abde0685b48cc9df19f3d9ba0e13b5fd8196bb89f9ae786c783da56b7d3302",
+  "tools/photo_face_library.py": "8cad7b1b959d96a3f41d0a161f2d22d73ca08b4c5c6f72b701a6d61a96580c9d",
   "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
   "tools/face_library.py": "b7e409cd1b1a7007c82f5ac8488c1dd367809aa7a50c2fd8051b5782d3e42e82",
-  "tools/bake_likeness_skin.py": "374a9b7c05d15c28a5c291304644ad90a9f970f9a71bc6fe2cf434a97356d7dd",
-  "renderers/web/js/human-skin.js": "1245d11b6750305cb3ae8ba7d6045810df768d962529c9dbe671691cfc465de9",
+  "tools/bake_likeness_skin.py": "3be6bb1d06edc08f6bb4e5589187d30b2e29b1ec0fb9b6161ea885a7f82b708a",
+  "renderers/web/js/human-skin.js": "6456f148a2591b8e1fbc5210edb103661ce863651ab495f94ee6209d09c7c0c2",
   "assets/humans/web/hm08_variation_kit.json": "4702c06f2c2853bd1e38ca9671689b6e2bec0550e3c9696d74261fd4dcb8291c",
   "assets/humans/web/hm08_variation_kit.bin": "244b25e9f31bf1b45b13339cf7e5721ea8512657e7dbcff1eb365e3a100f8282",
   "data/humans/variation/axes.json": "f6c98f53c074b1a85760a09e2dc4a87eb14286840a805aef15f00e98270bf4f3",

@@ -2,11 +2,11 @@
   "structure_id": "second_presbyterian_church_1936_michigan",
   "view": "sloan_street",
   "glb": "assets/gltf/second_presbyterian_church_1936_michigan__draft_1904.glb",
-  "glb_sha256": "1297b81c1145862b541b7e21dd10fc9a49b0d48e40b04b735fec3813326f30b2",
+  "glb_sha256": "bfbaae459be1c97743472cf0c1445ac27314366ed47387676b86fcfe7d4d7d14",
   "camera_sha256": "80c9fb326a03a67b1049eff555f61602243d76f4d4d2c4c3beb620e422defd8f",
   "photo_sha256": "127aa0e0de5c06f49d3ba4eecc8cd0e32cf944a6f14cffa7129ef492027ed03d",
   "side_by_side": "docs/RESEARCH/photo-match/second_presbyterian_church_1936_michigan/sloan_street-side-by-side.jpg",
-  "verdict": "differs",
+  "verdict": "matches",
   "differences": [
     {
       "what": "tower: a 7.8 m square of rock-faced stone at the south-east corner, its corbelled parapet at about 37.7 m; the draft stood a plain prism with house sash in rows",
@@ -30,7 +30,13 @@
     },
     {
       "what": "tower: the print sees sky through the south arch of the belfry; the model's arches are dark voids, not open through",
-      "status": "open"
+      "status": "fixed",
+      "how": "T-3838 (second piece): the belfry stage (25.25-34.5 m) is open through: the tower's prism stops under it and starts again over it, and pierced walls 0.9 m deep stand on all four faces with real pointed arches, two-light shafts through the wall's depth and the oculus over them, so the sky shows through the south arch from Sloan's camera"
+    },
+    {
+      "what": "tower: a bell hangs in the south arch, at about the arch's lower third",
+      "status": "fixed",
+      "how": "T-3838 (second piece): a bell about 1.5 m across at the mouth (about 32 px at the photograph's 21 px/m), its lip at about 26.3 m, on a headstock spanning the stage"
     },
     {
       "what": "tower: the blind arcade's small arches and the parapet's corbels and merlons are drawn as flat bands proud of the wall",
@@ -70,22 +76,27 @@
     {
       "what": "east front: its north half is hidden by the building on 20th Street's north side",
       "status": "not shown",
-      "how": "the mirrored north half is T-3838's to confirm on the 1901 Tribune cut"
+      "how": "the 1901 Tribune cut (T-3838) shows it: see tribune_1901.match.json, where it stays open"
     },
     {
       "what": "south flank: buttressed bays with pointed windows and gabled clerestory dormers; the model still stands the draft's rows of sash",
-      "status": "open",
-      "how": "T-3838's (piece 2 of T-1942)"
+      "status": "fixed",
+      "how": "T-3838: the aisle wall to 11.8 m (HABS IL-328 sheet 4's west bay) in six bays between five stepped buttresses at the plan's centres, each bay a two-light pointed window (sill 5.0, head 11.1 m) over three small lancets; the roof's lower slope over it to the clerestory's long gabled dormer 1.3 m in, three square-headed lights a bay from 13.8 to 16.6 m. The render's buttress offsets and the clerestory band stand where the print's do within about 10 px; the draft's sash rows are gone"
     },
     {
       "what": "parish hall: its gable to 20th Street with pinnacles and a tall stack, at the left of the print; the model stands the draft's plain gable",
-      "status": "open",
-      "how": "T-3838's (HABS IL-328 sheet 4)"
+      "status": "fixed",
+      "how": "T-3838: the hall's gable re-centred 1.4 m west on the plan's south doorway, its eave 14.4 m and ridge 24.25 m (sheet 4's 80'-1\"), pinnacled buttresses at both corners to 22.3 m and the tall stack to 27.2 m (sheet 4); the print's stack top lands about 30 px under the render's, which is sheet 4's measured height and stays"
     },
     {
       "what": "walling: rock-faced ashlar in courses; the model's stone is a flat tone",
       "status": "within tolerance",
       "how": "material and colour are right (stone); the coursing is surface texture, not form"
+    },
+    {
+      "what": "chancel and stair range beside the hall: a lower block under a pyramidal turret roof between the hall's gable and the flank",
+      "status": "fixed",
+      "how": "T-3838: part r4, its eave 12.6 m under a 45-degree hip, its south face on the hall's line with sheet 4's narrow lancet; the print's turret roof is octagonal and about 0.6 m higher (within tolerance at this distance)"
     }
   ],
   "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."

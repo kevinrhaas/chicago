@@ -1,3 +1,202 @@
+## T-3924..T-3927 — 1871 neighbours read from the landmarks' own pictures (30 November 2026)
+
+The owner, 2026-11-30, asked for the buildings around the rebuilt landmarks to be inferred and photo-matched
+from the same pictures. Four parcels were worked in parallel and sixteen fronts built on the landmark_1871
+generator, each matched (`matches`, 18 views) through the landmark's solved camera moved to its own frame:
+T-3924 three State and Washington Street blocks beside Field, Leiter & Co. and the Palmer House (Andreas
+pp. 563, 509; the Clark Field & Leiter photograph); T-3925 five Madison and Dearborn fronts from Andreas's
+McVicker's and Tribune engravings, among them Frank Munroe's Green Room (76 Madison, Edwards 1871); T-3926
+the block west of Crosby's (formerly a generic street-wall front; a new camera solved on the Clark Crosby's
+photograph, the print committed), the block north of Second Presbyterian and the Washington Street block with
+its DENTAL and FLORIST boards; T-3927 Reed's Temple of Music, 51-55 Dearborn and the Randolph corner from
+Carbutt's Tremont stereograph and two Adams Street fronts from the Academy of Design plate. One liberty,
+L-1871-neighbours-3924, covers every inferred and reconstructed part (lengths beyond the picture, depths,
+colours, dates, fates). Not built, for want of a picture: the St. James Hotel, the "...TEMPLE..." corner at
+Dearborn and Randolph, Lake Street east of the Tremont, and the nine-metre lot west of Crosby's neighbour.
+
+## T-3918, T-3919, T-3920 — 1871 downtown from the owner's shared pictures (30 November 2026)
+
+The owner, 2026-11-30, shared a list of ten buildings lost in the fire with a picture of each and chose to
+rebuild from them. Every shared picture was traced to its original (none is AI-made; the CHM, blog and
+Pinterest copies were read only). T-3918: Field, Leiter & Co. rebuilt to the C. R. Clark album's photograph,
+the Palmer House re-read from P. B. Greene's No. 142, and the Second Presbyterian Church built from its Clark
+photograph and the 1866 Jevne & Almini plate (cameras solved; the corner's generic church massing withdrawn).
+T-3919: the Tremont House's and Crosby's name boards, iron balconies and flags from the 1866 plates and the
+1871 directory. T-3920: five buildings the scene lacked: McVicker's Theatre and the Academy of Design built to
+Andreas's engravings (cameras solved, both `matches`), the unopened Grand Pacific over its whole block from
+Andreas's text and the Clark album's three photographs of its ruins, and Farwell Hall and the Illinois Central
+Land Department placed from the directory with their forms reconstructed. The generator gained a face `span`,
+smooth pilasters and a mansard balustrade; the sign painter a per-board `margin_m`. Liberties
+`L-1871-greene-clark-refinements-3918`, `L-1871-signs-balconies-3919`, `L-1871-missing-five-3920`.
+Unverified: no picture of Farwell Hall, the Land Department standing or the Grand Pacific finished was found;
+the Grand Pacific's ruins were not solved as cameras.
+
+## T-3929 — Ask your own question, answered only from the record (30 November 2026)
+
+The owner, 2026-11-30, of the educators' list: "and ask your own questions too is good". A person's card
+(Inspect's People tab, the People screen) and the Ask card in town, under the five authored questions,
+now carry **Ask your own question**: a text field, Ask, and up to three suggested questions the record
+can answer. `renderers/web/js/own-question.js` makes the answer from the person-card model alone
+(`personModel`, which now also carries the household's entries and its arrival note): the facts the card
+shows, each sentence of the written story, the research notes, the census line as written, the Blue Book
+line, the name basis, and "In the household record: <name>, <relationship>". It picks at most three by
+topic (born, from, work, home, family, staff, death, name, the day, how we know; English and Spanish
+words) and by the words the question shares with a line, and quotes them with their grade and the
+record's sources. Nothing is composed: a question nothing answers gets "The record doesn't say." and the
+topics it can tell. The card's general line about a trade (what any coachman did) is left out, because it
+is not about the person. The question is never sent or stored. A figure no record names (a crowd
+stand-in) gets no box. `tools/test_own_question.mjs` holds the questions a teacher would ask of John J.
+Glessner, Charles Nelson and Nathan Heald, and sweeps about 300 people in 1812, 1835 and 1904 with twelve
+questions each, checking every line against the household file and the written story word for word.
+
+## T-3779, T-3928 — Teachers keep routes, assign them to a class, and share to Google Classroom or Teams (30 November 2026)
+
+The owner, 2026-11-30: "claim and work them here … let's close out all the teacher features". Stage 1
+on Firebase, behind `cloudFeatures`. **Saved routes** (`renderers/web/js/classes.js` § T-3779): a
+signed-in teacher keeps up to 50 routes on their account (`users/<uid>/routes/<id>`, cloud save's
+`{ v, deleted, at }` shape), each the same bounded object the `?route=` link carries, normalized on the
+way in and out; Guide › For teachers › *Your saved routes* opens, renames, duplicates and deletes them.
+**Assign to** a class writes the packed route to `classes/<id>/routes/<id>` (title, year, the packed
+route up to 8,000 characters, the teacher's name, the server's time); only that class's teacher writes
+it, its members read it. A member's Jaunts leads with *From your teacher*: Open for this year's routes, a
+link to the route's own year for the others. Saving an answer to an assigned route keeps it in the
+notebook as before and hands it in at once (`topic: 'route'`, `routeRef: { id, stop }`, the stop numbered
+as in the teacher's route even when this town skipped one), so the teacher's class card lists each
+stop's question with every student's latest answer. Taking a route back leaves the answers under its
+title; closing the class deletes its routes with everything else; Delete my saved data takes a
+teacher's saved routes. Routes are built in 1871 as well now (`ROUTE_YEARS`).
+**Share with your class** (`renderers/web/js/share-class.js`, T-3928, the first step of classroom
+feature 12): Google Classroom's and Microsoft Teams' own public share pages, opened in a new tab with
+the link and its title, and Copy for Canvas or Schoology (title, then link), on a route's share link,
+each saved route, and each lesson guide (its jaunt, as a route that holds the jaunt alone). The app
+sends nothing to either provider.
+Checks: `tools/test_classes.mjs` (every write is its rule's fields; keep, duplicate, rename, assign,
+answer by stop, take back, close), `tools/test_share_class.mjs`, `tools/test_teacher_route.mjs`,
+`tools/test_sign_in.mjs`, `tools/test_cloud_save.mjs`; and the rules themselves in the Firestore
+emulator, `tools/test_classes_emulator.mjs`, 63 checks (a student cannot assign or take back a route,
+someone outside the class cannot read it, an email-only sign-in cannot keep one).
+Owner step: none; the rules publish from `docs/SIGN-IN.md` on merge (chicago-4d-firestore-rules.yml).
+Left over: an add-on with grade sync, Clever/ClassLink sign-in and Canvas LTI wait for a school.
+
+## T-3895 — The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys (29 November 2026)
+
+The owner, 2026-11-29: "alleys and front yards and fences and gardens and furniture all over the city is
+missing ... make people's places look more accurate and diverse ... using parameterized options like fences
+and gardens and carriages parked". `tools/lay_1871_lots.py` carves a lot for each of the context city's
+24,315 houses and house-shops (front at the plank walk's edge, sides halfway to the next house on the face,
+back at the block's middle less half an alley) and furnishes it from tables weighted by house form, district
+and the class and community of the households living round it (`data/residents_1871`; the 357 lots a
+household's door is found on take that household's own): front fences of nine kinds or none, tall board back
+and side fences with a gate to the alley, plank or flagged walks, flower beds and bushes, a privy on every
+lot, wood and coal sheds, wood piles, hen houses with runs, cow sheds and pig pens (most in the West Division
+and the outer settlements), pumps, rain barrels, ash boxes, clothes lines, kitchen gardens, handcarts, and the
+wagon, dray, buggy or carriage of a household whose trade kept one; 346 km of alley. `data/lots/1871.json`
+(5.8 MB). `renderers/web/js/lots-1871.js` draws it instanced round the eye: fences as cut-out quads
+repeated along each run, items as small models near and boxes far, ground as textured quads, plants as
+cut-outs that follow the Season (bare in winter); about 27 draws and 30,000 triangles at a residential
+stand, re-dealt every 12 m. The fire burns what it reaches (wood gone, iron railings black). Inside the
+detail rings city-fronts.js's own front fence is the one drawn. Sources: the O'Leary stereograph, Andreas
+vol. 2 pp. 707-715, the Board's report, Ruger 1868, the Tribune 1869 (Thompson's lot "to the alley"),
+Colbert and Chamberlin, Edwards 1871. Liberties under `L-1871-lots-3895`.
+Left over: the animals themselves; wells and cisterns; stables beyond the city's own `_yard` buildings; the
+lots of the north streets being extended (their writer re-runs this tool when it lands).
+
+## T-3906 — Street names on the corner gas lamps, 1871 and 1904 (30 November 2026)
+
+The owner, 2026-11-30: "What about street signs in 1871 and 1904? I have t necessarily seen any but if they
+existed we should include them". They did: Chicago's street signs were the corner lamps. The ordinance of
+15 October 1865 had the names "painted on the corner street lamps"; the Board of Public Works reported for
+its year to March 1871 that its plan "of placing the names of streets upon the lamps of the city" gave
+"general satisfaction"; the codes of 1881 and 1905 keep the rule ("painted on such street lamps, or on tin,
+glass or metallic strips or plates firmly attached"). So every corner lamp whose own street the data can tell
+(2,241 of 1871's 2,312, all 28 of 1904's) carries its two names on a white band across the top of its
+lantern's panes, each name on the panes parallel to its street, so a walker reads the cross street ahead
+(`tools/lay_street_signs.py`, `data/street_furniture/<scene>.signs.json`, street-furniture.js). One atlas
+and one instanced draw, dealt within 60 / 45 / 28 m by tier; lit softly from behind at night; the lamp's
+card names the streets and cites the records. Attested in 1871, inferred in 1904; the lettering is
+reconstructed (L-street-signs-3906): no photograph found reads it.
+Left over: the 71 unlettered 1871 corners; no mid-block or building-painted names (the ordinance names
+only the lamps in the lamp districts); the unlit outer streets have no lamps to letter.
+
+## T-3870 — 1871 streets and walls finished: painted wall signs, yards lot by lot, the Water Works ground, Lake Street west of Clark (29 November 2026)
+
+Leftovers of T-3843 and T-3845, on the owner's "Ok fix them then". **Wall signs**: the bare party walls
+`city-fronts.js` builds above lower neighbours (now `coverIndex`, `sideRuns`, `partyWallAd`, shared with the
+sign planner) carry painted advertisements near the stops, as Carbutt's "Lake street, East from Clark" shows:
+the firm's name, trade and number in black on whitewash or white on a dark ground, flaked and streaked, painted
+at runtime into the existing sign atlas. Every name is a firm Edwards' 1871 directory lists on that block face
+(the front's own, or the nearest listed firm no other wall carries); a wall no listed firm reaches stays bare.
+At most 18 walls on full, 14 on balanced and 8 on light, two to a 100 m cell, nearest the stops first
+(`L-1871-wall-ads-3870`). **Yards**: the yard ground is cut lot by lot at runtime (a 2 m lot map, 3 m on light,
+one RGBA texture of about 2.4 MB on full and 1.1 MB on light, no new geometry): each building's lot runs back
+from it to the street, the next building or the lot behind; each lot has its own ground and a fence line
+round it, and the earth is warmed (`L-1871-yard-lots-3870`). **Water Works**: C. R. Clark's photograph of
+about 1869 (Newberry, NBY 1382) shows the ground graded and bare, so the two grounds are drawn so, with flag
+walks from the gates to the doors and dressed stone at the kerb (`L-1871-water-works-ground-3870`). **Lake
+Street west of Clark**: the Council's 1870-71 proceedings still list its repaving as proposed in April 1871 and
+pass no order for it before the fire, so it stays worn, holed with muck and patched (`L-1871-lake-worn-3870`).
+**Walls**: `build_1871_street_walls.py` keeps every added front behind the walk line where the walks are
+skewed (17 stood up to 0.38 m on the walk; 79 added fronts, was 81) and its `--check` refuses one on a walk;
+it and `build_1871_directory_fronts.py` have measured rows in `tools/writer_inventory.json`. **Not lettered**:
+the Clinton and Mather drug store and rows: neither Edwards' 1871 directory nor his 1871 census directory
+lists a druggist or a numbered occupant there.
+## T-3866 — Living gardens, seasonal vines and coherent wind (29 November 2026)
+
+Existing kitchen gardens, fields and backyard crops join the same traveling gust as the trees, with rooted soil/supports and cheaper fine motion on Light. Grown trees use a consistent world wind direction despite their planting rotation and scale; attached wall vines retain their wall-clearance rule. Wild grape and creeper follow seasonal crown coverage rather than retaining July leaves and fruit. The accepted Wabansia doctor's garden receives declared reconstructed period crops, preserving existing gardens, fences and paths.
+
+The reported green globe at 1824 Prairie exposed a clipped shrub's opaque, flat-colored crown body in the wood mesh. Clipped ornamentals now use masked leaf sprays for that interior, retaining their supporting branches and clipped envelope. Their foliage shares the existing color/shadow, seasonal and fire/reset paths; close review of both actual shrubs across seasons and graphics tiers is required before merge.
+
+K13 conservatory foliage retains its indoor exposure through batching and stays free of outdoor winter snow; matching outdoor materials retain their season treatment. The [coverage dossier](RESEARCH/flora-living-3866/README.md) inventories all four supported years, including deadwood, horizon timber, tubs, turf and fire scorch, and records the missing Water Tower shrub beds, orchard growth, lawn/understory, architectural ivy, weather and close-detail gaps. Existing 1871 fire/rewind behavior, dated tree phenology, evergreen crowns, and seasonal ornamental recipes remain part of qualification. Complete original Native, published desktop/phone smoke, unchanged performance policies and source-bound walking-height review are required; the PR and evidence repository record their results. No claim of perfect detail or a completed period-photo placement audit is made.
+## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
+
+The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt
+district", and "the three roams are organized together alongside the other two options of [Jaunt] and go
+to". **Home**: in 1871 Free roam is a framed group of three under Jaunt and Go to: Before the fire (the
+Sunday city, `#home-roam` as ever), The Great Fire (from the O'Leary barn) and After the fire; other years
+keep their one Free roam button. **The roam** (`after-fire.js`, `after-fire-view.js`, `fire-ruins.js`,
+`data/fire/1871_after.json`): a day clock from Tuesday 10 October 06:00 to Friday 13 October 18:00, opening
+on the Wednesday at ten, run at a minute to an hour a second, an hour or a day at a step, with twelve
+places in the ruins (the Court House, Kerfoot's shanty, the Tribune, Crosby's, State Street, the Chamber of
+Commerce, the Sherman House, the coal heaps, the North Side, the Water Works, the Ogden house, the O'Leary
+barn). The fire map's buildings stand as they did after it: the ruins weather to ash grey and smoked stone
+(`ash` in `burnState`); the ordinary stone and brick blocks stand as roofless shells with their windows
+empty to the sky, two in five whole to the eave, the rest broken off in steps (city-fire.js shader); the
+detailed street fronts give way to them inside the burnt district (`hideDetail` in city-context.js); a
+quarter of the cellars still smoke; twelve coal heaps burn along the South Branch; rubble heaps and iron
+safes lie in and before the ruins; W. D. Kerfoot's board shanty stands in Washington Street with its
+signs. Sightseers, salvagers, people on errands, men meeting ("How did you come out of it?"), gazers and
+relic-hunting boys walk the burnt streets, the crowd thinning by the Friday. Sources: Colbert and
+Chamberlin 1871; Andreas vols. 2 and 3 (the shanty's engraving). Liberties under `L-1871-after-fire-3863`.
+The roam's sound is the 1871 sound thread's (T-3865), read from `api.postFire`.
+Left over: the bridges stand whole; the named buildings (the Court House among them) keep glazed windows;
+rubble, safes and the shanty are not solid; no engine at the coal heaps; no police or militia staged; no
+twisted iron or wire in the streets; the fire-night roam still draws the detailed fronts unburnt.
+
+## T-3869 — 1871 fire-night stops finished: fronts burn, St. Paul's by firelight, the North Side flight, the State Street viaduct (29 November 2026)
+
+- **Fronts burn.** The detailed street fronts round the stops (city-fronts.js, T-3686/T-3804/T-3843)
+  were merged meshes the fire never touched, so they stood clean over their burning stand-ins. Each
+  front now records its vertex ranges per cell buffer (`userData.ranges`), and city-fire.js binds
+  them like the far tier: charred (soot or char), glowing at its openings while it burns (the heat
+  rides in the vertex colour in steps of 4), weathered and ashen in the days after, its signs
+  burned away. Its cut is its stand-in's (T-3863 shells, T-3891 collapse): the front reads the
+  stand-in's collapse word in its vertex colour and its own place on the stand-in per vertex
+  (`aFireDetail`: the wall it fronts, its place along it, its height, the stand-in's seed), so
+  the same shader takes its cornice and mansard with the roof, brings it down section by section
+  where the wall behind it comes down, and empties its openings once cold.
+- **Fire light.** One directional light from the burning district (strength the sky glow's
+  `glowNear`, x night), and ember fires and a red char on a fallen named frame structure. The
+  church is down at the stop's hour by the account (Andreas p. 717), so it is its smouldering ruin
+  that is lit, not a standing church.
+- **North Side.** build.py `north_up_state` re-routes that stop's five fleers out of the houses on
+  Kinzie Street, round the corner and north up State Street. Chain re-run; check_fire_jaunt passes.
+- **Viaduct.** data/context/1871/viaducts_1871.json, viaduct-1871.js, mounted by city-context.js:
+  deck as sloped floor ribbons (createContextFloorIndex now takes `y1`), teams via
+  `roadHeight1871`, the track's corridor drops the two generic fronts across it. The North Side
+  stand is unchanged in plan and now stands on the ramp, about 2.6 m up.
+- Not done: the viaduct does not burn on the fire clock (Tree found the bridge "burning in spots");
+  Sheahan and Upton call Wright's stable brick, T-3846 built it frame.
+
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 
 This pass moves 807 of the 6,693 reconstructed street trees clear of entrances,
@@ -40,6 +239,30 @@ McVicker's 1.329M → 1.169M (dev had grown 72k since T-3804's 1.257M; the ceili
 draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 budget.
 The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
 the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
+
+## T-3868 — 1871 horse cars finished: crews drawn, the pole at the yoke, one car on a stub, Sedgwick and Cottage Grove (29 November 2026)
+
+T-3844's leftovers, at the owner's word ("Ok fix them then"). **Crews**: the drivers and conductors
+were never drawn because their figures were on the `auto` level policy: a figure with no level drawn
+yet asks for a new one at each 8/20/45 m band crossing and lets the awaited one go (its source thrown
+away with its last user), so on a moving car the load never finished. They are now on a fixed level,
+as the driven wagons' teamsters and the rider are: the coarse one (3), stepped to the near one (1 on
+full, 2 otherwise) inside 25 m of the eye and back past 35 m, and only once the level last asked for is
+drawn, so a figure never gives up a level on its way. The driver wears one of
+ten 1871 working men's carded dresses (shirt, vest, soft felt hat or cap) on the town's 1835 working
+body, the conductor one of ten tradesmen's (dark sack coat, waistcoat, round felt hat) on its 1904
+body, picked per car (`crew` in the lay). **Pole**: it ends at a neck yoke slung between the two
+collars' throats. **Stubs**: a double line's stub holds one car (`service.stub`); where the layover
+would outrun the headway the car waits 27 m back, clear of the crossover, and stands only as long as
+the next car allows (State at Lake: wait 34 s, stand 30 s); the test runs a whole period of every
+double line, no footprints overlapping, never two cars at a stub. **Streets**: Mitchell's 1870 map
+prints the railway on Sedgwick Street (Division to North Avenue) and on Cottage Grove Avenue
+(Twenty-second to Thirty-first); the plan carries both as `overlay` streets, laid by
+`city_1871_emit.py` after the blocks and trees (86 lots and four context trees on their courses go;
+the older streets keep their segments, so street trees and furniture are unchanged), and the
+Sedgwick and Cottage Grove lines run on them. The Board of Public Works' Sedgwick stretches are now
+located and wood-block paved, and the principal-thoroughfare fill shifts about 1.4 km to keep the
+divisions' figures. Liberty `L-1871-horse-railways-3868`.
 
 ## T-3844 — The 1871 horse railways finished: bridles, single lines, the horse path, warped rails (28 November 2026)
 
@@ -28243,3 +28466,38 @@ The existing Charles1904 coat is the only proposed visible adoption. Four valida
 **Covered wagons v2.** The Western Hotel and Wolf Point covered wagons stand on the photographic farm-box master (desktop near, phones mid), painted in their own seeded colours, each carrying its own v1 cover with seeded weathering and a skirt fitted to the master's uneven boards (`tools/transport/wagon_covered/upgrade_v2.py`; identity checks now also refuse a swapped cover, swapped paint or the plain W01 gear). `parked-transport.js` now decodes meshopt, caches ordinary models by file and takes an optional `file_light` and `paint`. The v1 covered GLBs stay published and gate-checked as the covers' source.
 **Farm box qualified.** `farm-box-master/QUALIFICATION.json` holds the matched views, ground and tree clearance (1812 routes: no trunk within 60 m of the fort loop, 33.6 m at the nearest on the shore road; 1835 stands: none within 30 m, 4.1 m), the levels and their costs; `check_farm_box_master.py` now ties `photographic_acceptance` to it.
 **Measured in the published site, swiftshader, same pose before/after** (frames also hold moving people): 1904 desktop quarter 1,054 → 1,052 draws; 1904 phone 480 → 491 draws, 731k → 666k triangles; 1835 desktop Wolf Point 825 → 844 draws, 1.08M → 1.15M triangles; 1835 phone 612 → 610 draws. **Not measured here:** the resident-memory gate (`measure_memory.mjs`) was not re-run in this container; the parked layer does not load at spawn. Pictures: kevinrhaas/chicago-evidence `evidence/T-3558-wagons-brougham-2026-11-17/`.
+
+
+### T-3902–T-3905 — Human expressions, carrying hands, turn contact and scalp continuity (30 November 2026)
+
+The owner-authorized parallel pass adds coordinated facial action fields with subtle greeting smiles, a carrying-thumb contact arc, local finger hinges for seated drivers, and world-oriented planted shoes during turns. A shared per-layer pool bounds additional expression shape memory at 32 MiB/four heads on Full and 16 MiB/two heads on Balanced; Light adds none. The byte bound includes both CPU shape arrays/staging and the padded native GPU morph texture, and can admit fewer than the head limit. Builds use the existing sliced queue and native shader preparation. Neutral returns to the original face; complete natural blinks and speech remain authoritative. Hidden, far, transferred, re-levelled and disposed actors release expression residency.
+
+The short04 hair correction follows the surface-ID diagnosis: the sampled apparent scalp holes contained zero skin pixels and instead showed pale cards over a near-black cap. Match that undercoat to the existing strand palette while preserving masks, fringe, bald cuts, explicit tints and authored photographic heads. Do not describe this as filling exposed skin. All poses and rendering responses are declared reconstructions in the four corresponding LIBERTIES entries.
+
+The integrated focused CPU and actual HumanActor browser checks pass, including complete blinks, zero-delta holds, level changes, greeting coordination, draw counts and reservation cleanup. Matched component views also show expressions on Sarah and Dorothy, bounded driver/carrying finger contacts, reduced scalp checker contrast and reduced planted-shoe turning scrub. Those component captures are not a published-city or physical-GPU qualification. Full project/preflight and published desktop/phone results belong to the grouped PR's final evidence. This pass does not claim movie-perfect anatomy, captured historical moods or completion of T-3553's photo input command/page and physical-GPU crowd timing. PR #2495's earlier photo/eyelid work remains a separate merge handoff.
+
+
+The actual fitted driver probe measures a 76,356-byte private skin index on CPU and GPU, with no copied vertex or morph arrays. First preparation happens before the body is drawn and uses one native 1,572,864-byte body morph texture. Rendering the restored body between undo and redo can retain its baseline morph texture alongside the wrapper's texture, plus matching CPU staging, until teardown; this is a measured Three.js geometry-cache cost, not zero additional residency. Undo now disposes the livery's own 4,096-byte bone texture exactly once while preserving the body's texture. Native probe counts return to the same eight textures after both undo cycles, with zero page errors. These are component measurements on the LOD0 fitted driver, not physical-GPU timing or a whole-city memory qualification.
+### 2026-11-29 — T-3864 shared facial-hair balance and eyelid thickness
+
+Photographed moustaches and beards now use smooth, balanced envelopes in the native mouth frame, with bounded edge variation, mouth/lip clearance and directional fine detail. McKinlock and Charles retain the owner-preferred viewer-right coarse guide. Explicitly reviewed colour-library facial hair keeps its actual pigments and grey/stubble detail; sources, head fits and labels remain intact. Procedural moustaches, beards and sideburns pair roots on the two real cheek surfaces, keep fine strand differences and retain the previous per-style card ceiling. Eyelid outer rims no longer rotate through the lower lid during closure; original rest geometry, morph slots and texture sizes remain exact. Reviewed photo hair has a bounded near-only strand layer following the same UV envelope, with a CPU bit mask, its own hair palette and all triangles charged to shared admission; Light keeps the photographic undercoat. Pale-strand sky fill matches the skin through the shared r185 environment bridge; no per-person environment texture is allocated.
+
+Focused source checks and front/profile/blink review precede the complete unchanged native gate and published desktop/mobile release qualification. Those release results and the final dev deployment are recorded in the PR and T-3864 evidence; this paragraph does not claim unrun hardware performance or perfect photographic identity. See L-facial-hair-balance-3864.
+
+
+### 2026-11-29 — T-3881 photographic skin and neck/body continuity
+
+Arthur George Parker's assigned fictional reference (`ref_european_02_03`) exposed coarse skin mottling beside a smoother, differently coloured neck. The shared adult-library bake now moderates skin-only contrast while preserving registered facial features and reviewed facial hair. Each colour reference's native neck, ears, hands and unpictured tile margins share its measured skin hue with bounded native value variation. Children retain their existing age-dependent pigment treatment; monochrome and full-head personal-reference paths retain their existing palette treatment. Source portraits, seeded selection-tone anchors, fitted heads and original page/geometry limits are retained.
+
+All 43 focused photo-boundary/preservation checks and the complete native skin-module tests pass. The reviewed Arthur front/oblique/neck prototype informs this correction; it is labelled diagnostic and is not release qualification. T-3881 joins T-3864 in the same dev PR. The earlier reviewed candidate and partial CI are retained as baseline; the complete unchanged native and published desktop/mobile release gates must qualify the final updated source. Actual final app and dev-deployment evidence is recorded with the PR.
+
+
+## T-3931, T-3932, T-3933 — Reusable photo preparation and local application (30 November 2026)
+
+The reference producer accepts six originals or six explicit crops of a labelled sheet, validates rights and observed/reconstructed lineage, fits the existing adult head and bakes three bounded skin/front derivatives. `python3 tools/photo_template.py --serve --model MODEL` provides a local visual intake page; `--reference` is the repeatable command path and `--export-person` reproduces an existing reviewed mapping. Historical records and originals are retained. The finished file contains a manifest digest, bounded face/head-prior values and hashed images, not a new mesh, rig or executable content. The local page handles open smiles and polls its fitting job.
+
+The character creator imports, previews, applies and removes the fitted file through the actual person/skin renderer. Only the package ID follows the existing account choice; images live in a four-file/32 MiB local vault, with a re-import notice elsewhere. Body mismatch or bad input preserves the current choice. The 1871 visitor catalog now reuses the existing 1871 working and bustle day outfits, so all four years retain period clothes. A local town panel refuses named/owned targets, can overlay an eligible anonymous adult or create one explicit local extra, and restores on visitor/detail changes. It does not make a shared claim.
+
+Imported geometry and skin materials belong to their actors rather than permanent shared variant caches. Immutable actor rows, appearance generations, pending/interim build barriers and serialized portrait retirement keep old/new fits and leases separate. Borrowed source buffers are detached before disposal; image retries/cache entries are retired before Blob URLs. Light uses prepared maps up to 256 pixels without a second phone downscale. Default NPC selection and historical photo bindings are not replaced by personal imports.
+
+Measured preparation: Dorothy's genuine new five-view landmark reads plus rear texture and six-view bake completed in 287.31 seconds with 6,642,136 KiB maximum child RSS (6.33 GiB); output 2,295,397 bytes, manifest ff9bdc002eecaaa8a5fc2337ba0571a361fd03b10dc4d0b73a113952a9233edf. The right profile used a recorded tighter crop of that same image; no other-side pixels or invented landmarks were substituted. Frontal RMS 2.82 px is at native 496×470 working front resolution, not comparable to the earlier doubled-panel 5.76 px reading. This is offline processing, not app RAM or GPU timing. Automatic profile geometry and final photographic fidelity remain unverified. Physical-GPU crowd timing remains T-3857. See PHOTO-TEMPLATES.md and L-photo-template-3931.

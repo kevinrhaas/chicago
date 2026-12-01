@@ -81,6 +81,12 @@ export function createTimeStream({
   fetcher = typeof fetch === 'function' ? (...a) => fetch(...a) : null,
   // T-2612: told the whole deck once it arrives (the telemetry log takes its `log` lines).
   onDeck = () => {},
+  // T-3889: one stream. A caption whose two seconds are up moves onto the tape above it (dimmer,
+  // newest last), so the screen reads as one stream running down to the ticker's "now" row rather
+  // than a caption that is cut away; and each caption is told to the portal, which swells with it.
+  tapeEl = null,
+  tapeMax = 4,
+  onShow = () => {},
 } = {}) {
   const startedAt = now();
   let captions = [];
@@ -88,6 +94,7 @@ export function createTimeStream({
   let stopped = false;
   let shownAt = -Infinity;
   let hideTimer = null;
+  let current = null;
   const shown = new Set();
   const log = [];
   // The ticker's recent pace, years per millisecond over the last second of passes.
@@ -108,14 +115,31 @@ export function createTimeStream({
   };
   const isSlow = () => elapsed() >= SLOW_AFTER_MS;
 
+  function toTape(c) {
+    const doc = tapeEl?.ownerDocument;
+    if (!c || !doc) return;
+    const li = doc.createElement('li');
+    const y = doc.createElement('b');
+    y.textContent = String(c.year);
+    const text = doc.createElement('span');
+    text.textContent = c.text;
+    li.append(y, text);
+    li.dataset.year = String(c.year);
+    tapeEl.append(li);
+    while (tapeEl.children.length > tapeMax) tapeEl.firstElementChild.remove();
+  }
+
   function hide() {
     if (hideTimer != null) cancel(hideTimer);
     hideTimer = null;
+    if (current) { try { toTape(current); } catch { /* the tape is presentation */ } current = null; }
     if (el) el.dataset.state = 'off';
     if (screen?.dataset) delete screen.dataset.timestream;
   }
 
   function show(c) {
+    if (current) hide();
+    current = c;
     shown.add(c.year);
     shownAt = now();
     log.push({ year: c.year, at: Math.round(elapsed()), ticker: c._ticker });
@@ -133,6 +157,7 @@ export function createTimeStream({
     if (sayEl) sayEl.textContent = `${c.year}. ${c.text}`;
     if (hideTimer != null) cancel(hideTimer);
     hideTimer = wait(hide, HOLD_MS);
+    try { onShow(c); } catch { /* the portal and the music are optional */ }
   }
 
   function passYear(year) {

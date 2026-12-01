@@ -16,6 +16,12 @@
  * doors file human-days.js reads ({ structures: [{ structure, name, doors: [...] }] }) and a
  * census ({ households, placed, dropped }). A household with no walk within FIND_M of its place
  * is dropped (and counted), never put at a guess.
+ *
+ * T-3553 (the owner, 2026-11-30, State Street on a July afternoon: "not many people"): those who
+ * go down town on a working day have a place of business there (`work`, one of the file's
+ * `workplaces`), whose door is found the same way on its business street's walk; before it
+ * (`work`) and a stretch of that walk (`work_end`) are where their working day stands and walks
+ * them. A place with no walk near it is let go and its people keep their day at home.
  */
 
 const CELL_M = 64;
@@ -98,8 +104,49 @@ function houseSide(city, row, e, n) {
   return { side: 1, face: null };
 }
 
+/** A door for a building of the context city near (e, n): on the face behind the nearest walk,
+ *  kept off the walk's ends. { row, along, side, ne, nn, outward, door, face } or null. */
+function doorNear(city, index, near, id) {
+  const hit = Array.isArray(near) ? index.nearest(near[0], near[1]) : null;
+  if (!hit) return null;
+  const { row } = hit;
+  // Keep the door off a walk's very ends (a corner), where the walk meets the cross street.
+  const along = Math.min(row.length - 6, Math.max(6, hit.along));
+  const e = row.a[0] + row.ue * along, n = row.a[1] + row.un * along;
+  const { side, face } = houseSide(city, row, e, n);
+  const ne = -row.un * side, nn = row.ue * side;   // toward the houses
+  const leafT = face != null ? Math.max(row.half - .2, face - .35) : row.half - .15;
+  const leaf = { local_e: r2(e + ne * leafT), local_n: r2(n + nn * leafT) };
+  const step = { local_e: r2(e + ne * (leafT - .7)), local_n: r2(n + nn * (leafT - .7)) };
+  const outward = r2(bearing(-ne, -nn));
+  return { row, along, side, ne, nn, outward, face, id, door: { id, leaf, step, outward_deg: outward, width_m: 1 } };
+}
+
+/** Places on a door's walk for one person: before the door, a few steps along, and a stretch to walk. */
+function pointsAt(h, key) {
+  const { row, along, ne, nn, outward } = h;
+  const u = (k) => hashUnit(`${key}:${k}`);
+  const at = (t, across) => {
+    const q = Math.min(row.length - .5, Math.max(.5, t));
+    return [r2(row.a[0] + row.ue * q + ne * across), r2(row.a[1] + row.un * q + nn * across)];
+  };
+  const width = row.half * 2;
+  // Before the door: within a few steps of it, on the house half of the walk.
+  const f = along + (u('f') - .5) * 5;
+  const front = [...at(f, row.half * (.15 + .5 * u('fx'))), outward];
+  const dir = u('fd') < .5 ? -1 : 1;
+  const frontEnd = at(f + dir * (6 + 12 * u('fe')), row.half * (.1 + .5 * u('fy')));
+  // A stretch of the walk to stroll, on either half of it, either way.
+  const sAt = along + (u('s') - .5) * 40;
+  const sDir = (sAt + 60 > row.length) ? -1 : (sAt - 60 < 0) ? 1 : (u('sd') < .5 ? -1 : 1);
+  const sx = (u('sx') - .5) * Math.max(.2, width - .9);
+  const stroll = [...at(sAt, sx), r2(bearing(row.ue * sDir, row.un * sDir))];
+  const strollEnd = at(sAt + sDir * (35 + 70 * u('se')), sx + (u('sy') - .5) * .4);
+  return { front, front_end: frontEnd, stroll, stroll_end: strollEnd };
+}
+
 export function placeTown1871(inside, city) {
-  const census = { households: 0, placed: 0, dropped: 0, faces: 0 };
+  const census = { households: 0, placed: 0, dropped: 0, faces: 0, workplaces: 0, unplaced_work: 0 };
   const index = walkIndex(city?.doc?.walk_surfaces ?? []);
   const structures = [];
   const homes = new Map();
@@ -109,49 +156,40 @@ export function placeTown1871(inside, city) {
   for (const entry of entries) {
     if (!entry?.home || homes.has(entry.home) || dropped.has(entry.home)) continue;
     census.households += 1;
-    const near = entry.near;
-    const hit = Array.isArray(near) ? index.nearest(near[0], near[1]) : null;
-    if (!hit) { dropped.add(entry.home); census.dropped += 1; continue; }
-    const { row } = hit;
-    // Keep the door off a walk's very ends (a corner), where the walk meets the cross street.
-    const along = Math.min(row.length - 6, Math.max(6, hit.along));
-    const e = row.a[0] + row.ue * along, n = row.a[1] + row.un * along;
-    const { side, face } = houseSide(city, row, e, n);
-    if (face != null) census.faces += 1;
-    const ne = -row.un * side, nn = row.ue * side;   // toward the houses
-    const leafT = face != null ? Math.max(row.half - .2, face - .35) : row.half - .15;
-    const leaf = { local_e: r2(e + ne * leafT), local_n: r2(n + nn * leafT) };
-    const step = { local_e: r2(e + ne * (leafT - .7)), local_n: r2(n + nn * (leafT - .7)) };
-    const outward = r2(bearing(-ne, -nn));
-    const id = `${entry.home}:front`;
-    structures.push({ structure: entry.home, name: inside?.homes?.[entry.home] ?? null,
-      doors: [{ id, leaf, step, outward_deg: outward, width_m: 1 }] });
-    homes.set(entry.home, { row, along, side, ne, nn, outward, id });
+    const h = doorNear(city, index, entry.near, `${entry.home}:front`);
+    if (!h) { dropped.add(entry.home); census.dropped += 1; continue; }
+    if (h.face != null) census.faces += 1;
+    structures.push({ structure: entry.home, name: inside?.homes?.[entry.home] ?? null, doors: [h.door] });
+    homes.set(entry.home, h);
     census.placed += 1;
+  }
+  // T-3553: the places of business down town that people go to on a working day, each with its
+  // door on the business street's walk as a home's is found. One that finds no walk is let go:
+  // its people keep their day at home (`where: 'work'` falls back to the home).
+  const works = new Map();
+  for (const entry of entries) {
+    const wid = entry?.work;
+    if (!wid || works.has(wid) || dropped.has(entry.home)) continue;
+    const row = inside?.workplaces?.[wid];
+    const h = row ? doorNear(city, index, row.near, `${wid}:front`) : null;
+    works.set(wid, h);
+    if (!h) continue;
+    structures.push({ structure: wid, name: row.name ?? null, doors: [h.door] });
+    census.workplaces += 1;
   }
   for (const entry of entries) {
     const h = homes.get(entry.home);
     if (!h) continue;
-    const { row, along, ne, nn, outward } = h;
-    const u = (k) => hashUnit(`${entry.person}:${k}`);
-    const at = (t, across) => {
-      const q = Math.min(row.length - .5, Math.max(.5, t));
-      return [r2(row.a[0] + row.ue * q + ne * across), r2(row.a[1] + row.un * q + nn * across)];
-    };
-    const width = row.half * 2;
-    // Before their own door: within a few steps of it, on the house half of the walk.
-    const f = along + (u('f') - .5) * 5;
-    const front = [...at(f, row.half * (.15 + .5 * u('fx'))), outward];
-    const dir = u('fd') < .5 ? -1 : 1;
-    const frontEnd = at(f + dir * (6 + 12 * u('fe')), row.half * (.1 + .5 * u('fy')));
-    // A stretch of the walk to stroll, on either half of it, either way.
-    const sAt = along + (u('s') - .5) * 40;
-    const sDir = (sAt + 60 > row.length) ? -1 : (sAt - 60 < 0) ? 1 : (u('sd') < .5 ? -1 : 1);
-    const sx = (u('sx') - .5) * Math.max(.2, width - .9);
-    const stroll = [...at(sAt, sx), r2(bearing(row.ue * sDir, row.un * sDir))];
-    const strollEnd = at(sAt + sDir * (35 + 70 * u('se')), sx + (u('sy') - .5) * .4);
-    entry.points = { front, front_end: frontEnd, stroll, stroll_end: strollEnd };
+    entry.points = pointsAt(h, entry.person);
     entry.door = h.id;
+    if (!entry.work) continue;
+    const w = works.get(entry.work);
+    if (!w) { delete entry.work; census.unplaced_work += 1; continue; }
+    // Before the place of business, and the stretch of its street walked on errands.
+    const p = pointsAt(w, `${entry.person}:work`);
+    entry.points.work = p.front;
+    entry.points.work_end = p.stroll_end;
+    entry.work_door = w.id;
   }
   if (dropped.size && inside) {
     inside.people = (inside.people ?? []).filter((x) => !dropped.has(x.home));

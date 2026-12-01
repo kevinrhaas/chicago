@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1824 in Mecklenburg and came to Chicago about 1864. He works as a tailor, and the household lives on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "He was born about 1824 in Mecklenburg and came to Chicago about 1864. He works as a tailor, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a warehouse on South Water Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Mecklenburg and came to Chicago about 1864. She keeps house for her husband Christian and their family on the West Side near Milwaukee Avenue. The family's church is St. Michael's."
+     "She was born about 1830 in Mecklenburg and came to Chicago about 1864. She keeps house for her husband Christian and their family on the West Side near Milwaukee Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },

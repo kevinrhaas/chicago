@@ -1,0 +1,22 @@
+{
+  "id": "bales_wrigleyivy_ballparks",
+  "type": "website",
+  "citation": "Jack Bales, \"Ballparks\", WrigleyIvy.com (the White Stockings' parks, 1870-1916), with the Davis 1871 view captioned.",
+  "author": "Jack Bales",
+  "date": "2013-2019",
+  "describes_date": "1871",
+  "repository": "WrigleyIvy.com",
+  "url": "https://wrigleyivy.com/ballparks/",
+  "locator": "Caption to Davis's view: 'Contrary to the illustration, the grandstand was actually in the northwest corner of the park, not the northeast. The first-base side (top part) was along Michigan Avenue; beyond left field were the tracks of the Illinois Central Railroad.'",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3888). Bales is the author of Before They Were the Cubs (McFarland, 2019); the page does not cite the source of the grandstand's corner.",
+  "what_it_supplies": [
+    "The grandstand in the north-west corner, the first-base line along Michigan Avenue, the railway beyond left field"
+  ],
+  "what_it_does_not_supply": [
+    "The stands' size or form, the fence, or any measurement"
+  ]
+}

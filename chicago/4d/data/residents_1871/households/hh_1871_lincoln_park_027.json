@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Hardware merchant",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in County Kilkenny, Ireland and came to Chicago about 1869. He works as a hardware merchant, and the household lives on the North Side near Lincoln Park. The family's church is Holy Family."
+     "He was born about 1843 in County Kilkenny, Ireland and came to Chicago about 1869. He works as a hardware merchant, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a warehouse on Lake Street. The family's church is Holy Family."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in County Kilkenny, Ireland and came to Chicago about 1869. She keeps house for her husband Timothy and their family on the North Side near Lincoln Park. The family's church is Holy Family."
+     "She was born about 1848 in County Kilkenny, Ireland and came to Chicago about 1869. She keeps house for her husband Timothy and their family on the North Side near Lincoln Park. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Holy Family."
     ]
    }
   },

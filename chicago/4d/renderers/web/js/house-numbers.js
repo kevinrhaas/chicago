@@ -25,6 +25,7 @@
  * very placement its model is drawn with, so the figures sit on the door the model draws.
  */
 import * as THREE from 'three';
+import { onDaylight } from './time-of-day.js';
 
 /** Figures farther than this from the eye are not drawn (metres). Readable to about 30 m. */
 export const REACH_M = 70;
@@ -39,6 +40,17 @@ const DIGITS = '0123456789';
  *  from the street (the owner, 2026-11-23: "they seem very bright"): a trace, so a figure in a
  *  porch's shade still reads (0.05 lost them in the shade; the first cut's 0.3 glowed). */
 export const EMISSIVE = 0.2;
+/**
+ * That trace follows the sun (time-of-day.js grade `sunK`: 1 with the sun up, 0 from just below the
+ * horizon): paint is not lit at night by itself. The owner, 2026-11-29, of 134 DeKoven Street at
+ * night: "the house numbers stand out...too much": white on a dark door, they glowed (the published
+ * `display` keeps the eye's night adaptation, so it is no measure of night). By night a number shows
+ * only as a lamp, a fire or the moon lights its door.
+ */
+export function emissiveAt(sunK) {
+  const d = Math.max(0, Math.min(1, Number.isFinite(sunK) ? sunK : 1));
+  return EMISSIVE * d;
+}
 /** A figure's advance is its drawn width, plus this share of the height between figures. */
 const TRACK = 0.08;
 /** The first cut's one style, for a list that names no hands. */
@@ -152,7 +164,7 @@ export async function createHouseNumbers({ dataBase = null, sceneId = '', buildi
   const group = new THREE.Group();
   group.name = 'house-numbers';
   const census = { numbers: 0, figures: 0, placed: 0, unplaced: [], triangles: 0, draws: 0, hands: {} };
-  const out = { group, census, doc: null, mesh: null };
+  const out = { group, census, doc: null, mesh: null, setGone: () => 0 };
   if ((!dataBase && !doc) || !buildings?.matrixOf) return out;
   try {
     doc = doc ?? await getJSON(new URL(`house_numbers/${sceneId}.json`, dataBase));
@@ -166,7 +178,7 @@ export async function createHouseNumbers({ dataBase = null, sceneId = '', buildi
     problems.push('house numbers: no canvas to draw the figures on');
     return out;
   }
-  const positions = [], uvs = [], normals = [];
+  const positions = [], uvs = [], normals = [], spans = [];
   const v = new THREE.Vector3();
   const nm = new THREE.Matrix3();
   for (const row of doc.numbers ?? []) {
@@ -175,6 +187,7 @@ export async function createHouseNumbers({ dataBase = null, sceneId = '', buildi
     if (!m) { census.unplaced.push(row.structure); continue; }
     const hand = atlas.hands[row.hand] ?? Object.values(atlas.hands)[0];
     const q = numberQuads(row.number, row.at, row.normal, row.height_m, hand.widths, hand.row);
+    spans.push({ structure: row.structure, from: positions.length, to: positions.length + q.positions.length });
     nm.getNormalMatrix(m);
     const wn = new THREE.Vector3(...row.normal).applyMatrix3(nm).normalize();
     for (let i = 0; i < q.positions.length; i += 3) {
@@ -203,6 +216,7 @@ export async function createHouseNumbers({ dataBase = null, sceneId = '', buildi
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   }), REACH_M);
   material.name = 'house_number_gilt';
+  out.unDaylight = onDaylight(({ grade } = {}) => { material.emissiveIntensity = emissiveAt(grade?.sunK ?? 1); });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'house-numbers';
   mesh.castShadow = false;
@@ -212,5 +226,27 @@ export async function createHouseNumbers({ dataBase = null, sceneId = '', buildi
   out.mesh = mesh;
   census.triangles = positions.length / 9;
   census.draws = 1;
+  /**
+   * T-3816: a house the fire has burned takes its number with it (the owner, 2026-11-29: "numbers
+   * hovering in the air?"). `test(structureId)` says which are gone (city-fire.js structureBurnt);
+   * null puts every number back. A gone number's figures fold to a point, so nothing is drawn.
+   */
+  const whole = Float32Array.from(positions), attr = geometry.getAttribute('position');
+  census.gone = 0;
+  out.setGone = (test) => {
+    let gone = 0, changed = false;
+    const ids = [];
+    for (const sp of spans) {
+      const off = typeof test === 'function' && !!test(sp.structure);
+      if (off) { gone++; ids.push(sp.structure); }
+      if (!!sp.off === off) continue;
+      sp.off = off; changed = true;
+      if (off) attr.array.fill(0, sp.from, sp.to);
+      else attr.array.set(whole.subarray(sp.from, sp.to), sp.from);
+    }
+    if (changed) attr.needsUpdate = true;
+    census.gone = gone; census.goneIds = ids;
+    return gone;
+  };
   return out;
 }

@@ -38,6 +38,7 @@ import { TREE_ALPHA_CUTOFF, patchTreeWind } from './tree-surface.js';
 import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
+import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -79,6 +80,33 @@ function elmSpec(mode, date = null) {
     // kept for any card a caller might still draw.
     return { ...spec, dark: 0x8c8474, light: 0xb8b0a0 };
   }
+  return spec;
+}
+
+/**
+ * T-3885 — THE OUTER STREETS' OTHER KINDS (owner, 2026-11-29: "make sure there is some correct tree
+ * variation as you plant so it does not look oddly uniform"): the soft maple and the cottonwood,
+ * quick-growing native kinds chosen as likely beside the elm (a reconstruction, L-1871-outer-street-trees-3885;
+ * tools/lay_1871_street_furniture.py OUTER_SPECIES), grown on their own habits (tree-model.js ARCH) at their own heights and leaf, and
+ * turned and bared by the Season as the elm is. Both go a clear yellow in the fall.
+ */
+const OUTER_FALL = { acer_saccharinum: [0x9c8a2a, 0xe0cf6a], populus_deltoides: [0xa08a22, 0xe6cf55] };
+function outerSpec(id, mode, date = null) {
+  if (id === 'ulmus_americana' || !SPECIES[id]) return elmSpec(mode, date);
+  const base = SPECIES[id];
+  const spec = { ...base, speciesId: id, conf: CONF.reconstructed, crownW: null, form: 'gallery',
+    h: id === 'populus_deltoides' ? [20, 27] : [16, 22], lean: 0.05 };
+  spec.summerPalette = { dark: spec.dark, light: spec.light };
+  const phase = datedLeafColour(mode, date);
+  const colour = (key, target, k) => phase
+    ? new THREE.Color(spec[key]).lerp(new THREE.Color(target), k).getHex() : target;
+  if (mode === 'spring') return { ...spec, puffs: (spec.puffs ?? 7) + 5, puffScale: 0.40,
+    dark: colour('dark', 0x6d7a35, phase?.fresh), light: colour('light', 0xc3cf7a, phase?.fresh) };
+  if (mode === 'fall') {
+    const [dark, light] = OUTER_FALL[id] ?? [0x9a7420, 0xe8c45a];
+    return { ...spec, puffScale: 0.82, dark: colour('dark', dark, phase?.turn), light: colour('light', light, phase?.turn) };
+  }
+  if (mode === 'winter') return { ...spec, dark: 0x8c8474, light: 0xb8b0a0 };
   return spec;
 }
 
@@ -171,6 +199,15 @@ const ELM_MID_H = 20;
  * leaves popped in.
  */
 const FADE_S = 0.8;
+/**
+ * T-3885 — THE OUTER STREETS' TREES (street-canopy.js). The nearest of them are stood in this many
+ * pool stems of the grown wood, within the mid ring and this far past it, so a tree a visitor
+ * walks under is a grown elm; the rest are the canopy's far and distant crowns.
+ */
+const POOL_K = { full: 120, balanced: 100, light: 80 };
+const POOL_PAST_MID_M = 16;
+/** The eye moves this far before the pool is dealt again. */
+const POOL_STEP_M = 6;
 
 /** T-2743: the Season setting's crowns, as the grown elm's leaf cover. Spring is
  *  just leafing (a few small pale tufts), fall a thinner yellow crown, winter bare
@@ -326,6 +363,28 @@ export async function createStreetTrees({
   const trees = [...(doc.trees ?? []), ...(doc.ground_trees ?? [])];
   out.records = trees;
   stats.trees = trees.length;
+  // T-3885: the house streets beyond the core (data/street_trees/1871.json `outer_trees`).
+  const outer = decodeOuter(doc.outer_trees);
+  stats.outer = outer.length;
+  const ot = doc.outer_trees ?? {};
+  // One canopy and one share of the pool per kind (the elm first).
+  const outerKinds = (ot.species ?? ['ulmus_americana']).map((id, s) => ({ id, s, rows: outer.filter((r) => r.species === s) }))
+    .filter((g) => g.rows.length);
+  const outerDoc = { ...doc, ticket: ot.ticket ?? doc.ticket, card: ot.card ?? doc.card,
+    placement: { tier: ot.tier ?? 'reconstructed', liberty: ot.liberty, spacing_ft: 30, note: ot.note ?? '' },
+    species: { ...(doc.species ?? {}), sources: [...new Set([...(doc.species?.sources ?? []), ...(ot.sources ?? [])])] } };
+  const yardDoc = { ...outerDoc, card: ot.yard_card ?? outerDoc.card,
+    placement: { ...outerDoc.placement, note: ot.yard_note ?? outerDoc.placement.note } };
+  // The kind a maple or a cottonwood of the outer streets is drawn as, on its own card.
+  const kindDocs = new Map();
+  const outerDocFor = (t) => {
+    const base = t.yard ? yardDoc : outerDoc;
+    if (!t.species || t.species === 'ulmus_americana' || !SPECIES[t.species]) return base;
+    const key = `${t.species}.${t.yard ? 1 : 0}`;
+    if (!kindDocs.has(key)) kindDocs.set(key, { ...base, species: { ...base.species, id: t.species,
+      common: `street tree (drawn as a${/^[aeiou]/.test(SPECIES[t.species].common) ? 'n' : ''} ${SPECIES[t.species].common})` } });
+    return kindDocs.get(key);
+  };
   stats.young = trees.filter((t) => t.kind === 'young').length;
   const variants = Math.max(1, doc.placement?.variants ?? 12);
 
@@ -353,12 +412,27 @@ export async function createStreetTrees({
 
   let forest = null;
   let burnt = null;
+  // T-3885: the canopy of the outer streets, and which of its trees stand in the wood's pool slots.
+  // Each: { id, canopy, pool: { assigned, free, at, radius, k } }.
+  let canopies = [];
+  let poolPlaced = [];
+  // The kinds' canopies counted as one, in place (read every frame by the stats overlay and the QA tools).
+  const canopySum = { kinds: 0, drawCalls: 0, triangles: 0, built: 0, pooled: 0, bare: 0, trees: 0 };
+  const CANOPY_KEYS = ['drawCalls', 'triangles', 'built', 'pooled', 'bare', 'trees'];
+  const sumCanopy = () => {
+    if (!canopies.length) return null;
+    canopySum.kinds = canopies.length;
+    for (const key of CANOPY_KEYS) canopySum[key] = 0;
+    for (const { canopy: c } of canopies) for (const key of CANOPY_KEYS) canopySum[key] += c.stats[key] ?? 0;
+    return canopySum;
+  };
   let buildRevision = 0, disposed = false;
   let pending = Promise.resolve();
   let livePlaced = [];
   const contextPlaced = [], contextCards = new Map();
   let current = { mode: null, detail: null, date: null }, applied = { ...current };
-  const build = (wantMode, wantDetail, date = current.date) => {
+  // T-3867: `grow` is the yield one build takes; a Season chosen in town hands its own.
+  const build = (wantMode, wantDetail, date = current.date, grow = checkpoint) => {
     if (disposed) return pending;
     const mine = ++buildRevision;
     current = { mode: wantMode, detail: wantDetail, date };
@@ -367,7 +441,7 @@ export async function createStreetTrees({
       try {
         const background = [...(contextTrees?.(wantDetail) ?? [])];
         const nextContext = [], nextPlaced = [];
-        let candidate = null;
+        let candidate = null, nextCanopies = [];
         if (wantMode !== 'hidden') {
           const spec = elmSpec(wantMode, date);
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
@@ -389,14 +463,35 @@ export async function createStreetTrees({
               { lodK: CONTEXT_LOD_K, crownW: t.crownW ?? null });
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
-          const pause = checkpoint(); if (pause) await pause;
-          candidate = await grown.build({ ...mats, checkpoint,
+          // T-3885: the pool slots the outer streets' nearest trees are stood in, parked far off.
+          const poolK = outer.length ? (POOL_K[wantDetail] ?? POOL_K.full) : 0;
+          const kinds = [];
+          let slot0 = 0;
+          for (const g of poolK ? outerKinds : []) {
+            const kSpec = outerSpec(g.id, wantMode, date);
+            const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
+            for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
+            kinds.push({ g, spec: kSpec, start: slot0, k });
+            slot0 += k;
+          }
+          const pause = grow(); if (pause) await pause;
+          candidate = await grown.build({ ...mats, checkpoint: grow, keep: poolK ? ['far', 'distant'] : null,
             season: { ...(SEASON[wantMode] ?? {}), name: wantMode, date } });
+          for (const { g, spec: kSpec, start, k } of candidate ? kinds : []) {
+            const canopy = createStreetCanopy({ rows: g.rows, spec: kSpec, templates: candidate.templatesFor?.(kSpec),
+              materials: mats, rings: { far: rings.distant ?? 420 }, reach: DISTANT_REACH_M[wantDetail] ?? DISTANT_REACH_M.full,
+              blobM: BLOB_FROM_M[wantDetail] ?? BLOB_FROM_M.full, confidence, castShadow: true,
+              lowSpec: lowSpec || wantDetail === 'light', problems });
+            nextCanopies.push({ id: g.id, canopy, pool: { assigned: new Map(),
+              free: Array.from({ length: k }, (_, i) => start + i).reverse(),
+              at: null, radius: (rings.mid ?? 40) + POOL_PAST_MID_M, k } });
+          }
         }
-        if (disposed || mine !== buildRevision) { candidate?.dispose(); return; }
+        if (disposed || mine !== buildRevision) { for (const c of nextCanopies) c.canopy.dispose(); candidate?.dispose(); return; }
         // Fire may change while the replacement grows. Commit the latest map
         // on its own instance slots before it becomes the live forest.
         candidate?.setBare?.(burnt);
+        for (const c of nextCanopies) c.canopy.setBare(burnt);
         mats.setLeafFlutter?.(wantDetail !== 'light');
         const bumpMap = wantDetail === 'light' ? null : leafRelief;
         if (mats.leafMat.bumpMap !== bumpMap) {
@@ -404,9 +499,13 @@ export async function createStreetTrees({
           mats.leafMat.needsUpdate = true;
         }
         // Keep the live forest and its pick records until the replacement is ready.
+        for (const c of canopies) { group.remove(c.canopy.group); c.canopy.dispose(); }
         if (forest) { group.remove(forest.group); forest.dispose(); }
         forest = candidate;
         if (forest) group.add(forest.group);
+        canopies = nextCanopies;
+        for (const c of canopies) group.add(c.canopy.group);
+        poolPlaced = [];
         livePlaced = nextPlaced;
         contextPlaced.splice(0, contextPlaced.length, ...nextContext);
         contextCards.clear();
@@ -416,6 +515,7 @@ export async function createStreetTrees({
           context: background.length, drawCalls: forest?.stats.drawCalls ?? 0,
           crowns: forest?.stats.variants ?? 0, grown: forest?.stats ?? { stems: 0 } });
         stats.burnt = forest?.stats?.bare ?? 0;
+        stats.canopy = sumCanopy();
         applied = { mode: wantMode, detail: wantDetail, date };
       } catch (error) {
         if (mine === buildRevision) current = { ...applied };
@@ -426,27 +526,69 @@ export async function createStreetTrees({
   };
   await build(STREET_TREE_MODES.includes(mode) ? mode : 'summer', detail);
 
+  /**
+   * T-3885: deal the pool. The outer trees nearest the eye (within the mid ring and a little
+   * past it) are stood in the wood's pool slots as grown elms and put away in the canopy; a slot
+   * whose tree the eye has left is parked and its tree handed back.
+   */
+  const dealPool = (eye) => {
+    if (!forest?.place) return;
+    let changed = false;
+    for (const { canopy, pool } of canopies) {
+      if (!pool.k) continue;
+      if (pool.at && (pool.at.x - eye.x) ** 2 + (pool.at.z - eye.z) ** 2 < POOL_STEP_M * POOL_STEP_M) continue;
+      pool.at = { x: eye.x, z: eye.z };
+      changed = true;
+      const want = canopy.nearest(eye.x, eye.z, pool.radius, pool.k);
+      const wanted = new Set(want);
+      for (const [k, slot] of pool.assigned) {
+        if (wanted.has(k)) continue;
+        forest.park(slot); canopy.setPooled(k, false);
+        pool.assigned.delete(k); pool.free.push(slot);
+      }
+      for (const k of want) {
+        if (pool.assigned.has(k) || !pool.free.length) continue;
+        const r = canopy.row(k), slot = pool.free.pop();
+        forest.place(slot, r.x, r.y, r.z, r.scale, { variant: r.variant });
+        canopy.setPooled(k, true);
+        pool.assigned.set(k, slot);
+      }
+      canopy.flush();
+    }
+    if (!changed) return;
+    poolPlaced = canopies.flatMap(({ id, canopy, pool }) => [...pool.assigned.keys()].map((k) => {
+      const r = canopy.row(k);
+      return { t: { id: `outer.${id}.${k}`, e: r.e, n: r.n, kind: r.young ? 'young' : 'mature', scale: r.scale, outer: true,
+        yard: r.yard, species: id }, y: r.y, h: 20 };
+    }));
+  };
+
   let wind = 0;
   out.update = (dt, camera = null) => {
     wind += dt || 0; uWind.value = wind;
     if (camera && forest) {
+      dealPool(camera.position);
       forest.update(camera.position, dt || 0);
-      stats.triangles = forest.stats.triangles;
+      let canopyTris = 0;
+      for (const c of canopies) { c.canopy.update(camera.position); canopyTris += c.canopy.stats.triangles; }
+      stats.triangles = forest.stats.triangles + canopyTris;
+      if (canopies.length) stats.canopy = sumCanopy();
     }
   };
   /** T-3751: preserve the latest fire map through seasonal/detail replacements. */
   out.setBurnt = (test) => {
     burnt = typeof test === 'function' ? test : null;
     const changed = forest?.setBare?.(burnt) ?? 0;
+    for (const c of canopies) c.canopy.setBare(burnt);
     stats.burnt = forest?.stats?.bare ?? 0;
     return changed;
   };
   /** Finish every dissolve at once (a still frame for a reading or a shot). */
   out.settle = () => { forest?.settle(); };
-  out.setMode = async (m, { date = current.date } = {}) => {
+  out.setMode = async (m, { date = current.date, checkpoint: grow = checkpoint } = {}) => {
     if (!STREET_TREE_MODES.includes(m)) return;
     if (m === current.mode && date === current.date) return pending;
-    await build(m, current.detail, date);
+    await build(m, current.detail, date, grow);
   };
   out.setDetail = async (d) => {
     if (d === current.detail) return pending;
@@ -464,7 +606,7 @@ export async function createStreetTrees({
     const a = d.x * d.x + d.z * d.z;
     if (a < 1e-9) return null;
     let best = null;
-    for (const p of [...livePlaced, ...contextPlaced]) {
+    for (const p of [...livePlaced, ...contextPlaced, ...poolPlaced]) {
       const s = p.t.scale ?? 1;
       const h = p.h;
       const dx = o.x - p.t.e; const dz = o.z + p.t.n;
@@ -479,17 +621,21 @@ export async function createStreetTrees({
       }
     }
     if (!best) return null;
-    const record = contextCards.get(best.p.t.id)?.() ?? treeCard(best.p.t, doc);
+    const record = contextCards.get(best.p.t.id)?.() ?? treeCard(best.p.t, best.p.t.outer ? outerDocFor(best.p.t) : doc);
     return { id: record.id, record, point: best.point, distance: best.distance };
   };
   out.cardFor = (id) => {
     if (contextCards.has(id)) return contextCards.get(id)();
     const t = trees.find((x) => x.id === id);
-    return t ? treeCard(t, doc) : null;
+    if (t) return treeCard(t, doc);
+    const o = poolPlaced.find((p) => p.t.id === id)?.t;
+    return o ? treeCard(o, outerDocFor(o)) : null;
   };
   out.dispose = () => {
     if (disposed) return;
     disposed=true; buildRevision++;
+    for (const c of canopies) { group.remove(c.canopy.group); c.canopy.dispose(); }
+    canopies = [];
     if (forest) { group.remove(forest.group); forest.dispose(); }
     mats.dispose();
     livePlaced = []; contextPlaced.length=0; contextCards.clear();

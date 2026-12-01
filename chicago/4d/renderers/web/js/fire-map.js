@@ -197,10 +197,13 @@ export function createFireMap(doc) {
  *   roof    0..1, how far its roof has burned through (masonry: the shell stands open)
  *   embers  0..1, the glow of what is left
  *   smoke   0..1, the smoke still going up from it
+ *   ash     0..1, T-3863: how far what is left has gone from fresh char to the grey of a cold ruin
+ *           (frame: its heap of ashes; masonry: its smoked walls, weathered back toward their own
+ *           stone and brick, as the ruins stand in the photographs taken in the days after)
  * `rain` (minutes after the rain began, or null) damps the flames over about three hours.
  */
 export function burnState(kind, m, model = {}, { wallsFall = false, rainAfter = null } = {}) {
-  const none = { heat: 0, char: 0, fall: 0, roof: 0, embers: 0, smoke: 0 };
+  const none = { heat: 0, char: 0, fall: 0, roof: 0, embers: 0, smoke: 0, ash: 0 };
   if (!Number.isFinite(m) || m < 0) return none;
   const damp = rainAfter === null || rainAfter < 0 ? 1 : 1 - 0.85 * smooth(rainAfter / 180);
   if (kind === 'frame') {
@@ -209,7 +212,8 @@ export function burnState(kind, m, model = {}, { wallsFall = false, rainAfter = 
     const fall = smooth((m - p.fall_start_min) / p.fall_min);
     const embers = m < p.fall_start_min ? 0 : smooth((m - p.fall_start_min) / 4) * (1 - smooth((m - p.fall_start_min) / p.embers_min));
     return { heat: heat * damp, char: smooth((m - 1) / (p.full_min * 0.7)), fall, roof: fall,
-      embers: embers * damp, smoke: 1 - smooth((m - p.full_min) / p.smoke_min) };
+      embers: embers * damp, smoke: 1 - smooth((m - p.full_min) / p.smoke_min),
+      ash: smooth((m - p.fall_start_min - p.embers_min) / ASH_MIN) };
   }
   const p = { rise_min: 9, full_min: 55, roof_fall_min: 40, fade_min: 45, embers_min: 240, smoke_min: 720, ...(model.masonry ?? {}) };
   const heat = smooth(m / p.rise_min) * (1 - smooth((m - p.full_min) / p.fade_min));
@@ -218,5 +222,14 @@ export function burnState(kind, m, model = {}, { wallsFall = false, rainAfter = 
   const after = m - p.full_min;
   const embers = after < 0 ? 0 : smooth(after / 10) * (1 - smooth(after / p.embers_min));
   return { heat: heat * damp, char: smooth((m - 2) / (p.full_min * 0.8)), fall, roof,
-    embers: embers * damp, smoke: 1 - smooth((m - p.full_min) / p.smoke_min) };
+    embers: embers * damp, smoke: 1 - smooth((m - p.full_min) / p.smoke_min),
+    ash: smooth((after - p.embers_min) / ASH_MIN) };
 }
+
+/**
+ * T-3863: how long (minutes) after its embers die a ruin takes to go from fresh char to the grey
+ * of the photographs taken on the Tuesday and Wednesday after (Colbert and Chamberlin 1871 pp.
+ * 389-390; the Water Works and the Tribune building in them stand in their own stone, smoked,
+ * not black). Reconstructed: the rain of Monday night and a day's wind; L-1871-after-fire-3863.
+ */
+export const ASH_MIN = 600;

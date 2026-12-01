@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A wholesale house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in Westphalia and came to Chicago about 1861. He lives at home and works as a laborer."
+     "He was born about 1854 in Westphalia and came to Chicago about 1861. He lives at home and works as a laborer. On a working day he goes down town to a wholesale house on South Water Street."
     ]
    }
   },
@@ -339,6 +344,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A shop on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -348,7 +358,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Westphalia and came to Chicago about 1861. He lives at home and works as an apprentice."
+     "He was born about 1855 in Westphalia and came to Chicago about 1861. He lives at home and works as an apprentice. On a working day he goes down town to a shop on Wabash Avenue."
     ]
    }
   },
@@ -418,6 +428,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -427,7 +442,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Westphalia and came to Chicago about 1861. He lives at home and works as a laborer."
+     "He was born about 1856 in Westphalia and came to Chicago about 1861. He lives at home and works as a laborer. On a working day he goes down town to a boot and shoe store on Wabash Avenue."
     ]
    }
   },

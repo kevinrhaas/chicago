@@ -3138,7 +3138,37 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
             # centre on the end wall's plane and `centre_proud_m` out of (or inside) the face, its
             # walls on the ring outside the house from its base up; its cap the whole ring's
             across = e.get("across_corner")
-            if across is not None:
+            # T-3783: or a ROUND oriel across its house's corner (217 East Twentieth's copper
+            # oriel in photographs 106 and 220, bowed out of the street front and turning the
+            # corner onto the flank, from its apron up to the wall head): the across-corner
+            # round tower's ring (T-3800) from its floor up, sized as that tower is, by its
+            # radius, how far its centre stands out of the face and how far in from the end
+            # wall's plane; it may stand on an apron as any oriel may, and its cap is the
+            # whole ring's cone, its wall top at the eave (cap_at_eave)
+            if across is not None and q is not None and "centre_in_m" in q:
+                if over is not None or "corbel" in e or "column" in e or "face_gable" in e \
+                        or set(q) != {"radius_m", "centre_proud_m", "centre_in_m"} \
+                        or across not in ("left", "right") or e.get("cap_at_eave") is not True:
+                    raise ParamError(f"bays: {e['id']} is a round oriel across its 'left' or 'right' corner, sized "
+                                     f"by radius_m, centre_proud_m and centre_in_m, its cap at the eave "
+                                     f"(cap_at_eave), on its apron or the kit's corbels")
+                r, c, d = float(q["radius_m"]), float(q["centre_proud_m"]), float(q["centre_in_m"])
+                end = 0.0 if across == "left" else wall_len[e["wall"]]
+                if abs(float(e["s_m"]) - end) > 1e-6:
+                    raise ParamError(f"bays: {e['id']} stands across its {across} corner, so its s_m is that "
+                                     f"corner's ({end} m), not {e['s_m']}")
+                # it stands at least 0.15 m past the end wall's plane (217's first light faces the
+                # flank's way in photograph 220, the oriel only just proud of that wall) and its
+                # ring buries the house's corner, so no arris of the host stands out of its skin
+                if not 1.0 <= r <= 2.5 or not -(r - 0.3) <= c <= r - 0.3 or not 0.0 <= d <= r - 0.15 \
+                        or not math.hypot(d, c) < r - 0.02:
+                    raise ParamError(f"bays: {e['id']}'s round oriel across its corner is 1.0-2.5 m in radius, its "
+                                     f"centre {-(r - 0.3):.2f} to {r - 0.3:.2f} m proud and 0-{r - 0.15:.2f} m in from "
+                                     f"its end wall, its ring burying the house's corner; not {r}, {c} and {d}")
+                v["plan"] = {"kind": "circle", "radius_m": r, "centre_proud_m": c,
+                             "centre_x_m": -d if across == "right" else d, "across_corner": across}
+                q = None
+            elif across is not None:
                 if over is not None or "apron" in e or q is None \
                         or set(q) != {"radius_m", "centre_proud_m", "sides", "turned_deg"} \
                         or int(q["sides"]) != 4 or abs(float(q["turned_deg"]) - 45.0) > 1e-9 \
@@ -3530,6 +3560,26 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     or not 0.05 <= float(up["ledge_m"]) <= 0.4 or not 0.5 <= float(up["pitch"]) <= 4.0:
                 raise ParamError(f"bays: {e['id']}'s roof.upper is a round tower's cone's upper stage: "
                                  f"from_m 0.3-3 m, out_m 0.05-0.6 m, ledge_m 0.05-0.4 m, pitch 0.5-4, not {up}")
+        # T-3801: a round tower's cap lathed from a measured profile (2140 Prairie's corner tower:
+        # a tall concave cap from inside its cornice to a moulded ring and a crested deck in all
+        # four pictures of its 1904 state), points (radius, rise over the eaves) from the foot up
+        # (k08_bays._profile_cap); a whole cap only, across its corner or a corner turret's
+        if v["roof"].get("profile") is not None:
+            pf = v["roof"]["profile"]
+            pts = pf.get("points") if isinstance(pf, dict) else None
+            ok = v["kind"] == "tower" and v["roof"].get("kind") == "cone" and v["roof"].get("upper") is None \
+                and (v.get("cap_whole") or v["plan"].get("across_corner")) and set(pf) <= {"points", "cresting"} \
+                and isinstance(pts, list) and 3 <= len(pts) <= 24 \
+                and all(isinstance(q, list) and len(q) == 2 and 0.2 <= float(q[0]) <= 4.5 and 0.0 <= float(q[1]) <= 8.0
+                        for q in pts) \
+                and float(pts[0][1]) == 0.0 and all(float(b[1]) >= float(a[1]) for a, b in zip(pts, pts[1:]))
+            cr = pf.get("cresting") if isinstance(pf, dict) else None
+            if ok and cr is not None:
+                ok = isinstance(cr, dict) and set(cr) == {"height_m", "thickness_m"}
+            if not ok:
+                raise ParamError(f"bays: {e['id']}'s roof.profile is a whole round tower cap's lathed profile: "
+                                 f"3-24 [radius_m 0.2-4.5, rise_m 0-8] points from a rise of 0 upward, and an "
+                                 f"optional cresting {{height_m, thickness_m}}, not {pf}")
         # T-1881: a pavilion's mansard slated as the house's own lower faces (1729's: each
         # forward section carries the main roof's slate round its own curb in every photograph)
         # T-1890: and a tower's or corner turret's cone (1801's two, slated as the mansard in the
@@ -4713,9 +4763,11 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                 # and whose slated cap springs from there, over the mansard behind it (2100's in
                 # its photograph): its wall top the eave's, or under it by less than a metre; its
                 # cap is the whole ring's (k08_bays._hip), so it has no back to close
-                if spire or v["roof"].get("kind") != "hip" or not eave - 1.0 < top <= eave + 1e-9:
+                # T-3783: a ROUND one across its corner (217 East Twentieth's) under a cone
+                cap = "cone" if v["plan"]["kind"] == "circle" else "hip"
+                if spire or v["roof"].get("kind") != cap or not eave - 1.0 < top <= eave + 1e-9:
                     raise ParamError(f"bays: {e['id']} carries its cap at the eave across its corner: under a "
-                                     f"hip, its wall top under the eave ({eave:.2f} m) by less than a metre "
+                                     f"{cap}, its wall top under the eave ({eave:.2f} m) by less than a metre "
                                      f"(has {top:.2f})")
             elif e.get("cap_at_eave") is True:
                 # T-3294: a half-round turret whose cornice runs level with the main cornice and
@@ -4882,6 +4934,22 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                 at.append({"run": run, "s_m": s_})
             columns = {"diameter_m": d, "from_m": y0, "to_m": y1, "base_m": hb, "capital_m": hc,
                        "at": tuple(at)}
+        saddle = None
+        if "saddle" in e:
+            # T-3882: a round tower on a flank carried well past the eave, whose back the main
+            # roof is carried up to (1919's, as the 1981 and 2004 photographs show it: a steep
+            # slope either side of the tower's back rising from the eave to its top, the stack
+            # bonded to its shoulder), so it stands joined into the roof rather than clear of
+            # it: a gabled saddle behind its back, its ridge at the tower's wall top, its slopes
+            # from the eave across the tower's chord on the wall plane, run back into the hip
+            # until its ridge is buried (k01_frontage.roof)
+            if e["saddle"] is not True or v["kind"] != "tower" or v["plan"]["kind"] != "circle" \
+                    or corner or across or cant is not None or face is not None \
+                    or e["wall"] not in ("k01.wall.side.south", "k01.wall.side.north") or top < eave + 1.0:
+                raise ParamError(f"bays: {e['id']}.saddle (true) joins a round tower on a side wall, its wall "
+                                 f"top a metre or more over the eave ({eave:.2f} m; has {top:.2f}), into the roof")
+            r_, c_ = float(v["plan"]["radius_m"]), float(v["plan"]["centre_proud_m"])
+            saddle = {"ridge_m": round(top, 4), "half_m": round(math.sqrt(r_ * r_ - c_ * c_), 4)}
         dress = _bay_dress(e, v, top, columns) if e.get("dress") is not None else None
         mansard_dormers = _bay_mansard_dormers(e, v) if "mansard_dormers" in e else None
         if e.get("fabric") == "front_stone" and not front_stone:
@@ -4926,7 +4994,8 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                     **({"columns": columns} if columns else {}),
                     **({"dress": dress} if dress else {}),
                     **({"mansard_dormers": mansard_dormers} if mansard_dormers else {}),
-                    **({"brick_above_m": brick_above} if brick_above is not None else {})})
+                    **({"brick_above_m": brick_above} if brick_above is not None else {}),
+                    **({"saddle": saddle} if saddle else {})})
     # T-1881: a front step abuts a forward block on its wall, overlapping it by at most 0.1 m so
     # the step's inner cheek stands inside the block, and stands less far out than the block
     for e in entries:
@@ -8526,9 +8595,12 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
     if "porch_door" in door_kit_in:
         pd = door_kit_in["porch_door"]
         need = {"width_m", "offset_m", "height_m", "leaves", "panels", "transom_m"}
-        if not door_arch or "reveal_depth_m" not in door_kit_in or not need <= set(pd) <= need | {"glazed_rows"}:
+        # T-3634: or behind a brick front's round-headed door (2021's arch, its porch behind it)
+        if not (door_arch or round_door) or "reveal_depth_m" not in door_kit_in \
+                or not need <= set(pd) <= need | {"glazed_rows"}:
             raise ParamError(f"entrance_kit.porch_door takes {sorted(need)} and optionally glazed_rows, at the back "
-                             f"of a round-arched door's (`arch`) deep reveal (`reveal_depth_m`)")
+                             f"of a round-arched door's (`arch`, or street_front_round_heads.door) deep reveal "
+                             f"(`reveal_depth_m`)")
         wd, off, hd = float(pd["width_m"]), float(pd["offset_m"]), float(pd["height_m"])
         if "loggia" in door_kit_in:   # T-2910: the door stands in the loggia's back wall, checked there
             pass
@@ -8657,11 +8729,11 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
     if "loggia" in door_kit_in:
         lg = door_kit_in["loggia"]
         need = {"v_m", "depth_m", "ceiling_m"}
-        if not door_arch or "porch_door" not in door_kit_in \
-                or not need <= set(lg) <= need | {"side_arch", "carving", "columns", "round_arcade"}:
+        if not (door_arch or round_door) or "porch_door" not in door_kit_in \
+                or not need <= set(lg) <= need | {"side_arch", "carving", "columns", "round_arcade", "lights"}:
             raise ParamError(f"entrance_kit.loggia takes {sorted(need)} and optionally side_arch, carving, "
-                             f"columns and round_arcade, behind a "
-                             f"round-arched door's (`arch`) mouth with its porch_door at the back")
+                             f"columns, round_arcade and lights, behind a round-arched door's (`arch`, or "
+                             f"T-3634 street_front_round_heads.door) mouth with its porch_door at the back")
         v0, v1 = sorted(float(x) for x in lg["v_m"])
         D, Hc = float(lg["depth_m"]), float(lg["ceiling_m"])
         pd = door_kit["porch_door"]
@@ -8677,6 +8749,32 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
             raise ParamError(f"entrance_kit.porch_door: a {pd['width_m']} m door {pd['height_m']} m high does not "
                              f"stand 0.15 m inside the loggia's back wall (v {v0}-{v1}) under its {Hc} m ceiling")
         loggia = {"front_wall_m": ft, "depth_m": D, "ceiling_m": Hc, "s_m": [v0 - door_s, v1 - door_s]}
+        # T-3634: glazed lights in the room's back wall beside its door (2021's, the Chicagology
+        # photograph: a light at the porch's north end, its head level with the door's): each
+        # `v_m` [from, to] along the front, `sill_m` and `head_m` over the room's floor, standing
+        # 0.15 m inside the back wall's ends, clear of the door by as much, under the ceiling
+        if "lights" in lg:
+            if "side_arch" in lg or "round_arcade" in lg or not isinstance(lg["lights"], list) \
+                    or not 1 <= len(lg["lights"]) <= 3:
+                raise ParamError("entrance_kit.loggia.lights: one to three lights in a closed room's back wall "
+                                 "(no side_arch or round_arcade)")
+            lights = []
+            for li in lg["lights"]:
+                if set(li) != {"v_m", "sill_m", "head_m"}:
+                    raise ParamError("entrance_kit.loggia.lights: each takes v_m, sill_m and head_m")
+                l0, l1 = sorted(float(x) for x in li["v_m"])
+                ls, lh = float(li["sill_m"]), float(li["head_m"])
+                if not (v0 + 0.15 <= l0 and l1 <= v1 - 0.15 and 0.4 <= l1 - l0 <= 1.6
+                        and (l1 + 0.15 <= a_ or b_ + 0.15 <= l0) and 0.3 <= ls and ls + 0.5 <= lh <= Hc - 0.2):
+                    raise ParamError(f"entrance_kit.loggia.lights {li}: a light 0.4-1.6 m across, 0.15 m inside "
+                                     f"the back wall (v {v0}-{v1}) and clear of the door (v {a_:.3f}-{b_:.3f}), its "
+                                     f"sill 0.3 m up at least and its head 0.5 m over it, 0.2 m under the {Hc} m "
+                                     f"ceiling")
+                if any(l0 < q1 + 0.15 and q0 < l1 + 0.15 for q0, q1, _, _ in lights):
+                    raise ParamError(f"entrance_kit.loggia.lights {li}: lights stand 0.15 m apart")
+                lights.append((l0, l1, ls, lh))
+            loggia["lights"] = [{"s_m": [l0 - door_s, l1 - door_s], "sill_m": ls, "head_m": lh}
+                                for l0, l1, ls, lh in sorted(lights)]
         sa = lg.get("side_arch")
         if sa is not None:
             need = {"centre_m", "clear_width_m", "clear_height_m", "ring_m", "keystone_top_m", "keystone_m"}

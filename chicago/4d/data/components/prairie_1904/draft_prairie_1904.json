@@ -524,7 +524,7 @@
         {
           "_doc": "T-3068: a house the 1911 sheet does not draw, stood for 1904 from Robinson 1886 on dated evidence the census records on its frontage. The outline is read in the plate's own pixels (4x enlargement, a 10-px grid, about +/- 1 px) and carried to local metres by the plate's T-1250 similarity, as sheet 20's 1620 and 1609 are. It is drawn filling the corner lot from 16th Street to the lot's south line, as a row along the cross street does, so it stands between the 1904 grid's own lot lines (`fills_lot`, as 1635 does) rather than wherever the plate's 4.5 m fit carries it, which is about 4 m south.",
           "id": "r1886-1601-f",
-          "frontage_id": "frontage-20w-1601–1603",
+          "frontage_id": "frontage-20w-1601\u20131603",
           "parcel_id": "indiana_1601",
           "lot_parcels": [
             "indiana_1601"
@@ -561,7 +561,7 @@
           "label": "Robinson 1886 plate 10 reading (r1886-1601-f: the outline in the plate's pixels, carried by its T-1250 fit)",
           "reading": "Robinson 1886 plate 10 draws a pink (brick) row along 16th Street across lot 2, its houses numbered 21-37 on the old 16th Street numbering; its west end stands on the Indiana corner, the corner house about 13.5 m deep and the rest about 10 m, its Indiana face about 3.5 m back from the avenue's line. Read here to the line where the 1904 grid's corner lot meets the 209-217 lot, which the 1911 outline already stands on.",
           "fit_note": "the plate's fit is 4.54 m RMS, the weakest of the four T-1250 fits (a photographed atlas page, rotated and curved toward the binding), plus about a pixel (0.35 m) of reading",
-          "function_note": "The 1911 sheet draws the ice-cream works' five-storey office and tin shop at 1601-1603. The T-3019 census, as T-3068 rules it (frontage-20w-1601–1603, backcast_1886), stands the corner of the 1886 brick row for 1904, because the corner was not in the ground the ice-cream firms bought in September 1903 and is first in their hands in December 1906. Residence is inferred from the row's 1886 form; no household at the corner is in the 1902 directory or the 1904 Blue Book.",
+          "function_note": "The 1911 sheet draws the ice-cream works' five-storey office and tin shop at 1601-1603. The T-3019 census, as T-3068 rules it (frontage-20w-1601\u20131603, backcast_1886), stands the corner of the 1886 brick row for 1904, because the corner was not in the ground the ice-cream firms bought in September 1903 and is first in their hands in December 1906. Residence is inferred from the row's 1886 form; no household at the corner is in the 1902 directory or the 1904 Blue Book.",
           "documented_range": {
             "from": "1904-07-01",
             "to": "1904-07-01",
@@ -572,7 +572,7 @@
             "note": "The draft claims the 1904 target and no more: Robinson 1886 draws the row and T-3068 carries its corner to 1904 because the ice-cream works reached the corner only after the scene. When the corner houses came down is not read."
           },
           "stories": 3,
-          "stories_note": "RECONSTRUCTED: Robinson's atlas prints no storey count, and the 1911 sheet, which would, no longer draws the row. Three storeys is the block face's own median: the 1911 sheet prints 3B, 3B, 2½B, 2B and 3½B on the Indiana and 16th Street houses drafted beside it.",
+          "stories_note": "RECONSTRUCTED: Robinson's atlas prints no storey count, and the 1911 sheet, which would, no longer draws the row. Three storeys is the block face's own median: the 1911 sheet prints 3B, 3B, 2\u00bdB, 2B and 3\u00bdB on the Indiana and 16th Street houses drafted beside it.",
           "construction": "brick",
           "construction_note": "Robinson 1886 colours the building pink, the plate's brick (its frame buildings are yellow).",
           "frontage": {
@@ -648,7 +648,7 @@
             "note": "The draft claims the 1904 target and no more: Robinson 1886 draws the house, and the Engineer Office's notices put a building in use at the address in June 1904. When it was built and when it went are not read."
           },
           "stories": 3,
-          "stories_note": "RECONSTRUCTED: Robinson's atlas prints no storey count, and the 1911 sheet, which would, no longer draws the house. Three storeys is the block face's own median: the 1911 sheet prints 3B, 3B, 2½B, 2B and 3½B on the Indiana and 16th Street houses drafted beside it.",
+          "stories_note": "RECONSTRUCTED: Robinson's atlas prints no storey count, and the 1911 sheet, which would, no longer draws the house. Three storeys is the block face's own median: the 1911 sheet prints 3B, 3B, 2\u00bdB, 2B and 3\u00bdB on the Indiana and 16th Street houses drafted beside it.",
           "construction": "brick",
           "construction_note": "Robinson 1886 colours the building pink, the plate's brick (its frame buildings are yellow).",
           "frontage": {
@@ -730,7 +730,7 @@
             "note": "The draft claims the 1904 target and no more: Robinson 1886 draws the house and the 1904 Blue Book lists its household. The 1911 sheet shows it gone; when it went is not read."
           },
           "stories": 3,
-          "stories_note": "RECONSTRUCTED: Robinson's atlas prints no storey count, and the 1911 sheet, which would, no longer draws the house. Three storeys is the block face's own median: the 1911 sheet prints 3B, 3B, 2½B, 2B and 3½B on the Indiana and 16th Street houses drafted beside it.",
+          "stories_note": "RECONSTRUCTED: Robinson's atlas prints no storey count, and the 1911 sheet, which would, no longer draws the house. Three storeys is the block face's own median: the 1911 sheet prints 3B, 3B, 2\u00bdB, 2B and 3\u00bdB on the Indiana and 16th Street houses drafted beside it.",
           "construction": "brick_with_stone_front",
           "construction_note": "Robinson 1886 colours the house pink, the plate's brick, with a darker strip along its Indiana face, the plate's mark for a stone front, as on 1615 and 1703.",
           "frontage": {
@@ -748,7 +748,7 @@
         {
           "_doc": "T-3068: a house the 1911 sheet does not draw, stood for 1904 from Robinson 1886 on dated evidence the census records on its frontage. The outline is read in the plate's own pixels (4x enlargement, a 10-px grid, about +/- 1 px) and carried to local metres by the plate's T-1250 similarity, as sheet 20's 1620 and 1609 are.",
           "id": "r1886-1727-f",
-          "frontage_id": "frontage-20w-1727–1737",
+          "frontage_id": "frontage-20w-1727\u20131737",
           "parcel_id": "indiana_1727",
           "lot_parcels": [
             "indiana_1727"
@@ -809,7 +809,7 @@
           "label": "Robinson 1886 plate 10 reading (r1886-1727-f: the outline in the plate's pixels, carried by its T-1250 fit)",
           "reading": "Robinson 1886 plate 10 prints 1727 against a yellow (frame) house across lots 41 and 42: about 23 m deep, its body about 4.6 m along the street with wider middle parts, its front about 9 m back from the avenue's line.",
           "fit_note": "the plate's fit is 4.54 m RMS, the weakest of the four T-1250 fits (a photographed atlas page, rotated and curved toward the binding), plus about a pixel (0.35 m) of reading",
-          "function_note": "The 1911 sheet draws a photographic-supply factory at 1727-1737, permitted in August 1905. T-3068 stands the plate's frame house for 1904 (frontage-20w-1727–1737, backcast_1886); the Tribune let it in 1883 as '1729 and 1731 Indiana-av., 2-story, basement, and mansard-roof frame', so it was a house let as two. Its survival to 1904 is inferred: no dated sign of it after 1893 is in hand, and none of its removal before the 1905 permit.",
+          "function_note": "The 1911 sheet draws a photographic-supply factory at 1727-1737, permitted in August 1905. T-3068 stands the plate's frame house for 1904 (frontage-20w-1727\u20131737, backcast_1886); the Tribune let it in 1883 as '1729 and 1731 Indiana-av., 2-story, basement, and mansard-roof frame', so it was a house let as two. Its survival to 1904 is inferred: no dated sign of it after 1893 is in hand, and none of its removal before the 1905 permit.",
           "documented_range": {
             "from": "1904-07-01",
             "to": "1904-07-01",
@@ -838,7 +838,7 @@
         {
           "_doc": "T-3068: a house the 1911 sheet does not draw, stood for 1904 from Robinson 1886 on dated evidence the census records on its frontage. The outline is read in the plate's own pixels (4x enlargement, a 10-px grid, about +/- 1 px) and carried to local metres by the plate's T-1250 similarity, as sheet 20's 1620 and 1609 are.",
           "id": "r1886-1735-f",
-          "frontage_id": "frontage-20w-1727–1737",
+          "frontage_id": "frontage-20w-1727\u20131737",
           "parcel_id": "indiana_1727",
           "lot_parcels": [
             "indiana_1727"
@@ -891,7 +891,7 @@
           "label": "Robinson 1886 plate 10 reading (r1886-1735-f: the outline in the plate's pixels, carried by its T-1250 fit)",
           "reading": "Robinson 1886 plate 10 prints 1735 against a yellow (frame) house on lot 43, the 65 ft corner of 18th Street: about 22 m deep, about 7 m along the street at its front and widening behind, its front about 9 m back from the avenue's line.",
           "fit_note": "the plate's fit is 4.54 m RMS, the weakest of the four T-1250 fits (a photographed atlas page, rotated and curved toward the binding), plus about a pixel (0.35 m) of reading",
-          "function_note": "The 1911 sheet draws a photographic-supply factory at 1727-1737, permitted in August 1905. T-3068 stands the plate's corner frame house for 1904 (frontage-20w-1727–1737, backcast_1886); the Tribune let rooms in it, '1735 Indiana-av., corner Eighteenth-st.', from 1888 to 1893. Its survival to 1904 is inferred: no dated sign of it after 1893 is in hand, and none of its removal before the 1905 permit.",
+          "function_note": "The 1911 sheet draws a photographic-supply factory at 1727-1737, permitted in August 1905. T-3068 stands the plate's corner frame house for 1904 (frontage-20w-1727\u20131737, backcast_1886); the Tribune let rooms in it, '1735 Indiana-av., corner Eighteenth-st.', from 1888 to 1893. Its survival to 1904 is inferred: no dated sign of it after 1893 is in hand, and none of its removal before the 1905 permit.",
           "documented_range": {
             "from": "1904-07-01",
             "to": "1904-07-01",
@@ -967,10 +967,10 @@
     "s20-1616-f": "1616 Prairie's main body now stands as the K01 brick frontage house_1616_prairie (T-2353, piece 1 of T-2345), which refines this draft in place under the draft's own id; the draft stands no second building beside it, and the sheet's two-storey brick rear range stands on K01's rear wings (T-2354).",
     "s20-1628-f": "1628 Prairie's main body now stands as the K01 brick frontage house_1628_prairie (T-2355, piece 1 of T-1862), the south half of the pair with 1626, which refines this draft in place under the draft's own id; the draft stands no second building beside it, and the sheet's '1B' rear piece stands on K01's rear wings (T-2391).",
     "s20-1623-f": "1623 Prairie's main body now stands as the K01 stone-front frontage house_1623_prairie with its corbelled oriel (T-2433, piece 2 of T-1869), Granger Farwell's house read off Treat & Foltz's drawing of the Hamline and Farwell houses against this sheet, which refines this draft in place under the draft's own id; the draft stands no second building beside it, and the sheet's strip north of the main body behind its front part, with the light well shared with 1621, is not built.",
-    "s20-1621-f": "1621 Prairie's main body now stands as the K01 stone-front frontage house_1621_prairie with its swell bay at the south end of its front (T-2440, piece 2 of T-2436), John H. Hamline's house read off Treat & Foltz's drawing of the Hamline and Farwell houses against this sheet — built first at 1619 by T-2420 and moved here when T-2439 ruled the house was 1621 — which refines this draft in place under the draft's own id; the draft stands no second building beside it, the rest of the sheet's part stands on K01's rear wings, and the strip behind the passage, the light well shared with 1623 and the half-round rear end are not built.",
+    "s20-1621-f": "1621 Prairie's main body now stands as the K01 stone-front frontage house_1621_prairie with its swell bay at the south end of its front (T-2440, piece 2 of T-2436), John H. Hamline's house read off Treat & Foltz's drawing of the Hamline and Farwell houses against this sheet \u2014 built first at 1619 by T-2420 and moved here when T-2439 ruled the house was 1621 \u2014 which refines this draft in place under the draft's own id; the draft stands no second building beside it, the rest of the sheet's part stands on K01's rear wings, and the strip behind the passage, the light well shared with 1623 and the half-round rear end are not built.",
     "s20-1626-f": "1626 Prairie's main body now stands as the K01 brick frontage house_1626_prairie with its frame front bay (T-2356, piece 2 of T-1862), the north half of the pair with 1628, which refines this draft in place under the draft's own id; the draft stands no second building beside it, and the sheet's rear 1B piece and 2B wing wait for T-2347.",
-    "s20-1601-f": "1601 Prairie, the frame dwelling at the 16th Street corner, now stands whole as the K16 timber record house_1601_prairie (T-2398, piece 1 of T-1866) — its main block under a front gable and the two-storey wing on its 16th Street side — which refines this draft in place under the draft's own id; the draft stands no second building beside it.",
-    "s20-1630-f": "1630 Prairie, the small earlier frame house, now stands whole as the K16 timber record house_1630_prairie (T-2357, piece 3 of T-1862) — its main block, the two-storey wing on its south side and the porch across its front — which refines this draft in place under the draft's own id; the draft stands no second building beside it.",
+    "s20-1601-f": "1601 Prairie, the frame dwelling at the 16th Street corner, now stands whole as the K16 timber record house_1601_prairie (T-2398, piece 1 of T-1866) \u2014 its main block under a front gable and the two-storey wing on its 16th Street side \u2014 which refines this draft in place under the draft's own id; the draft stands no second building beside it.",
+    "s20-1630-f": "1630 Prairie, the small earlier frame house, now stands whole as the K16 timber record house_1630_prairie (T-2357, piece 3 of T-1862) \u2014 its main block, the two-storey wing on its south side and the porch across its front \u2014 which refines this draft in place under the draft's own id; the draft stands no second building beside it.",
     "s20-1634-f": "1634 Prairie's main body now stands as the K01 stone-front house house_1634_prairie under the flat roof K01 learned from K05 (T-2350, piece 2 of T-2346), the north half of the pair with 1636, which refines this draft in place under the draft's own id with the sheet's stone front bay on K08; the draft stands no second building beside it, and the sheet's '2B' rear wing and its one-storey end stand on K01's rear wings (T-2347).",
     "s20-1636-f": "1636 Prairie now stands as the K01 stone-front house house_1636_prairie under K01's flat roof (T-2348, piece 3 of T-1863), the south half of the pair with 1634, which refines this draft in place under the draft's own id: the wide front body on K01 with the sheet's canted stone bay on K08, and the narrow three-storey rear part on K01's rear wings; the draft stands no second building beside it.",
     "s28-1827-front": "1827 Prairie, the John W. Doane house, now stands as the K01 stone house `doane_house_1827_prairie` (T-3171, piece 1 of T-1895), read off the Chicagology photograph of the house against this sheet, which refines this draft in place under the draft's own id: its main block under the mansard on K01, the sheet's shallow front pavilion on a K08 projection, its stone range at the front's north end as the photograph's porch, and the brick rear range on K01's rear wings; the corner feature at the south-west corner and its tower are T-3172's; the draft stands no second building beside it.",
@@ -998,6 +998,8 @@
     "s35-2009-rear": "2009's alley building now stands as the K12 coach house `mayer_house_2009_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws; the draft stands no second building in its place.",
     "s35-2100-rear": "2100's alley building, the Sherman wagon house and stable, now stands as the K12 coach house `sherman_house_2100_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE rectangle on the outline the sheet draws, under the hip and deck its dashed roof line plans; the draft stands no second building in its place.",
     "s35-2112-rear": "2112's alley building, the Rothschild barn, now stands as the K12 coach house `rothschild_house_2112_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE rectangle on the outline, storeys, brick, party walls and window marks the sheet draws; the draft stands no second building in its place.",
+    "s35-2120-rear": "2120's alley building now stands as the K12 coach house `house_2120_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE rectangle on the outline, storeys, brick, stone front, party walls and window marks the sheet draws; the draft stands no second building in its place.",
+    "s35-2130-rear": "2130's alley building, the stable the sheet crosses, now stands as the K12 coach house `murdoch_house_2130_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE rectangle on the outline, storeys, brick, stone front, party walls and window mark the sheet draws; the draft stands no second building in its place.",
     "s35-2108-rear": "2108's and 2110's shared alley building now stands as the K12 coach house `mark_kimball_house_2108_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE building across both lots' alley ends, divided on the lot line (ruling r35-2108-2110-coach-house), on the outline the sheet draws and the size, height and flat roof the Glessner House post of 2014 gives; the draft stands no second building in its place.",
     "s35-2110-rear": "2108's and 2110's shared alley building now stands as the K12 coach house `mark_kimball_house_2108_prairie_coach_house` (T-1937), refining this draft in place under the draft's own id as ONE building across both lots' alley ends, divided on the lot line (ruling r35-2108-2110-coach-house), on the outline the sheet draws and the size, height and flat roof the Glessner House post of 2014 gives; the draft stands no second building in its place.",
     "s35-2011-rear": "2011's alley building now stands as the K12 coach house `house_2011_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
@@ -1006,7 +1008,9 @@
     "s35-2031-rear": "2031's alley building now stands as the K12 coach house `tolman_house_2031_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
     "s35-2033-rear": "2033's alley building now stands as the K12 coach house `otis_house_2033_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
     "s35-2021-rear": "2021's alley building now stands as the K12 coach house `high_house_2021_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick, tin-clad gable and window marks the sheet draws, free at its north gable, with its one-storey south end as the kit's range; the draft stands no second building in its place.",
+    "s35-2101-rear": "2101's alley building now stands as the K12 coach house `house_2101_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, free at its north gable on the 21st Street lot line, with its one-storey south end as the kit's range against 2109's stable; the draft stands no second building in its place.",
     "s35-2109-rear": "2109's alley building now stands as the K12 coach house `roloson_house_2109_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window mark the sheet draws, between its two lot lines with a party wall on each; the draft stands no second building in its place.",
+    "s35-2115-rear": "2115's alley building now stands as the K12 coach house `armour_house_2115_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line against 2109's stable and its open gable to the south; the draft stands no second building in its place.",
     "s35-2123-rear": "2123's alley building now stands as the K12 coach house `house_2123_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line and its open gable to the south; the draft stands no second building in its place.",
     "s35-2125-rear": "2125's alley building now stands as the K12 coach house `house_2125_prairie_coach_house` (T-1938), refining this draft in place under the draft's own id on the outline, storeys, frame and stable's X the sheet draws, in the kit's frame with an open gable at each end, standing free in its own yard; the draft stands no second building in its place.",
     "s35-2000-front": "2000 Prairie now stands as the K16 clapboard frame house `house_2000_prairie` (T-1909), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the three-storey main body and front block, the two-storey north range, the canted bays and rooms on its flanks and the porch across the front; the draft stands no second building beside it.",
@@ -1024,7 +1028,7 @@
     "s20-1613-f": "1613 Prairie now stands as the K01 brick frontage house_1613_prairie under K01's flat roof (T-2417, piece 1 of T-1868), the north half of the pair with 1615, which refines this draft in place under the draft's own id: the four-storey main body on K01 and the sheet's one-storey frame rear porch on K01's rear wings in timber; the draft stands no second building beside it.",
     "s35-2009-front": "2009 Prairie now stands as the K01 brick house mayer_house_2009_prairie (T-1913, the envelope package of the T-1837 programme), the Max A. Meyer house, which refines this draft in place under the draft's own id: the main body on K01 over its stone basement with the photograph's ogee gable on K01's shaped gable, its bowed oriel on K08, the north wall's projection off the sheet, and the sheet's one-storey rear range on K01's rear wings; the draft stands no second building beside it.",
     "s35-2009-wing": "2009 Prairie's one-storey rear range now stands on K01's rear wings of mayer_house_2009_prairie (T-1913); the draft stands no second building.",
-    "s35-2011-front": "2011 Prairie now stands as the K01 stone-fronted house `house_2011_prairie` (T-3615, piece 1 of T-1915, the S06 package of the T-1837 programme), the Romanesque house beside Mayer, which refines this draft in place under the draft's own id: the '2½B' front block off the sheet at full size, its rock-faced ashlar front, round-arched door, cross window, gabled dormer and round corner turret off the Chicagology photograph of 2009-2011 and the Inland Architect's 1895 plate of Reid's house.",
+    "s35-2011-front": "2011 Prairie now stands as the K01 stone-fronted house `house_2011_prairie` (T-3615, piece 1 of T-1915, the S06 package of the T-1837 programme), the Romanesque house beside Mayer, which refines this draft in place under the draft's own id: the '2\u00bdB' front block off the sheet at full size, its rock-faced ashlar front, round-arched door, cross window, gabled dormer and round corner turret off the Chicagology photograph of 2009-2011 and the Inland Architect's 1895 plate of Reid's house.",
     "s35-2011-wing": "2011 Prairie's '2B' rear block now stands on K01's rear wings of `house_2011_prairie` (T-3615); the draft stands no second building.",
     "s35-2017-front": "2017 Prairie now stands as the K01 stone-fronted house `house_2017_prairie` (T-3634, piece 2 of T-1917, the S08 package of the T-1837 programme), the William Armour house, which refines this draft in place under the draft's own id: the sheet's '3B' body with its stone front under the photograph's mansard, two gabled dormers and cresting, the gabled south projection, the columned porch and its deck, and the 'rear 2B' range on K01's rear wings, off Chicagology's photograph of the house.",
     "s35-2017-wing": "2017 Prairie's '2B' rear range now stands on K01's rear wings of `house_2017_prairie` (T-3634); the draft stands no second building.",
@@ -1038,7 +1042,7 @@
     "s35-2031-wing": "2031 Prairie's '2B' rear range now stands on K01's rear wing of `tolman_house_2031_prairie` (T-3660); its small frame porch is not built (liberty L-k01-2031-tolman-3660), and the draft stands no second building.",
     "s35-2035-front": "2035 Prairie now stands as the K01 stone-front house `stone_house_2035_prairie` (T-3661, piece 3 of T-1918, the S09 package of the T-1837 programme), the 21st Street corner of the 1869 limestone row, which refines this draft in place under the draft's own id: the sheet's three-storey body with its bowed stone bay, the Tribune vignette's round-arched door under a portico on columns beside a railed deck, the swept stoop, the row's cornice, the 21st Street flank and the attached rear range on K01's rear wings. Its detached rear building (s35-2035-rear) is still the draft's, T-1938's to refine.",
     "s35-2109-front": "2109 Prairie now stands as the K01 stone-fronted house `roloson_house_2109_prairie` (T-3666, piece 2 of T-1924, the S13 package of the T-1837 programme), the Robert Roloson house, which refines this draft in place under the draft's own id: the sheet's front block with its stone front under the Armour photograph's slated mansard and round-headed dormer, the frame veranda across the front and down the south side, the rear block stepping out south and the frame back porch on K01's rear wings. Its coach house is still the draft's.",
-    "s35-2101-front": "2101 Prairie now stands as the K01 brick house `house_2101_prairie` (T-3665, piece 1 of T-1924, the S13 package of the T-1837 programme), the 21st Street corner, which refines this draft in place under the draft's own id: the sheet's 2½-storey main body under a slated hip with a street dormer, its two canted frame bays on the 21st Street flank and two-storey frame projection on the south flank, all a bounded design off the 1911 sheet (no picture is held); its frame porches are not built (liberty L-k01-2101-corner-3665).",
+    "s35-2101-front": "2101 Prairie now stands as the K01 brick house `house_2101_prairie` (T-3665, piece 1 of T-1924, the S13 package of the T-1837 programme), the 21st Street corner, which refines this draft in place under the draft's own id: the sheet's 2\u00bd-storey main body under a slated hip with a street dormer, its two canted frame bays on the 21st Street flank and two-storey frame projection on the south flank, all a bounded design off the 1911 sheet (no picture is held); its frame porches are not built (liberty L-k01-2101-corner-3665).",
     "s35-2101-wing": "2101 Prairie's long rear range now stands on K01's rear wing of `house_2101_prairie` (T-3665); the draft stands no second building.",
     "s35-2120-front": "2120 Prairie now stands as the K01 brick house `house_2120_prairie` (T-3720, piece 1 of T-1926, the S15 package of the T-1837 programme), which refines this draft in place under the draft's own id: the sheet's two-storey brick main body under a tin hip, its open frame porch before the front on two timber columns, the iron-clad canted bay on the north flank and the one-storey brick bay on the south flank, all a bounded design off the 1911 sheet (no picture is held); the rear frame porch is not built (liberty L-k01-2120-prairie-3720).",
     "s35-2120-wing": "2120 Prairie's one-storey rear range and its neck now stand on K01's rear wings of `house_2120_prairie` (T-3720); the draft stands no second building.",
@@ -1083,8 +1087,8 @@
     "s28-1905-rear": "1905 Prairie's alley building now stands refined in place on this builder as `marshall_field_house_1905_prairie_coach_house` (T-1936): the sheet's BARN read off the 1870s photograph of the Field house and the 1893 plate through the house's solved cameras (one brick storey under a bracketed cornice and stone frieze, a mansard with small dormers, a louvred ventilator, stacks and spirelets), and the sheet's separate two-storey building south of it on the trace's own lines; its record written from that reading and no longer by these rules (L-t1936-field-coach-house).",
     "s28-1827-rear": "1827 Prairie's coach house now stands refined in place on this builder as `doane_house_1827_prairie_coach_house` (T-1936): its yard front read off the Glessner House print of the Doane house through that print's solved camera (pale walls, thin cornice, belt course, a hooded loft sash over a segmental carriage opening), its record written from that reading and no longer by these rules (L-t1936-doane-coach-house).",
     "s28-pullman-garden-lodge": "The two-storey lodge between Pullman's glasshouse ranges at 1800 Calumet stands as `pullman_lodge_1800_calumet` (T-3164, piece 1 of T-1934): read off sheet 28 by hand with the glasshouses beside it, on this builder's archetype but from its own record, because the colour trace follows this copy's pink wash diagonally into the east range. T-3165 refines it.",
-    "s20-1720-f": "1720 Prairie, the Tyrrell/Walker Italianate frame, now stands whole as the K16 timber record walker_house_1720_prairie (T-3180, piece 1 of T-1873) — its main block, the one-storey wing on its south side and the porch across its front, read from the 1911 sheet and the Tyrrell photograph — which refines this draft in place under the draft's own id; the draft stands no second building beside it.",
-    "s20-1712-f": "1712 Prairie, the stone-front house, now stands as the K01 stone-front frontage house_1712_prairie (T-3187, piece 1 of T-1872), which refines this draft in place under the draft's own id: the '2½B' main body on K01 with the sheet's stone front across its whole street face under a hip and dormer, the small frame porch on its south wall on K08, and the sheet's '2B' rear wing and one-storey frame end on K01's rear wings; the draft stands no second building beside it.",
+    "s20-1720-f": "1720 Prairie, the Tyrrell/Walker Italianate frame, now stands whole as the K16 timber record walker_house_1720_prairie (T-3180, piece 1 of T-1873) \u2014 its main block, the one-storey wing on its south side and the porch across its front, read from the 1911 sheet and the Tyrrell photograph \u2014 which refines this draft in place under the draft's own id; the draft stands no second building beside it.",
+    "s20-1712-f": "1712 Prairie, the stone-front house, now stands as the K01 stone-front frontage house_1712_prairie (T-3187, piece 1 of T-1872), which refines this draft in place under the draft's own id: the '2\u00bdB' main body on K01 with the sheet's stone front across its whole street face under a hip and dormer, the small frame porch on its south wall on K08, and the sheet's '2B' rear wing and one-storey frame end on K01's rear wings; the draft stands no second building beside it.",
     "s20-1709-f": "1709 Prairie, the Palmer Kellogg successor, now stands as the K01 frontage kellogg_house_1709_prairie (T-1877, package N17 of T-1837), which refines this draft in place under the draft's own id: the '3B' main body on K01 with the sheet's diagonal corner bay on its south-west corner, the canted bay on its south wall and the frame bay on its north wall on K08, and the sheet's '2B', '2B' and '1B' rear pieces on K01's rear wings, its elevation read off the 1893 Rand McNally drawing; the draft stands no second building beside it.",
     "s20-1708-f": "1708 Prairie, the three-storey brick house attached to 1706, now stands as the K01 frontage house_1708_prairie (T-3188, piece 2 of T-1872), which refines this draft in place under the draft's own id: the sheet's front block with its canted bay on the south part of the front, the three-storey range behind it and the '2-storey brick wing running west toward the alley', its front read off the Christmas print and Chicagology's photograph of 1700-1706; the draft stands no second building beside it.",
     "s20-1700-f": "1700 Prairie, the Glessner-Lee townhouse, the north unit of the pair, now stands as the K01 frontage glessner_lee_house_1700_prairie (T-3211, piece 1 of T-1871), which refines this draft in place under the draft's own id: the sheet's front block and the three-storey range behind its north end, its front read off Chicagology's photograph and the Christmas print of the pair (the dormered mansard, the arched principal windows, the porch on columns at its north end); the draft stands no second building beside it. Its coach house stays a draft.",
@@ -1102,9 +1106,9 @@
     "s35-2140-front": "2140 Prairie now stands as the K01 brick house `tucker_smith_house_2140_prairie` (T-3770, piece 1 of T-1928, the S17A package of the T-1837 programme), the Tucker/Smith corner mansion, which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3S.B.' main body read as two storeys of red brick banded in stone over a stone basement under a slated mansard, a round tower at the Prairie/22nd Street corner, a polygonal tower on the 22nd Street flank and a square tower on the Prairie front, each under a crested slate cap (L-k01-2140-tucker-3770).",
     "s35-2140-wing": "2140 Prairie's '3SB' rear range now stands on K01's rear wing of `tucker_smith_house_2140_prairie` (T-3770); the draft stands no second building.",
     "s35-2140-walls": "2140 Prairie's walls are the K01 house `tucker_smith_house_2140_prairie`'s own (T-3770); the draft stands no second building.",
-    "s35-2130-front": "2130 Prairie now stands as the K01 stone-front house `murdoch_house_2130_prairie` (T-3729, piece 1 of T-1927, the S16 package of the T-1837 programme), the Murdoch house, which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '2½B' main body read as two storeys of rock-faced stone front carried up as a steep street gable, the sheet's '3B' round tower bowed out over the front's north half under a slated cone, off the sheet and both photographs of 2140 next door; the north wall's rear step, the columned porch and the rear range's chamfered corners are not built (liberty L-k01-2130-murdoch-3729).",
+    "s35-2130-front": "2130 Prairie now stands as the K01 stone-front house `murdoch_house_2130_prairie` (T-3729, piece 1 of T-1927, the S16 package of the T-1837 programme), the Murdoch house, which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '2\u00bdB' main body read as two storeys of rock-faced stone front carried up as a steep street gable, the sheet's '3B' round tower bowed out over the front's north half under a slated cone, off the sheet and both photographs of 2140 next door; the north wall's rear step, the columned porch and the rear range's chamfered corners are not built (liberty L-k01-2130-murdoch-3729).",
     "s35-2130-wing": "2130 Prairie's '1B' rear range now stands on K01's rear wing of `murdoch_house_2130_prairie` (T-3729); the draft stands no second building.",
-    "s35x-217-front": "217 East Twentieth Street now stands as the K01 red-brick house `house_217_e20th` (T-3781, piece 1 of T-1939, the X01 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3½' main body read as three storeys of red pressed brick over a sandstone base course under a slated hip, the copper-sheathed round oriel at the street front's east corner over two round-headed lights, and the sheet's '3' rear range on K01's rear wing, off the sheet and three 2009 photographs of the house; the east flank's gable, the frame strip and the range's cut corner are not built (liberty L-k01-217-e20th-3781).",
+    "s35x-217-front": "217 East Twentieth Street now stands as the K01 red-brick house `house_217_e20th` (T-3781, piece 1 of T-1939, the X01 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3\u00bd' main body read as three storeys of red pressed brick over a sandstone base course under a slated hip, the copper-sheathed round oriel at the street front's east corner over two round-headed lights, and the sheet's '3' rear range on K01's rear wing, off the sheet and three 2009 photographs of the house; the east flank's gable, the frame strip and the range's cut corner are not built (liberty L-k01-217-e20th-3781).",
     "s35x-215-front": "215 East Twentieth Street now stands as the K01 red-brick house `house_215_e20th` (T-3782, piece 2 of T-1939, the X01 package of the T-1837 programme), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the '3' body set back 3.25 m behind its neighbours' street line, read as three storeys of red pressed brick with the ground storey's two round-headed lights and round-arched door, off photograph 224 of the surviving house, behind its front yard (liberty L-k01-213-215-e20th-3782).",
     "s35x-213-front": "213 East Twentieth Street now stands as the K01 red-fronted house `house_213_e20th` (T-3782, piece 2 of T-1939), which refines this draft in place under the draft's own id on the outline the sheet draws at full size: the body on the street line read as four storeys off photographs 222 and 225 (the sheet's figure illegible), red-fronted over buff flanks under a bracketed cornice, the third storey's lights round-headed, the door under a pedimented hood on consoles, and the narrower rear range on K01's rear wing (liberty L-k01-213-215-e20th-3782); the draft stands no second building.",
     "s35-2115-front": "2115 Prairie now stands as the K01 stone-front house `armour_house_2115_prairie` (T-3712, piece 1 of T-1925, the S14 package of the T-1837 programme), the Kelley/Armour house, which refines this draft in place under the draft's own id: the sheet's '3B' main body read as two storeys of banded stone front under a dormered slate mansard, its south pavilion under a taller crown and the round-arched door in the middle at the head of a broad stoop, off the sheet at full size and the Armour photograph.",
@@ -1133,7 +1137,7 @@
       "pitch_deg": 35,
       "attic_dormers": true,
       "entrance": "south",
-      "why": "2½B on the map: two full storeys and a half in the roof, read as dormers in a hip behind the stone front.",
+      "why": "2\u00bdB on the map: two full storeys and a half in the roof, read as dormers in a hip behind the stone front.",
       "house_id": "marsh_house_1824_prairie",
       "house_address": "1824",
       "built": {
@@ -1210,7 +1214,7 @@
           "cap_m": 6.0
         }
       ],
-      "why": "Chateauesque: the register's 'conical corner turret' and 'steep slate roof'; 2½B read as dormers in the steep hip.",
+      "why": "Chateauesque: the register's 'conical corner turret' and 'steep slate roof'; 2\u00bdB read as dormers in the steep hip.",
       "house_id": "moulton_lowden_house_1912_prairie",
       "house_address": "1912",
       "built": {
@@ -1235,7 +1239,7 @@
           "cap_m": 4.5
         }
       ],
-      "why": "2½S.B. with a 'bay4B': a bay carried a storey above the house, drawn as a corner tower; its corner is not read off the sheet and is reconstructed.",
+      "why": "2\u00bdS.B. with a 'bay4B': a bay carried a storey above the house, drawn as a corner tower; its corner is not read off the sheet and is reconstructed.",
       "house_id": "house_1918_prairie",
       "house_address": "1936"
     },
@@ -1276,7 +1280,7 @@
               "chicago_tribune_1904_04_16_1811_prairie_to_rent",
               "carlson_greeley_1891_prairie_environs"
             ],
-            "note": "Two storeys in 1904, where the 1911 sheet reads a '1½-storey brick GARAGE on the alley' (T-3099). The Tribune of 16 April 1904 offers the empty house to rent with a '2 story stable', and the same agents repeat it in September 1905; the Greeley-Carlson plate of 1891 draws a crossed stable marked '25' at the alley behind the house, 38-46 m from the street line where the 1911 sheet's garage stands 37-46 m; and the Chicagology photograph (after 1886; its rights unresolved, so read beside these and not cited for the count) shows it past the house's south flank as a separate pavilion with an arched carriage door under a steep roof. The plan stays the 1911 trace's. Why the 1911 sheet counts one and a half storeys no source says: the stable altered when it became a garage, or its loft counted as a roof storey, are both open."
+            "note": "Two storeys in 1904, where the 1911 sheet reads a '1\u00bd-storey brick GARAGE on the alley' (T-3099). The Tribune of 16 April 1904 offers the empty house to rent with a '2 story stable', and the same agents repeat it in September 1905; the Greeley-Carlson plate of 1891 draws a crossed stable marked '25' at the alley behind the house, 38-46 m from the street line where the 1911 sheet's garage stands 37-46 m; and the Chicagology photograph (after 1886; its rights unresolved, so read beside these and not cited for the count) shows it past the house's south flank as a separate pavilion with an arched carriage door under a steep roof. The plan stays the 1911 trace's. Why the 1911 sheet counts one and a half storeys no source says: the stable altered when it became a garage, or its loft counted as a roof storey, are both open."
           }
         }
       }
@@ -1342,7 +1346,7 @@
       "slug": "marshall_field_jr_house",
       "entrance": "north",
       "front_body_from_u_m": 21.3,
-      "why": "2½S.B.: two full storeys and a half in the roof, read as gabled dormers in a hip over the post-1902 enlargement; the projecting tower/bay is T-1906's. The 1911 sheet's Gatlin Institute is a 1911 use and is not carried back. The sheet traces the house and its rear range as one part, whose largest rectangle is a 47 m strip down the lot; the main body is fitted in front of the part's own break at 21.3 m from the rear lot line, where it narrows to the street front, and the rear range behind it.",
+      "why": "2\u00bdS.B.: two full storeys and a half in the roof, read as gabled dormers in a hip over the post-1902 enlargement; the projecting tower/bay is T-1906's. The 1911 sheet's Gatlin Institute is a 1911 use and is not carried back. The sheet traces the house and its rear range as one part, whose largest rectangle is a 47 m strip down the lot; the main body is fitted in front of the part's own break at 21.3 m from the rear lot line, where it narrows to the street front, and the rear range behind it.",
       "built": {
         "value": 1867,
         "confidence": "attested",
@@ -1398,7 +1402,7 @@
     "frontage-20-005": {
       "slug": "house",
       "entrance": "north",
-      "why": "2½B brick: two full storeys and a half in the roof, read as dormers in the brick family's hip; the sheet's frame bay at its north-east corner stands as a projection.",
+      "why": "2\u00bdB brick: two full storeys and a half in the roof, read as dormers in the brick family's hip; the sheet's frame bay at its north-east corner stands as a projection.",
       "house_id": "house_1616_prairie",
       "house_address": "1616"
     },
@@ -1684,7 +1688,7 @@
       "slug": "house",
       "roof": "mansard",
       "entrance": "south",
-      "why": "3B brick with a 4-storey rear section, the south unit of the group (the census reads it 3½B): a mansard over the mapped storeys carries the half storey, its door at the group's south end; the rear section stands as the sheet traces it.",
+      "why": "3B brick with a 4-storey rear section, the south unit of the group (the census reads it 3\u00bdB): a mansard over the mapped storeys carries the half storey, its door at the group's south end; the rear section stands as the sheet traces it.",
       "house_id": "house_1625_prairie",
       "house_address": "1625"
     },
@@ -1694,7 +1698,7 @@
       "pitch_deg": 50,
       "attic_dormers": true,
       "entrance": "south",
-      "why": "The register's Spalding remodel of the Grosvenor house: 'brick block with steep hip/mansard roof, dormers, tall chimneys, full-height swell bay, projecting gabled wing', drawn as a steep hip with dormers over the 2½B body, the sheet's frame bay as a projection. The 1904 Blue Book lists W. G. Hibbard Jr. at 1637, so the Spalding name is the one provisional association the census keeps; T-1870 rules.",
+      "why": "The register's Spalding remodel of the Grosvenor house: 'brick block with steep hip/mansard roof, dormers, tall chimneys, full-height swell bay, projecting gabled wing', drawn as a steep hip with dormers over the 2\u00bdB body, the sheet's frame bay as a projection. The 1904 Blue Book lists W. G. Hibbard Jr. at 1637, so the Spalding name is the one provisional association the census keeps; T-1870 rules.",
       "house_id": "spalding_house_1637_prairie",
       "house_address": "1637"
     },
@@ -1705,7 +1709,7 @@
       "brackets": true,
       "attic_dormers": true,
       "entrance": "centre",
-      "why": "The register's Italianate mansion with rear addition (the Hibbard house): a low hip on bracketed eaves over the 2½S.B. stone-based body, the half storey as dormers, the 1874 rear range as the sheet traces it; the arched lights, oriel and two-level rear veranda are T-1875's and T-1876's.",
+      "why": "The register's Italianate mansion with rear addition (the Hibbard house): a low hip on bracketed eaves over the 2\u00bdS.B. stone-based body, the half storey as dormers, the 1874 rear range as the sheet traces it; the arched lights, oriel and two-level rear veranda are T-1875's and T-1876's.",
       "house_id": "hibbard_house_1701_prairie",
       "house_address": "1701",
       "built": {
@@ -1877,7 +1881,7 @@
           "cap_m": 5.0
         }
       ],
-      "why": "The Thomas Murdoch house (Cobb, 1890): the register's 'stone-front block with brick rear, prominent rounded street bay/turret with conical cap, 2.5/3-storey transitions': the sheet's 2½ read as dormers in a hip, and a turret under a cone stood on the round bay the sheet draws at the front's north end (its rectangle, fitted from the stone part, is where the turret stands). T-1927 reads its height and cap."
+      "why": "The Thomas Murdoch house (Cobb, 1890): the register's 'stone-front block with brick rear, prominent rounded street bay/turret with conical cap, 2.5/3-storey transitions': the sheet's 2\u00bd read as dormers in a hip, and a turret under a cone stood on the round bay the sheet draws at the front's north end (its rectangle, fitted from the stone part, is where the turret stands). T-1927 reads its height and cap."
     },
     "frontage-35-071": {
       "slug": "tucker_smith_house",
@@ -1917,7 +1921,7 @@
       "roof": "hip",
       "pitch_deg": 38,
       "entrance": "north",
-      "why": "2½B brick with a stone front on the 20th Street corner (W. C. Free's in the 1904 Blue Book, a lead and not an identity): the register's stone-front family is a flat roof, but the sheet's half storey is a roof storey, so the draft takes the default hip with dormers over the stone street face and its traced bay; the door is toward the corner, beside the frame porch the sheet draws on the 20th Street side.",
+      "why": "2\u00bdB brick with a stone front on the 20th Street corner (W. C. Free's in the 1904 Blue Book, a lead and not an identity): the register's stone-front family is a flat roof, but the sheet's half storey is a roof storey, so the draft takes the default hip with dormers over the stone street face and its traced bay; the door is toward the corner, beside the frame porch the sheet draws on the 20th Street side.",
       "house_id": "house_2001_prairie",
       "house_address": "2001"
     },
@@ -1946,7 +1950,7 @@
       "chimneys": 2,
       "front_bays": 2,
       "entrance": "north",
-      "why": "The Max A. Mayer house (Burnham & Root, 1888): the register's 'ogee gable with finial, two attic lights, tall chimneys' on a narrow party-wall front, drawn as the kit's shaped street gable over the 2½B brick body, two bays wide. Its ogee curve, carved frieze and bowed window group are T-1913's and T-1914's; the draft keeps only the silhouette.",
+      "why": "The Max A. Mayer house (Burnham & Root, 1888): the register's 'ogee gable with finial, two attic lights, tall chimneys' on a narrow party-wall front, drawn as the kit's shaped street gable over the 2\u00bdB brick body, two bays wide. Its ogee curve, carved frieze and bowed window group are T-1913's and T-1914's; the draft keeps only the silhouette.",
       "house_id": "mayer_house_2009_prairie",
       "house_address": "2009",
       "built": {
@@ -1970,7 +1974,7 @@
           "cap_m": 4.8
         }
       ],
-      "why": "The Romanesque neighbour of Mayer (the Lambs' in the 1904 Blue Book): the register's 'rough ashlar front, round-arched entrance, rounded corner turret/conical cap' as the Romanesque family's steep hip with dormers over the 2½B body, and a turret under a cone on the south front corner, where the sheet draws its stone rounded bay. Seen in the 1890s Mayer photograph; T-1915 reads it.",
+      "why": "The Romanesque neighbour of Mayer (the Lambs' in the 1904 Blue Book): the register's 'rough ashlar front, round-arched entrance, rounded corner turret/conical cap' as the Romanesque family's steep hip with dormers over the 2\u00bdB body, and a turret under a cone on the south front corner, where the sheet draws its stone rounded bay. Seen in the 1890s Mayer photograph; T-1915 reads it.",
       "house_id": "house_2011_prairie",
       "house_address": "2011"
     },
@@ -2008,14 +2012,14 @@
           "cap_m": 5.2
         }
       ],
-      "why": "The James L. High house (built for Benjamin Adams in the late 1870s; High's from 1886, with his 1887 rear range): the register's 'steep main gable, conical rounded corner tower, arched entry' as a steep gable to the avenue over the 2½B body and a round tower under a cone on the north front corner, where the sheet draws its front projection. Its broad side wing's secondary gable is T-1917's.",
+      "why": "The James L. High house (built for Benjamin Adams in the late 1870s; High's from 1886, with his 1887 rear range): the register's 'steep main gable, conical rounded corner tower, arched entry' as a steep gable to the avenue over the 2\u00bdB body and a round tower under a cone on the north front corner, where the sheet draws its front projection. Its broad side wing's secondary gable is T-1917's.",
       "house_id": "high_house_2021_prairie",
       "house_address": "2021"
     },
     "frontage-35-080": {
       "slug": "house",
       "entrance": "north",
-      "why": "2½B brick on a wide lot, the house the register associates with Silas B. Cobb (an open association, so the id names no one): the villa family's low hip with dormers over the traced body, its frame porch as the sheet draws it, restrained as the register asks ('no borrowed named mansion facade'). T-1917 reads it.",
+      "why": "2\u00bdB brick on a wide lot, the house the register associates with Silas B. Cobb (an open association, so the id names no one): the villa family's low hip with dormers over the traced body, its frame porch as the sheet draws it, restrained as the register asks ('no borrowed named mansion facade'). T-1917 reads it.",
       "house_id": "house_2027_prairie",
       "house_address": "2027"
     },
@@ -2053,7 +2057,7 @@
     "frontage-35-084": {
       "slug": "house",
       "entrance": "south",
-      "why": "2½B brick on the 21st Street corner (the Pikes' in the 1904 Blue Book): the brick family's hip with dormers for the half storey over its long rear range, its frame porches as the sheet traces them; its door toward the corner."
+      "why": "2\u00bdB brick on the 21st Street corner (the Pikes' in the 1904 Blue Book): the brick family's hip with dormers for the half storey over its long rear range, its frame porches as the sheet traces them; its door toward the corner."
     },
     "frontage-35-085": {
       "slug": "roloson_house",
@@ -2140,7 +2144,7 @@
       "slug": "house",
       "register": {
         "address": "217",
-        "raw_story_notation": "3½; rear3",
+        "raw_story_notation": "3\u00bd; rear3",
         "map_material": "brick",
         "family": "Queen Anne corner rowhouse with gable",
         "front_tickets": "T-1939"
@@ -2154,7 +2158,7 @@
           "cap_m": 3.4
         }
       ],
-      "why": "The corner house, its body the sheet's front part (p1) and its rear range the 3-storey part behind the frame strip: its photographs' gable over the street front, which the sheet's 3½ is, and the copper oriel rising at its Prairie corner to a turret, drawn as the draft's corner turret; the oriel's copper and its corbelled start at the first floor are T-1939's.",
+      "why": "The corner house, its body the sheet's front part (p1) and its rear range the 3-storey part behind the frame strip: its photographs' gable over the street front, which the sheet's 3\u00bd is, and the copper oriel rising at its Prairie corner to a turret, drawn as the draft's corner turret; the oriel's copper and its corbelled start at the first floor are T-1939's.",
       "main_part": "p1"
     },
     "frontage-35x-2008": {
@@ -2201,13 +2205,13 @@
       "slug": "house",
       "register": {
         "address": "1832",
-        "raw_story_notation": "2½B",
+        "raw_story_notation": "2\u00bdB",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B: two full storeys and a half in the roof, read as dormers in the hip.",
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB: two full storeys and a half in the roof, read as dormers in the hip.",
       "attic_dormers": true
     },
     "frontage-28x-1836": {
@@ -2250,13 +2254,13 @@
       "slug": "house",
       "register": {
         "address": "1910",
-        "raw_story_notation": "2½B; rear3B",
+        "raw_story_notation": "2\u00bdB; rear3B",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B at the street with a 3B rear range: dormers in the front's hip and the range a storey higher, as printed.",
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB at the street with a 3B rear range: dormers in the front's hip and the range a storey higher, as printed.",
       "attic_dormers": true
     },
     "frontage-28x-1922": {
@@ -2284,13 +2288,13 @@
       "slug": "house",
       "register": {
         "address": "1928",
-        "raw_story_notation": "2½B",
+        "raw_story_notation": "2\u00bdB",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B: dormers in the hip; the canted north bay is the refining ticket's.",
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB: dormers in the hip; the canted north bay is the refining ticket's.",
       "attic_dormers": true
     },
     "frontage-28x-1932": {
@@ -2390,26 +2394,26 @@
       "slug": "house",
       "register": {
         "address": "2114",
-        "raw_story_notation": "2½B; rear2B",
+        "raw_story_notation": "2\u00bdB; rear2B",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B: dormers in the hip, its 2B rear part as printed; the frame porch round the front and the south side is the refining ticket's. The sheet draws the garage and the unlettered building south of it joined on the alley, so one outline carries both.",
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB: dormers in the hip, its 2B rear part as printed; the frame porch round the front and the south side is the refining ticket's. The sheet draws the garage and the unlettered building south of it joined on the alley, so one outline carries both.",
       "attic_dormers": true
     },
     "frontage-35e-2124": {
       "slug": "house",
       "register": {
         "address": "2124",
-        "raw_story_notation": "2½B; rear3B",
+        "raw_story_notation": "2\u00bdB; rear3B",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B at the street with a 3B rear part, a storey higher as printed; the stone-faced canted bay on the front stands as the draft's projecting bay. The sheet draws nothing on its alley.",
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB at the street with a 3B rear part, a storey higher as printed; the stone-faced canted bay on the front stands as the draft's projecting bay. The sheet draws nothing on its alley.",
       "attic_dormers": true
     },
     "frontage-35e-2128": {
@@ -2428,13 +2432,13 @@
       "slug": "house",
       "register": {
         "address": "2140",
-        "raw_story_notation": "2½B; rear2B",
+        "raw_story_notation": "2\u00bdB; rear2B",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B on the 22nd Street end of the face with a 2B and a 1B rear part (the trace joins the 1B piece across its drawn wall); the frame porches on the south side are the refining ticket's.",
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB on the 22nd Street end of the face with a 2B and a 1B rear part (the trace joins the 1B piece across its drawn wall); the frame porches on the south side are the refining ticket's.",
       "attic_dormers": true,
       "services": {
         "s35e-2140-shed": {
@@ -2587,10 +2591,10 @@
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the family's hip over the sheet's printed storeys in frame, as the sheet colours it, every face closed, nothing read beyond the sheet. Two storeys in frame with its one-storey frame rear range."
     },
-    "frontage-35w-2115–2117": {
+    "frontage-35w-2115\u20132117": {
       "slug": "house",
       "register": {
-        "address": "2115–2117",
+        "address": "2115\u20132117",
         "raw_story_notation": "3B",
         "map_material": "brick",
         "family": "Brick dwelling",
@@ -2611,20 +2615,20 @@
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the family's hip over the sheet's printed storeys in frame, as the sheet colours it, every face closed, nothing read beyond the sheet. Two storeys in frame, its stepped rear parts as the trace draws them."
     },
-    "frontage-35w-2123–2125": {
+    "frontage-35w-2123\u20132125": {
       "slug": "livery",
       "use": {
         "function": "stable_and_wagon_yard",
         "name": "the livery stable at 2123-2125, its wagon shed on 2123"
       },
       "register": {
-        "address": "2123–2125",
+        "address": "2123\u20132125",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
       "why": "A livery the sheet draws from Indiana Avenue to the alley: the brick stable and the frame wagon shed joined, drafted as one service building at the trace's outline under a gable, its height the service rules'. A horse-age use, carried to 1904 as one."
     },
-    "frontage-35w-2129–2131": {
+    "frontage-35w-2129\u20132131": {
       "slug": "livery",
       "use": {
         "function": "stable_and_wagon_yard",
@@ -2635,13 +2639,13 @@
         ]
       },
       "register": {
-        "address": "2129–2131",
+        "address": "2129\u20132131",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
       "why": "Bane Brothers' livery and boarding stables, 2125 to 2129 Indiana Avenue in the 1904 Blue Book (T-3013), which the 1911 sheet draws as a three-storey brick GARAGE from Indiana Avenue to the alley, the West Motor Livery Co.'s by then: drafted as one service building at the trace's outline under a gable, its height the service rules', like the livery's 2123-2125 half beside it."
     },
-    "frontage-35w-2029–2035": {
+    "frontage-35w-2029\u20132035": {
       "house_id": "first_presbyterian_church_2029_indiana",
       "rear_ticket": "T-3014",
       "services": {
@@ -2662,22 +2666,22 @@
       },
       "why": "The church itself stands as the site record first_presbyterian_church_2029_indiana (`sites`); its census front is skipped here, and the dwelling and stable behind it are drafted from the trace under its id."
     },
-    "frontage-20w-209–217": {
+    "frontage-20w-209\u2013217": {
       "slug": "house",
       "register": {
-        "address": "209–217",
-        "raw_story_notation": "3½B; rear3B",
+        "address": "209\u2013217",
+        "raw_story_notation": "3\u00bdB; rear3B",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. A row of five 3½B houses on East Sixteenth Street, its party walls carried to the rear wall, read as one ground (the 1904 grid gives the row one lot): one record under the brick family's hip, its half storey in the roof, until T-1946 parts them. Robinson 1886 draws the row. The sheet prints 3½B on every house of the row; the trace parts the row at its party walls into one body and four ranges, so 'rear3B' holds the other four at the row's full storeys."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. A row of five 3\u00bdB houses on East Sixteenth Street, its party walls carried to the rear wall, read as one ground (the 1904 grid gives the row one lot): one record under the brick family's hip, its half storey in the roof, until T-1946 parts them. Robinson 1886 draws the row. The sheet prints 3\u00bdB on every house of the row; the trace parts the row at its party walls into one body and four ranges, so 'rear3B' holds the other four at the row's full storeys."
     },
-    "frontage-20w-1615–1617": {
+    "frontage-20w-1615\u20131617": {
       "slug": "house",
       "register": {
-        "address": "1615–1617",
+        "address": "1615\u20131617",
         "raw_story_notation": "3B; rear3B",
         "map_material": "brick, stone front",
         "family": "Brick dwelling",
@@ -2716,13 +2720,13 @@
       "slug": "house",
       "register": {
         "address": "1703",
-        "raw_story_notation": "2½B",
+        "raw_story_notation": "2\u00bdB",
         "map_material": "brick, stone front",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B behind the stone strip along its Indiana front; the trace reads the 3B part at its rear into the main body, so it stands at the body's storeys until T-1946 reads it apart, and the one-storey frame piece at its south-west corner stands one storey, as the sheet prints it. Robinson 1886 draws a stone-front brick house here."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB behind the stone strip along its Indiana front; the trace reads the 3B part at its rear into the main body, so it stands at the body's storeys until T-1946 reads it apart, and the one-storey frame piece at its south-west corner stands one storey, as the sheet prints it. Robinson 1886 draws a stone-front brick house here."
     },
     "frontage-20w-1713": {
       "slug": "house",
@@ -2740,7 +2744,7 @@
       "slug": "house",
       "register": {
         "address": "1619",
-        "raw_story_notation": "2½B",
+        "raw_story_notation": "2\u00bdB",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
@@ -2748,17 +2752,17 @@
       "rear_ticket": "T-1946",
       "pass": "T-3068",
       "liberty": "L-draft-indiana-1904-lots-3068",
-      "why": "A background house with no named record: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B with canted front corners, a 1B brick rear piece and a one-storey frame piece behind; the corners and the frame piece are the refining ticket's. Carried to 1904 on T-3068's reading of the Dudley household, at 1619 from 1888 to 1908."
+      "why": "A background house with no named record: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB with canted front corners, a 1B brick rear piece and a one-storey frame piece behind; the corners and the frame piece are the refining ticket's. Carried to 1904 on T-3068's reading of the Dudley household, at 1619 from 1888 to 1908."
     },
-    "frontage-20w-1601–1603": {
+    "frontage-20w-1601\u20131603": {
       "slug": "house",
       "rear_ticket": "T-1946",
       "why": "The 1911 office at the corner is skipped; the 1904 building is the plate's (block 20w's `plates`, r1886-1601-f)."
     },
-    "frontage-20w-1605–1613": {
+    "frontage-20w-1605\u20131613": {
       "slug": "ice_cream_works",
       "register": {
-        "address": "1605–1613",
+        "address": "1605\u20131613",
         "raw_story_notation": "4",
         "map_material": "brick",
         "family": "Brick factory",
@@ -2788,7 +2792,7 @@
       },
       "why": "The Thompson-Reid and Collins Bros. ice-cream works RISING on 1 July 1904 (T-3130), in the working phase the census leaves open (phase_unresolved) and the draft declares, as 2126's Robbins house is declared. It stands on the 1911 sheet's outline of the finished factory, which agrees with the Tribune's 100 by 177 feet. The brick shell is three storeys up over its stone foundation, the street wall and its front returns 1.6 m into the fourth. The openings are empty, and there is no roof. A deck is laid at the first floor, with a pole scaffold along the street. The eight bays and the central opening are the draft's: no picture of the building is known. The 1886 houses are not stood, and the finished 1911 factory is not carried back."
     },
-    "frontage-20w-1727–1737": {
+    "frontage-20w-1727\u20131737": {
       "slug": "house",
       "rear_ticket": "T-1946",
       "why": "The 1911 factory is skipped; the 1904 houses are the plate's two frame houses (block 20w's `plates`, r1886-1727-f and r1886-1735-f), each with its own overlay there."
@@ -2890,10 +2894,10 @@
         }
       ]
     },
-    "frontage-27w-213–217": {
+    "frontage-27w-213\u2013217": {
       "slug": "house",
       "register": {
-        "address": "213–217",
+        "address": "213\u2013217",
         "raw_story_notation": "3B; rear3B",
         "map_material": "frame",
         "family": "Frame dwelling",
@@ -2990,25 +2994,25 @@
       "slug": "house",
       "register": {
         "address": "1833",
-        "raw_story_notation": "2½B; rear1B",
+        "raw_story_notation": "2\u00bdB; rear1B",
         "map_material": "brick",
         "family": "Brick dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2½B, its half storey in the roof, with a one-storey brick rear piece; its brick stable on the alley stands as its own building."
+      "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 2\u00bdB, its half storey in the roof, with a one-storey brick rear piece; its brick stable on the alley stands as its own building."
     },
     "frontage-27w-1837": {
       "slug": "house",
       "register": {
         "address": "1837",
-        "raw_story_notation": "2½S.B.; rear1B",
+        "raw_story_notation": "2\u00bdS.B.; rear1B",
         "map_material": "frame",
         "family": "Frame dwelling",
         "front_tickets": "T-1946"
       },
       "rear_ticket": "T-1946",
-      "why": "A background house with no named record and no register row: the family's hip over the sheet's printed storeys in frame, as the sheet colours it, every face closed, nothing read beyond the sheet. 2½ storeys over a basement in frame, as the sheet colours it, its half storey in the roof; the one-storey frame and brick pieces behind it stand one storey."
+      "why": "A background house with no named record and no register row: the family's hip over the sheet's printed storeys in frame, as the sheet colours it, every face closed, nothing read beyond the sheet. 2\u00bd storeys over a basement in frame, as the sheet colours it, its half storey in the roof; the one-storey frame and brick pieces behind it stand one storey."
     },
     "frontage-27w-1839": {
       "slug": "house",
@@ -3097,10 +3101,10 @@
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. 3B behind the stone strip along its Indiana front, a 2B rear range."
     },
-    "frontage-27w-1917–1919": {
+    "frontage-27w-1917\u20131919": {
       "slug": "house",
       "register": {
-        "address": "1917–1919",
+        "address": "1917\u20131919",
         "raw_story_notation": "3B; rear2B",
         "map_material": "brick",
         "family": "Brick dwelling",
@@ -3109,10 +3113,10 @@
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. A pair of 3B houses, 1917 and 1919, on one lot of the 1904 grid: one record under the brick family's hip until T-1946 parts them, their 2B rear ranges as the trace draws them."
     },
-    "frontage-27w-1921–1923": {
+    "frontage-27w-1921\u20131923": {
       "slug": "house",
       "register": {
-        "address": "1921–1923",
+        "address": "1921\u20131923",
         "raw_story_notation": "2B; rear2B",
         "map_material": "brick, stone front",
         "family": "Stone-front brick dwelling",
@@ -3121,10 +3125,10 @@
       "rear_ticket": "T-1946",
       "why": "A background house with no named record and no register row: the brick family's hip over the sheet's printed storeys, every face closed, nothing read beyond the sheet. A pair of 2B houses, 1921 and 1923, behind stone fronts with canted bays, on one lot of the 1904 grid: one record until T-1946 parts them, 'rear2B' holding 1923, which the trace reads as a range, at the pair's own storeys. The basement cigar factory the sheet letters is a 1911 use and is not carried back; the 1904 Blue Book lists a household at 1921. Its brick stable and frame shed on the alley stand as one building."
     },
-    "frontage-27w-1931–1933": {
+    "frontage-27w-1931\u20131933": {
       "slug": "house",
       "register": {
-        "address": "1931–1933",
+        "address": "1931\u20131933",
         "raw_story_notation": "3S.B.; rear3",
         "map_material": "brick",
         "family": "Brick dwelling",
@@ -3147,7 +3151,7 @@
     {
       "_doc": "A building no traced sheet or 1904 parcel reaches (T-2982). `place` sets its corner where the avenue's line, moved in by its half-width and a setback, meets the cross street's measured line moved in by a setback; `parts` are rectangles in metres, u from the building's front face toward the street and v from its southernmost face along the front, the first the main body.",
       "id": "second_presbyterian_church_1936_michigan",
-      "name": "1936 S. Michigan Avenue — Second Presbyterian Church (district draft; refined by T-1942)",
+      "name": "1936 S. Michigan Avenue \u2014 Second Presbyterian Church (district draft; refined by T-1942)",
       "aka": [
         "Second Presbyterian Church",
         "1936 S. Michigan Avenue"
@@ -3183,27 +3187,29 @@
           "role": "main",
           "storeys": 3,
           "roof": "gable",
-          "pitch_deg": 48,
+          "pitch_deg": 53.76,
           "rect_m": [
             -32.34,
             5.96,
             0.0,
             27.8
           ],
-          "from": "the nave with its east narthex, chancel arch to the east wall (HABS IL-328 sheet 2, read at the feet bar (42.3 px/m on the library copy), north up)"
+          "from": "the nave with its east narthex, chancel arch to the east wall (HABS IL-328 sheet 2, read at the feet bar (42.3 px/m on the library copy), north up); T-3838: the south aisle's wall stands to 11.8 m under the roof's lower slope (HABS IL-328 sheet 4's west bay, at its 20-foot bar, 41.2 px/m, which its printed levels confirm to 0.2 m), the pitch raised to keep the ridge at the sheet's 87'-8 1/4\" (26.7 m)",
+          "eave_m": 11.8
         },
         {
           "role": "wing",
           "storeys": 3,
           "roof": "gable",
-          "pitch_deg": 50,
+          "pitch_deg": 57.0,
           "rect_m": [
             -48.51,
             0.0,
-            -32.34,
+            -35.74,
             33.19
           ],
-          "from": "the parish hall across the west end with the chancel and stair rooms beside it, its gable to 20th Street (HABS IL-328 sheet 2, read at the feet bar (42.3 px/m on the library copy), north up)"
+          "from": "the parish hall across the west end (HABS IL-328 sheet 2, read at the feet bar (42.3 px/m on the library copy), north up); T-3838: the hall proper only, its gable centred on the plan's south doorway (1.4 m west of the draft's, which spanned the chancel and stair rooms too), its eave at 14.4 m and its ridge at sheet 4's 80'-1\" (24.25 m)",
+          "eave_m": 14.4
         },
         {
           "role": "range",
@@ -3216,6 +3222,20 @@
             32.34
           ],
           "from": "the north aisle range along the nave (HABS IL-328 sheet 2, read at the feet bar (42.3 px/m on the library copy), north up)"
+        },
+        {
+          "role": "wing",
+          "storeys": 3,
+          "roof": "hip",
+          "pitch_deg": 45,
+          "eave_m": 12.6,
+          "rect_m": [
+            -35.74,
+            0.0,
+            -32.34,
+            33.19
+          ],
+          "from": "T-3838: the chancel and stair rooms between the hall and the nave (HABS IL-328 sheet 2), lower than the hall: sheet 4 draws their south face beside the hall's gable, its eave at about 12.6 m under a pyramidal roof"
         }
       ],
       "elevation": {
@@ -3240,9 +3260,14 @@
               -3.97,
               7.52
             ],
-            "above_eave_m": 23.0,
+            "above_eave_m": 25.9,
             "cap_m": 0.8,
-            "window_rows_m": []
+            "window_rows_m": [],
+            "_doc": "T-3838: 25.9 m over the main eave, which T-3838 lowered from 14.7 to the aisle's 11.8 m, so the tower still stands to T-3837's 37.7 m; T-3838: its belfry stage, 25.25 to 34.5 m, left open (`open_m`) for the dressing's pierced walls, so Sloan's photograph's sky shows through the arches",
+            "open_m": [
+              25.25,
+              34.5
+            ]
           },
           {
             "kind": "corner_tower",
@@ -3252,14 +3277,19 @@
               -3.97,
               7.52
             ],
-            "above_eave_m": 23.0,
+            "above_eave_m": 25.9,
             "cap_m": 16.7,
             "cap_top_r_m": 0.78,
-            "window_rows_m": []
+            "window_rows_m": [],
+            "_doc": "T-3838: 25.9 m over the main eave, which T-3838 lowered from 14.7 to the aisle's 11.8 m, so the tower still stands to T-3837's 37.7 m; T-3838: its belfry stage, 25.25 to 34.5 m, left open (`open_m`) for the dressing's pierced walls, so Sloan's photograph's sky shows through the arches",
+            "open_m": [
+              25.25,
+              34.5
+            ]
           },
           {
             "kind": "gothic_church",
-            "_doc": "T-3837: the tower's and the east front's Gothic dressing, read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json; about 21 px/m on the tower's east face). Offsets from `at` (the east front's plane, the body's south face): u from the front (negative behind it), v northward from the south face; heights over grade. A plane is [axis, offset, out].",
+            "_doc": "T-3837: the tower's and the east front's Gothic dressing, read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json; about 21 px/m on the tower's east face). Offsets from `at` (the east front's plane, the body's south face): u from the front (negative behind it), v northward from the south face; heights over grade. A plane is [axis, offset, out]. T-3838 adds the south flank (plane `flank`, the aisle wall), the clerestory (`clere`, its long gabled dormer's face 1.3 m in) and the hall's south gable (`hall`), read off HABS IL-328 sheet 4 at its 20-foot bar (41.2 px/m) and the plan (sheet 2) at its feet bar, and checked through the 1901 Tribune cut's and Sloan's cameras; `dressed_faces` keeps the draft's sash off those faces. T-3838 (second piece) works the east front's north half to the Tribune cut through its camera (about 33 px/m at the front's foot): the nave's gable stands from the tower to a pinnacle turret at v 16.18-17.78 (its feet at 5.46 and 16.38, symmetric on the great window, on the same coping line), the turret's lantern under a spirelet to 31.0 m, and beyond it the north bay's own gable (spring 11.8 m, apex 14.5 m) with its roundel, lancet and paired lower window and a pinnacled angle buttress to 16.4 m at the north corner; and opens the tower's belfry through (`pierced` walls on all four faces where the towers' `open_m` leaves the prism out), as Sloan's photograph sees sky through its south arch. The nave's roof stops its north slope at a clerestory wall over the turret (`gable_cut_v1_m`, 5.46 m in from the north wall, the ridge where it stood), and the north aisle carries its own gabled roof from the bay's gable back to the chancel, with a leaded gutter strip between it and the clerestory. The bell Sloan's photograph shows hanging in the south arch stands at the stage's centre, its mouth about 1.5 m across (about 32 px at the photograph's 21 px/m) and its lip at about 26.3 m, on a headstock spanning the stage.",
             "at_m": [
               0.0,
               5.96
@@ -3279,6 +3309,41 @@
                 "v",
                 -2.34,
                 -1
+              ],
+              "flank": [
+                "v",
+                0.0,
+                -1
+              ],
+              "clere": [
+                "v",
+                1.3,
+                -1
+              ],
+              "hall": [
+                "v",
+                -5.96,
+                -1
+              ],
+              "tower_n": [
+                "v",
+                5.463,
+                1
+              ],
+              "tower_w": [
+                "u",
+                -7.873,
+                -1
+              ],
+              "bay": [
+                "u",
+                0.25,
+                1
+              ],
+              "turret": [
+                "u",
+                0.6,
+                1
               ]
             },
             "openings": [
@@ -3319,8 +3384,9 @@
                 "head": 34.5,
                 "lights": 2,
                 "rose": true,
-                "fill": "open",
-                "frame": 0.35
+                "fill": "through",
+                "frame": 0.35,
+                "depth": 0.9
               },
               {
                 "plane": "tower_s",
@@ -3359,8 +3425,9 @@
                 "head": 34.5,
                 "lights": 2,
                 "rose": true,
-                "fill": "open",
-                "frame": 0.35
+                "fill": "through",
+                "frame": 0.35,
+                "depth": 0.9
               },
               {
                 "plane": "front",
@@ -3415,6 +3482,350 @@
                 "door_to": 3.6,
                 "rose": true,
                 "frame": 0.45
+              },
+              {
+                "plane": "flank",
+                "s": -30.35,
+                "w": 2.5,
+                "sill": 5.0,
+                "head": 11.1,
+                "lights": 2,
+                "rose": true,
+                "frame": 0.22
+              },
+              {
+                "plane": "flank",
+                "s": -31.0,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -30.35,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -29.7,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -26.31,
+                "w": 2.5,
+                "sill": 5.0,
+                "head": 11.1,
+                "lights": 2,
+                "rose": true,
+                "frame": 0.22
+              },
+              {
+                "plane": "flank",
+                "s": -26.96,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -26.31,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -25.66,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -22.13,
+                "w": 2.5,
+                "sill": 5.0,
+                "head": 11.1,
+                "lights": 2,
+                "rose": true,
+                "frame": 0.22
+              },
+              {
+                "plane": "flank",
+                "s": -22.78,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -22.13,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -21.48,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -17.94,
+                "w": 2.5,
+                "sill": 5.0,
+                "head": 11.1,
+                "lights": 2,
+                "rose": true,
+                "frame": 0.22
+              },
+              {
+                "plane": "flank",
+                "s": -18.59,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -17.94,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -17.29,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -13.83,
+                "w": 2.5,
+                "sill": 5.0,
+                "head": 11.1,
+                "lights": 2,
+                "rose": true,
+                "frame": 0.22
+              },
+              {
+                "plane": "flank",
+                "s": -14.48,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -13.83,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -13.18,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -9.82,
+                "w": 2.5,
+                "sill": 5.0,
+                "head": 11.1,
+                "lights": 2,
+                "rose": true,
+                "frame": 0.22
+              },
+              {
+                "plane": "flank",
+                "s": -10.47,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -9.82,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "flank",
+                "s": -9.17,
+                "w": 0.45,
+                "sill": 2.6,
+                "head": 4.5,
+                "frame": 0.12
+              },
+              {
+                "plane": "hall",
+                "s": -45.88,
+                "w": 1.2,
+                "sill": 8.67,
+                "head": 13.03,
+                "frame": 0.2
+              },
+              {
+                "plane": "hall",
+                "s": -43.99,
+                "w": 1.2,
+                "sill": 8.67,
+                "head": 13.03,
+                "frame": 0.2
+              },
+              {
+                "plane": "hall",
+                "s": -42.12,
+                "w": 1.2,
+                "sill": 8.67,
+                "head": 13.03,
+                "frame": 0.2
+              },
+              {
+                "plane": "hall",
+                "s": -40.23,
+                "w": 1.2,
+                "sill": 8.67,
+                "head": 13.03,
+                "frame": 0.2
+              },
+              {
+                "plane": "hall",
+                "s": -38.33,
+                "w": 1.2,
+                "sill": 8.67,
+                "head": 13.03,
+                "frame": 0.2
+              },
+              {
+                "plane": "hall",
+                "s": -46.56,
+                "w": 0.75,
+                "sill": 2.48,
+                "head": 6.24,
+                "frame": 0.15
+              },
+              {
+                "plane": "hall",
+                "s": -45.15,
+                "w": 0.75,
+                "sill": 2.48,
+                "head": 6.24,
+                "frame": 0.15
+              },
+              {
+                "plane": "hall",
+                "s": -39.01,
+                "w": 0.75,
+                "sill": 2.48,
+                "head": 6.24,
+                "frame": 0.15
+              },
+              {
+                "plane": "hall",
+                "s": -37.61,
+                "w": 0.75,
+                "sill": 2.48,
+                "head": 6.24,
+                "frame": 0.15
+              },
+              {
+                "plane": "hall",
+                "s": -42.12,
+                "w": 1.95,
+                "sill": 0.3,
+                "head": 6.7,
+                "door_to": 3.7,
+                "rose": true,
+                "frame": 0.4
+              },
+              {
+                "plane": "hall",
+                "s": -34.79,
+                "w": 0.5,
+                "sill": 8.79,
+                "head": 12.0,
+                "frame": 0.12
+              },
+              {
+                "plane": "tower_w",
+                "s": 1.56,
+                "w": 4.4,
+                "sill": 25.25,
+                "head": 34.5,
+                "lights": 2,
+                "rose": true,
+                "fill": "through",
+                "frame": 0.35,
+                "depth": 0.9
+              },
+              {
+                "plane": "tower_n",
+                "s": -3.97,
+                "w": 4.4,
+                "sill": 25.25,
+                "head": 34.5,
+                "lights": 2,
+                "rose": true,
+                "fill": "through",
+                "frame": 0.35,
+                "depth": 0.9
+              },
+              {
+                "plane": "bay",
+                "s": 19.81,
+                "w": 0.9,
+                "sill": 8.4,
+                "head": 11.4,
+                "frame": 0.18
+              },
+              {
+                "plane": "bay",
+                "s": 19.81,
+                "w": 1.3,
+                "sill": 1.6,
+                "head": 5.3,
+                "lights": 2,
+                "frame": 0.22
+              },
+              {
+                "plane": "turret",
+                "s": 16.98,
+                "w": 0.45,
+                "sill": 22.0,
+                "head": 25.4,
+                "fill": "open",
+                "frame": 0.1
               }
             ],
             "roses": [
@@ -3448,6 +3859,22 @@
                   15.7,
                   15.0,
                   0.7
+                ]
+              },
+              {
+                "plane": "hall",
+                "c_r": [
+                  -42.12,
+                  17.04,
+                  1.8
+                ]
+              },
+              {
+                "plane": "bay",
+                "c_r": [
+                  19.81,
+                  12.75,
+                  0.45
                 ]
               }
             ],
@@ -3539,20 +3966,62 @@
               [
                 "front",
                 5.46,
-                21.84,
+                16.18,
                 13.3,
                 0.12
               ],
               [
                 "front",
                 5.46,
-                21.84,
+                16.18,
                 7.9,
                 0.12
               ],
               [
                 "front",
                 5.46,
+                16.18,
+                1.0,
+                0.15
+              ],
+              [
+                "hall",
+                -48.51,
+                -35.74,
+                2.3,
+                0.12
+              ],
+              [
+                "hall",
+                -48.51,
+                -35.74,
+                8.6,
+                0.12
+              ],
+              [
+                "hall",
+                -48.51,
+                -35.74,
+                14.4,
+                0.15
+              ],
+              [
+                "flank",
+                -32.34,
+                -7.87,
+                1.0,
+                0.12
+              ],
+              [
+                "bay",
+                17.78,
+                21.84,
+                7.9,
+                0.12
+              ],
+              [
+                "bay",
+                17.78,
                 21.84,
                 1.0,
                 0.15
@@ -3623,10 +4092,10 @@
             "verge": {
               "u": 0.0,
               "v": [
-                0.0,
-                21.84
+                5.46,
+                16.38
               ],
-              "eave_m": 14.7,
+              "eave_m": 20.7,
               "apex_m": 26.7,
               "corbel_step_m": 0.7
             },
@@ -3742,6 +4211,254 @@
                     25.0
                   ]
                 ]
+              },
+              {
+                "stages": [
+                  [
+                    -28.87,
+                    -27.87,
+                    -0.9,
+                    0.0,
+                    0.0,
+                    5.0
+                  ],
+                  [
+                    -28.87,
+                    -27.87,
+                    -0.65,
+                    0.0,
+                    5.0,
+                    9.0
+                  ],
+                  [
+                    -28.87,
+                    -27.87,
+                    -0.4,
+                    0.0,
+                    9.0,
+                    11.3
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -24.76,
+                    -23.76,
+                    -0.9,
+                    0.0,
+                    0.0,
+                    5.0
+                  ],
+                  [
+                    -24.76,
+                    -23.76,
+                    -0.65,
+                    0.0,
+                    5.0,
+                    9.0
+                  ],
+                  [
+                    -24.76,
+                    -23.76,
+                    -0.4,
+                    0.0,
+                    9.0,
+                    11.3
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -20.5,
+                    -19.5,
+                    -0.9,
+                    0.0,
+                    0.0,
+                    5.0
+                  ],
+                  [
+                    -20.5,
+                    -19.5,
+                    -0.65,
+                    0.0,
+                    5.0,
+                    9.0
+                  ],
+                  [
+                    -20.5,
+                    -19.5,
+                    -0.4,
+                    0.0,
+                    9.0,
+                    11.3
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -16.39,
+                    -15.39,
+                    -0.9,
+                    0.0,
+                    0.0,
+                    5.0
+                  ],
+                  [
+                    -16.39,
+                    -15.39,
+                    -0.65,
+                    0.0,
+                    5.0,
+                    9.0
+                  ],
+                  [
+                    -16.39,
+                    -15.39,
+                    -0.4,
+                    0.0,
+                    9.0,
+                    11.3
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -12.27,
+                    -11.27,
+                    -0.9,
+                    0.0,
+                    0.0,
+                    5.0
+                  ],
+                  [
+                    -12.27,
+                    -11.27,
+                    -0.65,
+                    0.0,
+                    5.0,
+                    9.0
+                  ],
+                  [
+                    -12.27,
+                    -11.27,
+                    -0.4,
+                    0.0,
+                    9.0,
+                    11.3
+                  ]
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -48.79,
+                    -47.59,
+                    -6.96,
+                    -5.96,
+                    0.0,
+                    15.9
+                  ]
+                ],
+                "pinnacle": [
+                  -48.64,
+                  -47.74,
+                  -6.81,
+                  -6.11,
+                  15.9,
+                  19.34,
+                  22.26
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -36.77,
+                    -35.57,
+                    -6.96,
+                    -5.96,
+                    0.0,
+                    15.9
+                  ]
+                ],
+                "pinnacle": [
+                  -36.62,
+                  -35.72,
+                  -6.81,
+                  -6.11,
+                  15.9,
+                  19.34,
+                  22.26
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -0.4,
+                    1.0,
+                    16.18,
+                    17.78,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    -0.4,
+                    0.85,
+                    16.28,
+                    17.68,
+                    8.0,
+                    15.0
+                  ],
+                  [
+                    -0.4,
+                    0.7,
+                    16.38,
+                    17.58,
+                    15.0,
+                    21.2
+                  ]
+                ],
+                "pinnacle": [
+                  -0.3,
+                  0.6,
+                  16.43,
+                  17.53,
+                  21.2,
+                  26.2,
+                  31.0
+                ]
+              },
+              {
+                "stages": [
+                  [
+                    -0.6,
+                    0.9,
+                    21.24,
+                    22.24,
+                    0.0,
+                    8.0
+                  ],
+                  [
+                    -0.6,
+                    0.7,
+                    21.34,
+                    22.14,
+                    8.0,
+                    12.2
+                  ]
+                ],
+                "pinnacle": [
+                  -0.4,
+                  0.5,
+                  21.39,
+                  22.09,
+                  12.2,
+                  13.6,
+                  16.4
+                ]
               }
             ],
             "stacks": [
@@ -3752,6 +4469,22 @@
                 11.22,
                 26.5,
                 28.4
+              ],
+              [
+                -43.38,
+                -42.31,
+                -5.4,
+                -4.3,
+                20.0,
+                27.2
+              ],
+              [
+                0.05,
+                0.45,
+                19.61,
+                20.01,
+                14.2,
+                15.2
               ]
             ],
             "spire": {
@@ -3782,7 +4515,420 @@
               }
             },
             "buttress_mat": "stone",
-            "stack_mat": "stone"
+            "stack_mat": "stone",
+            "dressed_faces": [
+              "r1:v0",
+              "r2:v0",
+              "r4:v0"
+            ],
+            "blocks": [
+              [
+                "stone",
+                -32.14,
+                -8.04,
+                1.3,
+                5.3,
+                11.8,
+                17.0
+              ],
+              [
+                "stone",
+                -0.2,
+                0.25,
+                17.78,
+                21.84,
+                0.0,
+                11.8
+              ],
+              [
+                "roof",
+                -32.34,
+                0.0,
+                16.38,
+                17.78,
+                11.8,
+                11.86
+              ]
+            ],
+            "gablets": [
+              {
+                "rect": [
+                  -32.14,
+                  -8.04,
+                  1.3,
+                  5.3
+                ],
+                "spring_m": 17.0,
+                "apex_m": 18.7,
+                "along": "u",
+                "end_mat": "stone"
+              },
+              {
+                "rect": [
+                  -32.34,
+                  0.25,
+                  17.78,
+                  21.84
+                ],
+                "spring_m": 11.8,
+                "apex_m": 14.5,
+                "along": "u",
+                "end_mat": "stone"
+              }
+            ],
+            "lights": [
+              {
+                "plane": "clere",
+                "s": -31.52,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -30.35,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -29.18,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -27.48,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -26.31,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -25.14,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -23.3,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -22.13,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -20.96,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -19.11,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -17.94,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -16.77,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -15.0,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -13.83,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -12.66,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -10.99,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -9.82,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              },
+              {
+                "plane": "clere",
+                "s": -8.65,
+                "w": 0.95,
+                "sill": 13.76,
+                "head": 16.55,
+                "bars": [
+                  15.75
+                ]
+              }
+            ],
+            "slabs": [
+              {
+                "plane": "front",
+                "mat": "stone",
+                "poly": [
+                  [
+                    0.0,
+                    11.7
+                  ],
+                  [
+                    10.92,
+                    26.6
+                  ],
+                  [
+                    10.92,
+                    26.75
+                  ],
+                  [
+                    0.0,
+                    14.8
+                  ]
+                ],
+                "z": [
+                  -0.15,
+                  0.0
+                ]
+              },
+              {
+                "plane": "front",
+                "mat": "stone",
+                "poly": [
+                  [
+                    16.38,
+                    19.15
+                  ],
+                  [
+                    16.38,
+                    20.775
+                  ],
+                  [
+                    10.92,
+                    26.75
+                  ],
+                  [
+                    10.92,
+                    26.6
+                  ]
+                ],
+                "z": [
+                  -0.15,
+                  0.0
+                ]
+              },
+              {
+                "plane": "hall",
+                "mat": "roof",
+                "poly": [
+                  [
+                    -44.48,
+                    20.6
+                  ],
+                  [
+                    -39.76,
+                    20.6
+                  ],
+                  [
+                    -42.12,
+                    24.23
+                  ]
+                ],
+                "z": [
+                  0.0,
+                  0.1
+                ]
+              }
+            ],
+            "pierced": [
+              {
+                "plane": "tower_e",
+                "s": [
+                  -2.343,
+                  5.463
+                ],
+                "h": [
+                  25.25,
+                  34.5
+                ],
+                "t": 0.9,
+                "holes": [
+                  {
+                    "s": 1.56,
+                    "w": 4.4,
+                    "sill": 25.25,
+                    "head": 34.5
+                  }
+                ]
+              },
+              {
+                "plane": "tower_w",
+                "s": [
+                  -2.343,
+                  5.463
+                ],
+                "h": [
+                  25.25,
+                  34.5
+                ],
+                "t": 0.9,
+                "holes": [
+                  {
+                    "s": 1.56,
+                    "w": 4.4,
+                    "sill": 25.25,
+                    "head": 34.5
+                  }
+                ]
+              },
+              {
+                "plane": "tower_s",
+                "s": [
+                  -7.873,
+                  -0.067
+                ],
+                "h": [
+                  25.25,
+                  34.5
+                ],
+                "t": 0.9,
+                "holes": [
+                  {
+                    "s": -3.97,
+                    "w": 4.4,
+                    "sill": 25.25,
+                    "head": 34.5
+                  }
+                ]
+              },
+              {
+                "plane": "tower_n",
+                "s": [
+                  -7.873,
+                  -0.067
+                ],
+                "h": [
+                  25.25,
+                  34.5
+                ],
+                "t": 0.9,
+                "holes": [
+                  {
+                    "s": -3.97,
+                    "w": 4.4,
+                    "sill": 25.25,
+                    "head": 34.5
+                  }
+                ]
+              }
+            ],
+            "gable_cut_v1_m": 5.46,
+            "bell": {
+              "at": [
+                -3.97,
+                1.56
+              ],
+              "y": [
+                26.3,
+                27.9
+              ],
+              "r": 0.75,
+              "span_m": 6.0
+            }
           }
         ]
       },
@@ -3795,7 +4941,7 @@
         "stories": "Three draft storeys of 4.6 m over a 0.9 m floor stand the walls to the 14.7 m eave the 1901 cut shows against the nave's ridge; a church has no storeys, and the count only sets the wall height and the rows of openings.",
         "construction": "Stone: the rock-faced ashlar of the photograph and the 1901 cut, drawn in stone on HABS IL-328's elevations.",
         "plan": "Three rectangles read off HABS IL-328 sheet 2 at its feet bar (the metric bar disagrees by 22 %; the pews' 0.92 m spacing settles which is right): the nave, the parish hall with the chancel rooms beside it, and the north aisle range. The narthex, vestibule and buttresses fold into the rectangles.",
-        "elevation": "The nave's ridge stands at HABS sheet 4's 87'-8 1/4\" (26.7 m: a 48-degree gable over the 21.8 m nave) and the hall's gable at its 80'-1\" (24.4 m: 50 degrees over 16.2 m). The tower is HABS sheet 2's 7.9 m square at the south-east corner; its masonry to about 38 m and its spire about 16 m above are proportions read off Sloan's photograph against the nave's ridge (upper figures: the tower stands nearer the camera). The tower and the east front carry the church's Gothic dressing (T-3837), read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json): the parapet at 37.7 m and the spire to its finial at 58.7 m (the camera's fit, which replaces the draft's proportion), the belfry, lancets, angle buttresses, great window, roundels and doorway; the north half of the front mirrors the south (liberty L-2ndpres-tower-front-3837). The south flank, the hall and the north aisle range keep the draft's sash rows until T-3838."
+        "elevation": "The nave's ridge stands at HABS sheet 4's 87'-8 1/4\" (26.7 m: a 53.8-degree gable from the aisle's 11.8 m wall top over the 21.8 m nave, T-3838) and the hall's gable at its 80'-1\" (24.25 m: 57 degrees from a 14.4 m eave over the hall's 12.8 m, T-3838). The tower is HABS sheet 2's 7.9 m square at the south-east corner; its masonry to about 38 m and its spire about 16 m above are proportions read off Sloan's photograph against the nave's ridge (upper figures: the tower stands nearer the camera). The tower and the east front carry the church's Gothic dressing (T-3837), read off Sloan's photograph through its solved camera (data/reference_views/second_presbyterian_church_1936_michigan/sloan_street.json): the parapet at 37.7 m and the spire to its finial at 58.7 m (the camera's fit, which replaces the draft's proportion), the belfry, lancets, angle buttresses, great window, roundels and doorway (liberty L-2ndpres-tower-front-3837). The south flank and the hall's south gable carry it too (T-3838), read off HABS IL-328 sheet 4 at its 20-foot bar (41.2 px/m; its printed levels agree to 0.2 m) and the plan, and checked through the 1901 Tribune cut's camera (data/reference_views/second_presbyterian_church_1936_michigan/tribune_1901.json) and Sloan's: six buttressed aisle bays, each a two-light pointed window over three small lancets, under a clerestory of three square-headed lights a bay in a long gabled dormer; the hall's gable with its rose, five lancets, a pointed doorway between paired lancets, pinnacled corners, a clipped slate peak and the tall stack; and the lower chancel and stair range beside it. The flank's bays repeat sheet 4's west bay, which is the only one the sheet draws, and the north aisle range keeps the draft's sash rows (liberty L-2ndpres-flank-hall-3838). The east front's north half and the open belfry are worked to the 1901 Tribune cut and Sloan's photograph (T-3838): the nave's gable stands from the tower to a pinnacle turret with a lantern and a spirelet to 31.0 m, beyond which the north bay has its own gable (apex 14.5 m) with a roundel, a lancet, a paired lower window and a pinnacled corner buttress; the nave's roof stops its north slope at a clerestory wall over the turret and the north aisle carries its own roof; the belfry is open through on all four faces with a bell hung in it (liberty L-2ndpres-north-front-belfry-3838)."
       },
       "outline_m": [
         [
@@ -3843,7 +4989,7 @@
     {
       "_doc": "A building no traced sheet or 1904 parcel reaches (T-2982). `place` sets its corner where the avenue's line, moved in by its half-width and a setback, meets the cross street's measured line moved in by a setback; `parts` are rectangles in metres, u from the building's front face toward the street and v from its southernmost face along the front, the first the main body.",
       "id": "first_presbyterian_church_2029_indiana",
-      "name": "2029-2035 Indiana Avenue — First Presbyterian Church (district draft; refined by T-3014)",
+      "name": "2029-2035 Indiana Avenue \u2014 First Presbyterian Church (district draft; refined by T-3014)",
       "aka": [
         "First Presbyterian Church",
         "2029-2035 S. Indiana Avenue",
@@ -4741,7 +5887,7 @@
     {
       "_doc": "A building no traced sheet or 1904 parcel reaches (T-2982). `place` sets its corner where the avenue's line, moved in by its half-width and a setback, meets the cross street's measured line moved in by a setback; `parts` are rectangles in metres, u from the building's front face toward the street and v from its southernmost face along the front, the first the main body.",
       "id": "corner_block_2133_indiana",
-      "name": "2133 Indiana Avenue and 202-210 East 22nd Street — five-storey corner block of stores and flats, Rueckert's saloon on the corner (district draft; refined by T-1946)",
+      "name": "2133 Indiana Avenue and 202-210 East 22nd Street \u2014 five-storey corner block of stores and flats, Rueckert's saloon on the corner (district draft; refined by T-1946)",
       "aka": [
         "2133 S. Indiana Avenue",
         "202-210 E. 22nd Street",
@@ -4927,7 +6073,7 @@
     {
       "_doc": "A building no traced sheet or 1904 parcel reaches (T-2982). `place` sets its corner where the avenue's line, moved in by its half-width and a setback, meets the cross street's measured line moved in by a setback; `parts` are rectangles in metres, u from the building's front face toward the street and v from its southernmost face along the front, the first the main body.",
       "id": "house_212_e22nd",
-      "name": "212 East 22nd Street — two-storey frame dwelling behind the corner block (district draft; refined by T-1946)",
+      "name": "212 East 22nd Street \u2014 two-storey frame dwelling behind the corner block (district draft; refined by T-1946)",
       "aka": [
         "212 E. 22nd Street"
       ],

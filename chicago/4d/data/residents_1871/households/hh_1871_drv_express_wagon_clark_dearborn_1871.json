@@ -255,6 +255,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -264,7 +269,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in New York. He lives at home and works as an apprentice."
+     "He was born about 1854 in New York. He lives at home and works as an apprentice. On a working day he goes down town to a dry goods store on Dearborn Street."
     ]
    }
   },
@@ -334,6 +339,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -343,7 +353,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in New York. He lives at home and works as a clerk."
+     "He was born about 1857 in New York. He lives at home and works as a clerk. On a working day he goes down town to a hardware store on Adams Street."
     ]
    }
   },
@@ -413,6 +423,11 @@
      "label": "Work",
      "value": "Lawyer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on Adams Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -422,7 +437,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1847 in New York. He boards with the Harris household and works as a lawyer."
+     "He was born about 1847 in New York. He boards with the Harris household and works as a lawyer. On a working day he goes down town to a store on Adams Street."
     ]
    }
   }

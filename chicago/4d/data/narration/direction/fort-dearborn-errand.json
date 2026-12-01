@@ -1,0 +1,15 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "fort-dearborn-errand",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Fort Dearborn Errand.\n\n[short pause] A winter morning at the river mouth. The lake is iron grey, the boats have stopped, and 'There was nothing coming in, and there was no means of sending anything out of the town.' [short pause] Out on the prairie, 'Wolves were in great plenty all around the town'. [short pause] Inside the pickets, the fort keeps its stores.\n\n[short pause] You carry a note: choose a small supply at the sutler's, check the parcel against the note at the store-house, and take it out to the fort's shop by the lake.",
+    "stop:errand": "[measured] The fort's south gate, held by troops since June 1832. [short pause] Juliette Kinzie, living inside in 1831, wrote of high pickets and large gates north and south. Hubbard put the guard-house and store-house either side of this gate in 1827. [short pause] In a frozen season, what is in the stores is all there is until spring.",
+    "stop:supply": "[measured] East of the north gate stands the sutler's store, the post trader's shop, selling what the ration did not supply. [short pause] Hubbard placed it here in 1827; an 1855 photograph key still letters it the Sutler's. [short pause] Its 1835 keeper is not known.",
+    "stop:account": "[measured] East of the south gate is the store-house. [short pause] The Army's 1834 beef notices call it the subsistence store house: fresh beef came in quarters, up to three times a week, probably 400 pounds weekly. [short pause] Check your parcel against the note.",
+    "stop:deliver": "[measured] Outside the pickets toward the lake, the 1830 plan draws a building lettered Shop. [short pause] No trade is named, so this is a workshop, not a smithy. Perhaps it was this one: Jeremiah Porter, 'the pioneer Protestant minister of Chicago', 'preached a sermon in the carpenter's shop of the garrison on the 19th of May, 1833'. [short pause] Set the parcel down.",
+    "ending:accounted": "[measured] Supply chosen, parcel tallied and set down at the shop. The fort is a working neighbour at the river mouth, with stores to keep and a long winter to keep them through.",
+    "ending:unfinished": "[measured] Part of the note goes back with you. The fort's service buildings will be here tomorrow, and so will the rest of the list, and so will the snow."
+  }
+}

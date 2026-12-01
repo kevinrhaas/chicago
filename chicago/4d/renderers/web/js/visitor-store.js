@@ -51,7 +51,10 @@ async function commit(projectId, idToken, writes, fetchFn = fetch) {
  * The commits that record one entry into a year. Exported for the self-test, which
  * holds their shape to the field list the security rules allow.
  */
-export function entryWrites({ projectId, uid, email, name, method, year, device, visitId }) {
+/** Which site a row comes from (the owner, 2026-11-24: one Firebase project serves both). */
+export const siteOf = (host = globalThis.location?.hostname || '') => (/^dev\./.test(host) ? 'dev' : /(^|\.)polecat\.live$/.test(host) ? 'live' : 'local');
+
+export function entryWrites({ projectId, uid, email, name, method, year, device, visitId, site = siteOf() }) {
   const visitor = docName(projectId, `visitors/${uid}`);
   const person = { email: str(email), name: str(name), method: str(method) };
   return {
@@ -72,7 +75,7 @@ export function entryWrites({ projectId, uid, email, name, method, year, device,
     }, {
       update: {
         name: docName(projectId, `visits/${visitId}`),
-        fields: { uid: str(uid), email: str(email), method: str(method), year: str(year), device: str(device) },
+        fields: { uid: str(uid), email: str(email), method: str(method), year: str(year), device: str(device), site: str(site) },
       },
       updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
       currentDocument: { exists: false },

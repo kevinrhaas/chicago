@@ -1,0 +1,22 @@
+{
+  "id": "encyclopedia_of_chicago_old_university",
+  "type": "website",
+  "citation": "Encyclopedia of Chicago (Newberry Library / Chicago Historical Society), entry 1448, on the first University of Chicago.",
+  "author": "Encyclopedia of Chicago",
+  "date": "2004-2005",
+  "describes_date": "1857-1886",
+  "repository": "Encyclopedia of Chicago",
+  "url": "https://encyclopedia.chicagohistory.org/pages/1448.html",
+  "locator": "'The university stood on 10 acres at Cottage Grove Avenue near 35th Street, directly across from Douglas's \"Oakenwald\" estate.'",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3888) through a fetch of the page; the sentence quoted is the only location the entry gives.",
+  "what_it_supplies": [
+    "That the old University stood on Cottage Grove Avenue near 35th Street, across the avenue from the Douglas estate"
+  ],
+  "what_it_does_not_supply": [
+    "The building's size, form or exact place on its ten acres"
+  ]
+}

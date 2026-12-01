@@ -59,7 +59,35 @@ CUES = {
     'fire-1-rising': ('59-fire-1-rising.mp3', '1871', 'The Fire I: Rising', 'bed', -23),
     'fire-2-inferno': ('60-fire-2-inferno.mp3', '1871', 'The Fire II: Inferno', 'bed', -23),
     'fire-3-ruins': ('61-fire-3-ruins.mp3', '1871', 'The Fire III: Ruins', 'bed', -23),
+    # T-3889 (the owner, 2026-11-29: "go ahead and implement them"): the arrival's time portal,
+    # one cue per stretch of the trip (js/transit-music.js). Not under a voice, so they lead at
+    # an opening's level; each loops seamlessly, as a bed does, for a load longer than a minute,
+    # from its first full-strength second, so a pass never dips back into the opening build.
+    'portal-now': ('62-portal-now.mp3', 'now', 'Time Portal: the Present', 'bed', -20),
+    'portal-1904': ('63-portal-1904.mp3', '1904', 'Time Portal: the Avenue Years', 'bed', -20),
+    'portal-1871': ('64-portal-1871.mp3', '1871', 'Time Portal: the Wooden City', 'bed', -20),
+    'portal-1835': ('65-portal-1835.mp3', '1835', 'Time Portal: the River Town', 'bed', -20),
+    'portal-1812': ('66-portal-1812.mp3', '1812', 'Time Portal: the Fort', 'bed', -20),
 }
+
+# The owner, 2026-11-30: "opening and closing music that is more engaging and cross fades into
+# background jaunt music", music "coming in and then fading out towards the end of the jaunt" so a
+# jaunt feels complete. Both come from score set v1's era overtures (selected 2026-11-20, never yet
+# in the app): each opens on the fixed Portage fanfare cut from the owner's recording (0 to 17.0 s,
+# the same in all four) and goes on into its era's own development to a full close. A jaunt OPENS
+# on the overture's head, the fanfare and the first bars of its era, faded over its last seconds
+# while the jaunt's bed rises under it (js/recorded-audio.js crossfades them); it CLOSES, once the
+# last words are spoken, on the overture's era development from the splice to its final chord, the
+# bed fading as it swells in. Remembrance stays the close of the two tragedies.
+# id: (file, era, title, role, LUFS, cut) with cut {start_s, end_s, fade_out_s}
+STATEMENTS = {
+    **{f'overture-{e}': (f'10-overture-{e}.mp3', e, f'Overture, {e}', 'opening', -19, {'end_s': 23.0, 'fade_out_s': 6.0})
+       for e in ('1812', '1835', '1871', '1904')},
+    **{f'finale-{e}': (f'10-overture-{e}.mp3', e, f'Finale, {e}', 'closing', -19, {'start_s': 17.0})
+       for e in ('1812', '1835', '1871', '1904')},
+}
+CUES.update({cid: row[:5] for cid, row in STATEMENTS.items()})
+T3923 = set(STATEMENTS)
 
 # The battle: April to the eve of the march builds; the march out of the gate; the fight at
 # the sand bank and the cottonwoods; the aftermath at Kinzie's and the burning fort.
@@ -67,17 +95,30 @@ BATTLE_STOPS = {'river-mouth': 'battle-2-march', 'the-bank': 'battle-3-fight', '
     'kinzie-house': 'battle-4-aftermath', 'the-burning': 'battle-4-aftermath', 'war-party': 'battle-4-aftermath',
     'ouilmette': 'battle-4-aftermath'}
 
-O12, C12, O04, C04 = 'jaunt-opening-1812', 'jaunt-closing-1812', 'jaunt-opening-1904', 'jaunt-closing-1904'
+O12, C12, O04, C04 = 'overture-1812', 'finale-1812', 'overture-1904', 'finale-1904'
 T3811 = {'bed-1904-scandal', 'jaunt-opening-1835', 'jaunt-closing-1835', 'bed-1835-town', 'bed-1835-river',
     'bed-1835-trades', 'jaunt-opening-1871', 'jaunt-closing-1871', 'bed-1871-city', 'bed-1871-inquiry',
     'fire-1-rising', 'fire-2-inferno', 'fire-3-ruins'}
-O35, C35, O71, C71 = 'jaunt-opening-1835', 'jaunt-closing-1835', 'jaunt-opening-1871', 'jaunt-closing-1871'
+T3889 = {c for c in CUES if c.startswith('portal-')}
+# They are generated whole from data/music/score.json's plans: nothing in them is cut from the
+# owner's fixed recording, so their provenance says so rather than the jaunts' cues' line.
+PORTAL_PROVENANCE = ('Generated for the app through fal (ElevenLabs Music), whole, from the time-portal cue plans in '
+    'data/music/score.json (tools/build_music_score.py PORTAL; run 46316220622, receipt beside the originals), and '
+    'chosen by the owner, 2026-11-29 (T-3889). The plans ask for the main theme\'s Portage hook in the horns; no '
+    'part is cut from the owner\'s fixed recording. Instrumental; a modern score in period colours, not a period '
+    'composition or performance.')
+STATEMENT_PROVENANCE = ('Cut from score set v1\'s era overture, generated for the app through fal (ElevenLabs Music) and '
+    'selected by the owner, 2026-11-20 (T-3710); its first 17 s are the fixed Portage '
+    'fanfare cut from the owner\'s own recording, never regenerated. Put under the jaunts\' openings and closings at the '
+    'owner\'s request, 2026-11-30. Instrumental; a modern score in period colours, not a period composition or performance.')
+O35, C35, O71, C71 = 'overture-1835', 'finale-1835', 'overture-1871', 'finale-1871'
 # The 1835 beds' jaunts, as data/music/score.json's cue plans list them (tools/build_music_score.py J35).
 J35 = {g: next(c['jaunts'] for c in json.loads((ROOT / 'data/music/score.json').read_text())['cues'] if c['id'] == f'bed-1835-{g}')
     for g in ('town', 'river', 'trades')}
 PLANS = {
-    # A tragedy: no fanfare. It opens on its own build and closes on Remembrance.
-    'battle-of-fort-dearborn': {'opening': 'battle-1-buildup', 'bed': 'battle-1-buildup', 'stops': BATTLE_STOPS,
+    # A tragedy: the fanfare opens it into its own build (the owner, 2026-11-30: every jaunt opens
+    # on more engaging music), and it closes on Remembrance.
+    'battle-of-fort-dearborn': {'opening': O12, 'bed': 'battle-1-buildup', 'stops': BATTLE_STOPS,
         'closing': 'theme-remembrance'},
     'first-fort-dearborn-tour': {'opening': O12, 'bed': 'bed-1812-fort', 'closing': C12},
     'killing-of-jean-lalime': {'opening': O12, 'bed': 'bed-1812-mystery', 'closing': C12},
@@ -96,7 +137,7 @@ PLANS = {
     # 1871 (T-3811). The fire, a tragedy like the battle: no fanfare. It rises from the barn
     # to the river, burns through the business district and the North Side, and ends in the
     # last refuges, closing on Remembrance at the rain.
-    'the-great-fire': {'opening': 'fire-1-rising', 'bed': 'fire-1-rising', 'stops': {
+    'the-great-fire': {'opening': O71, 'bed': 'fire-1-rising', 'stops': {
         **{s: 'fire-2-inferno' for s in ('court-house', 'sherman-house', 'crosbys', 'north-side', 'water-works',
             'tribune', 'state-street')},
         **{s: 'fire-3-ruins' for s in ('ogden-house', 'old-cemetery')}}, 'closing': 'theme-remembrance'},
@@ -131,7 +172,10 @@ def build():
         file, era, title, role, lufs, *tail = row
         cues[cid] = {'file': ORIGINALS + file, 'era': era, 'title': title, 'role': role, 'lufs': lufs,
             'loop': role == 'bed', **({'keep_last_s': tail[0]} if tail else {}),
-            **({'selected': '2026-11-27 (T-3811)'} if cid in T3811 else {})}
+            **({'selected': '2026-11-27 (T-3811)'} if cid in T3811 else {}),
+            **({'selected': '2026-11-29 (T-3889)', 'provenance': PORTAL_PROVENANCE, 'loop_from_full': True} if cid in T3889 else {}),
+            **({'cut': STATEMENTS[cid][5], 'statement': True, 'provenance': STATEMENT_PROVENANCE} if cid in T3923 else {}),
+            **({'statement': True} if cid == 'theme-remembrance' else {})}
     rows = []
     for jid, plan in PLANS.items():
         doc = docs.get(jid)

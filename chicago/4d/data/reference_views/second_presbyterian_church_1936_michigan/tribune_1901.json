@@ -1,0 +1,24 @@
+{
+ "structure_id": "second_presbyterian_church_1936_michigan",
+ "source_id": "chicago_tribune_1901_11_10_second_presbyterian",
+ "library_image": "nps-2ndpres-tribune-1901-11-10-open-today-cut",
+ "photo": "../../sources/assets/second_presbyterian_tribune_t3838/tribune_1901_11_10_cut.jpg",
+ "image_px": [
+  874,
+  1400
+ ],
+ "principal_px": [
+  647.6,
+  1083.8
+ ],
+ "focal_px": 1992.6,
+ "eye": [
+  144.26,
+  -35.85,
+  1.6
+ ],
+ "yaw_deg": 293.46,
+ "sky": "overcast",
+ "scene": "1904",
+ "solve": "Fitted for T-3838 to the Tribune's halftone of 10 November 1901 (the Prairie library's 874 x 1400 px crop nps-2ndpres-tribune-1901-11-10-open-today-cut, headline and caption included), in the record's frame (u east toward Michigan Avenue, the east front at u 32.34; v north from the nave's south face). WHERE IT STANDS: the tower's south face reads about 60 px wide at its parapet and its east face about 100 px, and the parapet's top runs down to both ends from the south-east angle, so the eye is below the parapet, east-south-east of the corner, at the street's level (the ground line and the horizon nearly coincide at the church's foot): on Michigan Avenue's far side south of 20th Street. THE FIT: a level pinhole, eye height held at 1.6 m, principal point free (a newspaper cut is a retouched print whose framing is not the negative's), least squares on eight points read off the cut: the parapet's south-east (430, 457), south-west (370, 505) and north-east (532, 490) corners at T-3837's 37.7 m, the spire's finial tip at 58.7 m (452, 130), the east gable's apex at the HABS ridge of 26.7 m over v 10.92 (602.5, 677), the east doorway's axis at grade (602, 1117), the tower's south-east angle at grade (430, 1115), and the parish hall's south-west pinnacle at HABS IL-328 sheet 4's 22.3 m (197, 815). It returns focal 1993 px, eye (144.3, -35.9, 1.6), yaw 293.5 degrees, principal (648, 1084); RMS 11.6 px. THE CUT IS NOT ONE PINHOLE: the seven points on the tower and the east front alone fit to 6.5 px (eye about (110, -57)), but that camera puts the hall's gable some 120 px left of where the cut draws it; the retoucher drew the nave's 32 m flank shorter than any single camera sees it (HABS IL-328's plan, read at its pew-checked feet bar, fixes the length, and Sloan's camera agrees with it). The fit above splits that between them, leaving up to 20 px at the tower's angles, so in this view a difference under about 20 px is the cut's own drawing and not a reading. Heights read from it are checks on HABS IL-328 sheet 4, not measurements. sky: overcast (the cut shows no cast shadow)."
+}

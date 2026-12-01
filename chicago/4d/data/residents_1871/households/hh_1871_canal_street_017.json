@@ -551,6 +551,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -560,7 +565,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1850 in Saxony. He boards with the Richter household and works as a tailor."
+     "He was born about 1850 in Saxony. He boards with the Richter household and works as a tailor. On a working day he goes down town to a warehouse on South Water Street."
     ]
    }
   }

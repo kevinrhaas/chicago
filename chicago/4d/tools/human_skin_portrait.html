@@ -39,7 +39,7 @@ window.dressed = q.get('skin') === '0' ? {} : dressSkin(body);
 // T-3414: strand cards, as humans.js grows them for a near level (hair=0 leaves the cap alone).
 const cards = q.get('hair') === '0' ? null : dressHair(body, { lod: Number(lod), person: q.get('person'), year: Number(q.get('year') ?? 1904) });
 if (q.get('cap') === '0') body.traverse(o => { if (/^hair__/.test(o.material?.name ?? '')) o.visible = false; });
-window.hair = cards ? { grown: cards.grown, cut: cards.style.cut, vertices: cards.mesh.geometry.attributes.position.count } : null;
+window.hair = cards?.mesh ? { grown: cards.grown, cut: cards.style.cut, vertices: cards.mesh.geometry.attributes.position.count } : null;
 body.updateMatrixWorld(true);
 let head = null; body.traverse(o => { if (o.isBone && /^head$/i.test(o.name)) head = o; });
 const hp = new THREE.Vector3(); (head ?? body).getWorldPosition(hp); hp.y += Number(q.get('dy') ?? .07);

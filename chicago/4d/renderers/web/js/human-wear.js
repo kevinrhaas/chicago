@@ -21,6 +21,8 @@
  * anyone claimed.
  */
 
+import { tailorDress } from './human-menswear.js';
+
 const SHIRT_OAT = Object.freeze([0.42, 0.395, 0.34]);
 const SHIRT_GREY = Object.freeze([0.3, 0.3, 0.29]);
 const SHIRT_BLUE = Object.freeze([0.2, 0.24, 0.3]);
@@ -62,6 +64,22 @@ export const WEARS = Object.freeze({
       Object.freeze({ id: 'charcoal', label: 'Charcoal', colours: { garment_outer__waistcoat_wool: CHARCOAL, garment_lower__highwaist_pantaloons: GREY, garment_upper__shirt_linen: SHIRT_GREY }, hat: cap(CHARCOAL) }),
       Object.freeze({ id: 'tweed', label: 'Tweed', colours: { garment_outer__waistcoat_wool: TWEED, garment_lower__highwaist_pantaloons: BROWN }, hat: cap(BROWN) }),
       Object.freeze({ id: 'navy', label: 'Navy', colours: { garment_outer__waistcoat_wool: NAVY, garment_lower__highwaist_pantaloons: DARK, garment_upper__shirt_linen: SHIRT_BLUE }, hat: cap(NAVY) }),
+    ]),
+  }),
+  // T-3817: the Court House's released prisoners, "all bareheaded, many barefooted" (Andreas vol.
+  // 2, p. 725): the shirt-and-waistcoat body as working_1904 wears it, with no cap. Their shoes are
+  // the body's own (the figure has no bare foot to show); the cloth's colours are reconstructed.
+  bareheaded_1871: Object.freeze({
+    label: 'Shirt and waistcoat, bareheaded',
+    worn: 'A collarless shirt, a wool waistcoat and trousers, and no hat.',
+    base: Object.freeze({
+      colours: Object.freeze({ garment_upper__shirt_linen: SHIRT_OAT, garment_outer__waistcoat_wool: BROWN,
+        garment_lower__highwaist_pantaloons: DARK, footwear__closed_leather_shoes: BOOT }),
+    }),
+    looks: Object.freeze([
+      Object.freeze({ id: 'brown', label: 'Brown', colours: { garment_outer__waistcoat_wool: BROWN, garment_lower__highwaist_pantaloons: DARK } }),
+      Object.freeze({ id: 'charcoal', label: 'Charcoal', colours: { garment_outer__waistcoat_wool: CHARCOAL, garment_lower__highwaist_pantaloons: GREY, garment_upper__shirt_linen: SHIRT_GREY } }),
+      Object.freeze({ id: 'navy', label: 'Navy', colours: { garment_outer__waistcoat_wool: NAVY, garment_lower__highwaist_pantaloons: DARK, garment_upper__shirt_linen: SHIRT_BLUE } }),
     ]),
   }),
   // The coat and cap of the photographs (Kevin's picture, 2026-11-27): the 1904 gentleman's body
@@ -217,5 +235,9 @@ export function wornDress(recorded, actor = null) {
   let worn = wearFor(recorded && Object.prototype.hasOwnProperty.call(recorded, 'wear') ? recorded.wear : figureWear(a),
     { key: actor?.personId ?? actor?.id ?? '', look: recorded?.look ?? a.look ?? null });
   if (worn?.hat && a.wear_hat === false) { worn = { ...worn }; delete worn.hat; }
-  return mergeDress(worn, recorded);
+  // T-3553 (the owner, 2026-11-29: "everyone looks so the same"): a man's own suit dealt over it
+  // (human-menswear.js); a dress chosen by name (`wear`, `look`) is worn as chosen.
+  const chosen = !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
+  return tailorDress(mergeDress(worn, recorded), { key: a.dress_of ?? actor?.personId ?? actor?.id ?? '',
+    asset: a.asset_id ?? recorded?.asset ?? null, year: actor?.instance?.scene ?? null, chosen });
 }

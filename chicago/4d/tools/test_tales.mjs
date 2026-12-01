@@ -163,11 +163,14 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
 
   const interactions = createInteractions();
   let greeted = 0, talking = null, found = null;
+  const spoken = [];
+  let hushes = 0;
+  const voice = { speak: async (id, texts) => { spoken.push([id, texts]); return true; }, stop: () => { hushes++; } };
   const actor = { personId: 'pa1904_lee_frances_glessner', actions: { setTalk(on) { talking = on; } } };
   interactions.add({ id: 'person:pa1904_lee_frances_glessner', kind: 'person', personId: actor.personId, actor, name: 'Frances Glessner Lee',
     states: ['out'], state: 'out', at: [0, 0], actions: { get out() { return [{ id: 'greet', label: 'Greet', steps: [{ seconds: 1, run(t) { if (t === 0) greeted += 1; } }] }]; } } });
   const teller = createTaleTeller({ interactions, scene: '1904', base: './', doc, fetchJson: async () => libs['1904'], storage: null,
-    canFind: (id) => (id === 'pa1904_lee_blewett' ? 'Not out in town now' : true), find: (id) => { found = id; } });
+    canFind: (id) => (id === 'pa1904_lee_blewett' ? 'Not out in town now' : true), find: (id) => { found = id; }, voice: () => voice });
   const thing = interactions.get('person:pa1904_lee_frances_glessner');
   ok(interactions.actionsOf(thing).map((a) => a.id).join() === 'greet,tale,ask', 'the engine offers it, and Ask a question, on a registered person');
   ok(interactions.act(thing, 'tale').ok, 'and starts it');
@@ -176,6 +179,9 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   ok(greeted === 1, 'the teller greets you first');
   ok(teller.card.open && talking === true, 'the card is open and the teller is talking');
   const tale = teller.card.showing.tale;
+  // T-3553 (the owner, 2026-11-30: "voice answers and stories from everyone"): the story is said
+  // aloud, its paragraphs as the card shows them.
+  ok(JSON.stringify(spoken.at(-1)) === JSON.stringify(['pa1904_lee_frances_glessner', tale.text]), 'the story is handed to her voice, as shown');
   ok(libs['1904'].personal.pa1904_lee_frances_glessner.some((t) => t.id === tale.id), 'she tells one of her own');
   ok(teller.card.el.find('tale-who').textContent === 'Frances Glessner Lee tells you a story', 'the card names her');
   const findKey = teller.card.el.find('tale-find');
@@ -187,6 +193,7 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   ok(teller.card.showing.tale.id !== tale.id, 'Another story is another story');
   teller.card.el.find('tale-close').click();
   ok(!teller.card.open && talking === false, 'X closes the card and the teller stops talking');
+  { const h = hushes; teller.card.show({ teller: 'x', personId: 'pa1904_lee_frances_glessner', tale }); teller.card.close(); ok(hushes > h, 'and closing hushes her voice'); }
   void found;
 
   // Ask a question on the same person.
@@ -202,10 +209,12 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   ok(ac.showing.asks[0].id === libs['1904'].personal_asks.pa1904_lee_frances_glessner[0].id, 'her own first');
   qs[0].children[0].click();
   ok(ac.el.find('ask-you').textContent === ac.showing.ask.q && ac.el.find('ask-manner')?.textContent, 'a tap answers, in her manner');
+  ok(JSON.stringify(spoken.at(-1)) === JSON.stringify(['pa1904_lee_frances_glessner', ac.showing.ask.a]), 'the answer is said aloud, without the question or her manner');
   const follow = ac.el.find('ask-follow');
   ok(follow, 'with a follow-up to ask');
   follow.click();
   ok(ac.el.find('ask-reveal') && !ac.el.find('ask-more').children.includes(follow), 'which reveals more');
+  ok(JSON.stringify(spoken.at(-1)?.[1]) === JSON.stringify(ac.showing.ask.more[0].a), 'and the follow-up\'s answer is said too');
   ac.el.find('ask-back').click();
   ok(ac.el.find('ask-tick'), 'Other questions goes back, the answered one ticked');
   ok(teller.asks.state.by.pa1904_lee_frances_glessner.done[ac.showing.asks[0].id], 'and it is remembered');

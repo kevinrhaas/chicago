@@ -76,6 +76,8 @@ const TACK_DETAIL_M = 45;
 const REINS_HOLD = Object.freeze({ side: 'l', wrist_from_shoulder: [0.06, -0.36, 0.34], elbow_pole: [0.75, -0.35, -0.55],
   fingers: [-0.15, -0.25, 0.95], palm: [-0.9, 0.3, 0], curl: 0.9 });
 /** Where a figure's left hand grips now (human-actions.js gripFrame), or null. */
+/** T-3868: inside this many metres of the eye a car's crew is drawn at the near level (the light tier's last band). */
+export const CREW_NEAR_M = 25;
 const handOf = actor => { try { return actor?.actions?.gripFrame?.('l')?.pos ?? null; } catch { return null; } };
 const DEG = Math.PI / 180;
 const yawOf = (de, dn) => Math.atan2(de, -dn);   // model forward is +z (horseYaw's convention)
@@ -116,30 +118,84 @@ export function runDistance(t, L, v) {
 }
 export const runTime = (L, v) => { const a = v / ACCEL_S, da = a * ACCEL_S * ACCEL_S / 2; return L <= 2 * da ? 2 * Math.sqrt(L / a) : 2 * ACCEL_S + (L - 2 * da) / v; };
 
+/** Seconds a run of `L` m from rest (runDistance) takes to cover its first `d` m. */
+export function timeToCover(d, L, v) {
+  if (d <= 0) return 0;
+  if (d >= L) return runTime(L, v);
+  let lo = 0, hi = runTime(L, v);
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (runDistance(mid, L, v) < d) lo = mid; else hi = mid; }
+  return hi;
+}
+/** T-3868: seconds kept in hand between the car leaving a stub clearing its crossover and the next one moving in. */
+export const STUB_MARGIN_S = 2;
+/** T-3868: the shortest stand at a stub: the team walked round the car and the men through it. */
+export const STAND_MIN_S = 24;
+
 /**
  * One line's timetable: car k's place at clock t (s). Returns { s, leg: 'out'|'back', dwell: null |
- * { u (0..1 through the stop), end: 'a'|'b' }, speed }. The run is out (0..cusp) then back
- * (cusp..length); a stop of `dwell_s` at each end.
+ * { u (0..1 through the stand), end: 'a'|'b', span (s) }, hold: null | { end }, speed }. The run is
+ * out (0..cusp) then back (cusp..length); a layover at each end.
+ *
+ * T-3868 (the owner, 2026-11-29: "Ok fix them then"): on a double line whose stub has room for one
+ * car (`service.stub`: `hold_m`, how far back from the stub's end a following car waits clear of its
+ * crossover; `clear_m`, how far a leaving car has gone when it is off the crossover), a layover longer
+ * than the headway allows would have the next car run into the stub while the last still stood there
+ * (State Street: 67.5 s at Lake against a car a minute). There the layover is cut in two: the car
+ * waits at the hold point (`hold`), runs in, and stands at the stub only as long as the next car's
+ * headway leaves (`dwell`), so two cars never stand on one stub. Elsewhere it stands the whole
+ * layover at the stub, as before.
  */
 export function createTimetable(service, car) {
-  const v = car.speed_m_s;
+  const v = car.speed_m_s, H = service.headway_s;
   const outL = service.cusp_m[1], backL = service.length_m - outL;
-  const tOut = runTime(outL, v), tBack = runTime(backL, v);
-  // the round trip is a whole number of headways: the layover at each stub takes up the rest
-  const count = Math.max(1, Math.ceil((2 * car.dwell_s + tOut + tBack) / service.headway_s));
-  const T = count * service.headway_s, D = (T - tOut - tBack) / 2;
+  const plain = () => {
+    const tOut = runTime(outL, v), tBack = runTime(backL, v);
+    const count = Math.max(1, Math.ceil((2 * car.dwell_s + tOut + tBack) / H));
+    return { count, D: (count * H - tOut - tBack) / 2 };
+  };
+  let hold = 0, tIn = 0, tOutMain = runTime(outL, v), tBackMain = runTime(backL, v);
+  let { count, D } = plain(), S = D, W = 0;
+  const stub = service.stub;
+  if (stub && stub.hold_m > 0) {
+    // would the next car run in over the crossover before this one has cleared it?
+    const clear = Math.max(timeToCover(stub.clear_m, outL, v), timeToCover(stub.clear_m, backL, v));
+    const lastIn = L => runTime(L, v) - timeToCover(L - stub.hold_m, L, v);   // a car's last hold_m in to a stub
+    const arriving = Math.max(lastIn(outL), lastIn(backL));
+    if (D + clear + STUB_MARGIN_S > H - arriving) {
+      hold = stub.hold_m; tIn = runTime(hold, v);
+      tOutMain = runTime(outL - hold, v); tBackMain = runTime(backL - hold, v);
+      const tOut = tOutMain + tIn, tBack = tBackMain + tIn;
+      count = Math.max(1, Math.ceil((2 * car.dwell_s + tOut + tBack) / H));
+      D = (count * H - tOut - tBack) / 2;
+      const leave = Math.max(timeToCover(stub.clear_m, outL - hold, v), timeToCover(stub.clear_m, backL - hold, v));
+      S = Math.min(D, H - tIn - leave - STUB_MARGIN_S);
+      W = D - S;
+    }
+  }
+  const T = count * H;
+  const run = (u, L) => { const s = runDistance(u, L, v); return { s, speed: Math.min(v, (runDistance(u + .1, L, v) - s) / .1) }; };
   return {
-    period: T, count,
+    period: T, count, layover: D, stand: S, wait: W, hold,
     place(t) {
-      let u = ((t % T) + T) % T;
-      if (u < D) return { s: 0, leg: 'out', dwell: { u: u / D, end: 'a' }, speed: 0 };
-      u -= D;
-      if (u < tOut) { const s = runDistance(u, outL, v); return { s, leg: 'out', dwell: null, speed: Math.min(v, (runDistance(u + .1, outL, v) - s) / .1) }; }
-      u -= tOut;
-      if (u < D) return { s: outL, leg: 'back', dwell: { u: u / D, end: 'b' }, speed: 0 };
-      u -= D;
-      const s = runDistance(u, backL, v);
-      return { s: outL + s, leg: 'back', dwell: null, speed: Math.min(v, (runDistance(u + .1, backL, v) - s) / .1) };
+      let u = ((t % T) + T) % T, r;
+      // end a: waiting back at the hold point, running in, standing at the stub
+      if (u < W) return { s: service.length_m - hold, leg: 'back', dwell: null, hold: { end: 'a' }, speed: 0 };
+      u -= W;
+      if (u < tIn) { r = run(u, hold); return { s: service.length_m - hold + r.s, leg: 'back', dwell: null, hold: null, speed: r.speed }; }
+      u -= tIn;
+      if (u < S) return { s: 0, leg: 'out', dwell: { u: u / S, end: 'a', span: S }, hold: null, speed: 0 };
+      u -= S;
+      if (u < tOutMain) { r = run(u, outL - hold); return { s: r.s, leg: 'out', dwell: null, hold: null, speed: r.speed }; }
+      u -= tOutMain;
+      // end b, the same
+      if (u < W) return { s: outL - hold, leg: 'out', dwell: null, hold: { end: 'b' }, speed: 0 };
+      u -= W;
+      if (u < tIn) { r = run(u, hold); return { s: outL - hold + r.s, leg: 'out', dwell: null, hold: null, speed: r.speed }; }
+      u -= tIn;
+      if (u < S) return { s: outL, leg: 'back', dwell: { u: u / S, end: 'b', span: S }, hold: null, speed: 0 };
+      u -= S;
+      r = run(u, backL - hold);
+      return { s: outL + r.s, leg: 'back', dwell: null, hold: null, speed: r.speed };
     },
   };
 }
@@ -541,6 +597,125 @@ export function letteringGeometry(car) {
   return g;
 }
 
+/**
+ * T-3898: Parmelee's omnibus (the file's `omnibus`: x across, y up from the road, z forward), in the
+ * line's colours: a long closed body on four wheels, larger behind, entered by a door and step at the
+ * back; five windows a side over a panel; a low arched roof with a baggage rail; the driver's box seat
+ * at the front of the roof with its footboard and dash before it.
+ */
+export function omnibusGeometry(bus, livery) {
+  const parts = [];
+  const C = k => new THREE.Color(k);
+  const body = C(livery.body), panel = C(livery.panel), trim = C(livery.trim), glass = C('#1a1e21'),
+    iron = C('#262422'), roof = C('#4f4c47'), wood = C('#4a3a2a'), brass = C('#8f7a45'), wheelC = C(livery.panel);
+  const paint = (g, color) => {
+    const n = g.getAttribute('position').count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    if (g.index) { const ng = g.toNonIndexed(); g.copy(ng); }
+  };
+  const box = (w, h, d, x, y, z, color, { rx = 0 } = {}) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    if (rx) g.rotateX(rx);
+    g.translate(x, y, z); paint(g, color); parts.push(g);
+  };
+  const cyl = (r, len, x, y, z, color, axis = 'x', seg = 14) => {
+    const g = new THREE.CylinderGeometry(r, r, len, seg);
+    if (axis === 'x') g.rotateZ(Math.PI / 2); else if (axis === 'z') g.rotateX(Math.PI / 2);
+    g.translate(x, y, z); paint(g, color); parts.push(g);
+  };
+  const wheel = (d, x, z) => {
+    const r = d / 2;
+    const tyre = new THREE.TorusGeometry(r - .03, .035, 6, 22); tyre.rotateY(Math.PI / 2); tyre.translate(x, r, z); paint(tyre, iron); parts.push(tyre);
+    cyl(r * .18, .14, x, r, z, wheelC, 'x', 10);                                  // the hub
+    for (let k = 0; k < 12; k++) {                                                // the spokes
+      const a = k * Math.PI / 6, g = new THREE.BoxGeometry(.035, r - .08, .03);
+      g.translate(0, (r - .08) / 2, 0); g.rotateX(a); g.translate(x, r, z); paint(g, wheelC); parts.push(g);
+    }
+  };
+  const L = bus.body_m, W = bus.width_m, hw = W / 2, y0 = bus.floor_m, yE = bus.eaves_m, yR = bus.roof_m;
+  const [df, dr] = bus.wheel_d_m, zf = bus.wheelbase_m / 2 - .05, zr = -bus.wheelbase_m / 2 - .05, tx = bus.track_m / 2;
+  // running gear: the axles, the wheels (the front pair under the body's front, the hind pair outside it)
+  for (const x of [-tx, tx]) { wheel(dr, x, zr); wheel(df, x * .82, zf); }
+  cyl(.04, bus.track_m + .1, 0, dr / 2, zr, iron, 'x', 6);
+  cyl(.04, bus.track_m * .82 + .1, 0, df / 2, zf, iron, 'x', 6);
+  box(.9, .08, .5, 0, df / 2 + .12, zf, wood);                                     // the fore carriage
+  for (const x of [-.55, .55]) box(.07, .12, 1.0, x, dr / 2 + .14, zr, iron);     // the hind springs
+  box(W - .1, .1, L, 0, y0 - .04, 0, trim);                                       // the floor and sills
+  // the sides: lower panel, belt, window posts and glass, letter board, eaves moulding
+  const yBelt = 1.45, yHead = 2.0, n = bus.windows, end = .2, post = .09, ww = (L - 2 * end - (n - 1) * post) / n;
+  for (const sx of [-1, 1]) {
+    box(.05, yBelt - y0, L, sx * hw, (y0 + yBelt) / 2, 0, panel);
+    box(.07, .05, L + .02, sx * (hw + .01), yBelt + .02, 0, trim);
+    for (let i = 0; i <= n; i++) {
+      const w = i === 0 || i === n ? end + post / 2 : post;
+      const zc = i === 0 ? -L / 2 + w / 2 : i === n ? L / 2 - w / 2 : -L / 2 + end + i * (ww + post) - post / 2;
+      box(.05, yHead - yBelt, w, sx * hw, (yBelt + yHead) / 2, zc, body);
+    }
+    for (let i = 0; i < n; i++) box(.02, yHead - yBelt - .06, ww, sx * (hw - .02), (yBelt + yHead) / 2, -L / 2 + end + i * (ww + post) + ww / 2, glass);
+    box(.05, yE - yHead, L, sx * hw, (yHead + yE) / 2, 0, body);                  // the letter board
+    box(.08, .05, L + .1, sx * (hw + .02), yE + .02, 0, trim);                    // the eaves moulding
+  }
+  // the back: the door with its light, the step below it, the grab handles; the front wall
+  box(W, yE - y0, .05, 0, (y0 + yE) / 2, -L / 2, panel);
+  box(.68, 1.5, .03, 0, y0 + .75, -L / 2 - .03, wood);
+  box(.5, .55, .02, 0, y0 + 1.15, -L / 2 - .05, glass);
+  box(.7, .04, .32, 0, .42, -L / 2 - .18, iron);                                   // the step
+  for (const dx of [-.3, .3]) box(.03, .4, .03, dx, .6, -L / 2 - .05, iron);
+  for (const dx of [-.42, .42]) cyl(.015, 1.3, dx, y0 + .8, -L / 2 - .06, brass, 'y', 6);
+  box(W, yE - y0, .05, 0, (y0 + yE) / 2, L / 2, body);
+  box(W - .3, .5, .02, 0, yHead - .25, L / 2 + .03, glass);
+  // the roof, a low arch, and the baggage rail round it on posts
+  for (let k = 0; k < 4; k++) {
+    const f0 = k / 4, f1 = (k + 1) / 4, ax = hw * (1 - f0), bx = hw * (1 - f1);
+    const ay = yE + (yR - yE) * Math.sin(f0 * Math.PI / 2), by = yE + (yR - yE) * Math.sin(f1 * Math.PI / 2);
+    for (const sx of [-1, 1]) {
+      const xa = sx * ax, xb = sx * bx;
+      const g = new THREE.BoxGeometry(Math.hypot(xb - xa, by - ay) + .01, .04, L + .12);
+      g.rotateZ(Math.atan2(by - ay, xb - xa)); g.translate((xa + xb) / 2, (ay + by) / 2, 0); paint(g, roof); parts.push(g);
+    }
+  }
+  const yRail = yR + .2;
+  for (const sx of [-1, 1]) {
+    box(.03, .03, L - .3, sx * (hw - .12), yRail, -.15, iron);
+    for (let i = 0; i < 6; i++) box(.025, .2, .025, sx * (hw - .12), yR + .1 - .04, -L / 2 + .2 + i * (L - .7) / 5, iron);
+  }
+  box(W - .24, .03, .03, 0, yRail, -L / 2 + .05, iron);
+  // the driver's box at the front of the roof: the seat, its back rail, the footboard and the dash
+  const yBox = bus.box_m, zBox = L / 2 - .35;
+  box(W - .3, yBox - yR + .05, .55, 0, (yR + yBox) / 2 - .02, zBox, body);
+  box(W - .26, .06, .62, 0, yBox - .03, zBox, wood);                               // the cushion's board
+  box(W - .3, .3, .04, 0, yBox + .15, zBox - .3, trim);                            // the seat's back rail
+  box(W - .3, .05, .55, 0, yE - .05, L / 2 + .3, wood);                            // the footboard, out over the front
+  box(W - .3, .62, .04, 0, yE + .24, L / 2 + .58, panel, { rx: -.25 });            // the dash
+  for (const sx of [-1, 1]) box(.035, .6, .5, sx * (hw - .16), yE + .1, L / 2 + .3, iron);   // its irons
+  const merged = mergeGeometries(parts.map(g => (g.index ? g.toNonIndexed() : g)), false);
+  for (const g of parts) g.dispose();
+  merged.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(merged.getAttribute('position').count).fill(1), 1));
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+/** T-3898: the omnibus's lettering: the line's name on each letter board, its run on each lower panel. */
+export function omnibusLetteringGeometry(bus) {
+  const L = bus.body_m, hw = bus.width_m / 2;
+  const quads = [];
+  const quad = (x, y, z, w, h, ry, v0, v1) => {
+    const g = new THREE.PlaneGeometry(w, h);
+    const uv = g.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > .5 ? v1 : v0);
+    g.rotateY(ry); g.translate(x, y, z); quads.push(g);
+  };
+  for (const s of [-1, 1]) {
+    quad(s * (hw + .028), (2.0 + bus.eaves_m) / 2, 0, L - .3, bus.eaves_m - 2.0 - .04, s * Math.PI / 2, .5, 1);
+    quad(s * (hw + .028), 1.1, 0, L - .6, .3, s * Math.PI / 2, 0, .5);
+  }
+  const g = mergeGeometries(quads, false);
+  for (const q of quads) q.dispose();
+  g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(1), 1));
+  return g;
+}
+
 function letteringTexture(company, service, px, doc = globalThis.document) {
   const canvas = doc.createElement('canvas');
   canvas.width = px; canvas.height = px / 4;
@@ -559,6 +734,32 @@ function letteringTexture(company, service, px, doc = globalThis.document) {
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
+}
+
+// ---- T-3898: the network on the maps ------------------------------------------------------
+
+/**
+ * What the maps draw of the 1871 transit network (navigation.js setTransit): every line's centre in
+ * its company's map colour (`double` drawn heavier), each omnibus run dashed, Edwards' departure
+ * points, and a key. Lines carry their names (the cars' route boards) for the close-up map's labels.
+ */
+export function transitMap(doc) {
+  const companies = doc?.companies ?? {};
+  const bus = doc?.omnibus ?? null;
+  const colour = id => companies[id]?.map_colour ?? '#e6bb52';
+  const board = new Map((doc?.services ?? []).map(sv => [sv.section, sv.board]));
+  const lines = (doc?.sections ?? []).filter(s => s.centre?.length > 1).map(s => ({
+    id: s.id, operator: s.operator, name: board.get(s.id) ?? s.name, colour: colour(s.operator),
+    weight: s.track === 'double' ? 1.6 : 1, dash: null, pts: s.centre }));
+  for (const run of bus?.runs ?? []) {
+    lines.push({ id: run.id, operator: bus.operator, name: run.board, colour: bus.proprietor.map_colour ?? '#9ad2f4',
+      weight: .9, dash: [4, 3], pts: [...run.loop, run.loop[0]] });
+  }
+  const stops = (doc?.departures ?? []).map(d => ({ id: d.id, name: d.name, at: d.at, colour: colour(d.operators?.[0]) }));
+  const key = Object.entries(companies).map(([id, c]) => ({ label: c.name, colour: c.map_colour, dash: null }));
+  if (bus) key.push({ label: bus.proprietor.name, colour: bus.proprietor.map_colour ?? '#9ad2f4', dash: [4, 3] });
+  if (stops.length) key.push({ label: 'Cars leave here (Edwards, 1871)', colour: '#f4ebd0', stop: true });
+  return { lines, stops, key };
 }
 
 // ---- the scene binding ---------------------------------------------------------------------
@@ -680,22 +881,25 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   };
   // each company's paint: the shape is painted grey; the company's colours are vertex colours of its own copy
   const paintedGeom = new Map();
+  // T-3898: Parmelee's omnibuses (the file's `omnibus`) run beside the companies' cars
+  const bus = doc.omnibus ?? null;
+  const companyOf = service => (service.vehicle === 'omnibus' ? bus.proprietor : doc.companies[service.operator]);
   const geomFor = companyId => {
     if (paintedGeom.has(companyId)) return paintedGeom.get(companyId);
-    const lv = doc.companies[companyId].livery;
-    const g = carGeometry(car, lv, doc.gauge_m);
+    const g = bus && companyId === bus.operator ? omnibusGeometry(bus, bus.proprietor.livery) : carGeometry(car, doc.companies[companyId].livery, doc.gauge_m);
     paintedGeom.set(companyId, g);
     return g;
   };
   carGeom.dispose();
   const letterMat = service => {
     if (!letterMats.has(service.id)) {
-      const tex = letteringTexture(doc.companies[service.operator], service, detail() === 'light' || coarse ? 256 : 512);
+      const tex = letteringTexture(companyOf(service), service, detail() === 'light' || coarse ? 256 : 512);
       const m = new THREE.MeshStandardMaterial({ name: `horse-car-lettering:${service.id}`, map: tex, roughness: .6 });
       confidence?.patch?.(m); letterMats.set(service.id, m);
     }
     return letterMats.get(service.id);
   };
+  const busLettering = bus ? omnibusLetteringGeometry(bus) : null;
   const strapGeom = new THREE.BoxGeometry(1, 1, 1);
   strapGeom.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(strapGeom.getAttribute('position').count).fill(1), 1));
   const strapMat = new THREE.MeshStandardMaterial({ name: 'horse-car-harness', color: '#2a1d14', roughness: .7 });
@@ -711,8 +915,17 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const table = createTimetable({ ...service, length_m: path.length }, car);
     const cars = [];
     for (let k = 0; k < table.count; k++) cars.push({ id: `${service.id}:${k}`, k, delay: 0, held: 0, built: null, building: null, place: null, pose: null });
-    return { service, path, table, cars, cusp: service.cusp_m[1], single: !!service.single, delay: 0, holding: false, held: false };
+    return { service, path, table, cars, car, cusp: service.cusp_m[1], single: !!service.single, delay: 0, holding: false, held: false };
   });
+  // T-3898: each omnibus run: a closed round from its hotel's door to its depot and back, driven
+  // forwards all the way (it never reverses), standing at each door for its layover.
+  if (bus) for (const service of bus.runs ?? []) {
+    const path = pathOf(service.loop, true);
+    const table = createTimetable({ ...service, length_m: path.length }, bus);
+    const cars = [];
+    for (let k = 0; k < table.count; k++) cars.push({ id: `${service.id}:${k}`, k, delay: 0, held: 0, built: null, building: null, place: null, pose: null });
+    lines.push({ service, path, table, cars, car: bus, omnibus: true, cusp: service.cusp_m[1], single: false, delay: 0, holding: false, held: false });
+  }
 
   // horses: the driven teams' model, leased when the first car is built
   let tools = null;
@@ -787,15 +1000,41 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     return { mesh, body, band, guide, guides: definition.surface_guides };
   }
 
-  const people = (role, line) => {
+  // T-3868: each car's crew in the 1871 town's own working dress (the lay's `crew`, one dress per car by its id).
+  const crewOf = (role, c) => {
+    const k = doc.crew?.[role];
+    if (!k?.asset_id) return { asset_id: role === 'driver' ? 'billings_august_1904_stable_helper' : 'mahoney_patrick_1835' };
+    const list = k.dress_of ?? [];
+    let h = role === 'driver' ? 7 : 3;
+    for (const ch of String(c?.id ?? '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return list.length ? { asset_id: k.asset_id, dress_of: list[h % list.length] } : { asset_id: k.asset_id };
+  };
+  // T-3868: why the crews were never drawn. On `auto` a figure picks its level by the camera's
+  // distance, and until one is drawn it has no level to hold to, so a car moving through the 8, 20 and
+  // 45 m bands asked for a new level at each crossing; the level it had been waiting for was let go
+  // when it came (and, its last user gone, thrown away), and the next asked for from the start. On a
+  // moving car the wait never ended. A vehicle's crew is drawn at one level, as the driven wagons'
+  // teamsters and the riding horse's rider are (driven-assembly-loader.js, riding.js): every car's
+  // driver and conductor then share their sources, loaded and worked once. Each starts at the
+  // coarse level and steps to the near one inside CREW_NEAR_M (back past it and 10 m more), but
+  // only once the level it last asked for is drawn, so it never gives up a level on its way.
+  const crewNear = () => (detail() === 'full' && !coarse ? 1 : 2);
+  const crewLevel = (actor, d) => {
+    const want = actor.instance.lod;
+    if (actor.lod < 0 && !actor.pending) { want.fixed = d < CREW_NEAR_M ? crewNear() : 3; return; }
+    if (actor.lod !== want.fixed && actor.lod !== Math.max(want.fixed, actor.tier === 'light' ? 2 : 0)) return;
+    if (want.fixed === 3 && d < CREW_NEAR_M) want.fixed = crewNear();
+    else if (want.fixed !== 3 && d > CREW_NEAR_M + 10) want.fixed = 3;
+  };
+  const people = (role, line, c) => {
     const layer = humans();
     if (!layer?.createActor) return null;
-    const asset = role === 'driver' ? 'billings_august_1904_stable_helper' : 'mahoney_patrick_1835';
-    const instance = { id: `horse-car:${line.service.id}:${role}`, contract_version: 1, display: 'shown', scene: '1871',
-      appearance: { asset_id: asset }, placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' },
+    const instance = { id: `horse-car:${c?.id ?? line.service.id}:${role}`, contract_version: 1, display: 'shown', scene: '1871',
+      appearance: crewOf(role, c), placement: { local_e: 0, local_n: 0, heading_deg: 0, anchor: 'terrain' },
       behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: role === 'driver' ? .1 : .6 },
-      lod: { policy: 'auto' }, interaction: { opens: 'none', selectable: false },
-      provenance: { grade: 'reconstructed', basis: `The ${role} of a ${doc.companies[line.service.operator].name} car (an anonymous figure; no source names him).`, liberty: doc.liberty } };
+      lod: { policy: 'fixed', fixed: 3 }, interaction: { opens: 'none', selectable: false },
+      provenance: { grade: 'reconstructed', basis: line.omnibus ? `The driver of one of ${companyOf(line.service).name}'s omnibuses (an anonymous figure; no source names him).`
+        : `The ${role} of a ${companyOf(line.service).name} car (an anonymous figure; no source names him).`, liberty: line.omnibus ? (bus.liberty ?? doc.liberty) : (doc.crew?.liberty ?? doc.liberty) } };
     try {
       return layer.createActor(instance, { identity: { kind: 'anonymous', personId: null, person: null, profile: null, role: null } });
     } catch (error) { problems.push(`horse railways: ${role}: ${error.message}`); return null; }
@@ -805,7 +1044,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const { service } = line;
     const root = new THREE.Group(); root.name = `horse-car:${c.id}`;
     const body = new THREE.Mesh(geomFor(service.operator), bodyMat(service.operator));
-    const letters = new THREE.Mesh(lettering, letterMat(service));
+    const letters = new THREE.Mesh(line.omnibus ? busLettering : lettering, letterMat(service));
     const shadows = detail() === 'full' && !coarse;
     body.castShadow = shadows; body.receiveShadow = true;
     root.add(body, letters);
@@ -844,13 +1083,17 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const bit = head ? (() => { const local = head.worldToLocal(h.localToWorld(new THREE.Vector3(0, 1.36, 1.48))); return () => head.localToWorld(local.clone()); })() : null;
         const gait = createHorseGait(h, { walk: T.walk, walkCycle_m: T.spec.stride_m, trot: T.trot, trotCycle_m: T.spec.trot_stride_m, rest: true });
         group.add(h);
-        out.horses.push({ root: h, lods, gait, hook, bit, tack, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
+        // T-3868: under the collar's throat, where the neck yoke hangs (without the fitted tack)
+        const yoke = ride(new THREE.Vector3(0, .98, .86));
+        out.horses.push({ root: h, lods, gait, hook, bit, tack, yoke, side: n === 2 ? (i === 0 ? -1 : 1) : 0 });
         out.coats.push(coat);
       }
     } catch (error) {
       if (error.message !== 'gone') problems.push(`horse railways: horses: ${error.message}`);
     }
-    out.driver = people('driver', line); out.conductor = people('conductor', line);
+    out.driver = people('driver', line, c); out.conductor = line.omnibus ? null : people('conductor', line, c);
+    // T-3898: the omnibus's driver sits on his box (no conductor: the fares went up to him)
+    if (line.omnibus) out.driver?.setPosture?.('sit', { seconds: 0 });
     for (const p of [out.driver, out.conductor]) if (p) group.add(p.root);
     return out;
   }
@@ -870,6 +1113,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   }
 
   const teamRound = teamRoundPath(car.horse_ahead_m);
+  /** T-3868: where the neck yoke hangs from a horse's collar: the fitted collar's throat, or under the plain collar. */
+  const neckYokeEnd = h => (h.tack && h.tack.mesh.visible ? h.tack.band('full_collar', 'bottom') : h.yoke());
   // where a car of `line` stands at loop distance s on `leg`, and which way it faces
   // T-3844 (the owner, 2026-11-28: "I saw them totally flip"): the car is double-ended and never
   // turns. Its body keeps one end towards the far terminus all day (`bodyYaw`, the out leg's way);
@@ -878,6 +1123,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   const tmp = {}, tmp2 = {};
   function poseAt(line, place) {
     const { path, cusp } = line;
+    if (line.omnibus) {
+      // T-3898: round and round its loop, always forwards; at a stand it faces on the way it goes
+      const p = path.at(((place.s % path.length) + path.length) % path.length, tmp);
+      const yaw = yawOf(p.de, p.dn);
+      return { e: p.e, n: p.n, de: p.de, dn: p.dn, yaw, bodyYaw: yaw, front: 1, s: place.s, speed: place.speed, dwell: place.dwell, leave: null, came: null };
+    }
     const p = path.at(place.s, tmp);
     let de = p.de, dn = p.dn, leave = null, came = null;
     let front = place.leg === 'back' ? -1 : 1;
@@ -897,7 +1148,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     return { e: p.e, n: p.n, de, dn, yaw: yawOf(de, dn), bodyYaw, front, s: place.s, speed: place.speed, dwell: place.dwell, leave, came };
   }
   const ENVELOPE = [-car.width_m / 2 - .05, -(car.body_m / 2 + car.platform_m) - .1, car.width_m / 2 + .05, car.horse_ahead_m + 1.4];
-  const printOf = (pose, margin = 0) => footprintOfPose({ e: pose.e, n: pose.n, yaw: pose.yaw }, ENVELOPE, margin);
+  const BUS_ENVELOPE = bus ? [-bus.track_m / 2 - .1, -bus.body_m / 2 - .45, bus.track_m / 2 + .1, bus.horse_ahead_m + 1.4] : ENVELOPE;
+  const envelopeOf = line => (line?.omnibus ? BUS_ENVELOPE : ENVELOPE);
+  const printOf = (pose, margin = 0, line = null) => footprintOfPose({ e: pose.e, n: pose.n, yaw: pose.yaw }, envelopeOf(line), margin);
 
   let clock = 0, running = true, lastHour = null, lastDate = null;
   const held = { why: null };
@@ -905,9 +1158,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   /** Is the way ahead of car c (pose) clear? Returns the word for what holds it, or null. */
   function wayClear(line, c, pose) {
     if (!pose || pose.dwell || !(pose.speed > .05)) return null;
-    const ahead = line.path.at(Math.min(line.path.length, pose.s + 3), tmp2);
+    const ahead = line.omnibus ? line.path.at((pose.s + 3) % line.path.length, tmp2) : line.path.at(Math.min(line.path.length, pose.s + 3), tmp2);
     const aheadPose = { e: ahead.e, n: ahead.n, yaw: yawOf(ahead.de, ahead.dn) };
-    const mine = printOf(aheadPose, .2), now = printOf(pose, 0);
+    const mine = printOf(aheadPose, .2, line), now = printOf(pose, 0, line);
     const v = visitor();
     if (v && Number.isFinite(v.e)) {
       const sq = { corners: [[v.e - .35, v.n - .35], [v.e + .35, v.n - .35], [v.e + .35, v.n + .35], [v.e - .35, v.n + .35]], w: v.e - .35, e: v.e + .35, s: v.n - .35, n: v.n + .35 };
@@ -922,6 +1175,11 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     }
     for (const other of line.cars) {
       if (other === c || !other.pose) continue;
+      if (line.omnibus) {
+        const d = (((other.pose.s - pose.s) % line.path.length) + line.path.length) % line.path.length;
+        if (d > 0 && d < 16) return 'the omnibus ahead';
+        continue;
+      }
       const d = other.pose.s - pose.s;
       if (d > 0 && d < 22 && (pose.s < line.cusp) === (other.pose.s < line.cusp)) return 'the car ahead';
     }
@@ -935,12 +1193,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     b.root.rotation.set(0, pose.bodyYaw, 0);
     b.root.updateMatrixWorld(true);
     const dist = cameraPosition ? Math.hypot(cameraPosition.x - pose.e, cameraPosition.z + pose.n) : 0;
-    const step = c.lastS == null ? 0 : Math.abs(pose.s - c.lastS);
+    let step = c.lastS == null ? 0 : Math.abs(pose.s - c.lastS);
+    if (line.omnibus && step > 50) step = 0;   // round the loop's start
     c.lastS = pose.s;
     // the horses: on the track ahead of the car (or, at a stub, walked round to its other end)
     const fwd = { e: Math.sin(pose.yaw), n: -Math.cos(pose.yaw) };
     const leftOf = { e: -fwd.n, n: fwd.e };   // left of the facing
-    const ahead = car.horse_ahead_m;
+    const vc = line.car ?? car, bus_ = !!line.omnibus;
+    const ahead = vc.horse_ahead_m;
     let k = 0;
     const strap = (a, bpt, w = .035, t = .012) => {
       if (k >= STRAPS) return;
@@ -951,18 +1211,20 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       b.straps.setMatrixAt(k++, m);
     };
     // the driver at the front dash, the conductor at the back (placed first: the reins run to his hand)
-    const placeMan = (actor, z, x, way = pose.yaw) => {
+    const placeMan = (actor, z, x, way = pose.yaw, deck = .72) => {
       if (!actor) return;
       const at = new THREE.Vector3(x, 0, z).applyMatrix4(b.root.matrixWorld);
-      const ey = b.root.position.y + .72;
+      const ey = b.root.position.y + deck;
       const heading = ((way / DEG) % 360 + 360) % 360;
       const bearing = (180 - heading + 360) % 360;
       actor.standY = ey;
       actor.tow = () => ({ e: at.x, n: -at.z, heading: bearing });
-      actor.update(dt, cameraPosition ?? b.root.position, dt);
+      const eye = cameraPosition ?? b.root.position;
+      crewLevel(actor, Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z));
+      actor.update(dt, eye, dt);
     };
     const driverZ = car.body_m / 2 + car.platform_m * .48, conductorZ = -(car.body_m / 2 + car.platform_m * .5);
-    const changing = pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85;
+    const changing = !bus_ && pose.dwell && pose.dwell.u > .15 && pose.dwell.u < .85;
     const fs = pose.front;
     // T-3844: he holds the reins in his left hand before him while he drives
     const holding = !changing;
@@ -974,15 +1236,19 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       const leaveYaw = yawOf(pose.leave.e, pose.leave.n), cameYaw = yawOf(pose.came.e, pose.came.n);
       placeMan(b.driver, cameFront * driverZ * (1 - 2 * f), 0, leaveYaw);
       placeMan(b.conductor, cameFront * conductorZ * (1 - 2 * f), -.35 * (1 - 2 * f), cameYaw);
+    } else if (bus_) {
+      // T-3898: on the omnibus's box, a little to the right, his feet on the footboard
+      placeMan(b.driver, vc.body_m / 2 - .42, -.28, pose.yaw, vc.box_m);
     } else {
       placeMan(b.driver, fs * driverZ, .2 * fs);
       placeMan(b.conductor, fs * conductorZ, -.35 * fs);
     }
-    const front = new THREE.Vector3(0, .95, fs * (car.body_m / 2 + car.platform_m + .1)).applyMatrix4(b.root.matrixWorld);
+    const front = bus_ ? new THREE.Vector3(0, .95, vc.body_m / 2 + .25).applyMatrix4(b.root.matrixWorld)
+      : new THREE.Vector3(0, .95, fs * (car.body_m / 2 + car.platform_m + .1)).applyMatrix4(b.root.matrixWorld);
     for (const h of b.horses) {
       let e, n, yaw, moved = step;
       const dw = pose.dwell;
-      if (dw && dw.u > .15 && dw.u < .85) {
+      if (!bus_ && dw && dw.u > .15 && dw.u < .85) {
         // T-3844: walking round, unhooked, as a team: on from the end the car came in by, wheeling
         // round to its left (of the way it will leave), back along its side and in at the other end,
         // turning as it walks, never on the spot (teamRound, in the frame of the way it will leave)
@@ -992,17 +1258,18 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
         const off = h.side * car.horse_half_spacing_m;                                 // abreast, to the heading's left
         e = pose.e + lf.e * at.z + ll.e * at.x - hn * off; n = pose.n + lf.n * at.z + ll.n * at.x + he * off;
         yaw = yawOf(he, hn);
-        moved = (teamRound.metres / (.7 * car.dwell_s)) * dt;
+        moved = (teamRound.metres / (.7 * (dw.span ?? car.dwell_s))) * dt;
         h.walking = true;
       } else {
         let q;
-        if (!dw) {
+        if (bus_) q = line.path.at((pose.s + ahead) % line.path.length, tmp2);   // on along its round, standing or going
+        else if (!dw) {
           // on the track ahead, following its curves; past a stub's end, straight on
           const s = pose.s + ahead, cuspAt = pose.s < line.cusp ? line.cusp : line.path.length;
           if (s <= cuspAt) q = line.path.at(s, tmp2); else q = { e: pose.e + fwd.e * ahead, n: pose.n + fwd.n * ahead, de: fwd.e, dn: fwd.n };
         } else q = { e: pose.e + fwd.e * ahead, n: pose.n + fwd.n * ahead, de: fwd.e, dn: fwd.n };
         const lx = -q.dn, ln = q.de;
-        e = q.e + lx * h.side * car.horse_half_spacing_m; n = q.n + ln * h.side * car.horse_half_spacing_m;
+        e = q.e + lx * h.side * vc.horse_half_spacing_m; n = q.n + ln * h.side * vc.horse_half_spacing_m;
         yaw = yawOf(q.de, q.dn);
         h.walking = false;
       }
@@ -1050,16 +1317,20 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     // the reins: from each bit ring back over the dash to the driver's left hand (the right is
     // for the brake), or, without the fitted bridle, from the bit to where his hands are
     if (b.driver && !b.horses.some(h => h.walking)) {
-      const grip = handOf(b.driver) ?? new THREE.Vector3(0, 1.85, fs * (car.body_m / 2 + car.platform_m * .45)).applyMatrix4(b.root.matrixWorld);
+      const grip = handOf(b.driver) ?? (bus_ ? new THREE.Vector3(-.2, vc.box_m + .55, vc.body_m / 2 - .1)
+        : new THREE.Vector3(0, 1.85, fs * (car.body_m / 2 + car.platform_m * .45))).applyMatrix4(b.root.matrixWorld);
       const over = front.clone().add(new THREE.Vector3(0, .9, 0));
       for (const h of b.horses) {
         if (h.bitRings) for (const side of ['left', 'right']) { const mid = h.bitRings[side].clone().lerp(over, .55); strap(h.bitRings[side], mid, .018, .006); strap(mid, grip, .018, .006); }
         else if (h.bit) strap(h.bit(), grip, .02, .008);
       }
     }
-    // the pole between a pair
+    // the pole between a pair. T-3868: it ends at the neck yoke, the bar hung across between the
+    // bottoms of the two collars, where the pole is held up (before, it ran on past the leaders' heads)
     if (b.horses.length === 2 && !b.horses.some(h => h.walking)) {
-      const tip = new THREE.Vector3(0, 1.05, fs * (car.body_m / 2 + car.platform_m + ahead - .8)).applyMatrix4(b.root.matrixWorld);
+      const yokeEnds = b.horses.map(h => neckYokeEnd(h));
+      const tip = yokeEnds[0].clone().lerp(yokeEnds[1], .5);
+      strap(yokeEnds[0], yokeEnds[1], .05, .05);
       strap(front, tip, .07, .07);
     }
     b.straps.count = k;
@@ -1146,7 +1417,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     /** What a team must not drive into: each built car, its horses and its platforms. */
     obstacles() {
       const out = [];
-      for (const line of lines) for (const c of line.cars) if (c.built && c.pose) out.push({ id: `horse-car:${c.id}`, word: 'a horse car', print: printOf(c.pose, 0) });
+      for (const line of lines) for (const c of line.cars) if (c.built && c.pose) out.push({ id: `horse-car:${c.id}`, word: line.omnibus ? 'an omnibus' : 'a horse car', print: printOf(c.pose, 0, line) });
       return out;
     },
     snapshot() {
@@ -1154,7 +1425,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       for (const line of lines) for (const c of line.cars) if (c.built && c.pose) built.push({ id: c.id, e: +c.pose.e.toFixed(2), n: +c.pose.n.toFixed(2),
         yaw: +c.pose.yaw.toFixed(3), dwell: !!c.pose.dwell, held: c.why ?? null, horses: c.built.horses.length, people: [c.built.driver, c.built.conductor].filter(Boolean).length,
         bridled: c.built.horses.filter(h => h.tack).length, reins: !!c.built.reinsHeld,
-        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver) } : null });
+        driver: c.built.driver ? { body: !!c.built.driver.body, lod: c.built.driver.lod ?? null, d: +(+c.built.driver.distance).toFixed(1), hand: !!handOf(c.built.driver),
+          at: [+(+c.built.driver.e).toFixed(2), +(+c.built.driver.n).toFixed(2)] } : null,
+        conductor: c.built.conductor ? { body: !!c.built.conductor.body, lod: c.built.conductor.lod ?? null } : null });
       return { running, hour: lastHour, date: lastDate, clock: +clock.toFixed(2), cells: cells.length, cellsShown: cells.filter(x => x.mesh.visible).length,
         fire: !!fire, minute: warpNow === null ? null : Math.round(warpNow),
         warped: cells.reduce((a, x) => a + (x.warped?.visible ? Math.max(0, x.shown) : 0), 0),
@@ -1174,7 +1447,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     dispose() {
       for (const line of lines) for (const c of line.cars) { release(c.built); c.built = null; }
       for (const cell of cells) { cell.mesh.geometry.dispose(); cell.bed?.geometry.dispose(); cell.warped?.geometry.dispose(); }
-      trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose();
+      trackMat.dispose(); pathMat.dispose(); warpMat.dispose(); strapGeom.dispose(); strapMat.dispose(); collarGeom.dispose(); collarMat.dispose(); lettering.dispose(); busLettering?.dispose();
       for (const g of paintedGeom.values()) g.dispose();
       for (const m of bodyMats.values()) m.dispose();
       for (const m of letterMats.values()) { m.map?.dispose(); m.dispose(); }

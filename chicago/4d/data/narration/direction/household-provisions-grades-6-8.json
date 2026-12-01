@@ -1,0 +1,17 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "household-provisions-grades-6-8",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Stock the Household.\n\n[short pause] You have just found a share of a room at a boarding house behind Peck's store, and you have two dollars to begin a cupboard of your own. That will not go far. [short pause] When the Democrat started printing in 1833, flour cost $6 a barrel, butter 17 cents a pound, coffee 17 cents and loaf sugar 20 cents.\n\n[short pause] There are four stops, all on one block of South Water Street. First decide what your list is for, then fill it at the grocer's, the druggist's and Peck's corner store.",
+    "stop:the-room": "[measured] Start behind Peck's store at Mrs Rufus Brown's log boarding house, where you share a room. [short pause] Andreas, an early historian, names her as the keeper of one of the town's first-class boarding houses. A share of a room is not a kitchen, so whatever you keep has to fit on a shelf. [short pause] Decide what your short list is for.",
+    "stop:provisions": "[measured] Walk west along the block to Jones's grocery and provision store. [short pause] His November 1833 advertisement says he keeps \"tea, coffee and sugar\" and most kinds of provisions on hand. [short pause] No source says exactly where the store stood, and people even disagree about whether his first initial was B or H. The Democrat's 1833 prices put coffee at 17 cents a pound and tea at 87 cents to $1.25.",
+    "stop:the-druggist": "[measured] Head back east to Philo Carpenter's drug store at the Sign of the Golden Mortar. [short pause] He started selling medicines in 1832 in \"a small log house standing near the river\", then built here and added salt, sugar and hardware. [short pause] His notice of 27 June 1835 lists cream of tartar, lemon syrup, black lead and tooth powder.",
+    "stop:the-corner": "[measured] Finish at Peck's corner of LaSalle and South Water, a few steps from where you started. [short pause] His store was the village's first two-story frame building, made of lumber \"brought from Detroit by a boat\". [short pause] His card lists dry goods, hardware, groceries and crockery, and a December 1834 notice adds flannels and calicoes.",
+    "ending:table-laid": "[measured] Something to drink and a cup of your own to drink it from. Your place at the boarding-house table has begun, and so has your cupboard.",
+    "ending:room-kept": "[measured] Flannel for the nights and tooth powder by the basin. Your share of the room is starting to feel like your own.",
+    "ending:purse-kept": "[measured] You bought very little and kept most of your money. A household can begin with patience, and the stores on this block will still be here tomorrow.",
+    "ending:basket-begun": "[measured] Your basket is not quite the list you started with, which is how most first days go. The cupboard is started, even if it is not finished yet."
+  }
+}

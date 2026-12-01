@@ -25,7 +25,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | Record | Fields | Why | Who can read it |
 | --- | --- | --- | --- |
 | `visitors/<uid>` | email, name (from Google or Microsoft, else blank), sign-in method, first and last seen, first and last year, last device class, years entered, entry count | The owner's list of who has visited | The visitor, the owner |
-| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), time | Usage by year, device and day | The visitor, the owner |
+| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), site (live, dev or local; since 2026-11-30), time | Usage by year, device and day | The visitor, the owner |
 | `readers/<uid>` | reading ages, time | The same reading level on every device | The visitor |
 | `people/<uid>` | the visitor's own person (look and dress), time | The same person on every device | The visitor |
 | `bugs/<id>` | uid, email, the report, build, device, graphics chip, place in the town, recent errors, an optional screenshot | Fixing what broke | The visitor (to delete), the owner |
@@ -33,12 +33,22 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | `classes/<id>` | Classes (T-3778): the teacher's uid and name (from their Google or Microsoft account), the class's name and year group, its current join code, when it was made | The teacher's class | The teacher; a student in it (its name and teacher only) |
 | `classes/<id>/members/<uid>` | The name the student gave their teacher, the code they joined with, when they joined and were last in | The teacher's roster | The teacher, that student |
 | `classes/<id>/handins/<uid>_<entry>` | One notebook entry the student chose to hand in (a copy of it, with its kind and whether it is a reflection), and when | The teacher reads the work handed in | The teacher, that student |
+| `classes/<id>/routes/<id>` | A route the teacher assigned to the class (T-3779): its title, year and stops with the teacher's own notes and questions (the same bounded object as its share link), the teacher's name, when assigned | The route at the top of each member's Jaunts | The teacher, the class's students |
 | `codes/<code>` | Which class the code admits to, its name and teacher's name, the teacher's uid, until when (30 days) | A student finds the class by its code | Anyone signed in who types the code (it cannot be listed) |
 | `users/<uid>/classes/<id>` | The class a student is in, and the name they gave | The same class on every device | The visitor |
+| `users/<uid>/routes/<id>` | A route a teacher saved to their account (T-3779): its title, year, stops, notes and questions, when made | The teacher's routes on any device, to assign again | The visitor |
 | `access/<email>` | Launch access (T-3797): the sign-in address the owner gave rights to, the rights (cloud play, admin), his note, who added it and when | Who may start a cloud machine and who may manage people | That person (their own), the owner and admins |
 | `waitlist/<email>` | The cloud play waitlist (T-3797): the address and name of a player who asked for cloud play, the year they had chosen, the system check's verdict, when | The owner lets people in, those who need it most first | That person, the owner and admins |
 | `invites/<id>` | An invitation email (T-3850): the address an admin gave rights to and emailed, the admin's address, which site (live or dev), when, and whether the mail function sent it | The Admin sheet says whether the email went; at most 3 to one person in 10 minutes | The owner and admins; removed with that person's `access/<email>` row |
 | `launch/cloud` | Whether cloud play is open yet, a note, who changed it and when | The launch page's cloud button | Anyone signed in |
+| `backups/<date>` | Console phase 4: one row a night about the night's backup, the number of documents in each collection, the file's size, kind (nightly or monthly) and the GitHub run; no person's data | The console's Archive lists the backups | The owner and admins |
+| `imports/<id>` | Console phase 4: an admin's import of people with rights, by that admin's address, how many it added, changed and left alone, and when | A record of each import | The owner and admins |
+| `blocks/<email>` | A block (console phase 2): the blocked address, the reason staff gave, when it ends (or none), whether the sign-in account is disabled too, who blocked and when | The sign-in gate and the cloud starter refuse that address | That person (their own), the owner, admins and support; kept when their data is deleted, so the block still stands |
+| `erasures/<id>` | The owner's request to delete one person's data everywhere: their address and account id, whether their sign-in goes too, who asked and when, and what the server deleted | The console says when it is done | The owner and admins |
+| `audit/<id>` | One line per change made in the console: who made it, what it was, the address or machine it was about, a short detail, when | Every grant, block, delete, stop and resume can be traced | The owner and admins; nobody can change or delete a line |
+| `settings/retention` | How many days bug reports and visits are kept (0 keeps them), who set it and when; `settings/retentionRun`, what the nightly sweep last deleted | Old reports and visits go by themselves | The owner and staff (admins, support, viewers) |
+| `register/<id>` | The console's key and tool register (phase 3): a key or account's name, kind, where it lives, who can rotate it, when it was last rotated and expires, a note, the admin who saved it and when. Never a key's value, and no visitor's data | Renewing keys before they expire | The owner and admins |
+| `costs/<YYYY-MM>` | A month's bills for the paid tools (music, voices, mail, hosting, other) in dollars, a note, the admin who saved it and when. No visitor's data | One page shows the month's total | The owner and admins |
 
 Classes (T-3778, `js/classes.js`) never run for a sign-in with the email alone; the rules refuse
 it too. A student is in one class at a time. A hand-in is the student's choice, one entry at a
@@ -73,15 +83,25 @@ how many minutes someone was connected, the machine and its zone. That is what t
 counts the month's spending against, and the owner's visitors page names each account from the
 visitor list. A deleted account shows as "a deleted account".
 
+The nightly backup (console phase 4, `tools/firestore_backup.mjs`) copies every record above
+into one file a night, locked with the owner's backup passphrase, and keeps it as an artifact of
+the backup run on GitHub: each nightly copy 30 days, the copy from the first of each month 90
+days (the most GitHub keeps a public repository's artifacts). So a record deleted today is gone from
+the database at once and from the backups when the last copy holding it expires. A restore only
+adds back what the owner names and never overwrites, and the owner does not restore a deleted
+person's records.
+
 Firebase's own sign-in service holds the account itself (email, and the Google or Microsoft
 link). Firebase Analytics counts page views and the `login` and `enter_year` events with no
 email. Neither is sold, shared or used for advertising, and no third party reads any of it.
 
 ## How long
 
-Until the visitor deletes it, or until the owner removes a record on request. A class's records
+Until the visitor deletes it, or until the owner removes a record on request. The owner can also
+set bug reports and visits to go after a number of days (console phase 2, Control › Keep for;
+off by default), deleted each night. A class's records
 (T-3778) are deleted when its teacher closes the class: the class, its roster, everything handed
-in and its code go together, after the page offers the teacher a CSV and a printed copy. A
+in (route answers too, T-3779), the routes assigned to it and its code go together, after the page offers the teacher a CSV and a printed copy. A
 student who leaves, or whom the teacher removes, takes their row and hand-ins with them. The
 agreement also promises deletion at the end of the school year. That does not run by itself yet
 (it needs a scheduled job with access to the database); until it does, the teacher's page asks
@@ -95,6 +115,11 @@ visitor's `visitors`, `readers` and `people` documents and every `visits` and `b
 their uid, the `users/<uid>` tree and their `access/<email>` and `waitlist/<email>` rows (T-3797), at once, then a sign-out (so the next entry does not write the visitor row straight back).
 Signing in again starts a new record. The account itself in Firebase sign-in is removed by the
 owner on request (the contact page), because deleting it from the page needs a fresh sign-in.
+The owner does that, and deletes everything else kept on a person, from the console's Control ›
+Delete data (console phase 2, `firebase/functions/control.js`): the same records as Delete my saved
+data, found by their address and every account that used it, plus their contact messages and
+invitations, and their sign-in account when he ticks it. A block on them and the audit log's lines
+stay.
 
 A collection that holds a visitor's data is added to `ACCOUNT_DOCS` or `ACCOUNT_ROWS` in
 `js/student-data.js` and to the rules in the same change; `tools/test_sign_in.mjs` holds the
