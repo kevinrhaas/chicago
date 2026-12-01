@@ -8004,7 +8004,7 @@ async function boot() {
       ensureResidentCitations().catch(() => null),
       personStory(id).catch(() => null),
     ]);
-    const person = (household?.persons ?? []).find((p) => p.id === id) ?? null;
+    const person = (household?.persons ?? []).find((one) => one.id === id) ?? null;
     if (!person) return null;
     return personModel({ row, person, household, citations, sceneYear: Number(YEAR) || null, told });
   }
