@@ -25,7 +25,7 @@ the rules in `docs/SIGN-IN.md` decide who reads it.
 | Record | Fields | Why | Who can read it |
 | --- | --- | --- | --- |
 | `visitors/<uid>` | email, name (from Google or Microsoft, else blank), sign-in method, first and last seen, first and last year, last device class, years entered, entry count | The owner's list of who has visited | The visitor, the owner |
-| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), time | Usage by year, device and day | The visitor, the owner |
+| `visits/<id>` | uid, email, sign-in method, year, device class (computer, tablet, phone), site (live, dev or local; since 2026-11-30), time | Usage by year, device and day | The visitor, the owner |
 | `readers/<uid>` | reading ages, time | The same reading level on every device | The visitor |
 | `people/<uid>` | the visitor's own person (look and dress), time | The same person on every device | The visitor |
 | `bugs/<id>` | uid, email, the report, build, device, graphics chip, place in the town, recent errors, an optional screenshot | Fixing what broke | The visitor (to delete), the owner |

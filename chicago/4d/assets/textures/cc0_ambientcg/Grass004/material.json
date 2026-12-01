@@ -1,0 +1,18 @@
+{
+  "id": "Grass004",
+  "role": "grass",
+  "description": "Dense garden grass",
+  "span_m": 2.5,
+  "source": "https://ambientcg.com/view?id=Grass004",
+  "download": "https://ambientcg.com/get?file=Grass004_2K-JPG.zip",
+  "license": "CC0 1.0 (ambientCG)",
+  "derived": "basecolor and normal_dx re-encoded as JPEG; orm = R AmbientOcclusion, G Roughness, B 0 (metallic)",
+  "source_sha1": {
+    "Color": "52bcf2866f61c67398eb1adceaa418759e683e07",
+    "NormalDX": "dca3b4cc6de89dc6c602fee99a2fa2877501a4be",
+    "AmbientOcclusion": "39208ba94cade34bf4300c58cd99775df0caa2a4",
+    "Roughness": "33aae680ac6c83995f034d2edb29a19f526bfdc5"
+  },
+  "span_note": "span_m is a reconstructed scale choice, not a measured one",
+  "used_by": "renderers/unreal/web_slice only (not the web renderer, not published)"
+}
