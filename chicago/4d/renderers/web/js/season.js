@@ -215,7 +215,9 @@ export function seasonPreservesSurface(material, before) {
     && materialHooks(material).every((fn,i)=>fn===patch.after[i]);
 }
 export function patchSeason(material, kind = 1) {
-  if (!material || seasonPatched.has(material)) return false;
+  // The conservatory's interior foliage is kept in its own batch by buildings.js.
+  // Check before registering a patch, including on programWarm's material clones.
+  if (!material || material.userData?.seasonExposure === 'sheltered-foliage' || seasonPatched.has(material)) return false;
   seasonPatched.add(material);
   const before=materialHooks(material);
   const prior = material.onBeforeCompile;

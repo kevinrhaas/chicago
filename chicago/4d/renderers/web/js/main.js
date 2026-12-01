@@ -4642,6 +4642,7 @@ async function boot() {
     // T-3439: a figure's new distance level is compiled off the frame (parallel compile)
     // before it is drawn, so walking up to someone is not a stall on her skin's programs.
     prepare: (object) => renderer.compileAsync(object, camera, scene3d),
+    maxTextureSize: renderer.capabilities.maxTextureSize,
   });
   // T-3553: people dress for the season the visitor chose (a summer lawn, a winter velvet).
   api.humans.setSeason?.(api.season?.current ?? 'summer');
@@ -4712,7 +4713,9 @@ async function boot() {
     // places outside them on the context city's own walks, as the city stands today.
     if (daysScene === '1871' && inside) {
       const { placeTown1871, roadHeightOf } = await import('./town-1871.js');
-      api.roadHeight1871 = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
+      // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
+      api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
       const placed = placeTown1871(inside, api.contextCity);
       doors = placed.doors;
       api.town1871 = placed.census;
@@ -5915,14 +5918,19 @@ async function boot() {
    * spot; a computer sees nothing new.
    */
   const windowKey = document.getElementById('btn-window');
+  // Recenter, beside it while the window is open: the compass and the GPS taken afresh.
+  const recenterKey = document.getElementById('btn-window-recenter');
   const windowMode = createWindowMode({
     THREE, walker, intent, backends, datum: loaded.datum, surface: canvas,
     fallback: () => (gateOpen ? null : (coarse ? touch : pointerlock)),
     inBounds: (e, n) => terrain.inBounds(e, n),
     say: (line) => hud.say(line),
     search: location.search,
+    // The GPS glide walks at a person's pace whatever the Walk pace slider says (window.js).
+    walkSpeed: () => WALK.speed,
     onChange: (on) => {
       windowKey?.setAttribute('aria-pressed', String(on));
+      if (recenterKey) recenterKey.hidden = !on;
       blackbox.log(on ? 'window' : 'window-end');
       if (on) { travel.stop('input'); hud.setFly(false, { announce: false }); offerOnsite(); }
       else { onsite?.end(); hud.say('Window closed'); }
@@ -5972,6 +5980,7 @@ async function boot() {
     if (xrMode.presenting) return;
     windowMode.start();
   });
+  recenterKey?.addEventListener('click', () => windowMode.recenter());
 
   canvas.addEventListener('click', (ev) => {
     if (backends.active !== pointerlock || gateOpen) return;

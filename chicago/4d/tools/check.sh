@@ -297,6 +297,12 @@ step "Crash-aware boot: a dead session steps down once, a lost context reloads a
   node tools/test_crash_guard.mjs
 step "The sign-in gate asks only where it is switched on, never locks a visitor out, and writes only what its Firestore rules allow (T-3576)" \
   node tools/test_sign_in.mjs
+step "Archive and reports: the nightly backup is locked, lists itself and restores only what is missing; the weekly report counts what the console counts; an import asks first and never takes a right away" \
+  node tools/test_console_archive.mjs
+step "The management console merges people, counts, exports and checks health as it shows them, runs on the untouched Polecat Shell, and asks before every change" \
+  node tools/test_console.mjs
+step "Console Control: a block is refused at the gate and the starter (failing open), only the owner deletes a person's data or blocks an admin, and every change is logged (console phase 2)" \
+  node tools/test_console_control.mjs
 step "Cloud save merges two browsers without dropping an entry, stays offline-safe, writes only what its rule allows, and a lesson stays inside the free tier (T-3777)" \
   node tools/test_cloud_save.mjs
 step "Classes: join codes read clearly, every write is its rule's fields, a class runs make to close without leaking a classmate's work, and no grade appears (T-3778)" \
@@ -946,8 +952,12 @@ step "Where a person's hair stands out of their skin the near levels draw it fin
   node tools/test_human_fine.mjs
 step "A mouth that opens: the teeth a strip of their own behind the lips, the smile given to a visitor in front, the jaw moving with talk (T-3553)" \
   node tools/test_human_mouth.mjs
+step "Coordinated human expressions preserve neutral identity and complete blinks within bounded lazy morph residency (T-3902)" \
+  node tools/test_human_expression.mjs
 step "Near people grow strand-card hair, beards and whiskers from their own scalp and face, cut under a hat, and their eyes a cornea: no texture (T-3414)" \
   node tools/test_human_hair.mjs
+step "Scalp undercoats follow their strand palette without changing skin, hairlines or source assets (T-3905)" \
+  node tools/test_human_scalp_coverage.mjs
 step "Hair secondary motion is stable at low frame rates, bounded across a crowd and disabled on Light without hiding people (T-3792)" \
   node tools/test_human_hair_dynamics.mjs
 step "Every wardrobe file matches its recipe, each garment sourced or a liberty, clear of its seated body and vehicle, and is the one its row binds (T-3398, T-3409)" \
@@ -5208,6 +5218,12 @@ step "launch access: rights by email, owner-only admin, the Admin panel's import
 # the budget; the machine scripts parse and gate the stream by the session's token.
 step "cloud play starter: tokens, rights, the machine, hours cap, budget stop (T-3793..T-3795)" \
   node tools/test_stream_starter.mjs
+
+# Console phase 3 (Cost and keys): the starter's admin calls answer admins only, list and stop
+# every machine on every cloud, sum the ledgers and hold the settings in range; the key register
+# keeps names and dates only (the page and the rules refuse anything like a key); bills add up.
+step "console cost and keys: starter admin calls, settings, key register, bills (console phase 3)" \
+  node tools/test_console_costs.mjs
 
 # Cloud play looks by dragging (?look=drag): a streamed browser cannot pass the pointer lock to
 # the player's own, so the left button held turns the view and a plain click stays a click.

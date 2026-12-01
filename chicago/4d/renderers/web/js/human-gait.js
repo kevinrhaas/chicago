@@ -407,7 +407,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const sw = walkStride(P, Math.min(v, 2.4)), sr = runStride(P, v);
     strideNow = Math.max(0.2, sw + (sr - sw) * r);
   }
-  const foot = () => ({ stance: true, plant: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null });
+  const foot = () => ({ stance: true, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null });
   const feet = { l: foot(), r: foot() };
 
   // Scratch.
@@ -487,11 +487,15 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     let pitch = 0;
     if (c < ev.footFlat) pitch = ev.strikeDeg * DEG * (1 - smooth(c / ev.footFlat));
     else if (c > ev.heelOff) { const t = clamp((c - ev.heelOff) / (ev.stance - ev.heelOff), 0, 1); pitch = ev.toeOffDeg * DEG * t * t; }
+    // T-3904: the shoe's heading is planted in the world too. Holding only the ankle
+    // while retaining a body-relative yaw turned the sole with every change of heading.
+    v1.copy(f.facing).applyQuaternion(sceneQInv);
+    const yaw = Math.atan2(v1.x, v1.z);
     // Planted in the world across the ground; its height rides the figure's (steps, slopes).
     v2.copy(f.plant).applyMatrix4(sceneInv);
     v2.y = groundAnkle(s);
-    rolled(s, v2, pitch, f.yaw, pose.A);
-    pose.pitch = pitch; pose.yaw = f.yaw; pose.toe = pitch < 0 ? -pitch : 0;
+    rolled(s, v2, pitch, yaw, pose.A);
+    pose.pitch = pitch; pose.yaw = yaw; pose.toe = pitch < 0 ? -pitch : 0;
     return pose;
   }
 
@@ -499,6 +503,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   function plantAt(s, A, pitch, yaw) {
     unrolled(s, A, pitch, yaw, v2);
     feet[s].plant.copy(v2).applyMatrix4(sceneM);
+    feet[s].facing.set(Math.sin(yaw), 0, Math.cos(yaw)).applyQuaternion(sceneQ);
     feet[s].yaw = yaw;
   }
 

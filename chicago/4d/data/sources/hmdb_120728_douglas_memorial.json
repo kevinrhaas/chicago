@@ -1,0 +1,22 @@
+{
+  "id": "hmdb_120728_douglas_memorial",
+  "type": "website",
+  "citation": "Historical Marker Database, marker 120728, \"Stephen A. Douglas Memorial\" (Chicago).",
+  "author": "The Historical Marker Database",
+  "date": "2018",
+  "describes_date": "1861-1881",
+  "repository": "hmdb.org",
+  "url": "https://www.hmdb.org/m.asp?m=120728",
+  "locator": "the marker's location, 41 deg 49.897' N, 87 deg 36.509' W (41.83161508, -87.60848966); its text: 'This tomb is located on land once part of the Douglas estate, Oakenwald.'",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-11-29 (T-3888) through a fetch of the page. The tomb still stands where it was built, so the marker's position is where the 1871 tomb stood.",
+  "what_it_supplies": [
+    "Where the Douglas tomb stands, as a present-day position"
+  ],
+  "what_it_does_not_supply": [
+    "What of the monument stood in 1871: Andreas (vol. 2, pp. 105-106) gives the burial in the tomb in 1868 and the unveiling in 1878"
+  ]
+}

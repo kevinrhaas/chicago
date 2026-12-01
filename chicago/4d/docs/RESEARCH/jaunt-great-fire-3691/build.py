@@ -219,6 +219,27 @@ def crowd(aid, watchers, fleers, seed):
     return cast
 
 
+def north_up_state(cast):
+    """T-3869: the North Side stop's words say the first of them "start away north up State Street";
+    the crowd() fleers came down the stand's line toward the river instead. Here they come out of
+    the houses east along Kinzie Street's south walk, go west to the corner and turn north up State
+    Street's east roadway edge, crossing the view from right to left and leaving it going north.
+    Only the fleers of this stop are re-routed; the watchers and every other stop are crowd()'s."""
+    out = []
+    flee = [c for c in cast if '_flee_' in c['extra']]
+    for i, c in enumerate(flee):
+        start = [round(868.0 + 7.5 * i, 2), round(266.6 + (0.9 if i % 2 else -0.9), 2)]
+        corner = [round(834.2 + (0.8 if i % 2 else -0.8), 2), round(270.0 + 0.6 * i, 2)]
+        end = [round(834.8 + (0.8 if i % 2 else -0.8), 2), round(338.0 + 4.0 * i, 2)]
+        for p in (start, corner, end):
+            assert clearance(p) >= 1.5, (c['extra'], p, round(clearance(p), 2))
+        beat = dict(c['beats'][0])
+        beat['walk'] = [corner, end]
+        out.append(c | {'at': start, 'heading': hd(start, corner), 'beats': [beat]})
+    rest = iter(out)
+    return [next(rest) if '_flee_' in c['extra'] else c for c in cast]
+
+
 # ── T-3814: the scenes round the goods ──────────────────────────────────────────────────────
 # The owner, 2026-11-27: "crowds running around existing buildings carrying things or dumping things
 # into wagons". What the accounts say people carried is the 'goods' claim; which of them carries
@@ -517,9 +538,9 @@ STOPS = [
               "wake to find themselves \"surrounded by fire.\" Half a mile away on the lake shore stands the one building that pumps "
               "the water for the whole city.",
          caption="North Side people woken by the glare come out half-dressed, and the first of them start away north up State Street with what they can carry.",
-         cast=lambda: crowd('fire_state_kinzie', [(6, -6, 'w'), (8, 0, 'm'), (6, 6, 'm'), (4, 9, 'c')],
+         cast=lambda: north_up_state(crowd('fire_state_kinzie', [(6, -6, 'w'), (8, 0, 'm'), (6, 6, 'm'), (4, 9, 'c')],
                             [(52, -6, -4, -20, 2, 'hurry', 'w', 'birdcage'), (50, 6, -6, 18, 3, 'hurry', 'm', 'featherbed'), (54, 0, -8, 4, 6, 'brisk', 'm', 'trunk'),
-                             (51, -10, -5, -14, 9, 'hurry', 'w', 'bundle', 'd'), (53, 3, -7, 10, 12, 'brisk', 'c', 'basket', 'd')], 6)),
+                             (51, -10, -5, -14, 9, 'hurry', 'w', 'bundle', 'd'), (53, 3, -7, 10, 12, 'brisk', 'c', 'basket', 'd')], 6))),
     dict(id='water-works', anchor='fire_water_works', date='1871-10-09', hour='03:20', hour_evidence=['waterworks'], since='Fifty minutes later',
          evidence=['waterworks', 'one-works', 'water-tower', 'tower-stands'],
          text="Twenty past three, Chicago Avenue at the lake shore. Here are the Water Works: the engine house, and a hundred and "

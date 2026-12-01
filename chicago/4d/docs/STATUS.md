@@ -60,6 +60,13 @@ skewed (17 stood up to 0.38 m on the walk; 79 added fronts, was 81) and its `--c
 it and `build_1871_directory_fronts.py` have measured rows in `tools/writer_inventory.json`. **Not lettered**:
 the Clinton and Mather drug store and rows: neither Edwards' 1871 directory nor his 1871 census directory
 lists a druggist or a numbered occupant there.
+## T-3866 — Living gardens, seasonal vines and coherent wind (29 November 2026)
+
+Existing kitchen gardens, fields and backyard crops join the same traveling gust as the trees, with rooted soil/supports and cheaper fine motion on Light. Grown trees use a consistent world wind direction despite their planting rotation and scale; attached wall vines retain their wall-clearance rule. Wild grape and creeper follow seasonal crown coverage rather than retaining July leaves and fruit. The accepted Wabansia doctor's garden receives declared reconstructed period crops, preserving existing gardens, fences and paths.
+
+The reported green globe at 1824 Prairie exposed a clipped shrub's opaque, flat-colored crown body in the wood mesh. Clipped ornamentals now use masked leaf sprays for that interior, retaining their supporting branches and clipped envelope. Their foliage shares the existing color/shadow, seasonal and fire/reset paths; close review of both actual shrubs across seasons and graphics tiers is required before merge.
+
+K13 conservatory foliage retains its indoor exposure through batching and stays free of outdoor winter snow; matching outdoor materials retain their season treatment. The [coverage dossier](RESEARCH/flora-living-3866/README.md) inventories all four supported years, including deadwood, horizon timber, tubs, turf and fire scorch, and records the missing Water Tower shrub beds, orchard growth, lawn/understory, architectural ivy, weather and close-detail gaps. Existing 1871 fire/rewind behavior, dated tree phenology, evergreen crowns, and seasonal ornamental recipes remain part of qualification. Complete original Native, published desktop/phone smoke, unchanged performance policies and source-bound walking-height review are required; the PR and evidence repository record their results. No claim of perfect detail or a completed period-photo placement audit is made.
 ## T-3863 — After the fire: a free roam through the burnt district, and 1871 Home's three roams together (29 November 2026)
 
 The owner, 2026-11-29: "add a post fire version of the roam also, allowing a wander though the burnt
@@ -84,6 +91,31 @@ The roam's sound is the 1871 sound thread's (T-3865), read from `api.postFire`.
 Left over: the bridges stand whole; the named buildings (the Court House among them) keep glazed windows;
 rubble, safes and the shanty are not solid; no engine at the coal heaps; no police or militia staged; no
 twisted iron or wire in the streets; the fire-night roam still draws the detailed fronts unburnt.
+
+## T-3869 — 1871 fire-night stops finished: fronts burn, St. Paul's by firelight, the North Side flight, the State Street viaduct (29 November 2026)
+
+- **Fronts burn.** The detailed street fronts round the stops (city-fronts.js, T-3686/T-3804/T-3843)
+  were merged meshes the fire never touched, so they stood clean over their burning stand-ins. Each
+  front now records its vertex ranges per cell buffer (`userData.ranges`), and city-fire.js binds
+  them like the far tier: charred (soot or char), glowing at its openings while it burns (the heat
+  rides in the vertex colour in steps of 4), weathered and ashen in the days after, its signs
+  burned away. Its cut is its stand-in's (T-3863 shells, T-3891 collapse): the front reads the
+  stand-in's collapse word in its vertex colour and its own place on the stand-in per vertex
+  (`aFireDetail`: the wall it fronts, its place along it, its height, the stand-in's seed), so
+  the same shader takes its cornice and mansard with the roof, brings it down section by section
+  where the wall behind it comes down, and empties its openings once cold.
+- **Fire light.** One directional light from the burning district (strength the sky glow's
+  `glowNear`, x night), and ember fires and a red char on a fallen named frame structure. The
+  church is down at the stop's hour by the account (Andreas p. 717), so it is its smouldering ruin
+  that is lit, not a standing church.
+- **North Side.** build.py `north_up_state` re-routes that stop's five fleers out of the houses on
+  Kinzie Street, round the corner and north up State Street. Chain re-run; check_fire_jaunt passes.
+- **Viaduct.** data/context/1871/viaducts_1871.json, viaduct-1871.js, mounted by city-context.js:
+  deck as sloped floor ribbons (createContextFloorIndex now takes `y1`), teams via
+  `roadHeight1871`, the track's corridor drops the two generic fronts across it. The North Side
+  stand is unchanged in plan and now stands on the ramp, about 2.6 m up.
+- Not done: the viaduct does not burn on the fire clock (Tree found the bridge "burning in spots");
+  Sheahan and Upton call Wright's stable brick, T-3846 built it frame.
 
 ## T-3740 / T-3833–T-3835 — Trees: clear approaches and continuous seasons (28 November 2026)
 
@@ -127,6 +159,30 @@ McVicker's 1.329M → 1.169M (dev had grown 72k since T-3804's 1.257M; the ceili
 draw calls rise by 13 to 221 a stop (McVicker's 295 → 516) against the 7,800 budget.
 The side walls add about 21k visible triangles at McVicker's on light, and some 200k across the rings on
 the full and balanced tiers (desktop, full, with a first 640 m split: every stand read 170k to 370k lower).
+
+## T-3868 — 1871 horse cars finished: crews drawn, the pole at the yoke, one car on a stub, Sedgwick and Cottage Grove (29 November 2026)
+
+T-3844's leftovers, at the owner's word ("Ok fix them then"). **Crews**: the drivers and conductors
+were never drawn because their figures were on the `auto` level policy: a figure with no level drawn
+yet asks for a new one at each 8/20/45 m band crossing and lets the awaited one go (its source thrown
+away with its last user), so on a moving car the load never finished. They are now on a fixed level,
+as the driven wagons' teamsters and the rider are: the coarse one (3), stepped to the near one (1 on
+full, 2 otherwise) inside 25 m of the eye and back past 35 m, and only once the level last asked for is
+drawn, so a figure never gives up a level on its way. The driver wears one of
+ten 1871 working men's carded dresses (shirt, vest, soft felt hat or cap) on the town's 1835 working
+body, the conductor one of ten tradesmen's (dark sack coat, waistcoat, round felt hat) on its 1904
+body, picked per car (`crew` in the lay). **Pole**: it ends at a neck yoke slung between the two
+collars' throats. **Stubs**: a double line's stub holds one car (`service.stub`); where the layover
+would outrun the headway the car waits 27 m back, clear of the crossover, and stands only as long as
+the next car allows (State at Lake: wait 34 s, stand 30 s); the test runs a whole period of every
+double line, no footprints overlapping, never two cars at a stub. **Streets**: Mitchell's 1870 map
+prints the railway on Sedgwick Street (Division to North Avenue) and on Cottage Grove Avenue
+(Twenty-second to Thirty-first); the plan carries both as `overlay` streets, laid by
+`city_1871_emit.py` after the blocks and trees (86 lots and four context trees on their courses go;
+the older streets keep their segments, so street trees and furniture are unchanged), and the
+Sedgwick and Cottage Grove lines run on them. The Board of Public Works' Sedgwick stretches are now
+located and wood-block paved, and the principal-thoroughfare fill shifts about 1.4 km to keep the
+divisions' figures. Liberty `L-1871-horse-railways-3868`.
 
 ## T-3844 — The 1871 horse railways finished: bridles, single lines, the horse path, warped rails (28 November 2026)
 
@@ -28331,6 +28387,17 @@ The existing Charles1904 coat is the only proposed visible adoption. Four valida
 **Farm box qualified.** `farm-box-master/QUALIFICATION.json` holds the matched views, ground and tree clearance (1812 routes: no trunk within 60 m of the fort loop, 33.6 m at the nearest on the shore road; 1835 stands: none within 30 m, 4.1 m), the levels and their costs; `check_farm_box_master.py` now ties `photographic_acceptance` to it.
 **Measured in the published site, swiftshader, same pose before/after** (frames also hold moving people): 1904 desktop quarter 1,054 → 1,052 draws; 1904 phone 480 → 491 draws, 731k → 666k triangles; 1835 desktop Wolf Point 825 → 844 draws, 1.08M → 1.15M triangles; 1835 phone 612 → 610 draws. **Not measured here:** the resident-memory gate (`measure_memory.mjs`) was not re-run in this container; the parked layer does not load at spawn. Pictures: kevinrhaas/chicago-evidence `evidence/T-3558-wagons-brougham-2026-11-17/`.
 
+
+### T-3902–T-3905 — Human expressions, carrying hands, turn contact and scalp continuity (30 November 2026)
+
+The owner-authorized parallel pass adds coordinated facial action fields with subtle greeting smiles, a carrying-thumb contact arc, local finger hinges for seated drivers, and world-oriented planted shoes during turns. A shared per-layer pool bounds additional expression shape memory at 32 MiB/four heads on Full and 16 MiB/two heads on Balanced; Light adds none. The byte bound includes both CPU shape arrays/staging and the padded native GPU morph texture, and can admit fewer than the head limit. Builds use the existing sliced queue and native shader preparation. Neutral returns to the original face; complete natural blinks and speech remain authoritative. Hidden, far, transferred, re-levelled and disposed actors release expression residency.
+
+The short04 hair correction follows the surface-ID diagnosis: the sampled apparent scalp holes contained zero skin pixels and instead showed pale cards over a near-black cap. Match that undercoat to the existing strand palette while preserving masks, fringe, bald cuts, explicit tints and authored photographic heads. Do not describe this as filling exposed skin. All poses and rendering responses are declared reconstructions in the four corresponding LIBERTIES entries.
+
+The integrated focused CPU and actual HumanActor browser checks pass, including complete blinks, zero-delta holds, level changes, greeting coordination, draw counts and reservation cleanup. Matched component views also show expressions on Sarah and Dorothy, bounded driver/carrying finger contacts, reduced scalp checker contrast and reduced planted-shoe turning scrub. Those component captures are not a published-city or physical-GPU qualification. Full project/preflight and published desktop/phone results belong to the grouped PR's final evidence. This pass does not claim movie-perfect anatomy, captured historical moods or completion of T-3553's photo input command/page and physical-GPU crowd timing. PR #2495's earlier photo/eyelid work remains a separate merge handoff.
+
+
+The actual fitted driver probe measures a 76,356-byte private skin index on CPU and GPU, with no copied vertex or morph arrays. First preparation happens before the body is drawn and uses one native 1,572,864-byte body morph texture. Rendering the restored body between undo and redo can retain its baseline morph texture alongside the wrapper's texture, plus matching CPU staging, until teardown; this is a measured Three.js geometry-cache cost, not zero additional residency. Undo now disposes the livery's own 4,096-byte bone texture exactly once while preserving the body's texture. Native probe counts return to the same eight textures after both undo cycles, with zero page errors. These are component measurements on the LOD0 fitted driver, not physical-GPU timing or a whole-city memory qualification.
 ### 2026-11-29 — T-3864 shared facial-hair balance and eyelid thickness
 
 Photographed moustaches and beards now use smooth, balanced envelopes in the native mouth frame, with bounded edge variation, mouth/lip clearance and directional fine detail. McKinlock and Charles retain the owner-preferred viewer-right coarse guide. Explicitly reviewed colour-library facial hair keeps its actual pigments and grey/stubble detail; sources, head fits and labels remain intact. Procedural moustaches, beards and sideburns pair roots on the two real cheek surfaces, keep fine strand differences and retain the previous per-style card ceiling. Eyelid outer rims no longer rotate through the lower lid during closure; original rest geometry, morph slots and texture sizes remain exact. Reviewed photo hair has a bounded near-only strand layer following the same UV envelope, with a CPU bit mask, its own hair palette and all triangles charged to shared admission; Light keeps the photographic undercoat. Pale-strand sky fill matches the skin through the shared r185 environment bridge; no per-person environment texture is allocated.

@@ -21,8 +21,11 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-3896: the North Division's platted streets replant its blocks (3543 -> 3440 context trees,
 // 6693 -> 6698 street trees); every street tree outside it keeps its place, its number moved on
 // by the North Side's walks sorting in among the others (.01161/.01162 are now .01167/.01168).
-assert.equal(doc.trees.length,3440,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,6698,'the current street planting is preserved');
+// T-3888: 20 trees planted by hand on the University's grounds (plan.json hand_trees), and two
+// street trees kept off the new landmarks' grounds and fronts (3440 -> 3460, 6698 -> 6696).
+// T-3868: the two context trees standing on Cottage Grove Avenue's course are left out (3460 -> 3458).
+assert.equal(doc.trees.length,3458,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,6696,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.

@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
+import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 import { createJaunts, stopPeople, localsStop } from '../renderers/web/js/jaunts.js';
 
 const fixture = id => JSON.parse(fs.readFileSync(new URL(`../data/jaunts/_fixtures/fixture-${id}.json`, import.meta.url)));
@@ -113,23 +114,25 @@ const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
   : new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href);
 const source = fs.readFileSync(new URL('../renderers/web/js/humans.js', import.meta.url), 'utf8');
+const { humanHoldsEye } = expressionTestScope(source, THREE);
 const start = source.indexOf('export function createHumanLayer('), stop = source.indexOf('\n/**\n * THE SCENE PATH.', start);
 assert.ok(start >= 0 && stop > start, 'humans.js: createHumanLayer');
 const updates = new Map();
 class LayerActor {
-  constructor({ instance: inst, identity, person, hairBudget = null }) {
+  constructor({ instance: inst, identity, person, hairBudget = null, expressionPool = null }) {
     Object.assign(this, { instance: inst, identity, person, id: inst.id, personId: inst.person_id, recheck: 1,
       root: new THREE.Group(), proxy: new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1)), body: {}, inRange: true, e: 0, n: 0 });
     this.proxy.userData.actor = this;
     this.root.add(this.proxy);
     this.hairBudget = hairBudget;
+    this.emotion = createHumanExpression({ id: this.id, scene: this.root, pool: expressionPool ?? createExpressionPool() });
     hairBudget?.register(this);
   }
   update() { updates.set(this.id, (updates.get(this.id) ?? 0) + 1); this.root.visible = !!this.inRange; }
-  dispose() { this.hairBudget?.unregister(this); this.root.removeFromParent(); }
+  dispose() { this.emotion.dispose(); this.hairBudget?.unregister(this); this.root.removeFromParent(); }
 }
-const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget',
-  `${source.slice(start, stop).replace(/^export /gm, '')}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget);
+const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'DRAW_M', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
+  `${source.slice(start, stop).replace(/^export /gm, '')}\nreturn createHumanLayer;`)(THREE, LayerActor, () => ({}), () => null, { full: [0] }, 140, HairBudget, createExpressionPool, humanHoldsEye);
 const layer = createLayer({ assets: {} });
 const soldier = layer.add({ id: 'hi_soldier', person_id: 'p_soldier', interaction: { selectable: true, radius_m: 3 } }, { person: { id: 'p_soldier' } });
 const peck = layer.add({ id: 'hi_peck', person_id: 'p_peck', interaction: { selectable: true, radius_m: 3 } }, { person: { id: 'p_peck' } });

@@ -1683,6 +1683,14 @@
   "merchants_insurance_building_1871": {
    "fate": "walls_stand",
    "note": "Colbert and Chamberlin pp. 207-208: its telegraph operators left as the Court House was attacked; Andreas vol. 2 p. 721 (quoting): powder in its basement failed to stop the fire. The stone walls are taken to stand, as LaSalle Street's did. The fire map's own hour for the corner (01:17) fits."
+  },
+  "rush_medical_college_1871": {
+   "fate": "walls_stand",
+   "note": "Andreas's engraving 'Ruins, Rush Medical College' shows its brick walls standing after the fire."
+  },
+  "chicago_historical_society_1871": {
+   "fate": "walls_stand",
+   "note": "'The building was razed to the ground' (Andreas p. 514), yet his engraving of its ruins shows the basement's walls and one tall gable wall standing."
   }
  },
  "model": {

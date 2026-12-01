@@ -1,4 +1,103 @@
 export const CHANGELOG = [ // newest first
+  { v: 3439, ts: '2026-12-01T00:54:09.284Z', date: 'Nov 30, 2026, 6:54 PM CT', title: 'More natural faces, hands, footsteps and hair', kind: 'feature',
+    items: [
+      'Nearby greetings gain a restrained smile, with coordinated brows, cheeks and mouth for other expressions.',
+      'Carrying thumbs and drivers’ fingers bend more naturally; planted shoes keep their direction through turns.',
+      'Short hairstyles blend their scalp undercoat with their existing strand colour.',
+    ] },
+  { v: 3438, ts: '2026-11-30T23:47:36.253Z', date: 'Nov 30, 2026, 5:47 PM CT', title: 'Console: Live, Dev or Both', kind: 'feature',
+    items: [
+      'A switch at the top of the console shows the live site\'s numbers, the dev preview\'s, or both.',
+      'Each visit now records which site it came from.',
+    ] },
+  { v: 3437, ts: '2026-11-30T22:36:40.133Z', date: 'Nov 30, 2026, 4:36 PM CT', title: 'Cloud play has a second cloud to draw on', kind: 'improvement',
+    items: [
+      'When no Google graphics machine is free near Chicago, play starts on one in Ohio instead.',
+      'Two players can now be in the cloud at once.',
+    ] },
+  { v: 3436, ts: '2026-11-30T21:00:27.892Z', date: 'Nov 30, 2026, 3:00 PM CT', title: 'Google sign-in names chicago.polecat.live', kind: 'improvement',
+    items: [
+      'Signing in with Google or Microsoft now happens on chicago.polecat.live, not a firebaseapp.com project address.',
+      'Sign-in is also steadier in Safari and on iPhones.',
+    ] },
+  { v: 3435, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: '1871: a real ballpark, its depot yard, the old University', kind: 'add',
+    items: [
+      'The White Stockings\' ballpark has its board fence, grandstand, seats, scoreboard, painted ads and a diamond you can see.',
+      'The depot yard beside it has fences, back lanes, paths, coal, a water tank, platforms and the train shed\'s three arches.',
+      'The old University, Rush Medical College and the Historical Society are built from their photographs and engravings.',
+    ] },
+  { v: 3434, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: '1871 lumber district slips cut into the river bank', kind: 'improvement',
+    items: [
+      'West of Halsted, the six slips Mitchell\'s 1870 map names run as water from the South Branch into the lumber district.',
+      'The lumber yards stand along the slips\' banks, and the district\'s card names them and their sources.',
+    ] },
+  { v: 3433, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: '1871 fire night: street fronts burn, State Street viaduct drawn', kind: 'improvement',
+    items: [
+      'Every street front round the Great Fire stops now burns on the fire\'s clock and stands as a blackened shell.',
+      'St. Paul\'s ruins glow at half past ten, lit by the fire; the North Side crowd flees north up State Street.',
+      'The timber State Street viaduct climbs from the bridge over the railway track and comes down beside Wright\'s stable.',
+    ] },
+  { v: 3432, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: '1871 horse cars: crews aboard, Sedgwick and Cottage Grove lines', kind: 'feature',
+    items: [
+      'Drivers hold the reins on the front platform and conductors ride the back, dressed as the town\'s working men.',
+      'At the State Street stub a following car now waits its turn; the pole ends at the yoke.',
+      'Cars run up Sedgwick Street and down Cottage Grove Avenue, both read from Mitchell\'s 1870 map.',
+    ] },
+  { v: 3431, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: 'Gardens breathe with the wind through the seasons', kind: 'improvement',
+    items: [
+      'Garden crops and backyard rows bend with the trees in the shared gust, with quieter motion on Light.',
+      'Wild vines follow the seasons; clipped evergreens gain leafy interiors instead of solid green bodies.',
+      'The doctor’s Wabansia garden grows period crops; conservatory plants stay green under glass in winter.',
+    ] },
+  { v: 3430, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: 'Second Presbyterian\'s side and hall built from their drawings', kind: 'feature',
+    items: [
+      'The 20th Street side now has its buttressed bays, pointed windows and clerestory under the roof.',
+      'The parish hall\'s gable gains its rose window, lancets, pinnacles and tall chimney.',
+    ] },
+  { v: 3429, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: '217 East Twentieth\'s side windows follow its photographs', kind: 'improvement',
+    items: [
+      'The flank\'s window column is broader, and its ground-floor light is round-headed as in the 2009 photographs.',
+      'The flank gable and the corner oriel\'s full height are still to come.',
+    ] },
+  { v: 3428, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: 'The garage on the 21st Street corner behind 2101 Prairie', kind: 'feature',
+    items: [
+      'The brick building behind 2101 Prairie stands on the alley as the 1911 map draws it, its gable facing 21st Street.',
+      'Two carriage doors, a loft hatch and the marked window; its one-storey south end runs on to 2109\'s stable.',
+    ] },
+  { v: 3427, ts: '2026-11-30T19:43:26.225Z', date: 'Nov 30, 2026, 1:43 PM CT', title: 'The stone-fronted alley building behind 2120 Prairie', kind: 'feature',
+    items: [
+      'Behind 2120 Prairie stands the two-storey brick building on the alley that the 1911 fire-insurance map draws, at its full size.',
+      'Its face toward the house is stone, as the map colours it. Fire walls close both ends; stable windows sit where the map marks them.',
+    ] },
+  { v: 3426, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'Nightly backups, safe imports and a weekly report', kind: 'feature',
+    items: [
+      'Every collection is backed up each night, locked, and listed in the console with its size.',
+      'Admins can bring in a list of people with rights after a dry run; an import never removes anyone.',
+      'A Reports page and a Monday email show new people, entries, cloud play, returning visitors and busy hours.',
+    ] },
+  { v: 3425, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'Console: cloud machines, monthly costs and the key register', kind: 'feature',
+    items: [
+      'Admins see every cloud machine, stop one or all, and hear by email within minutes when one dies mid-session.',
+      'Spend by month puts cloud play beside music, voices, mail and hosting.',
+      'A register of keys and accounts, names and dates only, warns before one expires.',
+    ] },
+  { v: 3424, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'Console can block an address and delete a person\'s data', kind: 'feature',
+    items: [
+      'A blocked address cannot enter any year or start a cloud machine.',
+      'The owner can delete everything kept on one person and set how long reports are kept.',
+      'New support and viewer roles, and an audit log of every change.',
+    ] },
+  { v: 3423, ts: '2026-11-30T19:32:44.268Z', date: 'Nov 30, 2026, 1:32 PM CT', title: 'The visitors page is now a management console', kind: 'feature',
+    items: [
+      'Admins get one console: overview, people and rights, the cloud waitlist, cloud play, inbox, health and export.',
+      'Every change asks first, and later phases add blocking, costs, keys, backups and reports.',
+    ] },
+  { v: 3422, ts: '2026-11-30T19:07:53.694Z', date: 'Nov 30, 2026, 1:07 PM CT', title: 'Window mode walks with you on the street', kind: 'improvement',
+    items: [
+      'Holding a phone or iPad up, your steps now walk you through the town smoothly instead of jumping every few metres.',
+      'Tap a person or a house in the window to open their card.',
+      'A Recenter key lines the view back up with the compass and your GPS.',
+    ] },
   { v: 3421, ts: '2026-11-30T18:18:51.433Z', date: 'Nov 30, 2026, 12:18 PM CT', title: 'Every year link on the website opens the launch screen', kind: 'change',
     items: [
       'The website\'s year tiles and Go to buttons now open the launch screen with that year already chosen.',

@@ -7040,3 +7040,13 @@ Owner-requested implementation: balanced photographed moustache/beard envelopes,
 ### T-3881 — Moderate photo skin and join exposed-skin tone
 
 Owner-requested shared correction for Arthur George Parker's mottled face and differently coloured neck: moderate fictional-adult skin pigment, protect facial features/facial hair, and carry each colour reference's own complexion through the native neck, ears and hands and unpictured tile margins. Preserve original references, identity/head fits, selection-tone anchors, child treatment and Light/page/geometry limits. Complete current-source qualification, actual app review and dev verification accompany T-3864 in the same PR; see STATUS and L-photo-skin-continuity-3881.
+
+
+## T-3866 - Living flora coverage and first integration (2026-11-29)
+
+Owner-requested garden, wind and seasonal-vine implementation, continuing merged PR #2443. The coverage inventory, condition boundaries, graphics behavior, evidence requirements and remaining realism gaps are recorded in docs/RESEARCH/flora-living-3866/README.md. Ticket state remains in the separate canonical tickets repository. The bounded K13 indoor-foliage snow defect is included in this batch. Next planting work starts with a period-picture reading for Water Tower shrub beds; orchard blossom/fruit, stable short turf/lawns, old wild heads, baked ivy/rail tufts and broader exposure/weather treatment remain explicit follow-ups.
+
+
+### T-3902–T-3905 — First human presence pass (30 November 2026)
+
+The owner-authorized group adds restrained greeting smiles and coordinated expression controls; carrying-thumb and seated-finger contacts; planted-shoe direction through turns; and consistent scalp/strand pigment. Keep exact neutral likeness, full blinks, existing identities and the low-power floor. Additional expression memory is lazy and bounded per layer; Light allocates no new expression shapes. Record invented poses and pigment responses as reconstruction, with actual CPU/GPU residency accounting and matched runtime evidence. The grouped PR carries full project and published desktop/phone validation. Further anatomical refinement, reference-calibrated expression shapes and physical-GPU crowd timing remain distinct from this bounded pass.

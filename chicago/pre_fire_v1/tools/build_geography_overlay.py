@@ -68,6 +68,9 @@ def build(plan_path: Path) -> str:
             features.append(("waterway", record["id"], record.get("name", record["id"].replace("_", " ")), record["source_pixels"], False))
         else:
             omitted.append(record.get("name", record["id"].replace("_", " ")))
+    # T-3880: the lumber district's slips, read as centrelines like the rivers.
+    for record in plan.get("slips", []):
+        features.append(("waterway", record["id"], record["name"], record["source_pixels"], False))
     features.append(("coast", "outer_shoreline", "Outer shoreline / lake edge", plan["shoreline_source_pixels"], False))
     for key, kind in [("water_polygons", "lagoon"), ("parks", "park")]:
         for record in plan[key]:

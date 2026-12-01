@@ -1135,9 +1135,9 @@
     },
     {
       "id": "house_2101_prairie_coach_house",
-      "name": "2101 S. Prairie Avenue — the alley building of the house at 2101 (district draft; refined by T-1938)",
+      "name": "2101 Prairie Avenue: the brick garage on the alley at the 21st Street corner with its one-storey south end, K12",
       "sidecar": "sidecars/1904/house_2101_prairie_coach_house.json",
-      "asset": "gltf/house_2101_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2101_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2106_calumet",
@@ -1207,9 +1207,9 @@
     },
     {
       "id": "house_2120_prairie_coach_house",
-      "name": "2120 S. Prairie Avenue — the alley building of the house at 2120 (district draft; refined by T-1937)",
+      "name": "2120 Prairie Avenue: the brick alley building with a stone front toward the house, K12",
       "sidecar": "sidecars/1904/house_2120_prairie_coach_house.json",
-      "asset": "gltf/house_2120_prairie_coach_house__draft_1904.glb"
+      "asset": "gltf/house_2120_prairie_coach_house__as_standing_1904.glb"
     },
     {
       "id": "house_2123_prairie",
@@ -1757,6 +1757,7 @@
     "chappel_infant_school",
     "chicago_american_office",
     "chicago_democrat_office",
+    "chicago_historical_society_1871",
     "chicago_lighthouse_1832",
     "chicago_lighthouse_keepers_quarters",
     "chicago_pumping_station_1871",
@@ -2580,6 +2581,7 @@
     "robert_kinzie_store",
     "robinson_caldwell_cabins",
     "roelle_works_1871",
+    "rush_medical_college_1871",
     "sauganash_hotel",
     "sauganash_hotel_stable",
     "sherman_house_1871",
@@ -2603,6 +2605,8 @@
     "tremont_house_1871",
     "tremont_house_1_stable",
     "tribune_building_1871",
+    "university_grounds_1871",
+    "university_of_chicago_1871",
     "wabansia_doctors_barn",
     "wabansia_doctors_house",
     "walker_meeting_house",
@@ -2612,6 +2616,7 @@
     "west_approach_wagon_camp",
     "western_hotel",
     "western_hotel_stable",
+    "white_stockings_ball_grounds_1871",
     "wolf_point_tavern",
     "wolf_point_tavern_stable",
     "wolf_point_trading_camp",

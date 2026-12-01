@@ -23,6 +23,21 @@ export const GUST = Object.freeze({
   swells: Object.freeze([[48, 0.5, 0], [30, 0.3, 1.7], [20, 0.2, 4.1]]),
 });
 
+/** The same compass vector in the renderer's east/up/minus-north coordinates. */
+export const WIND_SCENE = Object.freeze([GUST.dir[0], 0, -GUST.dir[1]]);
+
+/** Convert a world displacement to an orthogonal, possibly scaled plant frame.
+ *  Batched and instanced planting matrices contain translation, yaw and scale,
+ *  never shear. Dividing by each column's squared length preserves metres and
+ *  compass direction even when a crown is widened independently of its height. */
+export const WIND_FRAME_GLSL = `
+const vec2 chiWindDirection = vec2(${WIND_SCENE[0].toFixed(6)}, ${WIND_SCENE[2].toFixed(6)});
+vec3 chiWindToLocal(vec3 delta, mat3 frame) {
+  return vec3(dot(delta, frame[0]), dot(delta, frame[1]), dot(delta, frame[2]))
+    / max(vec3(dot(frame[0], frame[0]), dot(frame[1], frame[1]), dot(frame[2], frame[2])), vec3(1e-8));
+}
+`;
+
 const TAU = Math.PI * 2;
 let clock = 0;
 

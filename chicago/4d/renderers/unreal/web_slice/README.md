@@ -1,0 +1,62 @@
+# Web slice → Unreal
+
+The native preview one directory up (`../build_mac.py`) imports the committed
+Blender GLBs: terrain and structures. Everything else a visitor sees in the web
+renderer (streets, plank walks, fences, yards, gardens, signs, trees, flora,
+boats, people, horses and carriages) is drawn by the browser at load and has
+never had a portable form. This directory gives it one, following
+[GLB-CONTRACT § Layers drawn at load](../../../docs/GLB-CONTRACT.md): the code that
+draws a layer is the code that exports it.
+
+1. **`export_web_slice.mjs`** opens the web renderer in Playwright Chromium, enters
+   the town as a visitor does, waits for it to settle, saves the web still
+   (`web.jpg`) and walks the live THREE scene. Every visible mesh, instanced mesh,
+   batched mesh and skinned figure is baked to world space, cropped to a square
+   slice by triangle centroid, merged per material and written as one GLB per
+   top-level layer, with `export.json` (source version, year, slice, camera pose,
+   sun, per-layer counts, and what glTF could not carry). Textures are read back
+   through the page's own renderer, so compressed and released images come out
+   as the pixels a visitor sees. The ground, which the web colours in its shader,
+   is baked from straight above into one texture over the slice (colour divided
+   by the light a white ground receives, so the sun is not baked in).
+2. **`import_web_slice.py`** (editor commandlet) imports every GLB with Interchange
+   into a new level at the origin, then places the sun, sky, haze and a camera at
+   the web still's pose.
+3. **`materials.py`** (a second commandlet pass) re-parents every imported glTF
+   material instance onto `M_WebSlice_*` masters that keep Interchange's parameter
+   names but multiply in the vertex colour, which Interchange's own glTF materials
+   ignore and the web town is largely coloured by.
+4. **`make_shot.py`** builds a one-frame level sequence on that camera and a Movie
+   Render Queue config; `run_slice.py` renders it in `-game` mode to `unreal.png`
+   (MRQ waits for shaders and texture streaming; the editor window is never opened).
+5. **`run_slice.py`** runs 2 to 4 against a blueprint-only project (no Xcode build);
+   **`compose_pair.py`** puts the web still and the Unreal frame side by side.
+
+Rendering needs Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`,
+about 840 MB; Xcode 27.2 no longer ships it).
+
+```sh
+node export_web_slice.mjs --year 1904 --half 200 --out ~/Chicago4D/web-slices/1904-spawn \
+  --url https://dev.chicago.polecat.live/4d/dev/
+python3 run_slice.py --engine '/Users/Shared/Epic Games/UE_5.8' \
+  --project-dir ~/Chicago4D/unreal-web-slice --slice-dir ~/Chicago4D/web-slices/1904-spawn
+python3 compose_pair.py ~/Chicago4D/web-slices/1904-spawn
+```
+
+`--url` can be the dev preview or a local `publish.sh` site; the stamp records
+the renderer version either way. `?keep-geometry=1&residency=0` are added so the
+page keeps CPU copies of geometry and full-resolution textures.
+
+## What a slice does not carry yet
+
+- Shader patches other than the ground's (street wear, plank grain, wind) are
+  named in the stamp's `unsupported`, not baked. The ground bake keeps the finer
+  of the near tiles and the far base and drops the other where both overlap.
+- Figures, horses and swaying plants are frozen at the pose they held at export.
+- Instances are baked into merged meshes. Unreal's glTF reader has no
+  `EXT_mesh_gpu_instancing`, so the next step for trees, flora and crowds is a
+  prototype mesh plus an instance list that becomes instanced static meshes.
+- No collision beyond terrain and streets, no walker, no cards or provenance UI.
+  Those stay with the native app and the PARITY.md rows.
+- No human figure is generated here: figures come from the portable-humans
+  pipeline the web renderer already draws, under AGENTS.md's 2026-10-16 ruling.

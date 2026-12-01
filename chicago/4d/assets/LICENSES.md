@@ -3721,3 +3721,38 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_portrait.j
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.jpg
 humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 ```
+
+## 1871 landmark painted sheets (T-3888)
+
+`textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.jpg` and its layout record `textures/landmark_1871_sheets/white_stockings_ball_grounds_1871.json`: original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/white_stockings_ball_grounds_1871.json` (the ball grounds' fascia, entrance board, scoreboard and advertisers' boards). Lettering in a system font and flat paint; no third-party image pixels are embedded or sampled. The firms named on the boards are read from the 1871 city directory; that they advertised at the ball grounds is reconstructed (L-1871-birdseye-edges-3888).
+
+## CC0 photo-scanned ground sets — `textures/cc0_ambientcg/`
+
+Four 2K sets from ambientCG, downloaded 2026-11-30 with the owner's approval for the Unreal
+target (T-3907). `textures/cc0_ambientcg/README.md` lists them and the role each plays.
+**Not published**: `tools/publish.sh` copies named files and `assets/web/*.glb` and does not
+read this directory; the web renderer never loads it.
+
+| item | licence | cleared for | NOT cleared for |
+|---|---|---|---|
+| `textures/cc0_ambientcg/**` — [Grass004](https://ambientcg.com/view?id=Grass004), [Grass005](https://ambientcg.com/view?id=Grass005), [Ground080](https://ambientcg.com/view?id=Ground080), [Ground102](https://ambientcg.com/view?id=Ground102), ambientCG | **CC0 1.0** (public domain dedication; no attribution required, credited here anyway) | Use, modification and redistribution, including the re-encoded maps and the packed ORM written from them | **Being described as evidence.** They are modern photographs of modern ground, a surface finish for the engine; no confidence tier rises because of them. |
+
+```
+textures/cc0_ambientcg/README.md
+textures/cc0_ambientcg/Grass004/Grass004_basecolor.jpg
+textures/cc0_ambientcg/Grass004/Grass004_normal_dx.jpg
+textures/cc0_ambientcg/Grass004/Grass004_orm.jpg
+textures/cc0_ambientcg/Grass004/material.json
+textures/cc0_ambientcg/Grass005/Grass005_basecolor.jpg
+textures/cc0_ambientcg/Grass005/Grass005_normal_dx.jpg
+textures/cc0_ambientcg/Grass005/Grass005_orm.jpg
+textures/cc0_ambientcg/Grass005/material.json
+textures/cc0_ambientcg/Ground080/Ground080_basecolor.jpg
+textures/cc0_ambientcg/Ground080/Ground080_normal_dx.jpg
+textures/cc0_ambientcg/Ground080/Ground080_orm.jpg
+textures/cc0_ambientcg/Ground080/material.json
+textures/cc0_ambientcg/Ground102/Ground102_basecolor.jpg
+textures/cc0_ambientcg/Ground102/Ground102_normal_dx.jpg
+textures/cc0_ambientcg/Ground102/Ground102_orm.jpg
+textures/cc0_ambientcg/Ground102/material.json
+```

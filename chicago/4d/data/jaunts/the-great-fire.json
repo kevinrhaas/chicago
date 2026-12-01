@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_version": 5,
+  "content_version": 6,
   "category": "The Great Fire",
   "menu_group": "Stories",
   "menu_rank": 1,
@@ -1523,21 +1523,21 @@
             "dress": "reynolds_mary_1904_maid",
             "name": "A woman getting away (unnamed)",
             "at": [
-              833.41,
-              244.29
+              868.0,
+              265.7
             ],
-            "heading": 224.2,
+            "heading": 277.1,
             "beats": [
               {
                 "t": 2,
                 "walk": [
                   [
-                    822.22,
-                    234.94
+                    833.4,
+                    270.0
                   ],
                   [
-                    813.01,
-                    223.34
+                    834.0,
+                    338.0
                   ]
                 ],
                 "pace": "hurry"
@@ -1550,21 +1550,21 @@
             "dress": "anonymous_working_driver_1904",
             "name": "A man getting away (unnamed)",
             "at": [
-              833.22,
-              238.49
+              875.5,
+              267.5
             ],
-            "heading": 220.9,
+            "heading": 274.4,
             "beats": [
               {
                 "t": 3,
                 "walk": [
                   [
-                    825.9,
-                    227.78
+                    835.0,
+                    270.6
                   ],
                   [
-                    816.6,
-                    219.31
+                    835.6,
+                    342.0
                   ]
                 ],
                 "pace": "hurry"
@@ -1577,21 +1577,21 @@
             "dress": "bardwell_otis_1835",
             "name": "A man getting away (unnamed)",
             "at": [
-              833.31,
-              241.39
+              883.0,
+              265.7
             ],
-            "heading": 225.8,
+            "heading": 276.3,
             "beats": [
               {
                 "t": 6,
                 "walk": [
                   [
-                    822.56,
-                    233.04
+                    833.4,
+                    271.2
                   ],
                   [
-                    813.81,
-                    222.45
+                    834.0,
+                    346.0
                   ]
                 ],
                 "pace": "brisk"
@@ -1604,21 +1604,21 @@
             "dress": "reynolds_mary_1904_maid",
             "name": "A woman getting away (unnamed)",
             "at": [
-              833.23,
-              246.0
+              890.5,
+              267.5
             ],
-            "heading": 221.7,
+            "heading": 274.4,
             "beats": [
               {
                 "t": 9,
                 "walk": [
                   [
-                    824.12,
-                    233.55
+                    835.0,
+                    271.8
                   ],
                   [
-                    813.01,
-                    223.34
+                    835.6,
+                    350.0
                   ]
                 ],
                 "pace": "hurry"
@@ -1632,21 +1632,21 @@
             "dress": "child_girl_1904",
             "name": "A child getting away (unnamed)",
             "at": [
-              833.26,
-              239.94
+              898.0,
+              265.7
             ],
-            "heading": 224.1,
+            "heading": 275.9,
             "beats": [
               {
                 "t": 12,
                 "walk": [
                   [
-                    823.14,
-                    231.64
+                    833.4,
+                    272.4
                   ],
                   [
-                    815.0,
-                    221.1
+                    834.0,
+                    354.0
                   ]
                 ],
                 "pace": "brisk"
