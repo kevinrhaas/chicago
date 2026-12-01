@@ -1,0 +1,37 @@
+{
+  "structure_id": "washington_block_west_of_wabash_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/washington_block_west_of_wabash_1871__block_1865_1871.glb",
+  "glb_sha256": "afef4d0f8b247944e75e0a204b6a31dbfdaa73a6c4bca94e1ff6bd154e32d25a",
+  "camera_sha256": "6d7d68e43c7884e14c5d76962101fd5c24334e8ea4d7050a6b230a05470db899",
+  "photo_sha256": "38076cf83c33d90e23fe1ed1504248803f5821a4d2ef15aaf5d3d5d090c4babf",
+  "side_by_side": "docs/RESEARCH/photo-match/washington_block_west_of_wabash_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The block's east end at x 78, its last bay, the two upper storeys' windows, the deep cornice and its end, and the ground storey's awning, as the photograph shows them at its left edge",
+      "status": "fixed"
+    },
+    {
+      "what": "The east end moved 0.7 m east, the cornice's projection cut to 0.5 m, and the low shop front against the east end added",
+      "status": "fixed"
+    },
+    {
+      "what": "The DENTAL board and the low shop's FLORIST board, both hung out square to the street and read face-on, now built at the size and height the camera gives them (0.8 by 0.77 m at 5.6-6.3 m; 1.05 by 0.73 m at 2.9-3.7 m)",
+      "status": "fixed"
+    },
+    {
+      "what": "The lines of lettering above and below DENTAL, and the small line over FLORIST, are too blurred to read and are left blank",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The awning is drawn at the generator's fixed pitch; in the photograph its top against the wall runs into the pale band over the shop front and cannot be told apart from it, so whether it meets the wall higher cannot be read",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The block's west part, its depth and the rest of its front are out of the picture and reconstructed",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

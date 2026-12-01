@@ -90,8 +90,9 @@ def _lettered(b, ppm, rng):
     _weather(im, rng, round(b.get("seams_m", 0) * ppm), ground)
     d = ImageDraw.Draw(im)
     letter, shade = _rgb(b["letter"]), _rgb(b.get("shade", b["letter"]))
-    # a painted border, a finger's width in from the edge
-    m = max(2, round(0.08 * ppm))
+    # a painted border, a finger's width in from the edge; a shallow fascia board (T-3919,
+    # a shop's name over its window) sets its own `margin_m` so the letters fill its height
+    m = max(2, round(b.get("margin_m", 0.08) * ppm))
     if h > 0.6 * ppm:
         d.rectangle([m, m, w - 1 - m, h - 1 - m], outline=letter, width=max(1, round(0.035 * ppm)))
     lines = b["lines"]

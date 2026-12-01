@@ -752,12 +752,18 @@ def self_test() -> int:
 
 
 def _grow_derivative(result: dict, epoch: bool) -> str | None:
-    """Make one asset's shipped file a byte bigger than its master."""
+    """Make one asset's shipped file a byte bigger than its master, outside its images.
+
+    `grew` judges the bytes outside the images (T-3387), so the byte is added there: a
+    textured row whose shipped maps outweigh the master's would otherwise swallow a bare
+    +1 and the mutation would test nothing (the first row became a textured 1871 landmark
+    with T-3920)."""
     for row in result["rows"]:
         if row["name"].startswith(EPOCH_PREFIXES) is not epoch:
             continue
         master_bytes = row["bytes"][0]
-        row["bytes"] = (master_bytes, master_bytes + 1)
+        master_img, shipped_img = row.get("image_bytes", (0, 0))
+        row["bytes"] = (master_bytes, master_bytes - master_img + shipped_img + 1)
         return row["name"]
     return None
 

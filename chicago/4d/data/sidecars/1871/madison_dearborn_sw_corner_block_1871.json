@@ -1,0 +1,375 @@
+{
+  "id": "madison_dearborn_sw_corner_block_1871",
+  "phase": "block_by_1871",
+  "name": "Four-storey block, Madison and Dearborn Streets (south-west corner)",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/madison_dearborn_sw_corner_block_1871__block_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1857-11-05",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "Drawn in the theatre's 1857 setting; that it stood until the fire is reconstructed."
+  },
+  "change_note": "Built T-3925 (2026-11-30): the corner block at Madison and Dearborn stands in the 1871 scene, read off the McVicker's Theatre engraving.",
+  "placement": {
+    "local_e": 681.683,
+    "local_n": -567.955,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its corner on the building lines of Madison and Dearborn Streets' south-west corner, where the engraving's shading (its east front in shade, its north front lit) puts it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 681.683 N -567.955.",
+    "symbolic_location": "South-west corner of Madison and Dearborn Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        14.0,
+        0
+      ],
+      [
+        14.0,
+        26.0
+      ],
+      [
+        0,
+        26.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "Thirteen bays on Dearborn (26 m) and five on Madison (14 m), read through the engraving's camera; the engraving draws the background looser than the theatre it was solved on, so both are reconstructed from the bay counts."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Inside the burnt district: the fire crossed Madison Street between State and Dearborn in the small hours of 9 October, taking McVicker's Theatre and the Tribune building (Andreas vol. 2)."
+        },
+        "blocks": [
+          {
+            "name": "the corner block",
+            "box": [
+              0,
+              0,
+              14.0,
+              26.0
+            ],
+            "storeys": [
+              4.6,
+              3.8,
+              3.7,
+              3.6
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.75,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.0,
+                    3.0,
+                    5.0,
+                    7.0,
+                    9.0,
+                    11.0,
+                    13.0,
+                    15.0,
+                    17.0,
+                    19.0,
+                    21.0,
+                    23.0,
+                    25.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 1.5,
+                    "h": 3.4,
+                    "sill": 0.2,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.0,
+                        5.0,
+                        9.0,
+                        13.0,
+                        17.0,
+                        21.0,
+                        25.0
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.4,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ],
+                "awnings": [
+                  11,
+                  12
+                ],
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_mcvickers_theatre_plate"
+                ],
+                "note": "The long front on Dearborn Street, thirteen bays of round-headed windows under hood moulds in three storeys over the shops, a striped awning at its north end, as engraved (drawn in shade)."
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    4.300000000000001,
+                    7.0,
+                    9.700000000000001,
+                    12.4
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 3.4,
+                    "sill": 0.3,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        0.8,
+                        2.35,
+                        3.9000000000000004,
+                        5.45,
+                        7.0,
+                        8.55,
+                        10.100000000000001,
+                        11.65,
+                        13.200000000000001
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.4,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ],
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_mcvickers_theatre_plate"
+                ],
+                "note": "The Madison Street front, five round-headed windows a storey over an arcade of round-arched shop openings, as engraved (drawn in light)."
+              },
+              "S": "blank",
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "A four-storey brick block on the south-west corner of Madison and Dearborn Streets, its long front on Dearborn, seen past the low buildings west of the theatre in Andreas's engraving; four storeys of 15.7 m to the cornice reconstructed from the storeys drawn."
+          }
+        ],
+        "pediments": [
+          {
+            "block": 0,
+            "face": "E",
+            "s": 20.5,
+            "w": 4.6,
+            "h": 2.2,
+            "kind": "scroll",
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "The scrolled gable over the Dearborn front, near its north end, as engraved."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s": 2.2,
+            "w": 4.0,
+            "h": 1.6,
+            "kind": "scroll",
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "The raised, curved parapet at the Dearborn front's south end, as engraved."
+          },
+          {
+            "block": 0,
+            "face": "N",
+            "s": 7.0,
+            "w": 4.4,
+            "h": 2.0,
+            "kind": "scroll",
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "The scrolled gable over the Madison Street front, as engraved."
+          }
+        ],
+        "note": "Read off the background of Andreas's engraving of McVicker's Theatre (camera data/reference_views/madison_dearborn_sw_corner_block_1871/).",
+        "sources": [
+          "andreas_1885_v2_mcvickers_theatre_plate"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_mcvickers_theatre_plate"
+      ],
+      "note": "Its fronts, storeys, bays and scrolled gables from the engraving; sizes through its camera."
+    },
+    "wall_material": {
+      "value": "Brick",
+      "confidence": "reconstructed",
+      "note": "The engraving shades its Dearborn front as it shades the theatre's brick side; brick is reconstructed.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_mcvickers_theatre_plate"
+      ],
+      "note": "Shop fronts and an awning on its ground storey in the engraving; rooms over them. Its occupants are not known (the 1871 directory has Miss Jane Baldwin, bookseller, at 130 Dearborn, the corner number, not tied to it)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_mcvickers_theatre_plate",
+      "citation": "Wood engraving 'McVicker's Theater' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 598.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the theatre's front: storeys, window hoods, lettered cornice, belvedere, ground-storey colonnade and balcony",
+        "that it stood among brick blocks and frame shops on Madison Street"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes or the front's width",
+        "the front after the 1871 remodelling",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "A four-storey brick block on the south-west corner of Madison and Dearborn Streets, built by T-3925 from Andreas's engraving of McVicker's Theatre (vol. 2, p. 598), where it shows down Madison Street past the low buildings that stood west of the theatre before the Tribune building (1868-69) took their lots: a long front of thirteen round-headed bays on Dearborn Street with a scrolled gable, a five-bay front on Madison with another. The engraving shows the 1857-66 setting; whether the block still stood unchanged in 1871 is reconstructed. In the 1871 scene the Tribune building hides it from the engraving's spot.",
+  "research_doc": "",
+  "review_required": false
+}

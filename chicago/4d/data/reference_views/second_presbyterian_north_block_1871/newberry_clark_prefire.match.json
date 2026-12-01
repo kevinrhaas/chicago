@@ -1,0 +1,33 @@
+{
+  "structure_id": "second_presbyterian_north_block_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/second_presbyterian_north_block_1871__block_1865_1871.glb",
+  "glb_sha256": "2faa8537d8c177de5573890bdd631b7d235d91fbbd8e7050bdbfcb5c0a2155d0",
+  "camera_sha256": "e1dce2e914543056686f694fc1b5aea454fb0fc9a14a2ea8fb2b9ad96ffef73a",
+  "photo_sha256": "38076cf83c33d90e23fe1ed1504248803f5821a4d2ef15aaf5d3d5d090c4babf",
+  "side_by_side": "docs/RESEARCH/photo-match/second_presbyterian_north_block_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The block's south wall rising over the church's nave and north turret, its wall head at about 25 m on the church's north line, and its top-storey windows, as the photograph shows them",
+      "status": "fixed"
+    },
+    {
+      "what": "The wall head raised 1.6 m (to 25.2 m) to meet the photograph's roofline",
+      "status": "fixed"
+    },
+    {
+      "what": "The photograph's roofline falls more gently across the picture than a level wall parallel to the church can in the church's solved camera (its vanishing point would sit some 70 px above the camera's horizon): the wall head is fitted at its east end (within 0.5 m) and stands about 1 m high at the front corner. The camera's own uncertainty is high and this is a camera-against-picture disagreement, not one the block's form can remove",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Light marks in the top storey drawn as windows; they may be the letters of a painted sign too blurred to read",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Wabash Avenue front and the block's depth are hidden behind the brick building at the picture's left edge and the church; both are reconstructed",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

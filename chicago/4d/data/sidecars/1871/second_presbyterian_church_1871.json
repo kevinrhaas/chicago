@@ -1,0 +1,1198 @@
+{
+  "id": "second_presbyterian_church_1871",
+  "phase": "church_1851_1871",
+  "name": "Second Presbyterian Church, Wabash Avenue and Washington Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/second_presbyterian_church_1871__church_1851_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "newberry_clark_prefire_second_presbyterian"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "jevne_almini_1866_second_presbyterian_plate",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing when the lithograph was drawn (1866); burned in the fire of 8-9 October 1871 (Andreas vol. 2, p. 417 and the Clark album's photograph of its ruins). The range opens at the picture, not at the building's completion."
+  },
+  "change_note": "Built T-3918 (2026-11-30): the Second Presbyterian Church stands in the 1871 scene on the landmark_1871 archetype, replacing the landmark massing at its corner.",
+  "placement": {
+    "local_e": 982.81,
+    "local_n": -384.6,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the east building line of Wabash Avenue and its long side on the north building line of Washington Street, at the corner Andreas and Edwards's directory name; the same corner the scene's landmark massing held (data/landmarks/1871.json, second_presbyterian_wabash_1871, now withdrawn for this record). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 982.81 N -384.6.",
+    "symbolic_location": "North-east corner of Wabash Avenue and Washington Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        45.0,
+        0
+      ],
+      [
+        45.0,
+        25.0
+      ],
+      [
+        0,
+        25.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "newberry_clark_prefire_second_presbyterian"
+    ],
+    "note": "No text read gives the church's size. Its 25 m front is read off the photograph against its doors (the main door taken as 4.7 m high), and its 45 m side off the lithograph, which draws seven bays down Washington Street behind the tower at about one and four-fifths of the front."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "tint": {
+          "stone_wall": [
+            0.8,
+            0.78,
+            0.74
+          ]
+        },
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "newberry_clark_fire_second_presbyterian_ruins",
+            "andreas_1885_v2"
+          ],
+          "note": "Burned in the fire with the Sunday-school house; its walls and tower stood, roofless, as the Clark album's photograph of the ruins shows (Andreas vol. 2, p. 417)."
+        },
+        "blocks": [
+          {
+            "name": "the south aisle",
+            "box": [
+              0,
+              0.0,
+              45.0,
+              10.25
+            ],
+            "storeys": [
+              2.0,
+              9.5
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 2.4,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "levels": [
+                  5.0,
+                  6.5
+                ],
+                "bays": {
+                  "at": [
+                    1.7
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.6,
+                    "h": 3.8,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.2,
+                    "h": 4.8,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    9.6,
+                    14.5,
+                    19.4,
+                    24.3,
+                    29.2,
+                    34.1,
+                    39.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.8,
+                    "h": 6.6,
+                    "sill": 1.6,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 7.15,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.05,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.95,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.85,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.75,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 31.65,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 36.55,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 41.45,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 44.6,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  }
+                ]
+              },
+              "N": "none",
+              "E": "blank"
+            },
+            "confidence": "attested",
+            "note": "The south aisle, its narrow front between the nave and the tower with a door and a tall lancet, and its long side to Washington Street of seven tall pointed windows between buttresses, as the photograph and the lithograph show it.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "the nave",
+            "box": [
+              0,
+              10.25,
+              45.0,
+              18.25
+            ],
+            "storeys": [
+              2.0,
+              9.5,
+              4.42
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 6.1,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "levels": [
+                  5.0,
+                  10.92
+                ],
+                "bays": {
+                  "at": [
+                    4.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 2.6,
+                    "h": 4.7,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 4.2,
+                    "h": 9.2,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    9.6,
+                    14.5,
+                    19.4,
+                    24.3,
+                    29.2,
+                    34.1,
+                    39.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.1,
+                    "h": 2.8,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    9.6,
+                    14.5,
+                    19.4,
+                    24.3,
+                    29.2,
+                    34.1,
+                    39.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.1,
+                    "h": 2.8,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "E": "blank"
+            },
+            "confidence": "attested",
+            "note": "The nave's tall gabled front to Wabash Avenue, the main door under the great traceried window, its steep slated roof over the aisles; its clerestory lights are reconstructed (no picture shows them). Heights through the photograph's camera: its eaves 15.9 m, the gable's peak 22.0 m.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "the north aisle",
+            "box": [
+              0,
+              18.25,
+              45.0,
+              25.0
+            ],
+            "storeys": [
+              2.0,
+              9.5
+            ],
+            "wall": "limestone",
+            "water_table": 0.6,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.3,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 2.4,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "levels": [
+                  5.0,
+                  6.5
+                ],
+                "bays": {
+                  "at": [
+                    3.6
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_pointed",
+                    "w": 1.8,
+                    "h": 3.9,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pointed",
+                    "w": 1.5,
+                    "h": 5.0,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    9.6,
+                    14.5,
+                    19.4,
+                    24.3,
+                    29.2,
+                    34.1,
+                    39.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "pointed",
+                    "w": 1.8,
+                    "h": 6.6,
+                    "sill": 1.6,
+                    "hood": "none"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 7.15,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 12.05,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 16.95,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 21.85,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 26.75,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 31.65,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 36.55,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 41.45,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  },
+                  {
+                    "s": 44.6,
+                    "w": 0.9,
+                    "proj": 0.7,
+                    "joints": false
+                  }
+                ],
+                "confidence": "reconstructed"
+              },
+              "S": "none",
+              "E": "blank"
+            },
+            "confidence": "attested",
+            "note": "The north aisle's front with its door and window under the turret's corner, as the photograph shows it; its north side, which no picture shows, is built as the south one.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          }
+        ],
+        "towers": [
+          {
+            "name": "the tower",
+            "at": [
+              3.3,
+              3.3
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 7.0,
+                "h": 17.5,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.4,
+                  "h": 5.6,
+                  "sill": 6.0
+                },
+                "clock": true,
+                "clock_at": 0.9,
+                "clock_r": 1.0,
+                "cornice_proj": 0.3
+              },
+              {
+                "w": 6.7,
+                "h": 12.4,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 1.8,
+                  "h": 8.6,
+                  "sill": 1.0,
+                  "louvre": true
+                },
+                "cornice_proj": 0.35
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "attested",
+            "note": "The square tower at the Wabash and Washington corner, a tall pointed light in its shaft, its clock under the belfry and the belfry's tall pointed openings, as the photograph and the lithograph show it; its cornice 29.9 m up through the photograph's camera.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "the spire",
+            "at": [
+              3.3,
+              3.3
+            ],
+            "z0": 29.9,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 3.9,
+                "h": 0.6,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 25.0,
+              "covering": "slate"
+            },
+            "finial": 2.0,
+            "confidence": "attested",
+            "note": "The tall octagonal spire over the belfry, its tip about 56 m up through the photograph's camera.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "the north-west turret",
+            "at": [
+              1.2,
+              23.8
+            ],
+            "z0": 0.0,
+            "plan": "octagon",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 22.5,
+                "openings": {
+                  "kind": "pointed",
+                  "w": 0.45,
+                  "h": 2.0,
+                  "sill": 16.0
+                },
+                "cornice_proj": 0.2
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 7.5,
+              "covering": "slate"
+            },
+            "finial": 1.0,
+            "confidence": "attested",
+            "note": "The slender turret and spirelet at the front's north corner, as the photograph and the lithograph show it.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a front buttress's pinnacle",
+            "at": [
+              -0.45,
+              10.25
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.1,
+                "h": 19.0,
+                "cornice_proj": 0.1
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.0,
+              "covering": "stone_trim"
+            },
+            "finial": 0.8,
+            "confidence": "attested",
+            "note": "The buttresses either side of the nave's front, rising into pinnacles, as the photograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a front buttress's pinnacle",
+            "at": [
+              -0.45,
+              18.25
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 1.1,
+                "h": 19.0,
+                "cornice_proj": 0.1
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 3.0,
+              "covering": "stone_trim"
+            },
+            "finial": 0.8,
+            "confidence": "attested",
+            "note": "The buttresses either side of the nave's front, rising into pinnacles, as the photograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              7.15,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              12.05,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              16.95,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              21.85,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              26.75,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              31.65,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              36.55,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              41.45,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a side buttress's pinnacle",
+            "at": [
+              44.6,
+              -0.35
+            ],
+            "z0": 11.5,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.8,
+                "h": 1.2,
+                "cornice_proj": 0.08
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 2.4,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles over the Washington Street side's buttresses, as the lithograph shows them.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a tower pinnacle",
+            "at": [
+              0.3,
+              0.3
+            ],
+            "z0": 29.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 0.6,
+                "cornice_proj": 0.06
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a tower pinnacle",
+            "at": [
+              0.3,
+              6.3
+            ],
+            "z0": 29.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 0.6,
+                "cornice_proj": 0.06
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a tower pinnacle",
+            "at": [
+              6.3,
+              0.3
+            ],
+            "z0": 29.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 0.6,
+                "cornice_proj": 0.06
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "name": "a tower pinnacle",
+            "at": [
+              6.3,
+              6.3
+            ],
+            "z0": 29.9,
+            "plan": "square",
+            "wall": "limestone",
+            "stages": [
+              {
+                "w": 0.7,
+                "h": 0.6,
+                "cornice_proj": 0.06
+              }
+            ],
+            "cap": {
+              "kind": "pyramid",
+              "h": 1.6,
+              "covering": "stone_trim"
+            },
+            "confidence": "attested",
+            "note": "The pinnacles at the tower's corners at the spire's foot.",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          }
+        ],
+        "railings": [
+          {
+            "block": 2,
+            "face": "W",
+            "s0": 0.0,
+            "s1": 6.75,
+            "z": 0.0,
+            "h": 1.2,
+            "kind": "iron",
+            "d": 1.0,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          },
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 7.0,
+            "s1": 45.0,
+            "z": 0.0,
+            "h": 1.2,
+            "kind": "iron",
+            "d": 1.0,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_second_presbyterian"
+            ]
+          }
+        ],
+        "note": "The church read off the Clark album's photograph of it before the fire (camera solved against the plan, data/reference_views/second_presbyterian_church_1871/) and Jevne and Almini's lithograph of 1866: the corner tower with its clock, belfry and tall octagonal spire, the gabled front with its great window and pinnacled buttresses, the north-west turret, the buttressed side with pinnacles, and the iron fence. The bituminous limestone's dark spots are not modelled; the stone is drawn a shade darker than the town's Lemont limestone.",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "newberry_clark_prefire_second_presbyterian",
+        "jevne_almini_1866_second_presbyterian_plate",
+        "andreas_1885_v2"
+      ],
+      "note": "The front, tower, spire, turret, side, buttresses and fence from the photograph and the lithograph; heights through the photograph's camera."
+    },
+    "wall_material": {
+      "value": "Bituminous limestone",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "'Constructed of bituminous limestone', known as the 'spotted church' for the dark petroleum that sweated from it (Andreas vol. 2, p. 417); drawn as the K02 kit's Lemont limestone, darkened.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "church",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "The Second Presbyterian Church's building 'on the corner of Wabash Avenue and Washington Street' (Andreas vol. 2, p. 417)."
+    },
+    "built": {
+      "value": 1851,
+      "confidence": "inferred",
+      "sources": [
+        "jevne_almini_1866_second_presbyterian_plate"
+      ],
+      "note": "Standing by 1866, when Jevne and Almini drew it; its building date is not given in the pages of Andreas read, and 1851 is the congregation's move to the corner as the later histories give it, not checked here."
+    },
+    "land_owner": {
+      "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS 142 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "jevne_almini_1866_second_presbyterian_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Second Presbyterian Church'. The Newberry Library's copy, Graff 3747.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Washington Street side's seven bays of tall pointed windows between pinnacled buttresses",
+        "the church's length against its front (about one and four-fifths), from which the plan's 45 m is read",
+        "the iron fence along both streets"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the north side and the east end"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_fire_second_presbyterian_ruins",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Second Presbyterian Church corner Wabash Ave. & Washington St.', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 (1871). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 66; digital item NL111HIL.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the church's fate in the fire: walls and tower stand, roof and spire gone",
+        "a second view of the front's openings and the tower's belfry"
+      ],
+      "what_it_does_not_supply": [
+        "the spire, the roofs or anything above the walls",
+        "measured heights (no camera solved)"
+      ]
+    },
+    {
+      "source_id": "newberry_clark_prefire_second_presbyterian",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Second Presbyterian Church', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 93; digital item NL111HJO.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the front, tower, spire, turret and buttresses, and their heights through the solved camera",
+        "the doors, the great window, the tower's openings and its clock"
+      ],
+      "what_it_does_not_supply": [
+        "the church's size in feet (no text read gives it)",
+        "the Washington Street side and the north side",
+        "the stone's colour (the dark spots are attested in text)"
+      ]
+    }
+  ],
+  "research_note": "THE SECOND PRESBYTERIAN CHURCH, built by T-3918 for the 1871 scene: the 'spotted church' on the north-east corner of Wabash Avenue and Washington Street, 'constructed of bituminous limestone' that sweated crude petroleum in dark spots, so that 'by the profane, it was known as the Church of the Holy Zebra' (Andreas vol. 2, p. 417). Built to the C. R. Clark album's photograph of it before the fire and the Jevne and Almini lithograph of 1866 (both the Newberry Library). Its walls and tower stood after the fire, as the Clark album's photograph of the ruins shows.",
+  "research_doc": "",
+  "review_required": false
+}
