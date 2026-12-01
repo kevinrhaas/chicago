@@ -115,11 +115,12 @@ def household_row(n: int, kept) -> dict:
     seconds = sorted({int(h.split(" and ")[1][:4]) for _, h in kept if " and 1" in h})
     listed = "; ".join(
         f"{', '.join(members[surname(a)])} ({how})" for a, how in heads)
+    # the card shows this note with ticket and path references taken out, so it says the
+    # rule in words; the rule's code and readings are this folder's (README.md)
     note = (f"Whose house in 1904: the Chicago Blue Book for 1904 lists {listed} at {n} Calumet "
-            f"Avenue, kept on T-3266's witness rule, which needs two readings of the OCR to agree "
-            f"(T-3842; docs/RESEARCH/calumet-households-3842/). The Blue Book is a society register, "
-            f"so a household it skips is silence, not vacancy. The building standing here is still "
-            f"the district draft's.")
+            f"Avenue. A name is kept only where two readings of the book agree. The Blue Book is a "
+            f"society register, so a household it skips is silence, not vacancy. The building "
+            f"standing here is still the district draft's.")
     return {"name": name, "note": note,
             "sources": ["chicago_blue_book_1904"] + [f"chicago_blue_book_{y}" for y in seconds]}
 
