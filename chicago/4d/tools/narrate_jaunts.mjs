@@ -125,6 +125,12 @@ export function publicBase(root = ROOT) {
   return new URL(read(path.join(root, 'tools/audio-hosting.json')).public_base).href;
 }
 
+/** A street voice's accent tag (voices.json `street:<voice>` given as {voice, tag}), or null. */
+export function streetTag(config, voice) {
+  const entry = config?.voices?.[STREET_SPEAKER(voice)];
+  return entry && typeof entry === 'object' && typeof entry.tag === 'string' && /^\[[^\]]+\]$/.test(entry.tag) ? entry.tag : null;
+}
+
 /** Every script of the configured jaunts, with its words' key and its clip's index key. A
  *  narrator script is listed once for each narrator (`narrator` names which). */
 export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
@@ -154,8 +160,13 @@ export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
     const doc = read(path.join(root, 'data/narration/street', `${scene}.json`));
     for (const line of doc.lines) {
       const text_sha256 = await textKey(line.text);
+      // T-3553 (1871): a street voice may be performed with an accent, an eleven_v3 audio tag said
+      // before its words (voices.json `street:<voice>` {voice, tag}, "[Irish accent]"). The app finds
+      // the clip by the plain words, as ever; the tag only changes how they are said.
+      const tag = streetTag(config, line.voice);
+      const spoken = tag ? `${tag} ${line.text}` : line.text;
       out.push({ part: 'street', id: line.id, speaker: STREET_SPEAKER(line.voice), text: line.text, jaunt: id, scene,
-        text_sha256, spoken: line.text, spoken_sha256: sha(line.text), directed: false, narrator: null,
+        text_sha256, spoken, spoken_sha256: sha(spoken), directed: !!tag, narrator: null,
         key: streetKey(text_sha256, line.voice) });
     }
   }

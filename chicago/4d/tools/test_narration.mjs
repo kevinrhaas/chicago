@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -224,7 +224,7 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
 {
   // A refusal part way (credits run out) keeps and indexes what was already voiced.
   const config = loadConfig(), all = await scriptsFor(config);
-  const names = new Map([...Object.values(config.voices), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
+  const names = new Map([...Object.values(config.voices).map(v => (typeof v === 'string' ? v : v.voice)), ...Object.values(config.narrators).map(n => n.voice)].map((v, i) => [v.replace(/\s+/g, ' ').trim().toLowerCase(), `v${String(i).padStart(19, '0')}`]));
   const work = plan(all, config, { version: 1, clips: {} }, names).todo.slice(0, 3);
   assert.equal(work.length, 3);
   {
@@ -562,6 +562,24 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(street.length, doc.lines.length);
   assert.ok(street.every(s => s.part === 'street' && s.speaker.startsWith('street:') && s.key.endsWith(`@${s.speaker}`)));
   assert.equal(new Set(street.map(s => s.key)).size, street.length, 'every line its own clip');
+  // T-3553: 1871's Irish and German voices are stock voices with an eleven_v3 accent tag said first;
+  // the clip is still found by the plain words, and a voice without a tag is performed as written.
+  {
+    const c71 = { ...loadConfig(), street: ['1871'] };
+    const s71 = await scriptsFor(c71, { only: 'street-1871' });
+    const irish = s71.find(s => s.speaker === 'street:irish_man'), gent = s71.find(s => s.speaker === 'street:gent');
+    assert.equal(streetTag(c71, 'irish_man'), '[Irish accent]'); assert.equal(streetTag(c71, 'gent'), null);
+    assert.equal(irish.spoken, `[Irish accent] ${irish.text}`); assert.ok(irish.directed);
+    assert.equal(irish.key, ST.streetKey(await textKey(irish.text), 'irish_man'), 'keyed by the words the app shows');
+    assert.equal(gent.spoken, gent.text);
+    assert.equal(B.voiceOf(B.readTeller('workman,irish/m/a38/oirish'), B.VOICES_1871), 'irish_man');
+    assert.equal(B.voiceOf(B.readTeller('woman,german/f/a40/ogerman'), B.VOICES_1871), 'german_woman');
+    assert.equal(B.voiceOf(B.readTeller('gentleman/m/a60/oamerican'), B.VOICES_1871), 'old_gent');
+    assert.equal(B.voiceOf(B.readTeller('woman/f/a50/oamerican'), B.VOICES_1871), 'cook');
+    assert.equal(B.voiceOf(B.readTeller('youth,irish/m/a14/oirish'), B.VOICES_1871), null, 'children are not voiced');
+    assert.match(B.parseLines('irish_man greet | Hi.').problems[0], /no voice irish_man/, '1904 has no Irish voice');
+    assert.deepEqual(B.parseLines('irish_man greet | Hi.', 'x', B.voiceIdsOf('1871')).problems, []);
+  }
   // Picking: their voice, the hour, the season and where they come from.
   const lib = { lines: [
     { id: 'a', voice: 'maid', kind: 'greet', time: 'morning', text: 'Morning.' },
