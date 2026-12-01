@@ -1663,9 +1663,9 @@
     },
     {
       "id": "stone_house_2035_prairie_rear_building",
-      "name": "2035 S. Prairie Avenue — the brick-and-frame rear building behind 2035 (district draft; refined by T-1938)",
+      "name": "2035 Prairie Avenue: the brick building on the alley and its brick-and-frame range behind, K12",
       "sidecar": "sidecars/1904/stone_house_2035_prairie_rear_building.json",
-      "asset": "gltf/stone_house_2035_prairie_rear_building__draft_1904.glb"
+      "asset": "gltf/stone_house_2035_prairie_rear_building__as_standing_1904.glb"
     },
     {
       "id": "tolman_house_2031_prairie",
