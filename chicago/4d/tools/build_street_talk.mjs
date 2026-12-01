@@ -22,7 +22,12 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SCENES = ['1904'];
+export const SCENES = ['1904', '1871'];
+/** T-3553 (the owner, 2026-11-30: "i know we dont have much credit to add voices at this point but
+ *  the audio in 1871 is odd"): a scene whose street talk is made only of another scene's recorded
+ *  words, in the same voices. Each of its lines must be that scene's line, word for word, so no
+ *  new recording is ever asked for (data/narration/voices.json `street` does not list it). */
+export const REUSES = Object.freeze({ '1871': '1904' });
 export const KINDS = ['greet', 'remark'];
 /** T-3812 round 2 (the owner, 2026-11-28: "they should be conversations not just a one off line"):
  *  two people of the street talking together. When both are of one kind, the second speaks in
@@ -43,6 +48,17 @@ export const VOICES = [
   { voice: 'lady', sex: 'f', roles: ['lady', 'wife', 'widow'] },
   { voice: 'gent', sex: 'm', roles: ['gentleman'] },
 ];
+/** T-3553: the 1871 city's tellers (data/tales/1871.json: tools/build_tales.py roles_1871) in the same voices. */
+export const VOICES_1871 = [
+  { voice: 'cook', sex: 'f', roles: ['servant', 'woman', 'needlewoman'], min_age: 45 },
+  { voice: 'maid', sex: 'f', roles: ['servant', 'woman', 'needlewoman'] },
+  { voice: 'young_lady', sex: 'f', roles: ['youth'] },
+  { voice: 'young_man', sex: 'm', roles: ['youth'] },
+  { voice: 'manservant', sex: 'm', roles: ['workman', 'driver'] },
+  { voice: 'lady', sex: 'f', roles: ['lady'] },
+  { voice: 'gent', sex: 'm', roles: ['gentleman', 'tradesman'] },
+];
+export const VOICES_OF = Object.freeze({ '1904': VOICES, '1871': VOICES_1871 });
 export const VOICE_IDS = [...new Set(VOICES.map((v) => v.voice))];
 const CHILD = ['child', 'toddler'];
 const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -56,9 +72,9 @@ export function readTeller(row) {
 }
 
 /** The voice a teller speaks street talk in, or null (a child, or nobody's kind). */
-export function voiceOf(teller) {
+export function voiceOf(teller, rules = VOICES) {
   if (!teller || teller.roles.some((r) => CHILD.includes(r)) || (teller.age != null && teller.age < 16)) return null;
-  for (const v of VOICES) {
+  for (const v of rules) {
     if (v.sex !== teller.sex || !teller.roles.some((r) => v.roles.includes(r))) continue;
     if (v.min_age && !(teller.age >= v.min_age)) continue;
     return v.voice;
@@ -145,11 +161,18 @@ export function build(scene, root = ROOT) {
   const people = {};
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
     if (own.has(id)) continue;
-    const t = readTeller(row), voice = voiceOf(t);
+    const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
     if (voice) people[id] = t.origin ? `${voice}/${t.origin}` : voice;
   }
   for (const v of VOICE_IDS) for (const kind of KINDS)
     if (!lines.some((l) => l.voice === v && l.kind === kind)) problems.push(`${scene}: no ${kind} line for ${v}`);
+  // T-3553: a scene made of another's recordings says nothing that scene's voices have not said.
+  if (REUSES[scene]) {
+    const from = REUSES[scene];
+    const said = new Set(parseLines(fs.readFileSync(path.join(root, 'docs/RESEARCH/street-talk-3812', `${from}.txt`), 'utf8')).lines
+      .map((l) => `${l.voice}|${l.text}`));
+    for (const l of lines) if (!said.has(`${l.voice}|${l.text}`)) problems.push(`${scene}: ${l.voice} "${l.text}" is not a recorded ${from} line (it would need a new recording)`);
+  }
   // Every voice a line is said in has its recording voice (an other voice, `maid2`, too).
   const ids = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   for (const v of new Set(lines.map((l) => l.voice)))

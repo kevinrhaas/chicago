@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Carriage maker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1844 in Hesse-Darmstadt and came to Chicago about 1850. He works as a carriage maker, and the household lives on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "He was born about 1844 in Hesse-Darmstadt and came to Chicago about 1850. He works as a carriage maker, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a fancy goods store on Madison Street. The family's church is St. Michael's."
     ]
    }
   },

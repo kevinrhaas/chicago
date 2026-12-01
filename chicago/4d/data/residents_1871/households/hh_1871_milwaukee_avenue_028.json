@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Druggist",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A store on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Sweden and came to Chicago about 1866. He works as a druggist, and the household lives on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "He was born about 1832 in Sweden and came to Chicago about 1866. He works as a druggist, and the household lives on the West Side near Milwaukee Avenue. On a working day he goes down town to a store on State Street. The family's church is Our Saviour's."
     ]
    }
   },
@@ -259,7 +264,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Sweden and came to Chicago about 1866."
+     "She was born about 1854 in Sweden and came to Chicago about 1866. On a weekday afternoon she goes down town to the stores, to a clothing store on Madison Street and along the street."
     ]
    }
   }

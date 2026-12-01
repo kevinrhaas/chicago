@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailoress",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on Fifth Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in Westphalia and came to Chicago about 1855. She works as a tailoress, and the household lives on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "She was born about 1849 in Westphalia and came to Chicago about 1855. She works as a tailoress, and the household lives on the West Side by the river, near Canal Street. On a working day she goes down town to a commission house on Fifth Avenue. The family's church is St. Michael's."
     ]
    }
   }

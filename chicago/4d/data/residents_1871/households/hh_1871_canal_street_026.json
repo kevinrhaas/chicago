@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in County Waterford, Ireland and came to Chicago about 1862. She keeps house for her husband Jeremiah and their family on the West Side by the river, near Canal Street. The family's church is Holy Family."
+     "She was born about 1832 in County Waterford, Ireland and came to Chicago about 1862. She keeps house for her husband Jeremiah and their family on the West Side by the river, near Canal Street. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Laborer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A warehouse on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Waterford, Ireland and came to Chicago about 1862. He lives at home and works as a laborer."
+     "He was born about 1854 in County Waterford, Ireland and came to Chicago about 1862. He lives at home and works as a laborer. On a working day he goes down town to a warehouse on South Water Street."
     ]
    }
   }

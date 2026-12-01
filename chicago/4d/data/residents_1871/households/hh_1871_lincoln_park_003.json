@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1826 in Saxony and came to Chicago about 1853. He works as a architect, and the household lives on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "He was born about 1826 in Saxony and came to Chicago about 1853. He works as a architect, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a bank on Randolph Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -329,6 +334,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Washington Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -338,7 +348,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1857 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a dry goods store on Washington Street."
     ]
    }
   },

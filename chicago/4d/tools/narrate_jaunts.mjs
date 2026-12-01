@@ -12,6 +12,11 @@
  *   --max-chars N     refuse a run that would spend more characters (default: the config's)
  *   --index PATH|URL  the current narration index (default: the media host's)
  *
+ * TRIMS (data/narration/trims.json, the owner 2026-11-30): a script whose words are an earlier
+ * voiced script's with its end cut off is made by cutting that recording on a whole MP3 frame
+ * inside a pause (`cutMp3`), not voiced again: no ElevenLabs characters. A listed script is never
+ * sent to ElevenLabs; a missing source clip skips it with a reason.
+ *
  * Reads the COMPILED jaunts (data/sidecars/<scene>/jaunts/<id>.json), the files the app shows,
  * through renderers/web/js/narration.js's own narrationScripts/textKey, so the clip the tool
  * makes is the one the app finds. A clip is up to date when the index holds one for these
@@ -176,10 +181,26 @@ export function voiceFor(config, speaker, names = null, narrator = DEFAULT_NARRA
   return { params, settings_sha256: sha(JSON.stringify(params)), voice_name: entry.voice };
 }
 
+/** The trims (data/narration/trims.json), keyed `<jaunt>/<part>:<id>`. */
+export function loadTrims(root = ROOT) {
+  const file = path.join(root, 'data/narration/trims.json');
+  if (!fs.existsSync(file)) return new Map();
+  const doc = read(file);
+  if (doc.version !== 1 || !Array.isArray(doc.trims)) throw Error('trims.json: unknown shape');
+  const out = new Map();
+  for (const t of doc.trims) {
+    if (!t.jaunt || !/^[a-z]+:.+$/.test(t.part ?? '') || !/^[0-9a-f]{64}$/.test(t.from_text_sha256 ?? '') || !(t.end_s > 0))
+      throw Error(`trims.json: ${JSON.stringify(t)} needs jaunt, part, from_text_sha256 and end_s`);
+    out.set(`${t.jaunt}/${t.part}`, t);
+  }
+  return out;
+}
+
 /** What to voice: scripts whose words have no clip, or a clip made with other settings or another
- *  performance of them (a clip from before direction was performed from the plain words). */
-export function plan(scripts, config, index, names = null) {
-  const todo = [], current = [], skipped = [], seen = new Set();
+ *  performance of them (a clip from before direction was performed from the plain words). A script
+ *  `trims` names is cut from its source clip instead (`trim`), or skipped when there is none. */
+export function plan(scripts, config, index, names = null, trims = new Map()) {
+  const todo = [], current = [], skipped = [], trim = [], seen = new Set();
   for (const s of scripts) {
     // T-3755: one clip for one set of words (a stop's closing line is shared by many jaunts):
     // voiced once in a run, not once per jaunt that says it.
@@ -189,9 +210,72 @@ export function plan(scripts, config, index, names = null) {
     if (v.missing) { skipped.push({ ...s, reason: v.missing }); continue; }
     const have = index?.clips?.[s.key];
     const performed = have ? have.spoken_sha256 ?? sha(s.text) : null;
-    (have?.settings_sha256 === v.settings_sha256 && performed === (s.spoken_sha256 ?? sha(s.text)) ? current : todo).push({ ...s, voice: v });
+    const upToDate = have?.settings_sha256 === v.settings_sha256 && performed === (s.spoken_sha256 ?? sha(s.text));
+    const t = trims.get(`${s.jaunt}/${s.part}:${s.id}`);
+    if (upToDate) current.push({ ...s, voice: v });
+    else if (!t) todo.push({ ...s, voice: v });
+    else {
+      const source = index?.clips?.[clipKey(t.from_text_sha256, s.speaker, s.narrator ?? DEFAULT_NARRATOR)];
+      if (!source || source.text_sha256 !== t.from_text_sha256) skipped.push({ ...s, reason: 'trim: its source clip is not in the index' });
+      else if (source.settings_sha256 !== v.settings_sha256) skipped.push({ ...s, reason: 'trim: its source clip was voiced with other settings' });
+      else trim.push({ ...s, voice: v, source, end_s: t.end_s });
+    }
   }
-  return { todo, current, skipped, chars: todo.reduce((n, s) => n + (s.spoken ?? s.text).length, 0) };
+  return { todo, current, skipped, trim, chars: todo.reduce((n, s) => n + (s.spoken ?? s.text).length, 0) };
+}
+
+/** An MPEG-1 Layer III recording cut to its first `seconds`, on a whole frame: no re-encoding. The
+ *  ID3 tag and the encoder's Info/Xing frame (whose counts would be stale) are dropped, so a
+ *  constant-bitrate clip's length reads true from its bytes (narration.js clipSeconds). */
+export function cutMp3(bytes, seconds) {
+  let at = 0;
+  if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+    at = 10 + ((bytes[6] & 127) << 21 | (bytes[7] & 127) << 14 | (bytes[8] & 127) << 7 | (bytes[9] & 127)) + (bytes[5] & 0x10 ? 10 : 0);
+  }
+  const KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], RATE = [44100, 48000, 32000];
+  const frames = [];
+  let kept = 0, rate = 0;
+  while (at + 4 <= bytes.length) {
+    const [b0, b1, b2] = [bytes[at], bytes[at + 1], bytes[at + 2]];
+    if (b0 !== 0xff || (b1 & 0xfe) !== 0xfa) throw Error(`cutMp3: not an MPEG-1 Layer III frame at byte ${at}`);
+    const kbps = KBPS[b2 >> 4], sr = RATE[(b2 >> 2) & 3];
+    if (!kbps || !sr) throw Error(`cutMp3: unsupported frame header at byte ${at}`);
+    if (rate && sr !== rate) throw Error('cutMp3: the sample rate changes inside the clip');
+    rate = sr;
+    const len = Math.floor(144000 * kbps / sr) + ((b2 >> 1) & 1);
+    const frame = bytes.subarray(at, at + len);
+    const side = (bytes[at + 3] >> 6) === 3 ? 17 : 32;
+    const tag = Buffer.from(frame.subarray(4 + side, 8 + side)).toString('latin1');
+    at += len;
+    if (!frames.length && !kept && (tag === 'Info' || tag === 'Xing')) continue;
+    if (kept * 1152 / sr >= seconds) break;
+    frames.push(frame); kept++;
+  }
+  if (kept * 1152 / rate < seconds) throw Error(`cutMp3: the clip is shorter than ${seconds} s`);
+  return Buffer.concat(frames);
+}
+
+/** Make the trims: fetch each source clip from the media host and cut it. */
+export async function trimClips(work, index, out, { fetcher = fetch, base = publicBase(), now = () => new Date().toISOString() } = {}) {
+  const dir = path.join(out, 'narration');
+  fs.mkdirSync(dir, { recursive: true });
+  const clips = { ...index.clips }, made = [];
+  for (const s of work) {
+    const r = await fetcher(new URL(s.source.file, base), { cache: 'no-store' });
+    if (!r.ok) throw Error(`trim ${s.jaunt}/${s.part}:${s.id}: source ${s.source.file} HTTP ${r.status}`);
+    const source = Buffer.from(await r.arrayBuffer());
+    if (sha(source) !== s.source.sha256) throw Error(`trim ${s.jaunt}/${s.part}:${s.id}: source bytes differ from the index`);
+    const bytes = cutMp3(source, s.end_s), digest = sha(bytes), file = `narration/${digest}.mp3`;
+    fs.writeFileSync(path.join(out, file), bytes);
+    const { generated, file: _f, bytes: _b, sha256: _s, ...from } = s.source;
+    clips[s.key] = { ...from, text_sha256: s.text_sha256, file, bytes: bytes.length, sha256: digest,
+      jaunt: s.jaunt, scene: s.scene, part: s.part, part_id: s.id, chars: (s.spoken ?? s.text).length,
+      spoken_sha256: s.spoken_sha256 ?? sha(s.text), directed: !!s.directed,
+      trimmed_from: s.source.file, end_s: s.end_s, provider: 'ElevenLabs text to speech, its end cut off', generated: now() };
+    made.push(file);
+    console.log(`trimmed ${s.jaunt}/${s.part}:${s.id} from ${s.source.file} at ${s.end_s} s → ${file} ${bytes.length} bytes`);
+  }
+  return { index: { ...index, clips }, made };
 }
 
 /** The longest start of the plan (in its order) that fits `budget` characters; a clip is never
@@ -257,10 +341,10 @@ export async function synthesize(key, script, fetcher = fetch, { tries = 4, wait
 }
 
 /** Voice the plan into out/narration/, and write the index the upload ends with. */
-export async function voice(work, index, out, key, { fetcher = fetch, now = () => new Date().toISOString(), narrators = null } = {}) {
+export async function voice(work, index, out, key, { fetcher = fetch, now = () => new Date().toISOString(), narrators = null, made: before = [] } = {}) {
   const dir = path.join(out, 'narration');
   fs.mkdirSync(dir, { recursive: true });
-  const next = { version: 1, updated: now(), clips: { ...index.clips } }, made = [];
+  const next = { version: 1, updated: now(), clips: { ...index.clips } }, made = [...before];
   if (narrators) next.narrators = narrators;
   let stopped = null;
   for (const s of work) {
@@ -281,7 +365,7 @@ export async function voice(work, index, out, key, { fetcher = fetch, now = () =
   }
   fs.writeFileSync(path.join(out, INDEX_PATH), JSON.stringify(next, null, 1) + '\n');
   fs.writeFileSync(path.join(out, 'made.json'), JSON.stringify(made) + '\n');
-  return { index: next, made, stopped };
+  return { index: next, made, stopped, voiced: made.length - before.length };
 }
 
 /** After upload: every made clip and the index are served, whole, from the public host. */
@@ -302,7 +386,8 @@ function report(p, scripts, config) {
   const name = s => (s.narrator ? `Narrator (${config.narrators[s.narrator]?.label ?? s.narrator})` : config.speaker_names?.[s.speaker] ?? s.speaker);
   const voiceOf = s => (s.voice ? ` · voice "${s.voice.voice_name}"` : '');
   const lines = [`Narration plan: ${scripts.length} scripts in ${new Set(scripts.map(s => s.jaunt)).size} jaunt(s);`
-    + ` ${p.current.length} already voiced, ${p.todo.length} to voice (${p.chars} characters), ${p.skipped.length} skipped.`];
+    + ` ${p.current.length} already voiced, ${(p.trim ?? []).length} to trim, ${p.todo.length} to voice (${p.chars} characters), ${p.skipped.length} skipped.`];
+  for (const s of p.trim ?? []) lines.push(`  trim    ${s.jaunt}/${s.part}:${s.id}  ${name(s)}  cut from ${s.source.file} at ${s.end_s} s, 0 characters`);
   for (const s of p.todo) lines.push(`  voice   ${s.jaunt}/${s.part}:${s.id}  ${name(s)}${voiceOf(s)}  ${(s.spoken ?? s.text).length} chars${s.directed ? ' (directed)' : ''}`);
   for (const s of p.current) lines.push(`  have    ${s.jaunt}/${s.part}:${s.id}  ${name(s)}${voiceOf(s)}`);
   for (const s of p.skipped) lines.push(`  skip    ${s.jaunt}/${s.part}:${s.id}  ${name(s)}: ${s.reason}`);
@@ -337,14 +422,25 @@ async function main(argv) {
   const index = await readIndex(arg('--index'));
   const names = key && [...Object.values(config.voices), ...Object.values(config.narrators)].some(v => (typeof v === 'string' ? v : v?.voice) && !looksLikeId(typeof v === 'string' ? v : v.voice))
     ? new Map((await listVoices(key)).map(v => [v.name.replace(/\s+/g, ' ').trim().toLowerCase(), v.id])) : null;
-  const p = plan(scripts, config, index, names);
+  const p = plan(scripts, config, index, names, loadTrims());
   note(report(p, scripts, config));
   const before = key ? await quota(key) : null;
   if (before) note(quotaLine(before, 'before this run'));
   const max = Number(arg('--max-chars') ?? config.max_chars_per_run);
   if (has('--voice')) {
     const out = arg('--out'); if (!out) throw Error('--voice needs --out DIR');
-    if (!p.todo.length) { fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'made.json'), '[]\n'); note('Nothing to voice.'); return; }
+    let start = index, trimmed = [];
+    if (p.trim.length) {
+      ({ index: start, made: trimmed } = await trimClips(p.trim, index, out));
+      note(`Trimmed ${trimmed.length} clip(s) from clips already voiced, 0 characters.`);
+    }
+    const narrators = { default: DEFAULT_NARRATOR, choices: Object.fromEntries(Object.entries(config.narrators).map(([id, n]) => [id, n.label ?? id])) };
+    const writeOnly = async () => { await voice([], start, out, key, { narrators, made: trimmed }); };
+    if (!p.todo.length) {
+      fs.mkdirSync(out, { recursive: true });
+      if (trimmed.length) await writeOnly(); else fs.writeFileSync(path.join(out, 'made.json'), '[]\n');
+      note('Nothing to voice.'); return;
+    }
     if (!key) throw Error('--voice needs ELEVENLABS_API_KEY');
     // T-3696 (the owner, 2026-11-19: "work towards the full budget"): a run voices the plan in
     // order (voices.json's jaunt order, which is the budget plan's) up to the per-run cap and what
@@ -355,14 +451,17 @@ async function main(argv) {
     if (rest.length) note(`Over ${Math.min(max, left) === max ? `the ${max}-character cap per run` : `what the quota has left (${Math.max(0, left)} above the ${config.quota_reserve ?? 0} reserve)`}: `
       + `${rest.length} clip(s), ${rest.reduce((n, s) => n + (s.spoken ?? s.text).length, 0)} characters, wait for the next run:\n`
       + [...new Set(rest.map(s => s.jaunt))].map(j => `  ${j}`).join('\n'));
-    if (!batch.length) { fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'made.json'), '[]\n'); note('Nothing voiced this run.'); return; }
-    const { made, stopped } = await voice(batch, index, out, key, { narrators: { default: DEFAULT_NARRATOR,
-      choices: Object.fromEntries(Object.entries(config.narrators).map(([id, n]) => [id, n.label ?? id])) } });
-    const spent = batch.slice(0, made.length).reduce((n, s) => n + (s.spoken ?? s.text).length, 0);
-    note(`Voiced ${made.length} clip(s), ${spent} characters.`);
+    if (!batch.length) {
+      fs.mkdirSync(out, { recursive: true });
+      if (trimmed.length) await writeOnly(); else fs.writeFileSync(path.join(out, 'made.json'), '[]\n');
+      note('Nothing voiced this run.'); return;
+    }
+    const { voiced, stopped } = await voice(batch, start, out, key, { narrators, made: trimmed });
+    const spent = batch.slice(0, voiced).reduce((n, s) => n + (s.spoken ?? s.text).length, 0);
+    note(`Voiced ${voiced} clip(s), ${spent} characters.`);
     if (stopped) {
-      note(`Stopped at ${stopped.at}: ${stopped.error}. The ${made.length} clip(s) voiced before it are kept and uploaded; the other ${batch.length - made.length} wait for the next run.`);
-      if (!made.length) throw Error(`nothing voiced: ${stopped.error}`);
+      note(`Stopped at ${stopped.at}: ${stopped.error}. The ${voiced} clip(s) voiced before it are kept and uploaded; the other ${batch.length - voiced} wait for the next run.`);
+      if (!voiced && !trimmed.length) throw Error(`nothing voiced: ${stopped.error}`);
       console.log(`::warning::narration stopped early at ${stopped.at} (${stopped.error.slice(0, 160)})`);
     }
     const after = await quota(key);

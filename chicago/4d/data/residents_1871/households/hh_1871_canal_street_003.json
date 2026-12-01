@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1835 in Baden and came to Chicago about 1849. He works as a tailor, and the household lives on the West Side by the river, near Canal Street. The family's church is St. Michael's."
+     "He was born about 1835 in Baden and came to Chicago about 1849. He works as a tailor, and the household lives on the West Side by the river, near Canal Street. On a working day he goes down town to a dry goods store on Clark Street. The family's church is St. Michael's."
     ]
    }
   },

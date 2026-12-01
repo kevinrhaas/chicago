@@ -158,6 +158,39 @@ def clearance(p):
     return best
 
 
+_GROUNDS = None
+
+
+def drawn_clearance(p):
+    """T-3817: clearance() as the town is drawn: city-context.js drops a context building whose
+    middle stands inside one of the scene's own structures (the Court House square's open ground
+    among them), so those do not stand in anyone's way. clearance() keeps them, and every mark it
+    has placed stays where it was; the T-3817 staging measures against this."""
+    global _GROUNDS, _CONTEXT
+    if _GROUNDS is None:
+        _GROUNDS = []
+        for sid in json.loads(SCENE_PATH.read_text()).get('structure_ids', []):
+            f = ROOT / f'data/sidecars/1871/{sid}.json'
+            if not f.exists(): continue
+            sc = json.loads(f.read_text())
+            pl, poly = sc.get('placement') or {}, (sc.get('footprint') or {}).get('polygon') or []
+            th = math.radians(pl.get('rotation_deg', 0)); c, sn = math.cos(th), math.sin(th)
+            _GROUNDS.append([(pl.get('local_e', 0) + u * c + v * sn, pl.get('local_n', 0) - u * sn + v * c) for u, v in poly])
+    if _CONTEXT is None:
+        _CONTEXT = json.loads((ROOT / 'data/context/1871.json').read_text())['buildings']
+    best = min([1e9] + [_poly_gap(p, poly) for poly in landmarks() if any(abs(x - p[0]) < 120 and abs(y - p[1]) < 120 for x, y in poly)])
+    for b in _CONTEXT:
+        if abs(b['e'] - p[0]) > 60 or abs(b['n'] - p[1]) > 60:
+            continue
+        if any(len(g) >= 3 and _poly_gap((b['e'], b['n']), g) == 0 for g in _GROUNDS):
+            continue
+        th = math.radians(b['bearing_deg'])
+        de, dn = p[0] - b['e'], p[1] - b['n']
+        u, v = de * math.cos(th) - dn * math.sin(th), de * math.sin(th) + dn * math.cos(th)
+        best = min(best, math.hypot(max(0, abs(u) - b['width_m'] / 2), max(0, abs(v) - b['depth_m'] / 2)))
+    return best
+
+
 def _clear_of_cast(p, cast):
     """T-3814: metres from p to the nearest castmate's mark or the lines they walk."""
     best = 1e9
@@ -430,6 +463,118 @@ def burning_load(team, start, end, heading, t, load='load_household', pace=3.2):
             'beats': [{'t': t, 'walk': [end], 'pace': pace}]}
 
 
+# ── T-3817: the scenes the accounts set at the stops ───────────────────────────────────────
+# The Court House (Andreas II p. 725): Captain Hickey has the cells unlocked, "and in a moment the
+# released prisoners, all bareheaded, many barefooted, rushed into the street ... A large truck,
+# loaded with ready-made clothing, was passing the corner of Randolph Street at the time. In an
+# instant the ex-prisoners swarmed upon it, emptied it of its contents". Here they come out along
+# the Court House's south front, run across the square's lawn to Clark Street and up it to a truck
+# stopped at the Randolph Street corner, take its load off between them and scatter north and east
+# with it, away from the fire. Bareheaded (human-wear.js bareheaded_1871); their shoes are the
+# figure's own. Which team, its make, where on the corner it stands, how many men and their ways
+# are the staging's (L-1871-fire-night-3814).
+CLOTHING_TRUCK = 'express_wagon_south_clark_1871'
+TRUCK_AT, TRUCK_HEADING = [578.0, -292.0], 0.0
+
+
+def prisoners(n=6, t0=2.0):
+    """The released prisoners and the clothing truck they empty: (cast, team)."""
+    # Where each takes hold, round the truck's tail and its kerb side (its ground: TEAM_BOX).
+    grab = [[576.0, -295.2], [577.7, -295.4], [575.3, -293.0], [575.2, -290.6], [579.2, -295.3], [575.3, -288.2]]
+    # Off with it: north across Randolph up Clark Street, or east along Randolph.
+    away = [[[574.5, -262.0], [575.0, -214.0]], [[590.0, -261.0], [642.0, -257.5]], [[573.8, -262.0], [573.0, -224.0]],
+            [[592.0, -262.5], [636.0, -258.5]], [[576.0, -262.0], [577.0, -232.0]], [[594.0, -260.5], [628.0, -259.0]]]
+    cast, last = [], 0.0
+    for i in range(n):
+        start = [round(540.0 + 3.2 * i, 2), round(-351.2 - (0.8 if i % 2 else 0.0), 2)]
+        way = [[569.0, round(-352.5 + 0.9 * (i % 3), 2)], [round(573.6 + 0.6 * (i % 2), 2), round(-330.0 - 1.5 * i, 2)], grab[i]]
+        t = round(t0 + 1.1 * i, 1)
+        L = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip([start] + way, way))
+        got = round(t + L / PACE['flee'] + 0.4, 1)
+        last = max(last, got)
+        for p in [start] + way + away[i]:
+            assert drawn_clearance(p) >= 0.8, ('prisoner', i, p, round(drawn_clearance(p), 2))
+        cast.append({'extra': f'fire_court_house_prisoner_{i}', 'dress': 'anonymous_working_driver_1904', 'wear': 'bareheaded_1871',
+                     'name': 'A released prisoner (unnamed)', 'about': 'One of the prisoners let out of the Court House basement jail, "all bareheaded, many barefooted".',
+                     'at': start, 'heading': hd(start, way[0]),
+                     'beats': [{'t': t, 'walk': way, 'pace': 'flee'}, {'t': got, 'heading': hd(grab[i], TRUCK_AT), 'carry': 'bundle'},
+                               {'t': round(got + 0.7, 1), 'walk': away[i], 'pace': 'run'}],
+                     **({'tier': 'desktop'} if i >= 4 else {})})
+    team = {'team': CLOTHING_TRUCK, 'at': TRUCK_AT, 'heading': TRUCK_HEADING, 'load': 'load_dry_goods', 'unload': round(last + 0.3, 1)}
+    return cast, team
+
+
+# Parmelee's stable (Andreas II p. 719; the owner, 2026-11-28: "the stable did not look like a stable
+# and there were not many horses around if any"): "Messrs. J. W. Parmelee and J. E. Sullivan ... were
+# at the stable, hoping to be able to prevent the destruction of the building. At half-past eleven
+# ... the fire swept down upon them with such rapidity and terrific force as to compel them to flee
+# for their lives." The two stand before its westmost carriage door on Jackson Street looking up at
+# the roof, and then run for it across the corner and up Franklin Street; the men watching at the
+# corner draw back as they come. The stable "would have been occupied for the first time on
+# Wednesday", so it holds no horses and no omnibus stands at it. Their dress (the town's 1904
+# gentleman's coat, until 1871 dress is drawn), where they stand and the moment they run are the
+# staging's (L-1871-fire-night-3814).
+RUN_FOR_IT = 9.0
+
+
+def parmelee_men():
+    target = frame('fire_parmelee_stables')[1]
+    flee = [[226.5, -958.5], [221.6, -946.0], [221.4, -902.0]]
+    men = [('j_w_parmelee', 'J. W. Parmelee', [235.0, -967.2], 'glessner_john_j_1904'),
+           ('j_e_sullivan', 'J. E. Sullivan', [237.6, -966.7], 'bardwell_otis_1835')]
+    cast = []
+    for i, (key, name, at, dress) in enumerate(men):
+        way = [[round(flee[0][0] + 0.9 * i, 2), round(flee[0][1] + 0.6 * i, 2)], [round(flee[1][0] + 1.1 * i, 2), flee[1][1]], [round(flee[2][0] + 1.1 * i, 2), round(flee[2][1] - 2.0 * i, 2)]]
+        for p in [at] + way:
+            assert drawn_clearance(p) >= 0.8, (key, p, round(drawn_clearance(p), 2))
+        cast.append({'extra': f'fire_parmelee_{key}', 'dress': dress, 'name': name,
+                     'about': 'Named by Andreas as at the new stable, "hoping to be able to prevent the destruction of the building"; the figure and its dress are reconstructed.',
+                     'at': at, 'heading': 178.0 - 6 * i,
+                     'beats': [{'t': 1.0 + i * 0.4, 'face': f'fire_parmelee_{men[1 - i][0]}', 'talk': True},
+                               {'t': 3.5 + i * 0.3, 'heading': 172.0 + 8 * i, 'talk': False},
+                               {'t': RUN_FOR_IT + 0.3 * i, 'walk': way, 'pace': 'flee'}]})
+    return cast
+
+
+def draw_back(cast, aid, t, by=4.5):
+    """The watchers step back toward the stand at `t`, and turn to the landmark again."""
+    stand, target = frame(aid)[0], frame(aid)[1]
+    out = []
+    for i, c in enumerate(cast):
+        if '_watch_' in c['extra']:
+            e, n = c['at']
+            L = math.hypot(stand[0] - e, stand[1] - n) or 1
+            to = [round(e + (stand[0] - e) * by / L, 2), round(n + (stand[1] - n) * by / L, 2)]
+            c = c | {'beats': c.get('beats', []) + [{'t': round(t + 0.35 * i, 1), 'walk': [to], 'pace': 'hurry', 'heading': hd(to, target)}]}
+        out.append(c)
+    return out
+
+
+# The Water Works (the Board of Public Works' report for 1871, printed by Andreas II p. 742): "a
+# line of hose was laid from the hydrant, and men with buckets of water were stationed upon the roof
+# and between that and the ceiling. Notwithstanding these precautions, the north end of the roof
+# caught fire in several places". Three men on the engine house's flat roof (12.8 m up, inside its
+# parapet: chicago_pumping_station_1871), each with a bucket, stooping to wet the slates and
+# straightening to look north where it has caught. They are not shown leaving: "A few minutes before
+# four o'clock, they were driven from the buildings", after the stop's hour. How many, where and
+# how they work are the staging's (L-1871-fire-night-3814).
+ROOF_UP = 12.8
+
+
+def roof_men():
+    spots = [([1194.6, 1151.5], 14.0, 'mahoney_patrick_1835'), ([1200.2, 1155.0], 352.0, 'peck_philip_1835'), ([1196.4, 1160.5], 24.0, 'bardwell_otis_1835')]
+    cast = []
+    for i, (at, h, dress) in enumerate(spots):
+        beats, t = [], 1.5 + 1.3 * i
+        for k in range(6):
+            beats.append({'t': round(t, 1), 'pose': 'crouch', 'ease': 0.7})
+            beats.append({'t': round(t + 2.4, 1), 'pose': 'stand', 'ease': 0.7, 'heading': round((h + (18 if k % 2 else -12)) % 360, 1)})
+            t += 7.0 + 0.9 * i
+        cast.append({'extra': f'fire_water_works_roof_{i}', 'dress': dress, 'name': 'A man with a bucket on the engine house roof (unnamed)',
+                     'at': at, 'heading': h, 'up': ROOF_UP, 'carry': 'bucket', 'beats': beats, **({'tier': 'desktop'} if i == 2 else {})})
+    return cast
+
+
 # ── the stops ───────────────────────────────────────────────────────────────────────────────
 OPENING = ("JAUNT: THE GREAT CHICAGO FIRE. Sunday night, 8 October 1871, at the end of a dry summer. Since the 3rd of July only "
            "two and a half inches of rain have fallen on Chicago, and the West Side is built of wood. A strong wind is blowing "
@@ -472,14 +617,15 @@ STOPS = [
          evidence=['parmelee', 'gasworks'],
          text="Half past eleven, Jackson and Franklin Streets, across the South Branch of the river. Since half past nine brands have been falling on this side, and now one has caught. This is the new stable of "
               "the Parmelee Omnibus and Stage Company, \"the finest of its kind in the country\", built for $80,000 and to have "
-              "been \"occupied for the first time on Wednesday\". At the stable the fire "
+              "been \"occupied for the first time on Wednesday\". J. W. Parmelee and J. E. Sullivan are here when the fire "
               "\"swept down upon them with such rapidity and terrific force as to compel them to flee for their lives.\" By "
               "midnight the gas works on Adams Street are burning, and the shanties of Conley's Patch beside them. Beyond lie the "
               "stone and marble blocks of LaSalle Street, a double row of \"fire-proof\" buildings. One writer asked: \"Would these "
               "succumb to the shower of brands and the triple-heated furnace which had been thrown about them?\"",
-         caption="Stablemen lead nothing out in time; men run from the burning stable up Franklin Street, and others stand at the corner looking at the sky to the south-west.",
-         cast=lambda: crowd('fire_parmelee_stables', [(6, -5, 'm'), (8, 4, 'm'), (5, 8, 'm')],
-                            [(52, -8, -10, -18, 1, 'run', 'm'), (50, 6, -12, 14, 2, 'run', 'm'), (48, 0, -14, -2, 5, 'hurry', 'w')], 2)),
+         caption="J. W. Parmelee and J. E. Sullivan watch the roof from the stable door, then run for their lives up Franklin Street, and the men at the corner draw back. The stable is new and empty: no horses, no omnibuses.",
+         cast=lambda: draw_back(crowd('fire_parmelee_stables', [(6, -5, 'm'), (8, 4, 'm'), (5, 8, 'm')],
+                            [(52, -8, -10, -18, 1, 'run', 'm'), (50, 6, -12, 14, 2, 'run', 'm'), (48, 0, -14, -2, 5, 'hurry', 'w')], 2), 'fire_parmelee_stables', RUN_FOR_IT + 0.6)
+         + parmelee_men()),
     dict(id='court-house', anchor='fire_court_house', date='1871-10-09', hour='01:30', hour_evidence=['tower'], since='Two hours later',
          evidence=['tower', 'mason', 'prisoners', 'runaway'],
          text="Half past one on Monday morning, the Court House square, in the heart of the city. Mathias Schaffer, the watchman "
@@ -490,13 +636,16 @@ STOPS = [
               "truck of ready-made clothing is emptied in an instant; the men charged with murder go out in handcuffs. Now the "
               "tower is alight. Schaffer and his relief, Dennis Denene, set the great bell ringing, and run for the stairs. It "
               "weighs 10,849 pounds, and it is still ringing.",
-         caption="Released prisoners run out of the square and men watch the tower from Clark Street; a runaway team tears along Washington Street, and a wagon goes by with its load alight.",
+         caption="Bareheaded prisoners run up Clark Street and empty a truck of ready-made clothing; men watch the tower, a runaway team tears along Washington Street, and a wagon goes by with its load alight.",
          cast=lambda: crowd('fire_court_house', [(10, -9, 'm'), (12, -3, 'm'), (9, 4, 'm'), (11, 9, 'w')],
-                            [(70, -10, -6, -24, 1, 'run', 'm'), (68, 8, -8, 20, 2, 'flee', 'm'), (72, 2, -10, -4, 4, 'run', 'm'), (66, -4, -12, 8, 6, 'hurry', 'w')], 3),
+                            [(70, -10, -6, -24, 1, 'run', 'm'), (68, 8, -8, 20, 2, 'flee', 'm'), (72, 2, -10, -4, 4, 'run', 'm'), (66, -4, -12, 8, 6, 'hurry', 'w')], 3)
+         + prisoners()[0],
          # T-3815: Frear's runaway truck along Washington Street (the north half of the roadway, west, from
          # Dearborn toward LaSalle and on), and a load alight going the other way on the south half.
          teams=lambda: [runaway('express_wagon_clark_dearborn_1871', [700.0, -390.5], [340.0, -390.5], 270.0, 14.0),
-                        burning_load('milk_wagon_court_house_1871', [430.0, -396.5], [720.0, -396.5], 90.0, 1.0)]),
+                        burning_load('milk_wagon_court_house_1871', [430.0, -396.5], [720.0, -396.5], 90.0, 1.0),
+                        # T-3817: the truck of ready-made clothing the prisoners empty at the Randolph Street corner.
+                        prisoners()[1]]),
     dict(id='sherman-house', anchor='fire_sherman_house', date='1871-10-09', hour='02:05', hour_evidence=['mason', 'sherman-hour'], since='35 minutes later',
          evidence=['mason', 'sherman', 'sherman-hour', 'crossing', 'runaway'],
          text="Five past two, at the corner of Clark and Randolph. Behind you the Court House bell comes \"crashing and clanging "
@@ -542,19 +691,20 @@ STOPS = [
                             [(52, -6, -4, -20, 2, 'hurry', 'w', 'birdcage'), (50, 6, -6, 18, 3, 'hurry', 'm', 'featherbed'), (54, 0, -8, 4, 6, 'brisk', 'm', 'trunk'),
                              (51, -10, -5, -14, 9, 'hurry', 'w', 'bundle', 'd'), (53, 3, -7, 10, 12, 'brisk', 'c', 'basket', 'd')], 6))),
     dict(id='water-works', anchor='fire_water_works', date='1871-10-09', hour='03:20', hour_evidence=['waterworks'], since='Fifty minutes later',
-         evidence=['waterworks', 'one-works', 'water-tower', 'tower-stands'],
+         evidence=['waterworks', 'roof-buckets', 'one-works', 'water-tower', 'tower-stands'],
          text="Twenty past three, Chicago Avenue at the lake shore. Here are the Water Works: the engine house, and a hundred and "
               "fifty feet west of it the Water Tower, a stone tower round an iron column 130 feet high, up which the pumps force "
               "the water for the whole city. The engineer, Frank Trautman, has his engines running at thirty million gallons a "
-              "day. D. W. Fuller, standing by, sees \"a fire-brand, apparently twelve feet "
+              "day. Men with buckets of water are on the engine house roof. D. W. Fuller sees \"a fire-brand, apparently twelve feet "
               "in length,\" come whirling toward the tower and strike the corner of the engine house. \"In an instant, the roof was "
-              "aflame.\" The roof is wood. Fuller looks at his watch: \"exactly twenty minutes past three.\" A few minutes before "
+              "aflame.\" Fuller looks at his watch: \"exactly twenty minutes past three.\" A few minutes before "
               "four the men are driven out. The tower will stand; the engines will stop. From now on the firemen can fight only "
               "where they can draw water from the river.",
-         caption="Men from the works and the breweries along the shore come out on Chicago Avenue to watch the engine house roof, and families go by toward the lake.",
+         caption="Men with buckets of water work on the engine house roof; men from the works and the breweries along the shore watch it from Chicago Avenue, and families go by toward the lake.",
          cast=lambda: crowd('fire_water_works', [(10, -8, 'm'), (12, -2, 'm'), (9, 5, 'm'), (11, 10, 'w')],
                             [(30, -16, -6, -30, 2, 'hurry', 'w', 'bundle'), (34, 16, -8, 28, 4, 'hurry', 'm', 'trunk'), (28, -2, -10, -14, 7, 'brisk', 'c', 'basket'),
-                             (32, 8, -7, 16, 10, 'hurry', 'w', 'birdcage', 'd')], 7)),
+                             (32, 8, -7, 16, 10, 'hurry', 'w', 'birdcage', 'd')], 7)
+         + roof_men()),
     dict(id='tribune', anchor='fire_tribune', date='1871-10-09', hour='07:30', hour_evidence=['tribune-hour'], since='Four hours later',
          evidence=['bross', 'medill-white', 'tribune-falls', 'tribune-hour'],
          text="Half past seven on Monday morning, Dearborn and Madison Streets, in daylight. On this corner stands the Tribune "
@@ -673,7 +823,7 @@ DIRECTION = {
     'stop:sherman-house': ('[dramatic]', [('The wind is already carrying it over.', f'{P} [low] The wind is already carrying it over.')]),
     'stop:crosbys': ('[wistful]', [('Now the roof catches.', f'{P} [grimly] Now the roof catches.')]),
     'stop:north-side': ('[urgent]', [('The river did not stop it.', '[grimly] The river did not stop it.'), ('Half a mile away on the lake shore', f'{LP} Half a mile away on the lake shore')]),
-    'stop:water-works': ('[tense]', [('The roof is wood.', f'{P} The roof is wood.'), ('The tower will stand; the engines will stop.', f'{P} [low] The tower will stand; the engines will stop.')]),
+    'stop:water-works': ('[tense]', [('Fuller looks at his watch:', f'{P} Fuller looks at his watch:'), ('The tower will stand; the engines will stop.', f'{P} [low] The tower will stand; the engines will stop.')]),
     'stop:tribune': ('[measured]', [('Then the fire came back from the south,', f'{P} [grimly] Then the fire came back from the south,')]),
     'stop:state-street': ('[measured]', [('Now the streams', f'{P} Now the streams')]),
     'stop:ogden-house': ('[quietly]', [('It is made of wood, and it is standing.', '[wonder] It is made of wood, and it is standing.')]),

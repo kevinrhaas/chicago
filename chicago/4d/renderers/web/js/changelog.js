@@ -1,4 +1,116 @@
 export const CHANGELOG = [ // newest first
+  { v: 3460, ts: '2026-12-01T04:11:29.614Z', date: 'Nov 30, 2026, 10:11 PM CT', title: 'Jaunt sound comes back after switching apps on iPhone', kind: 'fix',
+    items: [
+      'Narration pauses when you leave the page and carries on from the same moment when you come back.',
+      'If an iPhone leaves sound stuck after another app, the lock screen or a call, your next tap anywhere brings it back.',
+      'Listen always brings a silent voice back instead of stopping it.',
+    ] },
+  { v: 3459, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Ask people from history your own question', kind: 'feature',
+    items: [
+      'Person cards and the Ask card take a question you type.',
+      'Answers quote only the person\'s record, each line with its grade and sources.',
+      'When the record has no answer, it says so and lists what it can tell.',
+    ] },
+  { v: 3458, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Share routes and jaunts to Google Classroom or Teams', kind: 'feature',
+    items: [
+      'Routes, saved routes and lesson guides can be shared to Google Classroom or Microsoft Teams.',
+      'Copy gives a title and link to paste into Canvas or Schoology.',
+      'A lesson guide shares its jaunt as a link that opens it ready to start.',
+    ] },
+  { v: 3457, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Jaunts open and close on their era\'s overture', kind: 'improvement',
+    items: [
+      'Every jaunt opens on the Portage fanfare, which fades into its background music.',
+      'After the last words, the overture\'s finale swells in and fades out.',
+      'The Battle of Fort Dearborn now ends on the second fort, in every telling.',
+    ] },
+  { v: 3456, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Cloud shadows, cloud reflections and fire-lit clouds', kind: 'feature',
+    items: [
+      'Cloud shadows drift across the town; the spot you stand on keeps the sun.',
+      'The river and lake mirror the clouds, and on the fire\'s night their bases glow orange over the burning city.',
+      'The evening sky away from a low sun stays pale blue instead of going near-black.',
+    ] },
+  { v: 3455, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Three scenes from the accounts at the Great Fire\'s stops', kind: 'feature',
+    items: [
+      'At the Court House, bareheaded prisoners run up Clark Street and empty a passing truck of ready-made clothing.',
+      'At the new Parmelee stable, J. W. Parmelee and J. E. Sullivan watch the roof, then run for their lives.',
+      'At the Water Works, men with buckets of water work on the engine house roof.',
+    ] },
+  { v: 3454, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: '1871 Lake Park is a fenced grass park with trees', kind: 'improvement',
+    items: [
+      'East of Michigan Avenue the park is grass, with a file of shade trees and a board fence along the walk.',
+      'Paths run from the cross streets to a walk along the basin; raw fill lies only at the water\'s edge.',
+      'Ground layers no longer let grass shards poke through on slopes.',
+    ] },
+  { v: 3453, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'The tour follows the simpler Navigator', kind: 'fix',
+    items: [
+      'The Field Check\'s step 8 is now Go to on Home (a house, a person, a shop), since Home has no Move tile any more.',
+      'A building\'s card is named as it opens: Overview, People, Photos, Sources. Settings and the bug key say only what the simple Navigator shows.',
+    ] },
+  { v: 3452, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'A lighter first visit to 1835', kind: 'improvement',
+    items: [
+      'Opening 1835 downloads about a quarter of a megabyte less: it no longer fetches the looks of 1812\'s and 1904\'s people, whom it never draws.',
+      'Everyone in 1835 and 1871 keeps the same face, age, looks and dress as before.',
+    ] },
+  { v: 3451, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Second Presbyterian\'s front finished, and its belfry opens to the sky', kind: 'feature',
+    items: [
+      'The church\'s Michigan Avenue front matches the 1901 drawing: its gable ends at a spired turret, beside a lower north bay with its own gable.',
+      'The tower\'s belfry is open through its arches, with the bell hanging inside, as in the old street photograph.',
+    ] },
+  { v: 3450, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: '2140 Prairie\'s corner tower wears its tall crested cap', kind: 'improvement',
+    items: [
+      'The round tower\'s cap now rises tall and concave to a moulded ring and an open iron-crested deck, as the old photographs show it.',
+      'The square tower\'s crown stands higher over the main roof, where the photographs put it.',
+    ] },
+  { v: 3449, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: '217 East Twentieth\'s copper oriel now turns its corner', kind: 'improvement',
+    items: [
+      '217 East Twentieth\'s copper oriel now wraps the north-east corner and rises to the roof, as its 2009 photographs show.',
+    ] },
+  { v: 3448, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Teachers save routes and assign them to a class', kind: 'feature',
+    items: [
+      'Save a route to your account, then rename, duplicate or assign it to a class.',
+      'Students find assigned routes at the top of Jaunts; saving an answer hands it in.',
+      'Your class page shows each stop\'s question with every student\'s answer. Routes now work in 1871.',
+    ] },
+  { v: 3447, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Phone: walk-up cards close with a swipe or ×', kind: 'fix',
+    items: [
+      'On a phone, a person card that opened because you walked up to someone now closes with a pull down or its × key.',
+      'Walking up to someone no longer opens their card over Settings, Jaunts or any screen you have open.',
+    ] },
+  { v: 3446, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Brooms, hoes and pails no longer pass through skirts', kind: 'fix',
+    items: [
+      'Women in long skirts shoulder a broom, hoe or rake, and hold pails, brushes and bowls out clear of the cloth.',
+      'At work the broom head reaches out so the handle clears the skirt; sitting, the work is held over the lap.',
+      'A cook in a long skirt stands to stir with a long hearth ladle.',
+    ] },
+  { v: 3445, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'No rough stand-in left where a coachman would stand', kind: 'fix',
+    items: [
+      'A coachman out driving is no longer also drawn, as a rough stand-in, at his spot by the house.',
+    ] },
+  { v: 3444, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Children at play squat on their heels, not thin air', kind: 'fix',
+    items: [
+      'Children playing on the walks squat properly over a game of marbles instead of sitting on nothing.',
+      'A mother out walking with her children no longer sits down on the walk to sew.',
+    ] },
+  { v: 3443, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Picking 18+ shows the 18+ Fort Dearborn battle', kind: 'fix',
+    items: [
+      'Choosing 18+ as your age now lists and starts the 18+ tellings, tagged 18+ on every stop.',
+      'Shots in the 18+ battle are heard as well as seen.',
+    ] },
+  { v: 3442, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: '1871 business streets are busy on a working day', kind: 'improvement',
+    items: [
+      'Before the fire, clerks, merchants, porters, errand boys and shoppers from across the city crowd State, Lake, Clark and the other business streets on weekdays.',
+      'A crowd\'s murmur is heard only where a crowd is; two or three people talking are heard as themselves.',
+    ] },
+  { v: 3441, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'The big brick stable behind 2115 Prairie', kind: 'feature',
+    items: [
+      'The largest building on the alley behind 2115 Prairie stands as the 1911 map draws it, against 2109\'s stable.',
+      'Two carriage doors, a loft hatch and its marked windows on the alley and south gable.',
+    ] },
+  { v: 3440, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'The stone-fronted stable behind 2130 Prairie', kind: 'feature',
+    items: [
+      'Behind 2130 Prairie stands a two-storey brick stable on the alley, faced in stone toward the house, as the 1911 fire-insurance map draws it.',
+      'Brick fire walls close both ends of its slate gable; a stable window where the map marks one, a carriage door and hoist beside it.',
+    ] },
   { v: 3439, ts: '2026-12-01T00:54:09.284Z', date: 'Nov 30, 2026, 6:54 PM CT', title: 'More natural faces, hands, footsteps and hair', kind: 'feature',
     items: [
       'Nearby greetings gain a restrained smile, with coordinated brows, cheeks and mouth for other expressions.',

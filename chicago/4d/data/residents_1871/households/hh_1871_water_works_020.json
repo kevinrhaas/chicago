@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Printer",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1842 in New York and came to Chicago about 1859. He works as a printer, and the household lives on the North Side near the Water Works. The family's church is Second Presbyterian."
+     "He was born about 1842 in New York and came to Chicago about 1859. He works as a printer, and the household lives on the North Side near the Water Works. On a working day he goes down town to an office on State Street. The family's church is Second Presbyterian."
     ]
    }
   }

@@ -8,6 +8,10 @@
  *   QA_OUT=<dir>                  where frames go (default the scratch of this ticket's research)
  *   QA_FIRE=<iso local>           set the fire clock first (api.fire.set), when the scene has one
  *   QA_STANDS=a,b                 only these stands (by name)
+ *   QA_DATE=YYYY-MM-DD QA_TIME=HH:MM   the sun's date and hour (default 1871-10-08 16:00); T-3553
+ *                                 shoots a working day down town, 1871-07-15 15:00
+ *   QA_SITE=<dir>                 serve this published tree instead (a copy, so a gate run can rewrite site/4d)
+ *   QA_BEFORE_REF=<git ref>       serve the town's people and their placing from that ref (a before)
  *
  * Serves ../../site/4d, boots /1871/ (full on a 1280 x 800 desktop, light on a 390 x 780 phone),
  * holds the sun at 8 October 1871 16:00, steps the day layer, the crowd and the town's teams by
@@ -24,7 +28,7 @@ const root = process.cwd();
 const require = createRequire(path.join(root, 'tools/qa.mjs'));
 let chromium;
 try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright')); }
-const site = path.resolve(root, '../../site/4d');
+const site = process.env.QA_SITE ? path.resolve(process.env.QA_SITE) : path.resolve(root, '../../site/4d');
 const tag = process.env.QA_TAG || 'after';
 const out = process.env.QA_OUT || path.join(root, 'docs/RESEARCH/town-people-1871-3690/frames');
 fs.mkdirSync(out, { recursive: true });
@@ -43,10 +47,11 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 
 // [name, visitor on foot (E, N) or null, eye (E, N, metres above ground), target (E, N, metres above ground)]
 const STANDS = [
-  ['state-street-walk', [873.5, -610], [873.5, -610, 1.65], [873.5, -480, 1.3]],
+  // T-3553: State Street's walks lie at about E 852 (east side) and 832 (west) since the city's street work.
+  ['state-street-walk', [852.5, -650], [852.5, -650, 1.65], [849, -520, 1.3]],
   ['madison-street-walk', [884, -536.5], [884, -536.5, 1.65], [990, -536, 1.3]],
-  ['state-street-from-a-window', null, [884, -640, 9], [862, -470, 0]],
-  ['state-and-madison', [874, -556], [874, -556, 1.65], [866, -420, 1.4]],
+  ['state-street-from-a-window', null, [842, -700, 9], [838, -470, 0]],
+  ['state-and-madison', [851.5, -565], [851.5, -565, 1.65], [846, -440, 1.4]],
   ['clark-street-north-side', [552, 860], [552, 860, 1.65], [545, 1000, 1.4]],
   ['dekoven-street', [-300, -2018], [-300, -2018, 1.65], [-450, -2030, 1.4]],
 ];
@@ -63,22 +68,28 @@ try {
     const errors = [], bad = [];
     page.on('pageerror', (e) => errors.push(String(e.stack || e)));
     page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.url()}:${r.status()}`); });
+    if (process.env.QA_BEFORE_REF) {
+      const { execFileSync } = await import('node:child_process');
+      const old = (rel) => execFileSync('git', ['show', `${process.env.QA_BEFORE_REF}:chicago/4d/${rel}`], { maxBuffer: 1 << 28 });
+      await page.route('**/data/humans/inside_1871.json', (r) => r.fulfill({ body: old('data/humans/inside_1871.json'), contentType: 'application/json' }));
+      await page.route('**/js/town-1871.js', (r) => r.fulfill({ body: old('renderers/web/js/town-1871.js'), contentType: 'text/javascript' }));
+    }
     await page.goto(`http://127.0.0.1:${server.address().port}/1871/`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__chicago4d?.ready || window.__chicago4d?.error, null, { timeout: 900000, polling: 1000 });
     const boot = await page.evaluate(() => ({ ready: __chicago4d.ready, error: __chicago4d.error, scene: __chicago4d.scene?.id }));
     if (!boot.ready || boot.scene !== '1871') throw Error(JSON.stringify(boot));
     await page.waitForFunction(() => window.__chicago4d?.welcome.state === 'welcome', null, { timeout: 900000, polling: 1000 });
-    await page.evaluate(async ({ d, fire }) => {
+    await page.evaluate(async ({ d, fire, date, time }) => {
       const a = __chicago4d;
       if (!a.welcome.enter('spawn')) throw Error('welcome entry failed');
       document.exitPointerLock?.();
       document.getElementById('control-help-gotit')?.click();
       a.renderer.setAnimationLoop(null);
       await a.setDetail(d);
-      a.world.setSun({ date: '1871-10-08', time: '16:00' });
+      a.world.setSun({ date, time });
       if (fire && a.fire?.set) a.fire.set(fire);
       a.step();
-    }, { d: detail, fire: process.env.QA_FIRE || null });
+    }, { d: detail, fire: process.env.QA_FIRE || null, date: process.env.QA_DATE || '1871-10-08', time: process.env.QA_TIME || '16:00' });
     await page.waitForFunction(() => document.getElementById('gate').hidden).catch(() => {});
     const shoot = (args) => page.evaluate(({ eye, target, visitor }) => {
       const a = __chicago4d;
@@ -144,7 +155,7 @@ try {
   }
 } finally {
   fs.writeFileSync(path.join(out, `${tag}-browser-validation${process.env.QA_VIEWPORT ? `-${process.env.QA_VIEWPORT}` : ''}.json`),
-    JSON.stringify({ method: 'Published /1871/ app; animation paused after readiness, the sun held at 8 October 1871 16:00, the layers stepped by hand, fixed stands (T-3690).', results }, null, 2) + '\n');
+    JSON.stringify({ method: `Published /1871/ app; animation paused after readiness, the sun held at ${process.env.QA_DATE || '1871-10-08'} ${process.env.QA_TIME || '16:00'}, the layers stepped by hand, fixed stands (T-3690).`, results }, null, 2) + '\n');
   await browser.close();
   server.close();
 }

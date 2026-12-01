@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -531,6 +531,64 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   assert.equal(p.state.playing, null, 'heard away from its stop, no closing line follows');
 }
 
+// ---- T-3922: an iPhone back from another app -----------------------------------------------
+// The owner, 2026-11-30: "if I move to an app and back the audio ends … I can click listen and it
+// still does not work". Out of sight the voice is held where it was and goes on on return; a
+// voice the system paused offers Resume; Listen on a silent voice revives it rather than stopping
+// it; a new context (gesture-gate.js renew) moves the voice to a new element at the same moment.
+{
+  const k = await textKey(narrationScripts(jaunt)[1].text);
+  const index = { version: 1, clips: { [k]: { text_sha256: k, file: 'narration/a.mp3' } } };
+  class FakeAudio extends EventTarget { constructor() { super(); this.src = ''; this.paused = true; this.ended = false; this.currentTime = 0; this.readyState = 4; this.plays = 0; this.refuse = false; }
+    play() { if (this.refuse) { const e = Error('no'); e.name = 'NotAllowedError'; return Promise.reject(e); } this.paused = false; this.plays++; return Promise.resolve(); }
+    pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
+    removeAttribute(n) { if (n === 'src') this.src = ''; } load() {} }
+  const doc = new EventTarget(); doc.hidden = false; doc.visibilityState = 'visible';
+  const show = (hidden) => { doc.hidden = hidden; doc.visibilityState = hidden ? 'hidden' : 'visible'; doc.dispatchEvent(new Event('visibilitychange')); };
+  const els = [], bound = new Map();
+  const context = () => ({ state: 'running', createMediaElementSource(e) {
+    assert.ok(!bound.has(e) || bound.get(e) === this, 'a media element is never bound to a second context');
+    bound.set(e, this); return { connect() {}, disconnect() {} }; } });
+  let ctx = context(), wakes = 0;
+  const n = createNarration({ fetcher: async () => new Response(JSON.stringify(index)), location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+    media: () => { const e = new FakeAudio(); els.push(e); return e; }, doc,
+    speech: () => ({ ctx, bus: 'bus', audible: !doc.hidden }), wake: () => { wakes++; } });
+  await n.prepare(jaunt);
+  n.at(jaunt, 'stop', 'john');
+  const first = els.at(-1); first.currentTime = 31;
+  assert.ok(n.state.sounding, 'the stop speaks');
+  // Another app: held where it was, not ended.
+  show(true); first.dispatchEvent(new Event('timeupdate'));
+  assert.equal(n.state.playing, `${jaunt.id}:stop:john`, 'leaving the page holds the voice'); assert.ok(n.state.held); assert.ok(first.paused);
+  show(false);
+  assert.ok(!n.state.held && n.state.sounding, 'back on the page it goes on'); assert.equal(first.currentTime, 31, 'from where it was');
+  // A call: the system pauses it while the page shows; the panel offers Resume.
+  first.pause(); assert.ok(n.paused, 'a pause the system made is shown as paused');
+  assert.ok(n.resume() && n.state.sounding, 'and Resume brings it back');
+  // iOS left the context stuck and the tap made a new one: Listen revives the voice on a new
+  // element at the same moment, rather than stopping it.
+  first.currentTime = 40; ctx.state = 'interrupted';
+  assert.ok(!n.state.sounding, 'a voice on a stopped context is not being heard');
+  ctx = context();
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), true, 'Listen on a silent voice revives it');
+  const second = els.at(-1);
+  assert.notEqual(second, first, 'a new element for the new context'); assert.equal(second.src, 'https://media.test/narration/a.mp3');
+  assert.equal(second.currentTime, 40, 'at the same moment in the clip'); assert.ok(n.state.sounding); assert.equal(wakes, 1);
+  first.dispatchEvent(new Event('ended')); assert.ok(n.state.sounding, 'the old element says nothing more');
+  // Listen on a voice being heard still stops it.
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), false); assert.equal(n.state.playing, null);
+  // A new context with nothing speaking: renew() primes a new element for the next voice.
+  ctx = context(); n.renew(); assert.notEqual(els.at(-1), second, 'renew primes a new element'); assert.ok(n.state.primed);
+  // A revive the browser refuses leaves the voice paused, for Listen or Resume to try again.
+  assert.equal(await n.toggle(jaunt, 'stop', 'john'), true); const third = els.at(-1); assert.ok(n.state.sounding, 'Listen starts it');
+  show(true); third.refuse = true; show(false); await new Promise(r => setTimeout(r));
+  assert.ok(n.paused, 'a refused play on return leaves it paused'); assert.match(n.state.error, /Tap Listen/);
+  third.refuse = false; assert.equal(await n.toggle(jaunt, 'stop', 'john'), true); assert.ok(n.state.sounding, 'and Listen brings it back');
+  // Muted while away (the Navigator's mute): the voice ends on return, as it would have.
+  show(true); const audibleNow = n.state; assert.ok(audibleNow.held);
+  n.stop(); show(false); assert.equal(n.state.playing, null);
+}
+
 // ---- T-3812: street talk -----------------------------------------------------------------
 {
   const ST = await import('../renderers/web/js/street-talk.js');
@@ -695,6 +753,62 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(t.greet('m'), true, 'a greeting is answered');
     assert.equal(el1.src, 'https://media.test/narration/g.mp3');
   }
+}
+
+// ---- trims (the owner, 2026-11-30: the battle ends before the Wau-Bun sentence) ---------------
+{
+  // A 64 kbit/s, 44.1 kHz mono MPEG-1 Layer III frame is 208 or 209 bytes and 1152 samples.
+  const frame = (pad, fill) => { const f = Buffer.alloc(208 + pad, fill); f[0] = 0xff; f[1] = 0xfb; f[2] = 0x50 | (pad << 1); f[3] = 0xc4; return f; };
+  const info = frame(0, 0); info.write('Info', 4 + 17, 'latin1');
+  const id3 = Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 5, 1, 2, 3, 4, 5]);
+  const frames = Array.from({ length: 100 }, (_, i) => frame(i % 2, i + 1));
+  const whole = Buffer.concat([id3, info, ...frames]);
+  const cut = cutMp3(whole, 1.0);
+  const keep = Math.ceil(1.0 * 44100 / 1152);
+  assert.equal(cut.length, frames.slice(0, keep).reduce((n, f) => n + f.length, 0), 'cut on whole frames, the tag and the Info frame dropped');
+  assert.equal(cut[3], 0xc4); assert.equal(cut[4], 1, 'the first audio frame leads');
+  assert.throws(() => cutMp3(whole, 10), /shorter/, 'a cut past the end is refused');
+  assert.throws(() => cutMp3(Buffer.from('not an mp3 at all'), 1), /not an MPEG-1/);
+
+  const trims = loadTrims();
+  for (const [k, t] of trims) {
+    const [jid] = k.split('/');
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jaunts', `${jid}.json`), 'utf8'));
+    const side = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars', doc.scene, 'jaunts', `${jid}.json`), 'utf8'));
+    const s = narrationScripts(side).find(s => `${s.part}:${s.id}` === t.part);
+    assert.ok(s, `${k}: the trimmed script exists`);
+    assert.notEqual(sha(s.text), t.from_text_sha256, `${k}: a trim stands for new words, not the old ones`);
+  }
+  for (const id of ['battle-of-fort-dearborn', 'battle-of-fort-dearborn-grades-3-5', 'battle-of-fort-dearborn-grades-9-10', 'battle-of-fort-dearborn-grades-11-12', 'battle-of-fort-dearborn-adults']) {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1812/jaunts', `${id}.json`), 'utf8'));
+    assert.ok(!/Wau-Bun|Heald 'grave injustice'|unfair to Captain Heald/.test(doc.endings.map(e => e.text).join(' ')),
+      `${id}: the closing ends on the story, before the Wau-Bun sentence (the owner, 2026-11-30)`);
+  }
+
+  // A listed script is cut from its source clip, never voiced; no source, no spend.
+  const config = { version: 1, model_id: 'm', output_format: 'mp3_44100_64', voice_settings: {}, narrators: { essayist: { voice: 'AAAAAAAAAAAAAAAAAAAA' } }, voices: {}, jaunts: [] };
+  const v = voiceFor(config, NARRATOR, null, 'essayist');
+  const oldWords = 'Old words. And a last line.', newWords = 'Old words.';
+  const script = { part: 'ending', id: 'e', speaker: NARRATOR, text: newWords, jaunt: 'j', scene: '1812', text_sha256: sha(newWords),
+    spoken: newWords, spoken_sha256: sha(newWords), directed: false, narrator: 'essayist', key: clipKey(sha(newWords), NARRATOR, 'essayist') };
+  const map = new Map([['j/ending:e', { jaunt: 'j', part: 'ending:e', from_text_sha256: sha(oldWords), end_s: 1 }]]);
+  const none = plan([script], config, { version: 1, clips: {} }, null, map);
+  assert.deepEqual([none.todo.length, none.trim.length, none.chars], [0, 0, 0], 'no source clip: skipped, nothing voiced');
+  assert.match(none.skipped[0].reason, /source clip/);
+  const source = { text_sha256: sha(oldWords), file: 'narration/old.mp3', bytes: whole.length, sha256: sha(whole), settings_sha256: v.settings_sha256,
+    voice_id: 'AAAAAAAAAAAAAAAAAAAA', voice: 'AAAAAAAAAAAAAAAAAAAA', model_id: 'm', output_format: 'mp3_44100_64', speaker: NARRATOR, narrator: 'essayist', generated: 'then' };
+  const index = { version: 1, clips: { [clipKey(sha(oldWords), NARRATOR, 'essayist')]: source } };
+  const p = plan([script], config, index, null, map);
+  assert.deepEqual([p.todo.length, p.trim.length, p.chars], [0, 1, 0], 'a source clip: one trim, no characters');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'trim-'));
+  const served = async url => ({ ok: String(url).endsWith('narration/old.mp3'), status: 200, arrayBuffer: async () => whole });
+  const { index: next, made } = await trimClips(p.trim, index, out, { fetcher: served, base: 'https://media.test/', now: () => 'now' });
+  const clip = next.clips[script.key];
+  assert.equal(made.length, 1); assert.equal(clip.text_sha256, sha(newWords)); assert.equal(clip.trimmed_from, 'narration/old.mp3');
+  assert.equal(clip.bytes, fs.readFileSync(path.join(out, clip.file)).length);
+  assert.equal(clipFor(next, sha(newWords), NARRATOR, 'essayist'), clip, 'the app finds the cut clip by the new words');
+  assert.deepEqual(plan([script], config, next, null, map).trim, [], 'once made, it is current');
+  fs.rmSync(out, { recursive: true, force: true });
 }
 
 console.log('NARRATION PASS — one script for app and voicer, keyed by its words; only changed words or voices are voiced; the index only grows; the player follows, queues, ducks and stops on mute, and says who is speaking and how loud');

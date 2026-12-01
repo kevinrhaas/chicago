@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Planing mill hand",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1850 in County Limerick, Ireland. He boards with the Brennan household and works as a planing mill hand."
+     "He was born about 1850 in County Limerick, Ireland. He boards with the Brennan household and works as a planing mill hand. On a working day he goes down town to a commission house on South Water Street."
     ]
    }
   }

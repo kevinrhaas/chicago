@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dressmaker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A drug store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1836 in Connecticut and came to Chicago about 1849. She works as a dressmaker, and the household lives near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1836 in Connecticut and came to Chicago about 1849. She works as a dressmaker, and the household lives near the Court House square. On a working day she goes down town to a drug store on Clark Street. The family's church is Second Presbyterian."
     ]
    }
   },
@@ -186,6 +191,11 @@
      "label": "Work",
      "value": "Clerk",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Madison Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -195,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as a clerk."
+     "He was born about 1855 in Illinois and born in Chicago. He lives at home and works as a clerk. On a working day he goes down town to a hat and cap store on Madison Street."
     ]
    }
   },

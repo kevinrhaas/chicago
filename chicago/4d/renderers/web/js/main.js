@@ -174,7 +174,7 @@ import { openPictureViewer } from './pictures.js';
 import { firmCrosswalk, mountBusinesses } from './businesses.js';
 import { createEvidenceHub } from './evidence.js';
 import { parseNavLink, createNavHistory } from './nav-link.js';
-import { createNavigator } from './navigator.js';
+import { createNavigator, PHONE_MAX_PX } from './navigator.js';
 import { paintAbout } from './about.js';
 import { createResearcherMode } from './researcher.js';
 import { createTour } from './tour.js';
@@ -1975,7 +1975,13 @@ function cityHeard1871() {
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
-  onGesture: () => { void loadSound().then((sound) => sound?.sync()); } });
+  onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
+  // T-3922 (the owner, 2026-11-30, iPhone: "if I move to an app and back the audio ends … I can
+  // click listen and it still does not work"): every tap after the first wakes sound, and a tap
+  // that finds the context stuck makes a new one. Inside that tap the buses move to it and the
+  // voice under way follows, at the same moment in its clip.
+  onRenew: () => { api.sound?.sync(); api.narration?.renew?.(); },
+  onWake: () => { api.sound?.wake?.(); } });
 api.gesture = gesture;
 // T-3532: the arrival's explicit speaker control works while the scene is loading.
 // T-3571: the Navigator's MUTE ALL and MUTE MUSIC keys flip the same levels (sound-keys.js).
@@ -4427,7 +4433,7 @@ async function boot() {
   // runs on a tap.
   // T-2663: what the Field Check reads — how often a building's record opened, and (T-2954)
   // how often each Navigator app opened.
-  const tourCounts = { opens: 0, acts: 0, apps: {} };
+  const tourCounts = { opens: 0, acts: 0, gotos: 0, apps: {} };
   /** T-3642: the Interact key used (the smoke fires it too, where nothing may be in reach). */
   const tourInteracted = () => { tourCounts.acts++; };
   api.tourInteracted = tourInteracted;
@@ -4656,6 +4662,10 @@ async function boot() {
     // T-3573: following someone, the town is what to look at (Follow put the card away), so
     // walking up behind them, or past anyone, opens no card.
     if (approach && api.follow?.active) return;
+    // Kevin, 2026-11-30 (iPhone, 1812: "I was on settings someone walked in frame their card
+    // came up but i can't swipe to exit"): a screen the visitor opened is theirs. Walking up
+    // to someone while it is open opens no card over it (walkUpBlocked).
+    if (approach && walkUpBlocked()) return;
     // Kevin, 2026-11-23 ("the card if it was auto opened should close or not prevent you from
     // moving around"): a card the visitor walked into opens beside the walk, never holding it,
     // and goes again when they walk on (`closeApproachCard`, on `leave`).
@@ -4826,16 +4836,20 @@ async function boot() {
     // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
     // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
     // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
-    // for their kind (street-talk.js).
-    if (daysScene === '1904') {
+    // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
+    // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
+    if (daysScene === '1904' || daysScene === '1871') {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
           humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
-          // Nobody speaks over a jaunt's voice, nor while a story or question card is open.
-          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open,
+          // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
+          // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
+          // night's shouting and hush; the recorded words are an ordinary day's).
+          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open
+            || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
       }).catch(() => { api.streetTalk = null; });
@@ -6272,6 +6286,27 @@ async function boot() {
   function claimApproachCard(e) {
     if (handInspect?.approach && e.target?.closest?.('#navigator')) handInspect.approach = null;
   }
+  /** Put away the walked-into card the visitor swiped down or closed (Inspect's walk-up close
+   * key, Kevin 2026-11-30), whether or not their touch already made it their own: back to
+   * what the Navigator showed before it, docked if it was docked. */
+  function dismissWalkUpCard() {
+    if (!handInspect) return false;
+    handInspect.approach ??= handInspect.id; // back without focus, as walking away does
+    return releaseInspect();
+  }
+  /** Kevin, 2026-11-30: a card the visitor walks into never covers a screen they opened.
+   * On a phone that is the sheet raised at all (a walked-into card opens only on a docked
+   * Navigator); on a desktop, whose panel stays open on Home, any app but Home or a card
+   * walked into, and a building held open in Inspect. The drawer, a building's floating
+   * card and an open dialog count on both. */
+  function walkUpBlocked() {
+    if (hud.panelOpen?.() || popup.openId || document.querySelector('dialog[open]')) return true;
+    if (!navigatorUi || navigatorUi.level === 0) return false;
+    if (inspectingByHand()) return true;
+    if (handInspect?.approach && navigatorUi.app === 'inspect') return false;
+    if (globalThis.matchMedia?.(`(max-width: ${PHONE_MAX_PX}px)`)?.matches) return true;
+    return navigatorUi.app !== 'home';
+  }
   window.addEventListener('pointerdown', claimApproachCard, { capture: true });
   window.addEventListener('focusin', claimApproachCard);
   api.humans?.on?.('leave', ({ personId }) => { if (personId) closeApproachCard(personId); });
@@ -7452,6 +7487,18 @@ async function boot() {
   // built. In the town it waits until Home shows again, so nothing is added while the visitor
   // walks. A tap that comes first loads the same files, as before.
   let jauntModules = null, jauntsModule = null, jauntActions = null;
+  // The owner, 2026-11-30: the 18+ tellings' gunshots (battle-audio.js), loaded once a staged hand takes up a gun.
+  let battleAudio = null, battleAudioLoad = null;
+  const battleHear = {
+    prepare() {
+      battleAudioLoad ??= import('./battle-audio.js').then(({ createBattleAudio }) => (battleAudio = createBattleAudio({ sound: () => api.sound ?? null })))
+        .catch((err) => { console.warn('[4D Chicago] battle audio', err); });
+      void battleAudioLoad.then(() => battleAudio?.prepare());
+    },
+    shot(at, eye) { if (battleAudio) return battleAudio.shot(at, eye); battleHear.prepare(); return false; },
+    get state() { return battleAudio?.state ?? null; },
+  };
+  api.battleAudio = battleHear;
   const loadJauntModules = () => (jauntModules ??= Promise.all([import('./jaunt-preview.js'), import('./jaunts.js'), import('./jaunt-panel.js'), import('./travel-estimate.js'), import('./jaunt-context.js'), import('./jaunt-cards.js'), import('./narration.js'), import('./jaunt-pace.js'),
     // T-3627: a stop's stage and what it plays with load with the outing, not with the town:
     // the cast (jaunt-stage.js), the adults jaunts' weapons and motions (human-fight.js) and
@@ -7776,6 +7823,8 @@ async function boot() {
               ...stageTown(),
               // The adults jaunts (2026-11-15): weapons in the hand, and the guns' flash and smoke.
               fight: humanFight, blood: humanBlood,
+              // ... and each shot heard (2026-11-30, battle-audio.js, loaded at the first gun).
+              hear: battleHear,
               // The burning of the fort (2026-11-16): its buildings' fire, smoke and fall, and the
               // fort's gates thrown open while it burns (they are given back shut).
               fire: { create: () => createFortFire({ parent: scene3d, buildings: () => buildings,
@@ -7994,12 +8043,30 @@ async function boot() {
       .then((doc) => doc?.citations ?? {})
       .catch((err) => { residentCitations = null; throw err; });
   }
+  // T-3929: a person's card model (person-card.js personModel), from the directory row, their
+  // household record, the scene's citations and their written story; null where no row names them.
+  async function personRecordModel(id) {
+    const row = (await peopleDirectory.load().catch(() => null))?.people?.find((r) => r.id === id);
+    if (!row?.file) return null;
+    const [{ personModel }, household, citations, told] = await Promise.all([
+      import('./person-card.js'),
+      householdRecord(row.file).catch(() => null),
+      ensureResidentCitations().catch(() => null),
+      personStory(id).catch(() => null),
+    ]);
+    const person = (household?.persons ?? []).find((one) => one.id === id) ?? null;
+    if (!person) return null;
+    return personModel({ row, person, household, citations, sceneYear: Number(YEAR) || null, told });
+  }
   // One public person-card route for figure picks, firms, Go to and Navigator.
   // The existing later-scene reader follows the directory's own residents_root.
   async function openSceneDirectoryPerson(id, { approach = false } = {}) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find(r => r.id === id);
     const at = [row?.lives_at, row?.works_at].find(s => s && loaded.registry.has(s));
     if (at) return !!openBuilding(at, approach ? { person: id, approach } : { person: id });
+    // Walked up to with no house to show them on: no card, rather than the People list
+    // raised over the town and left there (nothing puts it away when they walk on).
+    if (approach) return false;
     return navigatorUi?.select?.('people') ?? false;
   }
   async function findSceneDirectoryPerson(id) {
@@ -8020,7 +8087,11 @@ async function boot() {
   }
   /** T-3521: a person's card is showing (Inspect's People tab, the People screen, the drawer). */
   function personCardOpen() {
-    return [...document.querySelectorAll('.insp-person-card, .people-card-name')].some((n) => n.checkVisibility?.() ?? n.offsetParent !== null);
+    // A card left in a docked Navigator (its × pressed) is not showing: the docked sheet
+    // keeps its screen, and a phone's next walk-up must still open (Kevin, 2026-11-30).
+    const docked = navigatorUi?.level === 0;
+    return [...document.querySelectorAll('.insp-person-card, .people-card-name')]
+      .some((n) => !(docked && n.closest?.('#navigator')) && (n.checkVisibility?.() ?? n.offsetParent !== null));
   }
   async function openPersonCard(id, { approach = false } = {}) {
     if (api.people && !document.querySelector('.panel-tab[data-tab="people"]')?.hidden) {
@@ -8306,7 +8377,9 @@ async function boot() {
     scene: YEAR, base: new URL('tales/', resolveBases().dataBase).href,
     date: () => world.sunDate ?? loaded.scene.target_date ?? null, say: (text) => hud.say(text),
     canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
-    find: (id) => { void findSceneDirectoryPerson(id); } }))).catch((error) => { talesLoad = null; throw error; });
+    find: (id) => { void findSceneDirectoryPerson(id); },
+    // T-3929: Ask your own question answers from the person's record, the card's own model.
+    record: (id) => personRecordModel(id) }))).catch((error) => { talesLoad = null; throw error; });
   interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
     (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); }));
@@ -8701,6 +8774,8 @@ async function boot() {
         personStory: (id) => personStory(id),
         openPicture: (id, i) => openPictureViewer(popup.picturesDoc, id, i),
         holdInspect: (id) => { inspectHold = id ?? null; },
+        // Kevin, 2026-11-30: a walked-into card swiped down or closed by its own key.
+        dismissWalkUp: () => dismissWalkUpCard(),
         closeCard: () => popup.close(),
         openCard: (id, tab) => {
           const hit = pick(id);
@@ -8714,7 +8789,7 @@ async function boot() {
         // route a teacher built in Guide opened here as a student will see it.
         routeCatalog: () => routeCatalogFor(),
         routeGo: (stop) => goRouteStop(stop),
-        beginRoute: (route) => beginRoute({ route }),
+        beginRoute: (route, assigned = null) => beginRoute({ route, assigned }),
       },
     }),
   });
@@ -8990,7 +9065,7 @@ async function boot() {
   // Ten steps (js/tour.js, T-3642), each completing on its real action, read here every quarter
   // second while it runs; replayed from the section Guide opens (#tour-start); a reload
   // mid-tour resumes at the same step once the visitor is back in the town.
-  let tourTimer = null, tourApp = null;
+  let tourTimer = null, tourApp = null, tourGoto = false;
   // T-2954: each Navigator app opened, counted as it opens (Move and Settings are steps).
   let navOpenWas = null;
   navigatorUi?.onChange?.(({ app, level }) => {
@@ -9006,8 +9081,12 @@ async function boot() {
       if (app === 'inspect' && tourApp !== 'inspect') tourCounts.opens++;
       tourApp = app;
       const level = navigatorUi?.level ?? 0;
+      // T-3897: Go to opened (Home's choice, or the segment's tab in Jaunts) is the Go to step.
+      const onGoto = app === 'jaunts' && level > 0 && api.jauntsApp?.current === 'goto';
+      if (onGoto && !tourGoto) tourCounts.gotos++;
+      tourGoto = onGoto;
       return { yawDeg: walker.bearingDeg, e: walker.state.e, n: walker.state.n, opens: tourCounts.opens,
-        acts: tourCounts.acts, apps: { ...tourCounts.apps }, touch: backends.name === 'touch', level, app,
+        acts: tourCounts.acts, gotos: tourCounts.gotos, apps: { ...tourCounts.apps }, touch: backends.name === 'touch', level, app,
         selected: !!popup.openId || (app === 'inspect' && level > 0), card: !!popup.openId,
         scene: loaded.scene?.id ?? YEAR, front: navigatorUi?.snapshot?.()?.front?.name ?? null,
         bugKey: !!api.bugKey && !api.bugKey.key.hidden };
@@ -9196,6 +9275,8 @@ async function boot() {
     // only rewritten on the frames the view crossed one of the ring's bearings.
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
     // The clouds' sky picture, re-projected to this eye (sky-clouds.js).
+    // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
+    if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
     world.updateClouds(camera, frameDt);
     // After the camera has finished moving and before anything is submitted:
     // what the furniture's reach hides is a function of where the eye ended up
