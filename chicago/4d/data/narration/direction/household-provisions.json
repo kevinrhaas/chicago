@@ -1,0 +1,17 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "household-provisions",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Stock the Household.\n\n[short pause] You have just found a share of a room at a boarding house behind Peck's store, and two dollars to begin a cupboard of your own. That does not go far. [short pause] When the Democrat started in 1833, flour was $6 a barrel, butter 17 cents a pound, coffee 17 and loaf sugar 20.\n\n[short pause] Four stops, all on one block of South Water Street: decide what the list is for, then fill it at the grocer's, the druggist's and Peck's corner.",
+    "stop:the-room": "[measured] Start behind Peck's store at Mrs Rufus Brown's log boarding house, where you have a share of a room. [short pause] Andreas names her as keeper of one of the first-class boarding houses. A share of a room is not a kitchen, so whatever you keep must fit on a shelf. [short pause] Decide what your short list is for.",
+    "stop:provisions": "[measured] West along the block to Jones's grocery and provision store. [short pause] His November 1833 advertisement keeps 'tea, coffee and sugar' and most kinds of provisions on hand. No source says where the store stood, and even his initial, B or H, is disputed. [short pause] The Democrat's 1833 prices put coffee at 17 cents a pound and tea at 87 cents to $1.25.",
+    "stop:the-druggist": "[measured] Back east to Philo Carpenter's, the druggist at the Sign of the Golden Mortar. [short pause] He opened his drugs in 1832 in 'a small log house standing near the river', then built here and added salt, sugar and hardware. [short pause] His notice of 27 June 1835 lists cream of tartar, lemon syrup, black lead and tooth powder.",
+    "stop:the-corner": "[measured] End at Peck's corner of LaSalle and South Water, a few steps from where you began. [short pause] His store was the village's first two-storey frame, of lumber 'brought from Detroit by a boat'. [short pause] His card lists dry goods, hardware, groceries and crockery, and a December 1834 notice adds flannels and calicoes.",
+    "ending:table-laid": "[measured] Something to drink and a cup of your own to drink it from. Your place at the boarding-house table is begun, and the cupboard with it.",
+    "ending:room-kept": "[measured] Flannel for the nights and tooth powder by the basin. Your share of the room is starting to feel like your own.",
+    "ending:purse-kept": "[measured] You bought little and kept most of the purse. A household can begin with patience, and the block's stores will be there tomorrow.",
+    "ending:basket-begun": "[measured] A basket that is not quite the list you set out with, which is how most first days go. The cupboard is begun, if not yet finished."
+  }
+}

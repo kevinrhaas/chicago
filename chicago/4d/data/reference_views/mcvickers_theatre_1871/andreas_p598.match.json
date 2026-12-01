@@ -1,0 +1,45 @@
+{
+  "structure_id": "mcvickers_theatre_1871",
+  "view": "andreas_p598",
+  "glb": "assets/gltf/mcvickers_theatre_1871__theatre_1857_1871.glb",
+  "glb_sha256": "c5fc1797a1c909966678fb0f4063af82d96b465a013b81423900798d42ded344",
+  "camera_sha256": "9f9cd1f9e93f41f306f6e7e499c06d2c6bcea20f4e46cc75e5754f22921ad773",
+  "photo_sha256": "37a0163a781fba307974fb87c949a560cacfc605e16051bd404dd24968b03311",
+  "side_by_side": "docs/RESEARCH/photo-match/mcvickers_theatre_1871/andreas_p598-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front block's four storeys, its cornice (17.6 m) and the auditorium's lower wall (15.1 m) stand where the engraving puts them, through the camera solved on the front's corners.",
+      "status": "fixed"
+    },
+    {
+      "what": "Eight bays on Madison Street, three on the east side of the front block, the arched middle entrance behind the iron colonnade and its railed balcony, as engraved.",
+      "status": "fixed"
+    },
+    {
+      "what": "The belvedere over the front with its arched lights and bracketed cornice, the three flagstaffs and the flag, and the eagle on its pedestal over the front's middle.",
+      "status": "fixed"
+    },
+    {
+      "what": "McVICKER'S THEATRE lettered along the east side under the cornice.",
+      "status": "fixed"
+    },
+    {
+      "what": "The auditorium's long east wall with its rows of windows and the chimneys along its eaves.",
+      "status": "fixed"
+    },
+    {
+      "what": "The windows' ornate crowns are drawn as plain moulded cornices; the eagle is a dark block. Both under a foot of form at the engraving's distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving's perspective is drawn, not photographed: corners fit to about 34 px, and the auditorium's far end lies a little lower in the picture than the camera puts it.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the engraving gives none; the brick is drawn red and the trim pale.",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

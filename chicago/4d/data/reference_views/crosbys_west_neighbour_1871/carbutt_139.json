@@ -1,0 +1,23 @@
+{
+ "structure_id": "crosbys_west_neighbour_1871",
+ "scene": "1871",
+ "source_id": "loc_stereo_1s47902_crosbys_opera_house",
+ "photo": "../../sources/assets/landmarks_1871_t3688/loc_1s47902_crosbys_opera_house_left.jpg",
+ "image_px": [
+  1400,
+  1355
+ ],
+ "principal_px": [
+  700.0,
+  778.04
+ ],
+ "focal_px": 1837.0,
+ "eye": [
+  -21.75,
+  -24.14,
+  11.64
+ ],
+ "yaw_deg": 68.63,
+ "sky": "overcast",
+ "solve": "Carbutt's stereograph camera as T-3688 solved it on the opera house's front (data/reference_views/crosbys_opera_house_1871/carbutt_139.json: eye, heading, lens and principal point unchanged), moved into this block's frame by the two footprints' origins (both records turn 359.4 degrees, so the offset alone moves it: 22.35 m east along the street). The block's five east bays and its cornice, string course and ground storey are seen to the card's left edge; its west part and everything behind the front are not. Read through it: the east bay's window column 1.87 m from the opera house, the columns 2.2 m apart, the cornice's top about 19 m and its brackets' feet 17.4 m, the top storey's round heads 15.0-16.95 m, the storeys below 11.7-13.7, 8.4-10.3 and 4.5-6.9 m, the belt over the ground storey 3.2-3.7 m. Light: high sun from the south-west; the front is lit, the cornice's brackets throw shadow. UNCERTAINTY: moderate, the camera's (the opera house's width rests on the assumed lens)."
+}

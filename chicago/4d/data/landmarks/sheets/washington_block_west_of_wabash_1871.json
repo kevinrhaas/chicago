@@ -1,0 +1,46 @@
+{
+ "_doc": "T-3926. Painted boards for washington_block_west_of_wabash_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/washington_block_west_of_wabash_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "washington_block_west_of_wabash_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  512,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-neighbours-3924",
+ "note": "The board hung out square to the block's front at the first floor, lettered DENTAL in light capitals on a dark ground (the lines above and below the word are too blurred to read and are left blank), and the low shop's board hung out the same way, lettered FLORIST in dark capitals on a pale ground, as the Clark album's photograph of the Second Presbyterian Church shows them at the picture's left edge; the faces and colours are reconstructed.",
+ "boards": {
+  "dental": {
+   "w_m": 0.82,
+   "h_m": 0.77,
+   "ground": "#2a2420",
+   "letter": "#ece4cf",
+   "shade": "#2a2420",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "DENTAL",
+     "face": "roman",
+     "size": 0.3
+    }
+   ],
+   "margin_m": 0.04
+  },
+  "florist": {
+   "w_m": 1.05,
+   "h_m": 0.73,
+   "ground": "#e6dfcd",
+   "letter": "#2a2420",
+   "shade": "#e6dfcd",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "FLORIST",
+     "face": "roman",
+     "size": 0.35
+    }
+   ],
+   "margin_m": 0.04
+  }
+ }
+}

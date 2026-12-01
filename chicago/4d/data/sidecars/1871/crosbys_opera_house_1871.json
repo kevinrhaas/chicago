@@ -241,7 +241,10 @@
               "N": "blank"
             },
             "confidence": "inferred",
-            "note": "Four storeys of pale stone on Washington Street under a slated mansard with arched dormers: shop fronts in round arches either side of the great arched entrance, round-arched windows above, the top storey's in pairs, as Carbutt's stereograph shows them. Heights read through the stereograph's camera."
+            "note": "Four storeys of pale stone on Washington Street under a slated mansard with arched dormers: shop fronts in round arches either side of the great arched entrance, round-arched windows above, the top storey's in pairs, as Carbutt's stereograph shows them. Heights read through the stereograph's camera.",
+            "sources": [
+              "newberry_clark_prefire_crosbys_opera_house"
+            ]
           }
         ],
         "porches": [
@@ -285,15 +288,217 @@
               6.0,
               23.1
             ],
-            "h": 14.0
+            "h": 14.0,
+            "flag": [
+              3.6,
+              2.0
+            ],
+            "board": "us_flag",
+            "toward": [
+              0.9,
+              -0.44
+            ]
           }
         ],
-        "note": "The Washington Street front read off Carbutt's stereograph (Library of Congress, stereo 1s47902); the depth behind it is not recorded."
+        "note": "The Washington Street front read off Carbutt's stereograph (Library of Congress, stereo 1s47902); the depth behind it is not recorded.",
+        "sheet": "crosbys_opera_house_1871",
+        "lettered": [
+          {
+            "board": "bauer",
+            "line": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                11.4,
+                0.0
+              ]
+            ],
+            "z": [
+              5.12,
+              5.55
+            ],
+            "d": 0.06,
+            "back": "wood_trim",
+            "confidence": "attested",
+            "note": "J. BAUER & CO. over the shops at the west end, as Carbutt's stereograph letters it; J. Bauer & Co., music and musical instruments, 69 Washington, in the 1871 directory.",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          {
+            "board": "root_cady",
+            "line": [
+              [
+                12.2,
+                0.0
+              ],
+              [
+                20.8,
+                0.0
+              ]
+            ],
+            "z": [
+              5.12,
+              5.55
+            ],
+            "d": 0.06,
+            "back": "wood_trim",
+            "confidence": "attested",
+            "note": "ROOT & CADY over the shops next to the entrance, as the stereograph letters it; Root & Cady, 67 Washington, in the 1871 directory.",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house",
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          {
+            "board": "kimball_pianos",
+            "line": [
+              [
+                26.0,
+                0.0
+              ],
+              [
+                32.4,
+                0.0
+              ]
+            ],
+            "z": [
+              5.12,
+              5.55
+            ],
+            "d": 0.06,
+            "back": "wood_trim",
+            "confidence": "reconstructed",
+            "note": "The Kimball piano rooms' trade over the shops east of the entrance; the word is reconstructed from the directory's 'Kimball W. W. pianos'."
+          },
+          {
+            "board": "kimball",
+            "line": [
+              [
+                34.2,
+                0.0
+              ],
+              [
+                43.6,
+                0.0
+              ]
+            ],
+            "z": [
+              5.12,
+              5.55
+            ],
+            "d": 0.06,
+            "back": "wood_trim",
+            "confidence": "inferred",
+            "note": "W. W. KIMBALL over the shops at the east end, as Jevne and Almini's 1866 lithograph letters it; in the 1871 directory at Crosby's Opera House.",
+            "sources": [
+              "jevne_almini_1866_crosbys_opera_house_plate",
+              "edwards_chicago_directory_1871"
+            ]
+          },
+          {
+            "board": "opera_house",
+            "line": [
+              [
+                21.35,
+                0.0
+              ],
+              [
+                24.75,
+                0.0
+              ]
+            ],
+            "z": [
+              17.5,
+              18.2
+            ],
+            "d": 0.1,
+            "confidence": "attested",
+            "note": "The house's name in the panel under the cornice over the entrance, as the stereograph shows it.",
+            "sources": [
+              "loc_stereo_1s47902_crosbys_opera_house"
+            ]
+          },
+          {
+            "board": "art_gallery",
+            "line": [
+              [
+                20.9,
+                -0.25
+              ],
+              [
+                20.9,
+                -1.65
+              ]
+            ],
+            "z": [
+              15.1,
+              16.0
+            ],
+            "d": 0.03,
+            "back": "wood_trim",
+            "confidence": "attested",
+            "note": "ART GALLERY on the board hung out over the entrance, as the C. R. Clark album's photograph shows it; the Art Gallery is in the 1871 directory at Crosby's Opera House.",
+            "sources": [
+              "newberry_clark_prefire_crosbys_opera_house"
+            ]
+          },
+          {
+            "board": "art_gallery",
+            "line": [
+              [
+                20.9,
+                -1.65
+              ],
+              [
+                20.9,
+                -0.25
+              ]
+            ],
+            "z": [
+              15.1,
+              16.0
+            ],
+            "d": 0.03,
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_crosbys_opera_house"
+            ]
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              20.86,
+              -1.75,
+              20.94,
+              0.0
+            ],
+            "z": [
+              16.0,
+              16.08
+            ],
+            "material": "iron",
+            "confidence": "attested",
+            "sources": [
+              "newberry_clark_prefire_crosbys_opera_house"
+            ]
+          }
+        ],
+        "sources": [
+          "newberry_clark_prefire_crosbys_opera_house"
+        ]
       },
       "confidence": "inferred",
       "sources": [
         "andreas_1885_v2_buildings",
-        "loc_stereo_1s47902_crosbys_opera_house"
+        "loc_stereo_1s47902_crosbys_opera_house",
+        "newberry_clark_prefire_crosbys_opera_house",
+        "jevne_almini_1866_crosbys_opera_house_plate",
+        "edwards_chicago_directory_1871"
       ],
       "note": "The front, its arches, entrance, mansard and dormers from the stereograph; heights read off it."
     },
@@ -342,6 +547,38 @@
       ]
     },
     {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "jevne_almini_1866_crosbys_opera_house_plate",
+      "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Crosby's Opera House'.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the W. W. Kimball name board east of the entrance",
+        "the flag on the staff over the raised centre"
+      ],
+      "what_it_does_not_supply": [
+        "measured proportions (it is a drawing)",
+        "the signs as they stood in October 1871"
+      ]
+    },
+    {
       "source_id": "loc_stereo_1s47902_crosbys_opera_house",
       "citation": "John Carbutt, '139.—Crosby's Opera House, Washington Street', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between ca. 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47902.",
       "url": "https://www.loc.gov/item/93500569/",
@@ -371,6 +608,23 @@
       "what_it_does_not_supply": [
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_prefire_crosbys_opera_house",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Crosbys Opera House', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 94; digital item NL111HJQ.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the ART GALLERY board hung out over the entrance",
+        "a second view of the front's shop boards and mansard",
+        "the west neighbour's front, measured through its solved camera (T-3926)"
+      ],
+      "what_it_does_not_supply": [
+        "colour",
+        "the opera house's own heights (its camera is solved in the neighbour's frame and reads about 1.3 m lower than Carbutt's)"
       ]
     }
   ],

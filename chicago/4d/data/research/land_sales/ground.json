@@ -35,17 +35,17 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1115,
-    "structures_reached": 141,
+    "structures_placed": 1137,
+    "structures_reached": 147,
     "structures_reached_by_grade": {
-      "inferred": 33,
-      "reconstructed": 108
+      "inferred": 38,
+      "reconstructed": 109
     },
     "structures_unreached_by_section": {
-      "09": 606,
+      "09": 610,
       "10": 1,
       "15": 2,
-      "16": 65,
+      "16": 77,
       "outside the four sections": 300
     },
     "school_section": {
@@ -2691,12 +2691,36 @@
           "margin_m": 12.9
         },
         {
+          "id": "illinois_central_land_department_1871",
+          "margin_m": 118.9
+        },
+        {
           "id": "jb_beaubien_homestead",
           "margin_m": 79.4
         },
         {
           "id": "land_sale_camp_shore",
           "margin_m": 117.4
+        },
+        {
+          "id": "second_presbyterian_church_1871",
+          "margin_m": 141.8
+        },
+        {
+          "id": "second_presbyterian_north_block_1871",
+          "margin_m": 143.6
+        },
+        {
+          "id": "state_street_block_north_of_field_leiter_1871",
+          "margin_m": 6.4
+        },
+        {
+          "id": "washington_block_west_of_wabash_1871",
+          "margin_m": 66.8
+        },
+        {
+          "id": "washington_street_block_east_of_field_leiter_1871",
+          "margin_m": 48.4
         },
         {
           "id": "white_stockings_ball_grounds_1871",
@@ -40002,6 +40026,9 @@
       "cook_county_courthouse_1835",
       "court_house_square_1871",
       "crosbys_opera_house_1871",
+      "crosbys_west_neighbour_1871",
+      "dearborn_51_55_block_1871",
+      "dearborn_randolph_corner_1871",
       "dearborn_street_drawbridge",
       "dole_warehouse_south",
       "elston_ash_house",
@@ -40564,6 +40591,7 @@
       "recon_1835_west_053",
       "recon_1835_west_054",
       "recon_1835_west_055",
+      "reeds_temple_of_music_1871",
       "robert_kinzie_store",
       "robinson_caldwell_cabins",
       "sauganash_hotel",
@@ -40598,6 +40626,9 @@
       "terrace_row_1871"
     ],
     "16": [
+      "academy_of_design_1871",
+      "adams_64_front_1871",
+      "adams_70_front_1871",
       "batehams_match_factory_1871",
       "batehams_mill_1871",
       "batehams_west_mill_1871",
@@ -40608,9 +40639,17 @@
       "clinton_street_row_1871",
       "dalton_cottage_1871",
       "dalton_shed_1871",
+      "dearborn_front_south_of_tribune_1871",
+      "farwell_hall_1871",
       "forbes_cottage_1871",
+      "grand_pacific_hotel_1871",
+      "green_room_saloon_1871",
       "heacock_house_monroe",
       "huntoon_house_1871",
+      "madison_dearborn_sw_corner_block_1871",
+      "madison_front_west_of_corner_block_1871",
+      "madison_low_front_east_of_green_room_1871",
+      "mcvickers_theatre_1871",
       "oleary_barn_1871",
       "oleary_cottage_1871",
       "palmer_house_1871",
@@ -40661,6 +40700,7 @@
       "st_pauls_church_1871",
       "st_pauls_priests_house_1871",
       "st_pauls_school_1871",
+      "state_street_block_north_of_palmer_house_1871",
       "sullivan_house_1871",
       "tribune_building_1871"
     ],
