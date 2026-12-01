@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3460, ts: '2026-12-01T04:11:29.614Z', date: 'Nov 30, 2026, 10:11 PM CT', title: 'Jaunt sound comes back after switching apps on iPhone', kind: 'fix',
+    items: [
+      'Narration pauses when you leave the page and carries on from the same moment when you come back.',
+      'If an iPhone leaves sound stuck after another app, the lock screen or a call, your next tap anywhere brings it back.',
+      'Listen always brings a silent voice back instead of stopping it.',
+    ] },
   { v: 3459, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Ask people from history your own question', kind: 'feature',
     items: [
       'Person cards and the Ask card take a question you type.',

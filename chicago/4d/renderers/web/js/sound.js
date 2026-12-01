@@ -17,6 +17,7 @@ export function createSound({ audio = () => null, unlock = null, early = false,
   every = (fn, ms) => setInterval(fn, ms), cancelEvery = clearInterval } = {}) {
   let ctx = null, master = null, effects = null, bed = null, music = null, speech = null, recorded = null, disposed = false;
   let levels = {}, active = false;
+  let resuming = false;   // T-3922: inside a tap that has just asked the context to run (`wake`)
   const stored = () => { try { return soundLevelsFrom(JSON.parse(storage?.getItem?.('chicago4d.settings') || '{}')); } catch { return SOUND_DEFAULTS; } };
   function sync() {
     if (disposed) return state();
@@ -38,7 +39,9 @@ export function createSound({ audio = () => null, unlock = null, early = false,
       recorded = recordings({ ctx, ambience: bed, effects, music, environment, workEnvironment });
       ctx.addEventListener?.('statechange', sync);
     }
-    active = !!ctx && ctx.state === 'running' && levels.master > 0 && !doc?.hidden && doc?.visibilityState !== 'hidden';
+    // T-3922: a tap's resume settles after the tap, so inside it the context counts as running:
+    // music refused a moment ago starts while the browser still calls it the visitor's own.
+    active = !!ctx && (ctx.state === 'running' || (resuming && ctx.state !== 'closed')) && levels.master > 0 && !doc?.hidden && doc?.visibilityState !== 'hidden';
     if (ctx) {
       master.gain.setTargetAtTime(active ? curve(levels.master) : 0, ctx.currentTime, .08);
       effects.gain.setTargetAtTime(curve(levels.effects), ctx.currentTime, .08);
@@ -88,6 +91,14 @@ export function createSound({ audio = () => null, unlock = null, early = false,
     // Compatibility with arrival callers; no synthetic replacement is played.
     ticker: () => 0, relay: () => false, land: () => false,
     setSpeechActive: on => recorded?.setSpeechActive(on),
+    /** T-3922: called inside a tap (gesture-gate.js `onWake`): bring the buses up on the context
+     *  the tap resumed or renewed, and let music a refused play left waiting start in the tap. */
+    wake() {
+      if (disposed) return state();
+      resuming = true;
+      try { sync(); recorded?.unblock?.(); } finally { resuming = false; }
+      return state();
+    },
     get state() { return state(); },
     get nodes() { return ctx ? { master, effects, ambience: bed, music, narration: speech } : null; },
     /** T-3578: the context and bus narration plays into, and whether it would be heard now. */

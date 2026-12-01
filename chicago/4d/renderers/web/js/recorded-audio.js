@@ -175,6 +175,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   let disposed = false, enabled = false, effectsOn = false, musicOn = false, catalog = null, pending = null;
   let year = '', generation = 0, controller = null, musicFailed = false;
   let player = null, mediaNode = null, track = null, trackIndex = 0, order = null, fallback = false;
+  // T-3922: a play the browser refused (no tap behind it: the page came back from another app)
+  // waits for the next tap (`unblock`) rather than giving up on music for the visit.
+  let blocked = false;
   let decoder = null;
   const buffers = new Map(), loads = new Map(), voices = new Map(), failed = new Set();
   const errors = new Set();
@@ -203,7 +206,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     fetcher, base, decodeAudio: decode, onError: message => report(message) });
   function report(message) { if (message) errors.add(message); onStatus(state()); }
   function state() { return { year, voices: [...voices.keys(), ...habitat.state.voices, ...transport.state.voices, ...work.state.voices, ...city.state.voices], decodedBytes: [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) + habitat.state.decodedBytes + transport.state.decodedBytes + work.state.decodedBytes + city.state.decodedBytes,
-    track: track?.title ?? null, playing: !!player && !player.paused, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
+    track: track?.title ?? null, playing: !!player && !player.paused, blocked, score: current?.kind === 'cue' ? current.asset.id : null, statement: statement?.asset.id ?? null, statementSounding: !!statement?.source, statementUnder: !!statement?.under, errors: [...errors], loading: loads.size + (pending ? 1 : 0) + habitat.state.loading + transport.state.loading + work.state.loading + city.state.loading, habitat: habitat.state, transport: transport.state, work: work.state, city: city.state }; }
   function fade(param, value) { param.setTargetAtTime(value, ctx.currentTime, 0.3); }
   function stopVoice(id) {
     const v = voices.get(id); if (!v) return;
@@ -367,6 +370,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       // The rejected Opus play promise can arrive after onerror has already
       // started AAC. Only the current attempt may stop or replace playback.
       if (e.name === 'NotSupportedError') fail(e);
+      else if (e.name === 'NotAllowedError') { stopMusic(); blocked = true; report(); }
       else { report(`Music playback: ${e.message}`); stopMusic(); musicFailed = true; }
     });
   }
@@ -444,7 +448,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     // T-3923: an opening, or a closing still under the last words, ends with its outing, fading.
     else if (statement && statement.session !== session && (statement.role === 'opening' || statement.under)) stopStatement(STATEMENT.end_s);
     else if (statement?.role === 'closing' && statement.under && cue?.asset?.id === statement.asset.id && !cue.under) swellStatement();
-    if (musicFailed || switching) return;
+    if (musicFailed || switching || blocked) return;
     const want = wanted();
     if (current && current.kind === want.kind && (want.kind !== 'cue' || current.asset.id === want.asset.id)) return;
     if (!player) { if (want.kind !== 'quiet') start(want); return; }
@@ -529,7 +533,7 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       if (!effectsOn) work.reset();
       fade(music.gain, Math.min(1, Math.max(0, level)) ** 2 * .5 * duck);
       if (!enabled) { targets.clear(); for (const id of [...voices.keys()]) stopVoice(id); }
-      if (!musicOn) { stopMusic(MUSIC_FADE.out_s); stopStatement(MUSIC_FADE.out_s); musicFailed = false; }
+      if (!musicOn) { stopMusic(MUSIC_FADE.out_s); stopStatement(MUSIC_FADE.out_s); musicFailed = false; blocked = false; }
       update();
     },
     update,
@@ -542,6 +546,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
     },
     // Future narration can duck both buses without coupling to a voice provider.
     setSpeechActive(on) { duck = on ? .3 : 1; habitat.setDuck(duck); transport.setDuck(duck); work.setDuck(duck); city.setDuck(duck); fade(music.gain, musicLevel ** 2 * .5 * duck); for (const id of voices.keys()) applyVoice(id); },
+    /** T-3922: inside a tap, music a refused play left waiting starts again. */
+    unblock() { if (!blocked || disposed) return; blocked = false; steer(); },
     get state() { return state(); },
     dispose() { disposed = true; enabled = false; musicOn = false; effectsOn = false; reset(); habitat.dispose(); transport.dispose(); work.dispose(); city.dispose(); },
   };

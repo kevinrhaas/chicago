@@ -503,6 +503,33 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   assert.match(main,/jaunt: \(\) => api\.jaunts\?\.state/,'the app hands its jaunt runtime to the sound');
 }
 {
+  // T-3922 (the owner, 2026-11-30, iPhone): music refused on the way back from another app (no tap
+  // behind the play) waits for the next tap instead of giving up for the visit.
+  const ctx=context(), media=mediaFactory(); let refuse=true;
+  const engine=createRecordedAudio({ctx,ambience:ctx.createGain(),music:ctx.createGain(),
+    media:()=>{const m=media.make();m.play=function(){if(refuse)return Promise.reject(Object.assign(Error('no tap'),{name:'NotAllowedError'}));this.paused=false;return Promise.resolve();};return m;},
+    fetcher:async()=>({ok:true,json:async()=>catalog})});
+  engine.sync({active:true,ambienceOn:false,musicOn:true,year:'1812'});await flush();
+  assert.equal(engine.state.playing,false);assert(engine.state.blocked,'a refused play waits');assert.deepEqual(engine.state.errors,[],'and is no error');
+  const made=media.made.length;engine.update();await flush();assert.equal(media.made.length,made,'it is not retried without a tap');
+  refuse=false;engine.unblock();assert(engine.state.playing,'the next tap starts it');assert(!engine.state.blocked);
+  engine.dispose();
+}
+{
+  // T-3922: sound.wake() inside a tap counts a context still resuming as running, and a new
+  // context (gesture-gate.js renew) rebuilds the buses and the recordings on it.
+  let ctx=context();ctx.state='suspended';const journey=createJourney({initial:'on-jaunt',root:null});const seen=[];let unblocks=0;
+  const sound=createSound({audio:()=>ctx,journey,doc:null,storage:null,every:()=>1,cancelEvery(){},
+    settings:()=>({soundMaster:1,soundMusic:1,soundAmbience:1,soundEffects:1}),
+    recordings:({ctx:c})=>({sync(s){seen.push([c,s.active]);},unblock(){unblocks++;},setSpeechActive(){},dispose(){this.dead=true;}})});
+  assert.equal(seen.at(-1)[1],false,'a suspended context is silent');
+  sound.wake();assert.equal(seen.at(-1)[1],true,'inside the tap that resumes it, it counts as running');assert.equal(unblocks,1);
+  sound.sync();assert.equal(seen.at(-1)[1],false,'and after the tap, only if the resume took');
+  const old=ctx;ctx=context();sound.sync();assert.equal(seen.at(-1)[0],ctx,'a new context gets its own recordings');assert.notEqual(old,ctx);
+  assert.equal(sound.speech.ctx,ctx,'and narration is handed the new context');
+  sound.dispose();
+}
+{
   // The owner, 2026-11-30: the 18+ tellings' gunshots (battle-audio.js), on the effects bus, from the muzzle.
   const { shotPlacement, shotHeard, createBattleAudio, SHOT_LIMITS } = await import('../renderers/web/js/battle-audio.js');
   const p = shotPlacement(catalog);

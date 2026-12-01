@@ -152,15 +152,19 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
 
   function element() {
     if (el) return el;
-    el = media(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
-    el.addEventListener?.('ended', () => finish(true));
-    el.addEventListener?.('error', () => finish(false));
-    return el;
+    const a = el = media(); a.preload = 'auto'; a.crossOrigin = 'anonymous';
+    // T-3922: an element left on an old context (`route`) says nothing more.
+    a.addEventListener?.('ended', () => { if (a === el) finish(true); });
+    a.addEventListener?.('error', () => { if (a === el) finish(false); });
+    return a;
   }
   function route() {
     const out = speech(); if (!out?.ctx || !out.bus) return false;
     if (routed?.ctx !== out.ctx) {
-      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); } catch {}
+      try { routed?.node.disconnect(); routed?.gain.disconnect(); routed?.pan?.disconnect(); routed?.ear?.disconnect?.(); } catch {}
+      // T-3922: sound woke on a new context (an iPhone back from another app). A media element
+      // feeds one context only, ever, so the line under way ends and the next takes a new element.
+      if (routed && el) { stop(); const old = el; el = null; try { old.pause(); old.removeAttribute('src'); old.load?.(); } catch {} }
       const ctx = out.ctx, node = ctx.createMediaElementSource(element()), gain = ctx.createGain();
       // Placed in space as the street's other sounds are (transport-audio.js): the panner turns
       // the voice to where the speaker stands; its own rolloff is off, the gain does the distance.
