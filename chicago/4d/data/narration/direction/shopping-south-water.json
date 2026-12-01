@@ -1,0 +1,15 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "shopping-south-water",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Shopping South Water Street.\n\n[short pause] This is the town's main street, and it is not a pretty one: the river on one side, plank walks and mud on the other, and every store crammed with goods off the boats. [short pause] In 1833 the Democrat quoted tea at 87 cents to $1.25 a pound and calicos 'from 15 to 38 cents' a yard.\n\n[short pause] You have three dollars and a short household list: something for a cough, a staple and tea. Three stores on South Water sell them; tally up on Lake Street, where the town's business is heading next.",
+    "stop:remedy": "[measured] Start at Philo Carpenter's, the druggist at the Sign of the Golden Mortar. [short pause] He landed in 1832 while cholera was at the fort, opened his drugs in a log house by the river, and built this store the next summer. He also 'prepared and circulated the first temperance pledge' in town. [short pause] His June notice lists aloes, ipecac, liquorice ball and tooth powder.",
+    "stop:staples": "[measured] A short way east, Peck's store holds the corner of LaSalle and South Water. [short pause] His 1833 card lists dry goods, hardware, groceries and crockery, with fifty barrels of superfine flour on hand; an 1834 notice adds flannels, ginghams and calicoes.",
+    "stop:compare": "[measured] On east at Clark Street stands Harmon, Loomis and Company. [short pause] Their June 1835 notice offers Young Hyson and Souchong tea, loaf sugar, crockery and glassware. Andreas gives the corner of Clark and South Water, not which corner. [short pause] Business is good: next year the firm will put up 'the Harmon and Loomis block of four-story brick stores on South Water street'.",
+    "stop:receipt": "[measured] Drive up to Lake Street. [short pause] In 1834, Moses and Kirkland write, business 'began to extend to Lake street', and Thomas Church was among that year's arrivals. A modern note credits him with the first store building on this street, a two-storey frame. [short pause] It names no stock, so nothing is bought here. [short pause] Tally your basket.",
+    "ending:list-filled": "[measured] A staple, a remedy and tea: the list is crossed off, and a few coins remain. The household is provided for this week, and you know South Water Street better than most newcomers.",
+    "ending:list-short": "[measured] Some of the list waits for another day. You go home with what the purse allowed, and South Water Street, mud and all, will still be there."
+  }
+}
