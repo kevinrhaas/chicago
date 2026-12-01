@@ -5001,7 +5001,7 @@ async function boot() {
   // (horse-railway-1871.js). Read without holding up the boot.
   api.horseRailway = null;
   if (String(YEAR) === '1871') {
-    import('./horse-railway-1871.js').then(({ mountHorseRailway1871 }) => mountHorseRailway1871({
+    import('./horse-railway-1871.js').then(({ mountHorseRailway1871, transitMap }) => mountHorseRailway1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
       detail: () => detailLevel,
       height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
@@ -5011,6 +5011,10 @@ async function boot() {
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       visitor: () => (walker.state.flying ? null : walker.state),
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
+    }).then((rail) => {
+      // T-3898: the lines, the omnibus runs and the departure points on the minimap and the Map
+      try { navigation.setTransit?.(transitMap(rail?.doc)); } catch (error) { problems.push(`transit map: ${error.message}`); }
+      return rail;
     })).then((rail) => { if (rail) { api.horseRailway = rail; scene3d.add(rail.group); } })
       .catch((error) => { problems.push(`horse railways: ${error.message}`); });
   }
