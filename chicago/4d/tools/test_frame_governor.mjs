@@ -155,6 +155,22 @@ ok('on light and balanced, a moving frame re-renders the shadow every second fra
   assert.ok(drive(full, { frames: 60, costMs: () => 9 }).every((x) => x.shadow));
 });
 
+ok('carried (a seat, a saddle, a boat), every frame has a fresh shadow on every tier and a weak computer; scale still adapts (T-3553)', () => {
+  for (const opts of [{ tier: 'light' }, { tier: 'balanced' }, { tier: 'balanced', weak: true }]) {
+    const g = createFrameGovernor(opts);
+    let t = 0; const seen = [];
+    for (let i = 0; i < 40; i++) { t += 1000 / 60; seen.push(g.shadowFresh); g.frameDrawn(t, true, { carried: true }); }
+    assert.ok(seen.every(Boolean), `fresh every carried moving frame on ${JSON.stringify(opts)}`);
+    assert.equal(g.state.shadowEvery, 1);
+    if (opts.weak) assert.equal(g.scale, GOVERNOR.weakScale, 'a weak computer still draws a moving frame at weakScale');
+    for (let i = 0; i < 20; i++) { t += 1000 / 60; g.frameDrawn(t, false, { carried: true }); assert.ok(g.shadowFresh, 'and a carried still frame'); }
+    // Down again, walking: every second frame as before.
+    const after = [];
+    for (let i = 0; i < 20; i++) { t += 1000 / 60; g.frameDrawn(t, true); after.push(g.shadowFresh); }
+    assert.ok(after.filter(Boolean).length <= 11, 'on foot again, the shadow alternates');
+  }
+});
+
 ok('a weak computer draws moving frames at weakScale from the first, with a shadow every second one (T-3728)', () => {
   const g = createFrameGovernor({ tier: 'balanced', weak: true });
   // A device that holds 60: nothing would ever ask for a step, the weak rule does.

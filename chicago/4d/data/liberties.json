@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1352,
+  "count": 1353,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -87257,6 +87257,44 @@
         "T-3927",
         "T-3925",
         "T-3926"
+      ]
+    },
+    {
+      "id": "L-1871-omnibus-runs-3898",
+      "title": "Parmelee's omnibuses between the hotels and the depots, Edwards' car departures, and the whole street-railway network on the map",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-01",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-11-29 and 2026-12-01: *\"if you know where all the horse car lines are and what they were called and colors etc of the carriages and stops etc then fill all those out, the entire transit network\"*, then *\"Do it!\"*. “The 1871 city's horse railways: their tracks on every line a source names, and cars running on the four double-track lines”, -3844 and -3868 stand as written; this entry adds four things. **The omnibuses.** the lay horse railways 1871 tool lays four closed runs (the horse railways 1871 data `omnibus.runs`), each between one of the principal hotels the city builds and a railroad depot: the Tremont House to the Great Central depot at the foot of Lake Street, the Sherman House over the Wells Street bridge to the North Western's Wells Street depot, the Palmer House to the Michigan Southern and Rock Island depot on Van Buren Street, and the Briggs House over the Lake Street bridge to the Union depot on the West Side. Two omnibuses work each run. the walkthrough's horse railway 1871 code draws each as a box-bodied omnibus on four wheels (smaller fore wheels), five windows a side, a rear door and step, an arched roof with a baggage rail, and the driver seated on the box over a pair of horses; there is no conductor (the fare went in at the door). Each stands at the hotel's door and at the depot about a minute and a half, and runs at a walk and slow trot (about 2.6 m/s). **Edwards' departures.** The seven places Edwards' timetable says the cars leave from (State and Randolph; Twenty-second; the southern limits; the foot of North Water; the city limits on North Clark; Larrabee and Center; North Avenue and Sedgwick) are marked as stops, each with his words. **Graceland.** Edwards' hourly North Side car to Graceland is recorded as not laid: it runs on beyond Fullerton Avenue, the plan's northern edge. **The map.** The minimap and the Map draw every section of track in its company's colour (heavier where double), each line named by its service board, the omnibus runs dashed, the departures as stops, and a key."
+        },
+        {
+          "label": "Not invented",
+          "text": "Edwards' 1871 directory, printed p. 53 (Edwards’ Annual Directory of the City of Chicago, 1871): \"Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train\", the departure places and their words, and the Graceland car. The Encyclopedia of Chicago (Encyclopedia of Chicago, Street Railways): omnibuses \"first appeared in Chicago in 1852 to haul travelers between the new railroad stations and hotels\". Andreas (Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 719): J. W. Parmelee at the company's stable; p. 747, the cars run up to Graceland. The hotels and depots are the city's own buildings and landmarks."
+        },
+        {
+          "label": "Liberties within it",
+          "text": "which hotel goes to which depot, the four pairs chosen of the many there were, and the streets between them; the stands at the doors and the yard path at the Great Central depot; two omnibuses on a run and their times, which follow no train timetable; the omnibus's form, size and five windows (from the period's builders' engravings in general, not a Chicago drawing); the Parmelee livery (a dark green body, a red lower panel and gold lettering with the line's name on the letter board), since no source read gives its colours; the driver's dress (the town's carded working dress); each place's position on the plan (Edwards names corners; North Water Street is not drawn at Clark Street, so its stop is set at the north end of the Clark Street bridge); the companies' colours on the map, chosen to read apart and not from any company's paint."
+        },
+        {
+          "label": "Re-opens on",
+          "text": "a list of Parmelee's 1871 hotel and depot runs or their train-hour working; a photograph or builder's drawing of a Parmelee omnibus; any statement of the companies' or Parmelee's colours; a survey of North Water Street at Clark."
+        },
+        {
+          "label": "Review",
+          "text": "python3 the lay horse railways 1871 tool --check, node the horse railway 1871 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-01 (T-3898)."
+        }
+      ],
+      "work_refs": [
+        "T-3898"
       ]
     },
     {
