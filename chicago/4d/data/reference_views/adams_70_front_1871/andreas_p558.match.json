@@ -1,0 +1,33 @@
+{
+  "structure_id": "adams_70_front_1871",
+  "view": "andreas_p558",
+  "glb": "assets/gltf/adams_70_front_1871__store_1870_1871.glb",
+  "glb_sha256": "fd517185218dfd538e8f4420c2767f3b3257b16a42839c854ae8d74c5b948eb4",
+  "camera_sha256": "84195d3a2c3f6665e7952d819c8156418098ae5657459cfd63ab5f2014916b93",
+  "photo_sha256": "df56751d52db6d3fd0a0bad91d9c38ebb0a4add8e96d412d9e50bb09581cdd98",
+  "side_by_side": "docs/RESEARCH/photo-match/adams_70_front_1871/andreas_p558-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The three-storey brick front against the Academy's west side, its bracketed cornice at 15.6 m where the engraving draws it",
+      "status": "fixed"
+    },
+    {
+      "what": "The bay of windows under segmental hoods in two storeys by the Academy, at the engraving's places and heights",
+      "status": "fixed"
+    },
+    {
+      "what": "The panelled double door under its transom at the Academy's side of the ground storey",
+      "status": "fixed"
+    },
+    {
+      "what": "From the solved eye 23 m up its flat roof shows over the cornice, where the engraving shows sky; the solve says the eye's height is weakly fixed by a drawn perspective, so the camera fit and the drawing disagree here",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The two bays and the shop window beyond the picture's edge",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -1,0 +1,251 @@
+{
+  "id": "second_presbyterian_north_block_1871",
+  "name": "Brick block north of the Second Presbyterian Church, Wabash Avenue",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "store",
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Its use is not identified: no number on Wabash Avenue in Edwards' 1871 directory is tied to this lot. Stores below and rooms above, as the downtown blocks were, is reconstructed."
+  },
+  "built": {
+    "value": 1865,
+    "confidence": "reconstructed",
+    "sources": [
+      "newberry_clark_prefire_second_presbyterian"
+    ],
+    "note": "Standing in the Clark album's photograph of the church (1860-1869); its building date is not found."
+  },
+  "research_note": "BRICK BLOCK NORTH OF THE SECOND PRESBYTERIAN CHURCH, built by T-3926 for the 1871 scene: the tall brick block on the east side of Wabash Avenue next north of the church (Wabash Avenue, north-east corner of Washington Street, Edwards 1871), whose south wall the Clark album's photograph of the church shows rising over the nave. Its name and firms are not identified.",
+  "phases": [
+    {
+      "id": "block_1865_1871",
+      "documented_range": {
+        "from": "1865-01-01",
+        "to": "1871-10-09",
+        "confidence": "reconstructed",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian",
+          "newberry_clark_fire_second_presbyterian_ruins"
+        ],
+        "note": "Standing in the Clark album's photograph of the church (1860-1869); burned 9 October 1871, its ruins beside the church's in the album's photograph of them. The range's opening is reconstructed."
+      },
+      "position": {
+        "utm_e": 448055.248,
+        "utm_n": 4637036.249,
+        "rotation_deg": 359.4,
+        "symbolic_location": "East side of Wabash Avenue between Washington and Randolph Streets, next north of the Second Presbyterian Church.",
+        "confidence": "inferred",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "Against the church's north wall on Wabash Avenue's east building line, where the photograph's camera puts its south wall: the wall's head runs back from the avenue over the nave, its line through the church's camera matching a wall standing on the church's north line. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 982.548 N -359.551.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) next to the landmark the photograph fixes; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            35.0,
+            0
+          ],
+          [
+            35.0,
+            22.0
+          ],
+          [
+            0,
+            22.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian"
+        ],
+        "note": "Its south wall runs back at least 30 m from the avenue in the photograph; the 35 m depth and the 22 m front are reconstructed."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "inferred",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "newberry_clark_fire_second_presbyterian_ruins"
+              ],
+              "note": "Burned with the church: the Clark album's photograph of the church's ruins shows, north of it on Wabash Avenue, a tall pier of wall and a chimney stack standing to about the height of this block's roof over a ground storey of iron columns and arches; the rest fell."
+            },
+            "blocks": [
+              {
+                "name": "the brick block",
+                "box": [
+                  0,
+                  0,
+                  35.0,
+                  22.0
+                ],
+                "storeys": [
+                  5.1,
+                  5.0,
+                  5.0,
+                  5.0,
+                  5.1
+                ],
+                "wall": "brick_red",
+                "belts": [
+                  1
+                ],
+                "water_table": 0.3,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.8,
+                  "brackets": 1.6
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "n": 7,
+                      "margin": 1.6
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 2.2,
+                        "h": 4.0,
+                        "sill": 0.2,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.15,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "none",
+                        "rise": 0.14
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.15,
+                        "h": 2.7,
+                        "sill": 0.9,
+                        "hood": "none",
+                        "rise": 0.14
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.15,
+                        "h": 2.6,
+                        "sill": 0.9,
+                        "hood": "none",
+                        "rise": 0.14
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.15,
+                        "h": 2.6,
+                        "sill": 0.9,
+                        "hood": "none",
+                        "rise": 0.14
+                      }
+                    ],
+                    "confidence": "reconstructed"
+                  },
+                  "S": {
+                    "bays": {
+                      "at": [
+                        4.5,
+                        10.0,
+                        15.5,
+                        21.0,
+                        26.5,
+                        32.0
+                      ]
+                    },
+                    "storeys": [
+                      null,
+                      null,
+                      null,
+                      null,
+                      {
+                        "kind": "segment",
+                        "w": 1.1,
+                        "h": 2.7,
+                        "sill": 1.2,
+                        "hood": "none",
+                        "rise": 0.14
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": "blank"
+                },
+                "confidence": "inferred",
+                "note": "A tall brick block on Wabash Avenue north of the church: its south wall rises over the church's nave to a flat roof about 25 m up, with windows in its top storey, and the first metres of its brick front show past the church's north turret, as the Clark album's photograph of the church shows them. Its front's bays, shop fronts and storeys are not seen and are reconstructed."
+              }
+            ],
+            "chimneys": [
+              {
+                "at": [
+                  33.6,
+                  6.0
+                ],
+                "z0": 25.2,
+                "h": 1.8,
+                "w": 1.0,
+                "d": 0.6,
+                "confidence": "reconstructed"
+              }
+            ],
+            "note": "Read off the Clark album's photograph of the Second Presbyterian Church (camera solved, data/reference_views/second_presbyterian_church_1871/newberry_clark_prefire.json), in which this block's south wall shows over the church's nave and its front past the north turret. Only that wall's head and top storey and the front's south corner are pictured; the rest is reconstructed in the brick blocks' form the downtown photographs show."
+          },
+          "confidence": "inferred",
+          "sources": [
+            "newberry_clark_prefire_second_presbyterian",
+            "newberry_clark_fire_second_presbyterian_ruins"
+          ],
+          "note": "Its height and south wall from the photograph; the rest reconstructed."
+        },
+        "wall_material": {
+          "value": "Brick",
+          "confidence": "attested",
+          "sources": [
+            "newberry_clark_prefire_second_presbyterian"
+          ],
+          "note": "Brick in the photograph (monochrome: its colour reconstructed).",
+          "geometry": "simplified"
+        }
+      },
+      "change_note": "Built T-3926 (2026-11-30): the brick block north of the Second Presbyterian Church stands in the 1871 scene on the landmark_1871 archetype, its pictured wall built to the Clark album's photograph."
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+    "confidence": "inferred",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS 144 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "the south-west fractional quarter of section 10",
+    "entries": [
+      "ls0057"
+    ],
+    "date_purchased": "1835-05-28",
+    "type_of_sale": "federal land sale (cash entry)",
+    "margin_m": 143.6,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

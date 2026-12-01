@@ -1,0 +1,379 @@
+{
+  "id": "state_street_block_north_of_field_leiter_1871",
+  "name": "Brick store block north of Field, Leiter & Co., State Street",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "store",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2_downtown_plates"
+    ],
+    "note": "A shop front under an awning at the ground and three storeys of windows over it, as the engraving draws it: shops below, offices or lofts above, like the State Street blocks round it."
+  },
+  "research_note": "BRICK STORE BLOCK NORTH OF FIELD, LEITER & CO., built by T-3924 for the 1871 scene: the next front north of Field, Leiter & Co. on the east side of State Street between Randolph and Washington, as Andreas's engraving of the store (vol. 2, p. 563) draws it at its left edge: a four-storey brick block with round-arched windows and a shop front under an awning. Its name and occupants are not tied: Edwards' 1871 directory lists M. Campbell, hair goods and jewelry, at 101 State and George McElwain at 103 State, which the even spread of the block's numbers puts about here, but the store itself prints no number, so neither is placed in it.",
+  "phases": [
+    {
+      "id": "store_block_1868_1871",
+      "documented_range": {
+        "from": "1868-01-01",
+        "to": "1871-10-09",
+        "confidence": "reconstructed",
+        "sources": [
+          "andreas_1885_v2_downtown_plates",
+          "andreas_1885_v2"
+        ],
+        "note": "Standing beside the landmark in the picture of it, which shows the buildings of 1868-1871; burned 9 October 1871 with the whole district (Andreas vol. 2). When it was built is not known; the range opens with Field, Leiter & Co.'s store beside it."
+      },
+      "position": {
+        "utm_e": 447918.067,
+        "utm_n": 4637036.532,
+        "rotation_deg": 359.4,
+        "symbolic_location": "East side of State Street between Randolph and Washington Streets, next north of Field, Leiter & Co.",
+        "confidence": "inferred",
+        "sources": [
+          "andreas_1885_v2_downtown_plates",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "Its front on the east building line of State Street, against Field, Leiter & Co.'s north wall, where the engraving draws it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 845.37 N -359.27.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) beside the landmark its picture fixes; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            25.0,
+            0
+          ],
+          [
+            25.0,
+            12.4
+          ],
+          [
+            0,
+            12.4
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "andreas_1885_v2_downtown_plates"
+        ],
+        "note": "The front's 12.4 m (40 ft, two lots) and the 25 m depth are reconstructed; the engraving shows only the front's southern 6.6 m."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "attested",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "In the burnt district: the block of State Street between Randolph and Washington burned on the morning of 9 October 1871 with Field, Leiter & Co. beside it (Andreas vol. 2). That its brick walls stood is reconstructed, as for the brick blocks around it."
+            },
+            "blocks": [
+              {
+                "name": "the store block",
+                "box": [
+                  0,
+                  0,
+                  25.0,
+                  12.4
+                ],
+                "storeys": [
+                  3.6,
+                  3.5,
+                  2.9,
+                  3.95
+                ],
+                "wall": "brick_red",
+                "belts": [
+                  1,
+                  2,
+                  3
+                ],
+                "water_table": 0.25,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.8,
+                  "brackets": 0.9
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "W": {
+                    "bays": {
+                      "at": [
+                        3.2,
+                        9.25
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 4.4,
+                        "h": 2.9,
+                        "sill": 0.15,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.95,
+                        "h": 2.4,
+                        "sill": 0.2,
+                        "hood": "arch",
+                        "bays": {
+                          "at": [
+                            0.775,
+                            2.325,
+                            3.875,
+                            5.425000000000001,
+                            6.9750000000000005,
+                            8.525,
+                            10.075000000000001,
+                            11.625
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.95,
+                        "h": 2.1,
+                        "sill": 0.3,
+                        "hood": "arch",
+                        "bays": {
+                          "at": [
+                            0.775,
+                            2.325,
+                            3.875,
+                            5.425000000000001,
+                            6.9750000000000005,
+                            8.525,
+                            10.075000000000001,
+                            11.625
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "round",
+                        "w": 0.95,
+                        "h": 2.0,
+                        "sill": 0.35,
+                        "hood": "arch",
+                        "bays": {
+                          "at": [
+                            0.775,
+                            2.325,
+                            3.875,
+                            5.425000000000001,
+                            6.9750000000000005,
+                            8.525,
+                            10.075000000000001,
+                            11.625
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "N": "blank",
+                  "E": "blank",
+                  "S": "blank"
+                },
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_downtown_plates"
+                ],
+                "note": "The State Street front next north of Field, Leiter & Co. as Andreas's engraving of the store draws it at its left edge: four storeys of brick, the three upper ones in round-arched windows under arched hoods, a dark board between the second and third storeys, a heavy cornice, and a shop front under a canvas awning; heights through the engraving's camera (the cornice's top 14.0 m). Its north end, its depth and the shop fronts beyond the one drawn are reconstructed."
+              }
+            ],
+            "timbers": [
+              {
+                "box": [
+                  -0.1,
+                  1.5,
+                  0.0,
+                  6.1
+                ],
+                "z": [
+                  6.25,
+                  7.05
+                ],
+                "material": "wood_trim",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_downtown_plates"
+                ],
+                "note": "The dark board across the front between the second and third storeys, as the engraving draws it; its lettering is not legible there."
+              }
+            ],
+            "slabs": [
+              {
+                "pts": [
+                  [
+                    0.0,
+                    0.7,
+                    3.25
+                  ],
+                  [
+                    0.0,
+                    5.6,
+                    3.25
+                  ],
+                  [
+                    -2.2,
+                    5.6,
+                    2.3
+                  ],
+                  [
+                    -2.2,
+                    0.7,
+                    2.3
+                  ]
+                ],
+                "t": 0.03,
+                "material": "awning",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_downtown_plates"
+                ],
+                "note": "The canvas awning over the southern shop front, sloping out over the walk, as the engraving draws it."
+              },
+              {
+                "pts": [
+                  [
+                    -2.2,
+                    0.7,
+                    2.3
+                  ],
+                  [
+                    -2.2,
+                    5.6,
+                    2.3
+                  ],
+                  [
+                    -2.22,
+                    5.6,
+                    2.03
+                  ],
+                  [
+                    -2.22,
+                    0.7,
+                    2.03
+                  ]
+                ],
+                "t": 0.03,
+                "material": "awning",
+                "confidence": "attested",
+                "sources": [
+                  "andreas_1885_v2_downtown_plates"
+                ],
+                "note": "Its valance."
+              },
+              {
+                "pts": [
+                  [
+                    0.0,
+                    6.8,
+                    3.25
+                  ],
+                  [
+                    0.0,
+                    11.7,
+                    3.25
+                  ],
+                  [
+                    -2.2,
+                    11.7,
+                    2.3
+                  ],
+                  [
+                    -2.2,
+                    6.8,
+                    2.3
+                  ]
+                ],
+                "t": 0.03,
+                "material": "awning",
+                "confidence": "reconstructed",
+                "sources": [],
+                "note": "An awning over the northern shop front, past the engraving's edge, like the one drawn beside it."
+              },
+              {
+                "pts": [
+                  [
+                    -2.2,
+                    6.8,
+                    2.3
+                  ],
+                  [
+                    -2.2,
+                    11.7,
+                    2.3
+                  ],
+                  [
+                    -2.22,
+                    11.7,
+                    2.03
+                  ],
+                  [
+                    -2.22,
+                    6.8,
+                    2.03
+                  ]
+                ],
+                "t": 0.03,
+                "material": "awning",
+                "confidence": "reconstructed",
+                "sources": [],
+                "note": "Its valance."
+              }
+            ],
+            "note": "Read off Andreas's engraving of Field, Leiter & Co. (vol. 2, p. 563; camera solved in data/reference_views/field_leiter_1871/, moved into this building's frame). The engraving draws only its southern 6.6 m, and draws its bays closer than its camera allows (about 1.4 m); they are built at 1.55 m.",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ]
+          },
+          "confidence": "attested",
+          "sources": [
+            "andreas_1885_v2_downtown_plates"
+          ],
+          "note": "The front's storeys, windows, board, cornice and the awning over its shop from Andreas's engraving; heights through its camera."
+        },
+        "wall_material": {
+          "value": "Brick",
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2_downtown_plates"
+          ],
+          "note": "Drawn in close-hatched coursed walling with dressed hoods, unlike the store's marble beside it; the red of the brick is reconstructed (the print is monochrome).",
+          "geometry": "simplified"
+        }
+      },
+      "change_note": "Built T-3924 (2026-11-30): the next front north of Field, Leiter & Co. stands in the 1871 scene on the landmark_1871 archetype, read off Andreas's engraving."
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+    "confidence": "reconstructed",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS ONLY 6 m, which is inside the working horizontal uncertainty of the georeference (about 20 m) doubled, so the grade drops a tier: the tract is right if the constructed line is, and nothing here proves the line to better than that. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "the south-west fractional quarter of section 10",
+    "entries": [
+      "ls0057"
+    ],
+    "date_purchased": "1835-05-28",
+    "type_of_sale": "federal land sale (cash entry)",
+    "margin_m": 6.4,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

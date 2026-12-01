@@ -1,0 +1,37 @@
+{
+  "structure_id": "dearborn_randolph_corner_1871",
+  "view": "carbutt_55",
+  "glb": "assets/gltf/dearborn_randolph_corner_1871__block_1866_1871.glb",
+  "glb_sha256": "96637ecb93e7a6cb7a6934746e51b0dc66e9f4699602f13d1fa02b113f52ef40",
+  "camera_sha256": "de5ef488afb03ebed8699571fddbf89eec48e3079e469310d5f3ddd45effef85",
+  "photo_sha256": "a125fadfff427aa853e714b5405d8f4d390b2208bd45f566697e25adbeea9aca",
+  "side_by_side": "docs/RESEARCH/photo-match/dearborn_randolph_corner_1871/carbutt_55-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The pale four-storey front at the Randolph Street end of the row, from 39.2 m south of the Tremont House to Randolph's building line; the picture puts its south edge about 1.6 m (3 px) short of that line",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Three storeys of plain windows over shops, the bracketed cornice at 15.0 m and the raised panel on it near the corner",
+      "status": "fixed"
+    },
+    {
+      "what": "The shop awnings along the north half of the ground storey",
+      "status": "fixed"
+    },
+    {
+      "what": "The stereograph resolves seven or eight window columns at about 6 px each; eight are built",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Its Randolph Street side and its depth",
+      "status": "not shown"
+    },
+    {
+      "what": "Rendered alone, without the Tremont House and the fronts beside it, so its own north wall shows where the picture has the hotel or the next front in front of it; checked against a composite of the Tremont House's render and the three new fronts' renders, nearest first",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

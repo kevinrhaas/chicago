@@ -1,4 +1,51 @@
 export const CHANGELOG = [ // newest first
+  { v: 3467, ts: '2026-12-01T09:10:08.307Z', date: 'Dec 1, 2026, 3:10 AM CT', title: 'The map\'s keys ring the map, with a Sound key', kind: 'feature',
+    items: [
+      'The heading sits on the map\'s rim, and the round keys stand in slots around it, in your appearance\'s colours.',
+      'A Sound key joins the ring. Keys like Window take the next slot when they show.',
+      'Settings, Display, Map ring: choose the keys, their order, and whether Window hides or dims where it cannot be used.',
+    ] },
+  { v: 3466, ts: '2026-12-01T09:10:08.307Z', date: 'Dec 1, 2026, 3:10 AM CT', title: 'One setting decides which ages\' jaunts you see', kind: 'change',
+    items: [
+      'Settings › Reading age alone decides it: pick 18+ to list the 18+ jaunts.',
+      'The separate 18+ switch under Move is gone.',
+    ] },
+  { v: 3465, ts: '2026-12-01T08:20:57.664Z', date: 'Dec 1, 2026, 2:20 AM CT', title: 'Closing music rises under the last words; music always fades', kind: 'improvement',
+    items: [
+      'A jaunt\'s closing music now comes in softly under its last 20 seconds of words, then rises to full once they are done.',
+      'Ending a jaunt, turning music off or changing year fades the music out instead of stopping it.',
+      'Every change of music fades out and the next fades in.',
+    ] },
+  { v: 3464, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: '1871 downtown rebuilt from photographs, with new landmarks and neighbours', kind: 'feature',
+    items: [
+      'Field & Leiter, the Palmer House, Second Presbyterian, the Tremont and Crosby\'s now match their photographs.',
+      'New: the Grand Pacific, McVicker\'s, Farwell Hall, the Academy of Design and the IC land office.',
+      'Sixteen neighbouring buildings from the same pictures, like the Green Room saloon.',
+    ] },
+  { v: 3463, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: 'Shorter pauses before long walks on slower computers', kind: 'fix',
+    items: [
+      'Long walks across 1812 start sooner.',
+      'Walking or riding across 1871 to a far place starts sooner.',
+      'A small turning ring shows while a slow computer is busy for a moment.',
+    ] },
+  { v: 3462, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: 'Prairie Avenue talks in many accents', kind: 'feature',
+    items: [
+      'Fifty-two more conversations to overhear on Prairie Avenue: 78 in all.',
+      'Irish, Swedish, German and English-born servants speak in the accent of where they were born, and gentlemen and ladies no longer share one voice.',
+      'Stories and answers are told to you aloud, in the teller\'s own voice and accent, as they are recorded.',
+    ] },
+  { v: 3461, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: 'Listen in on the 1871 streets', kind: 'feature',
+    items: [
+      'Stand near two people in 1871 and overhear one of 169 conversations: merchants on wheat, teamsters at a bridge, neighbours over the fence.',
+      'Irish and German townspeople speak in Irish and German voices; two of a kind talk in two voices.',
+      'The talk follows the hour and season: sleighs in winter, the dry summer, the fire bells of that October.',
+    ] },
+  { v: 3460, ts: '2026-12-01T04:11:29.614Z', date: 'Nov 30, 2026, 10:11 PM CT', title: 'Jaunt sound comes back after switching apps on iPhone', kind: 'fix',
+    items: [
+      'Narration pauses when you leave the page and carries on from the same moment when you come back.',
+      'If an iPhone leaves sound stuck after another app, the lock screen or a call, your next tap anywhere brings it back.',
+      'Listen always brings a silent voice back instead of stopping it.',
+    ] },
   { v: 3459, ts: '2026-12-01T02:48:26.994Z', date: 'Nov 30, 2026, 8:48 PM CT', title: 'Ask people from history your own question', kind: 'feature',
     items: [
       'Person cards and the Ask card take a question you type.',

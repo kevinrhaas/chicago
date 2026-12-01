@@ -1,0 +1,16 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/illinois_central_land_department_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "illinois_central_land_department_1871.jpg",
+ "px": [
+  2048,
+  256
+ ],
+ "boards": {
+  "ic_land": [
+   0.002197,
+   0.017578,
+   0.400146,
+   0.224609
+  ]
+ }
+}

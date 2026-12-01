@@ -110,6 +110,7 @@ import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
+import { mountRing } from './instrument-ring.js';
 import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
@@ -208,6 +209,7 @@ import { announce } from './a11y-announce.js'; // T-3671: the screen reader's st
 import { withStory } from './tale-actions.js'; // T-3627: the teller itself (tale-teller.js) loads when first asked
 import { reducedMotion, motionQuery } from './motion.js'; // T-3671: the one motion choice
 import { warmBeforeDraw } from './program-warm.js'; // T-3728: nothing drawn before its program is built
+import { createFreezeSpinner } from './freeze-spinner.js'; // a ring under the crosshair while a frame runs long
 // T-3732 (docs/SITE-BUDGET.md § 4s): a layer the scene does not list is never downloaded. Each
 // of these factories, handed no data base, returns its empty layer and nothing else, so until
 // T-3732 the 1835 first visit fetched 0.16 MB of 1904 code (the street grid, parkway elms, gas
@@ -1922,6 +1924,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    closingLeft: () => api.jaunts?.closingLeft?.() ?? null, // T-3923: the closing music's cue
     // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
     roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
@@ -1975,7 +1978,13 @@ function cityHeard1871() {
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
-  onGesture: () => { void loadSound().then((sound) => sound?.sync()); } });
+  onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
+  // T-3922 (the owner, 2026-11-30, iPhone: "if I move to an app and back the audio ends … I can
+  // click listen and it still does not work"): every tap after the first wakes sound, and a tap
+  // that finds the context stuck makes a new one. Inside that tap the buses move to it and the
+  // voice under way follows, at the same moment in its clip.
+  onRenew: () => { api.sound?.sync(); api.narration?.renew?.(); },
+  onWake: () => { api.sound?.wake?.(); } });
 api.gesture = gesture;
 // T-3532: the arrival's explicit speaker control works while the scene is loading.
 // T-3571: the Navigator's MUTE ALL and MUTE MUSIC keys flip the same levels (sound-keys.js).
@@ -1996,6 +2005,7 @@ function paintSoundToggle() {
     soundToggle.setAttribute('aria-label', on ? 'Mute audio' : 'Enable audio');
     soundToggle.title = on ? 'Mute audio' : 'Enable audio';
   }
+  api.ring?.paint({ sound: !isMuted(current, MUTE_KEYS.all), music: !isMuted(current, MUTE_KEYS.music) && !isMuted(current, MUTE_KEYS.all) });
   for (const k of muteKeys) {
     const muted = isMuted(current, k.key);
     k.el.setAttribute('aria-pressed', String(muted));
@@ -4842,7 +4852,8 @@ async function boot() {
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
-          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open
+          // A story or an answer told aloud ('tell') is told while its card is open, and only then.
+          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
             || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
@@ -5248,6 +5259,9 @@ async function boot() {
         navigation.setCompassVisible(value);
       } else if (key === 'bugKey') {
         api.bugKey?.setShown(value);
+        api.ring?.apply(hud.settings.ring, value);
+      } else if (key === 'ring') {
+        api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
       } else if (key === 'overviewMap') {
@@ -7456,6 +7470,8 @@ async function boot() {
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
   let jauntEntering = false;
+  // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
+  let jauntClosingLeft = () => null;
   // T-1256: a saved outing is offered back once, the first time the Jaunts menu opens in
   // this visit, and never over an outing already under way.
   let jauntRestoreTried = false;
@@ -7627,8 +7643,6 @@ async function boot() {
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         modeNote: (jaunt) => jauntWay(jaunt).note,
         license, narration,
-        // The owner, 2026-11-15: the adults-only jaunts, listed only once Move › Adults-only jaunts is on.
-        allowAdults: () => hud.adultJaunts === true,
         estimate: menuEstimate });
       const actions = Object.fromEntries(['next', 'prev', 'jump', 'end', 'menu', 'choose', 'revise', 'retry', 'detail', 'returnFromDetail', 'setMode', 'straight', 'resumeRide', 'dismissContext', 'replay', 'kindle', 'skip', 'finish'].map(name => [name, (...args) => {
         // T-3578: Next, Previous and End are the visitor moving on: the voice still speaking stops
@@ -7656,6 +7670,16 @@ async function boot() {
         flying: () => travel.state?.phase === 'gliding',
         hold: () => !!jauntPanel?.holding, // T-3671 (WCAG 2.2.1): a visitor still at the scene keeps it
         finish: () => jauntRuntime?.finish() });
+      // The owner, 2026-11-30: the closing music comes in under the last words, so the score
+      // needs how long they have left: the ending's voice while it plays, else the scene's clock.
+      jauntClosingLeft = () => {
+        const outing = jauntRuntime?.state;
+        if (outing?.phase !== 'closing' || !outing.outcome) return null;
+        const spoken = narration.position(outing.jaunt, 'ending', outing.outcome.id);
+        if (spoken?.done) return 0;
+        if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
+        return closingClock.left();
+      };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
@@ -7876,6 +7900,7 @@ async function boot() {
   }
   api.warmJaunts = () => warmJauntsSoon(); // T-3694: called once the town is ready
   api.jaunts = { catalog: null, get state() { return jauntRuntime?.state ?? null; },
+    closingLeft: () => jauntClosingLeft(),
     modeFor: (jaunt) => jauntWay(jaunt),
     async daybook() { await ensureJaunts(); return jauntPreview.daybook(); },
     async start(id, options) { try { return (await ensureJaunts()).start(id, options); } catch (error) { jauntError(error); return false; } },
@@ -8373,7 +8398,9 @@ async function boot() {
     canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
     find: (id) => { void findSceneDirectoryPerson(id); },
     // T-3929: Ask your own question answers from the person's record, the card's own model.
-    record: (id) => personRecordModel(id) }))).catch((error) => { talesLoad = null; throw error; });
+    record: (id) => personRecordModel(id),
+    // T-3553: told aloud in their street voice, where the words are recorded (1904, 1871).
+    voice: () => api.streetTalk ?? null }))).catch((error) => { talesLoad = null; throw error; });
   interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
     (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); }));
@@ -8924,6 +8951,18 @@ async function boot() {
   });
   api.bugKey = mountBugKey({ doc: document, reports: bugs, capture: bugShot, steps: () => blackbox.box,
     shown: hud.settings.bugKey !== false });
+  // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
+  // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
+  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+    act: (id, app) => {
+      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
+      else if (app && navigatorUi?.has?.(app)) {
+        if (navigatorUi.app === app && navigatorUi.level > 0) navigatorUi.close();
+        else void navigatorUi.select(app, { focus: true });
+      }
+    } });
+  paintSoundToggle();
   // Use the usual arrival gate. Scene coverage and collision checks reject stale views;
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
@@ -9920,6 +9959,10 @@ async function boot() {
   // Install the hooks only after the final startup geometry is in the scene.
   refreshGlessnerOcclusion();
   api.ready = true;
+  // Kevin, 2026-11-30: work that still holds a weak computer for a second or more (a Go to
+  // across 1871, a long walk planned in 1812) shows a turning ring instead of a stopped page.
+  // From here on: the boot has its own loading screen.
+  api.freezeSpinner = createFreezeSpinner();
   setTimeout(() => peopleDirectory.ask(), 0);
   api.warmJaunts?.(); // T-3694
   if (!bootController.finish()) {

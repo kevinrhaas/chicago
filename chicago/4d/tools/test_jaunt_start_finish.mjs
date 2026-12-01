@@ -235,10 +235,14 @@ assert.equal(pace.closingFlightSeconds(null), null);
   t = 1; playing = true; clock.tick(); t = 20; flying = false; clock.tick(); assert.equal(finished, 0, 'while the voice speaks');
   t = 33; playing = false; ended = true; clock.tick(); assert.equal(finished, 0, 'held a moment after it');
   t = 33 + pace.CLOSING_HOLD_S; clock.tick(); assert.equal(finished, 1, 'then Outing complete');
+  const near0 = (a, b, msg) => assert(Math.abs(a - b) < 1e-9, `${msg}: ${a} vs ${b}`);
   const quiet = pace.createClosingClock({ now: () => t, voice: { playing: () => false, ended: () => false }, finish: () => { finished++; } });
   t = 0; quiet.update({ ...closingState, leg: 9 });
+  // T-3923: the closing music's cue, how long the scene's words have left.
+  near0(quiet.left(), pace.readingSeconds(closingState.outcome.text), 'unvoiced: its reading time is what is left');
   t = pace.readingSeconds(closingState.outcome.text) - 0.1; quiet.tick(); assert.equal(finished, 1, 'unvoiced: read first');
   t += 0.2; quiet.tick(); assert.equal(finished, 2, 'then Outing complete');
+  assert.equal(quiet.left(), null, 'a finished scene has nothing left');
 }
 console.log('PASS openings and closings: flown while read, a closing scene, then Outing complete');
 {

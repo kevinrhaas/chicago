@@ -60,11 +60,15 @@ def _uv(m, prefix, y):
     return add
 
 
-def make_master(name, blend, two_sided):
+def make_master(name, blend, two_sided, shading=None):
     path = f'{MASTER_DIR}/{name}'
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         return unreal.load_asset(path)
     m = tools.create_asset(name, MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    # The figures are skeletal meshes with face morphs: without these usages a game
+    # build draws them with the default grey material.
+    m.set_editor_property('used_with_skeletal_mesh', True)
+    m.set_editor_property('used_with_morph_targets', True)
     m.set_editor_property('blend_mode', blend)
     m.set_editor_property('two_sided', two_sided)
     if blend == unreal.BlendMode.BLEND_MASKED:
@@ -101,6 +105,10 @@ def make_master(name, blend, two_sided):
     ef = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -900, 1200)
     ef.set_editor_property('parameter_name', 'EmissiveFactor'); ef.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 1))
     MEL.connect_material_property(ef, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    if shading == 'skin':
+        # Light scatters under skin: Unreal's subsurface profile (its default skin
+        # profile), so faces and hands are not lit like painted plaster.
+        m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE)
     MEL.recompile_material(m)
     unreal.EditorAssetLibrary.save_loaded_asset(m)
     return m
@@ -113,12 +121,28 @@ for blend_key, blend in (('Opaque', unreal.BlendMode.BLEND_OPAQUE), ('Mask', unr
         MASTERS[(blend_key, ds)] = make_master(f'M_WebSlice_{blend_key}{"_DS" if ds else ""}', blend, ds)
 
 
+for shading in ('skin',):
+    MASTERS[(shading, True)] = make_master(f'M_WebSlice_{shading.capitalize()}', unreal.BlendMode.BLEND_OPAQUE, True, shading)
+
+
+def figure_kind(name):
+    """The portable humans' skin materials, by name."""
+    n = name.lower()
+    if n.startswith('skin') or '_skin' in n:
+        return 'skin'
+    return None
+
+
 def reparent(mi):
     """MI_Default_<Opaque|Mask|Blend>[_DS] -> the matching vertex-colour master."""
     parent = mi.get_editor_property('parent')
     pname = parent.get_name() if parent else ''
     kind = 'Mask' if '_Mask' in pname else 'Blend' if '_Blend' in pname else 'Opaque'
     master = MASTERS[(kind, pname.endswith('_DS'))]
+    fk = figure_kind(mi.get_name())
+    if fk and kind == 'Opaque':
+        kind, master = fk, MASTERS[(fk, True)]
+        pname = pname if pname.endswith('_DS') else pname + '_DS'
     mi.modify()
     MEL.set_material_instance_parent(mi, master)
     # Say two-sidedness on the instance too: leaf cards seen from below are back faces,
