@@ -154,7 +154,8 @@
           "note": "THE BUILDING IS ATTESTED; THIS ATTRIBUTE IS NOT. A source places this building and says what it was, but nothing records this particular dimension or detail, so the value is a typology from the reconstruction spec — what a building of this kind was ordinarily like. Reconstructed, therefore, and not because the building is in doubt: it is not. Only this number is. Type-level choice within the C3 band in the reconstruction specification; it is not evidence for this building."
         }
       },
-      "change_note": "The building as this dataset can state it on the scene date. Where the sources give a size, a plan or a fabric, the record carries it; where they do not, the note says so attribute by attribute."
+      "history": "Dr John Temple's building on Lake Street. John Dean Caton opened the town's first law office here in 1833 and slept in its attic.",
+      "build_note": "The building as this dataset can state it on the scene date. Where the sources give a size, a plan or a fabric, the record carries it; where they do not, the note says so attribute by attribute."
     }
   ],
   "function": {

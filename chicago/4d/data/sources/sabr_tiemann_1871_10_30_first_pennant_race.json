@@ -1,0 +1,22 @@
+{
+  "id": "sabr_tiemann_1871_10_30_first_pennant_race",
+  "type": "website",
+  "citation": "Bob Tiemann, \"October 30, 1871: The first pennant race: Chicago White Stockings vs. Philadelphia Athletics\", SABR Games Project, Society for American Baseball Research.",
+  "author": "Bob Tiemann",
+  "date": "undated",
+  "describes_date": "1871",
+  "repository": "sabr.org",
+  "url": "https://sabr.org/gamesproj/game/october-30-1871-the-first-pennant-race-chicago-white-stockings-vs-philadelphia-athletics/",
+  "locator": "'The White Stockings had lost their uniforms in the fire and each man wore a different set of borrowed shirts, pants, socks, and hats for this game'; the series finished 'at the neutral Union Grounds in Brooklyn on October 30'; Athletics 4, Chicago 1; 'the Athletics were finally, definitively champions'.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-01 on sabr.org. The page's header names a different writer (Charles Slavik) from the article's own byline; the byline is cited.",
+  "what_it_supplies": [
+    "The deciding game of the 1871 pennant, 30 October in Brooklyn, lost 4-1 to the Athletics, the Chicago men in borrowed clothes"
+  ],
+  "what_it_does_not_supply": [
+    "Anything about the Chicago grounds themselves"
+  ]
+}

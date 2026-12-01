@@ -174,7 +174,8 @@
           "note": "The draft's own provenance: the pass that wrote it, the rows it read and the tickets that replace it attribute by attribute under this id.",
           "geometry": "record_only"
         }
-      }
+      },
+      "history": "The Thompson-Reid and Collins Bros. ice-cream works on Indiana Avenue, a factory on the edge of the residence district."
     }
   ]
 }

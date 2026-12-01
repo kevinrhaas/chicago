@@ -57,7 +57,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-3906 with the batch of 2026-11-30: the four gas-lamp street-name sources, with the Union Depot,
 # Stock Yards and clouds records of the same batch, read 336 354; 344 000, the compressed
 # first-open limit unchanged.
-INDEX_BUDGET = 344_000
+# 2026-12-01, the 1871 ball grounds' history (the owner: the White Stockings "only played one
+# season"): Gregory H. Wolf's and Bob Tiemann's SABR accounts of the season's last games read
+# 344 457; 352 000, the compressed first-open limit unchanged.
+INDEX_BUDGET = 352_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

@@ -1,0 +1,24 @@
+{
+  "id": "sabr_wolf_1871_09_29_last_game_before_fire",
+  "type": "website",
+  "citation": "Gregory H. Wolf, \"September 29, 1871: Chicago beats Boston in last baseball game before the Great Fire\", SABR Games Project, Society for American Baseball Research.",
+  "author": "Gregory H. Wolf",
+  "date": "undated",
+  "describes_date": "1871",
+  "repository": "sabr.org",
+  "url": "https://sabr.org/gamesproj/game/september-29-1871-chicago-beats-boston-in-last-baseball-game-before-the-great-fire/",
+  "locator": "'a warm, sunny Midwestern day attracted at least 7,000 spectators'; Chicago 10, Boston 8 at the Union Baseball Grounds; the fire destroyed 'Lake Front Park, at the intersection of Michigan Avenue and Randolph Street'; 'Though no players were injured, the team lost all of its equipment and uniforms'; the club 'agreed to play the remaining games with borrowed gear on the road'; it 'had to wait for more than two years and seven months before they played another professional game in Chicago'; 'Chicago defeated Philadelphia 4-0 at the newly rebuilt 23rd Street Grounds on May 13 to open the 1874 season'.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-01 on sabr.org.",
+  "what_it_supplies": [
+    "The last game on the grounds before the fire, 29 September 1871, Chicago 10, Boston 8, before at least 7,000",
+    "That the fire burned the grounds and the club's equipment and uniforms",
+    "That the club finished the season on the road in borrowed gear and next played a professional game in Chicago in May 1874, at the 23rd Street Grounds"
+  ],
+  "what_it_does_not_supply": [
+    "The grounds' fence, stands or size"
+  ]
+}

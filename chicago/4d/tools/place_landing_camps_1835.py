@@ -322,8 +322,11 @@ def record(camp: dict, tent: list, sky: list, datum: dict, edge_n: float,
                             "cream. L321.",
                 },
             },
-            "change_note": "Canvas on the South Water bank where the emigrants landed "
-                           "(T-1803), thinned to the paper's 'some' (T-1979).",
+            "change_note": "Emigrants' tents on the South Water bank. 'Some build tents upon the "
+                           "spot they were landed from the boats,' the Chicago American wrote "
+                           "on 13 June 1835.",
+            "build_note": "Canvas on the South Water bank where the emigrants landed "
+                          "(T-1803), thinned to the paper's 'some' (T-1979).",
         }],
         "function": {
             "value": "emigrant_camp",

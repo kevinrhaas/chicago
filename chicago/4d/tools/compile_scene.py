@@ -3195,6 +3195,9 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
             # the post office for three years is not the post office on the scene
             # date, which no chip can express.
             "change_note": phase.get("change_note", ""),
+            # The Overview's opening where the change_note cannot be it (too long, or about
+            # nothing but the phase's fabric). `build_note`, the builders' log, is never carried.
+            **({"history": phase["history"]} if phase.get("history") else {}),
             "placement": {
                 "local_e": local_e,
                 "local_n": local_n,

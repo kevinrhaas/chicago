@@ -103,7 +103,9 @@ def make_record(row, seq, table, datum, street, people):
                 'note': f'Deterministically sampled {width:.3f} by {depth:.3f} metre rectangle inside the {family} typology band; neither dimension is attested for this invented roof.'},
             'form': fabric_rule_1835.apply_form(
                 form_for(family, spec, seed, width, depth, paint), fabric),
-            'change_note': 'T-1766 adds this reconstructed trade roof without moving an existing building.'}],
+            'change_note': ('A workshop or trade building of the West Division in 1835. No source names it, '
+                            'its owner or the trade carried on in it.'),
+            'build_note': 'T-1766 adds this reconstructed trade roof without moving an existing building.'}],
         'function': invented(FUNCTIONS.get(family) or canonical(spec['label']),
             f'The {family} type fills the remaining West trade programme. No historical proprietor or exact activity is recovered from its footprint.'),
         'reconstruction': {'status': 'inferred_anonymous', 'family': family,
