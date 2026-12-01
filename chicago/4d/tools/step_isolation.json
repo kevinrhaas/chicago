@@ -6642,6 +6642,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_instrument_ring.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_jaunt_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []

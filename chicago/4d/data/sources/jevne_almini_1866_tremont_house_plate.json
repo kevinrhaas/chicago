@@ -1,0 +1,26 @@
+{
+  "id": "jevne_almini_1866_tremont_house_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Tremont House'. Chicago Lithographing Co., 152 & 154 Clark Street.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Read in the Chicago History Museum's web image of the plate (chicagohistory.org, image i061955, used in its Lincoln's Chicago exhibition pages). The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated. Not committed.",
+  "locator": "The whole plate: the Tremont House from the north-west across Lake and Dearborn streets, its Lake Street front to the left and its Dearborn Street front running away to the right: the ground storey's shops with name boards (EMERSON, J. BEERS on Lake Street; MICHIGAN CENTRAL R.R. on Dearborn Street by the corner), iron balconies along the Lake Street front at the second floor and in two runs at the third, the columned entrance porch with its balcony on Dearborn Street, the belvedere on the roof and a large flag on its staff.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866 in the United States; public domain. The museum's web image is marked all rights reserved, so that copy is read and nothing is committed or derived from its pixels.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3919) in the museum's web image, 1280 x 999 px. The HathiTrust copy's page images could not be fetched from this machine. Not solved as a camera: it is read for the signs, balconies and flag that Carbutt's stereograph (the gated view) shows only dimly.",
+  "note": "A lithograph, so it is read for elements and their count and place, and checked against the stereograph for proportion. Its signs date from 1866; two of the three firms are still at these numbers in the 1871 directory.",
+  "what_it_supplies": [
+    "the ground storey's name boards and their places",
+    "the iron balconies along the Lake Street front",
+    "the flag on the belvedere's staff"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "the signs as they stood in October 1871"
+  ]
+}

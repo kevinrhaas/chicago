@@ -1,0 +1,23 @@
+{
+ "structure_id": "green_room_saloon_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_mcvickers_theatre_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3920/andreas_1885_v2_p598_mcvickers.jpg",
+ "image_px": [
+  1911,
+  1334
+ ],
+ "principal_px": [
+  955.5,
+  840.49
+ ],
+ "focal_px": 1641.23,
+ "eye": [
+  28.45,
+  48.53,
+  5.77
+ ],
+ "yaw_deg": 229.71,
+ "sky": "overcast",
+ "solve": "The camera T-3920 solved on McVicker's Theatre in this engraving (data/reference_views/mcvickers_theatre_1871/andreas_p598.json), moved into this building's footprint frame: every 1871 record shares the 359.4 deg bearing, so the eye is the theatre's eye plus the theatre's origin less this one's (local E 779.56 N -555.71), turned into the shared frame; yaw, focal length and principal point unchanged. The saloon's false front spans x 280-705 of the picture, which this camera puts at local E 791.3 to 779.5 on the theatre's building line: 12 m, its west end 3.5 m clear of the theatre; its eaves at y 795 are 6.8 m up, the false front's top at y 715 about 8.6 m and the raised middle's at y 670 about 9.8 m; the east gable's run (x 280 to 100) and peak (x 190) give the front building's 9 m depth. Light: the engraving shades east walls and lights north ones, with no cast shadows, as the theatre's view reads it. UNCERTAINTY: high; an engraver's perspective is drawn, not optical (the theatre's own fit leaves 34 px)."
+}

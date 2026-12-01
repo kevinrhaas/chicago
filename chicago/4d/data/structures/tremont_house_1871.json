@@ -346,15 +346,186 @@
          49.36,
          27.8
         ],
-        "h": 12.0
+        "h": 12.0,
+        "flag": [
+         3.6,
+         2.0
+        ],
+        "board": "us_flag",
+        "toward": [
+         0.9,
+         0.44
+        ]
        }
       ],
-      "note": "Plan size and storeys from Andreas (vol. 2, p. 502); the fronts read off Carbutt's stereograph (Library of Congress, stereo 1s47905)."
+      "note": "Plan size and storeys from Andreas (vol. 2, p. 502); the fronts read off Carbutt's stereograph (Library of Congress, stereo 1s47905).",
+      "sheet": "tremont_house_1871",
+      "lettered": [
+       {
+        "board": "emerson",
+        "line": [
+         [
+          30.07,
+          54.86
+         ],
+         [
+          24.87,
+          54.86
+         ]
+        ],
+        "z": [
+         4.12,
+         4.48
+        ],
+        "d": 0.06,
+        "back": "wood_trim",
+        "confidence": "inferred",
+        "note": "EMERSON over the Lake Street shop, as Jevne and Almini's 1866 lithograph letters it; Edward Emerson, hats and caps, 85 Lake, in the 1871 directory."
+       },
+       {
+        "board": "beers",
+        "line": [
+         [
+          22.67,
+          54.86
+         ],
+         [
+          17.47,
+          54.86
+         ]
+        ],
+        "z": [
+         4.12,
+         4.48
+        ],
+        "d": 0.06,
+        "back": "wood_trim",
+        "confidence": "inferred",
+        "note": "J. BEERS over the next shop west, as the lithograph letters it; J. Beers, clothing, 89 Lake, in the 1871 directory."
+       },
+       {
+        "board": "michigan_central",
+        "line": [
+         [
+          0.0,
+          53.86
+         ],
+         [
+          0.0,
+          46.46
+         ]
+        ],
+        "z": [
+         4.12,
+         4.48
+        ],
+        "d": 0.06,
+        "back": "wood_trim",
+        "confidence": "reconstructed",
+        "note": "MICHIGAN CENTRAL R.R. on the Dearborn Street front by the corner, as the 1866 lithograph letters it; not checked for 1871."
+       }
+      ],
+      "railings": [
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 14.9,
+        "s1": 36.2,
+        "z": 4.6,
+        "h": 0.95,
+        "kind": "iron",
+        "d": 0.9,
+        "confidence": "inferred",
+        "note": "An iron balcony along the Lake Street front at the second floor, as the 1866 lithograph draws it."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 0.4,
+        "s1": 10.9,
+        "z": 8.3,
+        "h": 0.95,
+        "kind": "iron",
+        "d": 0.9,
+        "confidence": "inferred",
+        "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it."
+       },
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 15.4,
+        "s1": 36.2,
+        "z": 8.3,
+        "h": 0.95,
+        "kind": "iron",
+        "d": 0.9,
+        "confidence": "inferred",
+        "note": "An iron balcony along the Lake Street front at the third floor, as the 1866 lithograph draws it."
+       }
+      ],
+      "timbers": [
+       {
+        "box": [
+         6.47,
+         54.86,
+         27.77,
+         55.81
+        ],
+        "z": [
+         4.48,
+         4.6
+        ],
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_tremont_house_plate"
+        ],
+        "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
+       },
+       {
+        "box": [
+         31.77,
+         54.86,
+         42.27,
+         55.81
+        ],
+        "z": [
+         8.18,
+         8.3
+        ],
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_tremont_house_plate"
+        ],
+        "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
+       },
+       {
+        "box": [
+         6.47,
+         54.86,
+         27.27,
+         55.81
+        ],
+        "z": [
+         8.18,
+         8.3
+        ],
+        "material": "iron",
+        "confidence": "inferred",
+        "sources": [
+         "jevne_almini_1866_tremont_house_plate"
+        ],
+        "note": "The iron floor of a balcony along the Lake Street front, where Jevne and Almini's 1866 lithograph shows the balconies; its height at the floor is inferred and its depth reconstructed."
+       }
+      ]
      },
      "confidence": "inferred",
      "sources": [
       "andreas_1885_v2_buildings",
-      "loc_stereo_1s47905_tremont_house"
+      "loc_stereo_1s47905_tremont_house",
+      "jevne_almini_1866_tremont_house_plate",
+      "edwards_chicago_directory_1871"
      ],
      "note": "Plan size and storeys from Andreas; the fronts, the porch and the belvedere from the stereograph; heights read off it."
     },

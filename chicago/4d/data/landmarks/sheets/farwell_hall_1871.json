@@ -1,0 +1,30 @@
+{
+ "_doc": "T-3920. Painted boards for farwell_hall_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/farwell_hall_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "farwell_hall_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  2048,
+  256
+ ],
+ "grade": "reconstructed",
+ "liberty": "L-1871-missing-five-3920",
+ "note": "FARWELL HALL over the entrance: the name the directory gives the building (Edwards 1871, 148 Madison). No picture of the front is known; the board, its wording, face and colours are reconstructed.",
+ "boards": {
+  "farwell_hall": {
+   "w_m": 5.0,
+   "h_m": 0.6,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "FARWELL HALL",
+     "face": "egyptian",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  }
+ }
+}

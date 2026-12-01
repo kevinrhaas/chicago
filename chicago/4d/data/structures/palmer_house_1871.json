@@ -75,7 +75,7 @@
    "form": {
     "composition": {
      "value": {
-      "confidence": "inferred",
+      "confidence": "attested",
       "fire": {
        "fate": "burned",
        "left": "walls",
@@ -96,19 +96,17 @@
         ],
         "storeys": [
          5.2,
-         4.2,
-         4.0,
-         3.8,
-         3.6,
-         3.4
+         5.2,
+         4.9,
+         4.6,
+         4.3
         ],
         "wall": "limestone_pale",
         "belts": [
          1,
          2,
          3,
-         4,
-         5
+         4
         ],
         "water_table": 0.3,
         "cornice": {
@@ -128,35 +126,76 @@
           "S": {
            "kind": "arched",
            "w": 1.5,
-           "h": 2.4
+           "h": 2.4,
+           "at": [
+            1.5,
+            4.5,
+            7.5,
+            10.5,
+            13.5,
+            16.5,
+            19.5,
+            22.5,
+            25.5,
+            28.5,
+            31.5,
+            34.5,
+            38.8,
+            41.9,
+            45.0,
+            48.1
+           ]
           },
           "E": {
            "kind": "arched",
            "w": 1.5,
-           "h": 2.4
+           "h": 2.4,
+           "at": [
+            1.6,
+            4.4,
+            7.2,
+            18.3,
+            21.0,
+            23.6
+           ]
           }
          }
         },
         "faces": {
          "S": {
+          "levels": [
+           5.2,
+           3.9,
+           3.85,
+           3.8,
+           3.75,
+           3.7
+          ],
+          "belts": [
+           1,
+           2,
+           3,
+           4,
+           5
+          ],
+          "span": [
+           0.0,
+           36.6
+          ],
           "bays": {
            "at": [
-            1.562,
-            4.688,
-            7.812,
-            10.938,
-            14.062,
-            17.188,
-            20.312,
-            23.438,
-            26.562,
-            29.688,
-            32.812,
-            35.938,
-            39.062,
-            42.188,
-            45.312,
-            48.438
+            1.5,
+            4.5,
+            7.5,
+            10.5,
+            13.5,
+            16.5,
+            19.5,
+            22.5,
+            25.5,
+            28.5,
+            31.5,
+            34.5
            ]
           },
           "storeys": [
@@ -168,60 +207,47 @@
             "hood": "none"
            },
            {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.7,
-            "sill": 0.8,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.6,
-            "sill": 0.7,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.2,
+            "kind": "flat",
+            "w": 1.4,
             "h": 2.5,
             "sill": 0.7,
-            "hood": "arch"
+            "hood": "cornice"
            },
            {
-            "kind": "round",
-            "w": 1.15,
+            "kind": "segment",
+            "w": 1.4,
             "h": 2.4,
-            "sill": 0.6,
-            "hood": "arch"
+            "sill": 0.7,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.4,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.35,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "segment"
            },
            {
             "kind": "round",
-            "w": 1.1,
+            "w": 1.35,
             "h": 2.3,
-            "sill": 0.5,
+            "sill": 0.6,
             "hood": "arch"
            }
           ],
           "override": [
            {
             "bays": [
-             0,
-             1,
-             2,
-             3,
-             4,
-             5,
-             6,
-             7,
-             8,
              9,
              10,
-             11,
-             12,
-             13,
-             14,
-             15
+             11
             ],
             "storeys": [
              0
@@ -237,14 +263,12 @@
          "E": {
           "bays": {
            "at": [
-            1.562,
-            4.688,
-            7.812,
-            10.938,
-            14.062,
-            17.188,
-            20.312,
-            23.438
+            1.6,
+            4.4,
+            7.2,
+            18.3,
+            21.0,
+            23.6
            ]
           },
           "storeys": [
@@ -256,63 +280,61 @@
             "hood": "none"
            },
            {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.7,
+            "kind": "flat",
+            "w": 1.7,
+            "h": 3.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.7,
+            "h": 3.2,
             "sill": 0.8,
-            "hood": "arch"
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.65,
+            "h": 3.0,
+            "sill": 0.8,
+            "hood": "segment"
            },
            {
             "kind": "round",
-            "w": 1.2,
-            "h": 2.6,
+            "w": 1.6,
+            "h": 2.8,
             "sill": 0.7,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.5,
-            "sill": 0.7,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.15,
-            "h": 2.4,
-            "sill": 0.6,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.1,
-            "h": 2.3,
-            "sill": 0.5,
             "hood": "arch"
            }
           ],
-          "override": [
+          "pilasters": [
            {
-            "bays": [
-             3,
-             4
-            ],
-            "storeys": [
-             0
-            ],
-            "kind": "door_round",
-            "w": 2.4,
-            "h": 4.4,
-            "sill": 0.0,
-            "hood": "arch"
+            "s": 0.55,
+            "w": 1.1,
+            "proj": 0.15
+           },
+           {
+            "s": 8.0,
+            "w": 0.9,
+            "proj": 0.15
+           },
+           {
+            "s": 17.0,
+            "w": 0.9,
+            "proj": 0.15
            }
           ]
          },
          "N": "blank",
          "W": "blank"
         },
-        "confidence": "inferred",
-        "note": "Six storeys of pale stone over shop fronts, the windows round-arched under hoods, and a tall slated mansard with dormers making the hotel's eighth storey, as Andreas's engraving shows it. Heights read through the engraving's camera."
+        "confidence": "attested",
+        "note": "The hotel's two fronts as P. B. Greene's photograph of it (No. 142, 1871) shows them: on State Street and at the corner four tall storeys over the ground storey, the windows square-headed under cornices, then segmental under hoods, then round-arched; along Quincy Street the wing behind the corner's rusticated pier in five lower storeys to the same cornice. Heights read through the engraving's camera, the storeys' division off the photograph.",
+        "sources": [
+         "greene_1871_palmer_house_no142",
+         "andreas_1885_v2_downtown_plates"
+        ]
        },
        {
         "name": "the mansard's upper tier",
@@ -390,19 +412,17 @@
         ],
         "storeys": [
          5.2,
-         4.2,
-         4.0,
-         3.8,
-         3.6,
-         3.4
+         5.2,
+         4.9,
+         4.6,
+         4.3
         ],
         "wall": "limestone_pale",
         "belts": [
          1,
          2,
          3,
-         4,
-         5
+         4
         ],
         "water_table": 0.3,
         "cornice": {
@@ -420,9 +440,13 @@
          "cresting": true,
          "dormers": {
           "E": {
-           "kind": "arched",
-           "w": 1.6,
-           "h": 2.8
+           "kind": "oculus",
+           "w": 1.4,
+           "h": 1.8,
+           "at": [
+            2.4,
+            5.6
+           ]
           }
          }
         },
@@ -430,9 +454,8 @@
          "E": {
           "bays": {
            "at": [
-            1.333,
-            4.0,
-            6.667
+            2.4,
+            5.6
            ]
           },
           "storeys": [
@@ -444,38 +467,31 @@
             "hood": "none"
            },
            {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.7,
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.2,
             "sill": 0.8,
             "hood": "arch"
            },
            {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.6,
+            "kind": "pair_round",
+            "w": 2.0,
+            "h": 3.0,
+            "sill": 0.8,
+            "hood": "arch"
+           },
+           {
+            "kind": "pair_round",
+            "w": 1.9,
+            "h": 2.8,
             "sill": 0.7,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.2,
-            "h": 2.5,
-            "sill": 0.7,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.15,
-            "h": 2.4,
-            "sill": 0.6,
-            "hood": "arch"
-           },
-           {
-            "kind": "round",
-            "w": 1.1,
-            "h": 2.3,
-            "sill": 0.5,
             "hood": "arch"
            }
           ]
@@ -484,8 +500,121 @@
          "N": "none",
          "W": "none"
         },
-        "confidence": "inferred",
-        "note": "The State Street front's centre breaks forward over the entrance and rises into a taller mansard, as the engraving shows it."
+        "confidence": "attested",
+        "note": "The State Street entrance pavilion breaks forward in paired round-arched windows over the columned entrance and its balcony, and rises into a taller mansard with round dormers, as Greene's photograph and the engraving show it.",
+        "sources": [
+         "greene_1871_palmer_house_no142",
+         "andreas_1885_v2_downtown_plates"
+        ]
+       },
+       {
+        "name": "the corner section's Quincy Street front",
+        "box": [
+         36.6,
+         0.0,
+         50.0,
+         0.8
+        ],
+        "storeys": [
+         5.2,
+         5.2,
+         4.9,
+         4.6,
+         4.3
+        ],
+        "wall": "limestone_pale",
+        "belts": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "water_table": 0.3,
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.2,
+            5.3,
+            8.4,
+            11.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 2.0,
+            "h": 3.9,
+            "sill": 0.5,
+            "hood": "arch"
+           },
+           {
+            "kind": "flat",
+            "w": 1.7,
+            "h": 3.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.7,
+            "h": 3.2,
+            "sill": 0.8,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.65,
+            "h": 3.0,
+            "sill": 0.8,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 2.8,
+            "sill": 0.7,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "store",
+            "w": 2.4,
+            "h": 4.4,
+            "sill": 0.2,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.55,
+            "w": 1.1,
+            "proj": 0.15
+           },
+           {
+            "s": 12.85,
+            "w": 1.1,
+            "proj": 0.15
+           }
+          ]
+         },
+         "E": "none",
+         "N": "none",
+         "W": "none"
+        },
+        "confidence": "attested",
+        "note": "The corner's four bays on Quincy Street, in the State Street front's tall storeys, between the rusticated corner pier and a second rusticated pier where the lower wing begins, the round arches of the Quincy Street arcade under them and a plate-glass window by the corner, as Greene's photograph shows them.",
+        "sources": [
+         "greene_1871_palmer_house_no142",
+         "andreas_1885_v2_downtown_plates"
+        ]
        }
       ],
       "porches": [
@@ -537,14 +666,19 @@
         "d": 0.8
        }
       ],
-      "note": "The fronts read off the engraving in Andreas (vol. 2, p. 509); eight storeys with 'handsome stone fronts' (p. 509). The State Street front's length is read through the engraving's camera; the Quincy Street front runs past the engraving's edge and is reconstructed."
+      "note": "The fronts read off P. B. Greene's photograph 'Palmer House, cor. State and Quincy Sts.' (No. 142 of his Views in Chicago & Vicinity, 1871; Library of Congress LOT 112054-1, read in the Chicago History Museum's copy) and the engraving in Andreas (vol. 2, p. 509), which was drawn from the same view; eight storeys with 'handsome stone fronts' (p. 509). The State Street front's length is read through the engraving's camera; the Quincy Street front's far end is reconstructed.",
+      "sources": [
+       "greene_1871_palmer_house_no142",
+       "andreas_1885_v2_downtown_plates"
+      ]
      },
-     "confidence": "inferred",
+     "confidence": "attested",
      "sources": [
+      "greene_1871_palmer_house_no142",
       "andreas_1885_v2_buildings",
       "andreas_1885_v2_downtown_plates"
      ],
-     "note": "The fronts, their arches, the pavilion, the entrance and the mansard from the engraving; heights read off it."
+     "note": "The fronts, the corner section's four tall storeys and the Quincy Street wing's five lower ones, the windows' heads, the rusticated piers, the Quincy Street arcade, the entrance pavilion and the mansard's two tiers of dormers from Greene's photograph; heights from the engraving's camera."
     },
     "wall_material": {
      "value": "Stone",

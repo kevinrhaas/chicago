@@ -1,0 +1,29 @@
+{
+  "structure_id": "madison_low_front_east_of_green_room_1871",
+  "view": "andreas_p598",
+  "glb": "assets/gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb",
+  "glb_sha256": "9d59e2650efdf0278bfb1f5723125e849f5b17019b78cc46399558e7078a9932",
+  "camera_sha256": "6175c9497011610bb89639f3f648977ba95419545f646d1ac9533c8477769b82",
+  "photo_sha256": "37a0163a781fba307974fb87c949a560cacfc605e16051bd404dd24968b03311",
+  "side_by_side": "docs/RESEARCH/photo-match/madison_low_front_east_of_green_room_1871/andreas_p598-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "A one-storey pale front against the Green Room's east wall, its plain cornice about 4.2 m up along the engraving's y 925-940, its door at its west end.",
+      "status": "fixed"
+    },
+    {
+      "what": "The door is drawn about 40 px left of where the engraving has it, with the whole Green Room front: the drawn perspective, not the building.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The horse car hides its windows and lower front; the engraving's left edge cuts it, so its width beyond about 9.5 m and its depth are not shown.",
+      "status": "not shown"
+    },
+    {
+      "what": "A taller pale wall rises behind it at the picture's left edge (x 0-105); it belongs to another building further back and is not built here.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

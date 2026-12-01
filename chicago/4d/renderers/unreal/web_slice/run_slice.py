@@ -102,7 +102,7 @@ def main():
     (project / 'Config/DefaultEngine.ini').write_text(ENGINE_INI)
     scripts = project / 'Scripts'
     scripts.mkdir(exist_ok=True)
-    for f in ('import_web_slice.py', 'import_masters.py', 'materials.py', 'make_shot.py'):
+    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'materials.py', 'make_shot.py'):
         shutil.copy2(HERE / f, scripts / f)
     editor = a.engine / 'Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor'
     env = dict(__import__('os').environ, SLICE_DIR=str(slice_dir), SLICE_MAP=level,
@@ -131,6 +131,9 @@ def main():
                        '-unattended', '-nullrhi', '-nosplash'])
         if a.masters:
             run('masters', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_masters.py"}',
+                            '-unattended', '-nullrhi', '-nosplash'])
+        if (slice_dir / 'figures.json').exists():
+            run('figures', [editor, uproject, '-run=pythonscript', f'-script={scripts / "import_figures.py"}',
                             '-unattended', '-nullrhi', '-nosplash'])
         run('materials', [editor, uproject, '-run=pythonscript', f'-script={scripts / "materials.py"}',
                           '-unattended', '-nullrhi', '-nosplash'])

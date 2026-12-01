@@ -1,0 +1,339 @@
+{
+ "id": "farwell_hall_1871",
+ "name": "Farwell Hall, Madison Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "schoolhouse_or_meeting_hall",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "A public hall with offices and stores: the Young Men's Christian Association's hall, with a public hall seating 2,500, the noon prayer-meeting room, library, reading-room, offices, stores (Andreas vol. 2, p. 413); 'Farwell Hall, 148 Madison' (Edwards 1871)."
+ },
+ "built": {
+  "value": 1869,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The second Farwell Hall, dedicated 19 January 1869 after the first burned on 7 January 1868 (Andreas vol. 2, p. 413)."
+ },
+ "research_note": "FARWELL HALL, built by T-3920 for the 1871 scene: the Young Men's Christian Association's second Farwell Hall, dedicated 19 January 1869 on the south side of Madison Street between Clark and LaSalle (Andreas vol. 2, p. 413; Edwards 1871: 'south side Madison, bet. Clark and LaSalle', No. 148), with its public hall for 2,500, swept away by the fire. No picture of it is known: its place is inferred from the directory and its form reconstructed.",
+ "phases": [
+  {
+   "id": "hall_1869_1871",
+   "documented_range": {
+    "from": "1869-01-19",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Dedicated 19 January 1869; swept away by the fire of 1871 (Andreas vol. 2, p. 413)."
+   },
+   "position": {
+    "utm_e": 447564.7,
+    "utm_n": 4636803.6,
+    "rotation_deg": 359.4,
+    "symbolic_location": "South side of Madison Street between Clark and LaSalle Streets, No. 148.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "Its front on the south building line of Madison Street at No. 148 (Edwards 1871), the number spaced evenly between Clark (125) and LaSalle (161). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 492.0 N -592.2.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      24.4,
+      0
+     ],
+     [
+      24.4,
+      48.0
+     ],
+     [
+      0,
+      48.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "No text read gives its size; an 80-foot front and a depth for a hall of 2,500 seats behind a front building are reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "'Swept away by the fire of 1871' (Andreas vol. 2, p. 413); that its walls stood is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the front building",
+        "box": [
+         0,
+         34.0,
+         24.4,
+         48.0
+        ],
+        "storeys": [
+         5.0,
+         5.4,
+         4.4,
+         4.2
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.9,
+         "brackets": 0.8
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            2.0,
+            5.6,
+            9.2,
+            12.2,
+            15.2,
+            18.8,
+            22.4
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "store",
+            "w": 2.6,
+            "h": 3.9,
+            "sill": 0.2,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.4,
+            "h": 3.6,
+            "sill": 1.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 3.0,
+            "h": 4.2,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "round",
+            "w": 2.4,
+            "h": 3.8,
+            "sill": 0.8,
+            "hood": "arch"
+           },
+           {
+            "bays": [
+             3
+            ],
+            "storeys": [
+             2,
+             3
+            ],
+            "kind": "pair_round",
+            "w": 2.4,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": "blank",
+         "W": "blank",
+         "S": "none"
+        },
+        "confidence": "reconstructed",
+        "note": "A four-storey stone front of the Association's building, shops on the ground storey either side of the hall's entrance, offices and the library over them: the rooms Andreas lists; the front's form is reconstructed in the manner of the Madison Street fronts of 1869."
+       },
+       {
+        "name": "the hall",
+        "box": [
+         0,
+         0,
+         24.4,
+         34.0
+        ],
+        "storeys": [
+         7.0,
+         8.0
+        ],
+        "wall": "brick_red",
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.0,
+         "eave": 0.3,
+         "covering": "tin_dark",
+         "ridge": "y"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 5,
+           "margin": 4.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 4.6,
+            "sill": 1.6,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 5,
+           "margin": 4.0
+          },
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 1.6,
+            "h": 4.6,
+            "sill": 1.6,
+            "hood": "arch"
+           }
+          ]
+         },
+         "S": "blank",
+         "N": "none"
+        },
+        "confidence": "reconstructed",
+        "note": "The public hall seating twenty-five hundred (Andreas vol. 2, p. 413) behind the front, lit by tall arched windows over the neighbours' roofs; its size and form are reconstructed."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 0,
+        "face": "N",
+        "s": 12.2,
+        "w": 6.0,
+        "h": 2.4,
+        "kind": "triangle",
+        "depth": 0.6,
+        "z": 19.0,
+        "confidence": "reconstructed"
+       }
+      ],
+      "porches": [],
+      "lettered": [
+       {
+        "board": "farwell_hall",
+        "line": [
+         [
+          14.7,
+          48.0
+         ],
+         [
+          9.7,
+          48.0
+         ]
+        ],
+        "z": [
+         4.35,
+         4.95
+        ],
+        "d": 0.4,
+        "back": "wood_trim",
+        "confidence": "reconstructed",
+        "note": "The hall's name over its entrance; the board's place and lettering are reconstructed."
+       }
+      ],
+      "sheet": "farwell_hall_1871",
+      "note": "Farwell Hall, the Young Men's Christian Association's second building, dedicated 19 January 1869 on Madison Street between Clark and LaSalle (Andreas vol. 2, p. 413), at No. 148 (Edwards 1871). No picture of it is known; its front and hall are reconstructed at the size its rooms ask for."
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Every element reconstructed; the rooms it held from Andreas."
+    },
+    "wall_material": {
+     "value": "Stone front, brick hall",
+     "confidence": "reconstructed",
+     "sources": [
+      "andreas_1885_v2"
+     ],
+     "note": "Not stated in the text read; reconstructed in the manner of Madison Street's 1869 fronts.",
+     "geometry": "simplified"
+    }
+   },
+   "history": "The Young Men's Christian Association's second Farwell Hall, dedicated on 19 January 1869 after the first burned the year before. Its public hall seated 2,500, beside the noon prayer-meeting room, a library and a reading-room. The Great Fire swept it away.",
+   "build_note": "Built T-3920 (2026-11-30): Farwell Hall stands in the 1871 scene on the landmark_1871 archetype, its form reconstructed."
+  }
+ ]
+}
