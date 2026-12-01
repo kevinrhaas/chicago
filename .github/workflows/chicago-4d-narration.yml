@@ -28,6 +28,7 @@ on:
       - 'chicago/4d/data/narration/**'
       - 'chicago/4d/data/sidecars/*/jaunts/**'
       - 'chicago/4d/renderers/web/js/narration.js'
+      - 'chicago/4d/data/tales/**'
   workflow_dispatch:
     inputs:
       mode:
@@ -54,7 +55,7 @@ permissions:
 jobs:
   narrate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     env:
       MODE: ${{ github.event_name == 'push' && 'voice' || inputs.mode }}
       JAUNT: ${{ inputs.jaunt }}
@@ -85,6 +86,8 @@ jobs:
             /chicago/4d/tools/audio-hosting.json
             /chicago/4d/renderers/web/js/narration.js
             /chicago/4d/renderers/web/js/street-talk.js
+            /chicago/4d/renderers/web/js/tales.js
+            /chicago/4d/data/tales/
             /chicago/4d/renderers/web/js/hoof-contact-events.js
       - uses: actions/setup-node@v4
         if: steps.secrets.outputs.ok == 'true'

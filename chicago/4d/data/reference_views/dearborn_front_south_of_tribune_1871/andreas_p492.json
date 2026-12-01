@@ -1,0 +1,23 @@
+{
+ "structure_id": "dearborn_front_south_of_tribune_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_downtown_plates",
+ "photo": "../../sources/assets/landmarks_1871_t3688/andreas_v2_p492_tribune_building.jpg",
+ "image_px": [
+  820,
+  820
+ ],
+ "principal_px": [
+  410.0,
+  636.49
+ ],
+ "focal_px": 1066.01,
+ "eye": [
+  -25.74,
+  60.32,
+  0.7
+ ],
+ "yaw_deg": 134.59,
+ "sky": "sun",
+ "solve": "The camera T-3688 solved on the Tribune building in this engraving (data/reference_views/tribune_building_1871/andreas_p492.json), moved into this building's footprint frame: the eye is the Tribune's eye plus the Tribune's origin less this one's (local E 715.68 N -568.43), turned into the shared 359.4 deg frame; yaw, focal length and principal point unchanged. The front shows only at the picture's right edge (x 778-805), past the Tribune's Dearborn front: a light ground storey with a doorway and a tall shop window (y 561-643) and a plain light band over it (y 505-561, 4.6-7.5 m), under a dark storey whose head is at y 433, about 11.2 m up through this camera. Light as the Tribune's view reads it. UNCERTAINTY: high; a sliver of the building at the edge of a drawn perspective."
+}

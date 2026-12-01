@@ -1,4 +1,28 @@
 export const CHANGELOG = [ // newest first
+  { v: 3464, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: '1871 downtown rebuilt from photographs, with new landmarks and neighbours', kind: 'feature',
+    items: [
+      'Field & Leiter, the Palmer House, Second Presbyterian, the Tremont and Crosby\'s now match their photographs.',
+      'New: the Grand Pacific, McVicker\'s, Farwell Hall, the Academy of Design and the IC land office.',
+      'Sixteen neighbouring buildings from the same pictures, like the Green Room saloon.',
+    ] },
+  { v: 3463, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: 'Shorter pauses before long walks on slower computers', kind: 'fix',
+    items: [
+      'Long walks across 1812 start sooner.',
+      'Walking or riding across 1871 to a far place starts sooner.',
+      'A small turning ring shows while a slow computer is busy for a moment.',
+    ] },
+  { v: 3462, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: 'Prairie Avenue talks in many accents', kind: 'feature',
+    items: [
+      'Fifty-two more conversations to overhear on Prairie Avenue: 78 in all.',
+      'Irish, Swedish, German and English-born servants speak in the accent of where they were born, and gentlemen and ladies no longer share one voice.',
+      'Stories and answers are told to you aloud, in the teller\'s own voice and accent, as they are recorded.',
+    ] },
+  { v: 3461, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: 'Listen in on the 1871 streets', kind: 'feature',
+    items: [
+      'Stand near two people in 1871 and overhear one of 169 conversations: merchants on wheat, teamsters at a bridge, neighbours over the fence.',
+      'Irish and German townspeople speak in Irish and German voices; two of a kind talk in two voices.',
+      'The talk follows the hour and season: sleighs in winter, the dry summer, the fire bells of that October.',
+    ] },
   { v: 3460, ts: '2026-12-01T04:11:29.614Z', date: 'Nov 30, 2026, 10:11 PM CT', title: 'Jaunt sound comes back after switching apps on iPhone', kind: 'fix',
     items: [
       'Narration pauses when you leave the page and carries on from the same moment when you come back.',

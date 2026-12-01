@@ -1,0 +1,29 @@
+{
+  "structure_id": "dearborn_front_south_of_tribune_1871",
+  "view": "andreas_p492",
+  "glb": "assets/gltf/dearborn_front_south_of_tribune_1871__front_by_1871.glb",
+  "glb_sha256": "15a9cdd4520689a70eaa39f2a5ce1f4d43725736c57db72a4f8845880bb70d6f",
+  "camera_sha256": "f7a058e66b741fbeb5969d405483ba6f55dee96c303aaeab20a3a74b0d51d745",
+  "photo_sha256": "56101834c0a44bc9884cee69b55cd312b17b67ce4b7f4dfe4932870f5a877be4",
+  "side_by_side": "docs/RESEARCH/photo-match/dearborn_front_south_of_tribune_1871/andreas_p492-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front next south of the Tribune on Dearborn Street at the picture's right edge: a light shop storey with a doorway and a tall window, a plain light band over it to 7.5 m, and a dark storey above to about 11.2 m (the engraving's y 643, 505 and 433), as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "Its north-west corner renders about 25 px right of the engraving's (x 803 against 778), about a metre along Dearborn Street: the Tribune's own camera fit at the edge of its picture.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Rendered alone, its north wall shows; in the scene the Tribune building stands against it and hides it, as the engraving does.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Only the first two metres of its front show; its width, depth, the upper storey's windows and its colour are not shown.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -1,0 +1,297 @@
+{
+  "id": "reeds_temple_of_music_1871",
+  "phase": "store_1866_1871",
+  "name": "Reed's Temple of Music, 47 and 49 Dearborn Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/reeds_temple_of_music_1871__store_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "loc_stereo_1s47905_tremont_house"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing when Carbutt photographed the Tremont House (the Library dates the card between 1860 and 1870) and, by its numbers, in the 1871 directory; its building date is not found, and the range opens at the card's later years, which is reconstructed. Burned 9 October 1871."
+  },
+  "change_note": "Built T-3927 (2026-11-30): the front south of the Tremont House stands in the 1871 scene, built to Carbutt's stereograph.",
+  "placement": {
+    "local_e": 711.199,
+    "local_n": -200.779,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the east building line of Dearborn Street, the Tremont House's own, between 5.2 and 20.0 m south of the hotel's south wall: where its two edges fall on that line through the stereograph's solved camera. The 5.2 m gap between is the alley through the middle of the block (the original town's blocks were cut by one), read off the picture, where the store's dark brick north wall shows. Its numbers are inferred from the directory's spacing: Nos. 47 and 49 fall 3 to 17 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.2 N -200.78.",
+    "symbolic_location": "East side of Dearborn Street between Lake and Randolph Streets, Nos. 47 and 49, south of the Tremont House across the alley.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.0,
+        0
+      ],
+      [
+        24.0,
+        14.8
+      ],
+      [
+        0,
+        14.8
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "loc_stereo_1s47905_tremont_house"
+    ],
+    "note": "The front's 14.8 m read off the stereograph through its camera; the 24 m depth is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "walls_stand",
+          "left": "walls",
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2_buildings"
+          ],
+          "note": "The whole of Dearborn Street between Lake and Randolph burned in the small hours of 9 October, with the Tremont House beside it (Andreas vol. 2, p. 739). A masonry front of this kind left its walls standing; that this one did is inferred, not pictured."
+        },
+        "blocks": [
+          {
+            "name": "the front",
+            "box": [
+              0,
+              0,
+              0.6,
+              14.8
+            ],
+            "storeys": [
+              5.3,
+              3.7,
+              3.7,
+              1.15
+            ],
+            "wall": "limestone",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.75,
+              "brackets": 0.8
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.75,
+                    4.45,
+                    7.15,
+                    9.85,
+                    12.55
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.2,
+                    "h": 4.4,
+                    "sill": 0.25,
+                    "hood": "none",
+                    "bays": {
+                      "n": 5,
+                      "margin": 1.6
+                    }
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.3,
+                    "sill": 0.7,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.1,
+                    "h": 2.35,
+                    "sill": 0.3,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  null
+                ]
+              },
+              "N": "blank",
+              "S": "blank",
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The pale stone front Carbutt's stereograph shows next south of the Tremont House across the alley: an iron shop front on the ground storey, two storeys of five tall windows, a plain frieze and a bracketed cornice at 13.9 m; heights and bays through the stereograph's camera."
+          },
+          {
+            "name": "the store behind the front",
+            "box": [
+              0.6,
+              0,
+              24.0,
+              14.8
+            ],
+            "storeys": [
+              6.9,
+              6.95
+            ],
+            "wall": "brick_red",
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": "blank",
+              "S": "blank",
+              "E": "blank",
+              "W": "none"
+            },
+            "confidence": "reconstructed",
+            "note": "The brick body of the store; the stereograph sees only a strip of its north wall over the alley, dark brick. Its 24 m depth is reconstructed."
+          }
+        ],
+        "note": "Reed's Temple of Music (A. Reed & Sons, 47 and 49 Dearborn; Edwards 1871), the front Carbutt's stereograph of the Tremont House shows across the alley south of the hotel."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The front from Carbutt's stereograph through its solved camera; the body behind it reconstructed."
+    },
+    "wall_material": {
+      "value": "Stone front, brick body",
+      "confidence": "inferred",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "A pale smooth front and a dark brick north wall in the stereograph; the stone is not named.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "A music store: 'Reed A. & Sons, proprs. Reed's Temple of Music, 47 and 49 Dearborn'; 'Foote J. Howard, 49 Dearborn' among the dealers in musical instruments (Edwards 1871). That the front pictured is these numbers is inferred (see the position)."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "reconstructed",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "Standing in Carbutt's stereograph of the Tremont House (between 1860 and 1870); its building date is not found."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2_buildings",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the size, storeys, stone, architect, cost and date of the 1871 scene's landmark buildings",
+        "when and how each burned on 8-9 October 1871"
+      ],
+      "what_it_does_not_supply": [
+        "measured drawings or surveyed positions: street corners only",
+        "the walls no writer describes"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "loc_stereo_1s47905_tremont_house",
+      "citation": "John Carbutt, '55.—Tremont House, cor. Lake and Dearborn Streets', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47905.",
+      "url": "https://www.loc.gov/item/2023636832/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Tremont House's massing, storeys and bays on Lake and Dearborn Streets",
+        "its shop fronts, porch, cornice and belvedere"
+      ],
+      "what_it_does_not_supply": [
+        "the south and east walls",
+        "measured storey heights",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "REED'S TEMPLE OF MUSIC, built by T-3927 for the 1871 scene: the pale stone front on the east side of Dearborn Street that Carbutt's stereograph of the Tremont House (Library of Congress, stereo 1s47905) shows just south of the hotel, across the alley that divides the block. By the directory's numbering (Lake at about 30, Randolph at about 64, odd numbers on the east side) it stands at Nos. 47 and 49, which Edwards' 1871 directory gives to A. Reed & Sons, 'proprs. Reed's Temple of Music', and to J. Howard Foote, musical instruments.",
+  "research_doc": "",
+  "review_required": false
+}

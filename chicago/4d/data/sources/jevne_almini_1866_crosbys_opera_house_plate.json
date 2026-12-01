@@ -1,0 +1,25 @@
+{
+  "id": "jevne_almini_1866_crosbys_opera_house_plate",
+  "type": "illustration",
+  "citation": "Jevne & Almini (publishers), Chicago Illustrated, with text by James W. Sheahan (Chicago: Jevne & Almini, 1866-1867), plate 'Crosby's Opera House'.",
+  "author": "Otto Jevne and Peter M. Almini, publishers; Chicago Lithographing Co., lithographers",
+  "date": "1866",
+  "describes_date": "1866",
+  "repository": "Read in a web copy of the plate (920 x 654 px) found by the image search behind the conversation the owner shared on 2026-11-30 (catalogued at /mnt/project-files/1871-shared-images/catalogue.md, No. 1). The same book's University of Michigan copy is source jevne_almini_1866_chicago_illustrated. Not committed.",
+  "locator": "The whole plate: the opera house's Washington Street front from the east, the tall arched entrance in the middle, name boards over the shops either side (W. W. KIMBALL over those east of the entrance), the round-arched storeys, the raised centre with its sculpture and a flag flying from the staff over it.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1866 in the United States; public domain. The web copy read is a blog's reproduction and is not committed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3919) at 920 x 654 px. Not solved as a camera: it is read for the Kimball board and the flag.",
+  "note": "A lithograph, so it is read for elements and their place, and checked against Carbutt's stereograph (the gated view) for proportion.",
+  "what_it_supplies": [
+    "the W. W. Kimball name board east of the entrance",
+    "the flag on the staff over the raised centre"
+  ],
+  "what_it_does_not_supply": [
+    "measured proportions (it is a drawing)",
+    "the signs as they stood in October 1871"
+  ]
+}

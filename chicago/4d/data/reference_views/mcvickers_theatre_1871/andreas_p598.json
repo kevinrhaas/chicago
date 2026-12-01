@@ -1,0 +1,23 @@
+{
+ "structure_id": "mcvickers_theatre_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_mcvickers_theatre_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3920/andreas_1885_v2_p598_mcvickers.jpg",
+ "image_px": [
+  1911,
+  1334
+ ],
+ "principal_px": [
+  955.5,
+  840.49
+ ],
+ "focal_px": 1641.23,
+ "eye": [
+  55.93,
+  88.53,
+  5.77
+ ],
+ "yaw_deg": 229.71,
+ "sky": "overcast",
+ "solve": "Fitted by T-3920 to the wood engraving 'McVicker's Theater' in Andreas's History of Chicago (vol. 2, p. 598), cropped from the Internet Archive's page image to the picture and committed at 1911 x 1334 px. The draughtsman stood across Madison Street north-east of the theatre, a storey up, looking south-west: the front recedes to the right, the east side to the left over the low neighbour. A level camera with its principal point at the crop's centre column was solved by least squares on eight points, the front taken as 24 m across (its eight bays): the front's two feet and its middle door's foot, the front cornice at both ends, the cornice's back corner on the east side, and the auditorium wall's head at its back corner and where it meets the front block, with the two heights free. It returns the front's cornice 17.6 m and the auditorium's wall 15.1 m; residuals are up to 34 px (an engraving's drawn perspective is looser than a lens). UNCERTAINTY: high; the size rests on the bays' assumed width, and an engraver's perspective is not a camera's."
+}

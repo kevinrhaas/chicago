@@ -1,0 +1,25 @@
+{
+  "id": "newberry_clark_fire_second_presbyterian_ruins",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Second Presbyterian Church corner Wabash Ave. & Washington St.', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 (1871). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 66; digital item NL111HIL.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "1871",
+  "describes_date": "1871-10-10/1871-12-31",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifier NL111HIL). Not committed.",
+  "locator": "The whole print: the church's burnt-out front and tower from Wabash Avenue to the south-west, roofless: the gable with its great window open to the sky, the doors below it, the aisles' lancets, the tower standing to its belfry with its tall openings and the round opening where the clock was; the spire gone; rubble and timbers in the street.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made in 1871 and mounted in the album; the Newberry's rights statement for the digital item is 'No Copyright - United States'.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3918) through the Newberry's search API at 2000 x 1672 px. Not committed and not solved as a camera: it is read for the church's fate in the fire and to cross-check the front's openings.",
+  "note": "Shows what stood after the fire: the walls and tower, roofless, the spire fallen. The scene's fire record reads 'walls_stand' from it.",
+  "what_it_supplies": [
+    "the church's fate in the fire: walls and tower stand, roof and spire gone",
+    "a second view of the front's openings and the tower's belfry"
+  ],
+  "what_it_does_not_supply": [
+    "the spire, the roofs or anything above the walls",
+    "measured heights (no camera solved)"
+  ]
+}
