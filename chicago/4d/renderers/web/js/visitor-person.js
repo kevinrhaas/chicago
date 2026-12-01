@@ -41,6 +41,9 @@ import { WEARS } from './human-wear.js';
 
 export const VISITOR_PERSON_ID = 'visitor:you';
 export const CHOICE_VERSION = 1;
+export const PHOTO_TEMPLATE_ID = /^[0-9a-f]{64}$/i;
+const photoId = (id) => typeof id === 'string' && PHOTO_TEMPLATE_ID.test(id) ? id.toLowerCase() : null;
+const photoTier = (tier) => ['full', 'balanced', 'light'].includes(tier) ? tier : 'balanced';
 const PERSON_BASIS = 'The visitor\'s own person, chosen in Settings: nobody of the town (liberty L-visitor-person-3644).';
 
 const byId = (list, id) => (Array.isArray(list) ? list.find((x) => x.id === id) : null) ?? null;
@@ -100,6 +103,9 @@ export function normalChoice(raw, catalog) {
     years: {},
     saved: typeof r.saved === 'string' ? r.saved : '',
   };
+  // Only the portable file's digest follows the account. Images and Blob URLs stay local.
+  if (photoId(r.photo_template)) out.photo_template = photoId(r.photo_template);
+  else delete out.photo_template;
   // Each year's dress and cut, kept per body type.
   for (const y of catalog.years ?? []) {
     const had = r.years?.[y] && typeof r.years[y] === 'object' ? r.years[y] : {};
@@ -238,11 +244,24 @@ export function personAsset(choice, year, catalog) {
   return yearChoice(choice, year, catalog).outfit?.asset ?? null;
 }
 
+/** A fitted head keeps its calibrated body. Every offered year must use that body; choosing
+ * a file never changes the visitor's body style or period clothes on their behalf. */
+export function photoTemplateCompatibility(choice, template, catalog, year = null) {
+  const years = year == null ? catalog.years ?? [] : [String(year)];
+  const fits = template && ['male', 'female'].includes(template.sex)
+    && years.every(y => yearChoice(choice, y, catalog).body === template.sex);
+  const styles = (catalog.sexes ?? []).filter(s => bodiesOf(catalog, s.id).length === 1
+    && bodiesOf(catalog, s.id)[0] === template?.sex).map(s => s.label);
+  return { ok: !!fits, message: fits ? '' : styles.length
+    ? 'This face fits ' + styles.join(' or ') + '. Choose a matching body style before using it.'
+    : 'This face does not fit your current body style.' };
+}
+
 /**
  * Their row for the people layer's variation table (humans.js reads `looks`, `sex`, `age`;
  * human-variation.js reads `looks.face_pick`). Pure.
  */
-export function personRecord(choice, year, catalog) {
+export function personRecord(choice, year, catalog, photo = null) {
   const { sex: type, body: sex, cut, outfit, look, year: y } = yearChoice(choice, year, catalog);
   const age = byId(catalog.ages, choice.age)?.years ?? 35;
   const facial = [...(byId(catalog.facial?.[type], choice.facial)?.wears ?? []), ...(catalog.brows?.[type] ?? [])];
@@ -253,7 +272,7 @@ export function personRecord(choice, year, catalog) {
   const faceOf = choice.face === 'auto' ? bodyType(catalog, type)?.face_of?.[sex] ?? null : null;
   // Auto, with the photographed faces: the one of the person's age nearest their complexion.
   const auto = choice.face === 'auto' ? autoPhotoFace(catalog, choice, faceOf ?? sex) : null;
-  return {
+  const record = {
     sex, visitor: true, scene: y, ...(type !== sex ? { body_type: type } : {}),
     age: { years: age, grade: 'reconstructed' },
     looks: {
@@ -270,6 +289,21 @@ export function personRecord(choice, year, catalog) {
     // dressCloth, human-hats.js): the riding habits; or a wear and its colouring (human-wear.js).
     ...(outfit?.dress ? { dress: { ...outfit.dress, ...(look ? { look: look.id } : {}) } } : {}),
   };
+  if (photo && photo.id === choice.photo_template && photoTemplateCompatibility(choice, photo, catalog, y).ok) {
+    record.face = structuredClone(photo.face);
+    record.skin = structuredClone(photo.skin);
+    record.photo_template = photo.id;
+    record.photo_template_tier = photoTier(photo.tier);
+    record.skin_of = photo.base_body;
+    record.age = { years: photo.reference_age, grade: 'reconstructed' };
+    if (photo.face.build) record.looks.build = { ...record.looks.build, ...photo.face.build };
+    // The file's own fitted face and photographed iris take precedence over the library.
+    record.looks.face_pick = 'body';
+    delete record.looks.face_of;
+    delete record.looks.complexion;
+    delete record.looks.eyes;
+  }
+  return record;
 }
 
 /** Lay the visitor's row into a people layer's variation table (once it has loaded). `personId`
@@ -296,6 +330,7 @@ export function patchedChoice(choice, patch, year, catalog, saved = choice?.save
     } else next[k] = v;
   }
   next.saved = saved;
+  if (Object.hasOwn(patch ?? {}, 'face') && !Object.hasOwn(patch ?? {}, 'photo_template')) delete next.photo_template;
   return normalChoice(next, catalog);
 }
 
@@ -328,17 +363,37 @@ export function randomChoice(choice, year, catalog, rand = Math.random) {
 export async function visitorActor(humans, person, year, { id = `visitor:${year}`, state = 'standing', lod = 1, why = PERSON_BASIS, liberty = null,
   personId = VISITOR_PERSON_ID } = {}) {
   if (!humans?.createActor || !person) return null;
-  const record = person.record(year);
-  await layPersonRow(humans, record, personId);
-  const instance = { id, contract_version: 1, display: 'shown', scene: String(year), appearance: { asset_id: person.asset(year) },
-    placement: { local_e: 0, local_n: 0, heading_deg: 180, anchor: 'terrain' }, behaviour: { state },
-    animation: { clip: 'idle', loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: lod },
-    interaction: { opens: 'none', selectable: false },
-    provenance: { grade: 'reconstructed', basis: why, liberty: liberty ?? person.catalog.liberty } };
-  const actor = humans.createActor(instance, { identity: { kind: 'anonymous', personId, person: null, profile: null, role: null } });
-  // The visitor is the nearest figure there is: built first in the people layer's turn (T-3572).
-  actor.distance = 0;
-  return actor;
+  const tier = photoTier(humans.tier);
+  const fallbackRecord = person.choice && person.catalog ? personRecord(person.choice, year, person.catalog) : person.record(year);
+  const fallbackAsset = person.asset(year);
+  const lease = await person.acquirePhotoTemplate?.(tier, year);
+  const record = lease?.record ?? fallbackRecord;
+  const asset = lease?.asset ?? fallbackAsset;
+  try {
+    await layPersonRow(humans, record, personId);
+    const instance = { id, contract_version: 1, display: 'shown', scene: String(year), appearance: { asset_id: asset },
+      placement: { local_e: 0, local_n: 0, heading_deg: 180, anchor: 'terrain' }, behaviour: { state },
+      animation: { clip: 'idle', loop: true, phase: 0 }, lod: { policy: 'fixed', fixed: lod },
+      interaction: { opens: 'none', selectable: false },
+      provenance: { grade: 'reconstructed', basis: why, liberty: liberty ?? person.catalog.liberty } };
+    const actor = humans.createActor(instance, { identity: { kind: 'anonymous', personId, person: null, profile: null, role: null }, variationRecord: record });
+    if (lease) {
+      const dispose = actor.dispose.bind(actor);
+      let retiring = null;
+      actor.dispose = (...args) => {
+        if (retiring) return retiring;
+        let result;
+        try { result = dispose(...args); } catch (error) { result = Promise.reject(error); }
+        retiring = Promise.resolve(result).finally(() => actor.whenSettled?.()).finally(() => lease.release());
+        // Existing consumers dispose synchronously; retain the barrier without an unhandled rejection.
+        retiring.catch(() => {});
+        return retiring;
+      };
+    }
+    // The visitor is the nearest figure there is: built first in the people layer's turn (T-3572).
+    actor.distance = 0;
+    return actor;
+  } catch (error) { await lease?.release?.(); throw error; }
 }
 
 /* ------------------------------------------------------------- keeping it */
@@ -370,6 +425,7 @@ export function newer(a, b) {
  *   fetchFn · now () => ISO time
  */
 export function createVisitorPerson({ catalog, storage = null, account = null, fetchFn = globalThis.fetch?.bind(globalThis),
+  photoVault: suppliedVault = null, createPhotoVault = null, tier = 'balanced',
   now = () => new Date().toISOString(), projectId = SIGN_IN?.firebase?.projectId ?? '' } = {}) {
   const key = catalog.storage_key ?? 'chicago4d.person';
   const read = () => { try { return JSON.parse(storage?.getItem(key) ?? 'null'); } catch { return null; } };
@@ -377,6 +433,183 @@ export function createVisitorPerson({ catalog, storage = null, account = null, f
   let choice = normalChoice(read(), catalog);
   const listeners = new Set();
   const tell = () => { for (const fn of listeners) { try { fn(choice); } catch (e) { console.warn('[4D Chicago] person:', e); } } };
+  let vault = suppliedVault, vaultTask = null, owner = null, photoEpoch = 0, useSerial = 0, prepareSerial = 0, disposed = false, closing = null;
+  const metadata = new Map(), entries = new Map(), photoListeners = new Set();
+  const currentTier = () => photoTier(typeof tier === 'function' ? tier() : tier);
+  let photoState = { state: choice.photo_template ? 'loading' : 'none', id: choice.photo_template ?? null, message: '' };
+  const photoError = (message, code) => Object.assign(new Error(message), { code });
+  function photoStateOf(state, message = '', error = null) {
+    photoState = { state, id: choice.photo_template ?? null, message, error, persistent: vault?.persistent ?? null };
+    for (const fn of photoListeners) { try { fn(photoState); } catch (e) { console.warn('[4D Chicago] photo face:', e); } }
+  }
+  function protectVault() { vault?.setProtectedIds?.(() => choice.photo_template ? [choice.photo_template] : []); }
+  async function getPhotoVault() {
+    if (disposed) throw photoError('This person has been closed.', 'closed');
+    if (vault) { protectVault(); return vault; }
+    vaultTask ??= (async () => {
+      if (createPhotoVault) return createPhotoVault();
+      const [files, skin] = await Promise.all([import('./photo-template.js'), import('./human-skin.js')]);
+      if (typeof skin.releaseLikenessSheets !== 'function') throw photoError('Photo faces are unavailable in this version. Please reload the app.', 'unavailable');
+      return files.createPhotoTemplateVault({ releaseTextures: skin.releaseLikenessSheets });
+    })().then(async v => {
+      if (disposed) { await v.close?.(); throw photoError('This person has been closed.', 'closed'); }
+      vault = v; protectVault(); return v;
+    }).catch(error => { vaultTask = null; throw error; });
+    return vaultTask;
+  }
+  // An actor owns its lease through every pending LOD/interim build. Retiring the selected
+  // choice drops only the owner reference; the last disposed actor frees the URLs/textures.
+  function retireEntry(e) {
+    if (!e || e.released || e.pending || e.owner || e.refs) return Promise.resolve();
+    e.released = true;
+    if (entries.get(e.key) === e) entries.delete(e.key);
+    let release;
+    try { release = e.value?.release?.(); } catch (error) { release = Promise.reject(error); }
+    e.retiring = Promise.resolve(release).finally(e.finish);
+    e.retiring.catch(() => {});
+    return e.retiring;
+  }
+  function setOwner(next) {
+    const prev = owner;
+    if (prev === next) return;
+    owner = next;
+    if (next) next.owner = true;
+    if (prev) { prev.owner = false; void retireEntry(prev); }
+  }
+  function photoEntry(id, detail) {
+    const key = id + ':' + detail;
+    let e = entries.get(key);
+    if (e) return e;
+    let finish;
+    const done = new Promise(resolve => { finish = resolve; });
+    e = { key, id, tier: detail, refs: 0, owner: false, value: null, pending: true, released: false, done, finish };
+    entries.set(key, e);
+    e.promise = (async () => {
+      const v = await getPhotoVault();
+      const meta = await v.get(id);
+      if (!meta) throw photoError('Your saved face is not on this device. Import the file again to use it here.', 'missing');
+      metadata.set(id, meta);
+      e.value = await v.activate(id, detail);
+      return e.value;
+    })().finally(() => { e.pending = false; void retireEntry(e); });
+    e.promise.catch(() => {});
+    return e;
+  }
+  async function reservePhoto(id, detail) {
+    const e = photoEntry(id, detail);
+    e.refs++;
+    let released = false;
+    const release = () => {
+      if (released) return Promise.resolve();
+      released = true; e.refs--;
+      return retireEntry(e);
+    };
+    try { return { entry: e, value: await e.promise, release }; }
+    catch (error) { await release(); throw error; }
+  }
+  const activePhoto = () => owner?.value && owner.id === choice.photo_template && owner.tier === currentTier() ? owner.value : null;
+  function commitChoice(next, write = true) {
+    choice = next; photoEpoch++;
+    if (owner?.id !== choice.photo_template) setOwner(null);
+    if (!choice.photo_template) photoStateOf('none');
+    else if (activePhoto()) photoStateOf('ready');
+    keep(choice); tell(); if (write) void push();
+    if (choice.photo_template && !activePhoto()) void preparePhotoTemplate();
+    return choice;
+  }
+  function permitted(next) {
+    const meta = metadata.get(next.photo_template);
+    if (meta) {
+      const match = photoTemplateCompatibility(next, meta, catalog);
+      if (!match.ok) {
+        photoStateOf(owner?.value ? 'ready' : 'incompatible', match.message, { code: 'body', message: match.message });
+        return false;
+      }
+    }
+    return true;
+  }
+  async function preparePhotoTemplate(detail = currentTier(), { notify = true } = {}) {
+    const id = choice.photo_template, epoch = photoEpoch, serial = ++prepareSerial;
+    if (!id) { setOwner(null); photoStateOf('none'); return null; }
+    detail = photoTier(detail);
+    if (owner?.id === id && owner.tier === detail && owner.value) return owner.value;
+    photoStateOf('loading', 'Loading your saved face…');
+    let hold = null;
+    try {
+      hold = await reservePhoto(id, detail);
+      if (disposed || serial !== prepareSerial || epoch !== photoEpoch || choice.photo_template !== id) return null;
+      const match = photoTemplateCompatibility(choice, hold.value, catalog);
+      if (!match.ok) throw photoError(match.message, 'body');
+      const changed = owner !== hold.entry;
+      setOwner(hold.entry);
+      photoStateOf('ready');
+      if (changed && notify) tell();
+      return hold.value;
+    } catch (error) {
+      if (serial === prepareSerial && epoch === photoEpoch && choice.photo_template === id) {
+        setOwner(null);
+        photoStateOf(error.code === 'body' ? 'incompatible' : 'missing',
+          error.code === 'body' ? error.message : 'Your saved face is not available here. Import the file again to use it on this device.',
+          { code: error.code ?? 'storage', message: error.message });
+        if (notify) tell();
+      }
+      return null;
+    } finally { await hold?.release(); }
+  }
+  async function acquirePhotoTemplate(detail = currentTier(), year = null, options = {}) {
+    const snapshot = normalChoice(structuredClone(options.choice ?? choice), catalog), id = snapshot.photo_template;
+    if (!id || disposed) return null;
+    let hold = null;
+    try {
+      hold = await reservePhoto(id, photoTier(detail));
+      if (disposed) { await hold.release(); return null; }
+      const match = photoTemplateCompatibility(snapshot, hold.value, catalog);
+      if (!match.ok) { await hold.release(); return null; }
+      return { template: hold.value, urls: hold.value.urls ?? [], choice: snapshot,
+        record: year == null ? null : personRecord(snapshot, year, catalog, hold.value),
+        asset: year == null ? null : personAsset(snapshot, year, catalog), release: hold.release };
+    } catch (error) {
+      await hold?.release();
+      if (choice.photo_template === id) photoStateOf('missing', 'Import your saved face file again to use it on this device.', { code: error.code ?? 'storage', message: error.message });
+      return null;
+    }
+  }
+  async function usePhotoTemplate(id) {
+    id = photoId(id);
+    if (!id) throw photoError('Choose a valid face file.', 'invalid');
+    const epoch = photoEpoch, serial = ++useSerial, v = await getPhotoVault();
+    const meta = await v.get(id);
+    if (!meta) throw photoError('Import this face file on this device first.', 'missing');
+    metadata.set(id, meta);
+    const match = photoTemplateCompatibility(choice, meta, catalog);
+    if (!match.ok) throw photoError(match.message, 'body');
+    const hold = await reservePhoto(id, currentTier());
+    try {
+      if (disposed || serial !== useSerial || epoch !== photoEpoch) return null;
+      const stillFits = photoTemplateCompatibility(choice, hold.value, catalog);
+      if (!stillFits.ok) throw photoError(stillFits.message, 'body');
+      setOwner(hold.entry);
+      const next = normalChoice({ ...choice, photo_template: id, saved: now() }, catalog);
+      choice = next; photoEpoch++;
+      photoStateOf('ready'); keep(choice); tell(); void push();
+      return api.photoTemplate;
+    } finally { await hold.release(); }
+  }
+  async function removePhotoTemplate(id) {
+    id = photoId(id);
+    if (!id) throw photoError('Choose a saved face to remove.', 'invalid');
+    const v = await getPhotoVault();
+    if (choice.photo_template === id) {
+      const next = { ...choice, saved: now() }; delete next.photo_template;
+      commitChoice(normalChoice(next, catalog));
+    }
+    const retiring = [...entries.values()].filter(e => e.id === id);
+    for (const e of retiring) { e.owner = false; void retireEntry(e); }
+    await Promise.all(retiring.map(e => e.done));
+    await v.remove(id); metadata.delete(id);
+    photoStateOf(choice.photo_template ? 'ready' : 'none');
+    return true;
+  }
   let warned = false;
   const remote = account?.uid && typeof account.idToken === 'function' && projectId && fetchFn;
 
@@ -399,30 +632,47 @@ export function createVisitorPerson({ catalog, storage = null, account = null, f
   const api = {
     catalog,
     get choice() { return choice; },
+    get photoVault() { return vault; },
+    get photoTier() { return currentTier(); },
+    get photoStatus() { return photoState; },
+    get photoTemplate() {
+      const id = choice.photo_template;
+      if (!id) return null;
+      const m = metadata.get(id);
+      return { id, label: m?.label ?? 'Your saved face', sex: m?.sex, base_body: m?.base_body,
+        reference_age: m?.reference_age, provenance: m?.manifest?.provenance, quality: m?.manifest?.quality,
+        tier: owner?.id === id ? owner.tier : currentTier(), state: photoState.state, persistent: vault?.persistent ?? null };
+    },
+    getPhotoVault, preparePhotoTemplate, acquirePhotoTemplate, usePhotoTemplate, removePhotoTemplate,
+    onPhotoChange(fn) { photoListeners.add(fn); return () => photoListeners.delete(fn); },
+    async importPhotoTemplate(input) {
+      const v = await getPhotoVault(), meta = await v.import(input);
+      metadata.set(meta.id, meta);
+      if (choice.photo_template === meta.id) await preparePhotoTemplate();
+      return meta;
+    },
     /** Change the choice. Fields of the year's dress (`outfit`, `cut`, `look`) need `year`. `sex` is the body type. */
     set(patch = {}, year = null) {
-      choice = patchedChoice(choice, patch, year, catalog, now());
-      keep(choice);
-      tell();
-      void push();
-      return choice;
+      if (Object.hasOwn(patch, 'photo_template') && patch.photo_template != null && !photoId(patch.photo_template)) return choice;
+      const next = patchedChoice(choice, patch, year, catalog, now());
+      if (!permitted(next)) return choice;
+      return commitChoice(next);
     },
     /** The whole choice at once (the character creator's Undo and Randomize). */
     replace(whole) {
-      choice = normalChoice({ ...whole, saved: now() }, catalog);
-      keep(choice);
-      tell();
-      void push();
-      return choice;
+      const next = normalChoice({ ...whole, saved: now() }, catalog);
+      if (!permitted(next)) return choice;
+      return commitChoice(next);
     },
     /** Back to the person every visitor starts as. */
-    reset() { choice = normalChoice({ saved: now() }, catalog); keep(choice); tell(); void push(); return choice; },
+    reset() { return commitChoice(normalChoice({ saved: now() }, catalog)); },
     asset: (year) => personAsset(choice, year, catalog),
-    record: (year) => personRecord(choice, year, catalog),
+    record: (year) => personRecord(choice, year, catalog, activePhoto()),
     year: (year) => yearChoice(choice, year, catalog),
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** Read the signed-in visitor's kept choice; the newer of it and the device's wins. */
     async sync() {
+      try {
       if (!remote) return choice;
       try {
         const token = await account.idToken();
@@ -432,12 +682,25 @@ export function createVisitorPerson({ catalog, storage = null, account = null, f
         const doc = await res.json();
         const theirs = normalChoice(JSON.parse(doc?.fields?.person?.stringValue ?? 'null'), catalog);
         const pick = newer(choice, theirs);
-        if (pick !== choice) { choice = pick; keep(choice); tell(); } else if (choice.saved && choice.saved !== theirs.saved) await push();
+        if (pick !== choice) { commitChoice(pick, false); } else if (choice.saved && choice.saved !== theirs.saved) await push();
       } catch (e) {
         if (!warned) console.warn('[4D Chicago] person: not read from the account', e?.message ?? e);
         warned = true;
       }
       return choice;
+      } finally { await preparePhotoTemplate(); }
+    },
+    dispose() {
+      if (closing) return closing;
+      disposed = true; photoEpoch++; useSerial++; prepareSerial++;
+      setOwner(null);
+      const retiring = [...entries.values()];
+      for (const e of retiring) { e.owner = false; void retireEntry(e); }
+      closing = Promise.all(retiring.map(e => e.done)).then(async () => {
+        await vault?.close?.();
+        listeners.clear(); photoListeners.clear();
+      });
+      return closing;
     },
   };
   return api;
@@ -456,7 +719,8 @@ export function photoCatalog(library, url) {
 }
 
 /** Fetch the catalog (and the face library's header from the people kit). */
-export async function loadVisitorPerson({ dataBase, assetBase = null, storage = null, account = null, fetchFn = globalThis.fetch?.bind(globalThis) }) {
+export async function loadVisitorPerson({ dataBase, assetBase = null, storage = null, account = null, fetchFn = globalThis.fetch?.bind(globalThis),
+  photoVault = null, createPhotoVault = null, tier = 'balanced' }) {
   const res = await fetchFn(new URL('humans/visitor_person.json', dataBase));
   if (!res.ok) throw Error(`visitor person: HTTP ${res.status}`);
   const catalog = await res.json();
@@ -477,7 +741,7 @@ export async function loadVisitorPerson({ dataBase, assetBase = null, storage = 
       } catch { /* the painted faces only */ }
     }
   }
-  const person = createVisitorPerson({ catalog, storage, account, fetchFn });
-  void person.sync();
+  const person = createVisitorPerson({ catalog, storage, account, fetchFn, photoVault, createPhotoVault, tier });
+  await person.sync();
   return person;
 }

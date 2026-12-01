@@ -9808,8 +9808,8 @@
   "tools/photo_face_library.py": "8cad7b1b959d96a3f41d0a161f2d22d73ca08b4c5c6f72b701a6d61a96580c9d",
   "tools/fit_portrait_face.py": "b6a23025d8125e63e198d3f4ecfec350566506bbbb95d42484da49716447db2a",
   "tools/face_library.py": "b7e409cd1b1a7007c82f5ac8488c1dd367809aa7a50c2fd8051b5782d3e42e82",
-  "tools/bake_likeness_skin.py": "374a9b7c05d15c28a5c291304644ad90a9f970f9a71bc6fe2cf434a97356d7dd",
-  "renderers/web/js/human-skin.js": "00849be0dc449649025515e5677d97ca03225abd135c97051d2daa8d3e0a91cd",
+  "tools/bake_likeness_skin.py": "3be6bb1d06edc08f6bb4e5589187d30b2e29b1ec0fb9b6161ea885a7f82b708a",
+  "renderers/web/js/human-skin.js": "d15c8f2a2b8914559d7d509578d5c87bf21aec658925018fdc028d5c743bb33f",
   "assets/humans/web/hm08_variation_kit.json": "4702c06f2c2853bd1e38ca9671689b6e2bec0550e3c9696d74261fd4dcb8291c",
   "assets/humans/web/hm08_variation_kit.bin": "244b25e9f31bf1b45b13339cf7e5721ea8512657e7dbcff1eb365e3a100f8282",
   "data/humans/variation/axes.json": "f6c98f53c074b1a85760a09e2dc4a87eb14286840a805aef15f00e98270bf4f3",
@@ -9830,7 +9830,7 @@
   "data/humans/variation/fits/glessner_frances_m.json": "9c1cd3245a1d4485619cf1a144313f3df2d5c0a05a291e08873bf93071adc83b",
   "data/humans/variation/portraits/glessner_frances_m.json": "3657b3c37fbee13f3db263047cfc3a26f6299e88c3699760d822bf01270540a0",
   "tools/historical_photo_state.mjs": "963ce07a93e86e89bf467d6dfde16394bbf0d4984d9b507a5ef21d0690ba576b",
-  "renderers/web/js/human-variation.js": "0b5731858f8df77dd39e1a28e3fb1aaf5f00ab4ab7c032f6bf0abce7c0692792",
+  "renderers/web/js/human-variation.js": "443b152b8ca091eb6783dd906fb2f2e4f93340eae6c013ad552cb01ea9b0b0d3",
   "renderers/web/js/human-looks.js": "77607a2af12169e7b52ab1c118e1afedf94a9cd114f3e49eeec7be5cda21d00d",
   "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
   "assets/humans/web/hm08_variation_persons.json": "8991fee28a304b587629c4e17ef211266171857fbd7b9407135b06bfc8b7f24b",
@@ -9918,5 +9918,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "8e8f61bddceedd8e950a4fae6584e567f066fe617827f37ba33325e899244b3d"
+ "recipe_sha256": "f9d47fc6d267c0d8744e60a2e7c5b051e11bca4ca090554e07857c709779a3a9"
 }

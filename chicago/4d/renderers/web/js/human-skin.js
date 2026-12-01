@@ -1546,7 +1546,7 @@ export const SHEET_FETCH = Object.freeze({
   wait_s: Object.freeze([2, 8, 30, 60, 60, 60, 60, 60]),   // before each further try: nine tries over about six minutes
   ready_tries: 3,                                         // a still (likenessSheetsReady) waits for this many, not for the rest
 });
-const sheets = new Map(), arriving = new Set(), fetching = new Set(), waiting = new Map();
+const sheets = new Map(), arriving = new Set(), fetching = new Set(), waiting = new Map(), sheetJobs = new Map();
 /** Resolves once every skin sheet asked for so far has arrived, or failed its first tries: a still waits on it. */
 export function likenessSheetsReady() { return Promise.all([...arriving]).then(() => undefined); }
 const photoPages = new PhotoFacePages({
@@ -1592,9 +1592,28 @@ function fetchSheet(url, t) {
   fetching.add(url);
   let tries = 0, settle;
   const arrival = new Promise((done) => { settle = done; });
-  const ask = () => new THREE.ImageLoader().load(url, (img) => {
+  const job = { timer: null, stopped: false, cancel: null };
+  const current = () => !job.stopped && sheetJobs.get(url) === job && sheets.get(url) === t;
+  const finish = (ok) => {
+    if (job.stopped) return;
+    job.stopped = true;
+    if (job.timer !== null) clearTimeout(job.timer);
+    if (sheetJobs.get(url) === job) { sheetJobs.delete(url); fetching.delete(url); }
+    settle(ok);
+  };
+  job.cancel = () => finish(false);
+  sheetJobs.set(url, job);
+  const ask = () => {
+    if (!current()) return;
+    new THREE.ImageLoader().load(url, (img) => {
+    if (!current()) {
+      if (url.startsWith('blob:') && !sheets.has(url)) THREE.Cache.remove(url);
+      return; // a retired upload must not resurrect a disposed texture
+    }
     // A phone keeps the sheet at half size (a quarter of the memory): its screen cannot show more.
-    if (smallScreen()) {
+    // Imported files already selected and baked their Full/Balanced/Light tier.
+    // Halving those again would turn a phone's 256px face into a 128px one.
+    if (smallScreen() && !url.startsWith('blob:')) {
       const c = document.createElement('canvas');
       c.width = img.width >> 1; c.height = img.height >> 1;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -1605,14 +1624,15 @@ function fetchSheet(url, t) {
     // Everybody who was waiting for their face from this sheet wears it now.
     for (const ref of waiting.get(url) ?? []) { const u = ref.deref(); if (u?.chiFaceLib?.value === t) u.chiFaceLibGain.value.w = 1; }
     waiting.delete(url);
-    fetching.delete(url);
-    settle(true);
+    finish(true);
   }, undefined, () => {
+    if (!current()) return;
     const wait = SHEET_FETCH.wait_s[tries++];
     if (tries >= SHEET_FETCH.ready_tries || wait === undefined) settle(false);
-    if (wait === undefined) fetching.delete(url);     // the next body that asks begins again
-    else setTimeout(ask, wait * 1000);
+    if (wait === undefined) finish(false);     // the next body that asks begins again
+    else job.timer = setTimeout(ask, wait * 1000);
   });
+  };
   arriving.add(arrival);
   arrival.then(() => arriving.delete(arrival));
   ask();
@@ -1623,6 +1643,45 @@ function fetchSheet(url, t) {
  * picture on the card (one source, so it is uploaded once), read through its own transform.
  */
 const parts = new Map();
+
+/** Release a retired imported appearance after its last actor/build lease.
+ * Public historical sheets retain their existing lifetime. Uploaded materials
+ * are actor-owned, so no shared material variant can keep these URLs alive.
+ */
+export function releaseLikenessSheets(urls = []) {
+  let released = 0;
+  for (const url of new Set(urls)) {
+    if (typeof url !== 'string' || !url.startsWith('blob:')) continue;
+    sheetJobs.get(url)?.cancel();
+    THREE.Cache.remove(url);
+    waiting.delete(url);
+    const own = parts.get(url);
+    for (const part of own?.values() ?? []) part.dispose();
+    own?.clear(); parts.delete(url);
+    const t = sheets.get(url);
+    if (t) { t.dispose(); t.image = null; sheets.delete(url); released++; }
+    fetching.delete(url);
+  }
+  return released;
+}
+
+/** Diagnostics for import/replacement tests; not a physical-GPU memory reading. */
+export function importedLikenessStats() {
+  const urls = [...sheets.keys()].filter((u) => u.startsWith('blob:'));
+  const sizes = urls.map((u) => {
+    const image = sheets.get(u)?.image;
+    return [image?.width ?? 0, image?.height ?? 0];
+  });
+  const mipBytes = ([w, h]) => {
+    if (!(w > 0 && h > 0)) return 0;
+    let bytes = 0;
+    for (;;) { bytes += w * h * 4; if (w === 1 && h === 1) return bytes; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); }
+  };
+  return { sheets: urls.length, parts: urls.reduce((n, u) => n + (parts.get(u)?.size ?? 0), 0),
+    loading: urls.filter((u) => sheetJobs.has(u)).length, sizes,
+    estimated_rgba_mip_bytes: sizes.reduce((n, s) => n + mipBytes(s), 0) };
+}
+
 function likenessPart(url, rect) {
   const sheet = likenessSheet(url);
   if (!sheet) return null;
@@ -1650,9 +1709,10 @@ function likenessPart(url, rect) {
 function likenessEyes(m, mesh, root, like) {
   const key = `eyes:${like.url}`;
   if (m.userData?.chiLikeEyes === key) return m;
-  const own = variants.get(m) ?? new Map();
-  variants.set(m, own);
-  let twin = own.get(key);
+  const privatePhoto = !!root.userData?.chiPrivatePhoto;
+  const own = privatePhoto ? null : variants.get(m) ?? new Map();
+  if (own) variants.set(m, own);
+  let twin = own?.get(key);
   if (!twin) {
     twin = m.clone();
     twin.userData = { ...twin.userData, chiLikeEyes: key, chiPhotoOwned: true };
@@ -1670,7 +1730,7 @@ function likenessEyes(m, mesh, root, like) {
       twin.color.setRGB(...photoSclera(white.toArray()), THREE.LinearSRGBColorSpace);
     }
     twin.needsUpdate = true;
-    own.set(key, twin);
+    if (own) own.set(key, twin);
   }
   return twin;
 }
@@ -1970,17 +2030,28 @@ export function dressSkin(root, person = {}) {
   root.traverse(node => { if (node.isMesh) meshes.push(node); });
   // T-3553: a figure with its own skin sheet may have its own eyes on it.
   const sheet = likenessLayout(root.userData?.chiLikenessSkin), eyesLike = sheet?.eyes ? sheet : null;
+  const privatePhoto = !!root.userData?.chiPrivatePhoto;
   for (const mesh of meshes) {
-    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (let slot = 0; slot < materials.length; slot++) {
+      let m = materials[slot];
       const surface = surfaceFor(m);
       if (!surface || !m?.isMeshStandardMaterial) continue;
       if (mesh.userData?.chiTeeth === true) continue;   // an earlier dressing's drawn teeth, in the skin's material
       if (surface === 'skin' && mesh.isSkinnedMesh) {
+        if (privatePhoto && !m.userData?.chiPrivatePhoto) {
+          // Never insert uploaded appearances into the source's page-long
+          // material variants. This twin retires with its actor and its lease.
+          m = (pristine.get(m) ?? m).clone();
+          m.userData = { ...m.userData, chiPrivatePhoto: true, chiPhotoOwned: true };
+          if (Array.isArray(mesh.material)) { mesh.material = [...mesh.material]; mesh.material[slot] = m; }
+          else mesh.material = m;
+        }
         // A face's look is its skin material's uniforms (T-3493). Clones of one export share
         // its material: a wearer whose look differs takes a twin patched with its own.
         const look = lookOf(mesh, root, person);
         if (!patched.has(m)) {
-          pristine.set(m, m.clone());
+          if (!privatePhoto) pristine.set(m, m.clone());
           patched.set(m, patchSkin(m, restMatrix(mesh, root), look));
           looks.set(m, look.key);
         } else if (looks.get(m) !== look.key) {

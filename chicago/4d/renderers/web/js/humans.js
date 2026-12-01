@@ -46,7 +46,7 @@ import { registerKTX2 } from './ktx2.js';
 import { shareImageSources } from './shared-images.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { shareSkeletons } from './human-skeletons.js';
-import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants } from './human-variation.js';
+import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants, disposePrivateVariations } from './human-variation.js';
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
@@ -539,7 +539,7 @@ function standaloneExpressionPool(tier) {
 }
 
 export class HumanActor {
-  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', prepare = null, hairBudget = null, expressionPool = null }) {
+  constructor({ instance, person = null, identity = null, assets, heightAt = () => 0, clipLibrary = [], tier = 'full', variation = 'full', variationRecord = null, prepare = null, hairBudget = null, expressionPool = null }) {
     this.instance = instance;
     this.person = person;
     this.identity = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
@@ -568,6 +568,12 @@ export class HumanActor {
     // T-3412: this person's own height, build and face (human-variation.js). `face` keeps a
     // seated driver's body as fitted to his seat and reins; `none` draws the asset as it is.
     this.variationScope = variation;
+    // A visitor/appearance lease owns an immutable row. A later preview must not
+    // change an actor already building from the shared person's table.
+    this.appearanceRecord = variationRecord ? structuredClone(variationRecord) : null;
+    this.appearanceGeneration = 0;
+    this.appearanceChanging = false;
+    this.buildJobs = new Set();
     this.variation = null;
     this.varied = null;
     this.lod = -1;
@@ -1392,7 +1398,10 @@ export class HumanActor {
    * letting the far one go reloaded it on every lap.
    */
   async setLod(lod) {
+    if (this.appearanceChanging) return this.pending ?? this.body;
     if (this.disposed || lod === this.lod || lod === this.wanted) return this.pending ?? this.body;
+    const generation = this.appearanceGeneration;
+    const stale = () => this.disposed || generation !== this.appearanceGeneration;
     const parked = this.parked.get(lod);
     if (parked) {
       this.parked.delete(lod);
@@ -1403,27 +1412,41 @@ export class HumanActor {
     this.wanted = lod;
     const assetId = this.instance.appearance.asset_id;
     // T-3553: this figure's source is worked as cloth in its turn by how near it stands.
-    const rank = () => (this.disposed || this.wanted !== lod ? Infinity : this.distance ?? Infinity);
+    const rank = () => (stale() || this.wanted !== lod ? Infinity : this.distance ?? Infinity);
     const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
-      if (this.disposed || this.wanted !== lod) { this.assets.release(assetId, lod); return this.body; }
+      if (stale() || this.wanted !== lod) { this.assets.release(assetId, lod); return this.body; }
       // T-3572: built in its turn (queueBuild), and not at all if it is no longer wanted then.
-      const next = await queueBuild(this, () => (this.disposed || this.wanted !== lod ? null
+      const next = await queueBuild(this, () => (stale() || this.wanted !== lod ? null
         // T-3639: in steps a frame at a time, unless a subclass builds its own way.
         : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, lod, variation) : this.build(gltf, lod, variation)));
       if (!next) { this.assets.release(assetId, lod); return this.body; }
+      if (stale()) { this.teardown(next); return this.body; }
       if (this.prepare) {
         // Shadows as the level will be drawn, so the programs compiled are the ones it uses.
         for (const m of [...next.meshes, ...next.extras]) { m.castShadow = this.distance < SHADOW_M && lod <= 1; m.receiveShadow = this.distance < SHADOW_M; }
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
-        if (this.disposed) { this.teardown(next); return this.body; }
-        // Wanted elsewhere meanwhile: keep it for a swap back, as a level drawn before is kept.
-        if (this.wanted !== lod) { next.parkedAt = this.clock; if (this.parked.has(lod)) this.teardown(next); else this.parked.set(lod, next); this.prune(); return this.body; }
       }
+      // Also check without a shader-preparation callback. A retired same-LOD
+      // build can finish after an appearance change or disposal.
+      if (stale()) { this.teardown(next); return this.body; }
+      if (this.wanted !== lod) { next.parkedAt = this.clock; if (this.parked.has(lod)) this.teardown(next); else this.parked.set(lod, next); this.prune(); return this.body; }
       return this.show(next);
-    }, (err) => { if (this.wanted === lod) this.wanted = this.lod; throw err; });
+    }, (err) => { if (!stale() && this.wanted === lod) this.wanted = this.lod; throw err; });
     this.pending = job;
     job.finally(() => { if (this.pending === job) this.pending = null; }).catch(() => {});
+    this.trackBuild(job);
     return job;
+  }
+
+  trackBuild(job) {
+    (this.buildJobs ??= new Set()).add(job);
+    job.finally(() => this.buildJobs.delete(job)).catch(() => {});
+    return job;
+  }
+
+  /** Retired actors may still have asset, sliced-build or compile work in flight. */
+  async whenSettled() {
+    while (this.buildJobs?.size) await Promise.allSettled([...this.buildJobs]);
   }
 
   /**
@@ -1436,6 +1459,9 @@ export class HumanActor {
    * level he wants takes its place when it comes (the interim is parked, as any level is).
    */
   interimFor(lod) {
+    if (this.appearanceChanging || this.disposed) return;
+    const generation = this.appearanceGeneration;
+    const stale = () => this.disposed || generation !== this.appearanceGeneration;
     const store = this.assets, assetId = this.instance.appearance.asset_id;
     if (!(lod >= 0) || typeof store.ready !== 'function' || store.ready(assetId, lod)) return;
     const allowed = HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full;
@@ -1443,27 +1469,30 @@ export class HumanActor {
     if (at == null) return;
     this.interim = at;
     this.counters.interims = (this.counters.interims ?? 0) + 1;
-    Promise.all([store.acquire(assetId, at), store.variation?.() ?? null]).then(async ([gltf, variation]) => {
-      const unwanted = () => this.disposed || !!this.body;
+    const job = Promise.all([store.acquire(assetId, at), store.variation?.() ?? null]).then(async ([gltf, variation]) => {
+      const unwanted = () => stale() || !!this.body;
       const next = unwanted() ? null : await queueBuild(this, () => (unwanted() ? null
         : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, at, variation) : this.build(gltf, at, variation)));
       if (!next) { store.release(assetId, at); return; }
+      if (stale()) { this.teardown(next); return; }
       if (this.prepare) {
         for (const m of [...next.meshes, ...next.extras]) { m.castShadow = false; m.receiveShadow = this.distance < SHADOW_M; }
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
       }
-      if (this.disposed) { this.teardown(next); return; }
+      if (stale()) { this.teardown(next); return; }
       // The level wanted came first after all: kept for a swap back, as a level drawn before is.
       if (this.body) { if (this.parked.has(at) || this.body.lod === at) this.teardown(next); else { next.parkedAt = this.clock; this.parked.set(at, next); this.prune(); } return; }
       this.show(next);
     }).catch(() => {});
+    this.trackBuild(job);
   }
 
   /** Draw `next` in place of the body drawn now, which is parked, not let go. */
   show(next) {
     const prev = this.body;
     // The new LOD takes up the clip where the old one was, so a swap is not a stumble.
-    const time = prev?.action ? prev.action.time : null;
+    const time = prev?.action ? prev.action.time : this.appearanceClipTime ?? null;
+    this.appearanceClipTime = null;
     this.body = next;
     this.lod = next.lod;
     this.hair = next.hair ?? null;
@@ -1518,6 +1547,30 @@ export class HumanActor {
     return true;
   }
 
+  /** Replace only this actor's appearance, preserving identity, route and posing.
+   * Callers validate eligibility and own the new skin's lease. Older async builds
+   * retire before its row changes and before the caller may release old URLs.
+   */
+  async replaceAppearance(record = null) {
+    if (this.disposed) return false;
+    const generation = ++this.appearanceGeneration;
+    const lod = this.wanted >= 0 ? this.wanted : this.lod;
+    this.appearanceChanging = true;
+    await this.whenSettled();
+    if (this.disposed || generation !== this.appearanceGeneration) return false;
+    this.appearanceRecord = record ? structuredClone(record) : null;
+    this.variation = null; this.varied = null;
+    this.appearanceClipTime = this.body?.action?.time ?? null;
+    this.emotion?.bind?.(null);
+    this.prune(true);
+    if (this.body) this.teardown(this.body);
+    this.body = null; this.visualIdleBody = null;
+    this.lod = -1; this.wanted = -1; this.interim = null; this.recheck = 0;
+    this.appearanceChanging = false;
+    if (lod >= 0) await this.setLod(lod);
+    return !this.disposed && generation === this.appearanceGeneration;
+  }
+
   /** Take `body` out of the scene and keep it for a swap back (T-3439). */
   park(body) {
     body.mixer.stopAllAction();
@@ -1546,7 +1599,7 @@ export class HumanActor {
     if (!variation?.kit || this.variationScope === 'none') return;
     const assetId = this.instance.appearance.asset_id;
     this.variation ??= personVariation({ kit: variation.kit, key: this.personId ?? this.id,
-      record: variation.persons?.[this.personId] ?? null, assetId, sceneYear: Number(this.instance.scene) || null });
+      record: this.appearanceRecord ?? variation.persons?.[this.personId] ?? null, assetId, sceneYear: Number(this.instance.scene) || null });
     // T-3639: a body or a garment a step (applyVariationSteps).
     this.varied = yield* applyVariationSteps(scene, variation.kit, this.variation, { scope: this.variationScope });
   }
@@ -1571,12 +1624,14 @@ export class HumanActor {
     });
     // T-3491: his own complexion and eye colour (human-looks.js), on clones of the shared
     // skin and iris, before dressSkin patches them.
-    const looks = variation?.persons?.[this.personId]?.looks ?? null;
+    const record = this.appearanceRecord ?? variation?.persons?.[this.personId] ?? null;
+    const looks = record?.looks ?? null;
     const looked = looks ? dressPhotoLooks(scene, looks) : [];
     // T-3506: their own cloth colours and pieces worn (human-looks.js); T-3553: for the
     // season, with its pattern and trimming (human-finery.js) on their own clones. A jaunt's
     // unnamed staged figure may wear a carded person's dress (`dress_of`).
-    const recorded = wornDress(variation?.persons?.[this.instance.appearance?.dress_of ?? this.personId]?.dress ?? null, this);
+    const recorded = wornDress((this.instance.appearance?.dress_of
+      ? variation?.persons?.[this.instance.appearance.dress_of] : record)?.dress ?? null, this);
     const dress = dressInSeason(recorded, dressSeason);
     if (dress) looked.push(...dressCloth(scene, dress)); wearCut(scene, dress);
     if (dress?.finery) looked.push(...dressFinery(scene, dress.finery, looked));
@@ -1586,7 +1641,7 @@ export class HumanActor {
     // T-3400: pores, skin glow, strands and wet eyes, bound to the rest pose.
     // T-3493: with the person's age and brows, for the lines and shade of their face.
     dressSkin(scene, { age: this.variation?.age ?? null, person: this.personId ?? null, year: Number(this.instance.scene) || null, deferEyes: true, ...facePaintOf(this) });
-    if (this.variation?.photoFace) scene.traverse(o => {
+    if (this.variation?.photoFace || this.variation?.photoTemplate) scene.traverse(o => {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
     // T-3553: the eye colour a visitor chose for their own person (visitor-person.js `chosen`)
@@ -1661,8 +1716,9 @@ export class HumanActor {
     const skeletons = new Set(body.meshes.map((m) => m.skeleton).filter(Boolean));
     for (const s of skeletons) s.dispose();
     // T-3491: his own skin and iris clones (human-looks.js) go with the level.
-    for (const m of body.looked ?? []) m.dispose();
+    for (const m of new Set(body.looked ?? [])) m.dispose();
     for (const g of new Set(body.meshes.map(m => m.geometry).filter(g => g?.userData?.chiPhotoEyeOwned))) g.dispose();
+    if (body.scene.userData?.chiPrivatePhotoGeometries) disposePrivateVariations(body.scene);
     this.assets.release(body.assetId, body.lod);
   }
 
@@ -2235,7 +2291,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     isHeld(actor) { return !!actor && ((actors.has(actor.id) && !kept(actor)) || [...withheld.values()].some(t => t.actor === actor)); },
 
     /** Stand one figure in the group. Refuses a second instance of one person (§ 11). */
-    add(instance, { person = null, profile = null, identity: validatedIdentity = null } = {}) {
+    add(instance, { person = null, profile = null, identity: validatedIdentity = null, variationRecord = null } = {}) {
       if (disposed || actors.has(instance.id) || (instance.person_id
           && (layer.get(instance.person_id) || withheld.has(instance.person_id)))) {
         throw new Error(`humans: ${instance.person_id} already stands in this scene`);
@@ -2243,7 +2299,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const identity = validatedIdentity ?? (instance.anonymous_profile_id
         ? resolveHumanIdentity(instance, { profiles: profile ? [profile] : [] })
         : { kind: 'person', personId: instance.person_id, person, profile: null, role: null });
-      const actor = new HumanActor({ instance, person, identity, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      const actor = new HumanActor({ instance, person, identity, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
       actors.set(instance.id, actor);
       group.add(actor.root);
       return actor;
@@ -2251,10 +2307,10 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
 
     /** T-3497: a figure made as this layer makes its own (its looks, clips, ground and
      * tier) but not stood in it: a vehicle's teamster on foot, whom the vehicle advances. */
-    createActor(instance, { person = null, identity = null } = {}) {
+    createActor(instance, { person = null, identity = null, variationRecord = null } = {}) {
       if (disposed) throw Error('humans: layer disposed');
       const id = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
-      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
     },
 
     /** Transfer only the standing depiction; the vehicle owns its seated actor.
