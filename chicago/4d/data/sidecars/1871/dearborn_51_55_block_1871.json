@@ -1,0 +1,393 @@
+{
+  "id": "dearborn_51_55_block_1871",
+  "phase": "block_1866_1871",
+  "name": "Bank and railroad-office block, 51 to 55 Dearborn Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/dearborn_51_55_block_1871__block_1866_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "loc_stereo_1s47905_tremont_house"
+    ]
+  },
+  "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing when Carbutt photographed the Tremont House (the Library dates the card between 1860 and 1870) and, by its numbers, in the 1871 directory; its building date is not found, and the range opens at the card's later years, which is reconstructed. Burned 9 October 1871."
+  },
+  "change_note": "Built T-3927 (2026-11-30): the block at 51-55 Dearborn stands in the 1871 scene, built to Carbutt's stereograph.",
+  "placement": {
+    "local_e": 711.4,
+    "local_n": -219.928,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "loc_stereo_1s47905_tremont_house",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the east building line of Dearborn Street, between 20.0 and 39.2 m south of the Tremont House's south wall, where its two edges fall on that line through the stereograph's solved camera. Its numbers are inferred from the directory's spacing: Nos. 51 to 55 fall 17 to 37 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.4 N -219.93.",
+    "symbolic_location": "East side of Dearborn Street between Lake and Randolph Streets, Nos. 51 to 55.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        30.0,
+        0
+      ],
+      [
+        30.0,
+        19.15
+      ],
+      [
+        0,
+        19.15
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "loc_stereo_1s47905_tremont_house"
+    ],
+    "note": "The front's 19.2 m read off the stereograph through its camera; the depth of 30 m is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "walls_stand",
+          "left": "walls",
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2_buildings"
+          ],
+          "note": "The whole of Dearborn Street between Lake and Randolph burned in the small hours of 9 October, with the Tremont House beside it (Andreas vol. 2, p. 739). A masonry front of this kind left its walls standing; that this one did is inferred, not pictured."
+        },
+        "blocks": [
+          {
+            "name": "the front building",
+            "box": [
+              0,
+              0,
+              12.0,
+              19.15
+            ],
+            "storeys": [
+              7.0,
+              4.2,
+              5.4
+            ],
+            "wall": "limestone",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "balustrade": {
+              "h": 1.4,
+              "kind": "stone"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 7,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.0,
+                    "h": 5.0,
+                    "sill": 0.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 2.4,
+                    "sill": 0.6,
+                    "hood": "cornice",
+                    "depth": 0.1
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 3.1,
+                    "sill": 0.5,
+                    "hood": "segment",
+                    "depth": 0.1
+                  }
+                ],
+                "awnings": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.35,
+                    "w": 0.7,
+                    "proj": 0.15,
+                    "from": 1
+                  },
+                  {
+                    "s": 18.799999999999997,
+                    "w": 0.7,
+                    "proj": 0.15,
+                    "from": 1
+                  },
+                  {
+                    "s": 5.78,
+                    "w": 0.5,
+                    "proj": 0.12,
+                    "from": 1
+                  },
+                  {
+                    "s": 13.33,
+                    "w": 0.5,
+                    "proj": 0.12,
+                    "from": 1
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank",
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The pale stone front Carbutt's stereograph shows south of No. 47-49: shops under awnings and a sign band in a tall ground storey, a storey of seven windows and a taller one over it, pilaster strips, a heavy bracketed cornice at 16.6 m and a balustrade over it to 18 m; heights and bays through the stereograph's camera."
+          },
+          {
+            "name": "the hall behind",
+            "box": [
+              5.0,
+              0,
+              30.0,
+              19.15
+            ],
+            "storeys": [
+              10.15,
+              10.15
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": "blank",
+              "S": "blank",
+              "E": "blank",
+              "W": "blank"
+            },
+            "confidence": "reconstructed",
+            "note": "A taller brick mass behind the front, built to the dark wall with chimneys that the stereograph shows rising over No. 47-49's roof along the street, 20 m high if it stands 5 m behind the front. What it is (the directory's Blaney Hall was at No. 53) and its depth are reconstructed."
+          }
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                0.0,
+                17.2,
+                10.6
+              ],
+              [
+                0.0,
+                7.099999999999998,
+                10.6
+              ],
+              [
+                -1.2,
+                7.099999999999998,
+                9.0
+              ],
+              [
+                -1.2,
+                17.2,
+                9.0
+              ]
+            ],
+            "t": 0.06,
+            "material": "awning",
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The long awning over the first floor's north windows, as the stereograph shows it."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              6.0,
+              10.649999999999999
+            ],
+            "z0": 20.3,
+            "h": 1.6,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The chimneys on the tall wall the stereograph shows over No. 47-49."
+          },
+          {
+            "at": [
+              6.0,
+              4.149999999999999
+            ],
+            "z0": 20.3,
+            "h": 1.6,
+            "w": 0.9,
+            "d": 0.6,
+            "confidence": "attested",
+            "sources": [
+              "loc_stereo_1s47905_tremont_house"
+            ],
+            "note": "The second chimney on that wall."
+          }
+        ],
+        "note": "The block at 51 to 55 Dearborn (Edwards 1871: A. C. & O. F. Badger, bankers, 51; the Chicago & Alton Railroad's general offices, 53 and 55; the Commercial National Bank, 55; Blaney Hall and the Pennsylvania railroads' ticket office, 53), the ornate stone front with the heavy cornice in Carbutt's stereograph of the Tremont House."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The front from Carbutt's stereograph through its solved camera; the tall mass behind it to the picture's dark wall; its depth reconstructed."
+    },
+    "wall_material": {
+      "value": "Stone front, brick body",
+      "confidence": "inferred",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "A pale front with pilasters and a dark brick wall rising behind it in the stereograph; the stone is not named.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "office_building",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Banks, railroad offices and a hall: 'Badger A. C. & O. F. bankers, 51 Dearborn'; the Chicago & Alton Railroad's 'general offices 53 and 55 Dearborn'; the Commercial National Bank, '55 Dearborn'; lodges meeting 'in Blaney Hall, 53 Dearborn'; the Pittsburgh, Fort Wayne & Pennsylvania Central's 'ticket office 53 Dearborn' (Edwards 1871). That the front pictured is these numbers is inferred."
+    },
+    "built": {
+      "value": 1866,
+      "confidence": "reconstructed",
+      "sources": [
+        "loc_stereo_1s47905_tremont_house"
+      ],
+      "note": "Standing in Carbutt's stereograph of the Tremont House (between 1860 and 1870); its building date is not found."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2_buildings",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the size, storeys, stone, architect, cost and date of the 1871 scene's landmark buildings",
+        "when and how each burned on 8-9 October 1871"
+      ],
+      "what_it_does_not_supply": [
+        "measured drawings or surveyed positions: street corners only",
+        "the walls no writer describes"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "loc_stereo_1s47905_tremont_house",
+      "citation": "John Carbutt, '55.—Tremont House, cor. Lake and Dearborn Streets', stereograph (Chicago: J. Carbutt, 131 Lake Street, [between 1860 and 1870]). Library of Congress Prints and Photographs Division, LC-DIG-stereo-1s47905.",
+      "url": "https://www.loc.gov/item/2023636832/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Tremont House's massing, storeys and bays on Lake and Dearborn Streets",
+        "its shop fronts, porch, cornice and belvedere"
+      ],
+      "what_it_does_not_supply": [
+        "the south and east walls",
+        "measured storey heights",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE BLOCK AT 51 TO 55 DEARBORN STREET, built by T-3927 for the 1871 scene: the ornate pale stone front with the heavy bracketed cornice and balustrade that Carbutt's stereograph of the Tremont House shows as the second front south of the hotel on the east side of Dearborn Street. By the directory's numbering it stands at Nos. 51 to 55, where Edwards' 1871 directory puts the bankers A. C. & O. F. Badger, the Commercial National Bank, the general offices of the Chicago & Alton Railroad, a railroad ticket office and Blaney Hall, where lodges met.",
+  "research_doc": "",
+  "review_required": false
+}

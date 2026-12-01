@@ -1,0 +1,37 @@
+{
+  "structure_id": "adams_64_front_1871",
+  "view": "andreas_p558",
+  "glb": "assets/gltf/adams_64_front_1871__store_1870_1871.glb",
+  "glb_sha256": "b1855d4cb19c99712be3e0758a83099eb7bc84fdd018360ebd3eaf37efa93b69",
+  "camera_sha256": "0b1273a2c08b6334e19836e0a898e49c8a0650577645e232e61735c936c63886",
+  "photo_sha256": "df56751d52db6d3fd0a0bad91d9c38ebb0a4add8e96d412d9e50bb09581cdd98",
+  "side_by_side": "docs/RESEARCH/photo-match/adams_64_front_1871/andreas_p558-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The four-storey brick front against the Academy's east side, its bracketed cornice at 19 m where the engraving draws it",
+      "status": "fixed"
+    },
+    {
+      "what": "Two bays of tall windows under stone hoods in three storeys, at the engraving's places and heights",
+      "status": "fixed"
+    },
+    {
+      "what": "The ground storey: the panelled double door by the Academy and the shop window east of it, under the store cornice",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving draws the front's foot about 0.8 m lower than the Academy's; the build stands on the common grade",
+      "status": "within tolerance"
+    },
+    {
+      "what": "From the solved eye 23 m up its flat roof shows over the cornice, where the engraver drew the Academy's dark east wall; the solve says the eye's height is weakly fixed by a drawn perspective, so the camera fit and the drawing disagree here",
+      "status": "within tolerance"
+    },
+    {
+      "what": "A third bay and the front's east end beyond the picture's edge",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

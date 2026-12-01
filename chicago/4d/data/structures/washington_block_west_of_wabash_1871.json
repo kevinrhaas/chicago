@@ -1,0 +1,307 @@
+{
+  "id": "washington_block_west_of_wabash_1871",
+  "name": "Brick block on Washington Street west of Wabash Avenue",
+  "archetype": "landmark_1871",
+  "function": {
+    "value": "store",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "newberry_clark_prefire_second_presbyterian"
+    ],
+    "note": "Shops below and rooms above: the photograph shows shop fronts under an awning and a dentist's board at the first floor. Edwards' 1871 directory lists at 27 Washington, which the street's even spread of numbers puts about 7 m east of this block's east end, Peter Keller, boots and shoes, and R. Longmire, dry goods, with the dentists J. E. Low and K. A. Brigham and the surgeon Willis Danforth (room 1) above; whether this is No. 27 is inferred from the board and the numbering, not stated."
+  },
+  "built": {
+    "value": 1865,
+    "confidence": "reconstructed",
+    "sources": [
+      "newberry_clark_prefire_second_presbyterian"
+    ],
+    "note": "Standing in the Clark album's photograph of the church (1860-1869); its building date is not found."
+  },
+  "research_note": "BRICK BLOCK ON WASHINGTON STREET WEST OF WABASH AVENUE, built by T-3926 for the 1871 scene: the three-storey brick block on the north side of Washington Street between State Street and Wabash Avenue whose east end, with its dentist's board, stands at the left edge of the Clark album's photograph of the Second Presbyterian Church. Probably No. 27 Washington (Edwards 1871: dentists upstairs), which is inferred.",
+  "phases": [
+    {
+      "id": "block_1865_1871",
+      "documented_range": {
+        "from": "1865-01-01",
+        "to": "1871-10-09",
+        "confidence": "reconstructed",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian"
+        ],
+        "note": "Standing in the Clark album's photograph of the church (1860-1869); burned 9 October 1871. The range's opening is reconstructed."
+      },
+      "position": {
+        "utm_e": 447978.3,
+        "utm_n": 4637010.5,
+        "rotation_deg": 359.4,
+        "symbolic_location": "North side of Washington Street between State Street and Wabash Avenue, about 35 m west of Wabash Avenue.",
+        "confidence": "inferred",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian",
+          "edwards_chicago_directory_1871",
+          "mitchell_1870_chicago_map"
+        ],
+        "note": "Its front on the north building line of Washington Street, its east end where the church photograph's camera puts it (x 78 at the picture's left edge: 922.0 m east, 35 m short of Wabash Avenue's west building line), near No. 27 by the street's even spread of numbers (Washington Street numbers about 18 at Wabash and 49 at State); its west end is reconstructed. Between it and the avenue the photograph shows only a low shop front with a florist's board and the church beyond, so nothing tall stood there in the photograph. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 905.6 N -385.3.",
+        "derivation": {
+          "method": "not_derivable",
+          "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) next to the landmark the photograph fixes; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+        }
+      },
+      "footprint": {
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            21.1,
+            0
+          ],
+          [
+            21.1,
+            10.0
+          ],
+          [
+            17.1,
+            10.0
+          ],
+          [
+            17.1,
+            20.0
+          ],
+          [
+            0,
+            20.0
+          ]
+        ],
+        "confidence": "reconstructed",
+        "sources": [
+          "newberry_clark_prefire_second_presbyterian"
+        ],
+        "note": "Its 17.1 m front (five bays) and 20 m depth are reconstructed, and so is the low shop front's 10 m depth against its east end (its 4 m width is the photograph's); only the east end and the low shop are pictured."
+      },
+      "form": {
+        "composition": {
+          "value": {
+            "confidence": "inferred",
+            "sheet": "washington_block_west_of_wabash_1871",
+            "fire": {
+              "fate": "burned",
+              "left": "walls",
+              "sources": [
+                "andreas_1885_v2"
+              ],
+              "note": "It stood in the business district that burned on 9 October 1871 (Andreas vol. 2); that its walls stood afterwards is reconstructed."
+            },
+            "blocks": [
+              {
+                "name": "the brick block",
+                "box": [
+                  0,
+                  0,
+                  17.1,
+                  20.0
+                ],
+                "storeys": [
+                  5.0,
+                  3.7,
+                  3.9
+                ],
+                "wall": "brick_red",
+                "belts": [
+                  1
+                ],
+                "water_table": 0.25,
+                "cornice": {
+                  "kind": "bracketed",
+                  "proj": 0.5,
+                  "brackets": 0.45,
+                  "material": "wood_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "parapet": 0.45,
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        3.4,
+                        6.4,
+                        9.4,
+                        12.4,
+                        15.4
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 2.2,
+                        "h": 4.0,
+                        "sill": 0.2,
+                        "hood": "none"
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.4,
+                        "sill": 0.7,
+                        "hood": "none",
+                        "rise": 0.14
+                      },
+                      {
+                        "kind": "segment",
+                        "w": 1.05,
+                        "h": 2.2,
+                        "sill": 0.6,
+                        "hood": "none",
+                        "rise": 0.14
+                      }
+                    ],
+                    "awnings": "all"
+                  },
+                  "E": "blank",
+                  "W": "blank",
+                  "N": "blank"
+                },
+                "confidence": "inferred",
+                "note": "Three storeys of brick on Washington Street under a deep cornice with close-set dentil blocks: tall sash windows in the two upper storeys, the bay nearest the east end about a metre from it, and a ground storey of shop fronts under an awning, as the Clark album's photograph of the Second Presbyterian Church shows its east end at the picture's left edge. Heights through that camera (the wall head 12.6 m, the cornice's top about 13.5 m). Its west part is not seen; its five bays are reconstructed."
+              },
+              {
+                "name": "the low shop front against its east end",
+                "box": [
+                  17.1,
+                  0,
+                  21.1,
+                  10.0
+                ],
+                "storeys": [
+                  4.3
+                ],
+                "wall": "brick_red",
+                "cornice": {
+                  "kind": "light",
+                  "proj": 0.3,
+                  "material": "wood_trim"
+                },
+                "roof": {
+                  "kind": "flat",
+                  "covering": "tin"
+                },
+                "faces": {
+                  "S": {
+                    "bays": {
+                      "at": [
+                        2.0
+                      ]
+                    },
+                    "storeys": [
+                      {
+                        "kind": "store",
+                        "w": 3.0,
+                        "h": 3.2,
+                        "sill": 0.1,
+                        "hood": "none"
+                      }
+                    ]
+                  },
+                  "E": "blank",
+                  "N": "blank",
+                  "W": "none"
+                },
+                "confidence": "inferred",
+                "note": "A one-storey shop front against the block's east end, under the florist's board, its top about 4 m up, as the photograph shows it beside the block; its depth is reconstructed. East of it the photograph shows the church down to its doors, so nothing tall stood there."
+              }
+            ],
+            "lettered": [
+              {
+                "board": "florist",
+                "line": [
+                  [
+                    18.5,
+                    -0.1
+                  ],
+                  [
+                    18.5,
+                    -1.15
+                  ]
+                ],
+                "z": [
+                  2.94,
+                  3.67
+                ],
+                "d": 0.0,
+                "back": "wood_trim",
+                "confidence": "attested",
+                "sources": [
+                  "newberry_clark_prefire_second_presbyterian"
+                ],
+                "note": "The low shop's board lettered FLORIST, hung out square to the street from its front and read face-on along it in the photograph (about 1.05 m by 0.73 m through the camera); a smaller line above the word is too blurred to read and is left blank; its colours are reconstructed."
+              },
+              {
+                "board": "dental",
+                "line": [
+                  [
+                    16.4,
+                    -0.53
+                  ],
+                  [
+                    16.4,
+                    -1.35
+                  ]
+                ],
+                "z": [
+                  5.57,
+                  6.34
+                ],
+                "d": 0.0,
+                "back": "wood_trim",
+                "confidence": "attested",
+                "sources": [
+                  "newberry_clark_prefire_second_presbyterian"
+                ],
+                "note": "A board lettered DENTAL hung out from the front at the first floor near the east end, read face-on along the street in the photograph (about 0.8 m by 0.77 m through the camera, three lines of lettering of which only the middle one, DENTAL, can be read; the others are left blank); Edwards' 1871 directory lists dentists upstairs at 21, 23 and 27 Washington Street."
+              }
+            ],
+            "note": "Read off the Clark album's photograph of the Second Presbyterian Church (camera solved, data/reference_views/second_presbyterian_church_1871/newberry_clark_prefire.json), in which this block's east end stands at the picture's left edge. Only its last bay, its cornice's end and its dentist's board are pictured; its width, depth and the rest of its front are reconstructed."
+          },
+          "confidence": "inferred",
+          "sources": [
+            "newberry_clark_prefire_second_presbyterian",
+            "edwards_chicago_directory_1871"
+          ],
+          "note": "Its east bay, cornice, heights and board from the photograph; the rest reconstructed."
+        },
+        "wall_material": {
+          "value": "Brick",
+          "confidence": "attested",
+          "sources": [
+            "newberry_clark_prefire_second_presbyterian"
+          ],
+          "note": "Brick in the photograph (monochrome: its colour reconstructed).",
+          "geometry": "simplified"
+        }
+      },
+      "change_note": "Built T-3926 (2026-11-30): the brick block west of Wabash Avenue on Washington Street stands in the 1871 scene on the landmark_1871 archetype, its east end built to the Clark album's photograph of the Second Presbyterian Church."
+    }
+  ],
+  "land_owner": {
+    "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+    "confidence": "inferred",
+    "sources": [
+      "isa_public_domain_land_tract_sales"
+    ],
+    "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS 67 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "tract": "the south-west fractional quarter of section 10",
+    "entries": [
+      "ls0057"
+    ],
+    "date_purchased": "1835-05-28",
+    "type_of_sale": "federal land sale (cash entry)",
+    "margin_m": 66.8,
+    "generated_by": "tools/resolve_land_tracts.py --build"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "newberry_clark_prefire_field_leiter",
+  "type": "photograph",
+  "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Field Leiter & Co.', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 104; digital item NL111HKB.",
+  "author": "Charles R. Clark, compiler of the album; the photographer is not named",
+  "date": "1860-1869 (the Newberry's date; the store opened in 1868, so the picture is 1868-1871)",
+  "describes_date": "1868-1871",
+  "repository": "The Newberry Library digital collections (collections.newberry.org, identifier NL111HKB; file name 998222728805867_mms_clark_bx_1_fl_104.tif). The print, cropped from its mount, is committed at data/sources/assets/landmarks_1871_t3918/newberry_clark_prefire_field_leiter.jpg.",
+  "locator": "The whole print: the marble store at the north-east corner of State and Washington streets seen from across State Street, a little south of west: its State Street front of twelve bays and the corner pavilion, the Washington Street front running away to the right, five storeys under a bracketed cornice with an open balustrade and a mansard with round dormers, awnings over the ground storey's plate glass.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A photograph made before 1872 and mounted in the album; the Newberry's rights statement for the digital item is 'No Copyright - United States'.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-11-30 (T-3918) through the Newberry's search API (collections.newberry.org/API/search/v3.0), the largest rendition served; the print cropped from its mount and re-saved at 1400 x 1412 px, sha256 d129ed27e82dbe5e367303c0a309174ed43e69a7a6a17e7e4737fb91dc934af0. Its camera is solved in data/reference_views/field_leiter_1871/newberry_clark_prefire.json.",
+  "note": "The first photograph of the 1868 store found for this project; before it the store was built from Andreas's engraving alone. The photograph shows the ground storey and four storeys over it to the cornice, where the engraving draws five; the photograph is followed. The same album holds three views of the store's ruins (NL111HKH, NL111HKI and others), not read for this record.",
+  "what_it_supplies": [
+    "the store's storeys (ground plus four) and their heights through the solved camera",
+    "the State Street front's twelve bays, its round-arched windows between smooth marble pilasters, the cornice, balustrade and mansard with round dormers",
+    "the corner and Washington Street pavilions, the balconies and the flagstaff"
+  ],
+  "what_it_does_not_supply": [
+    "the rear walls and the north end of the State Street front past the frame",
+    "colour (it is a monochrome print; the marble is attested in text)"
+  ]
+}
