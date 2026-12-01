@@ -1,0 +1,244 @@
+{
+  "id": "madison_low_front_east_of_green_room_1871",
+  "phase": "shop_by_1871",
+  "name": "One-storey shop east of the Green Room, Madison Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/madison_low_front_east_of_green_room_1871__shop_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1857-11-05",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "Drawn beside the theatre's 1857 front; that it still stood in 1871 is reconstructed. The fire ended it."
+  },
+  "change_note": "Built T-3925 (2026-11-30): the low shop east of the Green Room stands in the 1871 scene, read off the McVicker's Theatre engraving.",
+  "placement": {
+    "local_e": 791.757,
+    "local_n": -555.587,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the south building line of Madison Street against the Green Room's east wall, as drawn. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 791.757 N -555.587.",
+    "symbolic_location": "South side of Madison Street between State and Dearborn Streets, next east of the Green Room.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        9.5,
+        0
+      ],
+      [
+        9.5,
+        15.0
+      ],
+      [
+        0,
+        15.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_mcvickers_theatre_plate"
+    ],
+    "note": "Its front runs to the picture's left edge (about 9.5 m through the camera); its full width and its depth are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "nothing",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Inside the burnt district: the fire crossed Madison Street between State and Dearborn in the small hours of 9 October, taking McVicker's Theatre and the Tribune building (Andreas vol. 2). A one-storey frame shop there burned out; its loss is reconstructed from the district's."
+        },
+        "blocks": [
+          {
+            "name": "the shop",
+            "box": [
+              0,
+              0,
+              9.5,
+              15.0
+            ],
+            "storeys": [
+              4.2
+            ],
+            "wall": "clapboard",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "wood_white"
+            },
+            "parapet": 0.35,
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.0,
+                    3.7,
+                    6.3,
+                    8.7
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 2.1,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 0.95,
+                    "h": 2.6,
+                    "sill": 0.0,
+                    "hood": "cornice"
+                  }
+                ],
+                "confidence": "reconstructed",
+                "note": "Only the head of the front shows over the horse car, with the door at its west end; the windows are reconstructed."
+              },
+              "E": "blank",
+              "W": "blank",
+              "S": {
+                "bays": {
+                  "at": [
+                    4.75
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.0,
+                    "h": 2.3,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ],
+                "confidence": "reconstructed"
+              }
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_mcvickers_theatre_plate"
+            ],
+            "note": "A one-storey pale front with a plain cornice about 4.2 m up, east of the Green Room, its door at its west end, as the engraving shows it behind the horse car; through its camera."
+          }
+        ],
+        "note": "Read off the left edge of Andreas's engraving of McVicker's Theatre (camera data/reference_views/madison_low_front_east_of_green_room_1871/): the cornice and door of a one-storey front; the rest is reconstructed."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_mcvickers_theatre_plate"
+      ],
+      "note": "Its height, cornice and door from the engraving; windows and depth reconstructed."
+    },
+    "wall_material": {
+      "value": "Wood (painted)",
+      "confidence": "reconstructed",
+      "note": "Drawn pale and plain; frame like its neighbour is reconstructed.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "shop",
+      "confidence": "reconstructed",
+      "note": "A shop front on a business street; who kept it is not known. The 1871 directory's numbers here (Globe Printing Co. at 74, Galpin & Whitney at 72) are not tied to it."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_mcvickers_theatre_plate",
+      "citation": "Wood engraving 'McVicker's Theater' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 598.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the theatre's front: storeys, window hoods, lettered cornice, belvedere, ground-storey colonnade and balcony",
+        "that it stood among brick blocks and frame shops on Madison Street"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes or the front's width",
+        "the front after the 1871 remodelling",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "A one-storey front next east of Frank Munroe's Green Room on the south side of Madison Street between State and Dearborn, built by T-3925 from the left edge of Andreas's engraving of McVicker's Theatre (vol. 2, p. 598), where its cornice and door show behind the horse car. Its occupant is not known; its width beyond the picture's edge and its depth are reconstructed.",
+  "research_doc": "",
+  "review_required": false
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createSound, curve } from '../renderers/web/js/sound.js';
 import { createJourney } from '../renderers/web/js/journey.js';
-import { createRecordedAudio, nearbyWater, waterKind, musicFor, windGain, playlistOrder, scoreCueFor } from '../renderers/web/js/recorded-audio.js';
+import { createRecordedAudio, STATEMENT, MUSIC_FADE, nearbyWater, waterKind, musicFor, windGain, playlistOrder, scoreCueFor } from '../renderers/web/js/recorded-audio.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../renderers/web/audio/catalog.json', import.meta.url)));
 assert.deepEqual(['1812','1835','1904'].map(y => musicFor(catalog,y).length), [3,2,10]);
@@ -202,11 +202,11 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   sound.dispose();assert(recorded.dead);assert.equal(timer,null);
 }
 {
-  const ctx=context(), media=mediaFactory(), requests=[];
+  const ctx=context(), media=mediaFactory(), requests=[], timers=[];
   let season='summer',activeTerrain=terrain;
   const fixture={...catalog,water_zones:{'1835':{epoch:'test',features:[{kind:'river',polygon:[[[0,-100],[100,-100],[100,100],[0,100],[0,-100]]]}]}}};
   const engine=createRecordedAudio({ctx,ambience:ctx.createGain(),music:ctx.createGain(),media:()=>media.make(),
-    environment:()=>({season,camera:{position:{x:0,y:2,z:0}},terrain:activeTerrain}),
+    environment:()=>({season,camera:{position:{x:0,y:2,z:0}},terrain:activeTerrain}),later:fn=>timers.push(fn),
     fetcher:async url=> {requests.push(String(url));return {ok:true,json:async()=>fixture,arrayBuffer:async()=>new ArrayBuffer(0)};} });
   engine.sync({active:false,ambienceOn:true,musicOn:true,year:'1835'});await flush();
   assert.equal(requests.length,0,'muted boot downloads nothing');
@@ -229,7 +229,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   assert.equal(requests.length,count);
   assert.deepEqual(engine.state.errors,[]);
   engine.sync({active:true,ambienceOn:true,musicOn:true,year:'1904'});await flush();
-  assert.equal(media.made[0].src,'','scene switch releases the old stream');
+  // T-3923 ("music should always fade in and out"): the old stream fades away, then is released.
+  assert.notEqual(media.made[0].src,'','a scene switch fades the old stream out first, never a cut');
+  timers.splice(0).forEach(fn=>fn());
+  assert.equal(media.made[0].src,'','scene switch releases the old stream once it has faded');
   assert.match(media.made.at(-1).src,/1904\/ragtime-.*ogg$/,"1904 streams a ragtime cue, never a retired waltz");
   engine.sync({active:false,ambienceOn:true,musicOn:true,year:'1904'});await flush();
   assert.equal(engine.state.voices.length,0);assert.equal(engine.state.decodedBytes,0);assert.equal(engine.state.playing,false);
@@ -360,6 +363,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   assert.equal(battle('closing','ouilmette').asset.id,'score-battle-4-aftermath','the closing statement waits under the bed while the last words are spoken');
   assert.equal(battle('outcome','ouilmette').asset.id,'score-theme-remembrance','and swells in on Outing complete');
   assert.deepEqual(battle('outcome','ouilmette',{played:new Set(['score-theme-remembrance'])}),{quiet:true},'after the closing cue the music rests');
+  // T-3923 (owner, 2026-11-30): the closing comes in under the last words for their final 20 s.
+  assert.equal(battle('closing','ouilmette',{left:STATEMENT.under_s+5}).asset.id,'score-battle-4-aftermath','early in the closing, the bed');
+  assert.deepEqual([battle('closing','ouilmette',{left:18}).asset.id,battle('closing','ouilmette',{left:18}).under],['score-theme-remembrance',true],'its last 20 s: the closing under them');
+  assert.equal(battle('closing','ouilmette',{left:0}).under,false,'and at full once they are done');
   assert.equal(battle('atStop','the-bank').loop,true);assert.equal(battle('outcome','ouilmette').loop,false);
   for(const a of cues.filter(a=>a.score_statement))assert.ok(['opening','closing'].includes(a.score_role)&&a.duration_s<=60,`${a.id}: a statement is an opening or closing, a minute at most`);
   // T-3811 (owner, 2026-11-27: "These are all fine"): 1871 has its own score, the fire in three
@@ -442,6 +449,43 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   engine.dispose();run();
 }
 {
+  // T-3923 (owner, 2026-11-30): "have the music start toward the end faded under as a bed during the
+  // closing ... then the closing themes can continue at full background volume, and when you hit
+  // end they fade instead of cutting ... music should always fade in and out".
+  const ctx=context(),media=mediaFactory(),queued=[];
+  const engine=createRecordedAudio({ctx,ambience:ctx.createGain(),music:ctx.createGain(),media:()=>media.make(),now:()=>0,random:()=>0,
+    later:(fn,ms)=>{fn.ms=ms;queued.push(fn);},fetcher:async()=>({ok:true,json:async()=>catalog,arrayBuffer:async()=>new ArrayBuffer(8)})});
+  const run=()=>{while(queued.length)queued.shift()();};
+  let jaunt=null;const sync=()=>engine.sync({active:true,ambienceOn:false,musicOn:true,year:'1812',jaunt});
+  sync();await flush();const element=media.made.at(-1);
+  jaunt={id:'killing-of-jean-lalime',phase:'atStop',stop:null,session:1};sync();
+  assert.equal(queued.at(-1).ms,MUSIC_FADE.out_s*1000,'the playlist fades out over seconds, never a cut');run();
+  assert.equal(engine.state.score,'score-bed-1812-mystery');
+  jaunt={...jaunt,phase:'closing',left:40};sync();run();
+  assert.equal(engine.state.statement,null,'with the closing words far from done, the bed alone');
+  jaunt={...jaunt,left:19};sync();await flush();
+  const finale=ctx.sources.at(-1);
+  assert.equal(engine.state.statement,'score-finale-1812');assert(finale.started&&engine.state.statementUnder,'the finale comes in under the last words');
+  assert(engine.state.playing,'the bed still under it');assert.equal(queued.at(-1).ms,STATEMENT.xfade_s*1000,'fading slowly away');run();
+  assert(!engine.state.playing,'then only the finale');
+  jaunt={...jaunt,left:8};sync();assert(engine.state.statementUnder,'still under while the words go on');
+  jaunt={...jaunt,left:0};sync();assert(!engine.state.statementUnder&&!finale.stopped,'the words done, it swells to full');
+  jaunt={...jaunt,phase:'outcome',left:null};sync();assert.equal(engine.state.statement,'score-finale-1812','Outing complete keeps it, not restarted');
+  jaunt=null;sync();assert(!finale.stopped,'closing the card never cuts it');
+  finale.onended();await flush();
+  assert(engine.state.track.includes('Frontier'),'then the playlist');assert.equal(queued.length,0);
+  // Ending a jaunt while its closing is still under the words fades it away.
+  jaunt={id:'killing-of-jean-lalime',phase:'closing',stop:null,session:2,left:10};sync();await flush();run();
+  const early=ctx.sources.at(-1);assert(engine.state.statementUnder);
+  jaunt=null;sync();assert(early.stopped&&engine.state.statement===null,'End fades the closing away');
+  run();assert(engine.state.track.includes('Frontier')&&engine.state.playing);
+  // Music turned off fades the element away before it is released.
+  engine.sync({active:true,ambienceOn:false,musicOn:false,year:'1812',jaunt:null});
+  assert.equal(engine.state.playing,false);assert.equal(element.paused,false,'the element fades rather than stopping dead');
+  assert.equal(queued.at(-1).ms,MUSIC_FADE.out_s*1000);run();assert(element.paused&&element.src==='','then it is released');
+  engine.dispose();run();
+}
+{
   // T-3710: createSound hands the jaunt under way to the recordings, by id, version, phase and stop.
   const ctx=context(),journey=createJourney({initial:'on-jaunt',root:null});let last;let runtime=null;
   const sound=createSound({audio:()=>ctx,journey,doc:null,storage:null,every:()=>1,cancelEvery(){},
@@ -451,12 +495,39 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   runtime={jaunt:{id:'battle-of-fort-dearborn-grades-3-5',version_of:'battle-of-fort-dearborn',stops:[{id:'the-fort'},{id:'the-bank'}]},
     session:4,phase:'travelling',stopIndex:1,visited:[{id:'the-fort'},{id:'the-bank'}]};
   sound.sync();
-  assert.deepEqual(last.jaunt,{id:'battle-of-fort-dearborn-grades-3-5',version_of:'battle-of-fort-dearborn',phase:'travelling',stop:'the-bank',session:4});
+  assert.deepEqual(last.jaunt,{id:'battle-of-fort-dearborn-grades-3-5',version_of:'battle-of-fort-dearborn',phase:'travelling',stop:'the-bank',session:4,left:null});
   runtime={...runtime,phase:'outcome',restored:true};sound.sync();
   assert.equal(last.jaunt,null,'a finished outing restored on reload plays no closing again');
   runtime=null;sound.sync();assert.equal(last.jaunt,null);sound.dispose();
   const main=fs.readFileSync(new URL('../renderers/web/js/main.js',import.meta.url),'utf8');
   assert.match(main,/jaunt: \(\) => api\.jaunts\?\.state/,'the app hands its jaunt runtime to the sound');
+}
+{
+  // T-3922 (the owner, 2026-11-30, iPhone): music refused on the way back from another app (no tap
+  // behind the play) waits for the next tap instead of giving up for the visit.
+  const ctx=context(), media=mediaFactory(); let refuse=true;
+  const engine=createRecordedAudio({ctx,ambience:ctx.createGain(),music:ctx.createGain(),
+    media:()=>{const m=media.make();m.play=function(){if(refuse)return Promise.reject(Object.assign(Error('no tap'),{name:'NotAllowedError'}));this.paused=false;return Promise.resolve();};return m;},
+    fetcher:async()=>({ok:true,json:async()=>catalog})});
+  engine.sync({active:true,ambienceOn:false,musicOn:true,year:'1812'});await flush();
+  assert.equal(engine.state.playing,false);assert(engine.state.blocked,'a refused play waits');assert.deepEqual(engine.state.errors,[],'and is no error');
+  const made=media.made.length;engine.update();await flush();assert.equal(media.made.length,made,'it is not retried without a tap');
+  refuse=false;engine.unblock();assert(engine.state.playing,'the next tap starts it');assert(!engine.state.blocked);
+  engine.dispose();
+}
+{
+  // T-3922: sound.wake() inside a tap counts a context still resuming as running, and a new
+  // context (gesture-gate.js renew) rebuilds the buses and the recordings on it.
+  let ctx=context();ctx.state='suspended';const journey=createJourney({initial:'on-jaunt',root:null});const seen=[];let unblocks=0;
+  const sound=createSound({audio:()=>ctx,journey,doc:null,storage:null,every:()=>1,cancelEvery(){},
+    settings:()=>({soundMaster:1,soundMusic:1,soundAmbience:1,soundEffects:1}),
+    recordings:({ctx:c})=>({sync(s){seen.push([c,s.active]);},unblock(){unblocks++;},setSpeechActive(){},dispose(){this.dead=true;}})});
+  assert.equal(seen.at(-1)[1],false,'a suspended context is silent');
+  sound.wake();assert.equal(seen.at(-1)[1],true,'inside the tap that resumes it, it counts as running');assert.equal(unblocks,1);
+  sound.sync();assert.equal(seen.at(-1)[1],false,'and after the tap, only if the resume took');
+  const old=ctx;ctx=context();sound.sync();assert.equal(seen.at(-1)[0],ctx,'a new context gets its own recordings');assert.notEqual(old,ctx);
+  assert.equal(sound.speech.ctx,ctx,'and narration is handed the new context');
+  sound.dispose();
 }
 {
   // The owner, 2026-11-30: the 18+ tellings' gunshots (battle-audio.js), on the effects bus, from the muzzle.

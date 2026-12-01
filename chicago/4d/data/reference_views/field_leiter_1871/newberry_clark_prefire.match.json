@@ -1,0 +1,53 @@
+{
+  "structure_id": "field_leiter_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/field_leiter_1871__store_1868_1871.glb",
+  "glb_sha256": "77226e5a2533fbdbc0dca88c259685dbeef9bdef8ffd061b1cca2502d287febe",
+  "camera_sha256": "98d80b5ac735928610c4698172e71cb8dfccfdcc1b9f7132860510ce27a8aa80",
+  "photo_sha256": "d129ed27e82dbe5e367303c0a309174ed43e69a7a6a17e7e4737fb91dc934af0",
+  "side_by_side": "docs/RESEARCH/photo-match/field_leiter_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Five storeys of white marble: the store-front storey of plate glass between marble columns, and four rows of round-arched windows between smooth pilasters, the State Street front to the left and the Washington Street front receding to the right, as the photograph shows them",
+      "status": "fixed"
+    },
+    {
+      "what": "The State Street front's twelve bays in three parts: the north pavilion of four, the middle of five (one behind the telegraph pole) and the corner pavilion of three",
+      "status": "fixed"
+    },
+    {
+      "what": "The balconies: three tiers across the north pavilion, one across the corner pavilion on both fronts at the third storey's sill, two at the Washington Street front's east pavilion",
+      "status": "fixed"
+    },
+    {
+      "what": "The open stone balustrade along the top of the cornice, and the low mansard behind it lit by round dormers",
+      "status": "fixed"
+    },
+    {
+      "what": "The tall mansard over the corner with a pair of arched dormers to each street, and the north and east pavilions' own mansards",
+      "status": "fixed"
+    },
+    {
+      "what": "Striped awnings over the State Street shop fronts from the north end to the corner pavilion, none at the corner",
+      "status": "fixed"
+    },
+    {
+      "what": "The pilasters' carved capitals, the window aedicules' columns and the pavilions' carved crests and pediments are drawn as plain pilasters, arch hoods and dormers",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Washington Street front's bays and balconies are seen too obliquely to count; its twenty bays are read at the State Street front's spacing and checked against the 1870 trade card",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the print is a toned monochrome",
+      "status": "not shown"
+    },
+    {
+      "what": "The flagstaff on the corner mansard is from the 1870 trade card; the photograph shows the corner's top without one (it may have been struck)",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

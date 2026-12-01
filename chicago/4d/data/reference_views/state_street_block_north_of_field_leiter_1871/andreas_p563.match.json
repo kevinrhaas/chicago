@@ -1,0 +1,49 @@
+{
+  "structure_id": "state_street_block_north_of_field_leiter_1871",
+  "view": "andreas_p563",
+  "glb": "assets/gltf/state_street_block_north_of_field_leiter_1871__store_block_1868_1871.glb",
+  "glb_sha256": "5de002bd750b78694634b2a51b032eb92e1e066e188729387c2b3d099396403b",
+  "camera_sha256": "90ecde7f1e654deff7e8ab6334e8f98818ba3d5327e999c0332700dda972f460",
+  "photo_sha256": "035511ffa5cb029b35d816665aef796761728c2a2a691a74e12991be607b0cd9",
+  "side_by_side": "docs/RESEARCH/photo-match/state_street_block_north_of_field_leiter_1871/andreas_p563-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Four storeys of brick with a heavy cornice, its top at 14.0 m, beside the store's north end, where the engraving draws it",
+      "status": "fixed"
+    },
+    {
+      "what": "Round-arched windows under arched hoods in the three upper storeys, at the floor lines the engraving draws (3.6, 7.1 and 10.0 m)",
+      "status": "fixed"
+    },
+    {
+      "what": "The dark board across the front between the second and third storeys",
+      "status": "fixed"
+    },
+    {
+      "what": "A shop front at the ground under a canvas awning sloping out over the walk",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving fits about four and a half bays into the 6.6 m its camera gives the strip (1.4 m apart); built at 1.55 m centres, about four show: the engraving's perspective is drawn, not optical",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving's awning reaches a little lower and stands on posts at the kerb; built hanging from the front to 2.0 m",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The window hoods' carving and the cornice's dark frieze are drawn as plain hoods and a bracketed cornice",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Its south wall shows in the render, which draws it alone; in the picture and the scene Field, Leiter & Co.'s taller north wall stands against it",
+      "status": "not shown"
+    },
+    {
+      "what": "The front north of the engraving's left edge, the north wall, the rear and the brick's colour (a monochrome print)",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
