@@ -1,0 +1,7 @@
+{
+  "title": "Launch page music keeps playing on phones",
+  "kind": "fix",
+  "items": [
+    "When a phone pauses the music on the first page by itself, the page starts it again, or your next tap does."
+  ]
+}

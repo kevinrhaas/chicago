@@ -215,6 +215,8 @@ if (process.argv.includes('--browser')) {
   try {
     for (const [name, viewport, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 780 }, true]]) {
       const ctx = await browser.newContext({ viewport, isMobile: phone, hasTouch: phone, serviceWorkers: 'block' });
+      // The launch music's element is made in the module; keep a handle on it for the pause check.
+      await ctx.addInitScript(() => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this instanceof HTMLAudioElement) window.__launchAudio = this; return play.call(this); }; });
       const page = await ctx.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
@@ -290,6 +292,14 @@ if (process.argv.includes('--browser')) {
       await page.locator('#music-toggle').click();
       check(await page.evaluate(() => localStorage.getItem('chicago4d.launch.music')) === 'on', `${name}: music on not remembered`);
       check(await page.locator('#music-toggle').getAttribute('aria-pressed') === 'true', `${name}: music button not pressed`);
+      // Kevin 2026-12-01: a phone pauses the page's music by itself; the page asks it back.
+      const playing = await page.waitForFunction(() => window.__launchAudio && !window.__launchAudio.paused, null, { timeout: 15000 }).then(() => true, () => false);
+      check(playing, `${name}: music did not start`);
+      if (playing) {
+        await page.evaluate(() => window.__launchAudio.pause());
+        await page.waitForTimeout(1200);
+        check(await page.evaluate(() => !window.__launchAudio.paused), `${name}: music paused by the device stayed stopped`);
+      }
       await page.locator('#music-toggle').click();
       check(await page.evaluate(() => localStorage.getItem('chicago4d.launch.music')) === 'off', `${name}: music off not remembered`);
       // T-3797, T-3849: every year carries the cloud way in; signed out, it is the waitlist, and asks for a sign-in.
