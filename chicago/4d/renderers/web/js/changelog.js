@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3501, ts: '2026-12-01T23:50:21.314Z', date: 'Dec 1, 2026, 5:50 PM CT', title: 'Launch page music keeps playing on phones', kind: 'fix',
+    items: [
+      'When a phone pauses the music on the first page by itself, the page starts it again, or your next tap does.',
+    ] },
   { v: 3500, ts: '2026-12-01T21:44:52.387Z', date: 'Dec 1, 2026, 3:44 PM CT', title: 'Mouse sensitivity is in Settings › Display for everyone', kind: 'change',
     items: [
       'The slider sits under Field of view, so it no longer needs Expert mode.',
