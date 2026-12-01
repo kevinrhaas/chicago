@@ -360,3 +360,366 @@ A | I want to go to the Fair in St. Louis, but Father says it's too hot.
 B | Half the fellows from school are going to the Fair in St. Louis this summer.
 A | Then you must ask him for both of us. He listens to you.
 B | He listens to Mother. Ask her at breakfast.
+
+# T-3553 (the owner, 2026-11-30: "To triple the number of conversations overheard on 1904", then
+# on a card, "Conversations, then stories"). Fifty-two more, weighted as above to the pairs a
+# household puts together most, and a few for two of one kind (the kind's other voice).
+
+### coat-and-mail gent+maid@evening
+A | Any letters today?
+B | Three, sir, on the hall table. And a telegram.
+A | A telegram? Why wasn't I sent for?
+B | The mistress opened it, sir. It's only your brother, coming Thursday.
+A | Only my brother. That's worse than business.
+
+### umbrella gent+maid@morning
+A | Is it going to rain, do you think?
+B | Cook says so, sir. Her knee aches.
+A | Then I'll take the umbrella. Cook's knee is never wrong.
+B | It was wrong once, sir. Last Easter.
+A | And I was soaked through. Umbrella, please.
+
+### early-train gent+maid@morning
+A | Is the carriage at the door?
+B | Not yet, sir. The coachman is still harnessing.
+A | I've a board meeting at nine. Tell him to hurry.
+B | Shall I bring your coffee to the hall, sir?
+A | Bless you. Yes, and a roll. I'll eat standing.
+
+### newspaper gent+maid@evening
+A | Where is the evening paper?
+B | Master Charles has it, sir. He's reading the baseball.
+A | The baseball! Tell him his father would like to read the news.
+B | He says the baseball is the news, sir.
+A | Tell him he may have it back after dinner.
+
+### cook-wages cook+maid
+A | The Armours' cook gets six dollars a week, I hear.
+B | Six! And you get five.
+A | Five, and a room with a window. Hers looks on a wall.
+B | Then you'll not leave us?
+A | Not for a dollar and a wall. Pass me the flour.
+
+### butcher-boy cook+maid@morning
+A | Has the butcher's boy come?
+B | He's at the area door now, flirting with Annie.
+A | Tell him if the roast is late again, I'll flirt with his master.
+B | I'll tell him. He'll run all the way back.
+A | Good. Boys should run.
+
+### kitchen-cat cook+maid
+A | Who let that cat into my kitchen?
+B | It came in with the coal, I think.
+A | It's had the cream off the top of the milk.
+B | Then it's the best-fed creature in the house.
+A | Out it goes. And shut the door after it.
+
+### pantry-mice cook+maid@evening
+A | There's mice in the pantry again.
+B | I heard them last night behind the flour bin.
+A | Tell the coachman to bring the stable cat in.
+B | The stable cat is afraid of mice. I've seen it.
+A | Then I'll catch them myself, with a broom and a prayer.
+
+### sunday-out cook+maid
+A | Where are you off to on your Sunday?
+B | Lincoln Park with my sister, and then the band.
+A | Lincoln Park! You'll be meeting a young man there, I suppose.
+B | I might. If he's there.
+A | He'll be there. They always are. Mind you're back by ten.
+
+### garden-party lady+maid@afternoon
+A | We'll have tea in the garden if the weather holds.
+B | Yes, ma'am. The small tables, or the large one?
+A | The small tables. And the Haviland cups, not the everyday.
+B | Shall I cut some roses for the tables?
+A | Yes, but not the yellow ones. Those are for my husband's room.
+
+### lady-and-maid-hat lady+maid@afternoon
+A | Which hat, do you think? The grey or the violet?
+B | The violet, ma'am. It goes with your eyes.
+A | You always say that.
+B | It always goes with your eyes, ma'am.
+A | Then the violet. And my long gloves.
+
+### lady-and-maid-callers lady+maid
+A | If Mrs. Pullman calls, I'm at home.
+B | Yes, ma'am. And if Mrs. Kimball calls?
+A | Then I'm at home, but I'm tired.
+B | And anyone else, ma'am?
+A | Anyone else, I'm out. Take their cards.
+
+### lady-and-maid-letters lady+maid@morning
+A | Post these letters on your way to the market.
+B | Yes, ma'am. All five?
+A | All five. And don't let the green one go by the afternoon mail. It's for my sister.
+B | I'll take it to the box on the corner myself.
+A | Thank you. You're a treasure.
+
+### anniversary gent+lady@evening
+A | Do you know what day it is tomorrow?
+B | Thursday.
+A | Thirty years since we were married, my dear.
+B | I know. I wanted to see if you did.
+A | I've ordered a table at the Auditorium.
+B | Then you are forgiven for everything this year.
+
+### port-arthur gent+lady fall
+A | The Japanese have the Russians shut up in Port Arthur.
+B | Is that good or bad?
+A | Good for the Japanese. Bad for anyone who lent the Czar money.
+B | Did you lend the Czar money?
+A | No, thank heaven. Only to the street railways, which is nearly as bad.
+
+### golf-club gent+lady
+A | I'm going out to the golf club Saturday.
+B | Again? You were there last Saturday.
+A | My game improves with practice.
+B | Your game has not improved in three years.
+A | Then I need three years more.
+
+### election-roosevelt gent+lady fall
+A | Roosevelt will carry the state by a hundred thousand.
+B | You said that at dinner. Twice.
+A | It bears repeating.
+B | Mrs. Kimball's husband says Judge Parker has a chance.
+A | Mrs. Kimball's husband also thought the Cubs had a chance.
+
+### children-school gent+lady
+A | George brought home his marks today.
+B | And?
+A | Excellent in Latin, poor in arithmetic.
+B | He takes after me in Latin.
+A | And after me in arithmetic, I suppose. I'll speak to him.
+
+### coachman-gossip maid+manservant@afternoon
+A | Is it true the Fields' coachman is leaving?
+B | Going to drive a motor for a doctor on the North Side.
+A | A motor! He'll break his neck.
+B | Better pay, though. And no horses to feed.
+A | Give me horses. At least they know their way home.
+
+### valentine maid+manservant winter
+A | Who sent the valentine to the kitchen? Cook found it on the table.
+B | Couldn't say.
+A | It's in your handwriting.
+B | Lots of people write like me.
+A | Not with the spelling. Cook's been laughing all morning.
+
+### harness-polish maid+manservant@morning
+A | You're up early, polishing all that brass.
+B | The master's driving to the bank. Everything must shine.
+A | You care more for those horses than for any of us.
+B | The horses never tell me to wipe my feet.
+A | That's because the horses have never seen your feet.
+
+### lake-sunday maid+manservant summer
+A | Are you going to the lake on Sunday?
+B | If the master doesn't want the carriage.
+A | There's a band at Jackson Park.
+B | Then I'll take you, if you'll have me.
+A | I'll have you if you'll wash the stable off first.
+
+### maids-ball maid+maid
+A | Are you going to the servants' ball at the hall on Saturday?
+B | If Mrs. lets me off. And if my dress is mended.
+A | I'll mend it for you. You can do my hair.
+B | It's a bargain. Is Michael going?
+A | He'd better be. He promised me three dances.
+
+### maids-mistress maid+maid@afternoon
+A | The mistress has changed her mind about the curtains again.
+B | Which ones this time?
+A | The parlor. Now she wants them green.
+B | We only put up the blue on Monday!
+A | And on Friday we'll put up the green. And next month, who knows.
+
+### maids-letters maid+maid@evening
+A | Would you write a letter for me? My hand's too shaky tonight.
+B | Of course. To your mother?
+A | To my mother. Tell her I'm well, and the work isn't hard.
+B | And is it true?
+A | The first part is. Write the second part anyway.
+
+### maids-new-girl maid+maid
+A | The new girl cried all last night.
+B | She's homesick. Just off the boat, poor thing.
+A | I cried for a month when I came.
+B | So did I. Then I stopped.
+A | Bring her to Mass with us Sunday. That'll help.
+
+### ladies-charity lady+lady@afternoon
+A | Will you take a table at the charity fair?
+B | For the hospital? Of course.
+A | We're short of ladies to sell. And of things to sell.
+B | I've three dozen pen wipers my daughter made at school.
+A | Bring them all. Somebody always buys pen wipers.
+
+### ladies-orchestra lady+lady fall
+A | Have you seen the new Orchestra Hall going up on Michigan Avenue?
+B | We drove past it yesterday. It's very grand.
+A | Mr. Thomas will have his own hall at last.
+B | And we'll have our own boxes. That's the real point.
+
+### ladies-dressmaker lady+lady
+A | My dressmaker has taken a shop on State Street.
+B | Is she still as good?
+A | Better. And twice as dear.
+B | That's what State Street does to a person.
+A | It does it to their prices, at any rate.
+
+### ladies-summer lady+lady summer
+A | Are you going to the lake country this summer?
+B | To Lake Geneva, as always. And you?
+A | My husband says we're staying in town. The business needs him.
+B | Then send the children to me for August. They'll love it.
+A | You are a saint. I'll pack them myself.
+
+### cook-and-coachman-breakfast cook+manservant@morning
+A | Your breakfast is on the back of the stove.
+B | You're a good woman.
+A | I'm a tired woman. Eat it before it's cold.
+B | Ham and eggs. You know my weakness.
+A | I know everyone's weakness in this house. That's my job.
+
+### cook-and-coachman-strike cook+manservant summer
+A | Did you hear the packing house men are out on strike?
+B | All of them. The yards are full of strikebreakers.
+A | Meat will be dear, then.
+B | Dear for us. The master won't notice.
+A | The master notices everything, when it's on his bill.
+
+### gents-steel gent+gent
+A | How's steel?
+B | Steady. The railroads are buying.
+A | And the strike talk?
+B | Talk. Only talk, I hope.
+A | Then I'll keep my shares, and my nerve.
+
+### gents-club gent+gent@evening
+A | Are you dining at the club tonight?
+B | Not tonight. My wife has guests.
+A | Escaped once again.
+B | You don't escape guests. You only postpone them.
+A | Very true. Good evening, then.
+
+### gents-cubs gent+gent summer
+A | The Cubs lost again.
+B | They always lose when I'm watching.
+A | Then stay home and let them win.
+B | And miss the only afternoon I get away from the office?
+A | Then lose with them, like a gentleman.
+
+### gents-fair gent+gent
+A | Have you been down to the Fair in St. Louis?
+B | Last month. Very fine. Not a patch on our own Fair, of course.
+A | Nothing will ever touch ninety-three.
+B | No. But the St. Louis people try hard. I'll give them that.
+
+### coachmen-wait manservant+manservant@evening
+A | Waiting for your people too?
+B | Since nine o'clock. They said the dinner would be over by eleven.
+A | Dinners are never over by eleven.
+B | My horses are asleep on their feet.
+A | So am I. Have a bit of my sandwich.
+
+### coachmen-motor manservant+manservant
+A | Did you see that motor car stop dead on Michigan Avenue?
+B | Steaming like a kettle. The chauffeur was under it for an hour.
+A | A horse never stops dead.
+B | Mine does, if there's a carrot.
+A | That's different. That's sense.
+
+### coachmen-ice manservant+manservant winter
+A | Ice on the Avenue this morning. Did your mare slip?
+B | Went down on her knees by the corner. Not hurt, thank God.
+A | I put her frost nails in last week.
+B | I'll be at the blacksmith's first thing tomorrow, then.
+
+### young-man-and-maid-shoes young_man+maid@evening
+A | Have you seen my dancing shoes?
+B | Cleaned and under your bed, sir. Where you threw them.
+A | You're a marvel.
+B | Mind you don't scuff them on the stairs this time.
+A | I'll float down the stairs like a feather.
+
+### young-man-and-maid-exam young_man+maid
+A | I've an examination tomorrow and I haven't opened the book.
+B | Then open it now, sir, and I'll bring you some coffee.
+A | Strong coffee, please. Very strong.
+B | Cook says it'll keep you up all night.
+A | That's exactly the idea.
+
+### young-man-and-gent gent+young_man@evening
+A | Your mother tells me you were out until two.
+B | It was a dance, Father. At the Washington Park Club.
+A | Dances end at midnight.
+B | This one went on a little.
+A | Then this week you'll go on a little at the office. Eight sharp.
+
+### young-man-and-gent-college gent+young_man
+A | Have you decided? Yale or Princeton?
+B | I was thinking of the university here, Father.
+A | The University of Chicago? Rockefeller's school?
+B | It's very good, sir. And it's close to home.
+A | Close to home. Ha. Close to your young lady, you mean.
+
+### young-ladies-hats young_lady+young_lady
+A | Have you seen the new hats at Field's?
+B | I saw them yesterday. Feathers everywhere.
+A | Mother says they look like birds' nests.
+B | Mothers always say that.
+A | I'm going to buy one anyway. With my birthday money.
+
+### young-ladies-letters young_lady+young_lady@afternoon
+A | Did he write to you?
+B | Twice this week. From Yale.
+A | What does he say?
+B | That he misses me. And that the food is terrible.
+A | That's what they all say.
+
+### young-men-auto young_man+young_man
+A | My uncle has bought a motor car.
+B | What kind?
+A | A Winton. Red, with brass lamps.
+B | Will he let you drive it?
+A | Not yet. But I'm working on him.
+
+### young-men-football young_man+young_man fall
+A | Are you going to the game Saturday? Chicago and Michigan.
+B | Wouldn't miss it. Stagg's men will beat them this time.
+A | You said that last year.
+B | This year we have a team. Last year we had hope.
+
+### young-lady-and-mother-piano young_lady+lady
+A | Must I practice the piano today, Mother?
+B | An hour, as always.
+A | But the Ellis girls are going skating.
+B | Then practice quickly, and you may skate after.
+A | Practice quickly? That's not how music works, Mother.
+
+### young-lady-and-father gent+young_lady
+A | You look very fine tonight.
+B | Thank you, Father. It's the new dress.
+A | It's the girl inside the new dress.
+B | You're only saying that so I'll forgive you for the bicycle.
+A | Is it working?
+
+### lady-and-coachman lady+manservant@afternoon
+A | Drive me to Field's, then to the dressmaker's.
+B | Yes, ma'am. The usual way, by Michigan Avenue?
+A | Yes, and slowly past the Kimballs'. I want to see their new porch.
+B | Very good, ma'am. Slowly past the Kimballs'.
+
+### cook-and-lady-menu cook+lady@morning
+A | What will you have for luncheon, ma'am?
+B | Something light. A clear soup and a salad.
+A | And for the young gentlemen?
+B | Oh, they'll want meat. They always want meat.
+A | Then a cutlet for them, and the soup for you.
+
+### gent-and-cook-birthday cook+gent
+A | A cake for Miss Mary's birthday, sir. Will you want to see it?
+B | Is it chocolate?
+A | Chocolate, with sugar roses. Eight of them, one for every year.
+B | Then hide it from me until dinner, or there'll be seven.

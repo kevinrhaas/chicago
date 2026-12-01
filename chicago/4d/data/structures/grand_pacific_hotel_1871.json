@@ -1,0 +1,1504 @@
+{
+ "id": "grand_pacific_hotel_1871",
+ "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "hotel_under_construction",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The Pacific Hotel Company's hotel, W. W. Boyington architect, 'risen to its full stature' and roofed in October 1871, not yet opened (Andreas vol. 2, p. 510)."
+ },
+ "built": {
+  "value": 1871,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Begun after July 1870; standing at full height under its roof in October 1871 (Andreas vol. 2, p. 510)."
+ },
+ "research_note": "THE GRAND PACIFIC HOTEL, built by T-3920 for the 1871 scene: the Pacific Hotel Company's hotel on the whole block bounded by Clark, Jackson, LaSalle and Quincy Streets, 'six stories in height, built in the modern Italian style, with four grand entrances', W. W. Boyington architect; in October 1871 it 'had risen to its full stature, and was protected by a substantial covering', and on the 9th it burned, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510). No picture of it finished is known; it is built from the text and from the C. R. Clark album's three photographs of its ruins (the Newberry).",
+ "phases": [
+  {
+   "id": "hotel_shell_1871",
+   "documented_range": {
+    "from": "1871-09-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "At full height under its roof 'in October, 1871' (Andreas vol. 2, p. 510); the range opens a month earlier, when it is taken to have been roofed, which is reconstructed. Burned 9 October 1871."
+   },
+   "position": {
+    "utm_e": 447548.5,
+    "utm_n": 4636449.2,
+    "rotation_deg": 359.4,
+    "symbolic_location": "The block bounded by Clark, Jackson, LaSalle and Quincy Streets.",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "The whole block, from the building lines of the four streets Andreas names. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 475.8 N -946.6.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      99.0,
+      0
+     ],
+     [
+      99.0,
+      49.0
+     ],
+     [
+      0,
+      49.0
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "The whole block between the four streets' building lines on the 1870 plan (99.0 by 49.0 m), the walls between the pavilions set 0.7 m back; the light courts inside it are not built."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "tint": {
+       "stone_wall": [
+        0.93,
+        0.9,
+        0.84
+       ]
+      },
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2",
+        "newberry_clark_fire_grand_pacific_ruins"
+       ],
+       "note": "Burned on 9 October 1871 before it opened, leaving 'an imposing and beautiful ruin' (Andreas vol. 2, p. 510), its walls and pavilions standing, as the Clark album's photographs show them."
+      },
+      "blocks": [
+       {
+        "name": "the hotel",
+        "box": [
+         0.7,
+         0.7,
+         98.3,
+         48.3
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 24,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 24,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 12,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 12,
+           "margin": 2.2
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         }
+        },
+        "confidence": "inferred",
+        "note": "Six storeys of stone in the 'modern Italian style' (Andreas vol. 2, p. 510): a ground storey of round arches on stone piers, the storeys over it in segmental-headed windows under hoods, under a bracketed cornice, as the Clark album's photographs of the ruins show the walls. The storey heights are reconstructed, bounded by the ruins' proportions."
+       },
+       {
+        "name": "the Clark Street pavilion",
+        "box": [
+         98.1,
+         18.5,
+         99.0,
+         30.5
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7,
+         4.2
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "E": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": "none",
+         "N": "none",
+         "E": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.8,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+       },
+       {
+        "name": "the LaSalle Street pavilion",
+        "box": [
+         0.0,
+         18.5,
+         0.9,
+         30.5
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7,
+         4.2
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "W": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": "none",
+         "N": "none",
+         "E": "none",
+         "W": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.8,
+            "hood": "arch"
+           }
+          ]
+         }
+        },
+        "confidence": "inferred",
+        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+       },
+       {
+        "name": "the Jackson Street pavilion",
+        "box": [
+         42.5,
+         0.0,
+         56.5,
+         0.9
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7,
+         4.2
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.8,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": "none",
+         "E": "none",
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+       },
+       {
+        "name": "the Quincy Street pavilion",
+        "box": [
+         42.5,
+         48.1,
+         56.5,
+         49.0
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7,
+         4.2
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": "none",
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "round",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.8,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": "none",
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "note": "A middle pavilion with one of the 'four grand entrances' (Andreas vol. 2, p. 510), breaking forward and rising a storey over the cornice into a mansard, as the ruins' photographs show the pavilions standing above the walls; its mansard is reconstructed."
+       },
+       {
+        "name": "the south-east corner",
+        "box": [
+         89.5,
+         0.0,
+         99.0,
+         9.5
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          },
+          "E": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "N": "none",
+         "E": {
+          "bays": {
+           "n": 2,
+           "margin": 2.4
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+       },
+       {
+        "name": "the south-west corner",
+        "box": [
+         0.0,
+         0.0,
+         9.5,
+         9.5
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          },
+          "W": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "N": "none",
+         "E": "none",
+         "W": {
+          "bays": {
+           "n": 2,
+           "margin": 2.4
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         }
+        },
+        "confidence": "inferred",
+        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+       },
+       {
+        "name": "the north-east corner",
+        "box": [
+         89.5,
+         39.5,
+         99.0,
+         49.0
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          },
+          "E": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": "none",
+         "N": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 2,
+           "margin": 2.4
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "W": "none"
+        },
+        "confidence": "inferred",
+        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+       },
+       {
+        "name": "the north-west corner",
+        "box": [
+         0.0,
+         39.5,
+         9.5,
+         49.0
+        ],
+        "storeys": [
+         6.0,
+         4.6,
+         4.3,
+         4.1,
+         3.9,
+         3.7
+        ],
+        "wall": "limestone",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.1,
+         "brackets": 0.9
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 4.4,
+         "inset": 0.5,
+         "run": 1.4,
+         "curve": 0.12,
+         "covering": "slate",
+         "dormers": {
+          "N": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          },
+          "W": {
+           "kind": "arched",
+           "w": 1.3,
+           "h": 2.0
+          }
+         }
+        },
+        "faces": {
+         "S": "none",
+         "N": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         },
+         "E": "none",
+         "W": {
+          "bays": {
+           "n": 2,
+           "margin": 2.4
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 3.0,
+            "h": 5.0,
+            "sill": 0.3,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.8,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.6,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.4,
+            "sill": 0.9,
+            "hood": "segment"
+           },
+           {
+            "kind": "segment",
+            "w": 1.25,
+            "h": 2.2,
+            "sill": 0.9,
+            "hood": "segment"
+           }
+          ]
+         }
+        },
+        "confidence": "inferred",
+        "note": "A corner pavilion breaking forward under its own mansard; the photographs of the ruins show the corners carried up past the main cornice. Its mansard is reconstructed."
+       }
+      ],
+      "porches": [
+       {
+        "block": 1,
+        "face": "E",
+        "s0": 3.5,
+        "s1": 8.5,
+        "h": 6.2,
+        "depth": 2.6,
+        "columns": 4,
+        "balcony": true,
+        "confidence": "reconstructed"
+       },
+       {
+        "block": 2,
+        "face": "W",
+        "s0": 3.5,
+        "s1": 8.5,
+        "h": 6.2,
+        "depth": 2.6,
+        "columns": 4,
+        "balcony": true,
+        "confidence": "reconstructed"
+       },
+       {
+        "block": 3,
+        "face": "S",
+        "s0": 4.5,
+        "s1": 9.5,
+        "h": 6.2,
+        "depth": 2.6,
+        "columns": 4,
+        "balcony": true,
+        "confidence": "reconstructed"
+       },
+       {
+        "block": 4,
+        "face": "N",
+        "s0": 4.5,
+        "s1": 9.5,
+        "h": 6.2,
+        "depth": 2.6,
+        "columns": 4,
+        "balcony": true,
+        "confidence": "reconstructed"
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         20.0,
+         12.0
+        ],
+        "z0": 26.6,
+        "h": 3.2,
+        "w": 1.4,
+        "d": 0.9,
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         20.0,
+         37.0
+        ],
+        "z0": 26.6,
+        "h": 3.2,
+        "w": 1.4,
+        "d": 0.9,
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         79.0,
+         12.0
+        ],
+        "z0": 26.6,
+        "h": 3.2,
+        "w": 1.4,
+        "d": 0.9,
+        "confidence": "reconstructed"
+       },
+       {
+        "at": [
+         79.0,
+         37.0
+        ],
+        "z0": 26.6,
+        "h": 3.2,
+        "w": 1.4,
+        "d": 0.9,
+        "confidence": "reconstructed"
+       }
+      ],
+      "note": "The hotel as the text gives it, six storeys in the modern Italian style with four grand entrances over the whole block, and as the Clark album's three photographs of its ruins show its walls: the arcaded ground storey, the hooded segmental windows, the pavilions carried up past the cornice. No picture of it finished is known; it stands roofed and empty, 'protected by a substantial covering', as it did on 8 October 1871."
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2",
+      "newberry_clark_fire_grand_pacific_ruins"
+     ],
+     "note": "The masses, storeys and openings from the text and the photographs of the ruins; the pavilions' mansards, the porches and the chimneys reconstructed."
+    },
+    "wall_material": {
+     "value": "Stone",
+     "confidence": "inferred",
+     "sources": [
+      "newberry_clark_fire_grand_pacific_ruins"
+     ],
+     "note": "Pale dressed stone walls in the photographs of the ruins; the stone is not named in the text read.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3920 (2026-11-30): the unopened Grand Pacific Hotel stands in the 1871 scene on the landmark_1871 archetype."
+  }
+ ]
+}

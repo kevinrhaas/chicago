@@ -1,0 +1,332 @@
+{
+  "id": "washington_street_block_east_of_field_leiter_1871",
+  "phase": "block_1868_1871",
+  "name": "Brick block east of Field, Leiter & Co., Washington Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: 2 of the pictures on the Images tab show it.",
+    "pictures": [
+      "andreas_1885_v2_downtown_plates",
+      "newberry_clark_prefire_field_leiter"
+    ]
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_downtown_plates",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing beside the landmark in the picture of it, which shows the buildings of 1868-1871; burned 9 October 1871 with the whole district (Andreas vol. 2). When it was built is not known; the range opens with Field, Leiter & Co.'s store beside it."
+  },
+  "change_note": "Built T-3924 (2026-11-30): the next front east of Field, Leiter & Co. on Washington Street stands in the 1871 scene on the landmark_1871 archetype.",
+  "placement": {
+    "local_e": 887.183,
+    "local_n": -384.382,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2_downtown_plates",
+      "newberry_clark_prefire_field_leiter",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the north building line of Washington Street, against Field, Leiter & Co.'s east wall, where both pictures show it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 887.18 N -384.38. IT LAPS THE 1835 PLAT'S WASHINGTON STREET BY 1.58 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3924; tools/corridor_intrusion_baseline.json `refused`): the corridor is derived from the 1835 street control, and the two tracings disagree by about 1.6 m here; moving the block 1.6 m north would set it back from Field, Leiter & Co.'s front, which the pictures show continuous with it.",
+    "symbolic_location": "North side of Washington Street between State Street and Wabash Avenue, next east of Field, Leiter & Co.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        18.0,
+        0
+      ],
+      [
+        18.0,
+        25.0
+      ],
+      [
+        0,
+        25.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_downtown_plates",
+      "newberry_clark_prefire_field_leiter"
+    ],
+    "note": "The front's 18 m (the photograph shows it at least 10 m long, from behind the first telegraph pole to the second) and its 25 m depth are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "attested",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "In the burnt district, beside Field, Leiter & Co., which burned before daylight on 9 October 1871 (Andreas vol. 2). That its brick walls stood is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "the block",
+            "box": [
+              0,
+              0,
+              18.0,
+              25.0
+            ],
+            "storeys": [
+              3.9,
+              3.0,
+              2.9
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1,
+              2
+            ],
+            "water_table": 0.25,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.6,
+              "brackets": 0.9
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    2.25,
+                    6.75,
+                    11.25,
+                    15.75
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 3.2,
+                    "h": 3.0,
+                    "sill": 0.15,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 1.9,
+                    "sill": 0.5,
+                    "hood": "cornice",
+                    "bays": {
+                      "at": [
+                        0.9,
+                        2.7,
+                        4.5,
+                        6.300000000000001,
+                        8.1,
+                        9.9,
+                        11.700000000000001,
+                        13.5,
+                        15.3,
+                        17.099999999999998
+                      ]
+                    },
+                    "depth": 0.15
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.35,
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        0.9,
+                        2.7,
+                        4.5,
+                        6.300000000000001,
+                        8.1,
+                        9.9,
+                        11.700000000000001,
+                        13.5,
+                        15.3,
+                        17.099999999999998
+                      ]
+                    },
+                    "depth": 0.15
+                  }
+                ]
+              },
+              "E": "blank",
+              "N": "blank",
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_downtown_plates",
+              "newberry_clark_prefire_field_leiter"
+            ],
+            "note": "The Washington Street front next east of Field, Leiter & Co., a brick block much lower than the store, its cornice under 10 m: Andreas's engraving draws it at its right edge with a row of round-headed windows under the cornice and a lettered board across the front below them, and the Clark album's photograph shows the same front beyond the telegraph poles, its cornice at about 9 m. Its storeys below the top one and its ground storey are reconstructed (hidden behind the board and the poles)."
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              3.6,
+              -0.12,
+              17.6,
+              0.0
+            ],
+            "z": [
+              6.7,
+              7.45
+            ],
+            "material": "wood_white",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_downtown_plates"
+            ],
+            "note": "The board across the front under the top storey's windows, as the engraving draws it; its lettering is not legible there, and its paint is reconstructed."
+          }
+        ],
+        "note": "Read off the right edge of Andreas's engraving of Field, Leiter & Co. (vol. 2, p. 563) and of the Clark album's photograph of the store (the Newberry), both cameras solved in data/reference_views/field_leiter_1871/ and moved into this building's frame. The two disagree on the cornice by about 1.5 m (10.4 m in the engraving, 8.9 m in the photograph); it is built between, at 9.9 m. Its length along Washington Street is reconstructed.",
+        "sources": [
+          "andreas_1885_v2_downtown_plates",
+          "newberry_clark_prefire_field_leiter"
+        ]
+      },
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_downtown_plates",
+        "newberry_clark_prefire_field_leiter"
+      ],
+      "note": "Its height, top storey, cornice and board from the engraving and the photograph; the lower storeys reconstructed."
+    },
+    "wall_material": {
+      "value": "Brick",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_downtown_plates"
+      ],
+      "note": "Drawn in hatched coursed walling in the engraving; its colour is reconstructed.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_downtown_plates",
+        "newberry_clark_prefire_field_leiter"
+      ],
+      "note": "A low business block on Washington Street off State, its front lettered; its use is inferred from the street, not stated."
+    },
+    "land_owner": {
+      "value": "The ground was entered by John Baptist Baubian, 28 May 1835",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome. THE MARGIN IS 48 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_downtown_plates",
+      "citation": "Wood engravings in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885): 'Tribune Building' and its ruins, p. 492; 'Palmer House' (the first, of 1870), p. 509; 'Potter Palmer Building' (Field, Leiter & Co.'s store, so indexed), p. 563.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "each building's fronts, storeys, bays, arches, pavilions, roofs and entrances",
+        "the fronts' proportions, as drawn",
+        "that the Tribune building's walls stood after the fire"
+      ],
+      "what_it_does_not_supply": [
+        "measured sizes",
+        "the walls the draughtsman did not draw",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "newberry_clark_prefire_field_leiter",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago pre-fire: Field Leiter & Co.', mounted photograph in the C. R. Clark photograph book of Chicago before and after the fire of 1871 ([1860-1869], the Library's date). The Newberry Library, Chicago, Midwest MS Clark, Box 1, Folder 104; digital item NL111HKB.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the store's storeys (ground plus four) and their heights through the solved camera",
+        "the State Street front's twelve bays, its round-arched windows between smooth marble pilasters, the cornice, balustrade and mansard with round dormers",
+        "the corner and Washington Street pavilions, the balconies and the flagstaff"
+      ],
+      "what_it_does_not_supply": [
+        "the rear walls and the north end of the State Street front past the frame",
+        "colour (it is a monochrome print; the marble is attested in text)"
+      ]
+    }
+  ],
+  "research_note": "BRICK BLOCK EAST OF FIELD, LEITER & CO., built by T-3924 for the 1871 scene: the next front east of Field, Leiter & Co. on the north side of Washington Street between State and Wabash, a brick block of three storeys much lower than the store, drawn at the right edge of Andreas's engraving of the store (vol. 2, p. 563) and seen beyond the telegraph poles in the C. R. Clark album's photograph of it (the Newberry). Its name and occupants are not tied: the directory's numbers on this face are spread evenly in data/context/1871/directory_fronts.json, which does not reach a firm to this lot.",
+  "research_doc": "",
+  "review_required": false
+}

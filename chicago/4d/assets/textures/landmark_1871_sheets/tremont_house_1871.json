@@ -1,0 +1,34 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/tremont_house_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "tremont_house_1871.jpg",
+ "px": [
+  2048,
+  512
+ ],
+ "boards": {
+  "beers": [
+   0.217041,
+   0.008789,
+   0.52124,
+   0.09668
+  ],
+  "emerson": [
+   0.525635,
+   0.008789,
+   0.829834,
+   0.09668
+  ],
+  "michigan_central": [
+   0.002197,
+   0.493164,
+   0.435303,
+   0.581055
+  ],
+  "us_flag": [
+   0.002197,
+   0.008789,
+   0.212646,
+   0.475586
+  ]
+ }
+}

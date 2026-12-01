@@ -1,0 +1,53 @@
+{
+  "structure_id": "state_street_block_north_of_palmer_house_1871",
+  "view": "andreas_p509",
+  "glb": "assets/gltf/state_street_block_north_of_palmer_house_1871__block_1868_1871.glb",
+  "glb_sha256": "ce304e3f0f7c1b8ab474c0076b25caeb3a52fd16f70df1b6f67b2e760b2b3e88",
+  "camera_sha256": "486acd08c2130631bf2fafe00525a13b739e28da771b02e0ac158b4b22055e7c",
+  "photo_sha256": "f677d336429b6d8fdbdc81839893391cdccaea707d5c1bd179a2a79f406265d1",
+  "side_by_side": "docs/RESEARCH/photo-match/state_street_block_north_of_palmer_house_1871/andreas_p509-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Three storeys against the hotel's north wall on State Street, the eaves at 10.5 m, the shop fronts' cornice at 4.1-4.9 m, where the engraving draws them",
+      "status": "fixed"
+    },
+    {
+      "what": "The two upper storeys in plain square-headed windows at 1.98 m centres, the first 2.9 m from the hotel: six drawn between the hotel and the pole, six built there",
+      "status": "fixed"
+    },
+    {
+      "what": "The small iron railings under the three nearest top-storey windows",
+      "status": "fixed"
+    },
+    {
+      "what": "A pitched slate roof over the front with three tall chimney stacks standing out of it, the farthest the largest, where the engraving draws them",
+      "status": "fixed"
+    },
+    {
+      "what": "Shop fronts at the ground, the second from the hotel under a long canvas awning",
+      "status": "fixed"
+    },
+    {
+      "what": "The roof's top runs level in the engraving to its right edge; built with its ridge along the street, it falls about 0.5 m toward the far end in the render's perspective",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving's awning slopes a little further down toward the kerb; built to 2.15 m at its valance",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The engraving hatches the nearer half of the front more heavily than the farther; read as shading, the front is built one colour",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Its south wall and gable show in the render, which draws it alone; in the picture and the scene the Palmer House stands against them",
+      "status": "not shown"
+    },
+    {
+      "what": "The front past the telegraph pole, the Adams Street end, the rear and the walls' colour (a monochrome print)",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

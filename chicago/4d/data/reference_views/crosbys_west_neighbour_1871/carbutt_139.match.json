@@ -1,0 +1,37 @@
+{
+  "structure_id": "crosbys_west_neighbour_1871",
+  "view": "carbutt_139",
+  "glb": "assets/gltf/crosbys_west_neighbour_1871__block_1865_1871.glb",
+  "glb_sha256": "2c8fb8bee89235bd03489b821e76fcbc164f5b6fbc74b033b2d23d3e06d183f5",
+  "camera_sha256": "d3a44b8c5e9f29116b57a7fea7db74ba24458481287f2a2dce0da2a9b3392593",
+  "photo_sha256": "f54a7c0b010db2510c0f59d2e0fa6fe69ef92f7c1d21567b67c6d38471c4d6a3",
+  "side_by_side": "docs/RESEARCH/photo-match/crosbys_west_neighbour_1871/carbutt_139-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front's nine bays between the opera house's west wall and the block's west end, five storeys, the segment-headed windows of the second to fourth storeys and the round-headed top storey, as the stereograph shows them",
+      "status": "fixed"
+    },
+    {
+      "what": "The windows widened to the picture's (1.25 m), the top storey raised so the wall head meets the cornice line at 18.9 m, and the round-headed doorway at the west end of the ground storey",
+      "status": "fixed"
+    },
+    {
+      "what": "The console blocks under the cornice and the two chimneys over the roof, from the picture",
+      "status": "fixed"
+    },
+    {
+      "what": "The pale name board over the ground storey (its lettering, '...ROWS & SAGE', cut by the card's edge and not read in full) is built as a blank board",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The cornice's scroll brackets are drawn as plain blocks of the same size and spacing",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The opera house itself and the corner building at State Street are other records; the corner lot between this block and Dearborn Street is not in the picture",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

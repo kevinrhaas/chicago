@@ -1,0 +1,17 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "new-in-chicago-grades-3-5",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] New in Chicago.\n\n[short pause] It is your first morning in a brand new town. Less than two years ago it had only twenty-eight men who could vote. This summer it has two newspapers, a land office, and more strangers than beds. [short pause] You are one of them.\n\n[short pause] There are five stops, from the forks of the river to South Water Street. [short pause] You will find a landmark to steer by, the old mail corner, the store everyone uses, a map of the town, and a bed for tonight, if you can get one. The inns were always full. [short pause] Full meant three people in a bed.",
+    "stop:arrival": "[measured] Start outside the Sauganash inn. [short pause] Juliette Kinzie remembered it as a white two-story house with blue shutters. A history book calls it the nicest inn the city had. It says its owner, Mark Beaubien, with his happy fiddle, was the most popular host in town. [short pause] Every new person learns this corner first.",
+    "stop:mail-corner": "[measured] This is the old mail corner. [short pause] John Hogan became the postmaster in 1832. He handed out letters in a small room walled off inside his log store. The post office moved in about July 1834. [short pause] Now Hogan's ad says his store is one door down from the post office. [short pause] Ask for your letters there, not here.",
+    "stop:store": "[measured] At Peck's store, on South Water and LaSalle Streets, find a place to buy supplies. [short pause] It was the town's first two-story wooden building. It was built of black walnut boards brought from Detroit by boat. His ads list cloth, tools, food, dishes, boots, shoes and hats. [short pause] Upstairs, Peck gave a young minister named Jeremiah Porter a place to live and study.",
+    "stop:newspaper": "[measured] This building is where the Democrat newspaper first had its office. [short pause] By May 1835 it was printed over a hardware store. That spring the paper had an ad for printed maps of the town. [short pause] You could buy them at the paper's office.",
+    "stop:lodging": "[measured] End at Brown's boarding house. [short pause] A history book says Mrs Rufus Brown ran a boarding house. Her log house stood behind Peck's store, which you passed a block ago. The book says the inns were always full. [short pause] Full meant three in a bed sometimes, with more people sleeping on the floor. [short pause] A spot on the floor counts as a bed.",
+    "ending:settled-by-cost": "[measured] Your route note ends with a weekly room behind Peck's store. You picked cost. [short pause] You may share the floor, but you have an address in the fastest-growing town in the West.",
+    "ending:settled-by-convenience": "[measured] Your route note ends with a bed a few steps from the stores. You picked being close, and tomorrow starts near everything.",
+    "ending:finding-your-feet": "[measured] You have a few names and corners to put together. Every early settler in this town started right here: new, muddy and looking for a bed."
+  }
+}
