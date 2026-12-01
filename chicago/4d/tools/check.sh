@@ -351,6 +351,8 @@ step "Settings lays out Display, Machine, Performance with Auto, Sound, Units an
   node tools/test_settings_app.mjs
 step "The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)" \
   node tools/test_sound_keys.mjs
+step "The map's ring: the heading pill on the face's rim, every key in a slot hugging the face in the visitor's order, a second orbit when the first is full, Sound on it, a context key hidden or dimmed, words in both languages (T-3939)" \
+  node tools/test_instrument_ring.mjs
 step "Recorded audio: era isolation, terrain water types, silent defaults, bounded memory, stale requests, mute and hidden-tab cleanup (T-3532)" \
   node tools/test_sound.mjs
 step "Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)" \

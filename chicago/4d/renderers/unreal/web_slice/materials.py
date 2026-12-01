@@ -65,6 +65,10 @@ def make_master(name, blend, two_sided, shading=None):
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         return unreal.load_asset(path)
     m = tools.create_asset(name, MASTER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    # The figures are skeletal meshes with face morphs: without these usages a game
+    # build draws them with the default grey material.
+    m.set_editor_property('used_with_skeletal_mesh', True)
+    m.set_editor_property('used_with_morph_targets', True)
     m.set_editor_property('blend_mode', blend)
     m.set_editor_property('two_sided', two_sided)
     if blend == unreal.BlendMode.BLEND_MASKED:
