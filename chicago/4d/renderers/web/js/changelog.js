@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 3481, ts: '2026-12-01T15:31:50.673Z', date: 'Dec 1, 2026, 9:31 AM CT', title: 'A class sets its students\' reading age', kind: 'feature',
+    items: [
+      'A student in a class reads at the class\'s grade: jaunts, cards and their age tabs stop there.',
+      'Students in a class never see the 18+ jaunts. Settings shows the ages the class set.',
+    ] },
+  { v: 3480, ts: '2026-12-01T15:31:50.673Z', date: 'Dec 1, 2026, 9:31 AM CT', title: 'Classes are for approved teachers', kind: 'feature',
+    items: [
+      'Making a class now needs a teacher the 4D Chicago team approves.',
+      'Educators ask to teach from Your classes or the educators page\'s Request teacher access.',
+      'Admins approve or turn down requests from the launch page\'s Admin sheet.',
+    ] },
+  { v: 3479, ts: '2026-12-01T15:31:50.673Z', date: 'Dec 1, 2026, 9:31 AM CT', title: 'Lead your class through town', kind: 'feature',
+    items: [
+      'Teachers can bring the class to where they stand. Students with Go with my teacher on are taken there.',
+      'Students can turn on Walk with my class to see classmates in town, shown by first name.',
+      'Nothing is sent until a teacher or student turns it on, and there is no chat.',
+    ] },
   { v: 3478, ts: '2026-12-01T15:21:55.991Z', date: 'Dec 1, 2026, 9:21 AM CT', title: 'People climb stairs smoothly', kind: 'fix',
     items: [
       'On 22 of Prairie Avenue\'s front stoops, people no longer turn round and bob at each step going up or down.',
