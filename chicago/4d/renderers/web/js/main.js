@@ -110,6 +110,7 @@ import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
+import { mountRing } from './instrument-ring.js';
 import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
@@ -1923,6 +1924,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    closingLeft: () => api.jaunts?.closingLeft?.() ?? null, // T-3923: the closing music's cue
     // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
     roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
@@ -2003,6 +2005,7 @@ function paintSoundToggle() {
     soundToggle.setAttribute('aria-label', on ? 'Mute audio' : 'Enable audio');
     soundToggle.title = on ? 'Mute audio' : 'Enable audio';
   }
+  api.ring?.paint({ sound: !isMuted(current, MUTE_KEYS.all), music: !isMuted(current, MUTE_KEYS.music) && !isMuted(current, MUTE_KEYS.all) });
   for (const k of muteKeys) {
     const muted = isMuted(current, k.key);
     k.el.setAttribute('aria-pressed', String(muted));
@@ -5256,6 +5259,9 @@ async function boot() {
         navigation.setCompassVisible(value);
       } else if (key === 'bugKey') {
         api.bugKey?.setShown(value);
+        api.ring?.apply(hud.settings.ring, value);
+      } else if (key === 'ring') {
+        api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
       } else if (key === 'overviewMap') {
@@ -7464,6 +7470,8 @@ async function boot() {
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
   let jauntEntering = false;
+  // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
+  let jauntClosingLeft = () => null;
   // T-1256: a saved outing is offered back once, the first time the Jaunts menu opens in
   // this visit, and never over an outing already under way.
   let jauntRestoreTried = false;
@@ -7635,8 +7643,6 @@ async function boot() {
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         modeNote: (jaunt) => jauntWay(jaunt).note,
         license, narration,
-        // The owner, 2026-11-15: the adults-only jaunts, listed only once Move › Adults-only jaunts is on.
-        allowAdults: () => hud.adultJaunts === true,
         estimate: menuEstimate });
       const actions = Object.fromEntries(['next', 'prev', 'jump', 'end', 'menu', 'choose', 'revise', 'retry', 'detail', 'returnFromDetail', 'setMode', 'straight', 'resumeRide', 'dismissContext', 'replay', 'kindle', 'skip', 'finish'].map(name => [name, (...args) => {
         // T-3578: Next, Previous and End are the visitor moving on: the voice still speaking stops
@@ -7664,6 +7670,16 @@ async function boot() {
         flying: () => travel.state?.phase === 'gliding',
         hold: () => !!jauntPanel?.holding, // T-3671 (WCAG 2.2.1): a visitor still at the scene keeps it
         finish: () => jauntRuntime?.finish() });
+      // The owner, 2026-11-30: the closing music comes in under the last words, so the score
+      // needs how long they have left: the ending's voice while it plays, else the scene's clock.
+      jauntClosingLeft = () => {
+        const outing = jauntRuntime?.state;
+        if (outing?.phase !== 'closing' || !outing.outcome) return null;
+        const spoken = narration.position(outing.jaunt, 'ending', outing.outcome.id);
+        if (spoken?.done) return 0;
+        if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
+        return closingClock.left();
+      };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
@@ -7884,6 +7900,7 @@ async function boot() {
   }
   api.warmJaunts = () => warmJauntsSoon(); // T-3694: called once the town is ready
   api.jaunts = { catalog: null, get state() { return jauntRuntime?.state ?? null; },
+    closingLeft: () => jauntClosingLeft(),
     modeFor: (jaunt) => jauntWay(jaunt),
     async daybook() { await ensureJaunts(); return jauntPreview.daybook(); },
     async start(id, options) { try { return (await ensureJaunts()).start(id, options); } catch (error) { jauntError(error); return false; } },
@@ -8934,6 +8951,18 @@ async function boot() {
   });
   api.bugKey = mountBugKey({ doc: document, reports: bugs, capture: bugShot, steps: () => blackbox.box,
     shown: hud.settings.bugKey !== false });
+  // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
+  // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
+  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+    act: (id, app) => {
+      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
+      else if (app && navigatorUi?.has?.(app)) {
+        if (navigatorUi.app === app && navigatorUi.level > 0) navigatorUi.close();
+        else void navigatorUi.select(app, { focus: true });
+      }
+    } });
+  paintSoundToggle();
   // Use the usual arrival gate. Scene coverage and collision checks reject stale views;
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
