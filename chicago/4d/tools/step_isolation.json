@@ -6382,6 +6382,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_expression.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_fight.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6547,6 +6551,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_rounds.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_scalp_coverage.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
