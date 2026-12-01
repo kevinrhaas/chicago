@@ -1923,6 +1923,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    closingLeft: () => api.jaunts?.closingLeft?.() ?? null, // T-3923: the closing music's cue
     // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
     roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
@@ -7464,6 +7465,8 @@ async function boot() {
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
   let jauntEntering = false;
+  // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
+  let jauntClosingLeft = () => null;
   // T-1256: a saved outing is offered back once, the first time the Jaunts menu opens in
   // this visit, and never over an outing already under way.
   let jauntRestoreTried = false;
@@ -7664,6 +7667,16 @@ async function boot() {
         flying: () => travel.state?.phase === 'gliding',
         hold: () => !!jauntPanel?.holding, // T-3671 (WCAG 2.2.1): a visitor still at the scene keeps it
         finish: () => jauntRuntime?.finish() });
+      // The owner, 2026-11-30: the closing music comes in under the last words, so the score
+      // needs how long they have left: the ending's voice while it plays, else the scene's clock.
+      jauntClosingLeft = () => {
+        const outing = jauntRuntime?.state;
+        if (outing?.phase !== 'closing' || !outing.outcome) return null;
+        const spoken = narration.position(outing.jaunt, 'ending', outing.outcome.id);
+        if (spoken?.done) return 0;
+        if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
+        return closingClock.left();
+      };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
@@ -7884,6 +7897,7 @@ async function boot() {
   }
   api.warmJaunts = () => warmJauntsSoon(); // T-3694: called once the town is ready
   api.jaunts = { catalog: null, get state() { return jauntRuntime?.state ?? null; },
+    closingLeft: () => jauntClosingLeft(),
     modeFor: (jaunt) => jauntWay(jaunt),
     async daybook() { await ensureJaunts(); return jauntPreview.daybook(); },
     async start(id, options) { try { return (await ensureJaunts()).start(id, options); } catch (error) { jauntError(error); return false; } },

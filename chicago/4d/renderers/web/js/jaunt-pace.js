@@ -112,7 +112,12 @@ export function createClosingClock({ now = () => Date.now() / 1000, voice, flyin
     closed = true; finish();
     return true;
   }
-  return { update, tick, get active() { return !!key && !closed; } };
+  /** T-3923: seconds until the scene's words are done (the voice's end, else its reading time). */
+  function left() {
+    if (!key || closed) return null;
+    return voice.playing() ? null : Math.max(0, (doneAt ?? began + read) - now());
+  }
+  return { update, tick, left, get active() { return !!key && !closed; } };
 }
 
 /**
