@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1348,
+  "count": 1349,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -86528,6 +86528,50 @@
       "work_refs": [
         "T-3871",
         "T-3915"
+      ]
+    },
+    {
+      "id": "L-photo-template-3931",
+      "title": "Supplied photo templates as personal and local preview appearances",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 30 November 2026, asked for a reusable process from supplied or historical photos through a reference template, fitting and mapping, with a future visitor able to use their own template on themselves or an unnamed person. This first path prepares an adult fitted file offline and reviews/applies it in the app, on the visitor or a deliberate local anonymous preview."
+        },
+        {
+          "label": "What it stands on",
+          "text": "the operator supplies the photographs, their source/rights statement, exact source hashes, view crops, reference age and photographed/reconstructed view declarations. Reviewed exports retain the existing source identity and stand-in basis. No private file establishes who a historical sitter was. The shared head axes, landmark correspondence and likeness baker are the existing reconstructed human model."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "automatic landmark estimates and the fitted frontal head; depth not constrained by frontal observations; unseen generated views and colour inferred from monochrome; projected hair volume on the shared skeleton; downsampling into Full/Balanced/Light derivatives. A bounded retry can detect a tighter crop of the same side photograph and inverse-map its landmarks; it does not copy the opposite side. Reviewed head mass/neck priors can accompany the face in five bounded existing build axes. Imported files omit fine subdivision."
+        },
+        {
+          "label": "Application",
+          "text": "original photographs remain with the operator; fitted images stay in the local vault and the account stores only an ID. A local extra has an explicit anonymous adult profile and uses the visitor catalog's approved period outfit; “Resident workwear studies on a licensed human base” remains its canonical anonymous-role liberty, with this entry stated in its basis. Existing historical residents, identities and ownership records are not rewritten. The 1871 visitor choices reuse the town's already reconstructed working clothes and basque/bustle day dress, with their full seasonal/hat/hide/finery records (“What the 1871 city's people wear on a Sunday in October”)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "independently photographed neutral front and side originals, reviewed profile traces and comparison in the actual town can improve or reject a fit. A successful import is not proof of perfect likeness, true unseen anatomy or physical-GPU frame time. Shared cross-device claims require separate ownership rules; this device/visit preview does not create one."
+        },
+        {
+          "label": "Review",
+          "text": "the photo template tool, the photo template server tool, the photo template tool, the walkthrough's photo template code, the walkthrough's visitor person code, the walkthrough's person creator code and the walkthrough's photo town preview code; the project's notes on photo templates."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30 (Chicago time)."
+        }
+      ],
+      "work_refs": [
+        "T-3931",
+        "T-3932",
+        "T-3933"
       ]
     },
     {

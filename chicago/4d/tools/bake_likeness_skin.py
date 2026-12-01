@@ -369,12 +369,16 @@ def refine(X, rest, uv, tri, lm):
     return X, rest, uv, tri, splits
 
 
-def fitted_head(person):
+def fitted_head(person, *, portrait=None, fit=None):
     """The body's skin with the person's fitted face on it (metres): the kit's vertices in the
     kit's order (`kit_n` of them), then the vertices `refine` adds to the head (`splits`: the
     two ends each was the middle of, a round at a time)."""
-    portrait = json.loads((F.PORTRAITS / f'{person}.json').read_text())
-    fit = json.loads((F.FITS / f'{person}.json').read_text())
+    # A private template import fits in memory. It must not create or replace a
+    # historical person's reviewed records merely to try the same shared head.
+    if portrait is None:
+        portrait = json.loads((F.PORTRAITS / f'{person}.json').read_text())
+    if fit is None:
+        fit = json.loads((F.FITS / f'{person}.json').read_text())
     header, refs, axes = F.load_kit()
     asset = portrait['base_body']
     rest = F.body_rest(asset)
