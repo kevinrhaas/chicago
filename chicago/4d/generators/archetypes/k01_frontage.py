@@ -6331,12 +6331,33 @@ class Assembly:
         the main mansard's lower-face dormer built on the crown's own face, its fascia `overhang_m`
         out and its rise the crown's, on the street face or turned onto the cant."""
         out = []
+        if cr.get("form") == "hip":
+            return self.hip_crown_dormer_bodies(cr, E)
         for d in cr["dormers"]:
             if d["face"] == "cant":
                 g = self.cant_dormer_body(d, cr, E, o=cr["overhang_m"])
             else:
                 g = self.round_dormer_body(d, "street", cr["x1"] + cr["overhang_m"], -d["along_m"],
                                            cr["lower_rise_m"], cr["lower_pitch_deg"], cr["bulge"], E)
+            self.round_dormers.append(g["geom"])
+            out.append(g)
+        return out
+
+    def hip_crown_dormer_bodies(self, cr, E):
+        """T-3791: a hipped crown's dormers (2008 Calumet's pointed roof): each the lower-face
+        dormer's construction on the crown's straight face — its street end at `end_pitch_deg`
+        or a side at `pitch_deg` — rising from the crown's fascia, its body run `back_m` in
+        (k01_frontage_params._hip_crown_dormers checked it is buried there)."""
+        co, Ec = cr["overhang_m"], cr.get("eave_m", E)
+        fascia = {"street": cr["x1"] + co, "south": cr["z1"] + co, "north": cr["z0"] - co}
+        out = []
+        for d in cr["dormers"]:
+            face = d["face"]
+            sg = self.DORMER_FACES[face][1]
+            pitch = cr["end_pitch_deg"] if face == "street" else cr["pitch_deg"]
+            centre = -d["along_m"] if face == "street" else d["along_m"]
+            g = self.round_dormer_body(d, face, fascia[face], centre, cr["ridge_m"] - Ec, pitch, 0.0, Ec,
+                                       profile="convex", back_at=fascia[face] - sg * d["back_m"])
             self.round_dormers.append(g["geom"])
             out.append(g)
         return out

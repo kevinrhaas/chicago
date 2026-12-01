@@ -1931,6 +1931,12 @@ step "a coped gable may take a dentilled foot cornice, bargeboards and a ventila
 step "a mansard crown may stand over a stretch of the front and turn a canted corner (T-3283)" \
   python3 tools/test_k01_front_crown.py
 
+# T-3791. 2008 Calumet's pointed corner roof in the 1883 Inland Architect plate carries two gabled
+# dormers of its own, on its street end and its south side: a hipped crown's dormers stand on its
+# faces, rising from its cornice; refused across a hip, too tall, two that meet, on a ledged crown.
+step "a hipped crown may carry dormers on its own faces (T-3791)" \
+  python3 tools/test_k01_hip_crown_dormers.py
+
 # T-1896. 1827 Prairie's sign-off against the Doane photograph: a hipped crown on a ledge of its
 # cornice, closed to one point; a carved roundel on a K08 storey over its lights; an arched porch
 # end on a column against the wall with a low parapet; each refused where it would not fit.
