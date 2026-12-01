@@ -83,12 +83,15 @@ export function linesFor(doc, who, kind, { hour = null, season = null, heard = n
   return fresh.length ? fresh : fit;
 }
 
-/** `people` row 'voice[/origin]'. */
+/** `people` row 'voice[/origin[/variant]]'. T-3553 (the owner, 2026-11-30: "different accents
+ *  historically appropriate to the person"): `variant` is the accent of where they were born, or a
+ *  kind's second voice (tools/build_street_talk.mjs variantOf); their lines are played from that
+ *  recording (`<voice>@<variant>`) where it is made, else from the kind's own. */
 export function personVoice(doc, personId) {
   const row = doc?.people?.[personId];
   if (!row) return null;
-  const [voice, origin = null] = String(row).split('/');
-  return { voice, origin };
+  const [voice, origin = null, variant = null] = String(row).split('/');
+  return variant ? { voice, origin: origin || null, variant } : { voice, origin: origin || null };
 }
 
 /** How loud a voice is at `d` metres: full beside them (near_m), then falling away, silent from hear_m. */
@@ -119,7 +122,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   busy = () => false, host = () => false, onCaption = () => {}, media = () => new Audio(), random = Math.random,
   subtle = globalThis.crypto?.subtle, location = null, audioBase } = {}) {
   let doc = null, index = null, indexUrl = null, loading = null, failed = false;
-  const keys = new Map();         // line id → clip key
+  const shas = new Map();         // line id → its words' key (a clip is that and the voice that says it)
   const byId = new Map();         // line id → line
   const heard = new Set();        // greeting line ids heard this visit (they repeat once all are heard)
   const talked = new Set();       // conversation ids heard this visit
@@ -139,7 +142,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
           const ir = await fetcher(indexUrl, { cache: 'no-cache' });
           index = ir.ok ? await ir.json() : null;
         } catch { index = null; }
-        for (const l of d.lines) { keys.set(l.id, streetKey(await textKey(l.text, subtle), l.voice)); byId.set(l.id, l); }
+        for (const l of d.lines) { shas.set(l.id, await textKey(l.text, subtle)); byId.set(l.id, l); }
         d.conversations ??= [];
         doc = d;
       } catch { failed = true; }
@@ -147,7 +150,10 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
     })();
     return loading;
   }
-  const clipOf = (line) => { const c = index?.clips?.[keys.get(line?.id)]; return c && typeof c.file === 'string' ? c : null; };
+  const clipAt = (key) => { const c = index?.clips?.[key]; return c && typeof c.file === 'string' ? c : null; };
+  // A person's own variant of the voice (their accent) where it is recorded, else the kind's voice.
+  const clipOf = (line, variant = null) => (variant && clipAt(streetKey(shas.get(line?.id), `${line.voice}@${variant}`)))
+    || clipAt(streetKey(shas.get(line?.id), line?.voice));
   const voicedTalk = (c) => c.turns.every((t) => clipOf(byId.get(t.line)));
 
   function element() {
@@ -234,7 +240,7 @@ export function createStreetTalk({ scene, base, fetcher = globalThis.fetch?.bind
   // Play one line from one person; `level` the loudness at their side.
   function play(c, line, kind, level) {
     const out = speech(); if (!out?.audible || !route()) return false;
-    const clip = clipOf(line); if (!clip) return false;
+    const clip = clipOf(line, c.who?.variant); if (!clip) return false;
     const a = element();
     if (speaking) { try { a.pause(); } catch {} hush(); speaking = null; }
     a.src = new URL(clip.file, new URL('../', indexUrl)).href;

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scene": "1904",
-  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin) each person speaks in; `conversations` are two people talking, their turns naming lines. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
     "cook",
@@ -1542,6 +1542,1536 @@
       "kind": "talk",
       "id": "young_man-talk-bb587b",
       "text": "He listens to Mother. Ask her at breakfast."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-87ddf8",
+      "text": "Any letters today?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-ae70aa",
+      "text": "Three, sir, on the hall table. And a telegram."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-a03c30",
+      "text": "A telegram? Why wasn't I sent for?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-d655bc",
+      "text": "The mistress opened it, sir. It's only your brother, coming Thursday."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-e60d0b",
+      "text": "Only my brother. That's worse than business."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-0d0821",
+      "text": "Is it going to rain, do you think?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-89d731",
+      "text": "Cook says so, sir. Her knee aches."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-e67285",
+      "text": "Then I'll take the umbrella. Cook's knee is never wrong."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-440bc4",
+      "text": "It was wrong once, sir. Last Easter."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-89b360",
+      "text": "And I was soaked through. Umbrella, please."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-2e9d51",
+      "text": "Is the carriage at the door?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-8cc15f",
+      "text": "Not yet, sir. The coachman is still harnessing."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-a3261a",
+      "text": "I've a board meeting at nine. Tell him to hurry."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-d25960",
+      "text": "Shall I bring your coffee to the hall, sir?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-46d731",
+      "text": "Bless you. Yes, and a roll. I'll eat standing."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-782995",
+      "text": "Where is the evening paper?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-3b8ed3",
+      "text": "Master Charles has it, sir. He's reading the baseball."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-daea89",
+      "text": "The baseball! Tell him his father would like to read the news."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-1d9df9",
+      "text": "He says the baseball is the news, sir."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-384652",
+      "text": "Tell him he may have it back after dinner."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-ae1892",
+      "text": "The Armours' cook gets six dollars a week, I hear."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-d27182",
+      "text": "Six! And you get five."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-00ac03",
+      "text": "Five, and a room with a window. Hers looks on a wall."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-912890",
+      "text": "Then you'll not leave us?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-3c6fd0",
+      "text": "Not for a dollar and a wall. Pass me the flour."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-9528f0",
+      "text": "Has the butcher's boy come?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-fd883a",
+      "text": "He's at the area door now, flirting with Annie."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-2e0f32",
+      "text": "Tell him if the roast is late again, I'll flirt with his master."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-6fff4d",
+      "text": "I'll tell him. He'll run all the way back."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-0465cc",
+      "text": "Good. Boys should run."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-9c25f3",
+      "text": "Who let that cat into my kitchen?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-a5fe25",
+      "text": "It came in with the coal, I think."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-320cc1",
+      "text": "It's had the cream off the top of the milk."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-9e5130",
+      "text": "Then it's the best-fed creature in the house."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-b9593e",
+      "text": "Out it goes. And shut the door after it."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-11ab33",
+      "text": "There's mice in the pantry again."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-a2f814",
+      "text": "I heard them last night behind the flour bin."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-763126",
+      "text": "Tell the coachman to bring the stable cat in."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-5d6476",
+      "text": "The stable cat is afraid of mice. I've seen it."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-6a2e19",
+      "text": "Then I'll catch them myself, with a broom and a prayer."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-92422c",
+      "text": "Where are you off to on your Sunday?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-550085",
+      "text": "Lincoln Park with my sister, and then the band."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-e7319b",
+      "text": "Lincoln Park! You'll be meeting a young man there, I suppose."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-10d494",
+      "text": "I might. If he's there."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-ef99d2",
+      "text": "He'll be there. They always are. Mind you're back by ten."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-6655d2",
+      "text": "We'll have tea in the garden if the weather holds."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-8ae279",
+      "text": "Yes, ma'am. The small tables, or the large one?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-f88bbe",
+      "text": "The small tables. And the Haviland cups, not the everyday."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-37ad4e",
+      "text": "Shall I cut some roses for the tables?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-1fc981",
+      "text": "Yes, but not the yellow ones. Those are for my husband's room."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-b6a28d",
+      "text": "Which hat, do you think? The grey or the violet?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-3b869f",
+      "text": "The violet, ma'am. It goes with your eyes."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-22dde3",
+      "text": "You always say that."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-561b4d",
+      "text": "It always goes with your eyes, ma'am."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-6a309b",
+      "text": "Then the violet. And my long gloves."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-bd101b",
+      "text": "If Mrs. Pullman calls, I'm at home."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-588a67",
+      "text": "Yes, ma'am. And if Mrs. Kimball calls?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-a42f62",
+      "text": "Then I'm at home, but I'm tired."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-6abb1a",
+      "text": "And anyone else, ma'am?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-d02e0e",
+      "text": "Anyone else, I'm out. Take their cards."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-27486b",
+      "text": "Post these letters on your way to the market."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-7ee8cd",
+      "text": "Yes, ma'am. All five?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-7a02a6",
+      "text": "All five. And don't let the green one go by the afternoon mail. It's for my sister."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-a3b679",
+      "text": "I'll take it to the box on the corner myself."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-adb487",
+      "text": "Thank you. You're a treasure."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-3787ea",
+      "text": "Do you know what day it is tomorrow?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-6d04bb",
+      "text": "Thursday."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-59bb48",
+      "text": "Thirty years since we were married, my dear."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-765e66",
+      "text": "I know. I wanted to see if you did."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-ff88ee",
+      "text": "I've ordered a table at the Auditorium."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-2b1000",
+      "text": "Then you are forgiven for everything this year."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-ea44e5",
+      "text": "The Japanese have the Russians shut up in Port Arthur."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-458a93",
+      "text": "Is that good or bad?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-0f3d71",
+      "text": "Good for the Japanese. Bad for anyone who lent the Czar money."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-be4364",
+      "text": "Did you lend the Czar money?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-1beb2f",
+      "text": "No, thank heaven. Only to the street railways, which is nearly as bad."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-b68369",
+      "text": "I'm going out to the golf club Saturday."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-2f7804",
+      "text": "Again? You were there last Saturday."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-af2e63",
+      "text": "My game improves with practice."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-7b35dc",
+      "text": "Your game has not improved in three years."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-912fd4",
+      "text": "Then I need three years more."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-18e6f9",
+      "text": "Roosevelt will carry the state by a hundred thousand."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-5877fb",
+      "text": "You said that at dinner. Twice."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-a855e6",
+      "text": "It bears repeating."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-6d53e8",
+      "text": "Mrs. Kimball's husband says Judge Parker has a chance."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-899e49",
+      "text": "Mrs. Kimball's husband also thought the Cubs had a chance."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-ad84f0",
+      "text": "George brought home his marks today."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-7bf7b1",
+      "text": "And?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-8dd351",
+      "text": "Excellent in Latin, poor in arithmetic."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-460067",
+      "text": "He takes after me in Latin."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-8d1df8",
+      "text": "And after me in arithmetic, I suppose. I'll speak to him."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-4f05c3",
+      "text": "Is it true the Fields' coachman is leaving?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-604459",
+      "text": "Going to drive a motor for a doctor on the North Side."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-dbc4e7",
+      "text": "A motor! He'll break his neck."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-266c85",
+      "text": "Better pay, though. And no horses to feed."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-f598df",
+      "text": "Give me horses. At least they know their way home."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-0af795",
+      "text": "Who sent the valentine to the kitchen? Cook found it on the table."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-268f5e",
+      "text": "Couldn't say."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-2bf443",
+      "text": "It's in your handwriting."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-4063b5",
+      "text": "Lots of people write like me."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-98e99c",
+      "text": "Not with the spelling. Cook's been laughing all morning."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-823a4a",
+      "text": "You're up early, polishing all that brass."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-38cf44",
+      "text": "The master's driving to the bank. Everything must shine."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-5f4338",
+      "text": "You care more for those horses than for any of us."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-97c357",
+      "text": "The horses never tell me to wipe my feet."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-c9f3c3",
+      "text": "That's because the horses have never seen your feet."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-61b296",
+      "text": "Are you going to the lake on Sunday?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-d767e1",
+      "text": "If the master doesn't want the carriage."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-24a0af",
+      "text": "There's a band at Jackson Park."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-2fb036",
+      "text": "Then I'll take you, if you'll have me."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-a3fe72",
+      "text": "I'll have you if you'll wash the stable off first."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-b481ea",
+      "text": "Are you going to the servants' ball at the hall on Saturday?"
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-8417e1",
+      "text": "If Mrs. lets me off. And if my dress is mended."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-7c6b81",
+      "text": "I'll mend it for you. You can do my hair."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-184a7b",
+      "text": "It's a bargain. Is Michael going?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-badffe",
+      "text": "He'd better be. He promised me three dances."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-f8187b",
+      "text": "The mistress has changed her mind about the curtains again."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-1fad62",
+      "text": "Which ones this time?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-206ba2",
+      "text": "The parlor. Now she wants them green."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-922578",
+      "text": "We only put up the blue on Monday!"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-c409da",
+      "text": "And on Friday we'll put up the green. And next month, who knows."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-ce9c04",
+      "text": "Would you write a letter for me? My hand's too shaky tonight."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-55d1b3",
+      "text": "Of course. To your mother?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-165715",
+      "text": "To my mother. Tell her I'm well, and the work isn't hard."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-6f1380",
+      "text": "And is it true?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-85c557",
+      "text": "The first part is. Write the second part anyway."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-ef972a",
+      "text": "The new girl cried all last night."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-91c9cb",
+      "text": "She's homesick. Just off the boat, poor thing."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-4b07e7",
+      "text": "I cried for a month when I came."
+    },
+    {
+      "voice": "maid2",
+      "kind": "talk",
+      "id": "maid2-talk-0e7dbd",
+      "text": "So did I. Then I stopped."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-800ac1",
+      "text": "Bring her to Mass with us Sunday. That'll help."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-ab5ab1",
+      "text": "Will you take a table at the charity fair?"
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-35a887",
+      "text": "For the hospital? Of course."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-f24180",
+      "text": "We're short of ladies to sell. And of things to sell."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-34268f",
+      "text": "I've three dozen pen wipers my daughter made at school."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-675097",
+      "text": "Bring them all. Somebody always buys pen wipers."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-a23b51",
+      "text": "Have you seen the new Orchestra Hall going up on Michigan Avenue?"
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-411acc",
+      "text": "We drove past it yesterday. It's very grand."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-07a379",
+      "text": "Mr. Thomas will have his own hall at last."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-72f7ec",
+      "text": "And we'll have our own boxes. That's the real point."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-013e04",
+      "text": "My dressmaker has taken a shop on State Street."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-b0e322",
+      "text": "Is she still as good?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-1ce3b2",
+      "text": "Better. And twice as dear."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-27ad1a",
+      "text": "That's what State Street does to a person."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-7a2741",
+      "text": "It does it to their prices, at any rate."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-9f1114",
+      "text": "Are you going to the lake country this summer?"
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-e17f89",
+      "text": "To Lake Geneva, as always. And you?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-b58240",
+      "text": "My husband says we're staying in town. The business needs him."
+    },
+    {
+      "voice": "lady2",
+      "kind": "talk",
+      "id": "lady2-talk-a2597d",
+      "text": "Then send the children to me for August. They'll love it."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-e64f7b",
+      "text": "You are a saint. I'll pack them myself."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-4e2662",
+      "text": "Your breakfast is on the back of the stove."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-1db9d7",
+      "text": "You're a good woman."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-d03753",
+      "text": "I'm a tired woman. Eat it before it's cold."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-7536dc",
+      "text": "Ham and eggs. You know my weakness."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-780861",
+      "text": "I know everyone's weakness in this house. That's my job."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-888059",
+      "text": "Did you hear the packing house men are out on strike?"
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-7009fa",
+      "text": "All of them. The yards are full of strikebreakers."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-aa3694",
+      "text": "Meat will be dear, then."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-e10023",
+      "text": "Dear for us. The master won't notice."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-a8c98b",
+      "text": "The master notices everything, when it's on his bill."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-1325bf",
+      "text": "How's steel?"
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-183dd1",
+      "text": "Steady. The railroads are buying."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-0083e3",
+      "text": "And the strike talk?"
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-3e41c6",
+      "text": "Talk. Only talk, I hope."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-086b65",
+      "text": "Then I'll keep my shares, and my nerve."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-963ab3",
+      "text": "Are you dining at the club tonight?"
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-6682c4",
+      "text": "Not tonight. My wife has guests."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-130c44",
+      "text": "Escaped once again."
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-e0e92f",
+      "text": "You don't escape guests. You only postpone them."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-255a60",
+      "text": "Very true. Good evening, then."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-3d3112",
+      "text": "The Cubs lost again."
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-6d70da",
+      "text": "They always lose when I'm watching."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-6cf0a7",
+      "text": "Then stay home and let them win."
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-279ebd",
+      "text": "And miss the only afternoon I get away from the office?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-c09fa7",
+      "text": "Then lose with them, like a gentleman."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-e6decc",
+      "text": "Have you been down to the Fair in St. Louis?"
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-c6dc40",
+      "text": "Last month. Very fine. Not a patch on our own Fair, of course."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-222eca",
+      "text": "Nothing will ever touch ninety-three."
+    },
+    {
+      "voice": "gent2",
+      "kind": "talk",
+      "id": "gent2-talk-1b9a6f",
+      "text": "No. But the St. Louis people try hard. I'll give them that."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-19bfd0",
+      "text": "Waiting for your people too?"
+    },
+    {
+      "voice": "manservant2",
+      "kind": "talk",
+      "id": "manservant2-talk-987d69",
+      "text": "Since nine o'clock. They said the dinner would be over by eleven."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-a5d36e",
+      "text": "Dinners are never over by eleven."
+    },
+    {
+      "voice": "manservant2",
+      "kind": "talk",
+      "id": "manservant2-talk-a3f2ec",
+      "text": "My horses are asleep on their feet."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-b07d8c",
+      "text": "So am I. Have a bit of my sandwich."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-4dff62",
+      "text": "Did you see that motor car stop dead on Michigan Avenue?"
+    },
+    {
+      "voice": "manservant2",
+      "kind": "talk",
+      "id": "manservant2-talk-dce14c",
+      "text": "Steaming like a kettle. The chauffeur was under it for an hour."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-b77f08",
+      "text": "A horse never stops dead."
+    },
+    {
+      "voice": "manservant2",
+      "kind": "talk",
+      "id": "manservant2-talk-76d538",
+      "text": "Mine does, if there's a carrot."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-a38174",
+      "text": "That's different. That's sense."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-ba6e4b",
+      "text": "Ice on the Avenue this morning. Did your mare slip?"
+    },
+    {
+      "voice": "manservant2",
+      "kind": "talk",
+      "id": "manservant2-talk-a9358d",
+      "text": "Went down on her knees by the corner. Not hurt, thank God."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-eb38fb",
+      "text": "I put her frost nails in last week."
+    },
+    {
+      "voice": "manservant2",
+      "kind": "talk",
+      "id": "manservant2-talk-f2b613",
+      "text": "I'll be at the blacksmith's first thing tomorrow, then."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-b744ae",
+      "text": "Have you seen my dancing shoes?"
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-17daeb",
+      "text": "Cleaned and under your bed, sir. Where you threw them."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-4ba1df",
+      "text": "You're a marvel."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-bfec19",
+      "text": "Mind you don't scuff them on the stairs this time."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-fe78ff",
+      "text": "I'll float down the stairs like a feather."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-708fe9",
+      "text": "I've an examination tomorrow and I haven't opened the book."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-bb1c67",
+      "text": "Then open it now, sir, and I'll bring you some coffee."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-8a9fdc",
+      "text": "Strong coffee, please. Very strong."
+    },
+    {
+      "voice": "maid",
+      "kind": "talk",
+      "id": "maid-talk-509ddb",
+      "text": "Cook says it'll keep you up all night."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-e5c2bd",
+      "text": "That's exactly the idea."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-8079dc",
+      "text": "Your mother tells me you were out until two."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-681dc2",
+      "text": "It was a dance, Father. At the Washington Park Club."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-589688",
+      "text": "Dances end at midnight."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-f3f200",
+      "text": "This one went on a little."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-bcc220",
+      "text": "Then this week you'll go on a little at the office. Eight sharp."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-0c0357",
+      "text": "Have you decided? Yale or Princeton?"
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-b6ad5e",
+      "text": "I was thinking of the university here, Father."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-d58815",
+      "text": "The University of Chicago? Rockefeller's school?"
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-23c607",
+      "text": "It's very good, sir. And it's close to home."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-f61694",
+      "text": "Close to home. Ha. Close to your young lady, you mean."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-a56ba1",
+      "text": "Have you seen the new hats at Field's?"
+    },
+    {
+      "voice": "young_lady2",
+      "kind": "talk",
+      "id": "young_lady2-talk-41c62e",
+      "text": "I saw them yesterday. Feathers everywhere."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-6877b4",
+      "text": "Mother says they look like birds' nests."
+    },
+    {
+      "voice": "young_lady2",
+      "kind": "talk",
+      "id": "young_lady2-talk-17a1d2",
+      "text": "Mothers always say that."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-395ed1",
+      "text": "I'm going to buy one anyway. With my birthday money."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-c06575",
+      "text": "Did he write to you?"
+    },
+    {
+      "voice": "young_lady2",
+      "kind": "talk",
+      "id": "young_lady2-talk-65f845",
+      "text": "Twice this week. From Yale."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-ab78ab",
+      "text": "What does he say?"
+    },
+    {
+      "voice": "young_lady2",
+      "kind": "talk",
+      "id": "young_lady2-talk-a75813",
+      "text": "That he misses me. And that the food is terrible."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-5d8558",
+      "text": "That's what they all say."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-25243a",
+      "text": "My uncle has bought a motor car."
+    },
+    {
+      "voice": "young_man2",
+      "kind": "talk",
+      "id": "young_man2-talk-00d6f1",
+      "text": "What kind?"
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-dc45c7",
+      "text": "A Winton. Red, with brass lamps."
+    },
+    {
+      "voice": "young_man2",
+      "kind": "talk",
+      "id": "young_man2-talk-984cd9",
+      "text": "Will he let you drive it?"
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-40b6d6",
+      "text": "Not yet. But I'm working on him."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-e76e48",
+      "text": "Are you going to the game Saturday? Chicago and Michigan."
+    },
+    {
+      "voice": "young_man2",
+      "kind": "talk",
+      "id": "young_man2-talk-f35c30",
+      "text": "Wouldn't miss it. Stagg's men will beat them this time."
+    },
+    {
+      "voice": "young_man",
+      "kind": "talk",
+      "id": "young_man-talk-b0fcba",
+      "text": "You said that last year."
+    },
+    {
+      "voice": "young_man2",
+      "kind": "talk",
+      "id": "young_man2-talk-bc3d68",
+      "text": "This year we have a team. Last year we had hope."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-239d23",
+      "text": "Must I practice the piano today, Mother?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-8d4036",
+      "text": "An hour, as always."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-e0c7c4",
+      "text": "But the Ellis girls are going skating."
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-274f6d",
+      "text": "Then practice quickly, and you may skate after."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-d1de03",
+      "text": "Practice quickly? That's not how music works, Mother."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-3e0fa2",
+      "text": "You look very fine tonight."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-32c7e8",
+      "text": "Thank you, Father. It's the new dress."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-1e7d55",
+      "text": "It's the girl inside the new dress."
+    },
+    {
+      "voice": "young_lady",
+      "kind": "talk",
+      "id": "young_lady-talk-c6cf6b",
+      "text": "You're only saying that so I'll forgive you for the bicycle."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-720aeb",
+      "text": "Is it working?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-09c46f",
+      "text": "Drive me to Field's, then to the dressmaker's."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-40302a",
+      "text": "Yes, ma'am. The usual way, by Michigan Avenue?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-bb1071",
+      "text": "Yes, and slowly past the Kimballs'. I want to see their new porch."
+    },
+    {
+      "voice": "manservant",
+      "kind": "talk",
+      "id": "manservant-talk-1e7f84",
+      "text": "Very good, ma'am. Slowly past the Kimballs'."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-87f364",
+      "text": "What will you have for luncheon, ma'am?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-bd11b5",
+      "text": "Something light. A clear soup and a salad."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-ab4331",
+      "text": "And for the young gentlemen?"
+    },
+    {
+      "voice": "lady",
+      "kind": "talk",
+      "id": "lady-talk-5f5f18",
+      "text": "Oh, they'll want meat. They always want meat."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-64e04f",
+      "text": "Then a cutlet for them, and the soup for you."
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-d6e29d",
+      "text": "A cake for Miss Mary's birthday, sir. Will you want to see it?"
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-011b5e",
+      "text": "Is it chocolate?"
+    },
+    {
+      "voice": "cook",
+      "kind": "talk",
+      "id": "cook-talk-9b1482",
+      "text": "Chocolate, with sugar roses. Eight of them, one for every year."
+    },
+    {
+      "voice": "gent",
+      "kind": "talk",
+      "id": "gent-talk-6571da",
+      "text": "Then hide it from me until dinner, or there'll be seven."
     }
   ],
   "conversations": [
@@ -2231,217 +3761,1634 @@
           "line": "young_man-talk-bb587b"
         }
       ]
+    },
+    {
+      "id": "coat-and-mail",
+      "a": "gent",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-87ddf8"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-ae70aa"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-a03c30"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-d655bc"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-e60d0b"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "umbrella",
+      "a": "gent",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-0d0821"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-89d731"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-e67285"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-440bc4"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-89b360"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "early-train",
+      "a": "gent",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-2e9d51"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-8cc15f"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-a3261a"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-d25960"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-46d731"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "newspaper",
+      "a": "gent",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-782995"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-3b8ed3"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-daea89"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-1d9df9"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-384652"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "cook-wages",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-ae1892"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-d27182"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-00ac03"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-912890"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-3c6fd0"
+        }
+      ]
+    },
+    {
+      "id": "butcher-boy",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-9528f0"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-fd883a"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-2e0f32"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-6fff4d"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-0465cc"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "kitchen-cat",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-9c25f3"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-a5fe25"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-320cc1"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-9e5130"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-b9593e"
+        }
+      ]
+    },
+    {
+      "id": "pantry-mice",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-11ab33"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-a2f814"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-763126"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-5d6476"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-6a2e19"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "sunday-out",
+      "a": "cook",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-92422c"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-550085"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-e7319b"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-10d494"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-ef99d2"
+        }
+      ]
+    },
+    {
+      "id": "garden-party",
+      "a": "lady",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-6655d2"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-8ae279"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-f88bbe"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-37ad4e"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-1fc981"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "lady-and-maid-hat",
+      "a": "lady",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-b6a28d"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-3b869f"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-22dde3"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-561b4d"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-6a309b"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "lady-and-maid-callers",
+      "a": "lady",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-bd101b"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-588a67"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-a42f62"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-6abb1a"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-d02e0e"
+        }
+      ]
+    },
+    {
+      "id": "lady-and-maid-letters",
+      "a": "lady",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-27486b"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-7ee8cd"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-7a02a6"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-a3b679"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-adb487"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "anniversary",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-3787ea"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-6d04bb"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-59bb48"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-765e66"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-ff88ee"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-2b1000"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "port-arthur",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-ea44e5"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-458a93"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-0f3d71"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-be4364"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-1beb2f"
+        }
+      ],
+      "season": "fall"
+    },
+    {
+      "id": "golf-club",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-b68369"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-2f7804"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-af2e63"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-7b35dc"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-912fd4"
+        }
+      ]
+    },
+    {
+      "id": "election-roosevelt",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-18e6f9"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-5877fb"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-a855e6"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-6d53e8"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-899e49"
+        }
+      ],
+      "season": "fall"
+    },
+    {
+      "id": "children-school",
+      "a": "gent",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-ad84f0"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-7bf7b1"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-8dd351"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-460067"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-8d1df8"
+        }
+      ]
+    },
+    {
+      "id": "coachman-gossip",
+      "a": "maid",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-4f05c3"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-604459"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-dbc4e7"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-266c85"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-f598df"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "valentine",
+      "a": "maid",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-0af795"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-268f5e"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-2bf443"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-4063b5"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-98e99c"
+        }
+      ],
+      "season": "winter"
+    },
+    {
+      "id": "harness-polish",
+      "a": "maid",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-823a4a"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-38cf44"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-5f4338"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-97c357"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-c9f3c3"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "lake-sunday",
+      "a": "maid",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-61b296"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-d767e1"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-24a0af"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-2fb036"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-a3fe72"
+        }
+      ],
+      "season": "summer"
+    },
+    {
+      "id": "maids-ball",
+      "a": "maid",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-b481ea"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-8417e1"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-7c6b81"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-184a7b"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-badffe"
+        }
+      ]
+    },
+    {
+      "id": "maids-mistress",
+      "a": "maid",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-f8187b"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-1fad62"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-206ba2"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-922578"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-c409da"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "maids-letters",
+      "a": "maid",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-ce9c04"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-55d1b3"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-165715"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-6f1380"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-85c557"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "maids-new-girl",
+      "a": "maid",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "maid-talk-ef972a"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-91c9cb"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-4b07e7"
+        },
+        {
+          "who": "b",
+          "line": "maid2-talk-0e7dbd"
+        },
+        {
+          "who": "a",
+          "line": "maid-talk-800ac1"
+        }
+      ]
+    },
+    {
+      "id": "ladies-charity",
+      "a": "lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-ab5ab1"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-35a887"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-f24180"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-34268f"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-675097"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "ladies-orchestra",
+      "a": "lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-a23b51"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-411acc"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-07a379"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-72f7ec"
+        }
+      ],
+      "season": "fall"
+    },
+    {
+      "id": "ladies-dressmaker",
+      "a": "lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-013e04"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-b0e322"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-1ce3b2"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-27ad1a"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-7a2741"
+        }
+      ]
+    },
+    {
+      "id": "ladies-summer",
+      "a": "lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-9f1114"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-e17f89"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-b58240"
+        },
+        {
+          "who": "b",
+          "line": "lady2-talk-a2597d"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-e64f7b"
+        }
+      ],
+      "season": "summer"
+    },
+    {
+      "id": "cook-and-coachman-breakfast",
+      "a": "cook",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-4e2662"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-1db9d7"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-d03753"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-7536dc"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-780861"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "cook-and-coachman-strike",
+      "a": "cook",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-888059"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-7009fa"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-aa3694"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-e10023"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-a8c98b"
+        }
+      ],
+      "season": "summer"
+    },
+    {
+      "id": "gents-steel",
+      "a": "gent",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-1325bf"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-183dd1"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-0083e3"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-3e41c6"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-086b65"
+        }
+      ]
+    },
+    {
+      "id": "gents-club",
+      "a": "gent",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-963ab3"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-6682c4"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-130c44"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-e0e92f"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-255a60"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "gents-cubs",
+      "a": "gent",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-3d3112"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-6d70da"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-6cf0a7"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-279ebd"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-c09fa7"
+        }
+      ],
+      "season": "summer"
+    },
+    {
+      "id": "gents-fair",
+      "a": "gent",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-e6decc"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-c6dc40"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-222eca"
+        },
+        {
+          "who": "b",
+          "line": "gent2-talk-1b9a6f"
+        }
+      ]
+    },
+    {
+      "id": "coachmen-wait",
+      "a": "manservant",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "manservant-talk-19bfd0"
+        },
+        {
+          "who": "b",
+          "line": "manservant2-talk-987d69"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-a5d36e"
+        },
+        {
+          "who": "b",
+          "line": "manservant2-talk-a3f2ec"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-b07d8c"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "coachmen-motor",
+      "a": "manservant",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "manservant-talk-4dff62"
+        },
+        {
+          "who": "b",
+          "line": "manservant2-talk-dce14c"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-b77f08"
+        },
+        {
+          "who": "b",
+          "line": "manservant2-talk-76d538"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-a38174"
+        }
+      ]
+    },
+    {
+      "id": "coachmen-ice",
+      "a": "manservant",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "manservant-talk-ba6e4b"
+        },
+        {
+          "who": "b",
+          "line": "manservant2-talk-a9358d"
+        },
+        {
+          "who": "a",
+          "line": "manservant-talk-eb38fb"
+        },
+        {
+          "who": "b",
+          "line": "manservant2-talk-f2b613"
+        }
+      ],
+      "season": "winter"
+    },
+    {
+      "id": "young-man-and-maid-shoes",
+      "a": "young_man",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-talk-b744ae"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-17daeb"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-4ba1df"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-bfec19"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-fe78ff"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "young-man-and-maid-exam",
+      "a": "young_man",
+      "b": "maid",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-talk-708fe9"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-bb1c67"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-8a9fdc"
+        },
+        {
+          "who": "b",
+          "line": "maid-talk-509ddb"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-e5c2bd"
+        }
+      ]
+    },
+    {
+      "id": "young-man-and-gent",
+      "a": "gent",
+      "b": "young_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-8079dc"
+        },
+        {
+          "who": "b",
+          "line": "young_man-talk-681dc2"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-589688"
+        },
+        {
+          "who": "b",
+          "line": "young_man-talk-f3f200"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-bcc220"
+        }
+      ],
+      "time": "evening"
+    },
+    {
+      "id": "young-man-and-gent-college",
+      "a": "gent",
+      "b": "young_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-0c0357"
+        },
+        {
+          "who": "b",
+          "line": "young_man-talk-b6ad5e"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-d58815"
+        },
+        {
+          "who": "b",
+          "line": "young_man-talk-23c607"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-f61694"
+        }
+      ]
+    },
+    {
+      "id": "young-ladies-hats",
+      "a": "young_lady",
+      "b": "young_lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-talk-a56ba1"
+        },
+        {
+          "who": "b",
+          "line": "young_lady2-talk-41c62e"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-6877b4"
+        },
+        {
+          "who": "b",
+          "line": "young_lady2-talk-17a1d2"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-395ed1"
+        }
+      ]
+    },
+    {
+      "id": "young-ladies-letters",
+      "a": "young_lady",
+      "b": "young_lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-talk-c06575"
+        },
+        {
+          "who": "b",
+          "line": "young_lady2-talk-65f845"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-ab78ab"
+        },
+        {
+          "who": "b",
+          "line": "young_lady2-talk-a75813"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-5d8558"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "young-men-auto",
+      "a": "young_man",
+      "b": "young_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-talk-25243a"
+        },
+        {
+          "who": "b",
+          "line": "young_man2-talk-00d6f1"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-dc45c7"
+        },
+        {
+          "who": "b",
+          "line": "young_man2-talk-984cd9"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-40b6d6"
+        }
+      ]
+    },
+    {
+      "id": "young-men-football",
+      "a": "young_man",
+      "b": "young_man",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_man-talk-e76e48"
+        },
+        {
+          "who": "b",
+          "line": "young_man2-talk-f35c30"
+        },
+        {
+          "who": "a",
+          "line": "young_man-talk-b0fcba"
+        },
+        {
+          "who": "b",
+          "line": "young_man2-talk-bc3d68"
+        }
+      ],
+      "season": "fall"
+    },
+    {
+      "id": "young-lady-and-mother-piano",
+      "a": "young_lady",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "young_lady-talk-239d23"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-8d4036"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-e0c7c4"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-274f6d"
+        },
+        {
+          "who": "a",
+          "line": "young_lady-talk-d1de03"
+        }
+      ]
+    },
+    {
+      "id": "young-lady-and-father",
+      "a": "gent",
+      "b": "young_lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "gent-talk-3e0fa2"
+        },
+        {
+          "who": "b",
+          "line": "young_lady-talk-32c7e8"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-1e7d55"
+        },
+        {
+          "who": "b",
+          "line": "young_lady-talk-c6cf6b"
+        },
+        {
+          "who": "a",
+          "line": "gent-talk-720aeb"
+        }
+      ]
+    },
+    {
+      "id": "lady-and-coachman",
+      "a": "lady",
+      "b": "manservant",
+      "turns": [
+        {
+          "who": "a",
+          "line": "lady-talk-09c46f"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-40302a"
+        },
+        {
+          "who": "a",
+          "line": "lady-talk-bb1071"
+        },
+        {
+          "who": "b",
+          "line": "manservant-talk-1e7f84"
+        }
+      ],
+      "time": "afternoon"
+    },
+    {
+      "id": "cook-and-lady-menu",
+      "a": "cook",
+      "b": "lady",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-87f364"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-bd11b5"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-ab4331"
+        },
+        {
+          "who": "b",
+          "line": "lady-talk-5f5f18"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-64e04f"
+        }
+      ],
+      "time": "morning"
+    },
+    {
+      "id": "gent-and-cook-birthday",
+      "a": "cook",
+      "b": "gent",
+      "turns": [
+        {
+          "who": "a",
+          "line": "cook-talk-d6e29d"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-011b5e"
+        },
+        {
+          "who": "a",
+          "line": "cook-talk-9b1482"
+        },
+        {
+          "who": "b",
+          "line": "gent-talk-6571da"
+        }
+      ]
     }
   ],
   "people": {
     "pa1904_armour_mrs_philip_d": "lady/american",
-    "pa1904_armour_mrs_philip_d_c1900_delia_king": "maid/irish",
+    "pa1904_armour_mrs_philip_d_c1900_delia_king": "maid/irish/irish",
     "pa1904_armour_mrs_philip_d_c1900_frances_jordan": "cook/american",
-    "pa1904_armour_mrs_philip_d_c1900_helen_mcshane": "maid/irish",
-    "pa1904_armour_mrs_philip_d_c1900_henry_deneke": "manservant/german",
-    "pa1904_armour_mrs_philip_d_c1900_joseph_daniels": "manservant/english",
+    "pa1904_armour_mrs_philip_d_c1900_helen_mcshane": "maid/irish/irish",
+    "pa1904_armour_mrs_philip_d_c1900_henry_deneke": "manservant/german/german",
+    "pa1904_armour_mrs_philip_d_c1900_joseph_daniels": "manservant/english/british",
     "pa1904_armour_mrs_philip_d_c1900_lizzie_ryan": "maid/american",
-    "pa1904_armour_mrs_philip_d_c1900_maggie_ronan": "cook/irish",
+    "pa1904_armour_mrs_philip_d_c1900_maggie_ronan": "cook/irish/irish",
     "pa1904_bellas_edith": "young_lady",
     "pa1904_bellas_emeline_c": "young_lady",
     "pa1904_bellas_helen_m": "young_lady",
-    "pa1904_bellas_mrs_t_h": "lady/american",
+    "pa1904_bellas_mrs_t_h": "lady/american/b",
     "pa1904_bellas_t_h": "gent/irish",
-    "pa1904_bellas_t_h_c1900_anna_carlson": "maid/swedish",
-    "pa1904_bellas_t_h_c1900_emelia_brandt": "cook/swedish",
+    "pa1904_bellas_t_h_c1900_anna_carlson": "maid/swedish/swedish",
+    "pa1904_bellas_t_h_c1900_emelia_brandt": "cook/swedish/swedish",
     "pa1904_bellas_t_h_c1900_margaret_m_smith": "cook/scottish",
     "pa1904_borland_bruce": "young_man",
     "pa1904_borland_chauncey_blair": "young_man",
     "pa1904_borland_mrs_j_j": "lady",
-    "pa1904_brown_charles_edward": "gent",
-    "pa1904_brown_george_f": "gent",
+    "pa1904_brown_charles_edward": "gent//b",
+    "pa1904_brown_george_f": "gent//b",
     "pa1904_brown_george_f_jr": "young_man",
     "pa1904_buckingham_clarence": "gent/american",
-    "pa1904_buckingham_e": "gent/american",
-    "pa1904_buckingham_e_c1900_anna_anderson": "maid/swedish",
+    "pa1904_buckingham_e": "gent/american/b",
+    "pa1904_buckingham_e_c1900_anna_anderson": "maid/swedish/swedish",
     "pa1904_buckingham_e_c1900_b_f_plummer": "manservant/american",
-    "pa1904_buckingham_e_c1900_bertha_rammer": "cook/swedish",
+    "pa1904_buckingham_e_c1900_bertha_rammer": "cook/swedish/swedish",
     "pa1904_buckingham_e_c1900_lizzie_valentine": "maid/english",
-    "pa1904_buckingham_e_c1900_may_rammer": "maid/swedish",
-    "pa1904_buckingham_kate_s": "lady",
-    "pa1904_buckingham_lucy_m": "lady",
-    "pa1904_carpenter_a_a_jr": "gent",
+    "pa1904_buckingham_e_c1900_may_rammer": "maid/swedish/swedish",
+    "pa1904_buckingham_kate_s": "lady//b",
+    "pa1904_buckingham_lucy_m": "lady//b",
+    "pa1904_carpenter_a_a_jr": "gent//b",
     "pa1904_carpenter_mrs_a_a_jr": "lady",
-    "pa1904_clark_john_m": "gent/canadian",
+    "pa1904_clark_john_m": "gent/canadian/b",
     "pa1904_clark_john_m_c1900_berthe_riches": "maid/french",
-    "pa1904_clark_john_m_c1900_kate_lacey": "maid/irish",
-    "pa1904_clark_john_m_c1900_mary_o_connell": "cook/irish",
+    "pa1904_clark_john_m_c1900_kate_lacey": "maid/irish/irish",
+    "pa1904_clark_john_m_c1900_mary_o_connell": "cook/irish/irish",
     "pa1904_clark_john_m_c1900_nellie_quinn": "cook/american",
-    "pa1904_clark_mrs_john_m": "lady/american",
-    "pa1904_corwith_charles_r": "gent/american",
-    "pa1904_corwith_mrs_henry": "lady/american",
-    "pa1904_corwith_mrs_henry_c1900_elsie_nelson": "maid/swedish",
-    "pa1904_corwith_mrs_henry_c1900_hannah_bolin": "maid/swedish",
-    "pa1904_corwith_mrs_henry_c1900_lizzie_foley": "maid/german",
-    "pa1904_corwith_mrs_henry_c1900_lottie_wenzel": "maid/german",
-    "pa1904_corwith_mrs_henry_c1900_minnie_anderson": "maid/swedish",
-    "pa1904_corwith_mrs_henry_c1900_selma_peterson": "cook/swedish",
+    "pa1904_clark_mrs_john_m": "lady/american/b",
+    "pa1904_corwith_charles_r": "gent/american/b",
+    "pa1904_corwith_mrs_henry": "lady/american/b",
+    "pa1904_corwith_mrs_henry_c1900_elsie_nelson": "maid/swedish/swedish",
+    "pa1904_corwith_mrs_henry_c1900_hannah_bolin": "maid/swedish/swedish",
+    "pa1904_corwith_mrs_henry_c1900_lizzie_foley": "maid/german/german",
+    "pa1904_corwith_mrs_henry_c1900_lottie_wenzel": "maid/german/german",
+    "pa1904_corwith_mrs_henry_c1900_minnie_anderson": "maid/swedish/swedish",
+    "pa1904_corwith_mrs_henry_c1900_selma_peterson": "cook/swedish/swedish",
     "pa1904_cunningham_mrs_secor": "lady",
     "pa1904_cunningham_secor": "gent",
-    "pa1904_cunningham_secor_c1900_fred_stump": "manservant/german",
-    "pa1904_cunningham_secor_c1900_hulda_swanson": "maid/swedish",
+    "pa1904_cunningham_secor_c1900_fred_stump": "manservant/german/german",
+    "pa1904_cunningham_secor_c1900_hulda_swanson": "maid/swedish/swedish",
     "pa1904_de_teresa_isabel": "lady",
     "pa1904_de_teresa_mrs_nicolas": "lady",
-    "pa1904_dent_mrs_thomas": "lady/american",
+    "pa1904_dent_mrs_thomas": "lady/american/b",
     "pa1904_dent_thomas": "gent/american",
-    "pa1904_dent_thomas_c1900_bridget_kevin": "cook/irish",
+    "pa1904_dent_thomas_c1900_bridget_kevin": "cook/irish/irish",
     "pa1904_einstein_daughter": "lady/american",
-    "pa1904_einstein_emma_biers": "lady",
-    "pa1904_einstein_jennie_shafner": "lady",
+    "pa1904_einstein_emma_biers": "lady//b",
+    "pa1904_einstein_jennie_shafner": "lady//b",
     "pa1904_einstein_m": "gent/german",
-    "pa1904_einstein_m_c1900_katy_bergin": "maid/irish",
+    "pa1904_einstein_m_c1900_katy_bergin": "maid/irish/irish",
     "pa1904_einstein_mrs_m": "lady/german",
-    "pa1904_field_marshall": "gent/american",
-    "pa1904_field_marshall_c1900_john_dunford": "manservant/english",
+    "pa1904_field_marshall": "gent/american/b",
+    "pa1904_field_marshall_c1900_john_dunford": "manservant/english/british",
     "pa1904_field_marshall_c1900_karolina_hall": "maid",
-    "pa1904_field_marshall_c1900_maggie_fitzsimmons": "maid/irish",
-    "pa1904_field_marshall_c1900_sophia_peterson": "cook/swedish",
-    "pa1904_field_marshall_c1900_thomas_benson": "manservant/irish",
+    "pa1904_field_marshall_c1900_maggie_fitzsimmons": "maid/irish/irish",
+    "pa1904_field_marshall_c1900_sophia_peterson": "cook/swedish/swedish",
+    "pa1904_field_marshall_c1900_thomas_benson": "manservant/irish/irish",
     "pa1904_field_marshall_jr": "gent",
     "pa1904_field_mrs_marshall_jr": "lady",
     "pa1904_field_mrs_stanley": "lady",
     "pa1904_field_stanley": "gent",
-    "pa1904_foote_erastus": "gent/american",
+    "pa1904_foote_erastus": "gent/american/b",
     "pa1904_frank_henry_l": "gent/german",
     "pa1904_frank_henry_l_c1900_jennie_mickel": "maid/american",
     "pa1904_frank_henry_l_c1900_maggie_biehl": "cook/american",
     "pa1904_frank_mrs_henry_l": "lady/american",
-    "pa1904_free_mrs_w_c": "lady",
+    "pa1904_free_mrs_w_c": "lady//b",
     "pa1904_free_w_c": "gent",
-    "pa1904_glessner_alice_hamlin": "lady",
-    "pa1904_glessner_george_m": "gent",
+    "pa1904_glessner_alice_hamlin": "lady//b",
+    "pa1904_glessner_george_m": "gent//b",
     "pa1904_gorton_frank_s": "gent",
     "pa1904_gorton_mrs_frank_s": "lady",
     "pa1904_gregory_eleanor": "lady/american",
-    "pa1904_gregory_mrs_elizabeth": "lady/american",
-    "pa1904_gregory_mrs_robert_b": "lady/american",
-    "pa1904_gregory_robert_b": "gent/american",
+    "pa1904_gregory_mrs_elizabeth": "lady/american/b",
+    "pa1904_gregory_mrs_robert_b": "lady/american/b",
+    "pa1904_gregory_robert_b": "gent/american/b",
     "pa1904_gregory_robert_b_c1900_grace_e_gregory": "young_lady/american",
     "pa1904_gregory_robert_b_c1900_ruth_gregory": "young_lady/american",
     "pa1904_grey_charles_g": "young_man",
     "pa1904_grey_daughter": "young_lady/american",
     "pa1904_grey_mrs_w_l": "lady/american",
     "pa1904_grey_w_l": "gent/american",
-    "pa1904_grey_w_l_c1900_james_mason": "manservant/irish",
-    "pa1904_grey_w_l_c1900_margaret_rourke": "maid/irish",
-    "pa1904_grey_w_l_c1900_mary_falkner": "cook/irish",
+    "pa1904_grey_w_l_c1900_james_mason": "manservant/irish/irish",
+    "pa1904_grey_w_l_c1900_margaret_rourke": "maid/irish/irish",
+    "pa1904_grey_w_l_c1900_mary_falkner": "cook/irish/irish",
     "pa1904_grey_w_l_c1900_ophelia_clougher": "cook/english",
     "pa1904_grey_walter_c": "young_man/american",
-    "pa1904_hamlin_mrs_e_f": "lady",
+    "pa1904_hamlin_mrs_e_f": "lady//b",
     "pa1904_hamline_john_h": "gent/american",
     "pa1904_hamline_john_h_c1900_agnes_murphy": "cook/american",
     "pa1904_hamline_john_h_c1900_amelia_frick": "maid/american",
-    "pa1904_hamline_john_h_c1900_bridget_o_brien": "maid/irish",
+    "pa1904_hamline_john_h_c1900_bridget_o_brien": "maid/irish/irish",
     "pa1904_hamline_john_h_c1900_grace_delashmutt": "maid/american",
-    "pa1904_hamline_john_h_c1900_kate_wagener": "maid/german",
-    "pa1904_hamline_mrs_john_h": "lady/american",
+    "pa1904_hamline_john_h_c1900_kate_wagener": "maid/german/german",
+    "pa1904_hamline_mrs_john_h": "lady/american/b",
     "pa1904_henderson_mrs_charles_m": "lady",
-    "pa1904_henderson_mrs_charles_m_c1900_arthur_george_parker": "manservant/english",
-    "pa1904_herrick_e_walter": "gent",
+    "pa1904_henderson_mrs_charles_m_c1900_arthur_george_parker": "manservant/english/british",
+    "pa1904_herrick_e_walter": "gent//b",
     "pa1904_herrick_louise": "young_lady",
-    "pa1904_herrick_mrs_l_a": "lady",
-    "pa1904_hibbard_f_vans": "gent",
-    "pa1904_hibbard_frank": "gent",
-    "pa1904_hibbard_mrs_f_vans": "lady",
-    "pa1904_hibbard_mrs_william_gold": "lady",
-    "pa1904_hibbard_mrs_william_gold_c1900_daniel_bain": "manservant/scottish",
-    "pa1904_hibbard_mrs_william_gold_c1900_james_halligan": "manservant/english",
+    "pa1904_herrick_mrs_l_a": "lady//b",
+    "pa1904_hibbard_f_vans": "gent//b",
+    "pa1904_hibbard_frank": "gent//b",
+    "pa1904_hibbard_mrs_f_vans": "lady//b",
+    "pa1904_hibbard_mrs_william_gold": "lady//b",
+    "pa1904_hibbard_mrs_william_gold_c1900_daniel_bain": "manservant/scottish/british",
+    "pa1904_hibbard_mrs_william_gold_c1900_james_halligan": "manservant/english/british",
     "pa1904_hibbard_mrs_william_gold_jr": "lady",
-    "pa1904_hibbard_william_gold_jr": "gent",
+    "pa1904_hibbard_william_gold_jr": "gent//b",
     "pa1904_high_daughter": "young_lady",
     "pa1904_high_mrs_james_l": "lady",
     "pa1904_hoyt_daughter": "young_lady",
-    "pa1904_hoyt_mrs_h_w": "lady",
-    "pa1904_hulbert_thomas_h": "gent",
+    "pa1904_hoyt_mrs_h_w": "lady//b",
+    "pa1904_hulbert_thomas_h": "gent//b",
     "pa1904_jenkins_john_e": "gent",
     "pa1904_jenkins_mrs_john_e": "lady",
     "pa1904_johnston_h_mcb": "gent/american",
-    "pa1904_johnston_morris_l": "gent/american",
-    "pa1904_johnston_mrs_h_morris": "lady/american",
-    "pa1904_johnston_mrs_h_morris_c1900_kate_ennis": "cook/irish",
+    "pa1904_johnston_morris_l": "gent/american/b",
+    "pa1904_johnston_mrs_h_morris": "lady/american/b",
+    "pa1904_johnston_mrs_h_morris_c1900_kate_ennis": "cook/irish/irish",
     "pa1904_johnston_mrs_h_morris_c1900_kate_kennedy": "cook/american",
-    "pa1904_jones_fernando": "gent",
+    "pa1904_jones_fernando": "gent//b",
     "pa1904_jones_fernando_c1900_jennie_smith": "cook/scottish",
     "pa1904_jones_fernando_c1900_john_olson": "manservant",
-    "pa1904_jones_fernando_c1900_valentine_nier": "manservant/german",
+    "pa1904_jones_fernando_c1900_valentine_nier": "manservant/german/german",
     "pa1904_jones_mrs_fernando": "lady",
     "pa1904_keith_daughter": "young_lady/american",
     "pa1904_keith_edson_jr": "gent/american",
-    "pa1904_keith_edson_jr_c1900_annie_allman": "maid/german",
-    "pa1904_keith_edson_jr_c1900_george_hauser": "manservant/scottish",
-    "pa1904_keith_edson_jr_c1900_katie_gerth": "maid/german",
-    "pa1904_keith_edson_jr_c1900_tillie_nelson": "cook/swedish",
-    "pa1904_keith_elbridge_g": "gent/american",
+    "pa1904_keith_edson_jr_c1900_annie_allman": "maid/german/german",
+    "pa1904_keith_edson_jr_c1900_george_hauser": "manservant/scottish/british",
+    "pa1904_keith_edson_jr_c1900_katie_gerth": "maid/german/german",
+    "pa1904_keith_edson_jr_c1900_tillie_nelson": "cook/swedish/swedish",
+    "pa1904_keith_elbridge_g": "gent/american/b",
     "pa1904_keith_elbridge_g_c1900_christine_kaecher": "maid/american",
     "pa1904_keith_elbridge_g_c1900_kate_wagner": "cook/german",
-    "pa1904_keith_elbridge_g_c1900_peter_benson": "manservant/swedish",
+    "pa1904_keith_elbridge_g_c1900_peter_benson": "manservant/swedish/swedish",
     "pa1904_keith_elbridge_g_c1900_susie_wagner": "maid/american",
     "pa1904_keith_harold": "young_man/american",
     "pa1904_keith_mrs_edson": "lady/american",
-    "pa1904_keith_mrs_edson_c1900_greta_lindine": "cook/swedish",
-    "pa1904_keith_mrs_edson_c1900_hilda_johnson": "maid/swedish",
-    "pa1904_keith_mrs_edson_c1900_paul_rasmussen": "manservant/danish",
-    "pa1904_keith_mrs_edson_jr": "lady/american",
+    "pa1904_keith_mrs_edson_c1900_greta_lindine": "cook/swedish/swedish",
+    "pa1904_keith_mrs_edson_c1900_hilda_johnson": "maid/swedish/swedish",
+    "pa1904_keith_mrs_edson_c1900_paul_rasmussen": "manservant/danish/swedish",
+    "pa1904_keith_mrs_edson_jr": "lady/american/b",
     "pa1904_keith_mrs_elbridge_g": "lady",
     "pa1904_keith_stanley": "young_man/american",
-    "pa1904_kellogg_mrs_c_p": "lady",
-    "pa1904_kellogg_mrs_c_p_c1900_thomas_nelson": "manservant/swedish",
+    "pa1904_kellogg_mrs_c_p": "lady//b",
+    "pa1904_kellogg_mrs_c_p_c1900_thomas_nelson": "manservant/swedish/swedish",
     "pa1904_kellogg_mrs_lois": "lady",
-    "pa1904_kimball_mrs_william_w": "lady/american",
+    "pa1904_kimball_mrs_william_w": "lady/american/b",
     "pa1904_kimball_william_w": "gent/american",
-    "pa1904_kimball_william_w_c1900_charles_lingquist": "manservant/swedish",
+    "pa1904_kimball_william_w_c1900_charles_lingquist": "manservant/swedish/swedish",
     "pa1904_kimball_william_w_c1900_ernest_sibbald": "manservant/canadian",
     "pa1904_kimball_william_w_c1900_lillie_zillieber": "maid/american",
     "pa1904_kimball_william_w_c1900_marie_annie_hoff": "cook",
-    "pa1904_kimball_william_w_c1900_mary_peterson": "maid/swedish",
-    "pa1904_kimball_william_w_c1900_minnie_flum": "maid/german",
+    "pa1904_kimball_william_w_c1900_mary_peterson": "maid/swedish/swedish",
+    "pa1904_kimball_william_w_c1900_minnie_flum": "maid/german/german",
     "pa1904_kimball_william_w_c1900_robert_bain": "manservant/american",
-    "pa1904_lamb_augustus_d": "gent/american",
+    "pa1904_lamb_augustus_d": "gent/american/b",
     "pa1904_lamb_augustus_d_c1900_hulda_koch": "cook/german",
-    "pa1904_lamb_augustus_d_c1900_ida_johnson": "maid/swedish",
-    "pa1904_lamb_augustus_d_c1900_james_o_keith": "manservant/irish",
-    "pa1904_lamb_benjamin_b": "gent/american",
-    "pa1904_lee_blewett": "gent",
+    "pa1904_lamb_augustus_d_c1900_ida_johnson": "maid/swedish/swedish",
+    "pa1904_lamb_augustus_d_c1900_james_o_keith": "manservant/irish/irish",
+    "pa1904_lamb_benjamin_b": "gent/american/b",
+    "pa1904_lee_blewett": "gent//b",
     "pa1904_lee_frances_glessner": "lady",
-    "pa1904_longini_a": "gent/french",
+    "pa1904_longini_a": "gent/french/b",
     "pa1904_longini_a_c1900_jerome_b_longini": "young_man/american",
-    "pa1904_longini_a_c1900_maggie_breen": "cook/irish",
+    "pa1904_longini_a_c1900_maggie_breen": "cook/irish/irish",
     "pa1904_longini_daughter": "young_lady/american",
-    "pa1904_longini_mrs_a": "lady/american",
-    "pa1904_lowden_frank_orren": "gent/american",
-    "pa1904_lowden_frank_orren_c1900_anna_peterson": "maid/swedish",
+    "pa1904_longini_mrs_a": "lady/american/b",
+    "pa1904_lowden_frank_orren": "gent/american/b",
+    "pa1904_lowden_frank_orren_c1900_anna_peterson": "maid/swedish/swedish",
     "pa1904_lowden_frank_orren_c1900_clarence_clough": "manservant/american",
-    "pa1904_lowden_frank_orren_c1900_hugh_fields": "manservant/scottish",
+    "pa1904_lowden_frank_orren_c1900_hugh_fields": "manservant/scottish/british",
     "pa1904_lowden_frank_orren_c1900_jennie_walker": "cook/american",
-    "pa1904_lowden_frank_orren_c1900_john_halloran": "manservant/irish",
+    "pa1904_lowden_frank_orren_c1900_john_halloran": "manservant/irish/irish",
     "pa1904_lowden_frank_orren_c1900_kate_arnold": "maid/american",
-    "pa1904_lowden_frank_orren_c1900_kate_hurley": "maid/irish",
+    "pa1904_lowden_frank_orren_c1900_kate_hurley": "maid/irish/irish",
     "pa1904_lowden_frank_orren_c1900_leonie": "maid/french",
     "pa1904_lowden_frank_orren_c1900_may_proot": "cook",
-    "pa1904_lowden_frank_orren_c1900_nora_ryan": "cook/irish",
-    "pa1904_lowden_frank_orren_c1900_robert_grimmond": "manservant/english",
-    "pa1904_lowden_frank_orren_c1900_sophie_olson": "cook/swedish",
-    "pa1904_lowden_mrs_frank_orren": "lady/american",
+    "pa1904_lowden_frank_orren_c1900_nora_ryan": "cook/irish/irish",
+    "pa1904_lowden_frank_orren_c1900_robert_grimmond": "manservant/english/british",
+    "pa1904_lowden_frank_orren_c1900_sophie_olson": "cook/swedish/swedish",
+    "pa1904_lowden_mrs_frank_orren": "lady/american/b",
     "pa1904_mcbean_a_j": "gent/scottish",
-    "pa1904_mcbean_a_j_c1900_bertha_parson": "maid/swedish",
-    "pa1904_mcbean_a_j_c1900_hilda_olson": "maid/swedish",
-    "pa1904_mcbean_a_j_c1900_louise_dane": "maid/german",
-    "pa1904_mcbean_a_j_c1900_may_gentz": "maid/irish",
-    "pa1904_mcbean_a_j_f": "gent/american",
+    "pa1904_mcbean_a_j_c1900_bertha_parson": "maid/swedish/swedish",
+    "pa1904_mcbean_a_j_c1900_hilda_olson": "maid/swedish/swedish",
+    "pa1904_mcbean_a_j_c1900_louise_dane": "maid/german/german",
+    "pa1904_mcbean_a_j_c1900_may_gentz": "maid/irish/irish",
+    "pa1904_mcbean_a_j_f": "gent/american/b",
     "pa1904_mcbean_george_b": "young_man/american",
     "pa1904_mcbean_mrs_a_j": "lady/scottish",
-    "pa1904_mcbean_mrs_a_j_f": "lady/american",
+    "pa1904_mcbean_mrs_a_j_f": "lady/american/b",
     "pa1904_mcbirney_day": "gent",
     "pa1904_mcbirney_george_d": "young_man",
     "pa1904_mcbirney_hugh": "gent/irish",
     "pa1904_mcbirney_hugh_c1900_may_hogan": "cook/american",
-    "pa1904_mcbirney_hugh_c1900_minnie_corkin": "maid/irish",
-    "pa1904_mcbirney_hugh_c1900_terry_young": "manservant/swedish",
+    "pa1904_mcbirney_hugh_c1900_minnie_corkin": "maid/irish/irish",
+    "pa1904_mcbirney_hugh_c1900_terry_young": "manservant/swedish/swedish",
     "pa1904_mcbirney_hugh_j": "gent/american",
     "pa1904_mcbirney_hugh_j_c1900_alice_mckelvey": "maid/american",
     "pa1904_mcbirney_hugh_j_c1900_annie_l_mcbirney": "young_lady/american",
@@ -2453,153 +5400,153 @@
     "pa1904_mckinlock_george_a": "gent",
     "pa1904_mckinlock_george_a_c1900_alex_dumas_jr": "manservant/american",
     "pa1904_mckinlock_george_a_c1900_alice_liddell": "maid/american",
-    "pa1904_mckinlock_mrs_george_a": "lady",
-    "pa1904_mead_george_a": "gent/american",
+    "pa1904_mckinlock_mrs_george_a": "lady//b",
+    "pa1904_mead_george_a": "gent/american/b",
     "pa1904_meeker_arthur": "gent",
     "pa1904_meeker_mrs_arthur": "lady",
-    "pa1904_meyer_abraham": "gent/american",
+    "pa1904_meyer_abraham": "gent/american/b",
     "pa1904_meyer_albert": "gent/american",
-    "pa1904_meyer_carl": "gent/american",
+    "pa1904_meyer_carl": "gent/american/b",
     "pa1904_meyer_daughter": "young_lady/american",
     "pa1904_meyer_e_f": "gent/american",
     "pa1904_meyer_mrs_m_a": "lady/german",
-    "pa1904_meyer_mrs_m_a_c1900_alfred_johnson": "manservant/swedish",
-    "pa1904_meyer_mrs_m_a_c1900_fannie_carlson": "cook/swedish",
+    "pa1904_meyer_mrs_m_a_c1900_alfred_johnson": "manservant/swedish/swedish",
+    "pa1904_meyer_mrs_m_a_c1900_fannie_carlson": "cook/swedish/swedish",
     "pa1904_meyer_mrs_m_a_c1900_frances_wachtel": "maid/american",
-    "pa1904_meyer_mrs_m_a_c1900_frieda_carlson": "maid/swedish",
-    "pa1904_meyer_mrs_m_a_c1900_margaret_fitzgerald": "maid/irish",
+    "pa1904_meyer_mrs_m_a_c1900_frieda_carlson": "maid/swedish/swedish",
+    "pa1904_meyer_mrs_m_a_c1900_margaret_fitzgerald": "maid/irish/irish",
     "pa1904_otis_charles_t": "gent/american",
-    "pa1904_otis_daughter": "lady/american",
-    "pa1904_otis_f_r": "gent/american",
+    "pa1904_otis_daughter": "lady/american/b",
+    "pa1904_otis_f_r": "gent/american/b",
     "pa1904_otis_f_r_c1900_agnes_campbell": "maid/canadian",
-    "pa1904_otis_f_r_c1900_anna_mcfadden": "maid/irish",
-    "pa1904_otis_f_r_c1900_hans_johnson": "manservant/danish",
+    "pa1904_otis_f_r_c1900_anna_mcfadden": "maid/irish/irish",
+    "pa1904_otis_f_r_c1900_hans_johnson": "manservant/danish/swedish",
     "pa1904_otis_f_r_c1900_sarah_lanigan": "cook/english",
-    "pa1904_otis_lucius_j": "gent/american",
-    "pa1904_otis_mrs_f_r": "lady/american",
-    "pa1904_otis_mrs_joseph_e": "lady/american",
+    "pa1904_otis_lucius_j": "gent/american/b",
+    "pa1904_otis_mrs_f_r": "lady/american/b",
+    "pa1904_otis_mrs_joseph_e": "lady/american/b",
     "pa1904_otis_mrs_joseph_e_c1900_amelia_sanz": "maid/american",
     "pa1904_otis_mrs_joseph_e_c1900_annie_paulson": "cook",
     "pa1904_otis_mrs_joseph_e_c1900_john_bailey": "manservant/american",
-    "pa1904_otis_ralph_c": "gent",
+    "pa1904_otis_ralph_c": "gent//b",
     "pa1904_perry_howard_e": "gent/american",
-    "pa1904_perry_howard_e_c1900_ella_feeney": "maid/irish",
-    "pa1904_perry_howard_e_c1900_mary_o_donnell": "cook/irish",
-    "pa1904_perry_howard_e_c1900_nora_leahy": "maid/irish",
+    "pa1904_perry_howard_e_c1900_ella_feeney": "maid/irish/irish",
+    "pa1904_perry_howard_e_c1900_mary_o_donnell": "cook/irish/irish",
+    "pa1904_perry_howard_e_c1900_nora_leahy": "maid/irish/irish",
     "pa1904_perry_mrs_howard_e": "lady/irish",
     "pa1904_pike_eugene_r": "young_man",
     "pa1904_pike_eugene_s": "gent/american",
-    "pa1904_pike_eugene_s_c1900_annie_hughes": "maid/irish",
-    "pa1904_pike_eugene_s_c1900_catherine_mcbride": "maid/irish",
-    "pa1904_pike_eugene_s_c1900_chris_johnson": "manservant/swedish",
+    "pa1904_pike_eugene_s_c1900_annie_hughes": "maid/irish/irish",
+    "pa1904_pike_eugene_s_c1900_catherine_mcbride": "maid/irish/irish",
+    "pa1904_pike_eugene_s_c1900_chris_johnson": "manservant/swedish/swedish",
     "pa1904_pike_eugene_s_c1900_janet_lippitt": "maid/canadian",
-    "pa1904_pike_eugene_s_c1900_kate_waldron": "cook/irish",
-    "pa1904_pike_eugene_s_c1900_margaret_murphy": "maid/irish",
-    "pa1904_pike_eugene_s_c1900_mary_pitman": "cook/irish",
-    "pa1904_pike_mrs_eugene_r": "lady",
-    "pa1904_pike_mrs_eugene_s": "lady/american",
-    "pa1904_pike_william_wallace": "gent/american",
+    "pa1904_pike_eugene_s_c1900_kate_waldron": "cook/irish/irish",
+    "pa1904_pike_eugene_s_c1900_margaret_murphy": "maid/irish/irish",
+    "pa1904_pike_eugene_s_c1900_mary_pitman": "cook/irish/irish",
+    "pa1904_pike_mrs_eugene_r": "lady//b",
+    "pa1904_pike_mrs_eugene_s": "lady/american/b",
+    "pa1904_pike_william_wallace": "gent/american/b",
     "pa1904_pullman_mrs_george_m": "lady",
     "pa1904_pullman_mrs_george_m_c1900_emma_scott": "cook/english",
-    "pa1904_pullman_mrs_george_m_c1900_henry_windish": "manservant/german",
-    "pa1904_pullman_mrs_george_m_c1900_samuel_whatter_jr": "manservant/english",
+    "pa1904_pullman_mrs_george_m_c1900_henry_windish": "manservant/german/german",
+    "pa1904_pullman_mrs_george_m_c1900_samuel_whatter_jr": "manservant/english/british",
     "pa1904_ream_daughters": "young_lady",
     "pa1904_ream_mrs_norman_b": "lady/american",
     "pa1904_ream_norman_b": "gent/american",
     "pa1904_ream_norman_b_c1900_ashmore": "cook",
-    "pa1904_ream_norman_b_c1900_axel_carlson": "manservant/swedish",
+    "pa1904_ream_norman_b_c1900_axel_carlson": "manservant/swedish/swedish",
     "pa1904_ream_norman_b_c1900_carrie_louis": "maid/french",
     "pa1904_ream_norman_b_c1900_edward_k_ream": "young_man/american",
-    "pa1904_ream_norman_b_c1900_emma_nelson": "maid/swedish",
-    "pa1904_ream_norman_b_c1900_harry_walker": "manservant/english",
+    "pa1904_ream_norman_b_c1900_emma_nelson": "maid/swedish/swedish",
+    "pa1904_ream_norman_b_c1900_harry_walker": "manservant/english/british",
     "pa1904_ream_norman_b_c1900_louis_m_ream": "young_man/american",
-    "pa1904_reid_mrs_william_h": "lady/american",
-    "pa1904_reid_william_h": "gent/american",
-    "pa1904_reid_william_h_c1900_jane_riley": "maid/irish",
+    "pa1904_reid_mrs_william_h": "lady/american/b",
+    "pa1904_reid_william_h": "gent/american/b",
+    "pa1904_reid_william_h_c1900_jane_riley": "maid/irish/irish",
     "pa1904_reid_william_h_c1900_martha_rourke": "cook/american",
     "pa1904_reid_william_h_c1900_roy_williams": "gent",
     "pa1904_robbins_edward_f": "gent",
-    "pa1904_robbins_mrs_edward_f": "lady",
+    "pa1904_robbins_mrs_edward_f": "lady//b",
     "pa1904_robinson_miss_r_s": "lady",
     "pa1904_roloson_robert_w": "gent",
-    "pa1904_roloson_robert_w_c1900_annie_smith": "cook/irish",
+    "pa1904_roloson_robert_w_c1900_annie_smith": "cook/irish/irish",
     "pa1904_roloson_robert_w_c1900_frank_allen": "manservant/american",
-    "pa1904_roloson_robert_w_c1900_mary_burns": "maid/irish",
+    "pa1904_roloson_robert_w_c1900_mary_burns": "maid/irish/irish",
     "pa1904_roloson_robert_w_c1900_robert_roloson": "young_man/american",
     "pa1904_rothschild_daughter": "young_lady/american",
     "pa1904_rothschild_jesse": "young_man/american",
     "pa1904_rothschild_mamie_f": "young_lady",
-    "pa1904_rothschild_mrs_m_m": "lady/american",
-    "pa1904_rothschild_mrs_m_m_c1900_augusta_johnson": "maid/swedish",
-    "pa1904_rothschild_mrs_m_m_c1900_charlotte_carlson": "maid/swedish",
-    "pa1904_rothschild_mrs_m_m_c1900_christ_jorgensen": "manservant/danish",
+    "pa1904_rothschild_mrs_m_m": "lady/american/b",
+    "pa1904_rothschild_mrs_m_m_c1900_augusta_johnson": "maid/swedish/swedish",
+    "pa1904_rothschild_mrs_m_m_c1900_charlotte_carlson": "maid/swedish/swedish",
+    "pa1904_rothschild_mrs_m_m_c1900_christ_jorgensen": "manservant/danish/swedish",
     "pa1904_rothschild_mrs_m_m_c1900_emma_rothschild": "young_lady/american",
     "pa1904_rothschild_mrs_m_m_c1900_gertrude_rothschild": "young_lady/american",
     "pa1904_rothschild_mrs_m_m_c1900_may_dick": "cook/english",
-    "pa1904_rothschild_mrs_m_m_c1900_may_swanson": "maid/swedish",
-    "pa1904_shipman_daniel_b": "gent/american",
-    "pa1904_shipman_daniel_b_c1900_annie_doherty": "maid/irish",
-    "pa1904_shipman_daniel_b_c1900_edward_carlson": "manservant/swedish",
+    "pa1904_rothschild_mrs_m_m_c1900_may_swanson": "maid/swedish/swedish",
+    "pa1904_shipman_daniel_b": "gent/american/b",
+    "pa1904_shipman_daniel_b_c1900_annie_doherty": "maid/irish/irish",
+    "pa1904_shipman_daniel_b_c1900_edward_carlson": "manservant/swedish/swedish",
     "pa1904_shipman_daniel_b_c1900_julia_o_brien": "maid/american",
-    "pa1904_shipman_daniel_b_c1900_may_howe": "cook/irish",
+    "pa1904_shipman_daniel_b_c1900_may_howe": "cook/irish/irish",
     "pa1904_shortall_john_g": "gent/english",
     "pa1904_shortall_john_g_c1900_jessie_mckay": "cook/canadian",
     "pa1904_shortall_john_l": "gent/american",
     "pa1904_shortall_john_l_c1900_ellen_downey": "maid/american",
     "pa1904_shortall_john_l_c1900_harriet_hamilton": "maid/canadian",
-    "pa1904_shortall_mrs_john_l": "lady/american",
+    "pa1904_shortall_mrs_john_l": "lady/american/b",
     "pa1904_smith_bruce_d": "young_man",
     "pa1904_smith_byron_l": "gent",
     "pa1904_smith_harold_c": "young_man",
-    "pa1904_smith_mrs_byron_l": "lady",
+    "pa1904_smith_mrs_byron_l": "lady//b",
     "pa1904_smith_walter_b": "young_man",
-    "pa1904_spalding_jesse": "gent/american",
-    "pa1904_spalding_jesse_c1900_frank_manda": "manservant/austrian",
-    "pa1904_spalding_jesse_c1900_hannah_johnson": "cook/swedish",
+    "pa1904_spalding_jesse": "gent/american/b",
+    "pa1904_spalding_jesse_c1900_frank_manda": "manservant/austrian/german",
+    "pa1904_spalding_jesse_c1900_hannah_johnson": "cook/swedish/swedish",
     "pa1904_spalding_jesse_c1900_mary_flinn": "maid/american",
-    "pa1904_spalding_jesse_c1900_mary_range": "maid/irish",
+    "pa1904_spalding_jesse_c1900_mary_range": "maid/irish/irish",
     "pa1904_spalding_jesse_c1900_peter_wilson": "manservant/american",
     "pa1904_spalding_mrs_jesse": "lady/american",
     "pa1904_stettauer_charles_s": "young_man",
     "pa1904_stettauer_daughter": "young_lady",
-    "pa1904_stettauer_mrs_d": "lady",
-    "pa1904_stettauer_mrs_d_c1900_charles_rolde": "manservant/german",
+    "pa1904_stettauer_mrs_d": "lady//b",
+    "pa1904_stettauer_mrs_d_c1900_charles_rolde": "manservant/german/german",
     "pa1904_stirling_mrs_william_r": "lady/american",
     "pa1904_stirling_william_r": "gent/scottish",
     "pa1904_stirling_william_r_c1900_alice_m_sterling": "young_lady/american",
     "pa1904_stirling_william_r_c1900_dorothy_sterling": "young_lady/american",
     "pa1904_stone_mrs_h_o": "lady/american",
-    "pa1904_stone_mrs_h_o_c1900_alice_green": "cook/irish",
+    "pa1904_stone_mrs_h_o_c1900_alice_green": "cook/irish/irish",
     "pa1904_stone_mrs_h_o_c1900_margaret_hurley": "cook/american",
     "pa1904_stone_mrs_h_o_c1900_margaret_lannes": "cook/american",
-    "pa1904_stone_mrs_h_o_c1900_mary_ward": "maid/irish",
-    "pa1904_tolman_mrs_samuel_a": "lady/american",
+    "pa1904_stone_mrs_h_o_c1900_mary_ward": "maid/irish/irish",
+    "pa1904_tolman_mrs_samuel_a": "lady/american/b",
     "pa1904_tolman_samuel_a": "gent/american",
-    "pa1904_tolman_samuel_a_c1900_ida_nelson": "maid/swedish",
-    "pa1904_tolman_samuel_a_c1900_wm_taylor": "manservant/english",
-    "pa1904_walker_henry_h": "gent",
-    "pa1904_walker_james_r": "gent/american",
-    "pa1904_walker_james_r_c1900_elizabeth_martinson": "maid/irish",
-    "pa1904_walker_james_r_c1900_eva_durkee": "maid/swedish",
+    "pa1904_tolman_samuel_a_c1900_ida_nelson": "maid/swedish/swedish",
+    "pa1904_tolman_samuel_a_c1900_wm_taylor": "manservant/english/british",
+    "pa1904_walker_henry_h": "gent//b",
+    "pa1904_walker_james_r": "gent/american/b",
+    "pa1904_walker_james_r_c1900_elizabeth_martinson": "maid/irish/irish",
+    "pa1904_walker_james_r_c1900_eva_durkee": "maid/swedish/swedish",
     "pa1904_walker_james_r_c1900_francis_rinand": "cook/american",
-    "pa1904_walker_james_r_c1900_james_robertson": "manservant/scottish",
-    "pa1904_walker_james_r_c1900_john_clarke": "manservant/irish",
+    "pa1904_walker_james_r_c1900_james_robertson": "manservant/scottish/british",
+    "pa1904_walker_james_r_c1900_john_clarke": "manservant/irish/irish",
     "pa1904_walker_james_r_c1900_mary_poberty": "cook/american",
     "pa1904_walker_mrs_henry_h": "lady",
     "pa1904_walker_mrs_james_m": "lady",
-    "pa1904_walker_mrs_james_m_c1900_winnifred_johnson": "cook/irish",
-    "pa1904_walker_mrs_james_r": "lady/american",
-    "pa1904_ward_mrs_o_van_schaack": "lady",
+    "pa1904_walker_mrs_james_m_c1900_winnifred_johnson": "cook/irish/irish",
+    "pa1904_walker_mrs_james_r": "lady/american/b",
+    "pa1904_ward_mrs_o_van_schaack": "lady//b",
     "pa1904_wood_casey_a": "gent",
     "pa1904_wood_mrs_casey_a": "lady",
-    "pa1904_young_lawrence_a": "gent/american",
+    "pa1904_young_lawrence_a": "gent/american/b",
     "pa1904_young_lawrence_a_c1900_elizabeth_mcgregor": "cook/scottish",
-    "pa1904_young_lawrence_a_c1900_katie_lyden": "maid/irish",
+    "pa1904_young_lawrence_a_c1900_katie_lyden": "maid/irish/irish",
     "pa1904_young_lawrence_a_c1900_lizzie_hale": "maid/english",
     "pa1904_young_lawrence_a_c1900_margaret_flaherty": "maid/american",
-    "pa1904_young_lawrence_a_c1900_rose_annie_colwell": "cook/irish",
-    "pa1904_young_lawrence_a_c1900_thomas_goodwin": "manservant/english",
-    "pa1904_young_lawrence_a_c1900_william_wellington": "manservant/english",
+    "pa1904_young_lawrence_a_c1900_rose_annie_colwell": "cook/irish/irish",
+    "pa1904_young_lawrence_a_c1900_thomas_goodwin": "manservant/english/british",
+    "pa1904_young_lawrence_a_c1900_william_wellington": "manservant/english/british",
     "pa1904_young_mrs_lawrence_a": "lady/american"
   }
 }

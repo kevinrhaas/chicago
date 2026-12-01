@@ -131,6 +131,12 @@ export function streetTag(config, voice) {
   return entry && typeof entry === 'object' && typeof entry.tag === 'string' && /^\[[^\]]+\]$/.test(entry.tag) ? entry.tag : null;
 }
 
+/** The variants voices.json records for a street voice (`street:<voice>@<variant>`), sorted. */
+export function streetVariants(config, voice) {
+  const at = `${STREET_SPEAKER(voice)}@`;
+  return Object.keys(config?.voices ?? {}).filter((k) => k.startsWith(at)).map((k) => k.slice(at.length)).sort();
+}
+
 /** Every script of the configured jaunts, with its words' key and its clip's index key. A
  *  narrator script is listed once for each narrator (`narrator` names which). */
 export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
@@ -168,6 +174,17 @@ export async function scriptsFor(config, { root = ROOT, only = null } = {}) {
       out.push({ part: 'street', id: line.id, speaker: STREET_SPEAKER(line.voice), text: line.text, jaunt: id, scene,
         text_sha256, spoken, spoken_sha256: sha(spoken), directed: !!tag, narrator: null,
         key: streetKey(text_sha256, line.voice) });
+      // T-3553 (1904, the owner 2026-11-30: "different accents historically appropriate to the person"):
+      // in a scene `street_variants` lists, each line of a voice is voiced again in each of its
+      // variants voices.json names (`street:<voice>@<variant>`: an accent, or a second voice).
+      if (!(config.street_variants ?? []).includes(scene)) continue;
+      for (const v of streetVariants(config, line.voice)) {
+        const vt = streetTag(config, `${line.voice}@${v}`);
+        const said = vt ? `${vt} ${line.text}` : line.text;
+        out.push({ part: 'street', id: `${line.id}@${v}`, speaker: STREET_SPEAKER(`${line.voice}@${v}`), text: line.text, jaunt: id, scene,
+          text_sha256, spoken: said, spoken_sha256: sha(said), directed: !!vt, narrator: null,
+          key: streetKey(text_sha256, `${line.voice}@${v}`) });
+      }
     }
   }
   if (only && !out.length) throw Error(`${only}: not a jaunt listed in data/narration/voices.json`);

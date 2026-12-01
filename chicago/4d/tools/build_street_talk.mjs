@@ -68,6 +68,26 @@ export const VOICES_1871 = [
   { voice: 'lady', sex: 'f', roles: ['lady'] },
   { voice: 'gent', sex: 'm', roles: ['gentleman', 'tradesman'] },
 ];
+/** T-3553 (the owner, 2026-11-30: "add more diversity to people's voices ... different accents
+ *  historically appropriate to the person people living there"). A person whose recorded origin
+ *  has an accent here speaks their kind's lines in that accent (a `<voice>@<accent>` recording,
+ *  data/narration/voices.json `street:<voice>@<accent>`); the Avenue's native-born gentlemen and
+ *  ladies are dealt one of two voices by their id (`@b`). A variant with no recording falls back
+ *  to the kind's own voice. Scenes not listed here have none. */
+export const ACCENT_OF = Object.freeze({ irish: 'irish', swedish: 'swedish', danish: 'swedish', norwegian: 'swedish',
+  german: 'german', austrian: 'german', english: 'british', scottish: 'british' });
+export const VARIANTS_OF = Object.freeze({ '1904': { accents: ['maid', 'cook', 'manservant'], second: ['gent', 'lady'] } });
+/** The variant a person speaks in, or null: their origin's accent for a kind that has one, else
+ *  the second voice for half the people of a kind that has two (by a hash of their id). */
+export function variantOf(scene, id, voice, origin, recorded = {}) {
+  const rule = VARIANTS_OF[scene]; if (!rule) return null;
+  const has = (v) => !!recorded[`street:${voice}@${v}`];
+  const accent = ACCENT_OF[origin];
+  if (rule.accents.includes(voice)) return accent && has(accent) ? accent : null;
+  if (rule.second.includes(voice) && !accent && has('b'))
+    return createHash('sha1').update(String(id)).digest()[0] % 2 ? 'b' : null;
+  return null;
+}
 export const VOICES_OF = Object.freeze({ '1904': VOICES, '1871': VOICES_1871 });
 export const VOICE_IDS = [...new Set(VOICES.map((v) => v.voice))];
 /** The voices a scene's lines may be written for. */
@@ -170,13 +190,16 @@ export function build(scene, root = ROOT) {
   const src = path.join(root, 'docs/RESEARCH/street-talk-3812', `${scene}.txt`);
   const ids = voiceIdsOf(scene);
   const { lines, problems, conversations } = parseLines(fs.readFileSync(src, 'utf8'), path.relative(root, src), ids);
-  const own = new Set(Object.keys(read(path.join(root, 'data/narration/voices.json')).voices ?? {}));
+  const voiceRows = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
+  const own = new Set(Object.keys(voiceRows));
   const tellers = read(path.join(root, 'data/tales', `${scene}.json`)).tellers ?? {};
   const people = {};
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
     if (own.has(id)) continue;
     const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
-    if (voice) people[id] = t.origin ? `${voice}/${t.origin}` : voice;
+    if (!voice) continue;
+    const variant = variantOf(scene, id, voice, t.origin, voiceRows);
+    people[id] = variant ? `${voice}/${t.origin ?? ''}/${variant}` : t.origin ? `${voice}/${t.origin}` : voice;
   }
   for (const v of ids) for (const kind of KINDS)
     if (!lines.some((l) => l.voice === v && l.kind === kind)) problems.push(`${scene}: no ${kind} line for ${v}`);
@@ -194,7 +217,7 @@ export function build(scene, root = ROOT) {
   return { problems, doc: { version: 1, scene,
     about: `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
-      '(and origin) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
+      '(and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
       'Reconstructed speech, not quotation (L-street-talk-3812).',
     liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people } };
 }

@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -556,12 +556,33 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
   const k = await textKey('Good morning.');
   assert.notEqual(ST.streetKey(k, 'gent'), ST.streetKey(k, 'lady'));
   // The voicer lists each line once, in its voice, when voices.json lists the scene's street talk.
-  const config = { ...loadConfig(), street: ['1904'] };
+  const config = { ...loadConfig(), street: ['1904'], street_variants: [] };
   const street = (await scriptsFor(config, { only: 'street-1904' }));
   const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
   assert.equal(street.length, doc.lines.length);
   assert.ok(street.every(s => s.part === 'street' && s.speaker.startsWith('street:') && s.key.endsWith(`@${s.speaker}`)));
   assert.equal(new Set(street.map(s => s.key)).size, street.length, 'every line its own clip');
+  // T-3553 (1904 accents): each line of a voice with variants is voiced again in each, keyed by
+  // the variant; who speaks in which follows their birthplace, else a second voice by id.
+  {
+    const cv = { ...loadConfig(), street: ['1904'] };
+    const all = await scriptsFor(cv, { only: 'street-1904' });
+    const doc = JSON.parse(fs.readFileSync(B.outPath('1904'), 'utf8'));
+    const extra = doc.lines.reduce((n, l) => n + streetVariants(cv, l.voice).length, 0);
+    assert.ok(extra > 0); assert.equal(all.length, doc.lines.length + extra);
+    assert.deepEqual(streetVariants(cv, 'manservant'), ['british', 'german', 'irish', 'swedish']);
+    const ir = all.find(s => s.speaker === 'street:maid@irish');
+    assert.equal(ir.spoken, `[Irish accent] ${ir.text}`); assert.equal(ir.key, ST.streetKey(await textKey(ir.text), 'maid@irish'));
+    const rec = cv.voices;
+    assert.equal(B.variantOf('1904', 'x', 'maid', 'irish', rec), 'irish');
+    assert.equal(B.variantOf('1904', 'x', 'manservant', 'scottish', rec), 'british');
+    assert.equal(B.variantOf('1904', 'x', 'maid', 'french', rec), null, 'no French recording: the kind\'s own voice');
+    assert.equal(B.variantOf('1871', 'x', 'maid', 'irish', rec), null, '1871 has its own Irish voices instead');
+    const ladies = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(id => B.variantOf('1904', id, 'lady', 'american', rec));
+    assert.ok(ladies.includes('b') && ladies.includes(null), 'ladies are dealt one of two voices');
+    assert.deepEqual(ST.personVoice({ people: { p: 'maid/irish/irish', q: 'gent//b' } }, 'p'), { voice: 'maid', origin: 'irish', variant: 'irish' });
+    assert.deepEqual(ST.personVoice({ people: { q: 'gent//b' } }, 'q'), { voice: 'gent', origin: null, variant: 'b' });
+  }
   // T-3553: 1871's Irish and German voices are stock voices with an eleven_v3 accent tag said first;
   // the clip is still found by the plain words, and a voice without a tag is performed as written.
   {
@@ -619,6 +640,27 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.deepEqual(ST.talksFor(lib2, [who('m'), who('c')]).map((x) => [x.talk.id, x.a]), [['milk', 1]], 'the cook is A whichever stands first');
     assert.deepEqual(ST.talksFor(lib2, [who('m2'), who('m')]).map((x) => [x.talk.id, x.a]), [['stairs', 1]], 'of two maids, the first id is A');
     assert.deepEqual(ST.talksFor(lib2, [who('g'), who('c')]), [], 'nothing written for a gentleman and a cook');
+  }
+  // T-3553 (1904 accents): a person whose row names a variant answers in that recording where it
+  // is made, and in the kind's own voice where it is not.
+  {
+    const line = { id: 'g', voice: 'maid', kind: 'greet', text: 'Good day.' };
+    const k = await textKey(line.text);
+    const mkFiles = (withVariant) => ({ 'https://data.test/street/1904.json': { lines: [line], conversations: [], people: { a: 'maid/irish/irish', b: 'maid/french' } },
+      'https://media.test/narration/index.json': { version: 1, clips: { [ST.streetKey(k, 'maid')]: { file: 'narration/plain.mp3' },
+        ...(withVariant ? { [ST.streetKey(k, 'maid@irish')]: { file: 'narration/irish.mp3' } } : {}) } } });
+    for (const [withVariant, who, want] of [[true, 'a', 'irish'], [true, 'b', 'plain'], [false, 'a', 'plain']]) {
+      const files = mkFiles(withVariant);
+      const fetcher = async (u) => new Response(JSON.stringify(files[String(u)] ?? null), { status: files[String(u)] ? 200 : 404 });
+      let el = null;
+      const actor = { id: who, personId: who, e: 1, n: 0, actions: {} };
+      const ctx = { createMediaElementSource: () => ({ connect() {}, disconnect() {} }), createGain: () => ({ gain: { value: 1 }, connect() {}, disconnect() {} }) };
+      const t = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+        humans: { actors: [actor], get: () => actor }, visitor: () => ({ e: 0, n: 0 }), speech: () => ({ ctx, bus: 'bus', audible: true }),
+        media: () => (el = { src: '', paused: true, addEventListener() {}, play() { return Promise.resolve(); }, pause() {} }), random: () => 0 });
+      await t.load(); t.greet(who);
+      assert.equal(el.src, `https://media.test/narration/${want}.mp3`, `${who} (${withVariant ? 'accent recorded' : 'no accent recording'})`);
+    }
   }
   // The player. Nobody speaks to the visitor unasked; two people chatting near them talk a
   // conversation through, turn by turn, each from their own place, quieter further off; and a
