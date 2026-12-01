@@ -1,0 +1,46 @@
+{
+ "_doc": "T-3953. Painted boards for rush_medical_college_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/rush_medical_college_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "rush_medical_college_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  1024,
+  128
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-ruins-pictured-3953",
+ "note": "The college's name on two boards over the Indiana Street front's middle, RUSH over MEDICAL COLLEGE in dark capitals on light boards, as Andreas's engraving (vol. 2, p. 521) letters them; the face and colours are reconstructed.",
+ "boards": {
+  "rush": {
+   "w_m": 1.4,
+   "h_m": 0.55,
+   "ground": "#e6dfcc",
+   "letter": "#2a2622",
+   "shade": "#e6dfcc",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "RUSH",
+     "face": "roman",
+     "size": 0.85
+    }
+   ],
+   "margin_m": 0.04
+  },
+  "college": {
+   "w_m": 4.2,
+   "h_m": 0.65,
+   "ground": "#e6dfcc",
+   "letter": "#2a2622",
+   "shade": "#e6dfcc",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "MEDICAL COLLEGE",
+     "face": "roman",
+     "size": 0.85
+    }
+   ],
+   "margin_m": 0.04
+  }
+ }
+}

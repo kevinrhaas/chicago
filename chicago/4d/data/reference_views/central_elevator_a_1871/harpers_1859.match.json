@@ -1,0 +1,37 @@
+{
+  "structure_id": "central_elevator_a_1871",
+  "view": "harpers_1859",
+  "glb": "assets/gltf/central_elevator_a_1871__elevator_1871.glb",
+  "glb_sha256": "c0cae49d318fb3de238ceb3767e6ab40ce91f18f4497c880662d44f16b25c325",
+  "camera_sha256": "dd75af990fbe1b1d75e469d5f4eca8ef689f0150c43b7da02eeef8aa3475f47d",
+  "photo_sha256": "d1330a83940735f75ba74aa7bc3d5de27d51226776f45dda7f7434d5a28225c4",
+  "side_by_side": "docs/RESEARCH/photo-match/central_elevator_a_1871/harpers_1859-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "massing: T-3859's generic box, gable and cupola box is now the engraving's elevator: a bin house under a steep gable rising out of two lean-to shoulders, its gable end toward the harbour, standing behind the depot's train shed at x 205-330 px as the engraving draws it (render x 226-336 px)",
+      "status": "fixed"
+    },
+    {
+      "what": "the boarded gable ends with the column of small windows up the bin house's gable, and the shoulders' boarded ends",
+      "status": "fixed"
+    },
+    {
+      "what": "the engine house's tall stack before the east end, under the engraving's smoke (engraving x 283 px, render x 281 px)",
+      "status": "fixed"
+    },
+    {
+      "what": "heights: the shoulders' eave, the bin house's eave and its ridge fall within a few pixels of the engraving's lines once the 100-foot width is set; the A and B cameras, fitted separately, stand 180 m apart because the engraving's two buildings do not share one perspective",
+      "status": "within tolerance"
+    },
+    {
+      "what": "the gable end is drawn white and the long side dark in the engraving, its light and shade in black and white; the render's weathered board and shingle tones are reconstructed",
+      "status": "not shown"
+    },
+    {
+      "what": "the engine house's brick and its size, the marine legs and the siding with its cars: the engraving hides the elevator's foot behind the depot's train and sheds",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

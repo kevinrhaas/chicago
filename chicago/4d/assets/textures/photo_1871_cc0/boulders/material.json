@@ -1,0 +1,58 @@
+{
+  "id": "boulders",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "boulder pavement: rounded lake boulders set in sand",
+  "tile_m": [
+    2.4,
+    2.4
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "cobblestone_floor_03",
+    "url": "https://polyhaven.com/a/cobblestone_floor_03",
+    "license": "CC0 1.0",
+    "name": "Cobblestone Floor 03",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      2400.0000953674316,
+      2400.0000953674316
+    ],
+    "originals_sha256": {
+      "cobblestone_floor_03_diff_1k.jpg": "16d707beaa30a62c2d7338d00bdb393213a25ec55d96322c228195a69d2fb0ea",
+      "cobblestone_floor_03_nor_gl_1k.jpg": "87543879c856eee5a31f1055d329dd6151785b9a1e5840b840b18a7d036fb02d",
+      "cobblestone_floor_03_rough_1k.jpg": "e48bbcc83e119a4a334a0adc4aeb3f54d242e7d8f5d7db9f7105b8bdfb640e10"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.25, gain 1.05, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    124.0,
+    118.8,
+    106.3
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "boulders_basecolor.jpg",
+      "bytes": 259466,
+      "sha256": "0c07dda065e54330a1e5ee6c87a6bbd3b9363e759f6e14875648887c42330050"
+    },
+    "normal_gl": {
+      "file": "boulders_normal_gl.jpg",
+      "bytes": 254298,
+      "sha256": "342a05754f1407bcba9613852ceb5228b8e1bc9d6f19491b9a2e1bbfa66e0a36"
+    },
+    "roughness": {
+      "file": "boulders_roughness.jpg",
+      "bytes": 37795,
+      "sha256": "1df6e9fe890ae3a53dd400cabcfb7cb7e36513810c6166174e01e6f50b14b361"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

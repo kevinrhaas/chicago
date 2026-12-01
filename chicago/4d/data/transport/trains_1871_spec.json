@@ -1,0 +1,139 @@
+{
+  "doc": "T-3945. The authored spec of the 1871 trains: the railways that ran into Chicago, their depots, the rolling stock's dimensions and paint, and the reading of the time-tables that bounds the reconstructed timetable. tools/lay_trains_1871.py lays it on the 1871 track (data/railway/1871.json when present, else the 1871 plan's railway corridors) as data/transport/trains_1871.json, which renderers/web/js/trains-1871.js draws and runs.",
+  "ticket": "T-3945",
+  "liberty": "L-1871-trains-3945",
+  "speeds": {
+    "city_m_s": 4.5,
+    "country_m_s": 12.5,
+    "accel_m_s2": 0.22,
+    "brake_m_s2": 0.35,
+    "basis": "Reconstructed. Inside the city limits a train is held to about ten miles an hour (4.5 m/s), the walking-pace running the period's views of trains in the streets and on the lake front show; outside them it runs at about twenty-eight miles an hour. No ordinance or time-table speed was read for these figures."
+  },
+  "dwell": {
+    "out_made_up_min": 25,
+    "in_stand_min": 12,
+    "basis": "Reconstructed. An outgoing train stands made up at its platform for up to twenty-five minutes before it leaves; an incoming one stands at least twelve minutes after it comes in before it is drawn away."
+  },
+  "roads": [
+    {"id": "ic", "name": "Illinois Central Railroad", "board": "ILLINOIS CENTRAL R.R.", "initials": "I. C. R. R.",
+     "station": "great_central", "heading_deg": 165,
+     "livery": {"coach": "#43502f", "loco": "#3b4a2c", "freight": "#6b3524"}},
+    {"id": "mc", "name": "Michigan Central Railroad", "board": "MICHIGAN CENTRAL R.R.", "initials": "M. C. R. R.",
+     "station": "great_central", "heading_deg": 165,
+     "livery": {"coach": "#6e2c20", "loco": "#5a2a1e", "freight": "#6a3a25"}},
+    {"id": "cbq", "name": "Chicago, Burlington & Quincy Railroad", "board": "C. B. & Q. R.R.", "initials": "C. B. & Q.",
+     "station": "great_central", "heading_deg": 165,
+     "livery": {"coach": "#9c7d43", "loco": "#2f3f33", "freight": "#70402a"}},
+    {"id": "cnw", "name": "Chicago & North-Western Railway", "board": "CHICAGO & NORTH-WESTERN", "initials": "C. & N. W. R'Y",
+     "station": "wells_street", "heading_deg": 270,
+     "livery": {"coach": "#a07c38", "loco": "#2c3a2a", "freight": "#5f3426"}},
+    {"id": "cnw_wis", "road": "cnw", "name": "Chicago & North-Western Railway, Wisconsin and Milwaukee divisions", "board": "CHICAGO & NORTH-WESTERN", "initials": "C. & N. W. R'Y", "strict_heading": true,
+     "station": "wells_street", "heading_deg": 315,
+     "livery": {"coach": "#a07c38", "loco": "#2c3a2a", "freight": "#5f3426"}},
+    {"id": "msni", "name": "Michigan Southern & Northern Indiana Railroad", "board": "MICH. SOUTHERN & N. IND.", "initials": "M. S. & N. I.",
+     "station": "lasalle_street", "heading_deg": 170,
+     "livery": {"coach": "#4b2f21", "loco": "#4b2a20", "freight": "#6b3a27"}},
+    {"id": "crip", "name": "Chicago, Rock Island & Pacific Railroad", "board": "CHICAGO, ROCK ISLAND & PACIFIC", "initials": "C. R. I. & P.",
+     "station": "lasalle_street", "heading_deg": 200,
+     "livery": {"coach": "#5c1f25", "loco": "#3a2e45", "freight": "#663226"}},
+    {"id": "pfwc", "name": "Pittsburg, Fort Wayne & Chicago Railway", "board": "PITTSBURG, FT. WAYNE & CHICAGO", "initials": "P. FT. W. & C.",
+     "station": "union_depot", "heading_deg": 175,
+     "livery": {"coach": "#7a3b27", "loco": "#3d2b22", "freight": "#6c3826"}},
+    {"id": "ca", "name": "Chicago & Alton Railroad", "board": "CHICAGO & ALTON R.R.", "initials": "C. & A. R. R.",
+     "station": "union_depot", "heading_deg": 235,
+     "livery": {"coach": "#2c4549", "loco": "#2a3a3e", "freight": "#643527"}}
+  ],
+  "roads_basis": "The railways and their depots are attested by Edwards' 1871 directory (edwards_chicago_directory_1871, alphabetical list, the companies' own entries: the Chicago & Alton's passenger depot 'Canal cor. Madison'; the Burlington's 'Union depot foot of Lake' [the Great Central]; the Rock Island's 'Van Buren, head La Salle'; the North-Western's passenger depots, 'Galena Div. 23 and 25 N. Wells, Milwaukee and Wisconsin Divs. Kinzie, ne. cor. Water'; and the business directory's 'Railroad Companies and Offices', printed p. 1072). Which tracks each train runs on is reconstructed. The paint is reconstructed: coaches of the period were varnished over deep body colours (yellow, olive and Brunswick greens, Tuscan and Indian reds, chocolate) and lettered in gold on the letter board; freight cars in oxide red; locomotives with planished-iron boiler jackets, brass domes and bands, red wheels and pilot and a painted cab and tender. No source read gives any one road's 1871 colours, so each road is given one of those period colours to tell it apart.",
+  "stations": [
+    {"id": "great_central", "name": "The Great Central Depot", "landmark": "great_central_depot_1871", "inner": "north"},
+    {"id": "wells_street", "name": "The North-Western's Wells Street depot", "landmark": "northwestern_wells_depot_1871", "inner": "east"},
+    {"id": "lasalle_street", "name": "The Michigan Southern and Rock Island depot", "landmark": "michigan_southern_depot_1871", "inner": "north"},
+    {"id": "union_depot", "name": "The Union Depot", "landmark": "union_depot_train_shed_1871", "inner": "north"}
+  ],
+  "freight": {
+    "basis": "Reconstructed: freight trains on the drawn main lines that no passenger depot's trains use, each running in from past the city's edge to the inner end of its track (a stub end, or short of the junction where it joins another line), standing there, and going out again; no source read times them, and which road's trains run on the line along Sixteenth Street (whose company is not read) is ours.",
+    "consist": ["loco", "tender", "box", "box", "flat_lumber", "box", "flat_cordwood", "box", "box", "flat", "box", "box"],
+    "first_min": 300, "last_min": 1380, "every_min": 95,
+    "services": [
+      {"id": "cnw_freight_nb", "road": "cnw", "name": "North-Western freight, the line up the North Branch", "tracks": ["cnw_main_s"], "heading_deg": 315},
+      {"id": "cnw_freight_w", "road": "cnw", "name": "North-Western freight, the line west along Kinzie Street", "tracks": ["cnw_main_s"], "heading_deg": 270},
+      {"id": "cbq_freight", "road": "cbq", "name": "Freight on the line along Sixteenth Street", "tracks": ["sw_n", "sw_s"], "heading_deg": 270}
+    ]
+  },
+  "locals": {
+    "basis": "Reconstructed: the North-Western's switching engine working its cars along North Water Street, east of the Wells Street depot to the river's bend beyond State Street, under the State Street viaduct (the track Mitchell's 1870 map draws along North Water Street, crossing State Street and turning north-east beyond it; Sheahan and Upton, p. 105, the Galena branch's freight depot west of the viaduct). It works back and forth all day, standing a little at each end; how often, how far and with which cars is ours. Where the drawn railway (data/railway/1871.json) has no track there, it runs on the one the viaduct is drawn over (data/context/1871/viaducts_1871.json) and on plain track carried north-east from it, parallel with the river, as far as the bend.",
+    "services": [
+      {"id": "cnw_north_water", "road": "cnw", "name": "The North-Western's switching engine, North Water Street",
+       "via": [818, 196.4], "reach_m": 170,
+       "fallback": {"viaduct_track": "northwestern_north_water_street_1871", "rail_top_m": 3.47, "extend": [[905, 196.4], [950, 226.0]]},
+       "consist": ["loco", "tender", "box", "box", "flat_lumber", "box"],
+       "speed_m_s": 3.2, "dwell_s": 40, "stop_m": 3}
+    ]
+  },
+  "stock": {
+    "doc": "Car lengths over the couplers and heights over the rail head, metres. Reconstructed from the period's builders' lithographs and photographs of American-type (4-4-0) wood-burning locomotives and their tenders (the drivers about 5 ft, the balloon stack, the oil headlamp on the smokebox, the cowcatcher pilot) and of eight-wheel wooden passenger, baggage, box and platform cars of 1865-1871; no one car is modelled from a drawing of it.",
+    "loco":     {"length_m": 10.6, "width_m": 2.7, "height_m": 4.6},
+    "tender":   {"length_m": 7.2,  "width_m": 2.7, "height_m": 2.9},
+    "coach":    {"length_m": 16.4, "width_m": 3.0, "height_m": 4.3},
+    "baggage":  {"length_m": 14.0, "width_m": 3.0, "height_m": 4.2},
+    "box":      {"length_m": 9.6,  "width_m": 2.8, "height_m": 3.6},
+    "flat":     {"length_m": 9.6,  "width_m": 2.7, "height_m": 1.25},
+    "flat_lumber":   {"length_m": 9.6, "width_m": 2.7, "height_m": 2.6},
+    "flat_cordwood": {"length_m": 9.6, "width_m": 2.7, "height_m": 2.5},
+    "caboose":  {"length_m": 7.6,  "width_m": 2.8, "height_m": 4.1}
+  },
+  "consists": {
+    "express": ["loco", "tender", "baggage", "baggage", "coach", "coach", "coach", "coach"],
+    "mail": ["loco", "tender", "baggage", "baggage", "coach", "coach", "coach"],
+    "accommodation": ["loco", "tender", "baggage", "coach", "coach"],
+    "suburban": ["loco", "tender", "coach", "coach"],
+    "basis": "Reconstructed: a through train of the period of two baggage, mail or express cars and three to five coaches; an accommodation or suburban train of one baggage car and two coaches or two coaches alone."
+  },
+  "timetable": {
+    "doc": "Times are minutes past midnight, Chicago time. `read` trips are the Chicago rows of the railway's own time-table as printed in Appletons' guide of February 1869 (appletons_railway_guide_1869_02), carried forward to October 1871 unchanged (grade inferred: the 1871 tables were not read). `fill` trips are reconstructed: accommodation and suburban trains no source read times, spread over the day so that each depot sees a train come or go about every half hour to hour. The same times run every day (the scene's Sunday is not thinned).",
+    "read": {
+      "pfwc": {"locator": "Pittsburg, Fort Wayne & Chicago table, Chicago row (lines 21800-21801): leave 8.20 a.m., 4.50 p.m., 9.20 p.m. (express) and 4.50 a.m. (mail); arrive 7.10 p.m. (mail), 10.15 a.m., 7.20 a.m. and 9.55 p.m. (express).",
+               "out": [["mail", 290], ["express", 500], ["express", 1010], ["express", 1280]],
+               "in":  [["express", 440], ["express", 615], ["mail", 1150], ["express", 1315]]},
+      "mc":   {"locator": "Michigan Central table, Chicago row (line 21969): leave 5.00 a.m. (mail), 8.00 a.m., 4.30 p.m. and 9.00 p.m. (express); arrive 6.30 a.m., 9.05 p.m. and 10.02 p.m. (a fourth arrival, read as 10.03 a.m., is uncertain and is omitted).",
+               "out": [["mail", 300], ["express", 480], ["express", 990], ["express", 1260]],
+               "in":  [["express", 390], ["mail", 1265], ["express", 1322]]},
+      "msni": {"locator": "Michigan Southern & Northern Indiana table, Chicago row (line 22078): leave 8.00 a.m., 4.30 p.m. and 9.00 p.m.; arrive 6.30 a.m., 10.00 a.m. and 10.00 p.m. (the a.m./p.m. footers are partly unread).",
+               "out": [["express", 480], ["express", 990], ["express", 1260]],
+               "in":  [["express", 390], ["express", 600], ["express", 1320]]},
+      "ic":   {"locator": "Illinois Central table, Chicago row (lines 25557-25558): leave 9.15 a.m. (mail), 9.45 a.m., 4.15 p.m. and 10.45 p.m. (passenger) and 9.30 p.m. (express); arrive 8.05 p.m. (mail), 8.30 a.m. (express), 9.15 a.m. and 5.00 p.m. (passenger).",
+               "out": [["mail", 555], ["accommodation", 585], ["accommodation", 975], ["express", 1290], ["accommodation", 1365]],
+               "in":  [["express", 510], ["accommodation", 555], ["accommodation", 1020], ["mail", 1205]]},
+      "crip": {"locator": "Chicago, Rock Island & Pacific table, Chicago row (line 23027): leave 9.00 a.m. (mail), 4.10 p.m. (accommodation) and 10.45 p.m. (express); arrive 6.10 a.m. (express), 3.45 p.m. (mail) and 9.55 a.m. (accommodation).",
+               "out": [["mail", 540], ["accommodation", 970], ["express", 1365]],
+               "in":  [["express", 370], ["accommodation", 595], ["mail", 945]]},
+      "cbq":  {"locator": "Chicago, Burlington & Quincy notes (lines 22480-22487): the Mendota train leaves Chicago 4.30 p.m. and reaches Chicago 9.50 a.m.; the Aurora trains leave Chicago 4.30 and 5.30 p.m. The main line's Chicago row was not read.",
+               "out": [["accommodation", 990], ["suburban", 1050]],
+               "in":  [["accommodation", 590]]},
+      "cnw_wis": {"locator": "Chicago & North-Western, Wisconsin division table, Chicago row (line 22270): leave 9.00 a.m. (mail) and 4.45 p.m. (passenger); Milwaukee division, arrive 12.20 p.m., 7.45 p.m. and 5.25 a.m. (its departures were not read).",
+               "out": [["mail", 540], ["accommodation", 1005]],
+               "in":  [["express", 325], ["express", 740], ["express", 1185]]},
+      "cnw":  {"locator": "Chicago & North-Western, Galena division notes (lines 22377-22390): a train leaves Chicago at 4.00 p.m. for Rockford and Dixon; the Clinton passenger train leaves at 8.15; the Elgin train reaches Chicago at 11.10 a.m. The division's through times were not read.",
+               "out": [["accommodation", 960]],
+               "in":  [["accommodation", 670]]},
+      "ca":   {"locator": "The Chicago & Alton's own main-line table was not found in the OCR text; none of its times were read.",
+               "out": [], "in": []}
+    },
+    "fill": {
+      "basis": "Reconstructed: a road's accommodation and suburban trains between six in the morning and ten at night, so that each depot's tracks see a train every half hour to hour.",
+      "first_min": 360, "last_min": 1320, "every_min": 70, "kinds": ["suburban", "accommodation"]
+    },
+    "separation_min": 7
+  },
+  "standing": {
+    "basis": "Reconstructed: cars standing on the yard and depot tracks, strings of box and platform cars (some loaded with sawn lumber or cordwood) in the freight yards and coaches waiting at the depots. The period's views of the depot yards show them full of cars; how many stood where on 8 October 1871 is not recorded.",
+    "gap_m": 0.6,
+    "coach_share": 0.25,
+    "fill": 0.55,
+    "clear_of_running_m": 3.6
+  },
+  "fire": {
+    "close_before_catch_min": 45,
+    "basis": "Simplified. A depot the fire reaches (the fire's clock, data/fire/1871.json) sends no train out and takes none in from three quarters of an hour before the fire catches its ground; trains already on the road run on out of the city, and depots the fire never reaches (the Union Depot on the West Side) keep their timetable through the night, as trains did carry people out of the city that night. The fire's damage to the cars it caught is not drawn."
+  }
+}

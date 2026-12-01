@@ -1,0 +1,2145 @@
+{
+ "id": "great_central_depot_1871",
+ "name": "The Great Central Depot",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "railway_station",
+  "confidence": "attested",
+  "sources": [
+   "colbert_chamberlin_1871_great_conflagration",
+   "andreas_1885_v2"
+  ],
+  "note": "The passenger depot of the Illinois Central, the Michigan Central and the Chicago, Burlington & Quincy at the foot of Lake Street: 'the central depot at the foot of Lake Street' (Colbert and Chamberlin p. 140); 'the passenger depot belonging to the Illinois Central Railroad Company' south of its freight house (Andreas vol. 2, p. 70)."
+ },
+ "built": {
+  "value": 1856,
+  "confidence": "inferred",
+  "sources": [
+   "wikipedia_great_central_station"
+  ],
+  "note": "Opened in 1856 (Wikipedia, after the 1856 engravings)."
+ },
+ "research_note": "THE GREAT CENTRAL DEPOT, built by T-3944 for the 1871 scene to the 1863 stereograph of its south front (Library of Congress LC-DIG-stereo-1s01449, Corlies) and Kurz's 1866 view of the depot grounds (LC-USZ62-1394): the pale stone screen across the south end with its three round arches over the tracks, the stepped gable rising to a raised centre bay with three small round-headed windows under a little pitched roof, a round-headed window over each side arch and three over the centre one, and the square pavilion with a low hipped roof at the screen's west end; behind it the long wooden train shed. The shed's width (166 ft) and height (36 ft), its wooden structure under a Howe-truss roof and the three masonry arches fronting it are read from Wikipedia's account; its length is the depot ground's, the arched roof and its smoke lantern are this project's (Kurz draws a long dark roof, not its profile). It replaces T-3888's massing (data/landmarks/research.json great_central_depot_1871), which gives way to it.",
+ "phases": [
+  {
+   "id": "depot_1856_1871",
+   "documented_range": {
+    "from": "1866-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "loc_stereo_1s01449_corlies_ic_depot_1863",
+     "loc_kurz_1866_great_central_depot_grounds"
+    ],
+    "note": "Standing in 1863 and 1866 as the pictures show it; burned in October 1871 (its massing's record). The phase opens no earlier than 1866, the form the 1871 scene shows."
+   },
+   "position": {
+    "utm_e": 448322.79,
+    "utm_n": 4637232.64,
+    "rotation_deg": 16.31,
+    "symbolic_location": "East of Michigan Avenue at the foot of Lake Street, on the Illinois Central's made ground, its arches facing south down the breakwater.",
+    "confidence": "inferred",
+    "sources": [
+     "mitchell_1870_chicago_map",
+     "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "note": "On the depot grounds' track lines (data/railway/1871_spec.json frame ic_yard, bearing 16.31 degrees), the shed's six tracks under it; the footprint's origin, the shed's south-west corner, is local E 1250.09 N -163.16, the place T-3888's massing gave it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1870 plan's lines for the depot grounds (traced from Mitchell's 1870 map); no traced footprint for the 1871 depot is in data/traces to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -7.4,
+      -0.6
+     ],
+     [
+      50.6,
+      -0.6
+     ],
+     [
+      50.6,
+      150.0
+     ],
+     [
+      0,
+      150.0
+     ],
+     [
+      0,
+      7.0
+     ],
+     [
+      -7.4,
+      7.0
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "wikipedia_great_central_station"
+    ],
+    "note": "The shed 166 ft (50.6 m) wide (Wikipedia); its 150 m length is the depot ground's; the pavilion's size is read off the 1863 stereograph by eye."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "tint": {
+       "marble_wall": [
+        0.93,
+        0.91,
+        0.86
+       ]
+      },
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "colbert_chamberlin_1871_great_conflagration"
+       ],
+       "note": "The depot burned in the fire's run down the North Side's lake front and across the river mouth; that its stone front stood after the wooden shed fell is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the stone front across the south end, its three arches over the tracks",
+        "box": [
+         0,
+         0,
+         50.6,
+         1.2
+        ],
+        "storeys": [
+         10.6,
+         2.6
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.25
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            8.4,
+            25.3,
+            42.2
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 11.5,
+            "h": 9.6,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.3,
+            "h": 1.6,
+            "sill": 0.4,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              8.4,
+              23.4,
+              25.3,
+              27.2,
+              42.2
+             ]
+            }
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "w": 13.0,
+            "h": 10.2
+           }
+          ]
+         },
+         "N": "none",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "a step of the front's stepped gable",
+        "box": [
+         4.0,
+         0,
+         46.6,
+         1.2
+        ],
+        "z0": 13.2,
+        "storeys": [
+         0.9
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "a step of the front's stepped gable",
+        "box": [
+         8.0,
+         0,
+         42.6,
+         1.2
+        ],
+        "z0": 14.1,
+        "storeys": [
+         0.9
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "a step of the front's stepped gable",
+        "box": [
+         12.0,
+         0,
+         38.6,
+         1.2
+        ],
+        "z0": 15.0,
+        "storeys": [
+         0.9
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "a step of the front's stepped gable",
+        "box": [
+         16.0,
+         0,
+         34.6,
+         1.2
+        ],
+        "z0": 15.9,
+        "storeys": [
+         0.9
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.15
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "stone_trim"
+        },
+        "faces": {
+         "S": "blank",
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "the front's raised centre bay with its three small round-headed windows",
+        "box": [
+         21.6,
+         -0.2,
+         29.0,
+         1.6
+        ],
+        "z0": 16.8,
+        "storeys": [
+         2.6
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.2
+        },
+        "roof": {
+         "kind": "gable",
+         "ridge": "y",
+         "h": 1.6,
+         "eave": 0.25,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 3,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 0.7,
+            "h": 1.5,
+            "sill": 0.5,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": "blank",
+         "E": "blank",
+         "W": "blank"
+        }
+       },
+       {
+        "name": "the square pavilion at the front's west end",
+        "box": [
+         -7.4,
+         -0.6,
+         0,
+         7.0
+        ],
+        "storeys": [
+         7.2,
+         6.6
+        ],
+        "wall": "limestone_pale",
+        "trim": "stone_trim",
+        "confidence": "inferred",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.45,
+         "brackets": 0.35
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 2.8,
+         "eave": 0.45,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 1,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 2.2,
+            "h": 3.8,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.4,
+            "h": 4.0,
+            "sill": 1.2,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 2,
+           "margin": 1.6
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.8,
+            "sill": 1.6,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.8,
+            "sill": 1.4,
+            "hood": "arch"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 1,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 1.8,
+            "h": 3.2,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "round",
+            "w": 1.1,
+            "h": 2.8,
+            "sill": 1.4,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": "none"
+        }
+       },
+       {
+        "name": "the train shed's south half: board walls on the Howe trusses' posts, doors to the carriage way on the west",
+        "box": [
+         0,
+         1.2,
+         50.6,
+         75.6
+        ],
+        "storeys": [
+         9.5
+        ],
+        "wall": "boards",
+        "trim": "wood_trim",
+        "confidence": "reconstructed",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin_dark"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 12,
+           "margin": 3.0
+          },
+          "levels": [
+           5.2,
+           4.3
+          ],
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.2,
+            "h": 4.4,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 2.4,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 12,
+           "margin": 3.0
+          },
+          "levels": [
+           5.2,
+           4.3
+          ],
+          "storeys": [
+           null,
+           {
+            "kind": "segment",
+            "w": 2.4,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": "none",
+         "N": "none"
+        }
+       },
+       {
+        "name": "the train shed's north half: board walls on the Howe trusses' posts, doors to the carriage way on the west",
+        "box": [
+         0,
+         75.6,
+         50.6,
+         150.0
+        ],
+        "storeys": [
+         9.5
+        ],
+        "wall": "boards",
+        "trim": "wood_trim",
+        "confidence": "reconstructed",
+        "cornice": {
+         "kind": "light",
+         "proj": 0.4,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin_dark"
+        },
+        "faces": {
+         "W": {
+          "bays": {
+           "n": 12,
+           "margin": 3.0
+          },
+          "levels": [
+           5.2,
+           4.3
+          ],
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.2,
+            "h": 4.4,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 2.4,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 12,
+           "margin": 3.0
+          },
+          "levels": [
+           5.2,
+           4.3
+          ],
+          "storeys": [
+           null,
+           {
+            "kind": "segment",
+            "w": 2.4,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": "none",
+         "N": {
+          "bays": {
+           "n": 3,
+           "margin": 8.4
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 9.0,
+            "h": 8.2,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "slabs": [
+       {
+        "pts": [
+         [
+          -0.25,
+          1.2,
+          9.4
+         ],
+         [
+          -0.25,
+          75.6,
+          9.4
+         ],
+         [
+          4.217,
+          75.6,
+          11.685
+         ],
+         [
+          4.217,
+          1.2,
+          11.685
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          4.217,
+          1.2,
+          11.685
+         ],
+         [
+          4.217,
+          75.6,
+          11.685
+         ],
+         [
+          8.433,
+          75.6,
+          13.398
+         ],
+         [
+          8.433,
+          1.2,
+          13.398
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          8.433,
+          1.2,
+          13.398
+         ],
+         [
+          8.433,
+          75.6,
+          13.398
+         ],
+         [
+          12.65,
+          75.6,
+          14.689
+         ],
+         [
+          12.65,
+          1.2,
+          14.689
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          12.65,
+          1.2,
+          14.689
+         ],
+         [
+          12.65,
+          75.6,
+          14.689
+         ],
+         [
+          16.867,
+          75.6,
+          15.59
+         ],
+         [
+          16.867,
+          1.2,
+          15.59
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          16.867,
+          1.2,
+          15.59
+         ],
+         [
+          16.867,
+          75.6,
+          15.59
+         ],
+         [
+          21.083,
+          75.6,
+          16.124
+         ],
+         [
+          21.083,
+          1.2,
+          16.124
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          21.083,
+          1.2,
+          16.124
+         ],
+         [
+          21.083,
+          75.6,
+          16.124
+         ],
+         [
+          25.3,
+          75.6,
+          16.3
+         ],
+         [
+          25.3,
+          1.2,
+          16.3
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          25.3,
+          1.2,
+          16.3
+         ],
+         [
+          25.3,
+          75.6,
+          16.3
+         ],
+         [
+          29.517,
+          75.6,
+          16.124
+         ],
+         [
+          29.517,
+          1.2,
+          16.124
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          29.517,
+          1.2,
+          16.124
+         ],
+         [
+          29.517,
+          75.6,
+          16.124
+         ],
+         [
+          33.733,
+          75.6,
+          15.59
+         ],
+         [
+          33.733,
+          1.2,
+          15.59
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          33.733,
+          1.2,
+          15.59
+         ],
+         [
+          33.733,
+          75.6,
+          15.59
+         ],
+         [
+          37.95,
+          75.6,
+          14.689
+         ],
+         [
+          37.95,
+          1.2,
+          14.689
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          37.95,
+          1.2,
+          14.689
+         ],
+         [
+          37.95,
+          75.6,
+          14.689
+         ],
+         [
+          42.167,
+          75.6,
+          13.398
+         ],
+         [
+          42.167,
+          1.2,
+          13.398
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          42.167,
+          1.2,
+          13.398
+         ],
+         [
+          42.167,
+          75.6,
+          13.398
+         ],
+         [
+          46.383,
+          75.6,
+          11.685
+         ],
+         [
+          46.383,
+          1.2,
+          11.685
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          46.383,
+          1.2,
+          11.685
+         ],
+         [
+          46.383,
+          75.6,
+          11.685
+         ],
+         [
+          50.85,
+          75.6,
+          9.4
+         ],
+         [
+          50.85,
+          1.2,
+          9.4
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          -0.25,
+          75.6,
+          9.4
+         ],
+         [
+          -0.25,
+          150.0,
+          9.4
+         ],
+         [
+          4.217,
+          150.0,
+          11.685
+         ],
+         [
+          4.217,
+          75.6,
+          11.685
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          4.217,
+          75.6,
+          11.685
+         ],
+         [
+          4.217,
+          150.0,
+          11.685
+         ],
+         [
+          8.433,
+          150.0,
+          13.398
+         ],
+         [
+          8.433,
+          75.6,
+          13.398
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          8.433,
+          75.6,
+          13.398
+         ],
+         [
+          8.433,
+          150.0,
+          13.398
+         ],
+         [
+          12.65,
+          150.0,
+          14.689
+         ],
+         [
+          12.65,
+          75.6,
+          14.689
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          12.65,
+          75.6,
+          14.689
+         ],
+         [
+          12.65,
+          150.0,
+          14.689
+         ],
+         [
+          16.867,
+          150.0,
+          15.59
+         ],
+         [
+          16.867,
+          75.6,
+          15.59
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          16.867,
+          75.6,
+          15.59
+         ],
+         [
+          16.867,
+          150.0,
+          15.59
+         ],
+         [
+          21.083,
+          150.0,
+          16.124
+         ],
+         [
+          21.083,
+          75.6,
+          16.124
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          21.083,
+          75.6,
+          16.124
+         ],
+         [
+          21.083,
+          150.0,
+          16.124
+         ],
+         [
+          25.3,
+          150.0,
+          16.3
+         ],
+         [
+          25.3,
+          75.6,
+          16.3
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          25.3,
+          75.6,
+          16.3
+         ],
+         [
+          25.3,
+          150.0,
+          16.3
+         ],
+         [
+          29.517,
+          150.0,
+          16.124
+         ],
+         [
+          29.517,
+          75.6,
+          16.124
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          29.517,
+          75.6,
+          16.124
+         ],
+         [
+          29.517,
+          150.0,
+          16.124
+         ],
+         [
+          33.733,
+          150.0,
+          15.59
+         ],
+         [
+          33.733,
+          75.6,
+          15.59
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          33.733,
+          75.6,
+          15.59
+         ],
+         [
+          33.733,
+          150.0,
+          15.59
+         ],
+         [
+          37.95,
+          150.0,
+          14.689
+         ],
+         [
+          37.95,
+          75.6,
+          14.689
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          37.95,
+          75.6,
+          14.689
+         ],
+         [
+          37.95,
+          150.0,
+          14.689
+         ],
+         [
+          42.167,
+          150.0,
+          13.398
+         ],
+         [
+          42.167,
+          75.6,
+          13.398
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          42.167,
+          75.6,
+          13.398
+         ],
+         [
+          42.167,
+          150.0,
+          13.398
+         ],
+         [
+          46.383,
+          150.0,
+          11.685
+         ],
+         [
+          46.383,
+          75.6,
+          11.685
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          46.383,
+          75.6,
+          11.685
+         ],
+         [
+          46.383,
+          150.0,
+          11.685
+         ],
+         [
+          50.85,
+          150.0,
+          9.4
+         ],
+         [
+          50.85,
+          75.6,
+          9.4
+         ]
+        ],
+        "t": 0.18,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          22.900000000000002,
+          6.0,
+          16.143
+         ],
+         [
+          22.900000000000002,
+          75.6,
+          16.143
+         ],
+         [
+          22.900000000000002,
+          75.6,
+          17.8
+         ],
+         [
+          22.900000000000002,
+          6.0,
+          17.8
+         ]
+        ],
+        "t": 0.12,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          27.7,
+          6.0,
+          16.143
+         ],
+         [
+          27.7,
+          75.6,
+          16.143
+         ],
+         [
+          27.7,
+          75.6,
+          17.8
+         ],
+         [
+          27.7,
+          6.0,
+          17.8
+         ]
+        ],
+        "t": 0.12,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          22.500000000000004,
+          5.7,
+          17.7
+         ],
+         [
+          22.500000000000004,
+          75.89999999999999,
+          17.7
+         ],
+         [
+          25.3,
+          75.89999999999999,
+          18.6
+         ],
+         [
+          25.3,
+          5.7,
+          18.6
+         ]
+        ],
+        "t": 0.12,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          25.3,
+          5.7,
+          18.6
+         ],
+         [
+          25.3,
+          75.89999999999999,
+          18.6
+         ],
+         [
+          28.099999999999998,
+          75.89999999999999,
+          17.7
+         ],
+         [
+          28.099999999999998,
+          5.7,
+          17.7
+         ]
+        ],
+        "t": 0.12,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          22.900000000000002,
+          75.6,
+          16.143
+         ],
+         [
+          22.900000000000002,
+          144.0,
+          16.143
+         ],
+         [
+          22.900000000000002,
+          144.0,
+          17.8
+         ],
+         [
+          22.900000000000002,
+          75.6,
+          17.8
+         ]
+        ],
+        "t": 0.12,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          27.7,
+          75.6,
+          16.143
+         ],
+         [
+          27.7,
+          144.0,
+          16.143
+         ],
+         [
+          27.7,
+          144.0,
+          17.8
+         ],
+         [
+          27.7,
+          75.6,
+          17.8
+         ]
+        ],
+        "t": 0.12,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          22.500000000000004,
+          75.3,
+          17.7
+         ],
+         [
+          22.500000000000004,
+          144.3,
+          17.7
+         ],
+         [
+          25.3,
+          144.3,
+          18.6
+         ],
+         [
+          25.3,
+          75.3,
+          18.6
+         ]
+        ],
+        "t": 0.12,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          25.3,
+          75.3,
+          18.6
+         ],
+         [
+          25.3,
+          144.3,
+          18.6
+         ],
+         [
+          28.099999999999998,
+          144.3,
+          17.7
+         ],
+         [
+          28.099999999999998,
+          75.3,
+          17.7
+         ]
+        ],
+        "t": 0.12,
+        "material": "tin",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          0.0,
+          149.9,
+          9.5
+         ],
+         [
+          4.216666666666667,
+          149.9,
+          9.5
+         ],
+         [
+          4.216666666666667,
+          149.9,
+          11.685
+         ],
+         [
+          0.0,
+          149.9,
+          9.5
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          4.216666666666667,
+          149.9,
+          9.5
+         ],
+         [
+          8.433333333333334,
+          149.9,
+          9.5
+         ],
+         [
+          8.433333333333334,
+          149.9,
+          13.398
+         ],
+         [
+          4.216666666666667,
+          149.9,
+          11.685
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          8.433333333333334,
+          149.9,
+          9.5
+         ],
+         [
+          12.65,
+          149.9,
+          9.5
+         ],
+         [
+          12.65,
+          149.9,
+          14.689
+         ],
+         [
+          8.433333333333334,
+          149.9,
+          13.398
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          12.65,
+          149.9,
+          9.5
+         ],
+         [
+          16.866666666666667,
+          149.9,
+          9.5
+         ],
+         [
+          16.866666666666667,
+          149.9,
+          15.59
+         ],
+         [
+          12.65,
+          149.9,
+          14.689
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          16.866666666666667,
+          149.9,
+          9.5
+         ],
+         [
+          21.083333333333332,
+          149.9,
+          9.5
+         ],
+         [
+          21.083333333333332,
+          149.9,
+          16.124
+         ],
+         [
+          16.866666666666667,
+          149.9,
+          15.59
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          21.083333333333332,
+          149.9,
+          9.5
+         ],
+         [
+          25.3,
+          149.9,
+          9.5
+         ],
+         [
+          25.3,
+          149.9,
+          16.3
+         ],
+         [
+          21.083333333333332,
+          149.9,
+          16.124
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          25.3,
+          149.9,
+          9.5
+         ],
+         [
+          29.516666666666666,
+          149.9,
+          9.5
+         ],
+         [
+          29.516666666666666,
+          149.9,
+          16.124
+         ],
+         [
+          25.3,
+          149.9,
+          16.3
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          29.516666666666666,
+          149.9,
+          9.5
+         ],
+         [
+          33.733333333333334,
+          149.9,
+          9.5
+         ],
+         [
+          33.733333333333334,
+          149.9,
+          15.59
+         ],
+         [
+          29.516666666666666,
+          149.9,
+          16.124
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          33.733333333333334,
+          149.9,
+          9.5
+         ],
+         [
+          37.95,
+          149.9,
+          9.5
+         ],
+         [
+          37.95,
+          149.9,
+          14.689
+         ],
+         [
+          33.733333333333334,
+          149.9,
+          15.59
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          37.95,
+          149.9,
+          9.5
+         ],
+         [
+          42.166666666666664,
+          149.9,
+          9.5
+         ],
+         [
+          42.166666666666664,
+          149.9,
+          13.398
+         ],
+         [
+          37.95,
+          149.9,
+          14.689
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          42.166666666666664,
+          149.9,
+          9.5
+         ],
+         [
+          46.38333333333333,
+          149.9,
+          9.5
+         ],
+         [
+          46.38333333333333,
+          149.9,
+          11.685
+         ],
+         [
+          42.166666666666664,
+          149.9,
+          13.398
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          46.38333333333333,
+          149.9,
+          9.5
+         ],
+         [
+          50.6,
+          149.9,
+          9.5
+         ],
+         [
+          50.6,
+          149.9,
+          9.5
+         ],
+         [
+          46.38333333333333,
+          149.9,
+          11.685
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          0.0,
+          1.25,
+          9.5
+         ],
+         [
+          4.216666666666667,
+          1.25,
+          9.5
+         ],
+         [
+          4.216666666666667,
+          1.25,
+          11.685
+         ],
+         [
+          0.0,
+          1.25,
+          9.5
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          4.216666666666667,
+          1.25,
+          9.5
+         ],
+         [
+          8.433333333333334,
+          1.25,
+          9.5
+         ],
+         [
+          8.433333333333334,
+          1.25,
+          13.398
+         ],
+         [
+          4.216666666666667,
+          1.25,
+          11.685
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          8.433333333333334,
+          1.25,
+          9.5
+         ],
+         [
+          12.65,
+          1.25,
+          9.5
+         ],
+         [
+          12.65,
+          1.25,
+          14.689
+         ],
+         [
+          8.433333333333334,
+          1.25,
+          13.398
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          12.65,
+          1.25,
+          9.5
+         ],
+         [
+          16.866666666666667,
+          1.25,
+          9.5
+         ],
+         [
+          16.866666666666667,
+          1.25,
+          15.59
+         ],
+         [
+          12.65,
+          1.25,
+          14.689
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          16.866666666666667,
+          1.25,
+          9.5
+         ],
+         [
+          21.083333333333332,
+          1.25,
+          9.5
+         ],
+         [
+          21.083333333333332,
+          1.25,
+          16.124
+         ],
+         [
+          16.866666666666667,
+          1.25,
+          15.59
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          21.083333333333332,
+          1.25,
+          9.5
+         ],
+         [
+          25.3,
+          1.25,
+          9.5
+         ],
+         [
+          25.3,
+          1.25,
+          16.3
+         ],
+         [
+          21.083333333333332,
+          1.25,
+          16.124
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          25.3,
+          1.25,
+          9.5
+         ],
+         [
+          29.516666666666666,
+          1.25,
+          9.5
+         ],
+         [
+          29.516666666666666,
+          1.25,
+          16.124
+         ],
+         [
+          25.3,
+          1.25,
+          16.3
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          29.516666666666666,
+          1.25,
+          9.5
+         ],
+         [
+          33.733333333333334,
+          1.25,
+          9.5
+         ],
+         [
+          33.733333333333334,
+          1.25,
+          15.59
+         ],
+         [
+          29.516666666666666,
+          1.25,
+          16.124
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          33.733333333333334,
+          1.25,
+          9.5
+         ],
+         [
+          37.95,
+          1.25,
+          9.5
+         ],
+         [
+          37.95,
+          1.25,
+          14.689
+         ],
+         [
+          33.733333333333334,
+          1.25,
+          15.59
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          37.95,
+          1.25,
+          9.5
+         ],
+         [
+          42.166666666666664,
+          1.25,
+          9.5
+         ],
+         [
+          42.166666666666664,
+          1.25,
+          13.398
+         ],
+         [
+          37.95,
+          1.25,
+          14.689
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          42.166666666666664,
+          1.25,
+          9.5
+         ],
+         [
+          46.38333333333333,
+          1.25,
+          9.5
+         ],
+         [
+          46.38333333333333,
+          1.25,
+          11.685
+         ],
+         [
+          42.166666666666664,
+          1.25,
+          13.398
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       },
+       {
+        "pts": [
+         [
+          46.38333333333333,
+          1.25,
+          9.5
+         ],
+         [
+          50.6,
+          1.25,
+          9.5
+         ],
+         [
+          50.6,
+          1.25,
+          9.5
+         ],
+         [
+          46.38333333333333,
+          1.25,
+          11.685
+         ]
+        ],
+        "t": 0.15,
+        "material": "boards",
+        "confidence": "reconstructed"
+       }
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "loc_stereo_1s01449_corlies_ic_depot_1863",
+      "loc_kurz_1866_great_central_depot_grounds",
+      "wikipedia_great_central_station"
+     ],
+     "note": "The south front as the 1863 stereograph shows it: three round arches in a pale stone screen, a stepped gable rising to a raised centre bay, round-headed windows over the arches and a square pavilion at the west end; the shed behind it wooden (Wikipedia: Howe trusses, 166 ft wide, 36 ft high) under the long roof Kurz draws in 1866. Every dimension of the front is read by eye off the photograph against the shed's 166 ft width; the shed roof's segmental profile and smoke lantern, its board walls, doors, windows and north end are this project's, after train sheds of the period (L-1871-railways-3944)."
+    },
+    "wall_material": {
+     "value": "limestone (the front) and boards (the shed)",
+     "confidence": "inferred",
+     "sources": [
+      "loc_stereo_1s01449_corlies_ic_depot_1863",
+      "wikipedia_great_central_station"
+     ],
+     "note": "The front pale coursed stone in the 1863 photograph ('three masonry arches', Wikipedia); the shed wooden (Wikipedia). The stone is drawn as the Lemont limestone Chicago built in; its colour is not in a monochrome print.",
+     "geometry": "simplified"
+    }
+   },
+   "change_note": "Built T-3944 (2026-12-01): the depot stands in the 1871 scene on the landmark_1871 archetype, replacing T-3888's primitive massing."
+  }
+ ]
+}

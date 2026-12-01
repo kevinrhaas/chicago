@@ -2575,14 +2575,14 @@
       "measured": "2026-11-30",
       "finding": "Reproduces: a bare run on the working tree rewrote data/street_furniture/1871.signs.json and 1904.signs.json with identical bytes (sha256 unchanged) and left git status as it was; a deliberately perturbed output (one label 18TH ST. -> 19TH ST.) failed --check with STALE, and the bare run repaired it byte-exact (--check then passed); --check writes nothing (T-3906).",
       "placed": "Reads data/street_furniture/1871.json and 1904.json (tools/lay_1871_street_furniture.py's and tools/lay_prairie_1904_street_furniture.py's corner lamps, their streets and walk faces) and the four city-record files in data/sources/; writes data/street_furniture/{1871,1904}.signs.json, which nothing reads but the renderer. Its slot is after both street-furniture writers; settle that order before it joins the manifest (T-3906)."
-      },
+    },
     "build_tunnels_1871.py": {
       "placement": "pending",
       "write_mode": "(bare)",
       "measured": "2026-11-30",
       "finding": "Reproduces: a bare write rewrote data/tunnels/1871.json with identical bytes (sha256 f553577a both runs) and changed no other file (git status hash unchanged); a deliberately perturbed output (street_y raised 0.5 m) failed --check, and the bare write repaired it byte-exact (--check then passed).",
       "placed": "Reads data/tunnels/research.json and the ids of data/sources; writes data/tunnels/1871.json, which nothing else derives from. Its slot is before publish; settle that order before it joins the manifest (T-3887)."
-      },
+    },
     "build_1871_street_walls.py": {
       "placement": "pending",
       "write_mode": "(bare)",
@@ -2596,6 +2596,27 @@
       "measured": "2026-11-29",
       "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic rewrote data/context/1871/directory_fronts.json byte for byte (cmp identical) and changed no other committed byte; run bare it refuses with a usage error and writes nothing; --check writes nothing (T-3870).",
       "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, fetched over the network from the Internet Archive, as build_modern_streets.py needs its centerline file; a rederive must run offline. Nothing in the manifest writes what it reads; tools/build_1871_street_walls.py reads its output."
+    },
+    "lay_railways_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-01",
+      "finding": "Reproduces: a bare write rewrote data/railway/1871.json with identical bytes (sha256 fb121a6c both runs) and left git status unchanged; a deliberately perturbed output (statistics.track_km) failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/railway/1871_spec.json, the 1871 plan, the e1871_prefire heightfield, data/context/1871.json, data/landmarks/1871.json and viaducts_1871.json; writes data/railway/1871.json, which lay_trains_1871.py reads. Its slot is after the 1871 city emit and build_landmarks and before the trains; settle that order before it joins the manifest (T-3944)."
+    },
+    "lay_trains_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-01",
+      "finding": "Reproduces: a bare write rewrote data/transport/trains_1871.json with identical bytes (sha256 80c9439f both runs) and left git status unchanged; a deliberately perturbed output (a trip's figure) failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/transport/trains_1871_spec.json, data/railway/1871.json, the 1871 plan, data/landmarks/1871.json, data/context/1871.json and viaducts_1871.json; writes data/transport/trains_1871.json, which nothing else derives from. Its slot is after lay_railways_1871.py and before publish's transport copy; settle that order before it joins the manifest (T-3945)."
+    },
+    "build_river_front_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-01",
+      "finding": "Reproduces: a bare write rewrote data/context/1871/river_front_1871.json and river_work_spots.json with identical bytes (sha256 08e86ed2 and 39ed3ea0 both runs) and left git status unchanged; a deliberately perturbed output (census.south_water_fronts) failed --check, and the bare write repaired it byte-exact (--check then passed).",
+      "placed": "Reads data/context/1871.json, the 1871 plan, street_walls.json, data/landmarks/1871.json and the e1871_prefire heightfield; writes river_front_1871.json and river_work_spots.json, which nothing else derives from. Its slot is after the 1871 city emit, build_1871_street_walls.py and build_landmarks; settle that order before it joins the manifest (T-3947)."
     }
   }
 }

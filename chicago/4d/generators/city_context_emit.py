@@ -113,10 +113,286 @@ def italianate_shop(d, h, p, tile, rand):
     p.rectangle((9, g0, tile - 10, g1), fill=(210, 60, 0))
 
 
+# ---------------------------------------------------------------------------
+# T-3947-fronts (the owner, 2026-12-01: "usually buildings have a different first floor and
+# the windows and appearance are different"). Every generic form now has a ground storey of
+# its use and upper storeys that are not all alike, read from the pre-fire views: Carbutt's
+# "Lake street, East from Clark" (a tall shop storey under awnings, iron and glass between
+# piers; hooded windows above; a smaller top storey under a bracketed cornice), his State
+# and Clark Street cards (round-headed windows on the marble fronts), and the river and
+# bridge cards (warehouse walls with loading doors one above another and hoist beams).
+# Every proportion is reconstructed (L-1871-ground-storeys).
+#: the atlas's columns, one family to a row (city-context.js shifts whole rows by facade)
+KINDS = ("wall", "window", "door", "shop", "loading", "trim", "window2", "hoist")
+
+
+def storey_bands(t):
+    """Relative storey heights, ground first: a tall shop storey, a taller first floor, a
+    shorter top floor; a warehouse's loading storey a little taller than its lofts."""
+    n = t["storeys"]
+    if n == 1:
+        return [1.0]
+    if t.get("shop"):
+        return [1.32, 1.0] if n == 2 else [1.32, 1.12] + [1.0] * (n - 3) + [.94]
+    if t.get("warehouse") or t.get("factory"):
+        return [1.18] + [1.0] * (n - 1)
+    if t["material"] in ("brick", "stone"):
+        return [1.08] + [1.0] * (n - 1)
+    return [1.0] * n
+
+
+def bay_kind(t, side, floor, bay, cols):
+    """The atlas cell one bay of one storey wears. side: 0 front, 1 back, 2/3 the flanks."""
+    fam, mid = t["material"], cols // 2
+    shop, ware, works = bool(t.get("shop")), bool(t.get("warehouse")), bool(t.get("factory"))
+    trade = shop or ware or works
+    n = t["storeys"]
+    if side == 0:
+        if floor == 0:
+            if shop:
+                return "door" if bay == mid else "shop"
+            if ware:
+                return "loading" if (bay - mid) % 2 == 0 else "window"
+            if works:
+                return "loading" if bay == mid else "door" if bay in (1, cols - 2) else "window"
+            return "door" if bay == mid else "window2"
+        if ware and bay == mid:
+            return "hoist"
+        if works:
+            return "window"
+        if fam == "timber" or fam == "weathered":
+            return "window2"
+        if fam == "stone":
+            return "window2" if floor % 2 == 1 or floor == n - 1 else "window"
+        return "window2" if floor == 1 else "window"
+    if side == 1:
+        if trade:
+            if floor == 0:
+                return "loading" if (bay - mid) % 2 == 0 else "window"
+            return "hoist" if bay == mid and fam != "weathered" else "window"
+        if floor == 0 and bay == mid:
+            return "door"
+    return "window2" if fam == "timber" else "window"
+
+
+def front_cell(d, h, p, dt, family, kind, rand):
+    """Draw the second window form or the hoist door on a clear 128 px layer; return the
+    opening's rect (for the soot washes) or None.
+
+    window2: brick, a flat stone lintel under a corniced hood on two consoles; stone, a
+    round-headed sash under a moulded hood and keystone; frame, a six-over-six sash between
+    louvred shutters; boards, a small four-light sash.
+    hoist: a loft's loading door, two boarded leaves to the floor line, the storey's own
+    loading door in a warehouse's hoist column.
+    """
+    stone = (204, 194, 168) if family == "brick" else (190, 181, 156)
+    shade = (88, 80, 66)
+    glass, pane = (38, 44, 44), (62, 74, 76)
+    sash = (226, 220, 204)
+    if kind == "hoist":
+        a, b, c, e = [round(v * dt) for v in (.25, .16, .75, 1.0)]
+        frame = stone if family in ("brick", "stone") else (232, 228, 216) if family == "timber" else (150, 136, 108)
+        d.rectangle((a - 5, b - 5, c + 5, e), fill=frame)
+        if family in ("brick", "stone"):
+            d.rectangle((a - 8, b - 12, c + 8, b - 3), fill=stone)          # a stone lintel
+            h.rectangle((a - 8, b - 12, c + 8, b - 3), fill=168)
+        d.rectangle((a, b, c, e - 4), fill=(92, 70, 46))
+        mid = (a + c) // 2
+        for x0, x1 in ((a + 1, mid - 1), (mid + 1, c - 1)):
+            for q in range(x0 + 5, x1, 7):
+                d.line((q, b + 2, q, e - 6), fill=(70, 53, 35), width=1)
+            d.line((x0 + 2, e - 8, x1 - 2, b + 4), fill=(122, 96, 64), width=3)   # the ledged and braced leaf
+            for y in (b + 10, e - 14):
+                d.line((x0 + 2, y, x1 - 2, y), fill=(36, 34, 32), width=2)        # strap hinges
+        d.line((mid, b, mid, e - 4), fill=(46, 36, 26), width=2)
+        d.rectangle((a - 7, e - 5, c + 7, e - 1), fill=stone if family in ("brick", "stone") else frame)
+        h.rectangle((a, b, c, e - 4), fill=96)
+        p.rectangle((a, b, c, e - 4), fill=(232, 223, 0))
+        return (a, b, c, e)
+    if family == "brick":
+        a, b, c, e = [round(v * dt) for v in (.30, .26, .70, .80)]
+        d.rectangle((a - 4, b - 2, c + 4, e + 3), fill=(73, 65, 53))
+        d.rectangle((a, b, c, e), fill=glass)
+        mid = (b + e) // 2
+        for x in (a, (a + c) // 2, c):
+            d.line((x, b, x, e), fill=sash, width=2)
+        d.line((a, mid, c, mid), fill=sash, width=3)
+        d.rectangle((a + 3, b + 2, (a + c) // 2 - 2, mid - 3), fill=pane)
+        # The hood: a cornice on a frieze over the lintel, carried on two scrolled consoles.
+        d.rectangle((a - 12, b - 22, c + 12, b - 17), fill=stone)
+        d.rectangle((a - 9, b - 17, c + 9, b - 3), fill=stone)
+        d.line((a - 12, b - 16, c + 12, b - 16), fill=shade, width=2)
+        for x in (a - 9, c + 3):
+            d.rectangle((x, b - 3, x + 6, b + 9), fill=stone)
+            d.line((x, b + 9, x + 6, b + 9), fill=shade, width=1)
+        h.rectangle((a - 12, b - 22, c + 12, b - 3), fill=176)
+        d.rectangle((a - 7, e + 2, c + 7, e + 6), fill=stone)
+        d.line((a - 6, e + 7, c + 6, e + 7), fill=shade, width=2)
+        h.rectangle((a - 7, e + 2, c + 7, e + 6), fill=160)
+        h.rectangle((a, b, c, e), fill=72)
+        p.rectangle((a, b, c, e), fill=(202, 82, 0))
+        return (a, b, c, e)
+    if family == "stone":
+        a, b, c, e = [round(v * dt) for v in (.31, .30, .69, .80)]
+        r = (c - a) // 2
+        d.rectangle((a - 4, b, c + 4, e + 3), fill=(73, 65, 53))
+        d.pieslice((a - 4, b - r - 4, c + 4, b + r + 4), 180, 360, fill=(73, 65, 53))
+        d.rectangle((a, b, c, e), fill=glass)
+        d.pieslice((a, b - r, c, b + r), 180, 360, fill=glass)
+        mid = (b + e) // 2
+        for x in (a, (a + c) // 2, c):
+            d.line((x, b - (r if x == (a + c) // 2 else 0), x, e), fill=sash, width=2)
+        d.line((a, mid, c, mid), fill=sash, width=3)
+        d.line((a, b, c, b), fill=sash, width=2)
+        d.rectangle((a + 3, b + 2, (a + c) // 2 - 2, mid - 3), fill=pane)
+        d.arc((a - 10, b - r - 10, c + 10, b + r + 10), 180, 360, fill=stone, width=6)
+        h.arc((a - 10, b - r - 10, c + 10, b + r + 10), 180, 360, fill=170, width=6)
+        k = (a + c) // 2
+        d.rectangle((k - 4, b - r - 11, k + 4, b - r + 1), fill=stone)
+        for x in (a - 10, c + 4):
+            d.rectangle((x, b - 2, x + 6, b + 3), fill=stone)                  # the imposts
+        d.rectangle((a - 7, e + 2, c + 7, e + 6), fill=stone)
+        d.line((a - 6, e + 7, c + 6, e + 7), fill=shade, width=2)
+        h.rectangle((a - 7, e + 2, c + 7, e + 6), fill=160)
+        h.rectangle((a, b - r, c, e), fill=72)
+        p.rectangle((a, b - r, c, e), fill=(202, 82, 0))
+        return (a, b, c, e)
+    if family == "timber":
+        a, b, c, e = [round(v * dt) for v in (.34, .22, .66, .78)]
+        frame = (241, 238, 228)
+        d.rectangle((a - 4, b - 10, c + 4, e + 4), fill=frame)          # casing and its cap board
+        d.rectangle((a - 6, b - 13, c + 6, b - 8), fill=frame)
+        d.rectangle((a, b, c, e), fill=glass)
+        for k in range(1, 3):
+            x = a + (c - a) * k // 3
+            d.line((x, b, x, e), fill=frame, width=2)
+        for k in range(1, 4):
+            y = b + (e - b) * k // 4
+            d.line((a, y, c, y), fill=frame, width=2 if k != 2 else 3)
+        d.rectangle((a + 2, b + 2, a + (c - a) // 3 - 2, b + (e - b) // 4 - 2), fill=pane)
+        green = (58, 82, 60) if rand.random() < .7 else (92, 64, 48)
+        for x0 in (a - 19, c + 5):
+            d.rectangle((x0, b - 1, x0 + 14, e + 1), fill=green)
+            for y in range(b + 3, e - 1, 4):
+                d.line((x0 + 2, y, x0 + 12, y), fill=tuple(max(0, v - 18) for v in green), width=1)
+            h.rectangle((x0, b - 1, x0 + 14, e + 1), fill=150)
+        d.line((a - 6, e + 4, c + 6, e + 4), fill=(206, 198, 180), width=3)
+        h.rectangle((a, b, c, e), fill=72)
+        p.rectangle((a, b, c, e), fill=(202, 82, 0))
+        return None
+    a, b, c, e = [round(v * dt) for v in (.34, .32, .66, .64)]
+    d.rectangle((a - 4, b - 4, c + 4, e + 4), fill=(150, 136, 108))
+    d.rectangle((a, b, c, e), fill=glass)
+    d.line(((a + c) // 2, b, (a + c) // 2, e), fill=(150, 136, 108), width=2)
+    d.line((a, (b + e) // 2, c, (b + e) // 2), fill=(150, 136, 108), width=2)
+    d.rectangle((c + 5, b - 3, c + 20, e + 3), fill=(96, 84, 64))             # a board shutter, open
+    h.rectangle((a, b, c, e), fill=72)
+    p.rectangle((a, b, c, e), fill=(202, 82, 0))
+    return None
+
+
+def loading_board(d, h, dt, family, rand):
+    """A painted name board over a loading door: dark ground, pale letters (strokes only;
+    no firm is named). The commission houses' boards in the 1860s river and street views."""
+    x0, y0, x1, y1 = round(dt * .08), round(dt * .03), round(dt * .92), round(dt * .155)
+    ground = ((44, 50, 42), (60, 40, 34), (230, 224, 206), (36, 40, 52))[rand.randrange(4)]
+    ink = (226, 214, 170) if sum(ground) < 400 else (52, 44, 36)
+    d.rectangle((x0, y0, x1, y1), fill=ground)
+    d.rectangle((x0, y0, x1, y1), outline=(26, 24, 20))
+    x = x0 + 7
+    while x < x1 - 10:
+        w = rand.randint(3, 7)
+        d.rectangle((x, y0 + 4, x + w, y1 - 4), fill=ink)
+        x += w + rand.randint(2, 5)
+    h.rectangle((x0, y0, x1, y1), fill=150)
+
+
+# ---------------------------------------------------------------------------
+# T-3951: the atlas's walls and roofs are photographed (assets/textures/photo_1871_cc0, CC0
+# scans made by tools/photo_1871_textures.py) instead of drawn. One cell is one bay of one
+# storey (about 2.8 x 3.2 m) or one roof plane; each family's photograph is laid at a whole
+# number of its own tiles across and up the cell, so neighbouring bays and storeys meet
+# without a seam, and normalised to the family's old mean colour so each building's tint
+# (city-context.js, city-fronts.js) still gives it its brick, stone or paint.
+PHOTO = ROOT / "assets/textures/photo_1871_cc0"
+#: the cell size the openings and frames are drawn at (their pixel sizes were set for it)
+DRAW_TILE = 128
+#: family -> (library material, tiles across a cell, tiles up a cell, cell mean sRGB)
+WALL_PHOTO = {"brick": ("brick_common", 2, 2, (164, 126, 102)),
+              "timber": ("clapboard_painted", 3, 4, (216, 211, 198)),
+              "stone": ("limestone_ashlar", 1, 1, (185, 177, 155)),
+              "weathered": ("boards_weathered", 2, 1, (116, 107, 88))}
+#: the families' trim cell: dressed stone for masonry, painted or bare boards for frame
+TRIM_PHOTO = {"brick": ("limestone_ashlar", 2, 2), "stone": ("limestone_ashlar", 2, 2),
+              "timber": ("clapboard_painted", 3, 4), "weathered": ("boards_weathered", 2, 1)}
+#: roof cells: a gable plane is about 12.7 m along the eave by 4.6 m up the slope
+ROOF_PHOTO = {"slate": ("slate", 10, 4, (65, 70, 68)), "shingle": ("shingle_wood", 4, 1.5, (101, 93, 75)),
+              "dark": ("tar_gravel", 1, 1, (62, 59, 51))}
+
+
+def photo_maps(name):
+    """A library material's base colour, OpenGL normal and roughness, as PIL images."""
+    d = PHOTO / name
+    return (Image.open(d / f"{name}_basecolor.jpg").convert("RGB"),
+            Image.open(d / f"{name}_normal_gl.jpg").convert("RGB"),
+            Image.open(d / f"{name}_roughness.jpg").convert("L"))
+
+
+def photo_cell(name, across, up, tile, mean=None, gain=1.0):
+    """(colour, normal, roughness) for one atlas cell: the photograph tiled `across` x `up`
+    times (fractions allowed where nothing neighbours the cell, as on a roof), resampled to the
+    cell, its colour normalised to `mean` (sRGB) and scaled by `gain`."""
+    out = []
+    for k, im in enumerate(photo_maps(name)):
+        w, h = im.size
+        nx, ny = math.ceil(across), math.ceil(up)
+        big = Image.new(im.mode, (w * nx, h * ny))
+        for i in range(nx):
+            for j in range(ny):
+                big.paste(im, (i * w, j * h))
+        big = big.crop((0, 0, round(w * across), round(h * up))).resize((tile, tile), Image.Resampling.LANCZOS)
+        out.append(big)
+    color = out[0]
+    if mean is not None:
+        own = ImageStat.Stat(color).mean
+        scale = [gain * t / max(1.0, o) for t, o in zip(mean, own)]
+        color = Image.merge("RGB", [band.point(lambda v, s=s: min(255, round(v * s))) for band, s in zip(color.split(), scale)])
+    return color, out[1], out[2]
+
+
+def weather(cell, family, kind, rand, rect=None):
+    """Soot and wash on a masonry cell, dirt on a frame one (T-3951): Chicago's soft-coal smoke
+    darkened stone and brick under sills, cornices and string courses in the 1860s photographs;
+    rain washed it down in streaks from each sill's ends. Multiplicative, so the tint survives."""
+    t = cell.size[0]
+    if family not in ("brick", "stone", "timber"):
+        return cell
+    import numpy as np
+    a = np.asarray(cell, dtype=np.float32)
+    y = np.arange(t, dtype=np.float32)[:, None] / t
+    k = np.ones((t, t), dtype=np.float32)
+    if family in ("brick", "stone"):
+        k *= 1 - (0.09 if kind != "wall" else 0.04) * np.clip(1 - y / 0.22, 0, 1) ** 2   # soot under the sill or course above
+        k *= 1 - 0.06 * np.clip((y - 0.82) / 0.18, 0, 1)          # splash at the course below
+        if rect is not None:
+            a0, b0, c0, e0 = rect
+            for x0 in (a0 - 7, c0 + 3):                           # wash from the sill's ends
+                w = rand.randint(4, 7)
+                x1 = max(0, min(t, x0)); x2 = max(0, min(t, x0 + w))
+                if x2 > x1:
+                    fall = np.clip(1 - (y[e0:, 0] - e0 / t) / (0.55 + 0.3 * rand.random()), 0, 1)
+                    k[e0:, x1:x2] *= (1 - (0.16 if family == "stone" else 0.11) * fall)[:, None]
+    else:
+        k *= 1 - 0.07 * np.clip((y - 0.85) / 0.15, 0, 1)          # splash on the lowest boards
+    a = a * k[..., None]
+    return Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), "RGB")
+
+
 def make_atlas(recipe):
     """8x8 cells: material rows; wall, window, door, shop, loading and trim cells.
 
-    Maps are original procedural illustrations, not photographs or evidence.
+    The openings are original procedural drawings; the walls and roofs under them are CC0
+    photo-scans (T-3951, PHOTO). Neither is evidence of any 1871 building.
     Margins repeat the cell edge so mip filtering cannot borrow another facade.
     """
     size = recipe["texture_size"]
@@ -124,6 +400,14 @@ def make_atlas(recipe):
     color = Image.new("RGB", (size, size), (125, 119, 106))
     height = Image.new("L", (size, size), 128)
     orm = Image.new("RGB", (size, size), (255, 235, 0))
+    # T-3951: the photographs' own normal and roughness, where a cell's surface is photographed
+    pnormal = Image.new("RGB", (size, size), (128, 128, 255))
+    prough = Image.new("L", (size, size), 235)
+    pmask = Image.new("L", (size, size), 0)
+    walls = {f: photo_cell(m, ax, up, tile, mean) for f, (m, ax, up, mean) in WALL_PHOTO.items()}
+    # a brick front's trim is cream stone (its sills, belts and coping), the rest their own wall a shade lighter
+    trims = {f: photo_cell(m, ax, up, tile, tuple(min(255, int(c * 1.10)) for c in WALL_PHOTO["stone" if f == "brick" else f][3]))
+             for f, (m, ax, up) in TRIM_PHOTO.items()}
     # T-3683: frame walls are painted weatherboard, pale enough for each
     # house's own paint (city-context.js) to tint; the old buff was a near
     # match for the stone row and read as stone at any distance.
@@ -139,38 +423,27 @@ def make_atlas(recipe):
     slots = {}
     rand = random.Random(18711008)
     for row, (family, base) in enumerate(families.items()):
-        for col, kind in enumerate(("wall", "window", "door", "shop", "loading", "trim")):
+        for col, kind in enumerate(KINDS):
             x0, y0 = col * tile, row * tile
-            im = Image.new("RGB", (tile, tile), base)
-            relief = Image.new("L", (tile, tile), 128)
-            surface = Image.new("RGB", (tile, tile), (250, 237, 0))
+            # T-3951: the openings, frames, hoods and shop fronts are drawn as before at the
+            # 128 px cell they were designed for, on a clear layer, then laid over the cell's
+            # photograph (brick, stone, painted or bare boards) at the atlas's own size.
+            dt = DRAW_TILE
+            im = Image.new("RGBA", (dt, dt), (0, 0, 0, 0))
+            relief = Image.new("L", (dt, dt), 128)
+            surface = Image.new("RGB", (dt, dt), (250, 237, 0))
             d, h, p = ImageDraw.Draw(im), ImageDraw.Draw(relief), ImageDraw.Draw(surface)
-            if family in ("brick", "stone"):
-                course = 4 if family == "brick" else 12
-                unit = 12 if family == "brick" else 28
-                d.rectangle((0, 0, tile, tile), fill=(176, 166, 144) if family == "brick" else (136, 128, 108))
-                h.rectangle((0, 0, tile, tile), fill=113)
-                for y in range(-course, tile + course, course):
-                    offset = (unit // 2) * ((y // course) % 2)
-                    for x in range(-unit, tile + unit, unit):
-                        light = rand.randint(-12, 10)
-                        tone = tuple(max(0, min(255, v + light)) for v in base)
-                        rect = (x + offset + 1, y + 1, x + offset + unit - 1, y + course - 1)
-                        d.rectangle(rect, fill=tone)
-                        h.rectangle(rect, fill=128 + rand.randint(-2, 2))
-            else:
-                # Lapped weatherboards: about 0.13 m to the course on a
-                # 3 m storey tile (painted frame); sheds keep wider boards.
-                board = 6 if family == "timber" else 9
-                for y in range(0, tile, board):
-                    v = rand.randint(-5, 5) if family == "timber" else rand.randint(-8, 8)
-                    d.rectangle((0, y, tile, y + board - 1), fill=tuple(max(0, min(255, c + v)) for c in base))
-                    d.line((0, y + board - 1, tile, y + board - 1), fill=tuple(int(c * .66) for c in base))
-                    h.line((0, y + board - 1, tile, y + board - 1), fill=104)
-            if kind in ("window", "door", "shop", "loading"):
+            photo = walls[family] if kind != "trim" else trims[family]
+            sill = None
+            if kind in ("window2", "hoist"):
+                # T-3947-fronts: the second window form and the hoist door (front_cells.py).
+                sill = front_cell(d, h, p, dt, family, kind, rand)
+                sill = tuple(round(v * tile / dt) for v in sill) if sill else None
+            elif kind in ("window", "door", "shop", "loading"):
                 rect = {"window": (.29, .20, .71, .78), "door": (.29, .24, .71, 1.0),
                         "shop": (.12, .20, .88, .91), "loading": (.15, .22, .85, 1.0)}[kind]
-                a, b, c, e = [round(v * tile) for v in rect]
+                a, b, c, e = [round(v * dt) for v in rect]
+                sill = tuple(round(v * tile / dt) for v in (a, b, c, e)) if kind == "window" else None
                 frame = (192, 178, 146) if family in ("brick", "stone") else (241, 238, 228) if family == "timber" else (208, 197, 165)
                 d.rectangle((a - 4, b - 4, c + 4, e + 3), fill=(73, 65, 53))
                 d.rectangle((a - 2, b - 3, c + 3, e + 1), fill=frame)
@@ -179,14 +452,17 @@ def make_atlas(recipe):
                 h.rectangle((a, b, c, e), fill=72)
                 p.rectangle((a, b, c, e), fill=(202, 82, 0))
                 if kind in ("door", "loading"):
-                    d.rectangle((a + 2, b + tile // 5, c - 2, e), fill=(78, 66, 50))
+                    d.rectangle((a + 2, b + dt // 5, c - 2, e), fill=(78, 66, 50))
                     for q in (a + 6, (a + c) // 2, c - 6):
-                        d.line((q, b + tile // 5, q, e), fill=(110, 91, 66), width=2)
-                    p.rectangle((a, b + tile // 5, c, e), fill=(232, 223, 0))
+                        d.line((q, b + dt // 5, q, e), fill=(110, 91, 66), width=2)
+                    p.rectangle((a, b + dt // 5, c, e), fill=(232, 223, 0))
+                    if kind == "loading":
+                        # T-3947-fronts: the commission house's name board over its loading door.
+                        loading_board(d, h, dt, family, rand)
                 elif kind == "shop" and family in ("brick", "stone"):
-                    italianate_shop(d, h, p, tile, rand)
+                    italianate_shop(d, h, p, dt, rand)
                 elif kind == "window" and family in ("brick", "stone"):
-                    italianate_window(d, h, p, tile, family, (a, b, c, e))
+                    italianate_window(d, h, p, dt, family, (a, b, c, e))
                 else:
                     d.rectangle((a + 2, b + 2, c - 2, (b + e) // 2), fill=(65, 78, 78))
                     d.line(((a + c) // 2, b, (a + c) // 2, e), fill=frame, width=2)
@@ -194,40 +470,58 @@ def make_atlas(recipe):
                     if kind == "shop":
                         d.rectangle((a - 3, b - 12, c + 3, b - 5), fill=(66, 60, 48))
                     d.line((a - 5, e + 3, c + 5, e + 3), fill=(206, 190, 155), width=3)
-            elif kind == "trim":
-                d.rectangle((0, 0, tile, tile), fill=tuple(min(255, int(c * 1.10)) for c in base))
+            layer = im.resize((tile, tile), Image.Resampling.BICUBIC)
+            alpha = layer.getchannel("A")
+            cell = photo[0].copy()
+            cell.paste(layer.convert("RGB"), (0, 0), alpha)
+            # where the drawing covers the photograph, the photograph's relief and roughness go
+            keep = alpha.point(lambda v: 255 - v)
+            cell = weather(cell, family, kind, rand, sill)
             # Reserve a four-pixel gutter in each UV rectangle, replicated outward.
-            for target, source in ((color, im), (height, relief), (orm, surface)):
-                target.paste(source, (x0, y0))
+            color.paste(cell, (x0, y0))
+            height.paste(relief.resize((tile, tile), Image.Resampling.BICUBIC), (x0, y0))
+            orm.paste(surface.resize((tile, tile), Image.Resampling.NEAREST), (x0, y0))
+            pnormal.paste(photo[1], (x0, y0)); prough.paste(photo[2], (x0, y0)); pmask.paste(keep, (x0, y0))
             slots[f"{family}_{kind}"] = (col, row)
     # Slate, wood shingles and an opaque dark roof/iron surface use dedicated cells.
-    for col, (name, base, step) in enumerate((("slate", (66, 71, 69), 14),
-                                            ("shingle", (102, 94, 76), 12),
-                                            ("dark", (62, 59, 51), 32))):
+    # T-3951: slate, wood shingles and tar-and-gravel, photographed (ROOF_PHOTO).
+    for col, name in enumerate(("slate", "shingle", "dark")):
         x0, y0 = col * tile, 4 * tile
-        d, h = ImageDraw.Draw(color), ImageDraw.Draw(height)
-        d.rectangle((x0, y0, x0 + tile - 1, y0 + tile - 1), fill=base)
-        for y in range(0, tile, step):
-            d.line((x0, y0 + y, x0 + tile - 1, y0 + y), fill=tuple(max(0, c - 15) for c in base))
-            h.line((x0, y0 + y, x0 + tile - 1, y0 + y), fill=108)
-            for x in range((y // step % 2) * 9, tile, 19):
-                d.line((x0 + x, y0 + y, x0 + x, min(y0 + tile - 1, y0 + y + step)), fill=tuple(c + 6 for c in base))
+        m, ax, up, mean = ROOF_PHOTO[name]
+        c_, n_, r_ = photo_cell(m, ax, up, tile, mean)
+        color.paste(c_, (x0, y0)); pnormal.paste(n_, (x0, y0)); prough.paste(r_, (x0, y0))
+        pmask.paste(255, (x0, y0, x0 + tile, y0 + tile))
         slots[name] = (col, 4)
     # Far silhouettes retain the actual number of storeys/bays in a single
     # textured face. They never turn a five-storey block into one giant window.
     free = [(x, y) for y in range(8) for x in range(8) if (x, y) not in slots.values()]
+    # T-3947-fronts: each far composite is a quarter cell (half the size each way), so the
+    # family rows have room for their second window and hoist door; and it composes the
+    # template's own storeys (its shop or loading ground storey, its taller first floor).
+    quarter = None
+    half = tile // 2
     for t in recipe["templates"]:
         for face, bays in (("front", t["front_bays"]), ("side", t["side_bays"])):
-            col, row = free.pop(0)
-            cell = "window"
-            for atlas in (color, height, orm):
-                source_col, source_row = slots[f"{t['material']}_{cell}"]
-                source = atlas.crop((source_col*tile,source_row*tile,(source_col+1)*tile,(source_row+1)*tile))
-                composite = Image.new(atlas.mode, (tile*bays,tile*t["storeys"]))
+            if quarter is None or quarter[2] == 4:
+                quarter = [*free.pop(0), 0]
+            col, row, q = quarter
+            ox, oy = col * tile + (q % 2) * half, row * tile + (q // 2) * half
+            bands = storey_bands(t)
+            grid = [[bay_kind(t, 0 if face == "front" else 2, floor, bay, bays) for bay in range(bays)]
+                    for floor in range(t["storeys"])]
+            for atlas in (color, height, orm, pnormal, prough, pmask):
+                composite = Image.new(atlas.mode, (tile*bays, round(tile*sum(bands)/bands[-1])))
+                y = composite.size[1]
                 for floor in range(t["storeys"]):
-                    for bay in range(bays): composite.paste(source,(bay*tile,floor*tile))
-                atlas.paste(composite.resize((tile,tile),Image.Resampling.LANCZOS),(col*tile,row*tile))
-            slots[f"{t['id']}_far_{face}"]=(col,row)
+                    fh = round(tile * bands[floor] / bands[-1])
+                    y -= fh
+                    for bay in range(bays):
+                        source_col, source_row = slots[f"{t['material']}_{grid[floor][bay]}"]
+                        source = atlas.crop((source_col*tile,source_row*tile,(source_col+1)*tile,(source_row+1)*tile))
+                        composite.paste(source.resize((tile, fh), Image.Resampling.BILINEAR),(bay*tile,y))
+                atlas.paste(composite.resize((half,half),Image.Resampling.LANCZOS),(ox,oy))
+            slots[f"{t['id']}_far_{face}"]=(col,row,q)
+            quarter[2] += 1
     for name, base in (("bark",(89,69,46)),("foliage_green",(83,103,55)),("foliage_ochre",(127,116,62))):
         col,row=free.pop(0); x0,y0=col*tile,row*tile
         d=ImageDraw.Draw(color)
@@ -238,18 +532,25 @@ def make_atlas(recipe):
             if name=="bark": d.line((x0+x,y0+y,x0+x,min(y0+tile-1,y0+y+12)),fill=tone)
             else: d.ellipse((x0+x,y0+y,min(x0+tile-1,x0+x+3),min(y0+tile-1,y0+y+3)),fill=tone)
         slots[name]=(col,row)
-    # Height-derived normal: shallow mortar/clapboard relief and recess/frame edges.
-    height = height.filter(ImageFilter.GaussianBlur(.55))
-    pix = height.load()
-    normal = Image.new("RGB", (size, size))
-    out = normal.load()
-    for y in range(size):
-        for x in range(size):
-            dx = (pix[min(x + 1, size - 1), y] - pix[max(x - 1, 0), y]) / 90
-            dy = (pix[x, min(y + 1, size - 1)] - pix[x, max(y - 1, 0)]) / 90
-            inv = 1 / math.sqrt(dx * dx + dy * dy + 1)
-            out[x, y] = (round(127.5 * (1 - dx * inv)), round(127.5 * (1 + dy * inv)), round(127.5 * (1 + inv)))
-    return [png(color), png(normal), png(orm)], slots
+    # Height-derived normal of the drawn openings and frames, joined (whiteout) to the
+    # photographs' own normals where the photograph shows (T-3951).
+    import numpy as np
+    hh = np.asarray(height.filter(ImageFilter.GaussianBlur(.55 * size / 1024)), dtype=np.float64)
+    gx = np.zeros_like(hh); gy = np.zeros_like(hh)
+    gx[:, 1:-1] = (hh[:, 2:] - hh[:, :-2]) / 90 * (1024 / size)
+    gy[1:-1, :] = (hh[2:, :] - hh[:-2, :]) / 90 * (1024 / size)
+    mask = np.asarray(pmask, dtype=np.float64)[..., None] / 255
+    pn = np.asarray(pnormal, dtype=np.float64) / 127.5 - 1
+    pn = pn * mask + np.array([0.0, 0.0, 1.0]) * (1 - mask)
+    hx, hy = -gx, gy
+    nx_, ny_, nz_ = pn[..., 0] + hx, pn[..., 1] + hy, pn[..., 2]
+    inv = 1 / np.sqrt(nx_ * nx_ + ny_ * ny_ + nz_ * nz_)
+    normal = Image.fromarray(np.clip(np.rint(127.5 * (np.stack([nx_, ny_, nz_], -1) * inv[..., None] + 1)), 0, 255).astype(np.uint8), "RGB")
+    o = np.asarray(orm, dtype=np.float64)
+    rough = np.asarray(prough, dtype=np.float64) * 0.85 + 30
+    o[..., 1] = o[..., 1] * (1 - mask[..., 0]) + rough * mask[..., 0]
+    orm = Image.fromarray(np.clip(np.rint(o), 0, 255).astype(np.uint8), "RGB").resize((size // 2, size // 2), Image.Resampling.LANCZOS)
+    return [jpeg(color, 88), jpeg(normal, 90), jpeg(orm, 88)], slots
 
 
 # ---------------------------------------------------------------------------
@@ -260,10 +561,13 @@ def make_atlas(recipe):
 # under a coat of paint. The parts atlas holds the shop glass, doors, sash,
 # cast iron, cornice, trim, signboards and awning canvas the renderer builds
 # each front from (renderers/web/js/city-fronts.js).
+# T-3951: the detail ring's walls are photographed now (assets/textures/photo_1871_cc0, CC0
+# scans): pressed red brick, dressed Athens-limestone ashlar and painted clapboard, each at
+# its scan's stated size, so a course of brick is a course of brick beside the walker.
 FRONT_WALLS = {
-    "brick": ("assets/textures/chicago_1835_pbr/masonry/chicago_clay_brick_lime_mortar/chicago_clay_brick_lime_mortar", 4.2),
-    "stone": ("assets/textures/prairie_1904_stone/limestone_lemont/limestone_lemont", 1.2),
-    "clapboard": ("assets/textures/chicago_1835_pbr/walls/clapboard_white_lead_paint/clapboard_white_lead_paint", 4.48),
+    "brick": ("assets/textures/photo_1871_cc0/brick_pressed/brick_pressed", 1.0),
+    "stone": ("assets/textures/photo_1871_cc0/limestone_ashlar/limestone_ashlar", 3.0),
+    "clapboard": ("assets/textures/photo_1871_cc0/clapboard_painted/clapboard_painted", 0.8),
 }
 FRONT_TRIM = "assets/textures/prairie_1904_stone/dressed_trim/dressed_trim_basecolor.png"
 # Generic trade words, never a firm's name: no individual sign survives to letter.
@@ -312,8 +616,8 @@ def letter(d, text, box, ink, weight):
 
 
 def wall_maps(stem, size=512, painted=False):
-    base = Image.open(ROOT / f"{stem}_basecolor.png").convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
-    normal = Image.open(ROOT / f"{stem}_normal_gl.png").convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+    base = Image.open(ROOT / f"{stem}_basecolor.jpg").convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+    normal = Image.open(ROOT / f"{stem}_normal_gl.jpg").convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
     if painted:
         # Paint over brick: the bond and its joints still show, in one pale coat
         # the building's own colour tints (city-context.js PAINTED tones).
@@ -439,7 +743,7 @@ class Mesh:
         self.p, self.n, self.uv, self.idx = [], [], [], []
         self.slots = slots
 
-    def face(self, points, tile, centre=None):
+    def face(self, points, tile, centre=None, inward=False):
         a, b, c = points[:3]
         u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
         normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
@@ -450,13 +754,21 @@ class Mesh:
         reversed_face = False
         if centre is not None:
             mid = [sum(p[k] for p in points) / len(points) for k in range(3)]
-            if sum(normal[k] * (mid[k] - centre[k]) for k in range(3)) < 0:
+            # T-3947-fronts: `inward` faces the centre: the underside of an eave or a soffit.
+            if (sum(normal[k] * (mid[k] - centre[k]) for k in range(3)) < 0) != inward:
                 points = list(reversed(points))
                 normal = [-t for t in normal]
                 reversed_face = True
-        col, row = self.slots[tile]
+        slot = self.slots[tile]
+        col, row = slot[:2]
         gutter = .015
-        u0, v0, u1, v1 = (col + gutter) / 8, (row + gutter) / 8, (col + 1 - gutter) / 8, (row + 1 - gutter) / 8
+        if len(slot) == 3:
+            # T-3947-fronts: a quarter cell (the far forms' composites): quadrant slot[2] of the cell.
+            q = slot[2]
+            cu, cv = col + (q % 2) * .5, row + (q // 2) * .5
+            u0, v0, u1, v1 = (cu + gutter) / 8, (cv + gutter) / 8, (cu + .5 - gutter) / 8, (cv + .5 - gutter) / 8
+        else:
+            u0, v0, u1, v1 = (col + gutter) / 8, (row + gutter) / 8, (col + 1 - gutter) / 8, (row + 1 - gutter) / 8
         coords = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]
         if len(points) == 3:
             coords = [(u0, v1), (u1, v1), ((u0 + u1) / 2, v0)]
@@ -467,77 +779,155 @@ class Mesh:
         for i in range(1, len(points) - 1):
             self.idx.extend((base, base + i, base + i + 1))
 
-    def box(self, x0, x1, y0, y1, z0, z1, tile, top=None):
+    def box(self, x0, x1, y0, y1, z0, z1, tile, top=None, bottom=False, back=True, cap=True):
+        """Four sides and a top; `bottom` adds the underside (a soffit, a sill's or a bracket's
+        underside, seen from the walk below: T-3947-fronts); `back=False` leaves out the +Z
+        face where it stands against a wall."""
         centre = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]
-        for pts in ([(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0)],
+        for k, pts in enumerate(([(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0)],
                     [(x1,y0,z1),(x0,y0,z1),(x0,y1,z1),(x1,y1,z1)],
                     [(x0,y0,z1),(x0,y0,z0),(x0,y1,z0),(x0,y1,z1)],
-                    [(x1,y0,z0),(x1,y0,z1),(x1,y1,z1),(x1,y1,z0)]):
+                    [(x1,y0,z0),(x1,y0,z1),(x1,y1,z1),(x1,y1,z0)])):
+            if k == 1 and not back:
+                continue
             self.face(pts, tile, centre)
-        self.face([(x0,y1,z0),(x1,y1,z0),(x1,y1,z1),(x0,y1,z1)], top or tile, centre)
+        if cap:
+            self.face([(x0,y1,z0),(x1,y1,z0),(x1,y1,z1),(x0,y1,z1)], top or tile, centre)
+        if bottom:
+            self.face([(x0,y0,z0),(x1,y0,z0),(x1,y0,z1),(x0,y0,z1)], bottom if isinstance(bottom, str) else tile, centre)
 
 
-def build_mesh(t, slots, far=False):
+def bracket(m, x, y0, y1, zf, out_top, out_bottom, half, tile):
+    """T-3947-fronts: a scrolled cornice bracket as a tapered block: deep under the soffit,
+    shallow at its foot, against the wall at z = zf (front -Z)."""
+    zt, zb = zf - out_top, zf - out_bottom
+    centre = (x, (y0 + y1) / 2, zf - out_bottom / 2)
+    m.face([(x - half, y0, zb), (x + half, y0, zb), (x + half, y1, zt), (x - half, y1, zt)], tile, centre)
+    for s in (-1, 1):
+        xs = x + s * half
+        m.face([(xs, y0, zf), (xs, y0, zb), (xs, y1, zt), (xs, y1, zf)], tile, centre)
+    m.face([(x - half, y0, zf), (x + half, y0, zf), (x + half, y0, zb), (x - half, y0, zb)], tile, centre)
+
+
+def cornice(m, t, w, d, h, fam, far, bays, ring=False):
+    """T-3947-fronts: the front's crowning cornice as it reads from the walk below (the owner,
+    2026-12-01: brackets floating under a thin rail, no cornice body). K10's parts (T-2316):
+    a frieze band, scrolled brackets on the bays under a projecting corona with its soffit,
+    and a moulded crown; every face that can be seen from below has its underside. The
+    sides and back keep a plain coping. Reconstructed (L-1871-ground-storeys)."""
+    # A frame store's is a boxed wooden cornice, painted with the house (the owner, 2026-12-01,
+    # on the Kinzie Street frame stores: brown brackets under a detached rail).
+    trim = f"{fam}_trim"
+    zf = -d/2
+    if far:
+        m.box(-w/2-.12, w/2+.12, h-.1, h+.55, zf-.45, zf+.4, trim, "dark", bottom=True)
+        return
+    if ring:
+        # Inside a detail ring city-fronts.js builds the front's own cornice over this one: the
+        # stand-in keeps a corona and frieze that stay inside that cornice's envelope (its crown
+        # from h - 0.12 to h + 0.22, 0.78 m out; its frieze 0.16 m out), so nothing pokes through.
+        # The instance is scaled in depth by up to 2.2 (building depth over template depth), so
+        # the corona projects 0.3 m here: at most 0.66 m once scaled.
+        m.box(-w/2-.02, w/2+.02, h-.5, h-.1, zf-.03, zf+.3, trim, "dark", bottom=True, back=False)
+        m.box(-w/2-.1, w/2+.1, h-.1, h+.2, zf-.3, zf+.4, trim, "dark", bottom=True, back=False)
+        m.box(-w/2, w/2, h-.1, h+.18, zf+.4, d/2+.04, trim, "dark", bottom=True)
+        m.box(-w/2+.28, w/2-.28, h+.13, h+.16, zf+.5, d/2-.28, "dark")
+        return
+    m.box(-w/2-.03, w/2+.03, h-.2, h+.42, zf-.06, zf+.3, trim, "dark", bottom=True)        # frieze
+    m.box(-w/2-.2, w/2+.2, h+.42, h+.62, zf-.58, zf+.4, trim, trim, bottom=True, back=False)   # corona and soffit
+    m.box(-w/2-.25, w/2+.25, h+.62, h+.74, zf-.66, zf+.4, trim, "dark", bottom=True, back=False)   # crown moulding
+    n = bays
+    for i in range(n + 1):
+        x = -w/2 + .16 + (w - .32) * i / n
+        bracket(m, x, h-.16, h+.42, zf-.06, .5, .14, .065, trim)
+    m.box(-w/2, w/2, h-.1, h+.18, zf+.4, d/2+.04, trim, "dark", bottom=True)               # side and back coping
+    m.box(-w/2+.28, w/2-.28, h+.13, h+.16, zf+.5, d/2-.28, "dark")
+
+
+def hoist_beam(m, side, x, w, d, h, fam, top):
+    """T-3947-fronts: a timber hoist beam over a hoist column's loading doors, with its block,
+    on the front (side 0) or the back (side 1); `top` is the underside of the coping."""
+    s = -1 if side == 0 else 1
+    z0 = s * d/2
+    z1 = z0 + s * 1.15
+    y0, y1 = top - .34, top - .08
+    m.box(x-.13, x+.13, y0, y1, min(z0, z1), max(z0, z1), "weathered_trim", "weathered_trim", bottom=True)
+    zb = z0 + s * .98
+    m.box(x-.09, x+.09, y0 - .38, y0, zb - .09, zb + .09, "dark", "dark", bottom="dark")
+
+
+def build_mesh(t, slots, far=False, ring=False):
     m = Mesh(slots)
     w, d, h, rise = (t[k] for k in ("width_m", "depth_m", "eave_m", "rise_m"))
     fam, roof = t["material"], t["roof"]
     # Facade subdivisions carry a standard glazed bay without stretching a
     # whole floor across a wall. Far tier shares the silhouette and a broad bay.
+    # T-3947-fronts: storeys of their own heights (storey_bands) and each bay's cell by its
+    # storey and its side (bay_kind): a shop or loading ground storey, varied upper windows,
+    # a loading-door and hoist column at the back of every shop, warehouse and works.
+    bands = storey_bands(t)
+    levels = [0.0]
+    for b in bands:
+        levels.append(levels[-1] + h * b / sum(bands))
     sides = [((-w/2,-d/2),(w/2,-d/2), t["front_bays"], True),
              ((w/2,d/2),(-w/2,d/2), t["front_bays"], False),
              ((-w/2,d/2),(-w/2,-d/2), t["side_bays"], False),
              ((w/2,-d/2),(w/2,d/2), t["side_bays"], False)]
+    shopdoor = None
+    hoists = set()
     for side_index, (a, b, bays, front) in enumerate(sides):
         rows, cols = (1, 1) if far else (t["storeys"], bays)
         for floor in range(rows):
             for bay in range(cols):
                 p = [a[k] + (b[k] - a[k]) * bay / cols for k in range(2)]
                 q = [a[k] + (b[k] - a[k]) * (bay + 1) / cols for k in range(2)]
-                y0, y1 = h * floor / rows, h * (floor + 1) / rows
-                kind = "window"
-                if front and floor == 0 and not far:
-                    if t.get("warehouse") and bay == cols // 2: kind = "loading"
-                    elif bay == cols // 2: kind = "door"
-                    elif t.get("shop"): kind = "shop"
+                y0, y1 = (0, h) if far else (levels[floor], levels[floor + 1])
+                kind = bay_kind(t, side_index, floor, bay, cols)
+                if kind == "hoist":
+                    hoists.add(side_index)
                 texture = f"{t['id']}_far_{'front' if side_index < 2 else 'side'}" if far else f"{fam}_{kind}"
+                if not far and not ring and front and floor == 0 and kind == "door" and t.get("shop"):
+                    # The shop door stands in a recessed entry under the storefront's cornice.
+                    shopdoor = (p[0], q[0])
+                    continue
+                if not far and not ring and front and floor == 0 and kind == "shop":
+                    # The shop's glass stands 0.15 m in, between the pilasters (below).
+                    m.face([(p[0],y0,p[1]+.15),(q[0],y0,q[1]+.15),(q[0],y1,q[1]+.15),(p[0],y1,p[1]+.15)], texture, (0,h/2,0))
+                    continue
                 m.face([(p[0],y0,p[1]),(q[0],y0,q[1]),(q[0],y1,q[1]),(p[0],y1,p[1])], texture, (0,h/2,0))
     over = .23 if far else .34
     x0, x1, z0, z1 = -w/2-over, w/2+over, -d/2-over, d/2+over
     roof_tile = "shingle" if fam in ("timber", "weathered") else "slate"
-    if roof == "flat" and t.get("shop"):
-        # T-3686: the commercial front's crowning cornice, K10's (T-2316)
-        # frieze (0.55 m, 25 mm proud) and pressed-metal crown (0.31 m high,
-        # 0.485 m out) on the front, with scrolled brackets (0.48 m high,
-        # 0.34 m out); the detail ring spaces them at K10's 0.72 m. The far form keeps the
-        # crown's silhouette; the sides and back carry a plain coping.
-        crown = .485 if not far else .4
-        m.box(-w/2-.025,w/2+.025,h-.55,h,-d/2-.025,-d/2+.3,f"{fam}_trim")
-        m.box(-w/2-.12,w/2+.12,h,h+.31,-d/2-crown,-d/2+.4,"brick_trim" if fam == "timber" else f"{fam}_trim", "dark")
-        m.box(-w/2,w/2,h-.1,h+.18,-d/2+.4,d/2+.04,f"{fam}_trim", "dark")
-        if not far:
-            # Brackets are the detail ring's (city-fronts.js); five stand in
-            # for the run so the crown still reads as carried.
-            for i in range(5):
-                x = -w/2+.2+(w-.4)*i/4
-                m.box(x-.05,x+.05,h-.48,h,-d/2-.34,-d/2,"brick_trim" if fam == "timber" else f"{fam}_trim")
-            m.box(-w/2+.28,w/2-.28,h+.13,h+.16,-d/2+.5,d/2-.28,"dark")
-            # A stone step at the shop door, on the walk side of the front.
-            m.box(-w/2,w/2,0,.16,-d/2-.42,-d/2,"stone_trim")
+    trim = "brick_trim" if fam in ("timber", "weathered") else f"{fam}_trim"
+    coping = h - .1
+    if roof == "flat" and (t.get("shop") or t["id"] == "brick_rowhouse"):
+        cornice(m, t, w, d, h, fam, far, t["front_bays"], ring)
     elif roof == "flat":
-        m.box(x0,x1,h-.22,h+.13,z0,z1,f"{fam}_trim", "dark")
+        # A warehouse's or works' brick corbel table under a stone coping, with its underside.
         if not far:
-            m.box(-w/2+.28,w/2-.28,h+.13,h+.16,-d/2+.28,d/2-.28,"dark")
+            m.box(-w/2-.02, w/2+.02, h-.5, h-.2, -d/2-.14, d/2+.14, f"{fam}_wall", f"{fam}_wall", bottom=True)
+        m.box(-w/2-.2, w/2+.2, h-.2, h+.18, -d/2-.2, d/2+.2, f"{fam}_trim", "dark", bottom=True)
+        coping = h - .5
+        if not far:
+            m.box(-w/2+.28,w/2-.28,h+.18,h+.21,-d/2+.28,d/2-.28,"dark")
     elif roof == "gable":
         m.face([(x0,h,z0),(x0,h,z1),(0,h+rise,z1),(0,h+rise,z0)], roof_tile, (0,h,0))
         m.face([(x1,h,z1),(x1,h,z0),(0,h+rise,z0),(0,h+rise,z1)], roof_tile, (0,h,0))
         m.face([(-w/2,h,-d/2),(w/2,h,-d/2),(0,h+rise,-d/2)], f"{fam}_wall", (0,h,0))
         m.face([(w/2,h,d/2),(-w/2,h,d/2),(0,h+rise,d/2)], f"{fam}_wall", (0,h,0))
+        if not far:
+            # T-3947-fronts: the eaves' and verges' undersides, boarded, seen from the walk.
+            m.face([(x0,h,z0),(x0,h,z1),(0,h+rise,z1),(0,h+rise,z0)], f"{fam}_trim", (0,h,0), inward=True)
+            m.face([(x1,h,z1),(x1,h,z0),(0,h+rise,z0),(0,h+rise,z1)], f"{fam}_trim", (0,h,0), inward=True)
     elif roof == "hip":
         r0, r1 = z0 + min(w/2, d/2), z1 - min(w/2, d/2)
-        m.face([(x0,h,z0),(x1,h,z0),(0,h+rise,r0)], roof_tile, (0,h,0))
-        m.face([(x1,h,z1),(x0,h,z1),(0,h+rise,r1)], roof_tile, (0,h,0))
-        m.face([(x0,h,z1),(x0,h,z0),(0,h+rise,r0),(0,h+rise,r1)], roof_tile, (0,h,0))
-        m.face([(x1,h,z0),(x1,h,z1),(0,h+rise,r1),(0,h+rise,r0)], roof_tile, (0,h,0))
+        planes = ([(x0,h,z0),(x1,h,z0),(0,h+rise,r0)], [(x1,h,z1),(x0,h,z1),(0,h+rise,r1)],
+                  [(x0,h,z1),(x0,h,z0),(0,h+rise,r0),(0,h+rise,r1)], [(x1,h,z0),(x1,h,z1),(0,h+rise,r1),(0,h+rise,r0)])
+        for pl in planes:
+            m.face(pl, roof_tile, (0,h,0))
+        if not far:
+            for pl in planes:
+                m.face(pl, f"{fam}_trim", (0,h,0), inward=True)
     elif roof == "mansard":
         inset = min(1.3,w*.2)
         bottom=[(x0,h,z0),(x1,h,z0),(x1,h,z1),(x0,h,z1)]
@@ -545,6 +935,8 @@ def build_mesh(t, slots, far=False):
         for i in range(4): m.face([bottom[i],bottom[(i+1)%4],top[(i+1)%4],top[i]],roof_tile,(0,h,0))
         m.face(top,"dark",(0,h,0))
         if not far:
+            # its cornice at the slope's foot, with the soffit under it
+            m.box(x0-.06, x1+.06, h-.3, h, z0-.06, z1+.06, trim, "dark", bottom=True)
             for x in (-w*.25,w*.25):
                 m.box(x-.55,x+.55,h+.45,h+1.9,z0+.12,z0+.85,f"{fam}_window", "slate")
     if not far:
@@ -554,9 +946,43 @@ def build_mesh(t, slots, far=False):
         cx, cz=w*.29,d*.19
         ch=h+rise*.7+(1.2 if not t.get("factory") else 11)
         m.box(cx-cw/2,cx+cw/2,h-.1,ch,cz-cw/2,cz+cw/2,"brick_wall","dark")
-        m.box(cx-cw*.62,cx+cw*.62,ch-.17,ch+.02,cz-cw*.62,cz+cw*.62,"brick_trim","dark")
-        if t.get("shop"):
-            m.box(-w/2-.12,w/2+.12,h/t["storeys"]-.23,h/t["storeys"]-.02,-d/2-.3,-d/2+.03,f"{fam}_trim")
+        m.box(cx-cw*.62,cx+cw*.62,ch-.17,ch+.02,cz-cw*.62,cz+cw*.62,"brick_trim","dark",bottom=True)
+        if t.get("shop") and ring:
+            # In a detail ring city-fronts.js draws the storefront, its cornice and its fascia
+            # sign 0.3 m out; a stand-in cornice, scaled in depth by up to 2.2, would cover them,
+            # so the stand-in keeps only its step.
+            m.box(-w/2,w/2,0,.16,-d/2-.42,-d/2,"stone_trim",back=False)
+        elif t.get("shop"):
+            # T-3947-fronts: the storefront. Cast-iron (or, on a frame store, boarded) pilasters
+            # at the bays, its own cornice over the glass, and the door in a recessed entry.
+            yg = levels[1] if len(levels) > 2 else min(h * .5, 4.2)
+            bw = w / t["front_bays"]
+            for i in range(t["front_bays"] + 1):
+                x = -w/2 + bw * i
+                m.box(max(-w/2, x-.17), min(w/2, x+.17), .3, yg-.4, -d/2-.02, -d/2+.15, trim, trim, back=False, cap=False)
+            m.box(-w/2-.04, w/2+.04, yg-.42, yg-.1, -d/2-.24, -d/2+.15, trim, "dark", bottom=True, back=False)
+            m.box(-w/2-.06, w/2+.06, yg-.1, yg, -d/2-.28, -d/2, trim, "dark", bottom=True, back=False)
+            if shopdoor:
+                xa, xb = sorted(shopdoor)
+                xa, xb = xa + .17, xb - .17
+                zr, yt = -d/2 + .55, yg - .4
+                c = ((xa + xb) / 2, yt / 2, zr + 5)
+                m.face([(xa,0,zr),(xb,0,zr),(xb,yt,zr),(xa,yt,zr)], f"{fam}_door", c)
+                m.face([(xa,0,-d/2),(xa,0,zr),(xa,yt,zr),(xa,yt,-d/2)], trim, ((xa+xb)/2, yt/2, (zr-d/2)/2), inward=True)
+                m.face([(xb,0,zr),(xb,0,-d/2),(xb,yt,-d/2),(xb,yt,zr)], trim, ((xa+xb)/2, yt/2, (zr-d/2)/2), inward=True)
+                m.face([(xa,yt,-d/2),(xb,yt,-d/2),(xb,yt,zr),(xa,yt,zr)], trim, ((xa+xb)/2, 0, (zr-d/2)/2), inward=True)
+                m.face([(xa,.005,-d/2),(xb,.005,-d/2),(xb,.005,zr),(xa,.005,zr)], "stone_trim", ((xa+xb)/2, 3, (zr-d/2)/2), inward=True)
+            # A stone step at the shop door, on the walk side of the front.
+            m.box(-w/2,w/2,0,.16,-d/2-.42,-d/2,"stone_trim",back=False)
+        if fam in ("brick", "stone") and not ring and (t.get("shop") or t.get("warehouse") or t["id"] == "brick_rowhouse"):
+            # T-3947-fronts: string courses at the upper floors, front only (sill and belt).
+            for k in range(2, t["storeys"]):
+                y = levels[k]
+                m.box(-w/2, w/2, y-.08, y+.1, -d/2-.09, -d/2, f"{fam}_trim", f"{fam}_trim", bottom=True, back=False)
+        for side in sorted(hoists):
+            bw = w / t["front_bays"]
+            x = (-w/2 + (t["front_bays"] // 2 + .5) * bw) * (1 if side == 0 else -1)
+            hoist_beam(m, side, x, w, d, h, fam, coping)
         entrance(m, t, w, d, h, fam)
     elif t.get("factory"):
         # Factory stacks are skyline forms, retained in the distant tier.
@@ -707,16 +1133,17 @@ def glb(recipe):
         is_tree="form" in t
         if is_tree:
             record.update(width_m=2*t["crown_r_m"],depth_m=2*t["crown_r_m"],eave_m=t["height_m"],vegetation=True)
-        for tier in ("near","far"):
-            m=build_tree_mesh(t,slots,tier=="far") if is_tree else build_mesh(t,slots,tier=="far")
+        # T-3947-fronts: a shop form's `ring` node is its stand-in inside a detail ring.
+        for tier in ("near","far")+(("ring",) if t.get("shop") else ()):
+            m=build_tree_mesh(t,slots,tier=="far") if is_tree else build_mesh(t,slots,tier=="far",tier=="ring")
             attrs={"POSITION":accessor(m.p,3,bounds=True),"NORMAL":accessor(m.n,3),"TEXCOORD_0":accessor(m.uv,2),"_CONFIDENCE":accessor([1.0]*len(m.p),1)}
             meshes.append({"name":f"{t['id']}__{tier}","primitives":[{"attributes":attrs,"indices":accessor(m.idx,1,"I"),"material":0}]})
             nodes.append({"name":f"{t['id']}__{tier}","mesh":len(meshes)-1,"extras":{"context_template":t["id"],"tier":tier,"confidence":"reconstructed","scene_year":1871}})
             record["nodes"][tier]=nodes[-1]["name"]; record["triangles"][tier]=len(m.idx)//3
         (vegetation if is_tree else stats).append(record)
-    images=[{"bufferView":view(data),"mimeType":"image/png","name":name} for data,name in zip(maps,("original_facade_basecolor","original_facade_normal","original_facade_orm"))]
+    images=[{"bufferView":view(data),"mimeType":"image/jpeg","name":name} for data,name in zip(maps,("facade_basecolor","facade_normal","facade_orm"))]
     textures=[{"sampler":0,"source":i} for i in range(3)]
-    materials=[{"name":"city_context_1871_atlas","pbrMetallicRoughness":{"baseColorTexture":{"index":0},"metallicRoughnessTexture":{"index":2},"metallicFactor":0,"roughnessFactor":1},"normalTexture":{"index":1,"scale":.45},"occlusionTexture":{"index":2,"strength":.28}}]
+    materials=[{"name":"city_context_1871_atlas","pbrMetallicRoughness":{"baseColorTexture":{"index":0},"metallicRoughnessTexture":{"index":2},"metallicFactor":0,"roughnessFactor":1},"normalTexture":{"index":1,"scale":.8},"occlusionTexture":{"index":2,"strength":.28}}]
     # T-3686: the detail ring's wall and parts materials ride in the kit as one
     # small node, so they load with it and share its provenance stamp.
     walls,parts,cells,boards=make_fronts()
@@ -732,7 +1159,8 @@ def glb(recipe):
     primitives=[]
     for name,(base,normal,span) in walls.items():
         materials.append({"name":f"fronts_{name}","pbrMetallicRoughness":{"baseColorTexture":{"index":texture(base,f"fronts_{name}_basecolor",1)},"metallicFactor":0,"roughnessFactor":.92},"normalTexture":{"index":texture(normal,f"fronts_{name}_normal",1),"scale":.8}})
-        target=mean(atlas.crop((0,rows[name]*128,128,rows[name]*128+128)));own=mean(base)
+        cell=atlas.size[0]//8
+        target=mean(atlas.crop((0,rows[name]*cell,cell,rows[name]*cell+cell)));own=mean(base)
         fronts["materials"][name]={"material":materials[-1]["name"],"span_m":span,"atlas_row":rows[name],"match":[round(linear(a)/linear(b),3) for a,b in zip(target,own)]}
     materials.append({"name":"fronts_parts","pbrMetallicRoughness":{"baseColorTexture":{"index":texture(parts,"fronts_parts_basecolor",0)},"metallicFactor":0,"roughnessFactor":.8}})
     fronts["materials"]["parts"]={"material":"fronts_parts"}
@@ -762,7 +1190,7 @@ def main():
         records[source_id] = record
         if record.get("rights_status") in ("restricted","check_required"):
             raise SystemExit(f"Source not cleared for generated geometry: {source_id}")
-    input_files = [RECIPE, Path(__file__), ROOT/"tools/compile_scene.py", ROOT/"tools/tiers.py", ROOT/"data/source.schema.json"] + [ROOT/"data/sources"/f"{sid}.json" for sid in citation_ids] + [ROOT/f"{stem}_{map}.png" for stem,_ in FRONT_WALLS.values() for map in ("basecolor","normal_gl")] + [ROOT/FRONT_TRIM]
+    input_files = [RECIPE, Path(__file__), ROOT/"tools/compile_scene.py", ROOT/"tools/tiers.py", ROOT/"data/source.schema.json"] + [ROOT/"data/sources"/f"{sid}.json" for sid in citation_ids] + [ROOT/f"{stem}_{map}.jpg" for stem,_ in FRONT_WALLS.values() for map in ("basecolor","normal_gl")] + [ROOT/FRONT_TRIM] + sorted(p for p in PHOTO.glob("*/*.jpg") if p.parent.name != "detail")
     input_hash = digest(canonical({p.relative_to(ROOT).as_posix(): digest(p.read_bytes()) for p in input_files}))
     data,templates,vegetation,fronts=glb(recipe)
     definition={"schema":"chicago-city-context-kit-v1","generated_by":"generators/city_context_emit.py","recipe":"context/1871/kit-recipe.json","glb":"context/1871/kit.glb","confidence":"reconstructed","sources":recipe["sources"],"source_limit":recipe["source_limit"],"license":recipe["license"],"coordinates":recipe["coordinates"],"input_sha256":input_hash,"citations":cite(citation_ids,records),"asset_sha256":digest(data),"asset_bytes":len(data),"templates":templates,"vegetation":vegetation,"vegetation_note":recipe.get("vegetation_note"),"fronts":fronts}

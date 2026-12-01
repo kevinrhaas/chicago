@@ -1,0 +1,58 @@
+{
+  "id": "limestone_ashlar",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "Athens (Joliet) limestone, 'Athens marble', dressed ashlar as new-cut",
+  "tile_m": [
+    3.0,
+    3.0
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "sandstone_blocks_08",
+    "url": "https://polyhaven.com/a/sandstone_blocks_08",
+    "license": "CC0 1.0",
+    "name": "Sandstone Blocks 08",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000
+    ],
+    "originals_sha256": {
+      "sandstone_blocks_08_diff_1k.jpg": "0cac65461ba33003b8a27b03c2b87f3393a824a9a98036c4c8de6182a1449369",
+      "sandstone_blocks_08_nor_gl_1k.jpg": "1203d5300dfc717db67220531fcdad75214d48b98d21114a155b3f01d54ab012",
+      "sandstone_blocks_08_rough_1k.jpg": "f4f3e78f08a5ca3a80509ca0af9f88cd12017ccac42b0f3b6e9f61a29d521379"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.35, gain 1.0, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    159.6,
+    147.0,
+    127.6
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "limestone_ashlar_basecolor.jpg",
+      "bytes": 91653,
+      "sha256": "a6a30d28d979ccd48aaedab74f0c2414f222dfa91381db56d5e945aafd89d238"
+    },
+    "normal_gl": {
+      "file": "limestone_ashlar_normal_gl.jpg",
+      "bytes": 75218,
+      "sha256": "548b16299d8ed21748407278fa98176bd4230fb7316561e940c3d4c56083d3b9"
+    },
+    "roughness": {
+      "file": "limestone_ashlar_roughness.jpg",
+      "bytes": 21667,
+      "sha256": "b12629acd2e67175888e6774a6f023e235a8ec9bc667f20a99462251cdadbfa7"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

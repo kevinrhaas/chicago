@@ -63,6 +63,7 @@ import { inertRailway } from './inert-layers.js';
 import { createCheckpoint } from './boot-phases.js';
 import { spatialBatchAsync } from './spatial-batch.js';
 import { compactStreams, constantConfidence } from './compact-streams.js';
+import { buildDecks, buildCribs, buildEnds } from './railway-decks.js';
 const { compactNormals, uniformGrade } = compactStreams(THREE);
 
 const LIBRARY = 'textures/prairie_1904_rail/';
@@ -151,7 +152,7 @@ function rng(seed) {
  * every few-centimetre wobble of a 2.5 m grid, and the ties must sit on the same
  * line the rails do.
  */
-function trackPath(line, terrain) {
+function trackPath(line, terrain, bed = null) {
   const pts = line.map(([e, n]) => ({ e, n }));
   const cum = [0];
   for (let i = 1; i < pts.length; i += 1) cum.push(cum[i - 1] + Math.hypot(pts[i].e - pts[i - 1].e, pts[i].n - pts[i - 1].n));
@@ -168,7 +169,17 @@ function trackPath(line, terrain) {
   };
   const STEP = 1; const BLEND_M = 4;
   const raw = [];
-  for (let s = 0; s <= length + 1e-6; s += STEP) { const p = locate(s); raw.push(terrain.surfaceHeight(p.e, p.n)); }
+  // T-3944: a track that carries its own bed heights (1871: decks over water) is graded on them,
+  // vertex by vertex, rather than on the heightfield under it
+  const bedAt = bed && bed.length === pts.length ? (s) => {
+    let lo = 0; let hi = cum.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+    const f = Math.max(0, Math.min(1, (s - cum[lo]) / Math.max(cum[hi] - cum[lo], 1e-9)));
+    return bed[lo] * (1 - f) + bed[hi] * f;
+  } : null;
+  for (let s = 0; s <= length + 1e-6; s += STEP) {
+    const p = locate(s); raw.push(bedAt ? bedAt(s) : terrain.surfaceHeight(p.e, p.n));
+  }
   const k = Math.round(BLEND_M / STEP);
   const grade = raw.map((_, i) => {
     let sum = 0; let c = 0;
@@ -679,6 +690,38 @@ function railMesh(name, out, level, mat, castShadow) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * T-3944 (the owner, 2026-12-01: "the tracks animate as I walk up to them"). A zone's
+ * full rail section and its tie blocks were shown whole the moment the zone came within
+ * `near`, and its three-face strips and flat ties hidden, so a hard edge between the
+ * two drawings slid along the track ahead of a walker. Now the two cross over by
+ * distance from the eye, fragment by fragment: within a band below `near` the near
+ * drawing is screened away and the far one screened in on the same per-pixel pattern
+ * (they never fight for a pixel and the edge has no line). `side` is 'near' or 'far';
+ * the band's uniforms are shared by every material made from one call's `uniforms`.
+ */
+function railFadeMaterial(base, side, uniforms, confidence) {
+  const m = base.clone();
+  m.name = `${base.name}-fade-${side}`;
+  m.defines = { ...(m.defines ?? {}), [side === 'near' ? 'RAIL_FADE_NEAR' : 'RAIL_FADE_FAR']: '' };
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = 'uniform float uRailFadeR;\nuniform float uRailFadeW;\n'
+      + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  {
+    float rfT = clamp((length(vViewPosition) - (uRailFadeR - uRailFadeW)) / uRailFadeW, 0.0, 1.0);
+    float rfN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+#ifdef RAIL_FADE_NEAR
+    if (rfN < rfT) discard;
+#else
+    if (rfN >= rfT) discard;
+#endif
+  }`);
+  };
+  confidence?.patch(m);
+  return m;
+}
+
+/**
  * T-2806: a picture at half its size, for a phone. The yard's maps tile every metre or
  * two and a phone draws them a few pixels across: a 512 map there cost 1.3 MB of GPU
  * for detail no phone pixel shows, 33 MB over the library.
@@ -937,7 +980,7 @@ export async function createRailway({
   }
 
   const tracks = (data.tracks ?? []).filter((t) => (t.centreline_local_m ?? []).length >= 2);
-  const paths = tracks.map((t) => trackPath(t.centreline_local_m, terrain));
+  const paths = tracks.map((t) => trackPath(t.centreline_local_m, terrain, t.bed_m ?? null));
   out.census.tracks = tracks.length;
   out.census.track_m = Math.round(paths.reduce((a, p) => a + p.length, 0));
 
@@ -981,10 +1024,12 @@ export async function createRailway({
     return groundMesh(name, fine, kind, mat, grade);
   };
   const ground = maps.get(spec.ballast?.right_of_way_material ?? 'trodden_cinders');
-  const cinders = [[row.cinders ?? [], {
+  // T-3944: a city's railways are several rights-of-way, each its own run of stations
+  const cinderRuns = row.cinder_runs ?? [row.cinders ?? []];
+  const cinders = cinderRuns.map((run) => [run, {
     terrain, lift: GROUND.cinders.lift, fade: GROUND.cinders.fade, axis, span: ground?.along ?? 4,
     level: tierLevel(spec.ballast?.tier ?? 'inferred'),
-  }]];
+  }]);
   const vergeLib = maps.get(spec.verges?.material ?? 'weedy_verge');
   const verges = (row.verges ?? []).map((v) => [v.stations ?? [], {
     terrain, lift: GROUND.verge.lift, fade: GROUND.verge.fade, axis, span: vergeLib?.along ?? 3,
@@ -995,6 +1040,23 @@ export async function createRailway({
   const beds = tracks.map((t, i) => {
     const p = paths[i];
     const st = []; const stFar = [];
+    const decks = t.deck ?? [];
+    // T-3944: no ballast bed on a deck (a trestle or a bridge): the ribbon is cut there, its
+    // pieces laid as runs of their own (an empty station between them breaks the strip)
+    const onDeck = (s) => decks.some((d) => s >= d.from_s - 1 && s <= d.to_s + 1);
+    if (decks.length) {
+      const runs = []; let run = [];
+      for (let s = 0; s <= p.length + 1e-6; s += 5) {
+        const a = p.at(Math.min(s, p.length));
+        if (onDeck(s)) { if (run.length > 1) runs.push(run); run = []; continue; }
+        run.push([a.e - a.tn * halfBed, a.n + a.te * halfBed, a.e + a.tn * halfBed, a.n - a.te * halfBed]);
+      }
+      if (run.length > 1) runs.push(run);
+      return runs.map((r) => [r, {
+        terrain, lift: GROUND.bed.lift, fade: GROUND.bed.fade, axis, span: bedLib?.along ?? 2,
+        level: Math.max(tierLevel(spec.ballast?.tier ?? 'inferred'), tierLevel(t.geometry_tier)),
+      }, r.filter((_, k) => k % 4 === 0 || k === r.length - 1)]);
+    }
     for (let s = 0; s <= p.length + 1e-6; s += 5) {
       const a = p.at(Math.min(s, p.length));
       st.push([a.e - a.tn * halfBed, a.n + a.te * halfBed, a.e + a.tn * halfBed, a.n - a.te * halfBed]);
@@ -1005,11 +1067,11 @@ export async function createRailway({
       st.push([a.e - a.tn * halfBed, a.n + a.te * halfBed, a.e + a.tn * halfBed, a.n - a.te * halfBed]);
     }
     if (stFar.at(-1) !== st.at(-1)) stFar.push(st.at(-1));
-    return [st, {
+    return [[st, {
       terrain, lift: GROUND.bed.lift, fade: GROUND.bed.fade, axis, span: bedLib?.along ?? 2,
       level: Math.max(tierLevel(spec.ballast?.tier ?? 'inferred'), tierLevel(t.geometry_tier)),
-    }, stFar];
-  });
+    }, stFar]];
+  }).flat();
   // T-2600: each surface is laid here and partitioned on the job pool, all five
   // at once; they are awaited below, in this order, so the group is the same.
   const groundJobs = [
@@ -1083,13 +1145,26 @@ export async function createRailway({
   /* ---- zones along the yard: rails, ties and tufts ---- */
   const ns = tracks.flatMap((t) => t.centreline_local_m.map(([, n]) => n));
   const nTop = Math.max(...ns); const nBot = Math.min(...ns);
-  const zoneCount = Math.max(1, Math.ceil((nTop - nBot) / ZONE_M));
+  // T-3944: a city's lines run every way, not up one yard: `zone_grid_m` cuts the zones as
+  // square cells of the plan instead of bands of northing, made as a track first reaches one
+  const GRID = Number.isFinite(data.zone_grid_m) && data.zone_grid_m > 0 ? data.zone_grid_m : 0;
+  let zoneCount = GRID ? 0 : Math.max(1, Math.ceil((nTop - nBot) / ZONE_M));
   const zones = Array.from({ length: zoneCount }, (_, z) => ({
     nHi: nTop - z * ZONE_M, nLo: nTop - (z + 1) * ZONE_M,
     sections: [],
     ties: [], tufts: [], rocks: [], eSum: 0, eCount: 0, rockE: 0,
   }));
-  const zoneOf = (n) => zones[Math.max(0, Math.min(zoneCount - 1, Math.floor((nTop - n) / ZONE_M)))];
+  const cells = new Map();
+  const zoneOf = GRID ? (e, n) => {
+    const i = Math.floor(e / GRID); const j = Math.floor(n / GRID); const key = `${i},${j}`;
+    let z = cells.get(key);
+    if (!z) {
+      z = { nHi: (j + 1) * GRID, nLo: j * GRID, eLo: i * GRID, eHi: (i + 1) * GRID,
+        sections: [], ties: [], tufts: [], rocks: [], eSum: 0, eCount: 0, rockE: 0 };
+      cells.set(key, z); zones.push(z); zoneCount = zones.length;
+    }
+    return z;
+  } : (e, n) => zones[Math.max(0, Math.min(zoneCount - 1, Math.floor((nTop - n) / ZONE_M)))];
 
   const profNear = railProfile(spec.rail, true);
   const profFar = railProfile(spec.rail, false);
@@ -1099,11 +1174,11 @@ export async function createRailway({
   tracks.forEach((t, i) => {
     const p = paths[i];
     // rails, cut where the track crosses from one zone into the next
-    let s0 = 0; let z0 = zoneOf(p.at(0).n);
+    let s0 = 0; let z0 = (() => { const a0 = p.at(0); return zoneOf(a0.e, a0.n); })();
     const CUT = 2.5;
     for (let s = CUT; s <= p.length + CUT - 1e-6; s += CUT) {
       const sc = Math.min(s, p.length);
-      const z = zoneOf(p.at(sc).n);
+      const ac = p.at(sc); const z = zoneOf(ac.e, ac.n);
       if (z !== z0 || sc >= p.length) {
         // T-2775: the full section is laid only when its zone comes near (below)
         z0.sections.push([i, s0, sc]);
@@ -1120,7 +1195,7 @@ export async function createRailway({
       const length = ties.length_m + (tieRand() - 0.5) * 2 * ties.jitter.length_m;
       const shift = (tieRand() - 0.5) * 0.08;
       const tone = 0.78 + tieRand() * 0.34;
-      const z = zoneOf(a.n);
+      const z = zoneOf(a.e, a.n);
       z.ties.push({ e: a.e + a.tn * shift, n: a.n - a.te * shift, y: a.y + GROUND.bed.lift + ties.exposed_m, yaw, length, tone, warm: tieRand() });
       z.eSum += a.e; z.eCount += 1;
     }
@@ -1184,7 +1259,7 @@ export async function createRailway({
         const e = (ae0 + (ae1 - ae0) * u) * (1 - v) + (be0 + (be1 - be0) * u) * v;
         const n = (an0 + (an1 - an0) * u) * (1 - v) + (bn0 + (bn1 - bn0) * u) * v;
         if (clear && nearTrack(e, n, clear)) continue;
-        zoneOf(n).tufts.push({
+        zoneOf(e, n).tufts.push({
           e, n, y: terrain.surfaceHeight(e, n) + GROUND.verge.lift - 0.02,
           yaw: tuftRand() * Math.PI, scale: 0.55 + tuftRand() * 0.75, keep: tuftRand() / ratioOf,
           tone: 0.8 + tuftRand() * 0.35,
@@ -1194,7 +1269,7 @@ export async function createRailway({
   };
   if (tuftLib) {
     for (const v of row.verges ?? []) scatter(v.stations ?? [], dens.full, 1);
-    if (between.full > 0) scatter(row.cinders ?? [], between.full, 1, (spec.ballast?.bed_half_width_m ?? 1.75) + 0.2);
+    if (between.full > 0) for (const run of cinderRuns) scatter(run, between.full, 1, (spec.ballast?.bed_half_width_m ?? 1.75) + 0.2);
     const madeDens = edgeSpec?.made_ground?.tufts_per_m2?.full ?? 0;
     if (madeDens > 0) scatter(row.made_ground ?? [], madeDens, 1);
   }
@@ -1232,7 +1307,7 @@ export async function createRailway({
         const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, yaw, roll, 'YXZ')).toArray();
         const tone = 0.5 + rockRand() * 0.32;
         if (y < 0.05) continue;                        // at or under the water: the map carries it
-        const z = zoneOf(n);
+        const z = zoneOf(e, n);
         // seated: its flat underside on the lowest ground under it, sunk among the rest
         const seat = (low + y) / 2 + size * (0.2 - 0.3 * (stones.sink ?? 0.35));
         z.rocks.push({ e, n, y: seat, size, keep, variant, quat, tone, tint: wetTint(y, wetBelow), faceIndex: i, sourceSeed });
@@ -1293,6 +1368,16 @@ export async function createRailway({
   railMat.name = 'railway-rails';
   confidence?.patch(railMat);
   materials.push(railMat);
+  // T-3944: the near and far drawings cross over in a band below `near` (railFadeMaterial).
+  // `update` reads these off the plain materials; without them it shows whole zones.
+  const fadeUniforms = { uRailFadeR: { value: REACH[detail]?.near ?? REACH.full.near }, uRailFadeW: { value: 30 } };
+  for (const base of [railMat, tieMat]) {
+    const near = railFadeMaterial(base, 'near', fadeUniforms, confidence);
+    const far = railFadeMaterial(base, 'far', fadeUniforms, confidence);
+    // not enumerable: a clone copies userData through JSON
+    Object.defineProperty(base.userData, 'fade', { value: { near, far, uniforms: fadeUniforms }, enumerable: false });
+    materials.push(near, far);
+  }
   // T-2806: a phone builds at `light` and draws a quarter of the tufts and under a third
   // of the stones; the rest only ever sat in their instance arrays (15 MB in 1904). A
   // tier raised later on the same page draws what was built.
@@ -1309,7 +1394,7 @@ export async function createRailway({
       z.rocks = z.rocks.filter((r) => r.keep < builtShare.rocks);
       z.rockE = z.rocks.reduce((sum, r) => sum + r.e, 0);
     }
-    z.centre = new THREE.Vector3(z.eCount ? z.eSum / z.eCount : (f0[0] + f1[0]) / 2, 0, wz((z.nHi + z.nLo) / 2));
+    z.centre = new THREE.Vector3(z.eCount ? z.eSum / z.eCount : (z.eLo !== undefined ? (z.eLo + z.eHi) / 2 : (f0[0] + f1[0]) / 2), 0, wz((z.nHi + z.nLo) / 2));
     z.index = zi;
     if (z.ties.length) {
       // Reserve the original Object3D ids, names and child order, not every
@@ -1575,13 +1660,19 @@ export async function createRailway({
     if (!camera) return;
     let installedStaticMatrices = false;
     const r = REACH[level];
+    const railFade = railMat.userData.fade;
+    if (railFade) {
+      railFade.uniforms.uRailFadeR.value = r.near;
+      railFade.uniforms.uRailFadeW.value = Math.min(30, r.near * 0.3);
+    }
     const cx = camera.position.x; const cz = camera.position.z; const cy = camera.position.y;
     updateGround(cx, cy, cz, r.ground);
     for (const z of zones) {
       // distance from the eye to the zone's span of northing, and to its middle across
       const n = -cz;
       const dn = n > z.nHi ? n - z.nHi : (n < z.nLo ? z.nLo - n : 0);
-      const de = Math.max(0, Math.abs(cx - z.centre.x) - 30);
+      const de = z.eLo !== undefined ? (cx < z.eLo ? z.eLo - cx : (cx > z.eHi ? cx - z.eHi : 0))
+        : Math.max(0, Math.abs(cx - z.centre.x) - 30);
       const d = Math.hypot(dn, de, Math.max(0, cy - 30));
       const near = d < r.near;
       if (near) nearRails(z);
@@ -1591,17 +1682,29 @@ export async function createRailway({
       // The three-face strips drew to the far end of the yard at every tier: from the
       // air over the district at `light` that was 61,000 triangles of rail 600 m and
       // more away, a fifteenth of a pixel wide, and it put the phone over its ceiling.
-      const far = !(near && z.railsNear) && d < r.ties;
+      // T-3944: with the cross-over materials a near zone draws its strips too, screened
+      // in only past the band (railFadeMaterial); without them, as before, one or the other.
+      const far = (railFade ? true : !(near && z.railsNear)) && d < r.ties;
       if (far) farRails(z);
       else if (z.railsFar && d > r.ties + ZONE_M) dropFarRails(z);
       if (z.railsFar) z.railsFar.visible = far;
+      if (railFade) {
+        const crossing = near && !!z.railsNear;
+        if (z.railsNear) z.railsNear.material = railFade.near;
+        if (z.railsFar) z.railsFar.material = crossing ? railFade.far : railMat;
+      }
       if (z.tiesNear) {
         if (z.tieCache && (near || d < r.ties)) {
           installTieCache(z.tiesNear, z.tiesFar, z.tieCache);
           z.tieCache = null;
           installedStaticMatrices = true;
         }
-        z.tiesNear.visible = near; z.tiesFar.visible = !near && d < r.ties;
+        const tieFade = (z.tieBase ??= z.tiesFar.material).userData?.fade;
+        z.tiesNear.visible = near; z.tiesFar.visible = (tieFade ? true : !near) && d < r.ties;
+        if (tieFade) {
+          z.tiesNear.material = tieFade.near;
+          z.tiesFar.material = near ? tieFade.far : z.tieBase;
+        }
       }
       if (z.tuftMesh) {
         const wanted = z.tuftWanted ?? z.tuftMesh.count;
@@ -1708,6 +1811,24 @@ export async function createRailway({
     for (const lib of maps.values()) { lib.map?.dispose(); lib.normalMap?.dispose(); lib.orm?.dispose(); }
   };
   group.userData.census = out.census;
+  // T-3944 (after the census is handed on: the same object, so what is added here shows):
+  // what an 1871 track stands on over the water, and the made ground's crib wall
+  // against the lake. Neither is in the 1904 file, which builds nothing here.
+  if (tracks.some((t) => (t.deck ?? []).length)) {
+    const decks = buildDecks({ tracks, paths, spec, terrain, maps, confidence });
+    group.add(decks.group); Object.assign(out.census, { deck: decks.census });
+    const was = out.dispose; out.dispose = () => { decks.dispose(); was(); };
+  }
+  if (tracks.some((t) => (t.ends ?? []).includes('buffer')) || (data.turntables ?? []).length) {
+    const ends = buildEnds({ tracks, paths, turntables: data.turntables ?? [], maps, confidence, gauge: data.gauge_m ?? 1.435 });
+    group.add(ends.group); Object.assign(out.census, { ends: ends.census });
+    const was = out.dispose; out.dispose = () => { ends.dispose(); was(); };
+  }
+  if ((data.crib_edge?.runs ?? []).length) {
+    const cribs = buildCribs({ edge: data.crib_edge, maps, confidence });
+    group.add(cribs.group); Object.assign(out.census, { cribs: cribs.census });
+    const was = out.dispose; out.dispose = () => { cribs.dispose(); was(); };
+  }
   return out;
 }
 

@@ -1,0 +1,13 @@
+{
+ "structure_id": "chicago_historical_society_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_fire_historical_building",
+ "photo": "../../sources/assets/landmarks_1871_t3953/newberry_clark_fire_historical_building_nl111hit.jpg",
+ "image_px": [1240, 1900],
+ "principal_px": [620.0, 927.0],
+ "focal_px": 1300.0,
+ "eye": [19.8, -39.0, 1.6],
+ "yaw_deg": 0.0,
+ "solve": "T-3953 (2026-12-01): fitted to the C. R. Clark album's photograph 'Chicago Fire of 1871: Historical Building' (the Newberry, NL111HIT), its print cropped from the mount and committed at 1240 x 1900 px. The camera stood in Ontario Street square to the building's south wall, looking north: the wall's cornice reads level across the print, so the camera is taken square to it, level, its principal point on the crop's centre column and its eye 1.6 m over the street. READ OFF THE PRINT: the wall's east corner at x 892, its foot at y 980, the basement's top at y 872 and the eaves at y 612; the three round-arched windows' centres at x 530, 656 and 774. FITTED by hand for a lens of 1300 px: at 39 m the basement's 3.2 m (Andreas's 'deep basement', the record's) spans 107 px, which reads 33 px to the metre, and the windows' 122 px spacing then reads the record's 3.7 m bays; the eye stands 19.8 m along the wall from its west end, a compromise between the corner (20 px off) and the windows (up to 20 px off the other way). The eaves read back at about 11 m against the record's 10.4. UNCERTAINTY: moderate; the print is of a ruin, the ground in front is heaped with rubble, and the arched windows' heads do not stand at one height in it. LIGHT: a low sun behind the camera and to its right, the trees' long shadows falling up the print to the left.",
+ "sun_uvy": [0.4, -0.8, 0.45]
+}

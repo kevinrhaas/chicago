@@ -8,9 +8,11 @@
   "scene": "1871",
   "target_date": "1871-10-08",
   "grade": {
-    "value": "inferred",
-    "why": "Known from maps or written records; no picture of it has been found.",
-    "pictures": []
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "newberry_clark_fire_bigelow_house"
+    ]
   },
   "documented_range": {
     "from": "1871-09-25",
@@ -73,7 +75,8 @@
           "fate": "burned",
           "left": "walls",
           "sources": [
-            "andreas_1885_v2"
+            "andreas_1885_v2",
+            "newberry_clark_fire_bigelow_house"
           ],
           "note": "By four in the morning the fire 'had reached Dearborn Street, having included ... the new and unoccupied Bigelow House' (Andreas vol. 2, p. 739); its ruins stood (Andreas p. 507).",
           "time": "1871-10-09T03:55"
@@ -276,13 +279,115 @@
             },
             "confidence": "reconstructed",
             "note": "Four storeys and a basement to a 76-foot cornice under a mansard (Andreas vol. 2, p. 507); the windows' rhythm and the arched entrance are read off the ruins engraving (p. 507), the rest this project's."
+          },
+          {
+            "name": "the middle pavilion",
+            "box": [
+              33.53,
+              22.9,
+              34.6,
+              31.35
+            ],
+            "storeys": [
+              1.8,
+              5.6,
+              5.2,
+              5.3,
+              5.3
+            ],
+            "wall": "limestone_pale",
+            "water_table": 0.5,
+            "quoins": true,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 1.0,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "E": {
+                "levels": [
+                  12.6,
+                  5.3,
+                  5.3
+                ],
+                "belts": [
+                  1,
+                  2
+                ],
+                "bays": {
+                  "at": [
+                    1.45,
+                    4.225,
+                    7.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 6.2,
+                    "h": 11.0,
+                    "sill": 0.0,
+                    "hood": "arch",
+                    "bays": {
+                      "at": [
+                        4.225
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 3.3,
+                    "sill": 1.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 3.1,
+                    "sill": 1.0,
+                    "hood": "cornice"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.45,
+                    "w": 0.9,
+                    "proj": 0.2,
+                    "from": 0,
+                    "to": 1
+                  },
+                  {
+                    "s": 8.0,
+                    "w": 0.9,
+                    "proj": 0.2,
+                    "from": 0,
+                    "to": 1
+                  }
+                ],
+                "override": []
+              },
+              "N": "none",
+              "S": "none",
+              "W": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_buildings",
+              "newberry_clark_fire_bigelow_house"
+            ],
+            "note": "The middle pavilion of the Dearborn Street front, carried up from the ground through the cornice into the middle tower, as the C. R. Clark album's photographs of the ruins show it standing (the Newberry, NL111HMX solved as a camera): the great round-arched entrance rising through the basement and the first two storeys, the pavilion's corners in rusticated quoins, three round-headed windows in each of the two storeys over it under cornice hoods, belts at each floor."
           }
         ],
         "towers": [
           {
             "name": "the middle tower",
             "at": [
-              29.03,
+              30.4,
               27.125
             ],
             "z0": 23.28,
@@ -290,30 +395,46 @@
             "wall": "limestone_pale",
             "stages": [
               {
-                "w": 7.0,
-                "h": 6.0,
+                "w": 8.45,
+                "h": 5.5,
                 "openings": {
                   "kind": "round",
-                  "w": 1.4,
+                  "w": 1.15,
                   "h": 3.0,
                   "sill": 1.2,
-                  "hood": "arch"
+                  "hood": "cornice",
+                  "count": 3
                 },
                 "cornice": true,
                 "cornice_proj": 0.5
+              },
+              {
+                "w": 8.45,
+                "h": 4.4,
+                "openings": {
+                  "kind": "round",
+                  "w": 1.1,
+                  "h": 2.4,
+                  "sill": 0.9,
+                  "hood": "arch",
+                  "count": 3
+                },
+                "cornice": true,
+                "cornice_proj": 0.6
               }
             ],
             "cap": {
               "kind": "pyramid",
-              "h": 5.8,
+              "h": 1.6,
               "covering": "slate"
             },
             "finial": 0.8,
-            "confidence": "reconstructed",
+            "confidence": "inferred",
             "sources": [
-              "andreas_1885_v2_buildings"
+              "andreas_1885_v2_buildings",
+              "newberry_clark_fire_bigelow_house"
             ],
-            "note": "The middle tower, 115 feet to its top (Andreas vol. 2, p. 507); its shape is this project's."
+            "note": "The middle tower, the middle pavilion carried two stages past the cornice, three round-headed windows to each, to about 35 m (115 feet, Andreas vol. 2, p. 507): the Clark album's photograph shows the pavilion's walls standing to some 33 m with the first stage's windows; its top stage and low cap are reconstructed."
           },
           {
             "name": "the Adams Street corner tower",
@@ -404,7 +525,45 @@
             "note": "The steps up to the arched Dearborn Street entrance over the basement; this project's."
           }
         ],
-        "note": "Built to the Tribune's words (Andreas vol. 2, pp. 507-508): Athens stone, four storeys and basement, 76 feet to the cornice, a mansard with towers, the middle one 115 feet high. No picture of it standing was found."
+        "note": "Built to the Tribune's words (Andreas vol. 2, pp. 507-508): Athens stone, four storeys and basement, 76 feet to the cornice, a mansard with towers, the middle one 115 feet high. No picture of it standing was found. T-3953: the C. R. Clark album's five photographs of the ruins (the Newberry) show the Dearborn Street front's middle pavilion standing whole, with its great arched entrance and the colonnade either side; one of them (NL111HMX) is solved as a camera and the front is built to it.",
+        "porches": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 2.0,
+            "s1": 22.4,
+            "h": 5.9,
+            "depth": 1.5,
+            "columns": 13,
+            "balcony": true,
+            "capitals": true,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_buildings",
+              "newberry_clark_fire_bigelow_house"
+            ],
+            "note": "The Dearborn Street front's colonnade, a storey of columns carrying an entablature and the balcony on it either side of the middle pavilion, as the Clark album's photographs of the ruins show its columns standing, about 1.7 m apart and 6 m high, of iron (they stand black in the photograph where the stone is pale), painted to the stone's colour in the solved camera of NL111HMX; its length past what they show is reconstructed.",
+            "material": "iron_stone"
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 31.85,
+            "s1": 52.25,
+            "h": 5.9,
+            "depth": 1.5,
+            "columns": 13,
+            "balcony": true,
+            "capitals": true,
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_buildings",
+              "newberry_clark_fire_bigelow_house"
+            ],
+            "note": "The Dearborn Street front's colonnade, a storey of columns carrying an entablature and the balcony on it either side of the middle pavilion, as the Clark album's photographs of the ruins show its columns standing, about 1.7 m apart and 6 m high, of iron (they stand black in the photograph where the stone is pale), painted to the stone's colour in the solved camera of NL111HMX; its length past what they show is reconstructed.",
+            "material": "iron_stone"
+          }
+        ]
       },
       "confidence": "reconstructed",
       "sources": [
@@ -508,9 +667,27 @@
         "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
         "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
       ]
+    },
+    {
+      "source_id": "newberry_clark_fire_bigelow_house",
+      "citation": "C. R. (Charles R.) Clark, 'Chicago Fire of 1871: Bigelow House', five mounted photographs in the C. R. Clark photograph book of Chicago before and after the fire of 1871 (1871). The Newberry Library, Chicago, Midwest MS Clark; digital items NL111HMW, NL111HMX, NL111HMZ, NL1Z9NV and NL1Z9P1.",
+      "url": "",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Dearborn Street front's middle pavilion: its great arched entrance, its storeys and windows, its quoins and its height into the tower",
+        "the colonnade along the front's ground storey",
+        "its fate in the fire: the pavilion's front wall and the colonnade left standing"
+      ],
+      "what_it_does_not_supply": [
+        "the mansard, the tower's top and the walls that fell",
+        "the Adams Street front",
+        "colour"
+      ]
     }
   ],
-  "research_note": "THE BIGELOW HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 19) and the Tribune's description reprinted by Andreas (vol. 2, pp. 507-508): a hotel on the south-west corner of Dearborn and Adams Streets, 178 feet on Dearborn and 110 on Adams, its Dearborn and Adams fronts of Athens stone and the Quincy Street side of pressed brick, four storeys and a basement, 76 feet to the cornice and 115 to the top of the middle tower, in 'the German style' with a mansard roof and towers. It burned on the day it was to open: by four in the morning the fire 'had reached Dearborn Street, having included ... the new and unoccupied Bigelow House' (Andreas vol. 2, p. 739). No picture of it standing was found; its ruins are pictured in Andreas (p. 507) and by Sheahan and Upton.",
+  "research_note": "THE BIGELOW HOUSE, built by T-3886 from Davis's bird's-eye view (key no. 19) and the Tribune's description reprinted by Andreas (vol. 2, pp. 507-508): a hotel on the south-west corner of Dearborn and Adams Streets, 178 feet on Dearborn and 110 on Adams, its Dearborn and Adams fronts of Athens stone and the Quincy Street side of pressed brick, four storeys and a basement, 76 feet to the cornice and 115 to the top of the middle tower, in 'the German style' with a mansard roof and towers. It burned on the day it was to open: by four in the morning the fire 'had reached Dearborn Street, having included ... the new and unoccupied Bigelow House' (Andreas vol. 2, p. 739). No picture of it standing was found; its ruins are pictured in Andreas (p. 507), by Sheahan and Upton, and in five photographs in the C. R. Clark album (the Newberry). T-3953 (2026-12-01): the Clark album's photograph NL111HMX, the middle pavilion's ruin from Dearborn Street, was solved as a camera and the front rebuilt to it: the middle pavilion rises from the ground with a great round-arched entrance through its lower three levels, three windows to each storey over it and the middle tower over the cornice, and a colonnade with a balcony runs along the front either side of it.",
   "research_doc": "",
   "review_required": false
 }

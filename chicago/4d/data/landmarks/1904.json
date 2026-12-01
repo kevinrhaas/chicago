@@ -257,6 +257,12 @@
    "hex": "#e9e5d8",
    "jitter": 0.03,
    "what": "a chalk line on a ball field (a line, drawn over the ground in order)"
+  },
+  "flag_walk": {
+   "hex": "#9a948a",
+   "jitter": 0.05,
+   "layer": 1,
+   "what": "a flagged stone walk"
   }
  },
  "count": 30,

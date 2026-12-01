@@ -1,0 +1,58 @@
+{
+  "id": "siding_weathered",
+  "library": "photo_1871_cc0",
+  "ticket": "T-3951",
+  "role": "unpainted lapped siding gone grey and brown",
+  "tile_m": [
+    1.57,
+    1.57
+  ],
+  "source": {
+    "site": "polyhaven",
+    "asset": "weathered_plank_siding",
+    "url": "https://polyhaven.com/a/weathered_plank_siding",
+    "license": "CC0 1.0",
+    "name": "Weathered Plank Siding",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      1570.0000524520874,
+      1570.0000524520874
+    ],
+    "originals_sha256": {
+      "weathered_plank_siding_diff_1k.jpg": "dad0442114f1efd9a25195f2e2ac480693c2a6199f3987f4cfac4002b2820fbd",
+      "weathered_plank_siding_nor_gl_1k.jpg": "229440bb21992d7f97bbbe03f6488e21cc061119ab3774ad0c30e352c9690a74",
+      "weathered_plank_siding_rough_1k.jpg": "1f4707c748102d1faf275d35dea798e2e51dcc0d425ddd2121643b08d2b3af3e"
+    }
+  },
+  "derived": {
+    "basecolor": "1K JPG diffuse, desaturated 0.2, gain 1.15, 1024 px sRGB",
+    "normal_gl": "1K JPG OpenGL normal (+Y), 1024 px linear",
+    "roughness": "1K JPG roughness, 512 px linear"
+  },
+  "mean_basecolor_srgb": [
+    84.3,
+    70.8,
+    60.5
+  ],
+  "maps": {
+    "basecolor": {
+      "file": "siding_weathered_basecolor.jpg",
+      "bytes": 155293,
+      "sha256": "a19f7a7ccab4d9c4ec6d99063b6293c3a61d723dc49548b5094f0945ae5dd8a7"
+    },
+    "normal_gl": {
+      "file": "siding_weathered_normal_gl.jpg",
+      "bytes": 168961,
+      "sha256": "6641fc8e3a77e5acde0310261b4869088c9a9e67be79f6559dc1697708eeceee"
+    },
+    "roughness": {
+      "file": "siding_weathered_roughness.jpg",
+      "bytes": 23131,
+      "sha256": "d29584aafec8ea4d01981a7abcaff9c67815539ae32384a1c8e82d54b68f430b"
+    }
+  },
+  "confidence": "reconstructed",
+  "note": "A modern photo-scan used as a surface finish; it is evidence of nothing in 1871 Chicago."
+}

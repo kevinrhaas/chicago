@@ -55,6 +55,7 @@
  * Lake and Clark streets), not copied from them.
  */
 import * as THREE from 'three';
+import { resolveBases } from './scene-loader.js';
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -87,6 +88,17 @@ const grey = v => { const g = Math.max(0, Math.min(255, Math.round(v))); return 
  * ground is 9.5).
  */
 export const STREET_DECAL_ORDER = Object.freeze({ streets: 10, crossings: 10.2, walks: 10.3 });
+/**
+ * T-3951 (the owner, 2026-12-01: "this dirt road animates in front of you as you walk towards
+ * it", "the tracks animate as i walk up to them"): the street layers write no depth and are
+ * drawn after the ground, so a ground under them that writes depth with a polygon offset (the
+ * landmarks' docks and yards, the lots: factor -1) is pulled toward the eye by its slope in
+ * depth, which grows with distance at a walker's grazing look; past some 20 m it came out in
+ * front of the roadway, and that line went with the walker. The street layers are pulled
+ * harder than any ground (factor -2), so a street that lies over a ground stays over it at
+ * every distance.
+ */
+export const DECAL_OFFSET = Object.freeze({ factor: -2, units: -8 });
 const ROADWAY_RANK = Object.freeze({ dirt: 0, setts: 0.01, woodblock: 0.02 });
 const DRESS_ORDER = Object.freeze({ yard: 9.5, samuels: 10.05, worn: 10.06, gutters: 10.1, flags: 10.31, raised: 10.32, raisedFlags: 10.33 });
 
@@ -391,7 +403,7 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
         const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.9) * s;
         const heap = R() < 0.35;
         wrapped(x, y, 0.4 * s, (X, Y) => {
-          c.globalAlpha = heap ? 0.8 : 0.3; c.fillStyle = heap ? rgb(62, 48, 28) : rgb(84, 70, 46);
+          c.globalAlpha = heap ? 0.5 : 0.22; c.fillStyle = heap ? rgb(62, 48, 28) : rgb(84, 70, 46); // T-3951: softer, the photo detail carries the grit
           const r = (heap ? 0.06 : 0.12 + R() * 0.2) * s;
           c.beginPath(); c.ellipse(X, Y, r, r * 0.7, R(), 0, Math.PI * 2); c.fill();
         });
@@ -669,7 +681,66 @@ function dress(material, kind, tile) {
   material.map = tile.map; material.bumpMap = tile.bump; material.bumpScale = SURFACES[kind].bump;
   material.color?.setRGB(1, 1, 1);
   if ('roughness' in material) material.roughness = SURFACES[kind].roughness;
+  addPhotoDetail(material, kind);
   material.needsUpdate = true;
+}
+
+/**
+ * T-3951 (the owner, 2026-12-01: "Like better surfaces on everything"): the painted tiles
+ * keep the streets' researched layout (the Nicholson rows, the ruts, the boards across the
+ * walk), but a 512 px tile over 2 to 16 m is soft at a walker's feet. Over it, in the shader,
+ * goes a photographed grey detail at its own real size (assets/textures/photo_1871_cc0/
+ * detail/, high-passed from CC0 scans by tools/photo_1871_textures.py): dry trodden dirt and
+ * its grit over the dirt, the yards, the flags and the block tops, weathered board grain
+ * over the planks and the kerb boards. One texture fetch; until the tile arrives it is the
+ * identity. A reconstruction of finish, not evidence (L-1871-photo-surfaces-3951).
+ */
+export const PHOTO_DETAIL = Object.freeze({
+  woodblock: ['dirt', 0.3], samuels: ['dirt', 0.25], dirt: ['dirt', 0.85], setts: ['dirt', 0.35],
+  plank: ['wood', 0.55], kerb: ['wood', 0.45, true], flags: ['dirt', 0.3], yard: ['dirt', 0.75],
+});
+const DETAIL_M = { dirt: 1.3, wood: 2.0 };
+const detailTextures = new Map();
+function detailTexture(name) {
+  if (detailTextures.has(name)) return detailTextures.get(name);
+  const on = { value: 0 };
+  let texture = null;
+  try {
+    const url = new URL(`textures/photo_1871_cc0/detail/${name}_detail.jpg`, resolveBases().assetBase).href;
+    texture = new THREE.TextureLoader().load(url, () => { on.value = 1; }, undefined, () => { on.value = 0; });
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 4;
+    texture.colorSpace = THREE.NoColorSpace;
+  } catch { texture = null; }
+  const entry = { texture, on };
+  detailTextures.set(name, entry);
+  return entry;
+}
+function addPhotoDetail(material, kind) {
+  const spec = PHOTO_DETAIL[kind];
+  if (!spec || material.userData.photoDetail || typeof document === 'undefined') return;
+  const [name, strength, across] = spec;
+  const { texture, on } = detailTexture(name);
+  if (!texture) return;
+  material.userData.photoDetail = true;
+  const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
+    ? String(material.customProgramCacheKey()) : String(prior);
+  const uniforms = { uPhotoDetail: { value: texture }, uPhotoDetailOn: on,
+    uPhotoDetailScale: { value: SURFACES[kind].metres / DETAIL_M[name] }, uPhotoDetailStrength: { value: strength } };
+  material.onBeforeCompile = function streetPhoto(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = 'uniform sampler2D uPhotoDetail;\nuniform float uPhotoDetailOn;\nuniform float uPhotoDetailScale;\nuniform float uPhotoDetailStrength;\n'
+      + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+#ifdef USE_MAP
+	if ( uPhotoDetailOn > 0.5 ) {
+		vec2 photoUv = vMapUv${across ? '.yx' : ''} * uPhotoDetailScale;
+		float photoD = texture2D( uPhotoDetail, photoUv ).r;
+		diffuseColor.rgb *= clamp( 1.0 + ( photoD - 0.5 ) * 2.0 * uPhotoDetailStrength, 0.4, 1.6 );
+	}
+#endif`);
+  };
+  material.customProgramCacheKey = () => `${priorKey}|street-photo-3951:${kind}`;
 }
 
 /** The grime's UV transform for a roadway tile: the map's UV is in map tiles, its v centred as the map's offset says. */
@@ -696,6 +767,162 @@ function segmentDistance(q, a, b) {
 }
 const streetOf = id => /^(.*?)__/.exec(id ?? '')?.[1] ?? '';
 const midpoint = w => [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+
+/**
+ * T-3951: a walk piece's ends carried on over its joints with the pieces before and after it in
+ * the same run (`flagNext`: the generator's pieces overlap or part a little), each by the half-width times the tangent of
+ * half the bend, so the run's outside corners are covered. Unjoined ends stay where they are.
+ */
+export const JOIN_M = 1.5;
+/** Whether piece v runs on from piece w's end b: its start near w's end, on w's line, not behind it. */
+export function flagNext(w, v) {
+  if (v === w || Math.hypot(v.a[0] - w.b[0], v.a[1] - w.b[1]) >= JOIN_M) return false;
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+  if (!(L > 0)) return false;
+  const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, de = v.a[0] - w.b[0], dn = v.a[1] - w.b[1];
+  return de * ue + dn * un > -0.5 && Math.abs(-de * un + dn * ue) < w.width_m / 4;
+}
+export function flagJoined(w, run) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+  if (!(L > 0)) return [w.a, w.b];
+  const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, half = w.width_m / 2;
+  const reach = (v, at, sign) => {
+    const M = Math.hypot(v.b[0] - v.a[0], v.b[1] - v.a[1]);
+    if (!(M > 0)) return 0;
+    const ve = (v.b[0] - v.a[0]) / M, vn = (v.b[1] - v.a[1]) / M;
+    const cos = Math.max(-1, Math.min(1, ue * ve + un * vn));
+    if (cos < 0.5) return 0;                      // a corner, not a bend in one run
+    const t = Math.tan(Math.acos(cos) / 2);
+    return Math.min(half * t + 0.02, half) * sign;
+  };
+  let e0 = 0, e1 = 0;
+  for (const v of run) {
+    if (v === w) continue;
+    // and on over a short gap between the two pieces
+    if (flagNext(v, w)) {
+      const gap = Math.max(0, (w.a[0] - v.b[0]) * ue + (w.a[1] - v.b[1]) * un);
+      e0 = Math.max(e0, Math.abs(reach(v, 'a', 1)) + gap + (gap > 0 ? 0.02 : 0));
+    }
+    if (flagNext(w, v)) {
+      const gap = Math.max(0, (v.a[0] - w.b[0]) * ue + (v.a[1] - w.b[1]) * un);
+      e1 = Math.max(e1, Math.abs(reach(v, 'b', 1)) + gap + (gap > 0 ? 0.02 : 0));
+    }
+  }
+  return [[w.a[0] - ue * e0, w.a[1] - un * e0], [w.b[0] + ue * e1, w.b[1] + un * e1]];
+}
+
+/**
+ * Which walks and crossings round the stops are stone and which plank, and the stone crosswalks
+ * laid across the paved cross streets (T-3951 pulled this out of dressStreetSurfaces, so that
+ * tools/test_ground_layers_1871.mjs checks the same surfaces the city draws).
+ */
+export function planWalkSurfaces({ walkSurfaces = [], rings = null, streets = [], road = 3.23 } = {}) {
+  const radius = Number(rings?.radius_m?.full) || 200;
+  const ringList = rings?.rings ?? [];
+  const nearStop = (e, n) => ringList.length > 0 && ringDistance(ringList, e, n) <= radius;
+
+  // Which crossings cross a paved street round the stops: those are stone.
+  const paved = (streets ?? []).filter(r => !Array.isArray(r) && (r.surface === 'woodblock' || r.surface === 'setts')
+    && Array.isArray(r.a) && Array.isArray(r.b) && ringList.length
+    && Math.min(ringDistance(ringList, ...r.a), ringDistance(ringList, ...r.b), ringDistance(ringList, (r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2)) <= radius + 150);
+  const crossesPaved = w => {
+    const m = midpoint(w), own = streetOf(w.id);
+    return paved.some(r => r.street_id !== own && segmentDistance(m, r.a, r.b) <= r.width_m / 2 + 0.5);
+  };
+
+  const stoneSurfaces = [], plankSurfaces = [], flagWalks = [], stoneCrossings = [], ringWalks = [];
+  for (const w of walkSurfaces) {
+    if (w.kind !== 'walk' && w.kind !== 'crossing') continue;
+    const [e, n] = midpoint(w);
+    const near = nearStop(e, n);
+    if (w.kind === 'walk') {
+      if (near) ringWalks.push(w);
+      if (near && flagFrontage(w)) { flagWalks.push(w); stoneSurfaces.push(w); continue; }
+    } else if (near && crossesPaved(w)) { stoneCrossings.push(w); stoneSurfaces.push(w); continue; }
+    plankSurfaces.push(w);
+  }
+  // The generator lays crossings only over the dirt streets. Over a paved street round the
+  // stops, where a walk stops at the cross street and the same side's walk picks up beyond
+  // it, a stone crosswalk is laid on the walk's line, a little proud of the blocks.
+  const floors = [];
+  const sideOf = w => /_walk_(-?1)(?:_\d+)?$/.exec(w.id ?? '')?.[1];
+  const bySide = new Map();
+  for (const w of walkSurfaces) {
+    if (w.kind !== 'walk' || !sideOf(w)) continue;
+    const key = `${streetOf(w.id)}:${sideOf(w)}`;
+    if (!bySide.has(key)) bySide.set(key, []);
+    bySide.get(key).push(w);
+  }
+  const crossingY = road + 0.05;
+  for (const w of ringWalks) {
+    const best = walkBeyond(w, bySide.get(`${streetOf(w.id)}:${sideOf(w)}`) ?? []);
+    if (!best) continue;
+    const x = { id: `${w.id}__stone_x`, kind: 'crossing', a: w.b, b: best.v.a, width_m: 2.4, y: +crossingY.toFixed(3) };
+    if (!crossesPaved(x)) continue;
+    const clear = clearOfWalks(x, walkSurfaces); if (!clear) continue;
+    [x.a, x.b] = clear;
+    stoneCrossings.push(x); stoneSurfaces.push(x);
+    floors.push({ a: x.a, b: x.b, width_m: x.width_m, y: x.y });
+  }
+  return { radius, ringList, nearStop, stoneSurfaces, plankSurfaces, flagWalks, stoneCrossings, ringWalks, floors };
+}
+
+/**
+ * T-3951 (the owner, 2026-12-01, State and Kinzie: "more sidewalk issues sharp lines"): a stone
+ * crossing laid from a walk's last piece began inside the walk it left, often slant across it,
+ * and its flags, drawn over the walks, lay over the planks in jagged wedges. It is cut to its
+ * longest stretch whose whole width is clear of every walk (to 5 cm), so a walk is one surface
+ * and the crossing starts at its kerb. Returns [a, b], or null if nothing is left.
+ */
+/** The same side's walk picking up 6 to 34 m beyond walk w's end across a cross street, as { v, d }, or null. */
+export function walkBeyond(w, side) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 1)) return null;
+  const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L;
+  let best = null;
+  for (const v of side) {
+    if (v === w) continue;
+    const de = v.a[0] - w.b[0], dn = v.a[1] - w.b[1], d = Math.hypot(de, dn);
+    if (d < 6 || d > 34 || (de * ue + dn * un) / d < 0.97) continue;
+    if (!best || d < best.d) best = { v, d };
+  }
+  return best;
+}
+export function walkCovers(walks, p, pad = 0) {
+  for (const w of walks) {
+    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 0)) continue;
+    const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, de = p[0] - w.a[0], dn = p[1] - w.a[1];
+    const along = de * ue + dn * un, across = -de * un + dn * ue;
+    if (along > -pad && along < L + pad && Math.abs(across) < w.width_m / 2 + pad) return true;
+  }
+  return false;
+}
+/** The walks that could reach over the strip x. */
+export function walksNear(x, walks) {
+  const L = Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]), mx = (x.a[0] + x.b[0]) / 2, mn = (x.a[1] + x.b[1]) / 2;
+  return walks.filter(w => w !== x && w.kind === 'walk'
+    && Math.abs(w.a[0] - mx) < L + 60 && Math.abs(w.a[1] - mn) < L + 60
+    && segmentDistance([mx, mn], w.a, w.b) < L / 2 + x.width_m / 2 + w.width_m);
+}
+export function clearOfWalks(x, walks, step = 0.05) {
+  const L = Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]); if (!(L > 0)) return null;
+  const ue = (x.b[0] - x.a[0]) / L, un = (x.b[1] - x.a[1]) / L, h = x.width_m / 2;
+  const near = walksNear(x, walks);
+  const at = t => [x.a[0] + ue * t, x.a[1] + un * t];
+  const inWalk = t => { const c = at(t); return [0, h, -h].some(k => walkCovers(near, [c[0] - un * k, c[1] + ue * k])); };
+  // the longest stretch clear of the walks (a crossing over a cross street's walk keeps the roadway's side)
+  let best = null, from = null;
+  const n = Math.ceil(L / step);
+  for (let i = 0; i <= n + 1; i++) {
+    const t = Math.min(i * step, L), clear = i <= n && !inWalk(t);
+    if (clear && from === null) from = t;
+    if (!clear && from !== null) {
+      const to = Math.max(from, Math.min(L, (i - 1) * step));
+      if (!best || to - from > best[1] - best[0]) best = [from, to];
+      from = null;
+    }
+  }
+  return best && best[1] - best[0] > 0.5 ? [at(best[0]), at(best[1])] : null;
+}
 
 /** The stone-flag frontage a walk lies in, or null. */
 export function flagFrontage(w) {
@@ -791,6 +1018,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
       // one layer a batch (city-context.js splits them); a roadway ranks by its surface
       mesh.renderOrder = Math.max(...layers.map(l => STREET_DECAL_ORDER[l])) + (layers.includes('streets') ? (ROADWAY_RANK[kind] ?? 0) : 0);
       material.depthWrite = false;
+      material.polygonOffset = true; material.polygonOffsetFactor = DECAL_OFFSET.factor; material.polygonOffsetUnits = DECAL_OFFSET.units;
       decals++;
     }
     if (dressed.has(material)) continue;
@@ -800,59 +1028,8 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   }
   const road = heights.road ?? 3.23, ground = heights.ground ?? 3.2, walkY = heights.walk ?? 3.38;
   const light = detail === 'light';
-  const radius = Number(rings?.radius_m?.full) || 200;
-  const ringList = rings?.rings ?? [];
-  const nearStop = (e, n) => ringList.length > 0 && ringDistance(ringList, e, n) <= radius;
-
-  // Which crossings cross a paved street round the stops: those are stone.
-  const paved = (streets ?? []).filter(r => !Array.isArray(r) && (r.surface === 'woodblock' || r.surface === 'setts')
-    && Array.isArray(r.a) && Array.isArray(r.b) && ringList.length
-    && Math.min(ringDistance(ringList, ...r.a), ringDistance(ringList, ...r.b), ringDistance(ringList, (r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2)) <= radius + 150);
-  const crossesPaved = w => {
-    const m = midpoint(w), own = streetOf(w.id);
-    return paved.some(r => r.street_id !== own && segmentDistance(m, r.a, r.b) <= r.width_m / 2 + 0.5);
-  };
-
-  const stoneSurfaces = [], plankSurfaces = [], flagWalks = [], stoneCrossings = [], ringWalks = [];
-  for (const w of walkSurfaces) {
-    if (w.kind !== 'walk' && w.kind !== 'crossing') continue;
-    const [e, n] = midpoint(w);
-    const near = nearStop(e, n);
-    if (w.kind === 'walk') {
-      if (near) ringWalks.push(w);
-      if (near && flagFrontage(w)) { flagWalks.push(w); stoneSurfaces.push(w); continue; }
-    } else if (near && crossesPaved(w)) { stoneCrossings.push(w); stoneSurfaces.push(w); continue; }
-    plankSurfaces.push(w);
-  }
-  // The generator lays crossings only over the dirt streets. Over a paved street round the
-  // stops, where a walk stops at the cross street and the same side's walk picks up beyond
-  // it, a stone crosswalk is laid on the walk's line, a little proud of the blocks.
-  const floors = [];
-  const sideOf = w => /_walk_(-?1)(?:_\d+)?$/.exec(w.id ?? '')?.[1];
-  const bySide = new Map();
-  for (const w of walkSurfaces) {
-    if (w.kind !== 'walk' || !sideOf(w)) continue;
-    const key = `${streetOf(w.id)}:${sideOf(w)}`;
-    if (!bySide.has(key)) bySide.set(key, []);
-    bySide.get(key).push(w);
-  }
-  const crossingY = road + 0.05;
-  for (const w of ringWalks) {
-    const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (!(L > 1)) continue;
-    const ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L;
-    let best = null;
-    for (const v of bySide.get(`${streetOf(w.id)}:${sideOf(w)}`) ?? []) {
-      if (v === w) continue;
-      const de = v.a[0] - w.b[0], dn = v.a[1] - w.b[1], d = Math.hypot(de, dn);
-      if (d < 6 || d > 34 || (de * ue + dn * un) / d < 0.97) continue;
-      if (!best || d < best.d) best = { v, d };
-    }
-    if (!best) continue;
-    const x = { id: `${w.id}__stone_x`, kind: 'crossing', a: w.b, b: best.v.a, width_m: 2.4, y: +crossingY.toFixed(3) };
-    if (!crossesPaved(x)) continue;
-    stoneCrossings.push(x); stoneSurfaces.push(x);
-    floors.push({ a: x.a, b: x.b, width_m: x.width_m, y: x.y });
-  }
+  const { radius, ringList, nearStop, stoneSurfaces, plankSurfaces, flagWalks, stoneCrossings, ringWalks, floors }
+    = planWalkSurfaces({ walkSurfaces, rings, streets, road });
 
   // tiles and materials are made only for what is laid (a city with no stops paints no canvas)
   const flagTile = () => tileTextures('flags', px, anisotropy, made, textures);
@@ -867,7 +1044,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   };
   const addMesh = (geometry, material, name, { order = null, layers, upward = false } = {}) => {
     if (!geometry) return 0;
-    if (order != null) { material.depthWrite = false; material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -2; }
+    if (order != null) { material.depthWrite = false; material.polygonOffset = true; material.polygonOffsetFactor = DECAL_OFFSET.factor; material.polygonOffsetUnits = DECAL_OFFSET.units; }
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `context:1871:infrastructure:${name}:${material.name}`;
     mesh.receiveShadow = true;
@@ -894,9 +1071,20 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
   const plankEdgeSink = quadSink(); // the raised stretches' faces on plank walks
   // The flags laid over the plank walks and crossings they replace.
   const flagSink = quadSink();
-  for (const w of flagWalks) flagSink.flat(w.a, w.b, w.width_m, w.y + 0.004);
+  // T-3951 (the owner, 2026-12-01, State and Kinzie: "more sidewalk issues sharp lines"): a walk
+  // is a run of short pieces that bend a little at each joint, and each piece's flags were laid as
+  // their own rectangle, so a bend left a wedge of the planks showing on its outside and the
+  // flags crossed on its inside. Each piece now runs on over a joint with the next one to the
+  // mitre's reach, so the run is one strip of flags with no slivers.
+  for (const w of flagWalks) {
+    const [a, b] = flagJoined(w, flagWalks);
+    flagSink.flat(a, b, w.width_m, w.y + 0.004);
+  }
   for (const w of stoneCrossings) {
-    flagSink.flat(w.a, w.b, w.width_m, w.y + 0.004);
+    // a recorded crossing's flags, too, stop at the walks' edges (T-3951; the laid ones are cut above)
+    const ends = /__stone_x$/.test(w.id) ? [w.a, w.b] : clearOfWalks(w, walkSurfaces);
+    if (!ends) continue;
+    flagSink.flat(ends[0], ends[1], w.width_m, w.y + 0.004);
     if (!/__stone_x$/.test(w.id)) continue;
     // the laid crosswalk's two long edges, from the blocks up to its top
     const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), ue = (w.b[0] - w.a[0]) / L, un = (w.b[1] - w.a[1]) / L, o = w.width_m / 2;

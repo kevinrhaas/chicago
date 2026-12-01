@@ -1,0 +1,24 @@
+{
+  "id": "palmatary_1857_chicago_view",
+  "type": "map",
+  "citation": "J. T. Palmatary. Chicago. Braunhold & Sonne, 1857. Library of Congress 75693204.",
+  "author": "J. T. Palmatary; Christian Inger; Herline & Hensel; Braunhold & Sonne",
+  "date": "1857",
+  "describes_date": "1857",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/75693204/",
+  "locator": "Existing local surrogate chicago/pre_fire_v1/maps/images/1857_palmatary_view.jpg, 6232 × 3784 pixels; Court House Square at about x 2910-3110, y 1780-1880.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Original 1857 United States lithograph is public domain by publication age. The project map registry (chicago/pre_fire_v1/maps/map_references.csv, MAP-1857-PALMATARY) identifies the LOC surrogate as free to use and reuse.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Actual local image inspected on 2026-12-01 (the Court House Square crop). This raster predates the current task.",
+  "what_it_supplies": [
+    "Court House Square round the 1853 Court House before the wings finished in 1870: walks through the lawn to the doors, trees in clumps about the lawn, the fence round the square."
+  ],
+  "what_it_does_not_supply": [
+    "The square's 1871 layout after the wings took its east and west ends; measured positions, widths or the number of trees."
+  ],
+  "note": "A perspective view not drawn to scale. Read for the square's kind of planting and walks, not for their measure."
+}

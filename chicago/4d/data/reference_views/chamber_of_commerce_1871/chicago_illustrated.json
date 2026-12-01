@@ -1,0 +1,26 @@
+{
+ "structure_id": "chamber_of_commerce_1871",
+ "source_id": "jevne_almini_1866_chicago_illustrated",
+ "photo": "../../sources/assets/landmarks_1871_t3688/chicago_illustrated_chamber_of_commerce_plate.jpg",
+ "image_px": [
+  1400,
+  1082
+ ],
+ "principal_px": [
+  700.0,
+  664.6
+ ],
+ "focal_px": 629.1,
+ "eye": [
+  -21.51,
+  83.96,
+  7.05
+ ],
+ "yaw_deg": 124.09,
+ "solve": "FITTED (T-3949, 2026-12-01) on Jevne and Almini's tinted lithograph 'Chamber of Commerce' (Chicago Illustrated, 1866; the committed 1400 x 1082 px page image of the University of Michigan copy), in the footprint frame (u east from the south-west corner, v north; the Washington Street front at v 55.17, the LaSalle Street side at u 0). A level camera, least squares on eleven points: the front's two corners at the belt under the hall storey, north-west (911, 627) and north-east (657, 647); the main cornice's crown over them (905, 318) and (657, 448); the LaSalle side's far end at the crown (1262, 500) and the belt (1262, 663); the five hall windows' middles across the front, (673, 567), (699, 563), (753, 560), (828, 553) and (875, 550). Result: eye u -21.51, v 83.96, 7.05 m (in the Court House square north-west of the corner, at about a first-floor window's height), heading 124.09 degrees, focal 629 px, horizon y 664.6; 16.9 px rms, the worst the front's far crown (34 px). The focal is a very wide angle, as a lithographer's widened view is: the plate is a drawing and is read for parts and their places, checked against Carbutt's stereograph (nypl_carbutt_140) for size. Light from the west: the front and the LaSalle side both pale, the side's piers shaded on their south faces.",
+ "sun_uvy": [
+  -0.8,
+  0.3,
+  0.6
+ ]
+}

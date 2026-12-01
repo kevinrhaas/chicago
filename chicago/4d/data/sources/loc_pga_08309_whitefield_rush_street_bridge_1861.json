@@ -1,0 +1,26 @@
+{
+  "id": "loc_pga_08309_whitefield_rush_street_bridge_1861",
+  "type": "illustration",
+  "author": "Edwin Whitefield (1816-1892), drawn from nature; lithographed by Charles Shober, Chicago",
+  "tier": 2,
+  "asset_use": "cross_check",
+  "verified": true,
+  "citation": "E. Whitefield, 'View of Rush St. Bridge &c. from Norton's Block River St.', E. Whitefield's Views of Chicago (Chicago: E. Whitefield, at Rufus Blanchard's, c1861). Lithograph. Library of Congress Prints and Photographs Division, LC-DIG-pga-08309.",
+  "date": "c1861",
+  "describes_date": "1860-1861",
+  "repository": "Library of Congress, Prints and Photographs Division.",
+  "url": "https://www.loc.gov/item/93506173/",
+  "locator": "The whole sheet: from Norton's Block on River Street east down the main stem to the lake; the iron Rush Street bridge across the left foreground on its pivot pier.",
+  "rights_status": "public_domain",
+  "rights_note": "Published 1861 in the United States.",
+  "access_notes": "Read 2026-12-01 (T-3947) from the Library's 1024 px reproduction.",
+  "note": "The 1856 iron Rush Street bridge, which fell in 1863 and was replaced in 1864: a drawing of the earlier span, used here only for the form of an iron lattice swing truss.",
+  "what_it_supplies": [
+    "a low iron lattice swing truss with flat chords and raked end posts",
+    "the river's brick warehouses and their stacks, drawn"
+  ],
+  "what_it_does_not_supply": [
+    "the 1871 Rush Street bridge",
+    "measured proportions (a drawing)"
+  ]
+}

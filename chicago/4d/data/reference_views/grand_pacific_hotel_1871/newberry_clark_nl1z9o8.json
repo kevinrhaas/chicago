@@ -1,0 +1,27 @@
+{
+ "structure_id": "grand_pacific_hotel_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_fire_grand_pacific_ruins",
+ "photo": "../../sources/assets/landmarks_1871_t3953/newberry_clark_fire_pacific_hotel_nl1z9o8.jpg",
+ "image_px": [
+  1398,
+  1880
+ ],
+ "principal_px": [
+  699.0,
+  826.6
+ ],
+ "focal_px": 918.4,
+ "eye": [
+  107.94,
+  -28.84,
+  0.71
+ ],
+ "yaw_deg": 327.2,
+ "solve": "T-3953 (2026-12-01): fitted to the C. R. Clark album's photograph 'Pacific Hotel' (the Newberry, NL1Z9O8), taken after the fire from Jackson Street south-east of the block, the photographer's shadow in the foreground: the Jackson Street front at left running west to LaSalle Street, the south-east corner with its tall stack, and the Clark Street front receding at right. A level camera with its principal point on the print's centre column was solved by least squares on six points: the south-east corner's foot (955, 848) and the top of its ground storey (955, 660), the Clark Street front's far end at its foot (1152, 833) and ground-storey top (1152, 760), and the east edge of the Jackson Street east entrance's pavilion at its foot (535, 845) and ground-storey top (535, 700), with the record's 99 by 49 m block and a 6 m ground storey held and the pavilion's place along the front free: 1.8 px rms. It puts the eye 0.7 m above the street (the camera on a low stand) and the pavilion's east edge 18 m from the corner (u 81), where the record now stands it. Taking the right-hand front for Jackson Street instead fits to 7.5 px and is rejected. UNCERTAINTY: moderate; the far ends are read through bare trees and rubble, and the upper storeys stand only in part. LIGHT: low sun from behind the camera at right, as the photographer's shadow falls (morning, from the south-east).",
+ "sun_uvy": [
+  0.55,
+  -0.75,
+  0.36
+ ]
+}
