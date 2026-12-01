@@ -330,3 +330,12 @@ body.ps-shell{background:var(--bg)}
 }
 .p4-progress[hidden]{display:none}
 .card .p4-h3{margin:20px 0 8px}
+
+/* Live / Dev / Both (2026-11-30): a segmented switch in the top bar */
+.site-switch{display:inline-flex;border:1px solid var(--line, rgba(255,255,255,.14));border-radius:999px;padding:2px;gap:2px;margin-right:6px}
+.site-switch button{appearance:none;border:0;background:transparent;color:inherit;opacity:.7;font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;min-height:28px}
+.site-switch button:hover{opacity:1}
+.site-switch button[aria-pressed="true"]{opacity:1;background:var(--accent-soft, rgba(216,162,74,.18));color:var(--brand, #d8a24a)}
+.site-switch button.ss-dev[aria-pressed="true"]{background:rgba(120,170,255,.18);color:#8fb4ff}
+.site-switch button:focus-visible{outline:2px solid var(--brand, #d8a24a);outline-offset:1px}
+@media (max-width:720px){ .tb-who{display:none} .site-switch button{padding:4px 8px;font-size:12px} }

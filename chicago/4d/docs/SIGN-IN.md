@@ -24,7 +24,7 @@ with some usage numbers.
   `localStorage` (`chicago4d.signin.email`) beside it.
 - **The list.** Each entry into a year writes, over Firestore REST
   (`js/visitor-store.js`), `visitors/<uid>` (email, name, method, first and last seen,
-  years entered, a count) and one `visits/<id>` row (who, year, device, time). The
+  years entered, a count) and one `visits/<id>` row (who, year, device, site, time). The
   owner reads them at **`/4d/walk/visitors.html`** (sign in with his Google account),
   which also counts entries by year, device and day, and downloads a CSV.
 - **The console (2026-11-30).** `visitors.html` is the management console, phase 1: one
@@ -321,8 +321,9 @@ service cloud.firestore {
       allow read: if isStaff();
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'at'])
-        && request.resource.data.email is string && request.resource.data.email.size() <= 254;
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'method', 'year', 'device', 'site', 'at'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && (!('site' in request.resource.data) || request.resource.data.site in ['live', 'dev', 'local']);
     }
     // T-3741: the public site's contact page (site/js/contact.js). Anyone may leave a
     // message, signed in or not; only the owner reads or deletes them (visitors.html).
