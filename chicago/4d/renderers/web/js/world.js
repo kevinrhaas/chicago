@@ -1067,6 +1067,8 @@ ${SKY_COMPOSITE_GLSL}
     texelM: (2 * half) / light.shadow.mapSize.x,
     /** R-BUG6. Whether `follow` quantises the box onto its own texel grid. */
     snapped: true,
+    /** T-3553: the visitor is carried; the box rides with them unquantised (`setCarried`). */
+    carried: false,
   };
 
   /**
@@ -1115,7 +1117,7 @@ ${SKY_COMPOSITE_GLSL}
   const snapCentre = new THREE.Vector3();
   function centreFor(position) {
     snapCentre.set(position.x, 0, position.z);
-    if (!shadowRig.snapped) return snapCentre;
+    if (!shadowRig.snapped || shadowRig.carried) return snapCentre;
     const texel = shadowRig.texelM;
     const e = snapCentre.dot(snapRight);
     const u = snapCentre.dot(snapUp);
@@ -1351,6 +1353,25 @@ ${SKY_COMPOSITE_GLSL}
       offset.copy(dir).multiplyScalar(320);
       light.position.copy(light.target.position).add(offset);
       light.updateMatrixWorld();
+    },
+    /**
+     * T-3553 (Kevin, 2026-12-01, aboard Nolan's wagon: "the horse leader and the top of the
+     * tails and part of the horses are jittery"). R-BUG6's lattice is anchored to the WORLD,
+     * which is right for everything that stands still. A visitor carried by a team, a saddle
+     * or a boat travels with the horses, the teamster and the wagon beside the eye, so those
+     * slide through the world's lattice at the team's pace: every shadow edge on them (a tail
+     * on a rump, a harness strap, a hat brim) is re-quantised to the next 11.7 cm texel (23.4
+     * cm on a phone) as they go, which is the jitter. Carried, the box rides with the visitor
+     * unquantised, so what travels with them holds still in the lattice and their shadows hold
+     * still on them; the street's own shadows, going by anyway, are the ones re-quantised.
+     * On foot the world-anchored lattice is back the next frame.
+     */
+    setCarried(on) {
+      const carried = !!on;
+      if (shadowRig.carried === carried) return false;
+      shadowRig.carried = carried;
+      light.shadow.needsUpdate = true;
+      return true;
     },
     /**
      * Harness only — R-BUG6's own liveness handle, and it exists for the reason

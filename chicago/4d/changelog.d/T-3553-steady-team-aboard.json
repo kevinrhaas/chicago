@@ -1,0 +1,9 @@
+{
+  "title": "A steady team when you ride",
+  "kind": "fix",
+  "items": [
+    "Riding a wagon, carriage, horse or boat, the shadows on the horses, tails and teamster no longer flicker: the sun's shadow rides with you.",
+    "On Balanced, Light and slower computers, shadows are redrawn every frame while you ride.",
+    "A team's walk keeps time with its wagon, so the legs never slip into a trot for a frame."
+  ]
+}
