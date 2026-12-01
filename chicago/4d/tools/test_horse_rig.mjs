@@ -137,6 +137,12 @@ for (let i = 0; i < 10; i++) g4.advance(.05, 1.4, .1);
 ok(g4.name === 'walk' && g4.walkAction.getEffectiveWeight() === 1, 'from a gallop back to a walk in under a second (a third of a second a gait)');
 g4.advance(0, 5, .1);
 ok(g4.level > 0 && g4.level < 1 && Math.abs(g4.walkAction.getEffectiveWeight() + g4.trotAction.getEffectiveWeight() - 1) < 1e-9, 'never two leg orders apart in one step: the walk eases into the trot first');
+// T-3553: a pose no clock moved (`hold`) keeps the blend, metres and all.
+{
+  const was = g4.level;
+  g4.advance(.1, 8.5, 0, { hold: true });
+  ok(g4.level === was && Math.abs(g4.walkAction.getEffectiveWeight() + g4.trotAction.getEffectiveWeight() - 1) < 1e-9, 'held: the blend stays where it was, whatever pace is passed');
+}
 assert.throws(() => createHorseGait(clone(near.scene), { walk: clipFromJson(walkJson), walkCycle_m: 1, gallop: clipFromJson(fast.gallop), gallopCycle_m: 3.2 }), /faster gait/);
 checks++;
 // The far body follows the near through the gallop too (its legs fold furthest).

@@ -1,0 +1,32 @@
+/** T-3939 — the instrument's ring of keys round the map (js/instrument-ring.js) and its Settings group. */
+import { register } from './index.js';
+
+export default register('ring', {
+  'key.fly': 'Fly',
+  'key.streets': 'Street names',
+  'key.sound': 'Sound',
+  'key.sound.off': 'Sound is off',
+  'key.window': 'Window',
+  'key.recenter': 'Recenter',
+  'key.vr': 'VR headset',
+  'key.bug': 'Report a bug',
+  'key.music': 'Music',
+  'key.music.off': 'Music is off',
+  'key.jaunts': 'Jaunts',
+  'key.people': 'People',
+  'key.jump': 'Other years',
+  'key.guide': 'Guide',
+  'key.settings': 'Settings',
+  'when.expert': 'In Expert mode',
+  'when.touch': 'On a phone or tablet',
+  'when.window': 'While Window is open',
+  'when.headset': 'Where a headset is offered',
+  idle: '{key}: {when}',
+  'settings.title': 'Map ring',
+  'settings.note': 'The round keys around the map. Pick which ones show and their order; the first sits by the heading. The ring holds about seven at once, and any past that wait for room.',
+  'settings.up': 'Move {key} up the ring',
+  'settings.down': 'Move {key} down the ring',
+  'settings.idle': '{key} where it cannot be used',
+  'settings.idle.hide': 'Hidden where it cannot be used',
+  'settings.idle.dim': 'Dimmed where it cannot be used',
+});

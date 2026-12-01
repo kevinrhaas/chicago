@@ -1,0 +1,21 @@
+{
+  "id": "encyclopedia_chicago_street_railways",
+  "type": "website",
+  "citation": "Encyclopedia of Chicago, Street Railways",
+  "date": "accessed 2026-12-01",
+  "describes_date": "1852-1906",
+  "locator": "the entry's first paragraphs: the omnibus and the horsecar",
+  "url": "https://encyclopedia.chicagohistory.org/pages/1207.html",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "\"Omnibuses, large carriages seating up to 30 people, first appeared in Chicago in 1852 to haul travelers between the new railroad stations and hotels.\"",
+    "\"Horsecars, which typically seated 20 passengers on benches, were pulled by one or two horses along rails laid on the streets.\""
+  ],
+  "what_it_does_not_supply": [
+    "The 1871 omnibus or horse-car routes, liveries, stops or times."
+  ],
+  "note": "Read for T-3898 (the 1871 omnibus runs): what an omnibus was and what it was for in Chicago. Its own sources: Barrett, The Automobile and Urban Transit; Weber, Rationalizers and Reformers (1971); Young, Chicago Transit: An Illustrated History."
+}
