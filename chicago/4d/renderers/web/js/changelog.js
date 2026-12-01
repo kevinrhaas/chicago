@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3478, ts: '2026-12-01T15:21:55.991Z', date: 'Dec 1, 2026, 9:21 AM CT', title: 'People climb stairs smoothly', kind: 'fix',
+    items: [
+      'On 22 of Prairie Avenue\'s front stoops, people no longer turn round and bob at each step going up or down.',
+      'Everyone walking up or down steps, in every year, keeps facing the way they are going.',
+      'People seen from farther off on a stoop rise with each step instead of jumping up it.',
+    ] },
   { v: 3477, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'A Mac and PC preview, by invitation', kind: 'feature',
     items: [
       'Signed-in visitors can join the preview waitlist for the town as a Mac or PC app.',
