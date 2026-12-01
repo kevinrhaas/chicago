@@ -18,8 +18,9 @@
  * T-3563 (the owner, 2026-11-12: "organize that settings card better with tabs and icons at the
  * top like ... the inspect card ... move whats new to one of those tabs maybe one of the last and
  * also the research mode should be at the end"): the groups are spread over one row of icon tabs
- * styled like Inspect's (T-3435): Display (with Machine and Units) · Show · Look (the new mouse
- * sensitivity, and Movement; not "Controls", which section 03 renamed Guide) · Graphics (Performance) · Sound · About · What's new ·
+ * styled like Inspect's (T-3435): Display (with Machine and Units, and since 2026-12-01 the mouse
+ * sensitivity) · Show · Look (Motion, Letter keys and Movement; not "Controls", which section 03
+ * renamed Guide) · Graphics (Performance) · Sound · About · What's new ·
  * Research. What's new is still its own HUD section (its key, dot and every route to it stay);
  * its tab here selects that section, and the bar stays up over it.
  *

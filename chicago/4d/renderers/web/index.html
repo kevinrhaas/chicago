@@ -723,6 +723,12 @@
           <input type="range" id="s-brightness" min="0" max="2" step="0.25"></label>
         <label class="field"><span>Field of view <b id="v-fov"></b></span>
           <input type="range" id="s-fov" min="55" max="100" step="1"></label>
+        <!-- T-3563 (the owner, 2026-11-12: "could you add a setting to adjust the mouse sensitivity
+             for the app?"): how far the view turns for a move of the mouse, or of a finger on a
+             touch screen. 1x is the turn the app always had (js/controls/pointerlock.js, touch.js).
+             The owner, 2026-12-01: out of Expert mode into the plain card, beside Field of view. -->
+        <label class="field"><span><span id="s-look-speed-label">Mouse sensitivity</span> <b id="v-look-speed"></b></span>
+          <input type="range" id="s-look-speed" min="0.2" max="3" step="0.1" aria-labelledby="s-look-speed-label"></label>
         <!-- R-A1. An accessibility aid layered on a default that was measured
              correct, never a substitute for one. It must not read as a claim
              about how visible an 1835 street was — see streets.js § R-A1. -->
@@ -823,13 +829,9 @@
             <option value="hidden">Hidden</option>
           </select></label>
       </div>
-      <!-- T-3563 (the owner, 2026-11-12: "could you add a setting to adjust the mouse sensitivity
-           for the app?"): how far the view turns for a move of the mouse, or of a finger on a
-           touch screen. 1x is the turn the app always had (js/controls/pointerlock.js, touch.js). -->
+      <!-- T-3563: Look holds Motion and Letter keys (js/settings-app.js); Expert mode only. -->
       <div class="settings-group" id="s-look" data-set-pane="look">
         <h4>Look</h4>
-        <label class="field"><span><span id="s-look-speed-label">Mouse sensitivity</span> <b id="v-look-speed"></b></span>
-          <input type="range" id="s-look-speed" min="0.2" max="3" step="0.1" aria-labelledby="s-look-speed-label"></label>
       </div>
       <div class="settings-group" data-set-pane="look">
         <h4>Movement</h4>

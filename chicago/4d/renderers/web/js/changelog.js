@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3500, ts: '2026-12-01T21:44:52.387Z', date: 'Dec 1, 2026, 3:44 PM CT', title: 'Mouse sensitivity is in Settings › Display for everyone', kind: 'change',
+    items: [
+      'The slider sits under Field of view, so it no longer needs Expert mode.',
+      'On a touch screen it reads Look sensitivity, as before.',
+    ] },
   { v: 3499, ts: '2026-12-01T20:39:57.670Z', date: 'Dec 1, 2026, 2:39 PM CT', title: 'Five 1871 landmarks rebuilt to match old pictures', kind: 'improvement',
     items: [
       'The Grand Pacific Hotel, Bigelow House and Historical Society now follow photographs taken of their ruins just after the fire.',
