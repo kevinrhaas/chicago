@@ -1,9 +1,0 @@
-{
-  "title": "The map's keys ring the map, with a Sound key",
-  "kind": "feature",
-  "items": [
-    "The heading sits on the map's rim, and the round keys stand in slots around it, in your appearance's colours.",
-    "A Sound key joins the ring. Keys like Window take the next slot when they show.",
-    "Settings, Display, Map ring: choose the keys, their order, and whether Window hides or dims where it cannot be used."
-  ]
-}
