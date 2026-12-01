@@ -20,6 +20,7 @@
  */
 import { t } from './strings/index.js';
 import './strings/ring.js';
+import { BUG_ICON } from './bug-report.js';
 
 const svg = (d, w = 15) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const SPEAKER = '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>';
@@ -364,7 +365,8 @@ export function ringSettings({ doc = globalThis.document, after, list, change = 
     const icon = doc.createElement('span');
     icon.className = 'ring-row-icon';
     icon.setAttribute('aria-hidden', 'true');
-    const drawn = MADE[x.id]?.icon ?? doc.getElementById(key.el)?.querySelector('svg')?.outerHTML;
+    // Report a bug's key is made after Settings, so its icon is read from its module.
+    const drawn = MADE[x.id]?.icon ?? (x.id === 'bug' ? BUG_ICON : doc.getElementById(key.el)?.querySelector('svg')?.outerHTML);
     if (drawn) icon.innerHTML = drawn; else icon.textContent = x.id === 'vr' ? 'VR' : '';
     const words = doc.createElement('span');
     words.className = 'ring-row-words';
