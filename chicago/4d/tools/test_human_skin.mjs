@@ -1192,7 +1192,13 @@ const humans = await fs.readFile(new URL('renderers/web/js/humans.js', here), 'u
 assert(/import \{ dressSkin(, dressPhotoLooks)?(, restingLid)? \} from '\.\/human-skin\.js';/.test(humans), 'humans.js imports dressSkin');
 // T-3412 put per-person variation between the clone and the dressing, so the window
 // allows build()'s whole preamble, not just the lines that were there first.
-assert(/const scene = cloneSkinned\(gltf\.scene\);[\s\S]{0,1700}dressSkin\(scene[,)]/.test(humans), 'build() dresses the clone');
+const buildStart = humans.indexOf('*buildSteps(gltf, lod, variation = null)');
+const buildEnd = humans.indexOf('\n  teardown(body)', buildStart);
+assert(buildStart >= 0 && buildEnd > buildStart, 'the real sliced body build has explicit method boundaries');
+const buildSource = humans.slice(buildStart, buildEnd);
+const clonedAt = buildSource.indexOf('const scene = cloneSkinned(gltf.scene);');
+const dressedAt = buildSource.search(/dressSkin\(scene[,)]/);
+assert(clonedAt >= 0 && dressedAt > clonedAt, 'build() dresses its own clone inside the same method');
 // T-3493: the person's age reaches the skin, and the face's cards join the face's morphs.
 assert(/dressSkin\(scene, \{ age: this\.variation\?\.age/.test(humans), 'build() passes the person\'s age');
 assert(/deferEyes: true/.test(humans) && /fitEyePivots\(scene\);\s*fitBlinkTargets\(scene\);\s*shareSkeletons\(scene\);/.test(humans),
