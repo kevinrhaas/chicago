@@ -1001,6 +1001,10 @@ def draft_record(rules, block, sheet, parcel, b, kind, f, cp, fid, frow, row, fr
         function["note"] += f" {frow['works']['note']}"
     if kind == "house" and frow.get("household"):
         function["note"] += f" {frow['household']['note']}"
+        # T-3842: a household read off a directory cites it beside the sheet (the Calumet
+        # drafts' Blue Book households); a row without `sources` writes what it always did
+        function["sources"] = function.get("sources", []) + [
+            s_ for s_ in frow["household"].get("sources", []) if s_ not in function.get("sources", [])]
     drawn = "; ".join(p["from"] for p in parts)
     rec = {
         "id": sid,

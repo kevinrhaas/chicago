@@ -1,6 +1,6 @@
 {
   "id": "house_2100_calumet",
-  "name": "2100 Calumet Avenue — Brick dwelling (district draft; refined by T-1946)",
+  "name": "2100 Calumet Avenue — the house of Mrs. B. B. Botsford, Henry E. Fisk and Dr. Robert H. Harvey, Brick dwelling (district draft; refined by T-1946)",
   "aka": [
     "2100 S. Calumet Avenue"
   ],
@@ -9,9 +9,10 @@
     "value": "residence",
     "confidence": "inferred",
     "sources": [
-      "sanborn_1911_chicago_v3_sheet_35"
+      "sanborn_1911_chicago_v3_sheet_35",
+      "chicago_blue_book_1904"
     ],
-    "note": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on the 21st Street corner, a one-storey frame porch along its north side and its Calumet front, a 2B south piece with a rounded east end, a 1B piece behind it and a one-storey frame piece at its west end'. Carried to 1904 on the T-3018 census ruling (present_as_mapped)."
+    "note": "The 1911 sheet marks the building 'D' (dwelling): '3B brick dwelling (D) on the 21st Street corner, a one-storey frame porch along its north side and its Calumet front, a 2B south piece with a rounded east end, a 1B piece behind it and a one-storey frame piece at its west end'. Carried to 1904 on the T-3018 census ruling (present_as_mapped). Whose house in 1904: the Chicago Blue Book for 1904 lists Mrs. B. B. Botsford (1904 street and alphabetical lists); Henry E. Fisk (1904 street and alphabetical lists); Dr. Robert H. Harvey (1904 street and alphabetical lists) at 2100 Calumet Avenue, kept on T-3266's witness rule, which needs two readings of the OCR to agree (T-3842; docs/RESEARCH/calumet-households-3842/). The Blue Book is a society register, so a household it skips is silence, not vacancy. The building standing here is still the district draft's."
   },
   "review_required": false,
   "research_note": "A DISTRICT DRAFT (T-3018, the owner's district pass of 2026-10-08): a serviceable first model, complete from the street, the walks, the alley and the air, that T-1946 refines in place under this same id. Written by tools/draft_prairie_1904.py from the sheet 35e trace (s35efp-calumet_2100-b1), the T-3018 census (s35e-2100-front) and the T-1837 register row frontage-35e-2100 (Brick dwelling); every height, roof, opening and feature is the draft rules' reconstruction (data/components/prairie_1904/draft_prairie_1904.json; liberty L-draft-district-background-3018).",
