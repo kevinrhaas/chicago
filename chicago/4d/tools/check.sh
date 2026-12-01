@@ -2194,6 +2194,13 @@ step "a swept stoop cheek falls straight where its record says so (T-3634)" \
 step "a K01 wing runs past its host wall; a K08 corner turret stands at a wing's end (T-2900)" \
   python3 tools/test_k01_wing_past_host.py
 
+# T-3634. ...and a wing running past its host may cut its front's north corner on a face of
+# its own (`cut_corner`, 2021 Prairie's south wing on the 1911 sheet and the Chicagology
+# photograph): walled from grade to its wall top with its own lights, nothing of the front or
+# the north wall left in the corner, the roof carried on square over it and closed under.
+step "a K01 wing's front corner cut on a face of its own, its lights on it (T-3634)" \
+  python3 tools/test_k01_wing_cut_corner.py
+
 # T-3713. A K01 rear wing may be roofed with the house's own mansard (`roof.kind` "mansard",
 # 2115's rear range in the Armour photograph): on the main rear wall, its wall top the main
 # eave, the ring stack carried over it and joined into the main one, so a flush side face is

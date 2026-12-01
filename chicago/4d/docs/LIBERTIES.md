@@ -45442,6 +45442,7 @@ rear, or the 1940 Daily News article's own illustration would replace the invent
 **Ticket:** T-3633 (piece 1 of T-1917, S08).
 **Review:** `docs/RESEARCH/photo-match/high_house_2021_prairie/chicagology_photo-side-by-side.jpg`.
 **Recorded:** 2026-11-17 (T-3633).
+**Resolved in part:** 2026-11-30, T-3634: the south wing's cut south-west corner is now built: a face of its own from grade to the wing's wall top, 1.0 m off the west face (where the camera's solve put its arris) and 1.8 m off the south face (where the print's paler cut face meets the darker south face), the photograph's light standing on it on the ground and the principal storey, the gable and the eave carried on square over it and closed under on the wall top (K01's new `rear_wings[].cut_corner`). Read, not invented: both arrises and the lights' place, off the print through its camera; the sheet's "about a metre" is the west face's. Invented: the cut's top storey built blank (the print has it in the gable's shadow) and the plain boarded soffit under the gable's corner. The rest of what is built otherwise than the evidence stands as written above.
 
 ### L-k01-2101-corner-3665 — 2101 Prairie, the 21st Street corner house, refined from the district draft onto K01: its plan off the 1911 sheet, everything above the plan a bounded design
 
