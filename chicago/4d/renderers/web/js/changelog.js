@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3482, ts: '2026-12-01T16:16:38.342Z', date: 'Dec 1, 2026, 10:16 AM CT', title: 'Softer clouds in the water, and more wispy clouds', kind: 'improvement',
+    items: [
+      'The river and lake mirror the clouds more faintly and blurred, as rippled water does.',
+      'Stretches of every sky now hold thin, streaked, wispy cloud among the heaped ones.',
+    ] },
   { v: 3481, ts: '2026-12-01T15:31:50.673Z', date: 'Dec 1, 2026, 9:31 AM CT', title: 'A class sets its students\' reading age', kind: 'feature',
     items: [
       'A student in a class reads at the class\'s grade: jaunts, cards and their age tabs stop there.',
