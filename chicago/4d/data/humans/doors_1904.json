@@ -14297,22 +14297,6 @@
       }
      },
      "reconstructed": "Front leaf read from the built door material; the way up to it is read off the built stoop's treads (derive_doors_scene.py stoop_way), and one answering stands at its foot. The leaf opens and shuts as they pass (house-doors.js passages, T-3554); its hinge side and swing are reconstructed."
-    },
-    {
-     "id": "stone_house_2035_prairie:back",
-     "leaf": {
-      "local_e": 1449.7,
-      "local_n": -3593.32
-     },
-     "step": {
-      "local_e": 1453.46,
-      "local_n": -3593.29
-     },
-     "outward_deg": 89.6,
-     "width_m": 0.95,
-     "passage": true,
-     "back": true,
-     "reconstructed": "The kitchen door on the rear wall, as the back yards lay it (prairie_2035:back_door); it swings out over its landing and shuts as people pass (back-yards.js, house-doors.js passages, T-3554), and the way is the middle of its stoop."
     }
    ],
    "model_inputs_sha256": "1e2056dce46d517bdf3b21480bb448fcb27d2d7cdb8669bc876f316833036f26",
@@ -18678,22 +18662,6 @@
     "local_e": 1441.03,
     "local_n": -3585.04,
     "rotation_deg": 359.55
-   },
-   "barrier": {
-    "cell": 0.1,
-    "u0": 0.05,
-    "v0": -0.75,
-    "count": 1,
-    "rects": "0 34 0 16"
-   },
-   "what": "back stoop"
-  },
-  {
-   "structure": "prairie_2035:back_door:stoop",
-   "placement": {
-    "local_e": 1449.7,
-    "local_n": -3593.32,
-    "rotation_deg": 359.56
    },
    "barrier": {
     "cell": 0.1,
