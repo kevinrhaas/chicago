@@ -48,7 +48,7 @@ def main():
     (project / 'Content').mkdir()
     scripts = project / 'Scripts'
     scripts.mkdir()
-    for f in ('import_web_slice.py', 'import_masters.py', 'materials.py'):
+    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'materials.py'):
         shutil.copy2(HERE / f, scripts / f)
 
     eng = (project / 'Config/DefaultEngine.ini').read_text()
@@ -79,7 +79,7 @@ def main():
             subprocess.run([str(c) for c in cmd], env=env, stdout=out, stderr=subprocess.STDOUT, check=True)
 
     run('editor-build', [build, 'Chicago4DEditor', 'Mac', 'Development', f'-project={uproject}', '-waitmutex'])
-    for step in ('import_web_slice', 'import_masters', 'materials'):
+    for step in ('import_web_slice', 'import_masters', 'import_figures', 'materials'):
         run(step, [editor, uproject, '-run=pythonscript', f'-script={scripts / (step + ".py")}',
                    '-unattended', '-nullrhi', '-nosplash'])
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', '-platform=Mac', '-architecture=arm64',
