@@ -18659,14 +18659,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 141
+        "count": 147
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 141 structures (139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 147 structures (141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -18694,6 +18694,10 @@
         }
       ],
       "work_refs": [
+        "T-3918",
+        "T-3920",
+        "T-3924",
+        "T-3926",
         "T-3888",
         "T-3886",
         "T-3688",
