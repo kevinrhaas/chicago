@@ -1,0 +1,33 @@
+{
+  "structure_id": "washington_street_block_east_of_field_leiter_1871",
+  "view": "newberry_clark_prefire",
+  "glb": "assets/gltf/washington_street_block_east_of_field_leiter_1871__block_1868_1871.glb",
+  "glb_sha256": "f49150b91ceac15c6b6a71615a4c246ba8f64207f84b402db1cef9cd815f4fe5",
+  "camera_sha256": "4d71973243a68ea5b3835115f35c90dd8248f16958784fbc724bf04d2cff7891",
+  "photo_sha256": "d129ed27e82dbe5e367303c0a309174ed43e69a7a6a17e7e4737fb91dc934af0",
+  "side_by_side": "docs/RESEARCH/photo-match/washington_street_block_east_of_field_leiter_1871/newberry_clark_prefire-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "A light front between the two telegraph poles at the print's right, 8-19 m east of the store along Washington Street's building line, much lower than the store",
+      "status": "fixed"
+    },
+    {
+      "what": "The photograph's cornice line between the poles stands at about 8.9 m; built at 9.9 m, between it and the engraving's 10.6 m (two pictures disagree; the line is faint against the sky)",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Rows of window openings on the front between the poles, too blurred to count; built at the engraving's spacing",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The front behind the first telegraph pole and the second pole with its poster hide the rest of the block",
+      "status": "not shown"
+    },
+    {
+      "what": "Its west wall shows in the render, which draws it alone; in the photograph and the scene the store stands in front of it",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

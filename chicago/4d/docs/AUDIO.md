@@ -386,6 +386,18 @@ nothing it makes is played by the app.
   and plays to its final chord, never cut (closing the card keeps it; the playlist waits). An
   opening still sounding ends with its outing. A statement over 24 MiB decoded, or one that
   cannot be decoded, streams on the element as cues always have. Nothing new was generated.
+  Round 2, the owner the same evening: "have the music start toward the end faded under as a
+  bed during the closing maybe 20 seconds ... then the closing themes can continue at full
+  background volume, and when you hit end they fade instead of cutting ... music should always
+  fade in and out". The closing statement now begins `STATEMENT.under_s` (20 s) before the
+  closing scene's last words are done (sound.js hands the engine `jaunt.left`, from the ending's
+  voice or the closing clock's reading time, main.js `jauntClosingLeft`), rising over 8 s to a
+  bed's level (`under` 0.63: -4 dB, the statements' -19 LUFS against the beds' -23) while the
+  bed fades out under it; it swells to its lead over 3 s when the words are done. Ending the
+  jaunt while it is still under fades it away over 4 s (`end_s`); after the words it still plays
+  to its close. And the element never starts or stops dead (`MUSIC_FADE`): every cue or track
+  change fades out over 3 s and the next rises over 3 s; music turned off and a change of year
+  fade it away over 3 s before it is released.
 
 ## Implemented foundation
 

@@ -53,19 +53,19 @@
   "garden_bed": "kitchen garden bed"
  },
  "summary": {
-  "lots": 142,
-  "surfaces": 302,
-  "doors": 136,
+  "lots": 141,
+  "surfaces": 300,
+  "doors": 135,
   "posts": 108,
   "gardens": 25,
   "by_kind": {
-   "alley_walk": 24,
+   "alley_walk": 23,
    "coach_walk": 35,
    "drying_yard": 54,
    "front_walk": 16,
    "gangway": 36,
    "garden_bed": 25,
-   "rear_terrace": 112
+   "rear_terrace": 111
   }
  },
  "lots": [
@@ -16101,115 +16101,6 @@
    "posts": [],
    "crops": [],
    "shrubs": [],
-   "trees": [],
-   "creeper": [],
-   "beds": []
-  },
-  {
-   "parcel": "prairie_2035",
-   "addresses": [
-    "2035"
-   ],
-   "street": "prairie",
-   "side": "east",
-   "structures": [
-    "stone_house_2035_prairie"
-   ],
-   "scheme": "service_court",
-   "grade": "reconstructed",
-   "sources": [],
-   "note": "",
-   "surfaces": [
-    {
-     "id": "prairie_2035:rear_terrace:0",
-     "kind": "rear_terrace",
-     "material": "yard_brick",
-     "polygon_local_m": [
-      [
-       1449.96,
-       -3591.69
-      ],
-      [
-       1449.99,
-       -3594.95
-      ],
-      [
-       1455.65,
-       -3594.91
-      ],
-      [
-       1455.63,
-       -3591.65
-      ]
-     ],
-     "along_deg": 179.56,
-     "lift_m": 0.03,
-     "order": 0,
-     "grade": "reconstructed",
-     "note": "A paved terrace at the back door, in brick paving, laid herringbone: the kitchen's and the household's outdoor room. No source shows this yard; its size follows the lot's (L-prairie-back-yards-3488)."
-    },
-    {
-     "id": "prairie_2035:alley_walk:1",
-     "kind": "alley_walk",
-     "material": "yard_brick",
-     "polygon_local_m": [
-      [
-       1455.63,
-       -3592.53
-      ],
-      [
-       1455.64,
-       -3593.53
-      ],
-      [
-       1470.3,
-       -3593.42
-      ],
-      [
-       1470.29,
-       -3592.42
-      ]
-     ],
-     "along_deg": 179.56,
-     "lift_m": 0.03,
-     "order": 1,
-     "grade": "reconstructed",
-     "note": "A walk from the back door to the alley, where the ash box and the deliveries were (L-prairie-back-yards-3488)."
-    }
-   ],
-   "doors": [
-    {
-     "id": "prairie_2035:back_door",
-     "structure": "stone_house_2035_prairie",
-     "e": 1449.7,
-     "n": -3593.32,
-     "facing_deg": 89.56,
-     "sill_m": 1.5,
-     "width_m": 0.95,
-     "height_m": 2.2,
-     "leaf": true,
-     "stoop": {
-      "depth_m": 1.1,
-      "width_m": 1.6,
-      "risers": 8,
-      "run_m": 3.06,
-      "material": "stone"
-     },
-     "grade": "reconstructed",
-     "note": "The kitchen door on the rear wall: no picture shows this house's rear, and every house of the period had one; placed on a stretch of wall with no window in its way, its sill 1.50 m up, 8 steps down to the yard (L-prairie-back-yards-3488)."
-    }
-   ],
-   "posts": [],
-   "crops": [],
-   "shrubs": [
-    [
-     1464.03,
-     -3590.46,
-     "lilac",
-     2.52,
-     2.11
-    ]
-   ],
    "trees": [],
    "creeper": [],
    "beds": []

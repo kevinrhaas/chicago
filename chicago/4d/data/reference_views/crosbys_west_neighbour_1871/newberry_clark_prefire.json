@@ -1,0 +1,23 @@
+{
+ "structure_id": "crosbys_west_neighbour_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_prefire_crosbys_opera_house",
+ "photo": "../../sources/assets/landmarks_1871_t3926/newberry_clark_prefire_crosbys_opera_house.jpg",
+ "image_px": [
+  1400,
+  1491
+ ],
+ "principal_px": [
+  700.0,
+  1110.46
+ ],
+ "focal_px": 1769.08,
+ "eye": [
+  96.42,
+  -19.97,
+  1.02
+ ],
+ "yaw_deg": 286.82,
+ "sky": "overcast",
+ "solve": "Fitted by T-3926 to the C. R. Clark album's photograph 'Chicago pre-fire: Crosbys Opera House' (the Newberry Library, Midwest MS Clark Box 1 Folder 94, digital item NL111HJQ), the print cropped from its mount (1716 x 1828 px of the Library's 1861 x 2000 rendition from x 74, y 72) and scaled to 1400 x 1491 px. The camera stood on the south side of Washington Street east of the opera house, at a man's eye height or a little under, looking west-north-west along the street: the opera house's front recedes to the left, its east end at the right edge, the brick block west of it beyond. A level camera with its principal point on the crop's centre column was solved by least squares in the opera house's frame (its record's front, 46.1 m long and 18.5 m to the wall head, built to Carbutt's card) on five points: the front's east end at the wall head under the cornice (1291, 200) and at the pavement (1293, 1163), its west end at the wall head (650, 715) and at the pavement (650, 1143), and the entrance's foot (810, 1142). It returns the eye 74.07 m east of the front's west end and 19.74 m out from it (on the street's south walk), 1.02 m up, heading 286.82 degrees, 1769 px focal length and the principal point's row at 1110.5; residuals are under 9 px but for the entrance (24 px, the entrance read about 1.5 m further east than the opera house's record builds it). Light: soft and even, overcast; nothing casts a hard shadow. UNCERTAINTY: moderate to high; the scale rests on the opera house's record, and the front is seen very obliquely. Moved into this block's frame by the footprints' origins. Read through it for the block: nine window columns, the west end of its cornice at 22.2 m from the opera house (x 538), the cornice's top about 17.8 m and the storeys' windows 4.8-6.7, 7.4-9.4, 10.6-12.6 and 14.0-15.6 m, about 1.3 m lower than Carbutt's camera reads them (the two cameras' scales disagree there). The ground storey here shows shop fronts under a sign band where Carbutt's earlier card shows sash windows over an areaway."
+}

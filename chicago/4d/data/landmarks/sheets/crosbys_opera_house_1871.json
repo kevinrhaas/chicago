@@ -1,0 +1,124 @@
+{
+ "_doc": "T-3919. Crosby's Opera House's painted boards and flag: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/crosbys_opera_house_1871.jpg (and its layout .json), which the landmark generator maps onto the Washington Street front by each board's id.",
+ "structure_id": "crosbys_opera_house_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  2048,
+  1024
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-signs-balconies-3919",
+ "note": "The firms the pictures and the 1871 directory agree on: J. Bauer & Co., music and musical instruments, 69 Washington, and Root & Cady, 67 Washington, over the shops west of the entrance as Carbutt's stereograph letters them; W. W. Kimball, pianos, over the shops east of it as Jevne and Almini's 1866 lithograph letters it; the house's own name in the panel under the cornice over the entrance (the stereograph); and ART GALLERY on the board hung out over the entrance (the C. R. Clark album's photograph; the directory: 'Art Gallery, Crosby Opera House'). The faces, colours and the Kimball board's second word are reconstructed. The flag is the 37-star flag of 1867-1877.",
+ "boards": {
+  "bauer": {
+   "w_m": 10.4,
+   "h_m": 0.45,
+   "ground": "#1a1816",
+   "letter": "#e9d9a8",
+   "shade": "#5a3a10",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "J. BAUER & CO.",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "root_cady": {
+   "w_m": 8.6,
+   "h_m": 0.45,
+   "ground": "#1a1816",
+   "letter": "#e9d9a8",
+   "shade": "#5a3a10",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "ROOT & CADY",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "kimball_pianos": {
+   "w_m": 6.4,
+   "h_m": 0.45,
+   "ground": "#1a1816",
+   "letter": "#e9d9a8",
+   "shade": "#5a3a10",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "PIANOS",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "kimball": {
+   "w_m": 9.4,
+   "h_m": 0.45,
+   "ground": "#1a1816",
+   "letter": "#e9d9a8",
+   "shade": "#5a3a10",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "W. W. KIMBALL",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "opera_house": {
+   "w_m": 3.4,
+   "h_m": 0.7,
+   "ground": "#d9d2bf",
+   "letter": "#2a2622",
+   "shade": "#d9d2bf",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "CROSBY'S",
+     "face": "roman",
+     "size": 0.42
+    },
+    {
+     "text": "OPERA HOUSE",
+     "face": "roman",
+     "size": 0.36
+    }
+   ]
+  },
+  "art_gallery": {
+   "w_m": 1.4,
+   "h_m": 0.9,
+   "ground": "#efe9da",
+   "letter": "#1a1714",
+   "shade": "#efe9da",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "ART",
+     "face": "egyptian",
+     "size": 0.42
+    },
+    {
+     "text": "GALLERY",
+     "face": "egyptian",
+     "size": 0.32
+    }
+   ]
+  },
+  "us_flag": {
+   "w_m": 3.6,
+   "h_m": 2.0,
+   "kind": "us_flag",
+   "stars": 37
+  }
+ }
+}

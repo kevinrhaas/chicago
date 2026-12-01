@@ -1,0 +1,284 @@
+{
+  "id": "adams_70_front_1871",
+  "phase": "store_1870_1871",
+  "name": "Brick front at 70 Adams Street, west of the Academy of Design",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/adams_70_front_1871__store_1870_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1885_v2_academy_of_design_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1870-03-22",
+    "to": "1871-10-09",
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_academy_of_design_plate",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing beside the Academy of Design (opened 22 March 1870) in Andreas's engraving of it and, by its number, in the 1871 directory; its building date is not found, and the range opens at the Academy's opening, which is reconstructed. Burned 9 October 1871."
+  },
+  "change_note": "Built T-3927 (2026-11-30): the front west of the Academy of Design stands in the 1871 scene, built to Andreas's engraving.",
+  "placement": {
+    "local_e": 781.3,
+    "local_n": -844.964,
+    "rotation_deg": 359.4,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2_academy_of_design_plate",
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Its front on the Academy's building line on the south side of Adams Street, against the Academy's west wall, as the engraving draws it; its depth stops at the Academy's, clear of the Palmer House's north wall. Its number is inferred: the next even number west of the Academy's 68. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 781.3 N -844.96.",
+    "symbolic_location": "South side of Adams Street between State and Dearborn Streets, No. 70, west of the Academy of Design.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        6.1,
+        0
+      ],
+      [
+        6.1,
+        22.86
+      ],
+      [
+        0,
+        22.86
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_academy_of_design_plate"
+    ],
+    "note": "About 2.2 m of its front is in the engraving, through its camera; a 20-foot (6.1 m) lot and the Academy's depth are reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "walls_stand",
+          "left": "walls",
+          "confidence": "inferred",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Burned after daylight on 9 October with the Academy of Design and the Palmer House beside it (Andreas vol. 2, p. 739). A brick front left its walls standing; that this one did is inferred, not pictured."
+        },
+        "blocks": [
+          {
+            "name": "the store",
+            "box": [
+              0,
+              0,
+              6.1,
+              22.86
+            ],
+            "storeys": [
+              5.8,
+              4.4,
+              5.35
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1
+            ],
+            "water_table": 0.25,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.7,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    0.9,
+                    3.05,
+                    5.2
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 3.4,
+                    "h": 4.2,
+                    "sill": 0.4,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        0.75,
+                        3.6
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.6,
+                    "sill": 0.3,
+                    "hood": "segment"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.7,
+                    "sill": 0.3,
+                    "hood": "segment"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.45,
+                    "h": 4.9,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": "blank",
+              "S": "blank",
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_academy_of_design_plate"
+            ],
+            "note": "The three-storey brick front Andreas's engraving draws west of the Academy: a bay of windows under segmental hoods in two storeys by the Academy (the two bays beyond the picture's edge are reconstructed), a bracketed cornice at 15.6 m, and a panelled double door under a transom at the Academy's side of the ground storey; heights through the engraving's camera."
+          }
+        ],
+        "note": "The front at 70 Adams Street (Edwards 1871: H. A. Foster, looking-glasses and picture frames), drawn beside the Academy of Design in Andreas's engraving of it."
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_academy_of_design_plate",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "The front from Andreas's engraving through its solved camera; the bays beyond the picture's edge and the body reconstructed."
+    },
+    "wall_material": {
+      "value": "Brick",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_academy_of_design_plate"
+      ],
+      "note": "Drawn in coursed brick in the engraving.",
+      "geometry": "simplified"
+    },
+    "function": {
+      "value": "store",
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2_academy_of_design_plate"
+      ],
+      "note": "A store door on the ground storey in the engraving; 'Foster H. A. 70 Adams' among the dealers in looking-glasses and picture frames (Edwards 1871). That the front drawn is No. 70 is inferred from the numbering."
+    },
+    "built": {
+      "value": 1870,
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2_academy_of_design_plate"
+      ],
+      "note": "Standing beside the Academy of Design in Andreas's engraving of the 1870 building; its building date is not found."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_academy_of_design_plate",
+      "citation": "Wood engraving 'Academy of Design' (signed Blomgren Bros.) in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 558.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the front: storeys, bays, window heads, pilasters, shop front, balustrade, crest and statues",
+        "heights, through its solved camera against the 80-foot front Andreas gives"
+      ],
+      "what_it_does_not_supply": [
+        "the sides or back",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE FRONT AT 70 ADAMS STREET, built by T-3927 for the 1871 scene: the lower brick front that Andreas's engraving of the Academy of Design (vol. 2, p. 558) draws against the Academy's west side, on the south side of Adams Street between State and Dearborn. The Academy was Nos. 66 and 68; the next even number west, 70, is where Edwards' 1871 directory has H. A. Foster, looking-glasses and picture frames.",
+  "research_doc": "",
+  "review_required": false
+}
