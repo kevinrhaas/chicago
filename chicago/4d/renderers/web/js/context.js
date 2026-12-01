@@ -774,7 +774,7 @@ function withLandmarks(out, marks) {
     return !a ? b : !b ? a : (b.distance < a.distance ? b : a);
   };
   // What the walker and the route planner meet: the 1871 city's own index, and the landmarks.
-  const near = marks.footprints.map((f) => {
+  const near = (marks.solids ?? marks.footprints).map((f) => {
     const es = f.pts.map((p) => p[0]); const ns = f.pts.map((p) => p[1]);
     return { f, e0: Math.min(...es), e1: Math.max(...es), n0: Math.min(...ns), n1: Math.max(...ns) };
   });

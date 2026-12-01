@@ -155,6 +155,17 @@ function heightOf(terrain, doc) {
   return (e, n) => (terrain.inBounds(e, n) ? terrain.surfaceHeight(e, n) : beyond);
 }
 
+/** A `walk_parts` landmark's parts that stand over knee height, each as a plan polygon in (e, n). */
+function partSolids(L) {
+  const t = (L.bearing * Math.PI) / 180;
+  const u = [Math.sin(t), Math.cos(t)]; const v = [u[1], -u[0]];
+  const at = (x, z) => [L.e + x * v[0] + z * u[0], L.n + x * v[1] + z * u[1]];
+  return L.parts.filter((p) => p[3] + p[5] > 0.8).map(([, dx, dz, , w, , d], k) => ({
+    id: `landmark:${L.id}:${k}`, landmark: true,
+    pts: [at(dx - w / 2, dz - d / 2), at(dx + w / 2, dz - d / 2), at(dx + w / 2, dz + d / 2), at(dx - w / 2, dz + d / 2)],
+  }));
+}
+
 /** The ground of one scene as plain triangle soup: [positions, colours, ranges]. */
 function groundSoup(doc, terrain, colourOfHex, edgeM) {
   const pos = []; const col = []; const ranges = [];
@@ -331,12 +342,12 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   }
   // a straight strip of ground of one colour, in pieces that follow the ground, `off` to the
   // right of the run; pieces with a foot in the water are left out
-  const strip = (e0, n0, e1, n1, width, lift, rgb, off = 0) => {
+  const strip = (e0, n0, e1, n1, width, lift, rgb, off = 0, seg = 24) => {
     const L = Math.hypot(e1 - e0, n1 - n0);
     if (!(L > 0)) return;
     const ue = (e1 - e0) / L; const un = (n1 - n0) / L;
     const half = width / 2;
-    const k = Math.max(1, Math.ceil(L / 24));
+    const k = Math.max(1, Math.ceil(L / seg));
     for (let i = 0; i < k; i++) {
       const a = (L * i) / k; const b = (L * (i + 1)) / k;
       const P = [e0 + ue * a + un * off, n0 + un * a - ue * off]; const Q = [e0 + ue * b + un * off, n0 + un * b - ue * off];
@@ -370,6 +381,14 @@ function groundSoup(doc, terrain, colourOfHex, edgeM) {
   // the tracks: a dark strip a tie long, in pieces that follow the ground
   const track = colourOfHex(kinds.track?.hex ?? '#2f2a25');
   for (const [e0, n0, e1, n1] of doc.tracks ?? []) strip(e0, n0, e1, n1, TRACK_WIDTH_M, TRACK_LIFT_M, track);
+  // a ground's lines, last of all: a ball field's chalk (T-3888 round 5, Kevin 2026-12-01). A line
+  // a few centimetres wide laid as ground would fight the earth under it for the same pixels; laid
+  // with the ways it is drawn over it in order, and in short pieces so it keeps to the ground
+  for (const g of doc.grounds ?? []) {
+    for (const ln of g.lines ?? []) {
+      strip(ln.a[0], ln.a[1], ln.b[0], ln.b[1], ln.w, TRACK_LIFT_M, colourOfHex(kinds[ln.kind]?.hex ?? '#e9e5d8'), 0, 3);
+    }
+  }
   return { pos, col, ranges, wpos, wcol };
 }
 
@@ -598,6 +617,11 @@ export function createLandmarks({ doc, terrain, footprints = [], confidence = nu
   const out = {
     group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
+    // What the walker meets: a landmark's whole footprint, or for one marked `walk_parts` (a row of
+    // back yards, a fence with gates) each part of it that stands over knee height, so its gates
+    // and the ground between its fences can be walked (T-3888 round 5, Kevin 2026-12-01: "you cant
+    // walk through that entry way"). Its whole footprint still clears the context's stand-ins.
+    solids: kept.flatMap((L) => (L.walk_parts ? partSolids(L) : [{ id: `landmark:${L.id}`, pts: L.pts, landmark: true }])),
     // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
     // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
     clears: (doc.grounds ?? []).filter((g) => g.clears)
