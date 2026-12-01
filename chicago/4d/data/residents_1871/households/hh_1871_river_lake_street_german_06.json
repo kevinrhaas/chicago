@@ -60,7 +60,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "tug captain",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -105,12 +105,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Tug captain",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A commission house on South Water Street",
+     "value": "A tug at her quay on the main river",
      "grade": "reconstructed"
     }
    ],
@@ -121,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1834 in Mecklenburg and came to Chicago about 1865. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a commission house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1834 in Mecklenburg and came to Chicago about 1865. He lodges in a boarding house of river men near Lake Street and the river, and works as a tug captain. He is one of the crew of a tug at her quay on the main river, and lives aboard her, waiting on the tows."
     ]
    }
   },
@@ -137,14 +137,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "51-51",
-    "low": 51,
-    "high": 51,
+    "value": "42-42",
+    "low": 42,
+    "high": 42,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "sailor",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -174,7 +174,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 51",
+     "value": "About 42",
      "grade": "reconstructed"
     },
     {
@@ -189,12 +189,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Sailor",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A wholesale grocer's on South Water Street",
+     "value": "A schooner at her quay on the main river",
      "grade": "reconstructed"
     }
    ],
@@ -205,7 +205,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in Mecklenburg. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a wholesale grocer's on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1829 in Mecklenburg. He lodges in a boarding house of river men near Lake Street and the river, and works as a sailor. In the shipping season he is a hand aboard a schooner at her quay on the main river, and lives aboard her while she lies in port."
     ]
    }
   },
@@ -221,14 +221,14 @@
    ],
    "sex": "male",
    "age_band": {
-    "value": "51-51",
-    "low": 51,
-    "high": 51,
+    "value": "42-42",
+    "low": 42,
+    "high": 42,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "longshoreman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -258,7 +258,7 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 51",
+     "value": "About 42",
      "grade": "reconstructed"
     },
     {
@@ -273,12 +273,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Longshoreman",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A produce house on South Water Street",
+     "value": "A schooner at her quay on the main river",
      "grade": "reconstructed"
     }
    ],
@@ -289,7 +289,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1820 in Westphalia. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a produce house on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1829 in Westphalia. He lodges in a boarding house of river men near Lake Street and the river, and works as a longshoreman. In the shipping season he works the cargoes in and out of the vessels at the river's quays; this week, a schooner at her quay on the main river."
     ]
    }
   },
@@ -312,7 +312,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "drayman",
+    "value": "bridge tender",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -357,12 +357,12 @@
     },
     {
      "label": "Work",
-     "value": "Drayman",
+     "value": "Bridge tender",
      "grade": "reconstructed"
     },
     {
      "label": "Works at",
-     "value": "A warehouse on South Water Street",
+     "value": "The Clark Street bridge",
      "grade": "reconstructed"
     }
    ],
@@ -373,7 +373,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1821 in Mecklenburg. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1821 in Mecklenburg. He lodges in a boarding house of river men near Lake Street and the river, and works as a bridge tender. He tends the Clark Street bridge, swinging it for the vessels and the tugs, on the night watch."
     ]
    }
   },
@@ -480,7 +480,7 @@
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "freight handler",
+    "value": "drayman",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -525,7 +525,7 @@
     },
     {
      "label": "Work",
-     "value": "Freight handler",
+     "value": "Drayman",
      "grade": "reconstructed"
     },
     {
@@ -541,7 +541,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1840 in Hanover. He lodges in a boarding house of river men near Lake Street and the river, and works as a freight handler. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
+     "He was born about 1840 in Hanover. He lodges in a boarding house of river men near Lake Street and the river, and works as a drayman. He works for a warehouse on South Water Street, at the door and on the walk among the barrels, crates and drays."
     ]
    }
   },

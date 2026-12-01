@@ -48954,7 +48954,9 @@ riprap; the water tank, coal stage and platforms in all their parts.
 grounds, the yards and the Wells Street and Van Buren Street depots before 1871; an engraving or
 photograph of the Great Central Depot's train shed roof and north end; an Illinois Central engineer's
 record of the breakwater and crib work at the depot grounds (1852-1870).
-**Covers:** `great_central_depot_1871.depot_1856_1871.form.composition`, `great_central_depot_1871.depot_1856_1871.form.wall_material`
+- **The depot's footprint:** the shed's 166 ft width is the secondary accounts' (Wikipedia, read but not cited), which the 1863 stereograph's front agrees with; its 150 m length is the depot ground's in Kurz's 1866 view, and the pavilion is sized by eye off the stereograph.
+
+**Covers:** `great_central_depot_1871.depot_1856_1871.form.composition`, `great_central_depot_1871.depot_1856_1871.form.wall_material`, `great_central_depot_1871.depot_1856_1871.footprint`
 **Applies to:** `data/railway/1871_spec.json`, `data/railway/1871.json`, `tools/lay_railways_1871.py`,
 `renderers/web/js/railway.js` (its 1871 path), `renderers/web/js/railway-decks.js`,
 `data/structures/great_central_depot_1871.json`, the depot grounds' water tank, coal stage and

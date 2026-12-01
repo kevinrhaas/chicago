@@ -6201,36 +6201,36 @@
       "surface": "dirt",
       "source_pixels": [
         [
-          1287.8,
-          1309.0
+          1287.769,
+          1309.012
         ],
         [
-          1317.8,
-          1310.3
+          1317.839,
+          1310.339
         ],
         [
-          1349.0,
-          1309.3
+          1349.049,
+          1309.253
         ],
         [
-          1422.7,
-          1309.1
+          1422.706,
+          1309.06
         ],
         [
-          1464.6,
-          1285.0
+          1464.557,
+          1285.041
         ],
         [
-          1479.3,
-          1281.1
+          1479.306,
+          1281.147
         ],
         [
-          1503.9,
-          1280.7
+          1503.86,
+          1280.668
         ],
         [
-          1533.6,
-          1280.1
+          1533.62,
+          1280.093
         ]
       ],
       "sources": [
@@ -6241,7 +6241,7 @@
       "grade": "inferred",
       "liberties": "L-1871-north-water-street. The course is read from the 1870 map; the line is held at least 9 m north of the 1871 context's own north bank (its river is drawn wider than the map's) and clear of the McCormick works' massing, so east of State it stands up to about 30 m north of the printed diagonal. Width, walks and surface are the city's common street reconstruction.",
       "projection": "mitchell_1870_affine_28fit_8check",
-      "raster_reading_note": "Read on the 1870 raster at six times its scale (x 1190-1510, y 1250-1380): the street lettered 'Water' runs straight along the north bank one block south of Kinzie at raster y 1305-1308 from the North Branch to State Street, with the river lots between it and the river lettered 'Elevator' (Andreas vol. 2 pp. 333, 374 put the Adams Mills and the Galena Elevator between the river and North Water Street), then turns north-east along the bend past Rush Street towards the point where today's East North Water Street begins. West of Wells Street the North-Western's depot yard holds the line, so the street is laid from Wells eastward. The North-Western's track runs in the street (Andreas vol. 2 p. 374, 'on the Galena & Chicago Union Railroad track'). Points are the drawn line's centre, moved onto dry ground as the liberty says.",
+      "raster_reading_note": "Read on the 1870 raster at six times its scale (x 1190-1510, y 1250-1380): the street lettered 'Water' runs straight along the north bank one block south of Kinzie at raster y 1305-1308 from the North Branch to State Street, with the river lots between it and the river lettered 'Elevator' (Andreas vol. 2 pp. 333, 374 put the Adams Mills and the Galena Elevator between the river and North Water Street), then turns north-east along the bend past Rush Street towards the point where today's East North Water Street begins. West of Wells Street the North-Western's depot yard holds the line, so the street is laid from Wells eastward. The North-Western's track runs in the street (Andreas vol. 2 p. 374, 'on the Galena & Chicago Union Railroad track'). Points are the drawn line's centre, moved onto dry ground as the liberty says. Its source pixels are those points read back through the map fit, to a thousandth of a pixel (within 0.05 px of the reading).",
       "overlay": "T-3947",
       "through_core": true
     }
