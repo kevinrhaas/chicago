@@ -48474,3 +48474,12 @@ a conical hood.
 **How to resolve:** nothing to resolve in the sources; it is a rendering of the accounts' light.
 **Ticket:** T-3869.
 **Recorded:** 2026-11-29.
+
+### L-skirt-tools-3553 — How a woman in a full skirt holds her tools
+
+**Decision:** Nothing she carries or works with passes through her skirt. Walking, she carries a broom, hoe or rake on her shoulder (the hand before it, the head behind and above), a pestle stood up over it, a long ladle or a stave upright before her, and a brush, a bowl or other small thing in her hand before her at the waist; a pail hangs out from her side as far as it must. At work the broom, hoe or rake head goes out along the ground until the handle clears the cloth, and a tool held in the fist turns out from it; sat on the ground, the bowl, the sewing and the stave are held up over the lap; at the kettle she stands bent over it and stirs with a long-handled hearth ladle instead of crouching into her skirt.
+**What is attested:** women carrying a hoe or rake over the shoulder to and from the fields, and a broom, in period drawings and photographs; long-handled iron ladles for open-fire cooking.
+**What is reconstructed:** every hold's exact place and angle, the clearance kept from the cloth (2.5 cm), and the standing cook's pose and the ladle's length (0.7 m).
+**How to resolve:** a photograph of a woman of the period at one of these tasks in a full skirt.
+**Ticket:** T-3553.
+**Recorded:** 2026-11-30.

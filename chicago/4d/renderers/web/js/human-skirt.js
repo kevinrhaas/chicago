@@ -82,6 +82,7 @@ export const N_PANELS = 8;     // panels round the body
 const RAYS = 48;               // azimuths the legs are measured on
 const ROWS = 30;               // heights of the cloth's rest profile
 export const MARGIN_M = 0.016; // the cloth kept off the leg
+export const DEPTH_UNDER_M = 0.12; // T-3553: under the hem, down to the ground, still under the skirt (`depth`)
 const HANG = 0.6;              // share of the pelvis's tilt the bell takes out (it hangs)
 const SWING_MAX = 25 * DEG;    // the most pelvis tilt the hang answers
 const T_HIPS = 0.2;            // share of the length (waist to hem) over which pelvis gives way to the panels
@@ -402,6 +403,16 @@ function makeBinding(scene) {
   const rMean = new Float32Array(cells).fill(NaN);
   for (let c = 0; c < cells; c++) { if (rN[c]) rMean[c] = rSum[c] / rN[c]; if (rMin[c] === Infinity) rMin[c] = NaN; }
   fillGrid(rMin); fillGrid(rMean);
+  // T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated
+  // through their dresses"): the cloth's OUTER surface, every hanging and sewn-on layer of it (an
+  // apron over the skirt, a bodice's edge), which a tool in the hand must keep outside (`depth`).
+  const rOut = new Float32Array(cells).fill(NaN);
+  for (const H of meshes) for (let i = 0; i < H.n; i++) {
+    const c = cellOf(H, i); if (c < 0) continue;
+    const r = Math.hypot(H.F[i * 3], H.F[i * 3 + 2]);
+    if (!(rOut[c] >= r)) rOut[c] = r;
+  }
+  fillGrid(rOut);
   const rowAt = (y) => clamp((y - yHem) / dy, 0, ROWS - 1);
   const look = (grid, j, y) => { const f = rowAt(y), i0 = Math.min(ROWS - 2, Math.floor(f)), a = f - i0; return grid[i0 * RAYS + j] * (1 - a) + grid[(i0 + 1) * RAYS + j] * a; };
   const lookAngle = (grid, theta, y) => { const f = ((theta / TAU) * RAYS % RAYS + RAYS) % RAYS, j0 = Math.floor(f) % RAYS, a = f - Math.floor(f); return look(grid, j0, y) * (1 - a) + look(grid, (j0 + 1) % RAYS, y) * a; };
@@ -488,7 +499,7 @@ function makeBinding(scene) {
   }
   const binding = {
     scene, pelvis, restS, hang, waist, hem, own, bones: { thigh: {}, calf: {}, foot: {}, ball: {} },
-    O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, girth,
+    O, U, Lf, Fw, Wc, P, Q, H, dir, yTop, yHem, yMid, len, tMid, tA, tB0, tB1, wA, wB, allow, rMin, rMean, rOut, girth,
     rayK, rayGain, raySin, rayCos, rowAllow, pelvisBindQ, upParent, hasParent: parentIdx !== undefined, lod: scene.userData?.chicago4d_human?.lod ?? null,
     mode: 'bell', freed: false, shift: closed && !coat && !close ? SHIFT : 0,
     spread: coat ? COAT.spread : close ? CLOSE.spread : SPREAD, flare: coat ? COAT.flare : close ? CLOSE.flare : FLARE,
@@ -1052,10 +1063,51 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
     unbind(b);
   }
 
+  /**
+   * T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated
+   * through their dresses"): how far the world point `p` is inside the hanging cloth, in world
+   * metres (above 0: inside; below: that far clear), and the way out of it, level in the world,
+   * into `out`. Measured against the cloth's outer surface as drawn (every layer of it, the apron
+   * over the skirt), hung from the bell's own hang (so a body bent over its work leaves the skirt
+   * hanging), and held out as far as the panels hold it now (a leg pushing it on the walk). Below
+   * the hem down to the ground the hem's own round counts: what is under a skirt is out of sight.
+   * Null over the waist, far under the hem, seated (the asset's own lap) or with no bell.
+   */
+  function depth(p, out = null) {
+    const b = cur;
+    if (!b || mode !== 'bell') return null;
+    b.hang.updateWorldMatrix(true, false);
+    mT.copy(b.hang.matrixWorld).invert();
+    tmp.copy(p).applyMatrix4(mT).add(b.Wc);
+    toFrame(b, tmp, f3);
+    const y = f3[1];
+    if (y > b.yTop || y < b.yHem - DEPTH_UNDER_M) return null;
+    const theta = Math.atan2(f3[0], f3[2]);
+    const fj = ((theta / TAU) * RAYS % RAYS + RAYS) % RAYS, j0 = Math.floor(fj) % RAYS, j1 = (j0 + 1) % RAYS, a = fj - Math.floor(fj);
+    const f = clamp((y - b.yHem) / (b.len / (ROWS - 1)), 0, ROWS - 1), i0 = Math.min(ROWS - 2, Math.floor(f)), fa = f - i0;
+    const g = b.rOut, at = (i, j) => g[i * RAYS + j];
+    let R = (at(i0, j0) * (1 - fa) + at(i0 + 1, j0) * fa) * (1 - a) + (at(i0, j1) * (1 - fa) + at(i0 + 1, j1) * fa) * a;
+    // The panels' own displacement out along this ray (the knee's above the knee, the hem's below).
+    const sn = Math.sin(theta), cs = Math.cos(theta);
+    const k0 = b.rayK[j0 * 2], k1 = b.rayK[j0 * 2 + 1];
+    const tt = (b.yTop - y) / b.len;
+    const along = (o) => Math.max(0, X[o] * sn + X[o + 1] * cs);
+    const knee = Math.min(1, tt / b.tMid), hem = clamp((tt - b.tMid) / (1 - b.tMid), 0, 1);
+    const push = (k) => (hem > 0 ? along(k * 4) * (1 - hem) + along(k * 4 + 2) * hem : along(k * 4) * knee);
+    R += Math.max(push(k0), push(k1));
+    const scale = tmp2.setFromMatrixColumn(b.hang.matrixWorld, 0).length() || 1;
+    if (out) {
+      out.copy(b.Lf).multiplyScalar(sn).addScaledVector(b.Fw, cs).transformDirection(b.hang.matrixWorld);
+      out.y = 0;
+      if (out.lengthSq() < 1e-9) out.set(1, 0, 0); else out.normalize();
+    }
+    return (R - Math.hypot(f3[0], f3[2])) * scale;
+  }
+
   const beyond = (sc) => Number.isFinite(sc?.userData?.chicago4d_human?.lod) && sc.userData.chicago4d_human.lod > maxLod;
   if (!bind(scene) && !beyond(scene)) return null;
   return {
-    bind, apply, snapshot, release,
+    bind, apply, snapshot, release, depth,
     /** Put the drawn body back as the asset draws it and stop. */
     dispose() { if (cur) release(cur.scene); },
     get bound() { return !!cur; },

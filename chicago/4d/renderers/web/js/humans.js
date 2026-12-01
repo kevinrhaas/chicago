@@ -34,8 +34,8 @@ import * as THREE from 'three';
 import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
-import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, CARRY_HOLDS } from './human-tasks.js';
-import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS } from './task-props.js';
+import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
+import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanGait } from './human-gait.js';
 import { createHumanSkirt } from './human-skirt.js';
@@ -169,8 +169,30 @@ const TASK_V = new THREE.Vector3(), TASK_V2 = new THREE.Vector3(), TASK_V3 = new
 const HAUL_V = new THREE.Vector3(), SCALE_V = new THREE.Vector3();
 /** T-3553: where a long tool's head and upper hand start from as the work is taken up from the carry. */
 const LINE_FROM = Object.freeze({ l: { head: [-0.3, 0.16, 0.16], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.2, 0.2, 0.3], at: [0.08, -0.4, 0.1] } });
+// T-3553: in a full skirt the head is taken up from out past her hem on the right, not from beside her foot under it.
+const LINE_FROM_SKIRT = Object.freeze({ l: { head: [-0.72, 0.22, 0.3], at: [-0.12, -0.36, 0.14] }, r: { head: [-0.66, 0.26, 0.42], at: [0.08, -0.4, 0.1] } });
 const TASK_LC = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
+// T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated through
+// their dresses"): what is in the hands is kept outside the hanging cloth (human-skirt.js `depth`)
+// by SKIRT_CLEAR_M. A push it needs comes at once; one it no longer needs is let go at
+// SKIRT_LET_GO a second (metres, or radians for a tool turned about the fist), down to
+// SKIRT_KEEP_M off the cloth, so the tool rests against the skirt instead of hunting.
+export const SKIRT_CLEAR_M = 0.025;
+const SKIRT_KEEP_M = 0.012, SKIRT_LET_GO = 0.6;
+// The most each push goes: a long tool's head out along the ground, a pail or a box out from the
+// body, a tool in one fist turned about it.
+const SKIRT_MAX = Object.freeze({ head: 0.45, top: 0.2, hand: 0.25, pail: 0.42, haul: 0.3, turn: 0.75 });
+const CLOTH_P = new THREE.Vector3(), CLOTH_P2 = new THREE.Vector3(), CLOTH_OUT = new THREE.Vector3(), CLOTH_V = new THREE.Vector3(), CLOTH_BEST = new THREE.Vector3(),
+  CLOTH_DIR = new THREE.Vector3(), CLOTH_AX = new THREE.Vector3(), CLOTH_Q = new THREE.Quaternion(),
+  CLOTH_M = new THREE.Matrix4(), CLOTH_M2 = new THREE.Matrix4();
+/** A push `cur` to what this frame's measure (`need` more, or less where negative; -Infinity: nothing near) asks, eased out. */
+function easePush(cur, need, dt, max) {
+  let want = need === -Infinity ? 0 : cur + need + (need < 0 ? SKIRT_KEEP_M : 0);
+  want = Math.min(max, Math.max(0, want));
+  return want >= cur ? want : Math.max(want, cur - SKIRT_LET_GO * Math.max(0, dt));
+}
 const TASK_LW = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
+const TASK_LT = { origin: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 /** A number in [0, 1) of a string, fixed (FNV-1a). */
 const seeded = (key) => { let h = 2166136261 >>> 0; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h / 4294967296; };
 const BLINK = ['eyeBlinkLeft', 'eyeBlinkRight'];
@@ -677,7 +699,7 @@ export class HumanActor {
     if (this.indoors) return;
     const h = s.haul;
     const opts = T?.haul ? { u: h?.phase ? h.phase.t / h.phase.len : 0, low: h?.phase?.low ?? 0.6 } : {};
-    const pose = T ? taskPose(s.kind, s.t, s.own, this.life?.dims ?? undefined, opts) : null;
+    const pose = T ? taskPose(s.kind, s.t, s.own, this.life?.dims ?? undefined, { ...opts, skirt: !!this.dressed }) : null;
     s.pose = pose;
     if (pose?.body && s.w > 0 && (!this.posture || this.posture.task)) {
       const w = s.w * s.w * (3 - 2 * s.w);
@@ -734,7 +756,7 @@ export class HumanActor {
     const len = T.cycle * (0.8 + 0.12 * s.own.tempo);
     if (kind === 'pail') { h.phase = { mode: 'dip', t: 0, len, low: 0 }; return; }
     const spec = HAUL[kind];
-    const ahead = this.spotPoint(0, 0, 0.66, HAUL_V);
+    const ahead = this.spotPoint(0, 0, this.pileAhead(spec), HAUL_V);
     let p = (s.piles ?? []).find((q) => Math.hypot(q.e - ahead.x, q.n + ahead.z) < 1.3) ?? null;
     const begin = (n) => {
       const pile = createPile(kind);
@@ -770,7 +792,8 @@ export class HumanActor {
     const spec = HAUL[T.haul];
     const k = this.scaleK ?? 1;
     const hip = (this.life?.dims?.hipY ?? 0.94) * k;
-    const hold = this.spotPoint(spec.hold[0], 0, spec.hold[2] * k, new THREE.Vector3());
+    const hp = s.haulPush;
+    const hold = this.spotPoint(spec.hold[0] + (hp?.m > 0 ? hp.x * hp.m : 0), 0, spec.hold[2] * k + (hp?.m > 0 ? hp.z * hp.m : 0), new THREE.Vector3());
     hold.y += hip + spec.hold[1] * k;
     const yawHold = headingToYaw((this.heading ?? 0) % 360);
     if (!h.phase) return h.load ? { pos: hold, yaw: yawHold, w: 1 } : null;
@@ -798,23 +821,37 @@ export class HumanActor {
     if (keys?.line) {
       // Taken up from the carry: the head brought from beside the foot to where the work puts it and
       // the upper hand from the carry to its place, both hands on the handle all the while.
-      const e = at * at * (3 - 2 * at), from = LINE_FROM[keys.line.top] ?? LINE_FROM.l;
-      const [x, y, z] = keys.line.head.map((v, i) => from.head[i] + (v - from.head[i]) * e);
+      const e = at * at * (3 - 2 * at), fromSet = this.dressed ? LINE_FROM_SKIRT : LINE_FROM, from = fromSet[keys.line.top] ?? fromSet.l;
+      let [x, y, z] = keys.line.head.map((v, i) => from.head[i] + (v - from.head[i]) * e);
+      // Out along the ground as far as it has to be for the handle to clear the skirt (placeTaskThings).
+      const lp = s.linePush;
+      if (lp?.m > 0) { x += lp.x * lp.m * e; z += lp.z * lp.m * e; }
       const tool = T.tool?.r ?? T.tool?.l;
-      out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e), tool, spec: LONG_TOOLS[tool], frame: lineFrame,
+      const tp = s.topPush, tk = tp?.m > 0 ? tp.m * e : 0;
+      out.line = { ...keys.line, at: keys.line.at.map((v, i) => from.at[i] + (v - from.at[i]) * e + (i === 0 ? tp?.x ?? 0 : i === 2 ? tp?.z ?? 0 : 0) * tk), tool, spec: LONG_TOOLS[tool], frame: lineFrame,
         headAt: this.spotPoint(x, y, z, s.headAt ??= new THREE.Vector3()) };
       out.w = Math.min(1, at * 5);
     } else if (keys && (keys.r || keys.l)) Object.assign(out, keys, { w: at });
     // The hold a tool is carried in, where the work is not being done.
-    const carry = walkHands(s.kind);
+    let carry = walkHands(s.kind, { skirt: !!this.dressed });
+    // A pail held out from the skirt as far as it has to be (placeTaskThings).
+    const pp = T.haul === 'pail' ? s.pailPush : null;
+    if (carry?.r && pp?.m > 0) {
+      // The arm swung out from the shoulder like a pendulum, its length kept: the fist rises as it goes out.
+      const [ax, ay, az] = carry.r.at, x = ax + pp.x * pp.m, z = az + pp.z * pp.m;
+      const y = -Math.sqrt(Math.max(0.04, ax * ax + ay * ay + az * az - x * x - z * z));
+      carry = { ...carry, r: { ...carry.r, at: [x, y, z] } };
+    }
     if (carry && !T.haul) { out.hold = carry; out.holdW = 1 - (keys?.line ? out.w : at); }
     if (T.haul === 'pail') {
       out.hold = carry; out.holdW = 1;
       const ph = s.haul?.phase;
       if (ph) {
         const depth = haulDepth(ph.t / ph.len);
-        const hang = s.pailHang ?? this.spotPoint(-0.24, 0.62, 0.06);
-        const down = this.spotPoint(-0.26, 0.44, 0.42);
+        // Held out from the skirt, the pail comes back up to where the hold puts the fist (the push may
+        // have grown since it was last in the hand), not to where the fist was.
+        const hang = (pp?.m > 0 && carry?.r && this.holdPoint(carry.r.at)) || s.pailHang || this.spotPoint(-0.24, 0.62, 0.06);
+        const down = this.spotPoint(-0.26 + (pp?.m > 0 ? pp.x * pp.m : 0), 0.44, 0.42 + (pp?.m > 0 ? pp.z * pp.m : 0));
         const pos = hang.clone().lerp(down, depth);
         const left = this.spotPoint(1, 0, 0).sub(this.spotPoint(0, 0, 0)).setY(0).normalize();
         const fwd = new THREE.Vector3(0, 1, 0).cross(left).negate().normalize();
@@ -823,6 +860,14 @@ export class HumanActor {
         out.worldW = Math.min(1, depth * 3);
         s.pailAt = pos;
       } else s.pailAt = null;
+    }
+    // A hand pushed out from the skirt (keepToolOut: what it holds is too near the cloth for turning to clear).
+    for (const side of ['r', 'l']) {
+      const hpush = s.tilt?.[side]?.push;
+      if (!(hpush?.m > 0)) continue;
+      const shift = (key) => (key?.at ? { ...key, at: [key.at[0] + hpush.x * hpush.m, key.at[1], key.at[2] + hpush.z * hpush.m] } : key);
+      if (out.hold?.[side]) out.hold = { ...out.hold, [side]: shift(out.hold[side]) };
+      if (out[side]?.at) out[side] = shift(out[side]);
     }
     const hp = this.haulPlace();
     s.haulAt = hp;
@@ -863,6 +908,191 @@ export class HumanActor {
     return { pos: f.pos, a: a.clone(), p: p.clone(), f: fz.clone().normalize(), scale: f.scale };
   }
 
+  /** T-3553: where a right-hand hold's fist (`at`, metres from the right shoulder in the figure's frame) is in the world. */
+  holdPoint(at) {
+    const b = this.body?.scene;
+    if (!b) return null;
+    const sh = (this.upperArmR?.scene === b ? this.upperArmR : (this.upperArmR = { scene: b, bone: b.getObjectByName('upperarm_r') })).bone;
+    if (!sh) return null;
+    sh.updateWorldMatrix(true, false);
+    const k = this.scaleK ?? 1, o = this.spotPoint(0, 0, 0, CLOTH_V);
+    const p = this.spotPoint(at[0] * k, 0, at[2] * k, new THREE.Vector3()).sub(o).setY(at[1] * k);
+    return p.add(CLOTH_AX.setFromMatrixPosition(sh.matrixWorld));
+  }
+
+  /**
+   * T-3553 (the owner, 2026-11-30: "in 1904 i saw people holding brooms and they penetrated
+   * through their dresses"): each point of the placed thing `g` (task-props.js toolSamples of
+   * `kind`) the hanging cloth is round, to `fn(p, d, out)`: its world place, how far it is inside
+   * the cloth less SKIRT_CLEAR_M (above 0: too near or in), and the way out, level. False where the
+   * figure has no bell (trousers, seated) or the thing has no points.
+   */
+  clothDepths(g, kind, fn) {
+    const sk = this.skirt;
+    if (!sk?.bound || typeof sk.depth !== 'function' || !g) return false;
+    const pts = toolSamples(kind);
+    if (!pts?.length) return false;
+    g.updateWorldMatrix(true, false);
+    const clear = SKIRT_CLEAR_M * (this.scaleK ?? 1);
+    let any = false;
+    for (let i = 0; i < pts.length; i += 3) {
+      CLOTH_P.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(g.matrixWorld);
+      const d = sk.depth(CLOTH_P, CLOTH_OUT);
+      if (d === null) continue;
+      any = true;
+      fn(CLOTH_P, d + clear, CLOTH_OUT);
+    }
+    return any;
+  }
+
+  /** T-3553: a level world direction in the figure's own frame at its spot ([left, ahead]). */
+  figureDir(w) {
+    const h = (this.heading ?? 0) * (Math.PI / 180), e = w.x, n = -w.z;
+    const x = -Math.cos(h) * e + Math.sin(h) * n, z = Math.sin(h) * e + Math.cos(h) * n, m = Math.hypot(x, z) || 1;
+    return [x / m, z / m];
+  }
+
+  /** T-3553: turn the placed `g` about the world point `pivot` by `angle` about the world `axis`. */
+  turnAbout(g, pivot, axis, angle) {
+    if (!(Math.abs(angle) > 1e-6) || !g.parent) return;
+    g.updateWorldMatrix(true, false);
+    CLOTH_M.copy(g.matrixWorld);
+    CLOTH_M.elements[12] -= pivot.x; CLOTH_M.elements[13] -= pivot.y; CLOTH_M.elements[14] -= pivot.z;
+    CLOTH_M.premultiply(CLOTH_M2.makeRotationFromQuaternion(CLOTH_Q.setFromAxisAngle(axis, angle)));
+    CLOTH_M.elements[12] += pivot.x; CLOTH_M.elements[13] += pivot.y; CLOTH_M.elements[14] += pivot.z;
+    g.parent.updateWorldMatrix(true, false);
+    CLOTH_M.premultiply(CLOTH_M2.copy(g.parent.matrixWorld).invert());
+    CLOTH_M.decompose(g.position, g.quaternion, g.scale);
+    g.updateMatrixWorld(true);
+  }
+
+  /**
+   * T-3553: a thing in one fist (a carried broom, a brush, a pestle) turned about the fist, its far
+   * end out, as far as it has to be to clear the skirt: what the hand does with a stick it walks
+   * with beside a skirt. The turn is kept (`taskState.tilt`) and let go as it is no longer needed.
+   */
+  keepToolOut(side, g, kind, pivot, dt) {
+    const s = this.taskState;
+    const st = ((s.tilt ??= {})[side] ??= { a: 0, axis: new THREE.Vector3(1, 0, 0), push: { m: 0, x: 0, z: 0 } });
+    if (!this.skirt?.bound) { st.a = 0; st.push.m = 0; return; }
+    if (this.skirt.mode !== 'bell') {
+      // Sat or knelt, the skirt on the legs and the hands at the work: what the walk needed is let go.
+      const let_ = SKIRT_LET_GO * Math.max(0, dt);
+      st.a = Math.max(0, st.a - let_ * 2); st.push.m = Math.max(0, st.push.m - let_);
+      if (st.a > 0) this.turnAbout(g, pivot, st.axis, st.a);
+      return;
+    }
+    if (st.a > 0) this.turnAbout(g, pivot, st.axis, st.a);
+    let need = -Infinity, near = -Infinity;
+    const any = this.clothDepths(g, kind, (p, d, out) => {
+      const lever = CLOTH_V.copy(p).sub(pivot).length();
+      // By the fist (a brush, a ladle's handle, the hand itself): turning hardly moves it, so the
+      // hand goes out instead (taskHands).
+      if (lever < 0.22) { if (d > near) { near = d; CLOTH_P2.copy(out); } }
+      if (lever < 0.08) return;
+      const n = d / lever;
+      if (n > need) { need = n; CLOTH_BEST.copy(CLOTH_V); CLOTH_DIR.copy(out); }
+    });
+    if (!any) { need = -Infinity; near = -Infinity; }
+    if (near > 0) { const [x, z] = this.figureDir(CLOTH_P2); st.push.x = x; st.push.z = z; }
+    st.push.m = easePush(st.push.m, near, dt, SKIRT_MAX.hand);
+    if (need > 0) {
+      CLOTH_AX.crossVectors(CLOTH_BEST, CLOTH_DIR);
+      if (CLOTH_AX.lengthSq() > 1e-8) { CLOTH_AX.normalize(); st.axis.lerp(CLOTH_AX, st.a > 0 ? 0.25 : 1).normalize(); }
+    }
+    const next = easePush(st.a, need, dt, SKIRT_MAX.turn);
+    // Contact is never late: what it needs now, it gets this frame.
+    if (next > st.a) this.turnAbout(g, pivot, st.axis, next - st.a);
+    st.a = next;
+  }
+
+  /**
+   * T-3553: a long tool at its work (a broom, a hoe, a rake: its head on the ground, the hands on
+   * the handle) clears the skirt by its head going out along the ground, away from the body, as
+   * far as the handle needs: a woman sweeping in a full skirt sweeps out from her hem, not through
+   * it. Measured here on the tool as laid; taskHands puts the head out (`taskState.linePush`).
+   */
+  keepLineOut(g, kind, head, top, dt) {
+    const s = this.taskState;
+    const lp = (s.linePush ??= { m: 0, x: 0, z: 0 });
+    const tp = (s.topPush ??= { m: 0, x: 0, z: 0 });
+    if (!this.skirt?.bound) { lp.m = 0; tp.m = 0; return; }
+    if (this.skirt.mode !== 'bell') return;
+    CLOTH_AX.copy(top).sub(head);
+    const len2 = CLOTH_AX.lengthSq() || 1;
+    let need = -Infinity, dir = null, needTop = -Infinity;
+    const any = this.clothDepths(g, kind, (p, d, out) => {
+      // How much of the head's move reaches this point: all of it at the head, none at the upper fist.
+      const t = CLOTH_V.copy(p).sub(head).dot(CLOTH_AX) / len2;
+      if (t > 0.85) {
+        // By the upper fist and the handle's end past it (a hoe's end beside the hip): the upper
+        // hand goes out instead, and the end with it.
+        if (d > needTop) { needTop = d; CLOTH_BEST.copy(out); }
+        return;
+      }
+      const lever = Math.max(0.3, 1 - Math.max(0, t));
+      const n = d / lever;
+      if (n > need) { need = n; CLOTH_DIR.copy(out); dir = CLOTH_DIR; }
+    });
+    if (!any) { need = -Infinity; needTop = -Infinity; }
+    if (needTop > 0) { const [x, z] = this.figureDir(CLOTH_BEST); tp.x = x; tp.z = z; }
+    tp.m = easePush(tp.m, needTop, dt, SKIRT_MAX.top);
+    // Out along the ground the way out from under the hem at the head itself, else the deepest point's.
+    const atHead = this.skirt.depth(head, CLOTH_OUT);
+    if (atHead !== null) dir = CLOTH_OUT;
+    if (dir && need > 0) { const [x, z] = this.figureDir(dir); lp.x = x; lp.z = z; }
+    lp.m = easePush(lp.m, need, dt, SKIRT_MAX.head);
+  }
+
+  /** T-3553: a long tool's head let in again while it is carried. */
+  relaxLinePush(dt) {
+    for (const p of [this.taskState?.linePush, this.taskState?.topPush]) if (p?.m > 0) p.m = Math.max(0, p.m - SKIRT_LET_GO * Math.max(0, dt));
+  }
+
+  /**
+   * T-3553: a thing held out before or beside the body (a pail by its bail, a box between the
+   * hands) clears the skirt by being held further out, the arms going with it: the whole thing
+   * moves, so each point needs what it is in. The move is kept as `taskState[key]` ({ m, x, z }:
+   * metres, the way out in the figure's frame) for taskHands and haulPlace to put the hands out.
+   */
+  keepThingOut(g, kind, key, max, dt) {
+    const s = this.taskState;
+    const st = (s[key] ??= { m: 0, x: 0, z: 0 });
+    if (!this.skirt?.bound) { st.m = 0; return; }
+    // Stooped to set it down, the skirt goes with the legs (human-skirt.js): the push is kept as it was.
+    if (this.skirt.mode !== 'bell') return;
+    let need = -Infinity;
+    const any = this.clothDepths(g, kind, (p, d, out) => { if (d > need) { need = d; CLOTH_DIR.copy(out); } });
+    if (!any) need = -Infinity;
+    if (need > 0) {
+      const [x, z] = this.figureDir(CLOTH_DIR);
+      // The way out eased round, so a box held before the body is not thrown from side to side.
+      const w = st.m > 0 ? 0.3 : 1, nx = st.x + (x - st.x) * w, nz = st.z + (z - st.z) * w, m = Math.hypot(nx, nz) || 1;
+      st.x = nx / m; st.z = nz / m;
+    }
+    st.m = easePush(st.m, need, dt, max);
+  }
+
+  /**
+   * T-3553: how far ahead of the spot a new pile of `spec` (task-props.js HAUL) is begun: 0.66 m,
+   * or as much further as keeps its lowest one clear of the worker's skirt.
+   */
+  pileAhead(spec) {
+    let z = 0.66;
+    const sk = this.skirt;
+    if (!sk?.bound || typeof sk.depth !== 'function') return z;
+    const [w, h, d] = spec.size, clear = SKIRT_CLEAR_M + 0.02;
+    const inside = () => {
+      for (const x of [-w / 2, 0, w / 2]) for (const y of [0.02, h / 2, h]) {
+        const q = sk.depth(this.spotPoint(x, y, z - d / 2, CLOTH_P));
+        if (q !== null && q + clear > 0) return true;
+      }
+      return false;
+    };
+    while (z < 1.2 && inside()) z += 0.04;
+    return z;
+  }
+
   /** T-3553: after the arms, the tools into the hands that hold them and the ground things before the worker. */
   placeTaskThings(dt = 0) {
     const s = this.taskState;
@@ -873,7 +1103,7 @@ export class HumanActor {
     const hands = this.taskHands();
     const line = this.actions?.taskLine ?? null;
     for (const side of ['r', 'l']) {
-      const kind = T.tool?.[side];
+      const kind = (this.dressed && T.skirt?.tool?.[side]) || T.tool?.[side];
       if (!kind || (T.haul && T.haul !== 'pail')) continue;
       let g = s.tools[side];
       if (!g && shown) { g = s.tools[side] = createTaskThing(kind); if (g) parent.add(g); }
@@ -883,7 +1113,7 @@ export class HumanActor {
       const f = this.actions?.gripFrame?.(side);
       if (!f) continue;   // the body between levels: the tool stays where it was, and is not hidden
       const k = f.scale || 1;
-      const hold = CARRY_HOLDS[kind];
+      const hold = carryHold(kind, { skirt: !!this.dressed });
       if (LONG_TOOLS[kind]) {
         // Carried: up from the fist, held `slide` up the handle from the head.
         const c = this.taskGrip(f, side, { ...hands, w: 0, holdW: 1 });
@@ -896,18 +1126,36 @@ export class HumanActor {
           if (worked) {
             const e = wk * wk * (3 - 2 * wk);
             placeLine(g, worked);
-            if (e < 0.999) {
+            if (e < 0.999 && this.dressed && hold !== CARRY_HOLDS[kind]) {
+              // T-3553: taken down off the shoulder to the work (or up to it): the head comes round
+              // out from the body on its way, never through her, both ends eased between the two.
+              const hc = TASK_V3.copy(carried.origin), tc = CLOTH_P.copy(carried.origin).addScaledVector(carried.y, k);
+              const head = hc.lerp(worked.origin, e), top = tc.lerp(TASK_V.copy(worked.origin).addScaledVector(worked.y, k), e);
+              const o = this.spotPoint(0, 0, 0, CLOTH_V);
+              CLOTH_AX.set(head.x - o.x, 0, head.z - o.z);
+              if (CLOTH_AX.lengthSq() < 1e-6) this.spotPoint(-1, 0, 0, CLOTH_AX).sub(o).setY(0);
+              head.addScaledVector(CLOTH_AX.normalize(), 0.45 * k * Math.sin(Math.PI * e));
+              placeLine(g, lineFrame(null, head, top, k, TASK_LT));
+              this.keepToolOut(side, g, kind, f.pos, dt);
+            } else if (e < 0.999) {
               // Eased from the carry to the work: between the two placings.
               const pw = TASK_V.copy(g.position), qw = TASK_Q2.copy(g.quaternion);
               placeLine(g, carried);
               g.position.lerp(pw, e);
               g.quaternion.slerp(qw, e);
+              this.keepToolOut(side, g, kind, c.pos, dt);
+            } else {
+              // At the work: the head goes out along the ground until the handle clears the skirt.
+              if (s.tilt?.[side]) s.tilt[side].a = 0;
+              this.keepLineOut(g, kind, line.head, top.pos, dt);
             }
             this.flexBroom(g, worked, dt);
             continue;
           }
         }
         placeLine(g, carried);
+        this.keepToolOut(side, g, kind, c.pos, dt);
+        this.relaxLinePush(dt);
         this.flexBroom(g, null, dt);
         continue;
       }
@@ -917,11 +1165,14 @@ export class HumanActor {
         const o = this.spotPoint(0, 0, 0);
         placeTool(g, { pos: s.pailAt ?? f.pos, a: TASK_A.set(0, 1, 0), f: this.spotPoint(0, 0, 1).sub(o).setY(0).normalize(),
           p: this.spotPoint(1, 0, 0).sub(o).setY(0).normalize(), scale: k });
+        // Held out from the skirt: the arm goes out as far as the pail has to (taskHands).
+        this.keepThingOut(g, kind, 'pailPush', SKIRT_MAX.pail, dt);
         continue;
       }
       const grip = this.taskGrip(f, side, hands);
       const slide = hold && (hands?.holdW ?? 0) > 0 ? hold.slide * (hands.holdW ?? 0) : 0;
       placeTool(g, slide ? { ...grip, pos: grip.pos.clone().addScaledVector(grip.a, -slide * k) } : grip);
+      this.keepToolOut(side, g, kind, grip.pos, dt);
     }
     // A hauled thing: between the hands, or on its way to or from the pile.
     if (T.haul && T.haul !== 'pail') {
@@ -936,10 +1187,12 @@ export class HumanActor {
           parent.worldToLocal(s.item.position);
           s.item.rotation.set(0, hp.yaw, 0);
           s.item.scale.setScalar(this.scaleK ?? 1);
+          // Held out before the skirt as far as it has to be (haulPlace).
+          this.keepThingOut(s.item, T.tool.r, 'haulPush', SKIRT_MAX.haul, dt);
         }
       }
     }
-    (T.props ?? []).forEach(([kind, fwd, out, turn], i) => {
+    ((this.dressed && T.skirt?.props) || T.props || []).forEach(([kind, fwd, out, turn], i) => {
       let g = s.props[i];
       if (!g && shown) { g = s.props[i] = createTaskThing(kind, { ground: true }); if (g) parent.add(g); }
       if (!g) return;
@@ -1188,6 +1441,7 @@ export class HumanActor {
     // A later woman's assembly says `"skirt": true` there itself (T-3447).
     const wardrobe = next.scene.userData?.chicago4d_human?.wardrobe_assembly_json ?? '';
     const dressed = /adult_dress_v1|"skirt":\s*true/.test(wardrobe);
+    this.dressed = dressed;
     // T-3481: a dress that carries something by the hand (a basket) names the hold there too.
     let carry = null;
     if (wardrobe.includes('"carry"')) { try { carry = JSON.parse(wardrobe).carry ?? null; } catch { carry = null; } }
