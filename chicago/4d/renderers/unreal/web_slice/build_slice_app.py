@@ -48,13 +48,20 @@ def main():
     (project / 'Content').mkdir()
     scripts = project / 'Scripts'
     scripts.mkdir()
-    for f in ('import_web_slice.py', 'import_masters.py', 'import_figures.py', 'materials.py'):
+    for f in ('import_web_slice.py', 'import_masters.py', 'materials.py'):
         shutil.copy2(HERE / f, scripts / f)
 
     eng = (project / 'Config/DefaultEngine.ini').read_text()
     eng = re.sub(r'GameDefaultMap=.*', f'GameDefaultMap={level}', eng)
     eng = re.sub(r'EditorStartupMap=.*', f'EditorStartupMap={level}', eng)
-    eng += '\n[SystemSettings]\nr.MaxAnisotropy=16\n'
+    # The slice's exposure is in EV100 (import_web_slice.py: 12.5-14.5), which Unreal reads as EV100
+    # only with the extended luminance range on; without it the packaged app read the numbers as
+    # plain luminance and washed the town out white (owner's 1835 app, 2026-12-01). The render
+    # project has it from its template; the native project did not.
+    eng += '\n[/Script/Engine.RendererSettings]\nr.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True\n'
+    # A preview build shows no engine debug text (the VSM queue warning covered the walker's HUD).
+    eng += '\n[/Script/Engine.Engine]\nbEnableOnScreenDebugMessages=False\n'
+    eng += '\n[SystemSettings]\nr.MaxAnisotropy=16\nr.Shadow.Virtual.AllowScreenOverflowMessages=0\n'
     (project / 'Config/DefaultEngine.ini').write_text(eng)
     game = (project / 'Config/DefaultGame.ini').read_text()
     game = re.sub(r'ProjectName=.*', f'ProjectName=Chicago {year}', game)
@@ -79,7 +86,7 @@ def main():
             subprocess.run([str(c) for c in cmd], env=env, stdout=out, stderr=subprocess.STDOUT, check=True)
 
     run('editor-build', [build, 'Chicago4DEditor', 'Mac', 'Development', f'-project={uproject}', '-waitmutex'])
-    for step in ('import_web_slice', 'import_masters', 'import_figures', 'materials'):
+    for step in ('import_web_slice', 'import_masters', 'materials'):
         run(step, [editor, uproject, '-run=pythonscript', f'-script={scripts / (step + ".py")}',
                    '-unattended', '-nullrhi', '-nosplash'])
     run('package', [uat, 'BuildCookRun', f'-project={uproject}', '-noP4', '-platform=Mac', '-architecture=arm64',
