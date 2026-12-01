@@ -215,10 +215,13 @@ export function createDrivenAssemblyLoader({ sceneId, people, profiles = [], hum
           const signed = pose.reversing ? -step : step;
           horse.gait = (horse.gait ?? horse.distance) + signed;
           horse.prior = current;
-          // The pace (for the trot's share) from this frame's metres and clock.
-          const now = performance.now() / 1000, dt = horse.clockAt == null ? 0 : now - horse.clockAt;
-          horse.clockAt = now;
-          horse.gaits.advance(signed, pose.speed_m_s ?? (dt > 0 ? step / dt : 0), dt);
+          // The pace (for the trot's share) on the journey's own clock: the tick that moved the
+          // team says how long it took and how fast it went (transport-loop.js `clocked`). A pose
+          // no tick moved keeps the blend where it is (T-3553: read off the wall clock, the walk
+          // and the trot flickered, and the legs, rump and tail with them).
+          const clocked = Number.isFinite(pose.tick_s) && pose.tick_s > 0 && Number.isFinite(pose.speed_m_s);
+          if (clocked) horse.pace = pose.speed_m_s;
+          horse.gaits.advance(signed, horse.pace ?? 0, clocked ? pose.tick_s : 0, { hold: !clocked && horse.pace != null });
         }
       },
       audioHoofState() {

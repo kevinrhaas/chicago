@@ -2,7 +2,8 @@
 // a jaunt starts and its overture (T-3923: a statement, decoded and played beside the element)
 // takes over as the playlist fades, the bed rises under the overture's last seconds, a bed loops
 // past its end without stopping, a stop's own cue (the battle's march) takes over, the closing
-// scene keeps the bed, Remembrance swells in on Outing complete and plays to its end even after
+// scene keeps the bed, Remembrance comes in under its last 20 s of words (T-3923) and swells when
+// they are done, plays over Outing complete and to its end even after
 // the jaunt is over, and then the playlist returns: one media element and nonzero audio
 // throughout, no page errors.
 //   PW_EXECUTABLE=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome node tools/test_jaunt_score_browser.mjs [--hosted]
@@ -68,10 +69,16 @@ try {
     assert.ok(await page.evaluate(() => !player.paused && player.currentTime < 5 && peak() > 1e-6), 'a bed loops past its end without stopping');
     await page.evaluate(() => { jaunt = { ...jaunt, phase: 'travelling', stop: 'river-mouth' }; });
     await hear(`engine.state.score==='score-battle-2-march'&&${sounding}`, 'setting out for the river mouth takes up the march');
-    await page.evaluate(() => { jaunt = { ...jaunt, phase: 'closing', stop: 'ouilmette' }; });
+    await page.evaluate(() => { jaunt = { ...jaunt, phase: 'closing', stop: 'ouilmette', left: 40 }; });
     await hear(`engine.state.score==='score-battle-4-aftermath'&&engine.state.statement===null&&${sounding}`, 'the last words are spoken over the bed');
-    await page.evaluate(() => { jaunt = { ...jaunt, phase: 'outcome' }; });
-    await hear(`engine.state.statement==='score-theme-remembrance'&&engine.state.statementSounding&&player.paused&&peak()>1e-6`, 'Remembrance swells in as the bed fades');
+    // T-3923: their last 20 s, Remembrance comes in under them as the bed fades; then it swells.
+    await page.evaluate(() => { jaunt = { ...jaunt, left: 18 }; });
+    await hear(`engine.state.statement==='score-theme-remembrance'&&engine.state.statementUnder&&engine.state.statementSounding&&peak()>1e-6`, 'Remembrance comes in under the last words');
+    await hear(`player.paused&&engine.state.statementUnder&&peak()>1e-6`, 'as the bed fades away');
+    await page.evaluate(() => { jaunt = { ...jaunt, left: 0 }; });
+    await hear(`engine.state.statement==='score-theme-remembrance'&&!engine.state.statementUnder&&peak()>1e-6`, 'the words done, it swells');
+    await page.evaluate(() => { jaunt = { ...jaunt, phase: 'outcome', left: null }; });
+    await hear(`engine.state.statement==='score-theme-remembrance'&&engine.state.statementSounding&&player.paused&&peak()>1e-6`, 'and plays on over Outing complete');
     await page.evaluate(() => { jaunt = null; });
     await page.waitForTimeout(1500);
     assert.ok(await page.evaluate(() => engine.state.statement === 'score-theme-remembrance' && player.paused), 'the closing plays on after the jaunt ends, the playlist waiting');
@@ -79,7 +86,7 @@ try {
       .catch(e => { throw Error(`${width}px: then the playlist returns: ${e.message}`); });
     assert.equal(await page.evaluate(() => players.length), 1, 'one gesture-unlocked element throughout');
     assert.deepEqual(await page.evaluate(() => engine.state.errors), []); assert.deepEqual(errors, []);
-    console.log(`JAUNT SCORE BROWSER PASS ${width}px (${hosted ? 'R2' : 'local'}): playlist, overture crossfading into the bed, a looping bed, a stop's cue, Remembrance after the last words, uncut, the playlist back; one element, nonzero audio`);
+    console.log(`JAUNT SCORE BROWSER PASS ${width}px (${hosted ? 'R2' : 'local'}): playlist, overture crossfading into the bed, a looping bed, a stop's cue, Remembrance under the last words then swelling, uncut, the playlist back; one element, nonzero audio`);
     await page.close();
   }
 } finally { await browser.close(); }

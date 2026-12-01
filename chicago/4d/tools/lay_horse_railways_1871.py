@@ -106,13 +106,15 @@ SHEAHAN = {"id": "sheahan_upton_1871_great_conflagration", "locator": "p. 54"}
 MITCHELL = {"id": "mitchell_1870_chicago_map", "locator": "the railway's dotted line on Sedgwick Street, Division Street to North Avenue (raster x 1200, y 694-895), and on Twenty-second Street and Cottage Grove Avenue to Thirty-first Street (x 1510-1682, y 2271-2663); read for T-3868"}
 
 COMPANIES = {
-    "ccr": {"name": "Chicago City Railway", "short": "CHICAGO CITY RAILWAY",
+    "ccr": {"name": "Chicago City Railway", "short": "CHICAGO CITY RAILWAY", "map_colour": "#e6bb52",
             "livery": {"body": "#c9a54a", "panel": "#7a2a1c", "trim": "#2a1a12", "letter": "#e8d8a0"}},
-    "wdr": {"name": "Chicago West Division Railway", "short": "WEST DIVISION RAILWAY",
+    "wdr": {"name": "Chicago West Division Railway", "short": "WEST DIVISION RAILWAY", "map_colour": "#7fd08c",
             "livery": {"body": "#d8c79a", "panel": "#2f4a33", "trim": "#1c241c", "letter": "#e9dcae"}},
-    "ncr": {"name": "North Chicago City Railway", "short": "NORTH CHICAGO CITY RAILWAY",
+    "ncr": {"name": "North Chicago City Railway", "short": "NORTH CHICAGO CITY RAILWAY", "map_colour": "#ec7f93",
             "livery": {"body": "#cfb98a", "panel": "#5a2430", "trim": "#241418", "letter": "#ecdcb2"}},
 }
+MAP_COLOUR_BASIS = ("`map_colour`: the colour the maps draw each company's lines in, taken from its cars' paint "
+                     "(lightened to read on the map), and a pale blue for the omnibus runs; a map's key, not a claim.")
 LIVERY_BASIS = ("No source read for this ticket gives the companies' colours. Each company's car is painted in "
                 "the manner of the period's Troy-built closed cars (a light body, a darker dash and lower panel, "
                 "the company's name on the letter board), one colour per company so the three lines read apart: "
@@ -242,6 +244,7 @@ LINES = [
 NOT_LAID = [
     {"line": "Wells Street", "why": "Andreas vol. 3 p. 164: 'two and one-fifth miles of double track on Wells Street from Randolph to North Clark, by November, 1875' was built after the fire.", "sources": [ANDREAS3]},
     {"line": "Clark Street south of Lake", "why": "Andreas pp. 120: the company deferred Clark Street for ten years from 1860, the Michigan Southern holding it below Harrison; no line is in the 1871 timetable.", "sources": [ANDREAS2]},
+    {"line": "Graceland", "why": "Edwards' North Chicago cars leave the foot of North Water 'for Graceland every hour' and 'leave Graceland for Lake every hour': on up North Clark Street beyond the city limits to Graceland cemetery, in Lake View. The plan the city is drawn on ends at Fullerton Avenue, the city limits, so the run north of it is not laid (T-3898). Andreas p. 747: on the Monday of the fire 'the street cars, which had been run up there for safety' stood at Graceland.", "sources": [EDWARDS, {"id": "andreas_1885_v2", "locator": "The Burning of Chicago, p. 747"}]},
     {"line": "Through cars on the single lines", "why": "Edwards' cars for the single lines leave State and Randolph (or the foot of North Water), so they ran through over the double lines. Each single line's cars are drawn as a shuttle on that line alone, turning back short of its junction (T-3844): a through car would need the junctions' curves, which no source read describes.", "sources": [EDWARDS]},
 ]
 FIRE = {
@@ -313,6 +316,139 @@ CAR = {
               "driver standing on the front platform and the conductor on the back one, and its pace of about five miles an hour are "
               "reconstructed (L-1871-horse-railways-3806)."),
 }
+
+
+# ---- T-3898: the rest of the transit network ------------------------------------------------
+# The owner, 2026-11-29: "if you know where all the horse car lines are and what they were called and
+# colors etc of the carriages and stops etc then fill all those out, the entire transit network".
+# Edwards' page names, besides the car lines above, where each company's cars leave from (DEPARTURES,
+# drawn on the maps) and one more line: "OMNIBUS LINE—Parmelee's line of omnibusses run from all the
+# principal hotels to the railroad depots on the departure of each train, and from the depots to the
+# hotels on the arrival of each train."
+LIBERTY_3898 = "L-1871-omnibus-runs-3898"
+ENCYCLOPEDIA = {"id": "encyclopedia_chicago_street_railways", "locator": "Street Railways"}
+PARMELEE_STABLE = {"id": "andreas_1885_v2", "locator": "The Burning of Chicago, p. 719: J. W. Parmelee at the company's stable"}
+
+# Where Edwards' cars leave from: [street, cross street] (or [street, 'end:s']), his words, the services.
+DEPARTURES = [
+    {"id": "state_and_randolph", "at": ["State Street", "Randolph Street"], "name": "State and Randolph",
+     "words": "Cars leave cor. of State and Randolph, via State to 22d, every minute ... Cars leave cor. of State and Randolph, along Randolph to Robey, every five minutes",
+     "operators": ["ccr", "wdr"]},
+    {"id": "twenty_second", "at": ["State Street", "Twenty-second Street"], "name": "State and Twenty-second",
+     "words": "Leave 22d every minute ... for cor. State and Randolph.", "operators": ["ccr"]},
+    {"id": "southern_limits", "at": ["State Street", "end:s"], "name": "State Street at the southern limits",
+     "words": "Leave southern limits every four minutes for 22d.", "operators": ["ccr"]},
+    {"id": "foot_of_north_water", "at": ["bridge:clark_street_bridge", "end:n"], "name": "the foot of North Water",
+     "position_note": "North Water Street ran along the river's north bank; the plan does not draw it at Clark Street, so the point is set where Clark Street comes off the bridge on the north bank (inferred).",
+     "words": "Cars leave foot of North Water for city limits every twelve minutes; for Sedgwick every twelve minutes; for Clybourn av. and Larrabee every twelve minutes; for Chicago av. every fifteen minutes; for Graceland every hour.",
+     "operators": ["ncr"]},
+    {"id": "north_city_limits", "at": ["North Clark Street", "Fullerton Avenue"], "name": "North Clark at the city limits",
+     "words": "Cars leave city limits for Lake every twelve minutes", "operators": ["ncr"]},
+    {"id": "larrabee_and_center", "at": ["Larrabee Street", "Center Street"], "name": "Larrabee and Center",
+     "words": "leave corner Larrabee and Center for same, every twelve minutes", "operators": ["ncr"]},
+    {"id": "north_avenue_and_sedgwick", "at": ["Sedgwick Street", "North Avenue"], "name": "North Avenue and Sedgwick",
+     "words": "leave cor. N. av. and Sedgwick for same, every twelve minutes", "operators": ["ncr"]},
+]
+DEPARTURES_BASIS = ("Edwards' 1871 timetable names where each company's cars leave from; each is drawn at the crossing "
+                    "of the streets it names on the plan the city is drawn on. No source read gives any other stopping "
+                    "place: the cars took up and set down along the line, so no other stop is drawn.")
+
+PARMELEE = {"name": "Parmelee's Omnibus Line", "short": "PARMELEE'S OMNIBUS LINE", "map_colour": "#9ad2f4",
+            "livery": {"body": "#2e3d33", "panel": "#7b2c22", "trim": "#18150f", "letter": "#e3c77e"}}
+PARMELEE_LIVERY_BASIS = ("No source read gives the omnibuses' colours or lettering. They are painted as the period's "
+                         "hotel omnibuses were in the trade engravings, a dark body with a red lower panel, gold "
+                         "lettering and the line's name on the letter board, a different colour from every horse car "
+                         "so they read apart: reconstructed (L-1871-omnibus-runs-3898).")
+OMNIBUS = {
+    "body_m": 4.0, "width_m": 1.9, "floor_m": 0.78, "eaves_m": 2.3, "roof_m": 2.42, "box_m": 2.66,
+    "wheel_d_m": [0.92, 1.3], "wheelbase_m": 2.55, "track_m": 2.04, "windows": 5,
+    "speed_m_s": 2.6, "dwell_s": 100, "horses": 2, "horse_ahead_m": 4.75, "horse_half_spacing_m": 0.36,
+    # lane_m: clear of a double track's cars (track centres 1.32 m off the crown, cars 2.13 m wide)
+    "lane_m": 4.2, "corner_r_m": 12.0,
+    "basis": ("A closed omnibus of the 1860s: a long box body entered by a door and step at the back, a bench along "
+              "each side inside under five windows, the driver on a box seat at the front of the roof with his feet "
+              "on the footboard, a rail round the roof for baggage, larger wheels behind than before, drawn by a "
+              "pair. The Encyclopedia of Chicago: 'Omnibuses, large carriages seating up to 30 people, first "
+              "appeared in Chicago in 1852 to haul travelers between the new railroad stations and hotels.' Its "
+              "dimensions, the pair, its pace (a trot, about six miles an hour) and its stand at each end are "
+              "reconstructed (L-1871-omnibus-runs-3898)."),
+    "sources": [ENCYCLOPEDIA, EDWARDS],
+}
+# Each run: a closed round of streets (legs as the car lines' legs; ("pts", [...]) for a way through a
+# depot's yard), driven on the right, round which the omnibus goes from its hotel to its depot and back.
+# Its stand at each end is the nearest point of the round to the building, with the building at its right.
+OMNIBUS_RUNS = [
+    {"id": "omnibus_tremont_central", "hotel": "tremont_house_1871", "depot": "great_central_depot_1871",
+     "depot_door": [1283.0, -50.0],   # the train shed's west side, by its doors (the hacks' stand is south of it)
+     "board": "TREMONT HOUSE — CENTRAL DEPOT", "cars": 2,
+     "name": "The Tremont House to the Great Central Depot",
+     "legs": [(["Lake Street"], "Clark Street", "end:e"),
+              # the depot yard (data/landmarks/1871.json ic_depot_yard_ways_1871), as the omnibus drives it: in by the
+              # carriage way's right side, north-east past the north end of the hacks' stand to the lane along the train
+              # shed, back west by the gate path and south down the lane behind the Michigan Avenue row
+              ("lane", [[1140.0, -117.9], [1176.0, -117.9], [1224.0, -109.5], [1252.0, -89.0], [1266.0, -74.0],
+                        [1271.5, -56.0], [1277.0, -37.0], [1250.0, -14.0], [1216.0, 3.0], [1186.0, 3.0],
+                        [1173.6, -8.0], [1173.6, -103.0], [1163.0, -111.1], [1140.0, -111.1]]),
+              (["Lake Street"], "end:e", "Dearborn Street"),
+              (["Dearborn Street"], "Lake Street", "Randolph Street"),
+              (["Randolph Street"], "Dearborn Street", "Clark Street"),
+              (["Clark Street"], "Randolph Street", "Lake Street")],
+     "way": ("East along Lake Street from the Tremont House, through the depot grounds' carriage way to the train "
+             "shed's side, back by the gate path and the yard lane, and west along Lake Street, round by Dearborn, "
+             "Randolph and Clark to the hotel's door again.")},
+    {"id": "omnibus_sherman_wells", "hotel": "sherman_house_1871", "depot": "northwestern_wells_depot_1871",
+     "board": "SHERMAN HOUSE — N. W. DEPOT", "cars": 2,
+     "name": "The Sherman House to the North-Western's Wells Street depot",
+     "legs": [(["Clark Street"], "Lake Street", "Randolph Street"),
+              (["Randolph Street"], "Clark Street", "Fifth Avenue"),
+              (["Fifth Avenue"], "Randolph Street", "end:n"),
+              (["bridge:wells_street_bridge"], "end:s", "end:n"),
+              (["North Wells Street"], "end:s", "Michigan Street"),
+              (["Michigan Street"], "North Wells Street", "North Kingsbury Street"),
+              (["North Kingsbury Street"], "Michigan Street", "Kinzie Street"),
+              (["Kinzie Street"], "North Kingsbury Street", "North Clark Street"),
+              (["North Clark Street"], "Kinzie Street", "end:s"),
+              (["bridge:clark_street_bridge"], "end:n", "end:s"),
+              (["Clark Street"], "end:n", "Lake Street")],
+     "way": ("South on Clark Street from the Sherman House, west on Randolph, north on Fifth Avenue over the Wells "
+             "Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, and back "
+             "over the Clark Street bridge.")},
+    {"id": "omnibus_palmer_rock_island", "hotel": "palmer_house_1871", "depot": "michigan_southern_depot_1871",
+     "board": "PALMER HOUSE — ROCK ISLAND DEPOT", "cars": 2,
+     "name": "The Palmer House to the Michigan Southern and Rock Island depot",
+     "legs": [(["State Street"], "Adams Street", "Van Buren Street"),
+              (["Van Buren Street"], "State Street", "e:395.0"),
+              # Sherman Street south of Van Buren (the plan's run there, e 394-396; its run north of Van Buren is
+              # set 32 m east, so the leg is given by its points)
+              ("pts", [[395.4, -1200.0], [395.9, -1361.0]]),
+              (["Harrison Street"], "e:395.9", "Wabash Avenue"),
+              (["Wabash Avenue"], "Harrison Street", "Adams Street"),
+              (["Adams Street"], "Wabash Avenue", "State Street")],
+     "way": ("South on State Street from the Palmer House, west on Van Buren, south on Sherman Street past the "
+             "depot, east on Harrison, and back up Wabash Avenue and in by Adams Street.")},
+    {"id": "omnibus_briggs_union", "hotel": "briggs_house_1871", "depot": "union_depot_west_side_1871",
+     "board": "BRIGGS HOUSE — UNION DEPOT", "cars": 2,
+     "name": "The Briggs House to the Union Depot",
+     "legs": [(["Fifth Avenue"], "Madison Street", "Lake Street"),
+              (["Lake Street"], "Fifth Avenue", "end:w"),
+              (["bridge:lake_street_bridge"], "end:e", "end:w"),
+              (["West Lake Street"], "end:e", "North Clinton Street"),
+              (["North Clinton Street", "South Clinton Street"], "West Lake Street", "West Monroe Street"),
+              (["West Monroe Street"], "South Clinton Street", "South Canal Street"),
+              (["South Canal Street"], "West Monroe Street", "end:n"),
+              (["West Madison Street"], "South Canal Street", "end:e"),
+              (["bridge:madison_street_bridge"], "end:w", "end:e"),
+              (["Madison Street"], "end:w", "Fifth Avenue")],
+     "way": ("North on Fifth Avenue from the Briggs House, west over the Lake Street bridge, south on Clinton "
+             "Street, east on Monroe and north up Canal Street past the depot, and back over the Madison Street "
+             "bridge.")},
+]
+OMNIBUS_BASIS = ("Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the "
+                 "railroad depots on the departure of each train, and from the depots to the hotels on the arrival "
+                 "of each train.' Four runs are drawn, each between one of the principal hotels the city builds and "
+                 "a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands "
+                 "at the doors and the times are reconstructed, since no train times or routes were read "
+                 "(L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).")
 
 
 def r2(v):
@@ -821,6 +957,122 @@ def stub_room():
                       "terminal working).")}
 
 
+# ---- T-3898: the departure points and Parmelee's omnibuses ----------------------------------
+
+def building_centre(structure_id):
+    """A placed 1871 structure's footprint centre (its sidecar's placement, the footprint turned by its rotation)."""
+    side = json.loads((ROOT / "data" / "sidecars" / "1871" / f"{structure_id}.json").read_text())
+    st = json.loads((ROOT / "data" / "structures" / f"{structure_id}.json").read_text())
+    poly = None
+    for ph in st["phases"]:
+        poly = (ph.get("footprint") or {}).get("polygon") or poly
+    pl = side["placement"]
+    r = math.radians(pl["rotation_deg"])
+    xs, ys = [q[0] for q in poly], [q[1] for q in poly]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return (pl["local_e"] + cx * math.cos(r) + cy * math.sin(r), pl["local_n"] - cx * math.sin(r) + cy * math.cos(r))
+
+
+def landmark_centre(landmark_id):
+    marks = json.loads((ROOT / "data" / "landmarks" / "1871.json").read_text())["landmarks"]
+    lm = next(m for m in marks if m["id"] == landmark_id)
+    return (sum(q[0] for q in lm["pts"]) / len(lm["pts"]), sum(q[1] for q in lm["pts"]) / len(lm["pts"]))
+
+
+def departures(plan):
+    out = []
+    for d in DEPARTURES:
+        street, other = d["at"]
+        segs = plan[street]
+        p = end_point(segs, other[4:]) if other.startswith("end:") else crossing(segs, plan[other])
+        row = {"id": d["id"], "name": d["name"], "at": [r2(p[0]), r2(p[1])], "operators": d["operators"],
+               "words": d["words"], "grade": "attested", "position_grade": "inferred", "sources": [EDWARDS]}
+        if d.get("position_note"):
+            row["position_note"] = d["position_note"]
+        out.append(row)
+    return out
+
+
+def circuit(plan, legs, lane, corner_r):
+    """A run's closed round: its legs' centrelines joined, its corners rounded, moved `lane` m to the right of
+    the way it is driven. A ("lane", pts) leg is already the omnibus's own line (a yard's ways)."""
+    pts, prev = [], None
+    for leg in legs:
+        if leg[0] == "lane":
+            seg = offset([tuple(q) for q in leg[1]], -lane)
+        elif leg[0] == "pts":
+            seg = [tuple(q) for q in leg[1]]
+        else:
+            seg = leg_points(plan, *leg, prev)
+        if pts and math.hypot(seg[0][0] - pts[-1][0], seg[0][1] - pts[-1][1]) < 0.5:
+            seg = seg[1:]
+        pts += [tuple(q) for q in seg]
+        prev = pts[-1]
+    if math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]) < 0.5:
+        pts = pts[:-1]
+    # open the ring in the middle of its first straight, so no corner falls at its ends
+    m = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)
+    ring = simplify([m] + pts[1:] + [pts[0], m], 0.4)
+    ring = fillet(ring, R=corner_r, min_deg=8.0)
+    return offset(ring, lane)
+
+
+def stand_at(ring, c, door):
+    """How far round the ring its stand for `door` is: the ring's nearest point with the building on its right."""
+    best = None
+    for i in range(1, len(ring)):
+        a, b = ring[i - 1], ring[i]
+        q, d = seg_closest(door, a, b)
+        de, dn = b[0] - a[0], b[1] - a[1]
+        if (door[0] - q[0]) * dn - (door[1] - q[1]) * de <= 0:
+            continue
+        if best is None or d < best[0]:
+            L = math.hypot(de, dn) or 1e-9
+            best = (d, c[i - 1] + math.hypot(q[0] - a[0], q[1] - a[1]) * (1 if L else 0))
+    if best is None:
+        raise SystemExit("lay_horse_railways_1871: an omnibus stand has no side of the round facing its building")
+    return best[1], best[0]
+
+
+def omnibus_runs(plan):
+    runs = []
+    v, dwell = OMNIBUS["speed_m_s"], OMNIBUS["dwell_s"]
+    for run in OMNIBUS_RUNS:
+        ring = circuit(plan, run["legs"], OMNIBUS["lane_m"], OMNIBUS["corner_r_m"])
+        c = cum(ring)
+        P = c[-1]
+        hotel = building_centre(run["hotel"])
+        depot = tuple(run["depot_door"]) if run.get("depot_door") else landmark_centre(run["depot"])
+        sh, dh = stand_at(ring, c, hotel)
+        sd, dd = stand_at(ring, c, depot)
+        cusp = (sd - sh) % P
+        # the ring from the hotel's stand round to it again (the renderer closes it)
+        loop = [at(ring, c, sh)] + [ring[i] for i in range(len(ring) - 1) if c[i] > sh + 0.05] \
+            + [ring[i] for i in range(len(ring) - 1) if c[i] < sh - 0.05]
+        loop = simplify(loop, 0.02)
+        cl = cum(loop)
+        length = cl[-1] + math.hypot(loop[-1][0] - loop[0][0], loop[-1][1] - loop[0][1])
+        # the stand at the depot, measured round the opened ring
+        cusp_s = None
+        for i in range(1, len(loop)):
+            q, d = seg_closest(at(ring, c, sd), loop[i - 1], loop[i])
+            if d < 0.05:
+                cusp_s = cl[i - 1] + math.hypot(q[0] - loop[i - 1][0], q[1] - loop[i - 1][1])
+                break
+        if cusp_s is None:
+            cusp_s = cusp
+        t_round = run_time(cusp_s, v) + run_time(length - cusp_s, v) + 2 * dwell
+        headway = math.ceil(t_round / run["cars"] / 30.0) * 30
+        runs.append({"id": run["id"], "operator": "parmelee", "vehicle": "omnibus", "name": run["name"],
+                     "board": run["board"], "hotel": run["hotel"], "depot": run["depot"],
+                     "stand_from_door_m": [round(dh, 1), round(dd, 1)], "way": run["way"],
+                     "headway_s": headway, "cars": run["cars"], "grade": "reconstructed", "liberty": LIBERTY_3898,
+                     "basis": OMNIBUS_BASIS,
+                     "loop": rnd(loop), "cusp_m": [0.0, round(cusp_s, 2)], "length_m": round(length, 2),
+                     "sources": [EDWARDS, ENCYCLOPEDIA, PARMELEE_STABLE]})
+    return runs
+
+
 def build():
     plan = load_plan()
     rails, sections, services = [], [], []
@@ -840,7 +1092,9 @@ def build():
         sec = {"id": line["id"], "operator": line["operator"], "name": line["name"], "track": line["track"],
                "route_grade": line["route_grade"], "track_grade": line["track_grade"],
                "streets": [n for names, _, _ in line["legs"] for n in names if not n.startswith("bridge:")],
-               "length_m": round(c[-1], 1), "sources": line["sources"], "note": line["note"]}
+               "length_m": round(c[-1], 1), "sources": line["sources"], "note": line["note"],
+               # T-3898: the line as the maps draw it
+               "centre": rnd(simplify(centre, 0.6))}
         sections.append(sec)
         if line["track"] == "double":
             right, left = offset(centre, TRACK_HALF_M), offset(centre, -TRACK_HALF_M)
@@ -909,10 +1163,15 @@ def build():
         "rail": {"kind": "strap rail on longitudinal timbers, flush with the paving", "head_m": 0.065, "grade": "reconstructed",
                  "basis": "Andreas vol. 2 p. 121: on Clark Street 'the first railway was laid, by spiking the rails to the planks, an additional thickness of plank being placed in the horse-path'; the flat rail's width and colour are reconstructed."},
         "track_half_spacing_m": TRACK_HALF_M,
-        "companies": COMPANIES, "livery_grade": "reconstructed", "livery_basis": LIVERY_BASIS,
+        "companies": COMPANIES, "livery_grade": "reconstructed", "livery_basis": LIVERY_BASIS, "map_colour_basis": MAP_COLOUR_BASIS,
         "horse_path": HORSE_PATH, "fire_warp": FIRE_WARP, "liberty_3844": LIBERTY_3844,
         "car": CAR, "crew": CREW, "hours": FIRE, "sections": sections, "not_laid": NOT_LAID,
         "services": services, "rails": rails,
+        # T-3898
+        "departures": departures(plan), "departures_basis": DEPARTURES_BASIS,
+        "omnibus": {**OMNIBUS, "operator": "parmelee", "proprietor": PARMELEE, "livery_grade": "reconstructed",
+                    "livery_basis": PARMELEE_LIVERY_BASIS, "liberty": LIBERTY_3898, "basis_runs": OMNIBUS_BASIS,
+                    "runs": omnibus_runs(plan)},
     }
 
 
