@@ -43,12 +43,18 @@ function sexOf(thing) {
  * @param {(id: string) => void} [o.find]
  * @param {Document} [o.doc]
  * @param {(personId: string) => Promise<object|null>} [o.record]   T-3929: a person's record, read
+ * @param {() => ({ speak: (personId: string, texts: string[]) => Promise<boolean>, stop: () => void }|null)} [o.voice]
+ *        T-3553 (the owner, 2026-11-30: "voice answers and stories from everyone"): the scene's
+ *        street talk, which says a story or an answer aloud where its words are recorded
  */
 export function createTaleTeller({ interactions, scene, base, date = () => null, say = () => {},
-  canFind = () => true, find = () => {}, doc = globalThis.document, fetchJson = null, storage, record = null } = {}) {
+  canFind = () => true, find = () => {}, doc = globalThis.document, fetchJson = null, storage, record = null,
+  voice = () => null } = {}) {
   const tales = createTales({ scene, base, date, fetchJson, ...(storage !== undefined ? { storage } : {}) });
   let talking = null, quiet = 0;
+  const said = (personId, texts) => { void Promise.resolve(voice()?.speak?.(personId, texts)).catch(() => {}); };
   const hush = () => {
+    try { voice()?.stop?.(); } catch { /* nothing was being said */ }
     clearTimeout(quiet);
     talking?.actions?.setTalk?.(false);
     talking = null;
@@ -65,6 +71,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     find: (id) => { card.close(); find(id); },
     another: () => { if (asked) void tell(asked); },
     closed: hush,
+    said,
   });
   const asks = createAsks({ scene, load: () => tales.load(), ...(storage !== undefined ? { storage } : {}) });
   const askCard = createAskCard({ doc, canFind,
@@ -72,6 +79,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     answered: (pid, askId) => asks.asked(pid, askId),
     closed: hush,
     record,
+    said,
   });
   async function tell(thing) {
     asked = thing;

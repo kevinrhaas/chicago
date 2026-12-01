@@ -4842,7 +4842,8 @@ async function boot() {
           // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
           // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
           // night's shouting and hush; the recorded words are an ordinary day's).
-          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open
+          // A story or an answer told aloud ('tell') is told while its card is open, and only then.
+          busy: (kind) => !!api.narration?.voice?.() || (kind !== 'tell' && (!!api.tales?.card?.open || !!api.tales?.askCard?.open))
             || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
@@ -8373,7 +8374,9 @@ async function boot() {
     canFind: (id) => (api.townTransport?.driverAnchorForPerson?.(id) || personInTown(id) || atHome(id) ? true : 'Not out in town now'),
     find: (id) => { void findSceneDirectoryPerson(id); },
     // T-3929: Ask your own question answers from the person's record, the card's own model.
-    record: (id) => personRecordModel(id) }))).catch((error) => { talesLoad = null; throw error; });
+    record: (id) => personRecordModel(id),
+    // T-3553: told aloud in their street voice, where the words are recorded (1904, 1871).
+    voice: () => api.streetTalk ?? null }))).catch((error) => { talesLoad = null; throw error; });
   interactions.extend?.((thing, actions) => withStory(thing, actions,
     (who) => { api.loadTales().then((teller) => teller.tell(who), () => hud.say('Stories could not be loaded just now')); },
     (who) => { api.loadTales().then((teller) => teller.ask(who), () => hud.say('Questions could not be loaded just now')); }));

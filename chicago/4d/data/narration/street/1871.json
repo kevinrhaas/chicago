@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scene": "1871",
-  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1871.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1871.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
     "irish_woman",
@@ -13332,5 +13332,6 @@
     "hh_1871_west_madison_093_9": "irish_woman/irish",
     "hh_1871_west_madison_094_1": "gent/american",
     "hh_1871_west_madison_094_2": "maid/american"
-  }
+  },
+  "own": []
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scene": "1904",
-  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. Reconstructed speech, not quotation (L-street-talk-3812).",
+  "about": "T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/1904.txt. Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice (and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. `own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).",
   "liberty": "L-street-talk-3812",
   "voices": [
     "cook",
@@ -5548,5 +5548,14 @@
     "pa1904_young_lawrence_a_c1900_thomas_goodwin": "manservant/english/british",
     "pa1904_young_lawrence_a_c1900_william_wellington": "manservant/english/british",
     "pa1904_young_mrs_lawrence_a": "lady/american"
-  }
+  },
+  "own": [
+    "glessner_frances_m",
+    "glessner_john_j",
+    "glessner_williamson_martha_l",
+    "pa1904_glessner_john_j_c1900_august_billings",
+    "pa1904_glessner_john_j_c1900_charles_nelson",
+    "pa1904_glessner_john_j_c1900_christine_nelson",
+    "pa1904_glessner_john_j_c1900_mary_reynolds"
+  ]
 }

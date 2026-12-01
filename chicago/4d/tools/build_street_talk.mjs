@@ -193,9 +193,9 @@ export function build(scene, root = ROOT) {
   const voiceRows = read(path.join(root, 'data/narration/voices.json')).voices ?? {};
   const own = new Set(Object.keys(voiceRows));
   const tellers = read(path.join(root, 'data/tales', `${scene}.json`)).tellers ?? {};
-  const people = {};
+  const people = {}, ownVoices = [];
   for (const [id, row] of Object.entries(tellers).sort(([a], [b]) => a.localeCompare(b))) {
-    if (own.has(id)) continue;
+    if (own.has(id)) { ownVoices.push(id); continue; }
     const t = readTeller(row), voice = voiceOf(t, VOICES_OF[scene] ?? VOICES);
     if (!voice) continue;
     const variant = variantOf(scene, id, voice, t.origin, voiceRows);
@@ -218,8 +218,8 @@ export function build(scene, root = ROOT) {
     about: `T-3812: street talk, written by tools/build_street_talk.mjs from docs/RESEARCH/street-talk-3812/${scene}.txt. ` +
       'Each line is voiced once in its voice (data/narration/voices.json `street:<voice>`); `people` says which voice ' +
       '(and origin, and the variant of it: an accent or a second voice, `voice/origin/variant`) each person speaks in; `conversations` are two people talking, their turns naming lines. ' +
-      'Reconstructed speech, not quotation (L-street-talk-3812).',
-    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people } };
+      '`own`: the people who speak in a voice of their own (voices.json `voices`), by id. Reconstructed speech, not quotation (L-street-talk-3812).',
+    liberty: 'L-street-talk-3812', voices: ids, lines, conversations, people, own: ownVoices } };
 }
 
 export const outPath = (scene, root = ROOT) => path.join(root, 'data/narration/street', `${scene}.json`);

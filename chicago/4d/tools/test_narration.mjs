@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { narrationScripts, openingScript, textKey, clipFor, clipKey, silentWav, createNarration, NARRATOR, NARRATORS, DEFAULT_NARRATOR, normalNarrator, VOICE, voiceLevel } from '../renderers/web/js/narration.js';
-import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants } from './narrate_jaunts.mjs';
+import { loadConfig, scriptsFor, voiceFor, plan, voice, synthesize, verify, ROOT, spokenWords, sameWords, loadDirection, directionProblems, styleProblems, loadDirectionFile, quota, quotaLine, jauntEntries, jauntIds, takeWithin, cutMp3, trimClips, loadTrims, streetTag, streetVariants, talesToVoice } from './narrate_jaunts.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jaunts/glessner-household-tour.json'), 'utf8'));
@@ -235,6 +235,18 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     assert.equal(r.made.length, 2, 'the two voiced clips are kept');
     assert.match(r.stopped.error, /HTTP 401/);
     assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(out, 'narration/index.json'), 'utf8')).clips).length, 2, 'and indexed for the upload');
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+  {
+    // T-3553: several clips asked for at once, never more than `concurrency`, indexed in plan order.
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'narr-wide-'));
+    let open = 0, most = 0;
+    const slow = async () => { open++; most = Math.max(most, open); await new Promise(r => setTimeout(r, 5)); open--; return new Response(Buffer.alloc(2000), { status: 200 }); };
+    const r = await voice(work, { version: 1, clips: {} }, out, 'k', { fetcher: slow, concurrency: 2 });
+    assert.equal(most, 2, 'two at a time');
+    assert.equal(r.voiced, 3);
+    assert.equal(r.chars, work.reduce((n, s) => n + (s.spoken ?? s.text).length, 0), 'the characters sent');
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(out, 'narration/index.json'), 'utf8')).clips), work.map(s => s.key), 'in plan order');
     fs.rmSync(out, { recursive: true, force: true });
   }
 }
@@ -661,6 +673,75 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
       await t.load(); t.greet(who);
       assert.equal(el.src, `https://media.test/narration/${want}.mp3`, `${who} (${withVariant ? 'accent recorded' : 'no accent recording'})`);
     }
+  }
+  // T-3553 (the owner, 2026-11-30: "voice answers and stories from everyone"): whom a person's
+  // words are recorded as; which stories and answers are recorded in which voice, the most heard
+  // first; and a story told aloud paragraph by paragraph while its card is open, only when all of
+  // it is recorded in one voice of theirs.
+  {
+    const street = { people: { a: 'maid/irish/irish', b: 'maid/american', c: 'gent//b', d: 'maid/american' }, own: ['h'] };
+    assert.deepEqual(ST.speakersOf(street, 'a'), ['street:maid@irish', 'street:maid']);
+    assert.deepEqual(ST.speakersOf(street, 'b'), ['street:maid']);
+    assert.deepEqual(ST.speakersOf(street, 'h'), ['h'], 'a person with a voice of their own speaks in it');
+    assert.deepEqual(ST.speakersOf(street, 'zz'), [], 'nobody the street talk does not voice');
+    assert.equal(ST.sayKey('abc', 'street:maid'), ST.streetKey('abc', 'maid'));
+    const lib = {
+      tellers: { a: 'maid/f/oirish', b: 'maid/f', c: 'gentleman/m', d: 'maid/f/a70', h: 'cook/f' },
+      fallback: { m: 'gentleman', f: 'lady' },
+      tales: [{ id: 'sweep', roles: ['maid'], text: ['We sweep.', 'Every day.'] },
+        { id: 'young', roles: ['maid'], age: [null, 30], text: ['I am new here.'] },
+        { id: 'club', roles: ['gentleman'], text: ['The club.'] }],
+      personal: { h: [{ id: 'mine', roles: [], text: ['My own story.'] }] },
+      asks: [{ id: 'q', roles: ['maid'], q: 'Work?', a: ['Hard.'], more: [{ q: 'Why?', a: ['Stairs.'] }] }],
+      ask_wider: {}, personal_asks: {},
+    };
+    const got = talesToVoice(lib, street);
+    const find = (item, speaker) => got.filter((t) => t.item === item && t.speaker === speaker);
+    assert.equal(find('sweep', 'street:maid').length, 2, 'every paragraph, keyed by its own words');
+    assert.equal(find('sweep', 'street:maid')[0].tellers, 3, "the kind's voice counts everyone of the kind, accent or not");
+    assert.equal(find('sweep', 'street:maid@irish')[0].tellers, 1);
+    assert.equal(find('young', 'street:maid')[0].tellers, 2, 'a story is recorded only for those it suits (d is seventy)');
+    assert.equal(find('q.more0', 'street:maid')[0].text, 'Stairs.', 'a follow-up answer too');
+    assert.ok(find('club', 'street:gent@b').length && find('club', 'street:gent').length);
+    assert.equal(find('mine', 'h')[0].text, 'My own story.', 'their own stories in their own voice');
+    assert.equal(find('sweep', 'h').length, 0, 'a cook is not told the maids\' stories');
+    assert.ok(got.every((t, i) => !i || got[i - 1].tellers >= t.tellers), 'the most heard first');
+    assert.deepEqual(talesToVoice(lib, street), got, 'stable');
+    // The player tells it.
+    const keys = {};
+    for (const w of ['We sweep.', 'Every day.', 'I am new here.']) keys[w] = await textKey(w);
+    const index = { version: 1, clips: {
+      [ST.sayKey(keys['We sweep.'], 'street:maid')]: { file: 'narration/s1.mp3' },
+      [ST.sayKey(keys['Every day.'], 'street:maid')]: { file: 'narration/s2.mp3' },
+      [ST.sayKey(keys['We sweep.'], 'street:maid@irish')]: { file: 'narration/i1.mp3' } } };
+    const files = { 'https://data.test/street/1904.json': { lines: [], conversations: [], ...street }, 'https://media.test/narration/index.json': index };
+    const fetcher = async (u) => new Response(JSON.stringify(files[String(u)] ?? null), { status: files[String(u)] ? 200 : 404 });
+    class FakeAudio extends EventTarget { constructor() { super(); this.src = ''; this.paused = true; } play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; } }
+    let el = null, cardOpen = true;
+    const actor = { id: 'a', personId: 'a', e: 1, n: 0, actions: { setTalk() {}, mouth: { say() {}, hush() {} } } };
+    const ctx = { createMediaElementSource: () => ({ connect() {}, disconnect() {} }), createGain: () => ({ gain: { value: 1 }, connect() {}, disconnect() {} }) };
+    const t = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher, location: Promise.resolve(new URL('https://media.test/narration/index.json')),
+      humans: { actors: [actor], get: () => actor }, visitor: () => ({ e: 0, n: 0 }), speech: () => ({ ctx, bus: 'bus', audible: true }),
+      busy: (kind) => kind !== 'tell' && cardOpen, media: () => (el = new FakeAudio()), random: () => 0 });
+    assert.equal(await t.speak('a', ['We sweep.', 'Every day.']), true, 'told in the kind\'s voice: the accent has only half of it');
+    t.update(0);
+    assert.equal(el.src, 'https://media.test/narration/s1.mp3');
+    assert.deepEqual(t.state.telling, { person: 'a', paragraph: 0, of: 2 });
+    el.dispatchEvent(new Event('ended'));
+    t.update(0.3);
+    assert.equal(el.src, 'https://media.test/narration/s1.mp3', 'a breath between paragraphs');
+    t.update(0.4);
+    assert.equal(el.src, 'https://media.test/narration/s2.mp3', 'then the next, with the card still open');
+    el.dispatchEvent(new Event('ended'));
+    t.update(1);
+    assert.equal(t.state.telling, null, 'told through');
+    assert.equal(await t.speak('a', ['I am new here.']), false, 'words not recorded are not said');
+    assert.equal(await t.speak('zz', ['We sweep.']), false, 'nor by anyone the street talk does not voice');
+    const pending = t.speak('a', ['We sweep.', 'Every day.']);
+    t.stop();
+    assert.equal(await pending, false, 'a card closed while its telling loads is not told after');
+    assert.equal(t.state.telling, null);
+    cardOpen = false;
   }
   // The player. Nobody speaks to the visitor unasked; two people chatting near them talk a
   // conversation through, turn by turn, each from their own place, quieter further off; and a

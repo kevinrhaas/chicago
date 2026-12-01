@@ -1,0 +1,17 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "new-in-chicago",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] New in Chicago.\n\n[short pause] Your first morning in a town incorporated less than two years ago, when it had twenty-eight legal voters; this summer it has two newspapers, a land office and more strangers than beds. You are one of them.\n\n[short pause] Five stops, from the forks to South Water Street: a landmark to steer by, the old mail corner, the store everyone uses, a map of the town, and a bed for tonight, if one can be had. [short pause] The houses of 1834 'were always full', and full meant three in a bed.",
+    "stop:arrival": "[measured] Begin outside the Sauganash. [short pause] Recalling 1831, Juliette Kinzie described a white two-storey house with blue shutters. Moses and Kirkland call it 'the most attractive hostlery the city possessed', and its landlord Mark Beaubien, 'with his merry fiddle, the most popular of hosts'. [short pause] Every newcomer learns this corner first.",
+    "stop:mail-corner": "[measured] This is the old mail corner. [short pause] John S. C. Hogan, made postmaster in 1832, handed out letters 'in a room partitioned off for that purpose' in his log store. [short pause] Andreas says the office moved about July 1834, and Hogan's card now offers goods 'one door below the Post Office'. [short pause] Ask for your letters there, not here.",
+    "stop:store": "[measured] At Peck's store, on South Water at LaSalle, note a supply shop. [short pause] It was the village's first two-storey frame, built of black walnut lumber 'brought from Detroit by a boat'. His own advertisements list dry goods, hardware, groceries, crockery, boots, shoes and hats. [short pause] Upstairs, Peck gave the young minister Jeremiah Porter 'a lodging place and study'.",
+    "stop:newspaper": "[measured] This building keeps the Democrat’s first address; by May 1835 the paper printed over Jones and King’s hardware store. [short pause] That spring it still ran Kinzie and Forsyth’s notice of lithographed town maps, also to be had at the paper’s office.",
+    "stop:lodging": "[measured] Finish at Brown's boarding house. [short pause] Andreas names Mrs Rufus Brown as a boarding-house keeper and places her log house behind Peck's store, which you passed a block ago. [short pause] Andreas says the houses of 1834 'were always full; and full meant three in a bed sometimes, with the floor covered besides.' [short pause] A spot on the floor counts as a bed.",
+    "ending:settled-by-cost": "[measured] Your route note ends with weekly board behind Peck's. Cost decided. [short pause] You may share the floor, but you have an address in the fastest-growing town in the West.",
+    "ending:settled-by-convenience": "[measured] Your route note ends with a bed a few steps from the stores. Convenience decided, and tomorrow starts close to everything.",
+    "ending:finding-your-feet": "[measured] You have a few names and corners to connect. Every old settler in this town started exactly here: new, muddy and looking for a bed."
+  }
+}
