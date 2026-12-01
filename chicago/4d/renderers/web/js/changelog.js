@@ -1,4 +1,42 @@
 export const CHANGELOG = [ // newest first
+  { v: 3477, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'A Mac and PC preview, by invitation', kind: 'feature',
+    items: [
+      'Signed-in visitors can join the preview waitlist for the town as a Mac or PC app.',
+      'The launch page and home page show it beside the cloud waitlist, in the same words.',
+      'Admins let people in from the console\'s new Downloads page, and see every download.',
+    ] },
+  { v: 3476, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'Clipped garden shrubs lose their exposed branch cages', kind: 'fix',
+    items: [
+      'Globe shrubs, columns, cones and standards carry irregular leaf sprays over finer, connected supporting branches.',
+    ] },
+  { v: 3475, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: '1871 gardens move in the wind', kind: 'feature',
+    items: [
+      'Kitchen-garden rows, flower beds and yard bushes behind the 1871 houses now sway in the same gusts as the trees, rooted at the soil.',
+      'A hedge caught by the fire in winter now chars like the rest of the yard.',
+    ] },
+  { v: 3474, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'The 1871 ball grounds hold steady, with plank stands', kind: 'fix',
+    items: [
+      'The gates, fences and entrance signs no longer flicker as you pass.',
+      'The stands have plank seat rows, and the bench, barrels and crates are built of boards.',
+      'Flags wave, chalk lines mark the field, and Randolph Street reaches the gates.',
+    ] },
+  { v: 3473, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'The 1871 river front is at work', kind: 'feature',
+    items: [
+      'Sailors and mates work the decks of the moored schooners, barks, propellers and canal boats; tugmen wait aboard their tugs.',
+      'Longshoremen and lumber shovers carry cargo across gangways to piles on the quays, and freight handlers truck it up the dock to the warehouse doors.',
+      'Bridge tenders keep every swing bridge; more porters and draymen work South Water Street.',
+    ] },
+  { v: 3472, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'Fort Dearborn\'s cannons and blackened faces in the battle jaunt', kind: 'improvement',
+    items: [
+      'At the council, the blockhouse ports open and the fort\'s small brass cannons run out, pointed at the gathering.',
+      'On the march Captain Wells has blackened his face, and the war party at the Kinzie house wear theirs blackened, each his own way.',
+    ] },
+  { v: 3471, ts: '2026-12-01T15:04:40.247Z', date: 'Dec 1, 2026, 9:04 AM CT', title: 'Building overviews tell each building\'s history', kind: 'fix',
+    items: [
+      'The 1871 White Stockings ball grounds tell their one season before the Great Fire.',
+      'Over two hundred buildings now open on a short history: who built them, who lived there, what happened.',
+      'Overviews no longer show notes about how the model was made.',
+    ] },
   { v: 3470, ts: '2026-12-01T14:19:31.736Z', date: 'Dec 1, 2026, 8:19 AM CT', title: 'Import your fitted photographic face', kind: 'feature',
     items: [
       'Prepare six reference views, then preview and use your fitted face in the character creator.',
