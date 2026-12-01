@@ -7664,9 +7664,9 @@ async function boot() {
       jauntClosingLeft = () => {
         const outing = jauntRuntime?.state;
         if (outing?.phase !== 'closing' || !outing.outcome) return null;
-        const p = narration.position(outing.jaunt, 'ending', outing.outcome.id);
-        if (p?.done) return 0;
-        if (p && Number.isFinite(p.d) && p.d > 0) return Math.max(0, p.d - p.t);
+        const spoken = narration.position(outing.jaunt, 'ending', outing.outcome.id);
+        if (spoken?.done) return 0;
+        if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
         return closingClock.left();
       };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
