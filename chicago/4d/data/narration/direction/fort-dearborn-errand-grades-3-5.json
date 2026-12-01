@@ -1,0 +1,15 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "fort-dearborn-errand-grades-3-5",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Fort Dearborn Errand.\n\n[short pause] It is a winter morning where the river meets the lake. The lake is iron grey. The boats have stopped. One man remembered that nothing could come into town, and nothing could be sent out. [short pause] Out on the grassland, he said, there were lots of wolves all around the town. [short pause] Inside the tall fence of logs, the fort keeps its supplies.\n\n[short pause] You carry a note. Choose a small supply at the fort's store. Check the bundle against your note at the store house. [short pause] Then take it out to the fort's shop by the lake.",
+    "stop:errand": "[measured] This is the fort's south gate. [short pause] Soldiers have kept the fort since June 1832. Juliette Kinzie lived inside in 1831. She wrote about its tall log fence and its big gates on the north and south sides. A man drew a map in 1827. [short pause] It shows the guard house and the store house on either side of this gate. [short pause] In a frozen winter, what is in the store house is all there is until spring.",
+    "stop:supply": "[measured] East of the north gate stands the trader's store. [short pause] It sells things that the soldiers' food and supplies did not include. A map from 1827 put it here. An old photo from 1855 still labels it the store. [short pause] Nobody knows who ran it in 1835.",
+    "stop:account": "[measured] East of the south gate is the store house, where the army keeps food. [short pause] Army notices from 1834 talk about it. Fresh beef came in big pieces up to three times a week. That was probably about four hundred pounds every week. [short pause] Check your bundle against your note.",
+    "stop:deliver": "[measured] Outside the log fence toward the lake, a map from 1830 shows a building marked Shop. [short pause] It does not say what kind of shop, so it was a workshop. It may be this one. A minister named Jeremiah Porter gave a church talk in the fort's carpenter shop on 19 May 1833. [short pause] Set the bundle down.",
+    "ending:accounted": "[measured] You chose a supply, checked the bundle and set it down at the shop. The fort is a busy neighbor where the river meets the lake. [short pause] It has supplies to keep and a long winter to keep them through.",
+    "ending:unfinished": "[measured] Part of the note goes back with you. The fort's work buildings will be here tomorrow. [short pause] So will the rest of the list, and so will the snow."
+  }
+}

@@ -23,11 +23,13 @@ import { ownQuestionBox } from './own-question.js';
  * @param {(personId: string) => void} [o.find]
  * @param {(personId: string, askId: string) => void} [o.answered]   a question was answered
  * @param {() => void} [o.closed]
+ * @param {(personId: string, texts: string[]) => void} [o.said]   an answer's paragraphs as shown,
+ *        to be said aloud where they are recorded (T-3553, street-talk.js speak)
  * @param {(personId: string) => Promise<object|null>} [o.record]   T-3929: their person-card model,
  *   for Ask your own question; null (no record names them) shows no box
  */
 export function createAskCard({ doc = globalThis.document, parent = null, canFind = () => true,
-  find = () => {}, answered = () => {}, closed = () => {}, record = null } = {}) {
+  find = () => {}, answered = () => {}, closed = () => {}, record = null, said = () => {} } = {}) {
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const button = (cls, html) => { const b = make('button', cls); b.type = 'button'; if (html != null) b.innerHTML = html; return b; };
   const card = make('section', 'tale-card ask-card');
@@ -126,17 +128,20 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
     const parts = [make('p', 'ask-you', a.q)];
     const manner = showing.manner?.(a.id);
     if (manner) parts.push(make('p', 'ask-manner', manner));
-    for (const t of a.a) parts.push(make('p', null, t));
+    const told = a.a.map((t) => make('p', null, t));
+    parts.push(...told);
     const more = make('div', 'ask-more');
     for (const m of a.more ?? []) {
       const b = button('tale-key ask-follow', iconSvg('chat', 16));
       b.append(make('span', null, m.q));
       b.addEventListener('click', () => {
         const block = make('div', 'ask-reveal');
-        block.append(make('p', 'ask-you', m.q), ...m.a.map((t) => make('p', null, t)));
+        const then = m.a.map((t) => make('p', null, t));
+        block.append(make('p', 'ask-you', m.q), ...then);
         more.replaceChildren(...[...more.children].map((c) => (c === b ? block : c)));
         readingTabs(card, { after: persona }); // T-3645: the follow-up at the age shown
         land(block.firstChild);
+        if (showing) said(showing.personId, then.map((n) => n.textContent));
       });
       more.append(b);
     }
@@ -157,6 +162,7 @@ export function createAskCard({ doc = globalThis.document, parent = null, canFin
     body.scrollTop = 0;
     card.scrollTop = 0;
     land(parts[0]);
+    said(showing.personId, told.map((n) => n.textContent));
   }
 
   return {

@@ -1,0 +1,23 @@
+{
+ "structure_id": "madison_dearborn_sw_corner_block_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_mcvickers_theatre_plate",
+ "photo": "../../sources/assets/landmarks_1871_t3920/andreas_1885_v2_p598_mcvickers.jpg",
+ "image_px": [
+  1911,
+  1334
+ ],
+ "principal_px": [
+  955.5,
+  840.49
+ ],
+ "focal_px": 1641.23,
+ "eye": [
+  126.45,
+  59.75,
+  5.77
+ ],
+ "yaw_deg": 229.71,
+ "sky": "overcast",
+ "solve": "The camera T-3920 solved on McVicker's Theatre in this engraving (data/reference_views/mcvickers_theatre_1871/andreas_p598.json), moved into this building's footprint frame: every 1871 record shares the 359.4 deg bearing, so the eye is the theatre's eye plus the theatre's origin less this one's (local E 681.68 N -567.96), turned into the shared frame; yaw, focal length and principal point unchanged. The block shows in the background, drawn looser than the theatre the camera was solved on: its Dearborn front (x 1240-1583, thirteen bays) and its Madison front (x 1587-1650, five bays) meet at x 1585, where this camera puts the corner of the plan's building lines at x 1667; its foot is drawn about 60 px lower and its height smaller than the camera gives four storeys. Its place is the plan's, its size the bay and storey counts'; the camera is not re-fitted to the background. UNCERTAINTY: high; an engraver's perspective is drawn, not optical (the theatre's own fit leaves 34 px)."
+}

@@ -1,0 +1,23 @@
+{
+ "structure_id": "washington_block_west_of_wabash_1871",
+ "scene": "1871",
+ "source_id": "newberry_clark_prefire_second_presbyterian",
+ "photo": "../../sources/assets/landmarks_1871_t3918/newberry_clark_prefire_second_presbyterian.jpg",
+ "image_px": [
+  1400,
+  1393
+ ],
+ "principal_px": [
+  700.0,
+  1276.78
+ ],
+ "focal_px": 2000.0,
+ "eye": [
+  -19.52,
+  -16.83,
+  1.6
+ ],
+ "yaw_deg": 82.79,
+ "sky": "overcast",
+ "solve": "The Clark album's photograph of the Second Presbyterian Church, with the camera T-3918 solved for the church (data/reference_views/second_presbyterian_church_1871/newberry_clark_prefire.json: lens, heading and principal point unchanged), moved into this block's frame by the two footprints' origins, the offset turned into the frames' shared 359.4-degree bearing. The camera stands in Washington Street some 20 m west of this block's front, so the front recedes along the picture's left edge and only its east bay is seen. Read through it: the block's east end at x 78 (922.0 m east), its cornice's top at y 625 (about 13.5 m) and wall head at y 700 (12.1 m), the upper storeys' windows 9.2-11.2 and 5.7-8.1 m, an awning over the ground storey from 5.0 m down to 2.1 m, the DENTAL board hung out at 5.6-6.3 m, and, past the east end, the low shop front with its FLORIST board hung out at 2.9-3.7 m. Light: soft and even; nothing casts a hard shadow. UNCERTAINTY: high, the church camera's (its size rests on the church doors' assumed height)."
+}

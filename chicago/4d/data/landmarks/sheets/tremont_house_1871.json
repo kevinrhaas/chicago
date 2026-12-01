@@ -1,0 +1,74 @@
+{
+ "_doc": "T-3919. The Tremont House's painted boards and flag: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/tremont_house_1871.jpg (and its layout .json), which the landmark generator maps onto the hotel's ground-storey fascia and its flagstaff by each board's id.",
+ "structure_id": "tremont_house_1871",
+ "px_per_m": 120,
+ "sheet_px": [
+  2048,
+  512
+ ],
+ "grade": "inferred",
+ "liberty": "L-1871-signs-balconies-3919",
+ "note": "The boards as Jevne and Almini's 1866 lithograph 'Tremont House' letters them: EMERSON and J. BEERS over the Lake Street shops, MICHIGAN CENTRAL R.R. on the Dearborn Street front by the corner, light letters on dark grounds. Edwards' 1871 directory still lists Edward Emerson, hats and caps, at 85 Lake and J. Beers, clothing, at 89 Lake (data/context/1871/directory_fronts.json); the railroad's board is the 1866 picture's and is not checked for 1871. The faces and colours are reconstructed. The flag is the 37-star flag of 1867-1877.",
+ "boards": {
+  "emerson": {
+   "w_m": 5.2,
+   "h_m": 0.38,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "source": {
+    "directory_firm": "edward_emerson_85_lake"
+   },
+   "lines": [
+    {
+     "text": "EMERSON",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "beers": {
+   "w_m": 5.2,
+   "h_m": 0.38,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "source": {
+    "directory_firm": "j_beers_89_lake"
+   },
+   "lines": [
+    {
+     "text": "J. BEERS",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "michigan_central": {
+   "w_m": 7.4,
+   "h_m": 0.38,
+   "ground": "#1a1816",
+   "letter": "#efe7d2",
+   "shade": "#1a1816",
+   "seams_m": 0,
+   "lines": [
+    {
+     "text": "MICHIGAN CENTRAL R.R.",
+     "face": "roman",
+     "size": 0.95
+    }
+   ],
+   "margin_m": 0.025
+  },
+  "us_flag": {
+   "w_m": 3.6,
+   "h_m": 2.0,
+   "kind": "us_flag",
+   "stars": 37
+  }
+ }
+}
