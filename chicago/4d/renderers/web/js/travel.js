@@ -651,6 +651,12 @@ export function createTravel({
       return goInstantly(target, callbacks);
     }
     if (mode === 'instantly') return goInstantly(target, callbacks);
+    // One window for the ride (route.js prepare): the walk's, holding the visitor and the
+    // place, before the stand is looked for in it.
+    if (mode !== 'fly' && !walker.state.flying && !intent.flying) {
+      const at = target.kind === 'structure' ? structurePosition?.(target.id) : ownPoint(target);
+      if (at && Number.isFinite(at.e) && Number.isFinite(at.n)) router?.prepare?.({ e: walker.state.e, n: walker.state.n }, at);
+    }
     const to = destinationOf(target, { card: !callbacks });
     if (!to) return false;
 

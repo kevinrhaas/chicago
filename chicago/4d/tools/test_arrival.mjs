@@ -337,7 +337,7 @@ console.log('JOURNEY PASS — every transition once and in order; landing flash,
   const tagEl = { hidden: true };
   let firsts = 0;
   const gate = createGestureGate({ target, journey, AudioContext: FakeContext, tagEl, onGesture: () => firsts++ });
-  assert.deepEqual(Object.keys(listeners).sort(), [...GESTURE_EVENTS].sort(), 'the gate hears every activating event');
+  assert.deepEqual(Object.keys(listeners).filter(t => GESTURE_EVENTS.includes(t)).sort(), [...GESTURE_EVENTS].sort(), 'the gate hears every activating event');
   // In the time-stream nothing is a gesture yet: no context is even made.
   fire('click', home); fire('touchend', scene);
   assert.equal(gate.audio, null); assert.equal(made.length, 0);
@@ -349,8 +349,8 @@ console.log('JOURNEY PASS — every transition once and in order; landing flash,
   fire('touchend', home);
   assert.equal(made.length, 1); assert.equal(gate.audio.state, 'running'); assert.equal(made[0].played, 1, 'iOS unlock: one silent sample');
   assert.equal(firsts, 1); assert.ok(gate.gestured);
-  // A context iOS suspends again is resumed by the next qualifying tap, and never remade.
-  gate.audio.state = 'interrupted'; fire('pointerup', scene);
+  // A context iOS suspends again is resumed by the next qualifying tap, and not remade.
+  gate.audio.state = 'suspended'; fire('pointerup', scene);
   assert.equal(gate.audio.state, 'running'); assert.equal(made.length, 1); assert.equal(firsts, 1);
   fire('keydown', navigator, { key: 'Enter' }); assert.equal(made[0].resumes, 2, 'a running context is not resumed again');
   // The look tag: desktop, in the town, until first lock — and never on touch.
@@ -377,3 +377,60 @@ console.log('JOURNEY PASS — every transition once and in order; landing flash,
   assert.doesNotMatch(main, /new Ctx\(\)|new (window\.)?(webkit)?AudioContext/, 'main.js must not make audio outside the gesture gate');
 }
 console.log('GESTURE GATE PASS — audio only on the first real tap after landing; look tag desktop-only until lock');
+
+/* T-3922 (the owner, 2026-11-30, iPhone, 18+ Fort Dearborn jaunt: "if I move to an app and back
+ * the audio ends … I can click listen and it still does not work"): after the first gesture any
+ * tap wakes sound; a context iOS leaves stuck is replaced inside the tap; coming back to the page
+ * asks the context to run again without one. */
+{
+  const { createGestureGate, STUCK_MS } = await import('../renderers/web/js/gesture-gate.js');
+  const made = [];
+  class StuckContext {
+    constructor() { this.state = 'suspended'; this.played = 0; this.resumes = 0; this.closed = false; this.hang = false; this.destination = {}; this.events = {}; made.push(this); }
+    addEventListener(type, fn) { (this.events[type] ??= []).push(fn); }
+    set(state) { this.state = state; for (const fn of this.events.statechange ?? []) fn(); }
+    createBuffer() { return {}; }
+    createBufferSource() { const ctx = this; return { connect() {}, start() { ctx.played++; } }; }
+    resume() { this.resumes++; if (this.hang) return new Promise(() => {}); this.state = 'running'; return Promise.resolve(); }
+    close() { this.closed = true; this.state = 'closed'; return Promise.resolve(); }
+  }
+  const listeners = {}, docListeners = {};
+  const target = { addEventListener(type, fn) { (listeners[type] ??= []).push(fn); }, removeEventListener(type) { delete listeners[type]; } };
+  const doc = { hidden: false, visibilityState: 'visible', addEventListener(type, fn) { (docListeners[type] ??= []).push(fn); }, removeEventListener(type) { delete docListeners[type]; } };
+  const fire = (type, el, { isTrusted = true, key } = {}) => { for (const fn of listeners[type] ?? []) fn({ type, isTrusted, key, target: el }); };
+  const show = (hidden) => { doc.hidden = hidden; doc.visibilityState = hidden ? 'hidden' : 'visible'; for (const fn of docListeners.visibilitychange ?? []) fn(); };
+  const at = place => ({ closest: sel => (sel.split(', ').some(s => s.startsWith(place)) ? {} : null) });
+  const scene = at('#view'), panel = at('#jaunt-panel');
+  const timers = []; const later = (fn, ms) => timers.push({ fn, ms });
+  const runTimers = () => { while (timers.length) timers.shift().fn(); };
+  let renewed = [], wakes = 0;
+  const gate = createGestureGate({ target, doc, journey: null, AudioContext: StuckContext, later,
+    onRenew: (next, old) => renewed.push([next, old]), onWake: () => wakes++ });
+  // The jaunt panel is not a first gesture…
+  fire('touchend', panel); assert.equal(gate.audio, null, 'the first gesture is still Home, the scene or the Navigator');
+  fire('touchend', scene); assert.equal(gate.audio.state, 'running'); assert.equal(wakes, 0);
+  // …but once sound has woken, a tap anywhere wakes it again (the panel's Listen, Next stop, a card).
+  gate.audio.set('suspended'); assert.equal(gate.audio.state, 'running', 'a context stopped while the page shows is asked to run again at once');
+  gate.audio.hang = true; gate.audio.set('suspended');
+  fire('click', panel); assert.equal(wakes, 1, 'every later tap tells sound to wake (music a refused play left waiting)');
+  assert.equal(made.length, 1, 'a suspended context is resumed first, not replaced');
+  runTimers(); assert.ok(gate.state.stale, `a resume still pending after ${STUCK_MS} ms is stuck`);
+  fire('touchend', panel);
+  assert.equal(made.length, 2, 'the next tap makes a new context'); assert.ok(made[0].closed, 'and closes the stuck one');
+  assert.equal(made[1].played, 1, 'unlocked in the tap with one silent sample'); assert.equal(made[1].state, 'running');
+  assert.deepEqual(renewed, [[made[1], made[0]]], 'the players are told inside the tap'); assert.equal(gate.audio, made[1]);
+  // iOS: another app, then back. Hidden, nothing is replaced; shown again, it is asked to run without a tap.
+  show(true); made[1].set('interrupted'); fire('touchend', scene);
+  assert.equal(made.length, 2, 'no context is replaced while the page is out of sight');
+  made[1].state = 'interrupted'; const before = made[1].resumes; show(false);
+  assert.equal(made[1].resumes, before + 1, 'coming back asks the context to run again'); assert.equal(made[1].state, 'running');
+  // Back, and still "interrupted" at the first tap (the iPhone case): replaced inside that tap.
+  made[1].hang = true; made[1].set('interrupted'); fire('touchend', panel);
+  assert.equal(made.length, 3, 'a context still interrupted when tapped on a shown page is replaced');
+  assert.equal(gate.audio.state, 'running'); assert.equal(gate.state.renewals, 2);
+  // Taps with sound running do not remake or resume anything.
+  const resumes = made[2].resumes; fire('click', scene); fire('keydown', panel, { key: 'w' });
+  assert.equal(made.length, 3); assert.equal(made[2].resumes, resumes);
+  gate.dispose(); assert.equal(listeners.touchend, undefined); assert.equal(docListeners.visibilitychange, undefined);
+}
+console.log('AUDIO WAKE PASS — any tap after the first wakes sound; a stuck context is replaced in the tap; coming back resumes it');

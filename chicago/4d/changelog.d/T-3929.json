@@ -1,9 +1,0 @@
-{
-  "title": "Ask people from history your own question",
-  "kind": "feature",
-  "items": [
-    "Person cards and the Ask card take a question you type.",
-    "Answers quote only the person's record, each line with its grade and sources.",
-    "When the record has no answer, it says so and lists what it can tell."
-  ]
-}

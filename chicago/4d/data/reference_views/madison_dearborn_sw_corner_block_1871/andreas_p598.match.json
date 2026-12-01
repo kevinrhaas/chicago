@@ -1,0 +1,33 @@
+{
+  "structure_id": "madison_dearborn_sw_corner_block_1871",
+  "view": "andreas_p598",
+  "glb": "assets/gltf/madison_dearborn_sw_corner_block_1871__block_by_1871.glb",
+  "glb_sha256": "561d335c5b902de939cdfba25d8642b594b42dd245d9388f302a248af760aa9e",
+  "camera_sha256": "b0f2125219b651616cfd48163ee0a07736cb81f9d62cd7b04bd7709b671c1dfa",
+  "photo_sha256": "37a0163a781fba307974fb87c949a560cacfc605e16051bd404dd24968b03311",
+  "side_by_side": "docs/RESEARCH/photo-match/madison_dearborn_sw_corner_block_1871/andreas_p598-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Four storeys of brick on the Madison-Dearborn corner: thirteen round-headed bays in three storeys over the shops on the Dearborn front, five on the Madison front, as drawn.",
+      "status": "fixed"
+    },
+    {
+      "what": "The scrolled gable over the Dearborn front near its north end, the raised curved parapet at its south end and the scrolled gable over the Madison front; the bracketed cornice; the striped awning at the Dearborn front's north end.",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving draws this background block about 85 px left of and 65 px below where the theatre's camera puts it, at the same size (its height drawn 235 px against 225 rendered): the corner of the plan's building lines renders at x 1667 where the engraver drew it at x 1585. The building stands at the plan's corner; the gap is between the engraver's background perspective and the camera solved on the theatre in the foreground, which a fit to the block alone would take up by turning the camera some 3 degrees and lowering its horizon.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The window hoods are drawn as round arches; the engraving's are fuller mouldings. Under a foot of form at this distance.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Its ground storey is hidden behind the low buildings that stood west of the theatre before the Tribune building; the shop fronts are reconstructed. Colour is not given; brick red follows the shading.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

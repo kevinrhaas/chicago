@@ -1,0 +1,15 @@
+{
+  "$comment": "T-3578 format, the smooth style (T-3696; docs/AUDIO.md § Narration style): the same words as the panel shows, with ElevenLabs v3 audio tags in square brackets and [short pause]/[long pause] and ellipses for pauses, a pause at each change of subject, no whispering, at most one laugh. Performance only: a tone is a reading, not evidence of how anyone spoke (L-jaunt-voices-3578). Keyed <part>:<id>.",
+  "version": 1,
+  "jaunt": "fort-dearborn-errand-grades-9-10",
+  "style": "smooth",
+  "scripts": {
+    "opening:opening": "[measured] Fort Dearborn Errand.\n\n[short pause] A winter morning at the river mouth, with the lake iron grey and the boats laid up for the season, and one settler remembered that \"There was nothing coming in, and there was no means of sending anything out of the town\". [short pause] Out on the prairie, \"Wolves were in great plenty all around the town\". [short pause] Inside the pickets, the fort maintains its stores.\n\n[short pause] You carry a note: choose a small supply at the sutler's, check the parcel against the note at the store-house, and deliver it to the fort's shop by the lake.",
+    "stop:errand": "[measured] This is the fort's south gate, continuously occupied by federal troops since June 1832. [short pause] Juliette Kinzie, who lived inside in 1831, described high pickets and large gates to the north and south, and Hubbard placed the guard-house and store-house on either side of this gate in 1827. [short pause] In a frozen season, whatever the stores contain is all there is until spring reopens the lake.",
+    "stop:supply": "[measured] East of the north gate stands the sutler's store, the post trader's shop, which sold whatever the official ration did not supply. [short pause] Hubbard placed it here in 1827, and an 1855 photograph key still labels it the Sutler's, although its keeper in 1835 is unknown.",
+    "stop:account": "[measured] East of the south gate is the store-house, which the Army's 1834 beef notices call the subsistence store house: fresh beef arrived in quarters, up to three times a week, probably amounting to 400 pounds weekly. [short pause] Compare your parcel against the requisition before proceeding further.",
+    "stop:deliver": "[measured] Outside the pickets toward the lake, the 1830 plan draws a building labeled Shop. [short pause] Because no trade is named, this is a general workshop rather than a smithy. [short pause] It may have been this one where Jeremiah Porter, \"the pioneer Protestant minister of Chicago\", \"preached a sermon in the carpenter's shop of the garrison on the 19th of May, 1833\". [short pause] Set the parcel down inside the door.",
+    "ending:accounted": "[measured] Supply chosen, parcel tallied and delivered to the shop. The fort is a working neighbor at the river mouth, with stores to maintain and a long winter through which to maintain them.",
+    "ending:unfinished": "[measured] Part of the requisition returns with you, unfulfilled. The fort's service buildings will still be here tomorrow, along with the remainder of the list, and the snow."
+  }
+}

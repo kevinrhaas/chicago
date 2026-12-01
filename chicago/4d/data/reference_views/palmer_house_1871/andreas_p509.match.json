@@ -2,18 +2,26 @@
   "structure_id": "palmer_house_1871",
   "view": "andreas_p509",
   "glb": "assets/gltf/palmer_house_1871__hotel_1870_1871.glb",
-  "glb_sha256": "59875b144f1d7b9cad399ccc4e5045db45baeb69ca68fc012ee3649c59505015",
+  "glb_sha256": "a70976e7bb1cd7d798fa2e0b77497e1ea2f2d0f4457fa54b70cc1eb7cb58d550",
   "camera_sha256": "e2e8bedf107ec36d2c5072735fb9650291799172b85c21ff9f1ed6986c539cb0",
   "photo_sha256": "f677d336429b6d8fdbdc81839893391cdccaea707d5c1bd179a2a79f406265d1",
   "side_by_side": "docs/RESEARCH/photo-match/palmer_house_1871/andreas_p509-side-by-side.jpg",
   "verdict": "matches",
   "differences": [
     {
-      "what": "Six storeys of pale stone under a two-tier slated mansard with a row of large dormers and a row of small ones over them, the Quincy Street front to the left and the State Street front to the right, where the engraving shows them",
+      "what": "A slated mansard in two tiers, a row of large dormers and a row of small ones over them, the Quincy Street front to the left and the State Street front to the right, where the engraving shows them",
       "status": "fixed"
     },
     {
-      "what": "The Quincy Street ground floor in round arches, the State Street shop fronts, and the columned entrance with its balcony under the raised centre pavilion",
+      "what": "The corner section in four tall storeys on both fronts and the Quincy Street wing in five lower storeys to the same cornice, with a rusticated pier between them and at the corner, as the engraving and Greene's photograph of 1871 (No. 142, from the same stand) both show them (T-3918; it was six even storeys)",
+      "status": "fixed"
+    },
+    {
+      "what": "The windows' heads storey by storey: square under cornices over the shops, then segmental under hoods, round-arched in the top storey, as Greene's photograph shows them (T-3918; they were all narrow round-headed windows)",
+      "status": "fixed"
+    },
+    {
+      "what": "The Quincy Street arcade's round arches by the corner and the State Street entrance pavilion's paired windows over the columned entrance and balcony",
       "status": "fixed"
     },
     {
@@ -21,7 +29,11 @@
       "status": "fixed"
     },
     {
-      "what": "The engraving's window hoods, quoins and the pavilion's paired windows are drawn as plain arched windows with hoods",
+      "what": "The engraving's carved window crests, the dormers' scrolled frames and the pavilion's carving are drawn as plain hoods and dormers",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Quincy Street wing's ground storey: Greene's photograph shows an iron colonnade of shop fronts where the engraving draws more round arches; the photograph is followed",
       "status": "within tolerance"
     },
     {
@@ -29,7 +41,7 @@
       "status": "not shown"
     },
     {
-      "what": "Its balcony's railing is now built open, rails, bars and posts, as the picture draws it, where it was a solid band (T-3688, the landmarks' shared railing)",
+      "what": "Its balcony's railing is built open, rails, bars and posts, as the picture draws it (T-3688, the landmarks' shared railing)",
       "status": "fixed"
     }
   ],
