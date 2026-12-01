@@ -1,4 +1,38 @@
 export const CHANGELOG = [ // newest first
+  { v: 3470, ts: '2026-12-01T14:19:31.736Z', date: 'Dec 1, 2026, 8:19 AM CT', title: 'Import your fitted photographic face', kind: 'feature',
+    items: [
+      'Prepare six reference views, then preview and use your fitted face in the character creator.',
+      'Keep period outfits in all four years, including new 1871 wardrobe choices.',
+      'Try your face on a local unnamed extra and restore it afterward.',
+    ] },
+  { v: 3469, ts: '2026-12-01T10:19:52.157Z', date: 'Dec 1, 2026, 4:19 AM CT', title: '1871: omnibuses to the depots, and the transit map', kind: 'feature',
+    items: [
+      'Parmelee\'s omnibuses run from the Tremont, Sherman, Palmer and Briggs houses to the railroad depots and back.',
+      'The minimap and Map draw every horse-car line in its company\'s colour, the omnibus runs, the stops and a key.',
+    ] },
+  { v: 3468, ts: '2026-12-01T10:19:52.157Z', date: 'Dec 1, 2026, 4:19 AM CT', title: 'A steady team when you ride', kind: 'fix',
+    items: [
+      'Riding a wagon, carriage, horse or boat, the shadows on the horses, tails and teamster no longer flicker: the sun\'s shadow rides with you.',
+      'On Balanced, Light and slower computers, shadows are redrawn every frame while you ride.',
+      'A team\'s walk keeps time with its wagon, so the legs never slip into a trot for a frame.',
+    ] },
+  { v: 3467, ts: '2026-12-01T09:10:08.307Z', date: 'Dec 1, 2026, 3:10 AM CT', title: 'The map\'s keys ring the map, with a Sound key', kind: 'feature',
+    items: [
+      'The heading sits on the map\'s rim, and the round keys stand in slots around it, in your appearance\'s colours.',
+      'A Sound key joins the ring. Keys like Window take the next slot when they show.',
+      'Settings, Display, Map ring: choose the keys, their order, and whether Window hides or dims where it cannot be used.',
+    ] },
+  { v: 3466, ts: '2026-12-01T09:10:08.307Z', date: 'Dec 1, 2026, 3:10 AM CT', title: 'One setting decides which ages\' jaunts you see', kind: 'change',
+    items: [
+      'Settings › Reading age alone decides it: pick 18+ to list the 18+ jaunts.',
+      'The separate 18+ switch under Move is gone.',
+    ] },
+  { v: 3465, ts: '2026-12-01T08:20:57.664Z', date: 'Dec 1, 2026, 2:20 AM CT', title: 'Closing music rises under the last words; music always fades', kind: 'improvement',
+    items: [
+      'A jaunt\'s closing music now comes in softly under its last 20 seconds of words, then rises to full once they are done.',
+      'Ending a jaunt, turning music off or changing year fades the music out instead of stopping it.',
+      'Every change of music fades out and the next fades in.',
+    ] },
   { v: 3464, ts: '2026-12-01T06:25:20.671Z', date: 'Dec 1, 2026, 12:25 AM CT', title: '1871 downtown rebuilt from photographs, with new landmarks and neighbours', kind: 'feature',
     items: [
       'Field & Leiter, the Palmer House, Second Presbyterian, the Tremont and Crosby\'s now match their photographs.',

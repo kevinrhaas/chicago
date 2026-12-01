@@ -111,6 +111,7 @@ import { createCrashGuard } from './crash-guard.js';
 import { countDriverDraws } from './driver-draws.js';
 import { createBlackbox, wasCut, summary as blackboxSummary, report as blackboxReport, SAMPLE_MS as BLACKBOX_SAMPLE_MS } from './blackbox.js';
 import { createBugReports, mountBugKey, frameJpeg } from './bug-report.js';
+import { mountRing } from './instrument-ring.js';
 import { createWharves } from './wharves.js';
 import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
@@ -1924,6 +1925,7 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
     audio: () => gesture.audio, unlock: () => gesture.unlockAudio(), early, journey,
     settings: () => api.hud?.settings ?? arrivalSoundSettings, scene: () => YEAR,
     jaunt: () => api.jaunts?.state ?? null, // T-3710: the jaunts' score
+    closingLeft: () => api.jaunts?.closingLeft?.() ?? null, // T-3923: the closing music's cue
     // T-3865: each 1871 roam's own bed: the city, the fire night by its clock, the burnt district.
     roam: () => (YEAR === '1871' ? { kind: api.postFire?.active ? 'ruins' : api.fire?.active ? 'fire' : 'city', at: api.fire?.time?.() ?? null } : null),
     environment: () => ({ camera: api.camera, terrain: api.terrain, season: api.season?.current ?? 'summer',
@@ -2004,6 +2006,7 @@ function paintSoundToggle() {
     soundToggle.setAttribute('aria-label', on ? 'Mute audio' : 'Enable audio');
     soundToggle.title = on ? 'Mute audio' : 'Enable audio';
   }
+  api.ring?.paint({ sound: !isMuted(current, MUTE_KEYS.all), music: !isMuted(current, MUTE_KEYS.music) && !isMuted(current, MUTE_KEYS.all) });
   for (const k of muteKeys) {
     const muted = isMuted(current, k.key);
     k.el.setAttribute('aria-pressed', String(muted));
@@ -4286,6 +4289,8 @@ async function boot() {
       railway.setDetail(level);
       refreshGlessnerOcclusion();
       api.humans?.setTier(level);
+      void api.personSettings?.photoTownTierChanged?.();
+      void api.person?.preparePhotoTemplate?.(level);
       api.crowd?.setTier(level);
       api.nameCards?.setTier(level);
       void parkedTransport.setTier(level);
@@ -4362,6 +4367,8 @@ async function boot() {
     railway.setDetail(level);
     // The figures' LOD ladder follows the tier (T-1788; docs/HUMAN-ASSET-CONTRACT.md § 8).
     api.humans?.setTier(level);
+    void api.personSettings?.photoTownTierChanged?.();
+    void api.person?.preparePhotoTemplate?.(level);
     api.crowd?.setTier(level);
     api.nameCards?.setTier(level);
     void parkedTransport.setTier(level);
@@ -4999,7 +5006,7 @@ async function boot() {
   // (horse-railway-1871.js). Read without holding up the boot.
   api.horseRailway = null;
   if (String(YEAR) === '1871') {
-    import('./horse-railway-1871.js').then(({ mountHorseRailway1871 }) => mountHorseRailway1871({
+    import('./horse-railway-1871.js').then(({ mountHorseRailway1871, transitMap }) => mountHorseRailway1871({
       dataBase: bases.dataBase, confidence, problems, coarse: lowMem,
       detail: () => detailLevel,
       height: (e, n) => api.roadHeight1871?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? NaN,
@@ -5009,6 +5016,10 @@ async function boot() {
       hidden: () => confidence.hidden.reconstructed || !shownLayers.vehicles,
       visitor: () => (walker.state.flying ? null : walker.state),
       blockers: () => [...(api.townTransport?.footprintsAhead?.([0, 1.5], .2) ?? []), ...(api.riding?.obstacles?.() ?? [])],
+    }).then((rail) => {
+      // T-3898: the lines, the omnibus runs and the departure points on the minimap and the Map
+      try { navigation.setTransit?.(transitMap(rail?.doc)); } catch (error) { problems.push(`transit map: ${error.message}`); }
+      return rail;
     })).then((rail) => { if (rail) { api.horseRailway = rail; scene3d.add(rail.group); } })
       .catch((error) => { problems.push(`horse railways: ${error.message}`); });
   }
@@ -5056,11 +5067,12 @@ async function boot() {
       import('./visitor-person.js'), import('./person-settings.js'), import('./person-portrait.js'), import('./human-looks.js')]);
     personHost(document);   // the You tab's group, with its "loads with the town" line until then
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
-      account: api.signIn?.account ?? null });
+      account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
     const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
-    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR });
+    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
+      photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
   })().catch((error) => { problems.push(`person: ${error.message}`); });
 
@@ -5257,6 +5269,9 @@ async function boot() {
         navigation.setCompassVisible(value);
       } else if (key === 'bugKey') {
         api.bugKey?.setShown(value);
+        api.ring?.apply(hud.settings.ring, value);
+      } else if (key === 'ring') {
+        api.ring?.apply(value, hud.settings.bugKey);
       } else if (key === 'clouds') {
         if (world.clouds) world.clouds.enabled = value !== false;
       } else if (key === 'overviewMap') {
@@ -7469,6 +7484,8 @@ async function boot() {
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;
   let jauntEntering = false;
+  // T-3923: seconds until the closing scene's last words are done, for its music (sound.js).
+  let jauntClosingLeft = () => null;
   // T-1256: a saved outing is offered back once, the first time the Jaunts menu opens in
   // this visit, and never over an outing already under way.
   let jauntRestoreTried = false;
@@ -7640,8 +7657,6 @@ async function boot() {
         preferredMode: (jaunt) => jauntModeFor(hud.gettingThere, jaunt),
         modeNote: (jaunt) => jauntWay(jaunt).note,
         license, narration,
-        // The owner, 2026-11-15: the adults-only jaunts, listed only once Move › Adults-only jaunts is on.
-        allowAdults: () => hud.adultJaunts === true,
         estimate: menuEstimate });
       const actions = Object.fromEntries(['next', 'prev', 'jump', 'end', 'menu', 'choose', 'revise', 'retry', 'detail', 'returnFromDetail', 'setMode', 'straight', 'resumeRide', 'dismissContext', 'replay', 'kindle', 'skip', 'finish'].map(name => [name, (...args) => {
         // T-3578: Next, Previous and End are the visitor moving on: the voice still speaking stops
@@ -7669,6 +7684,16 @@ async function boot() {
         flying: () => travel.state?.phase === 'gliding',
         hold: () => !!jauntPanel?.holding, // T-3671 (WCAG 2.2.1): a visitor still at the scene keeps it
         finish: () => jauntRuntime?.finish() });
+      // The owner, 2026-11-30: the closing music comes in under the last words, so the score
+      // needs how long they have left: the ending's voice while it plays, else the scene's clock.
+      jauntClosingLeft = () => {
+        const outing = jauntRuntime?.state;
+        if (outing?.phase !== 'closing' || !outing.outcome) return null;
+        const spoken = narration.position(outing.jaunt, 'ending', outing.outcome.id);
+        if (spoken?.done) return 0;
+        if (spoken && Number.isFinite(spoken.d) && spoken.d > 0) return Math.max(0, spoken.d - spoken.t);
+        return closingClock.left();
+      };
       // The owner, 2026-11-16: the jaunt's meter, the stop's scene filling as it plays.
       let meterTimer = null, meterLeg = null, meterWay = 0, meterSince = 0;
       const meterNow = () => {
@@ -7889,6 +7914,7 @@ async function boot() {
   }
   api.warmJaunts = () => warmJauntsSoon(); // T-3694: called once the town is ready
   api.jaunts = { catalog: null, get state() { return jauntRuntime?.state ?? null; },
+    closingLeft: () => jauntClosingLeft(),
     modeFor: (jaunt) => jauntWay(jaunt),
     async daybook() { await ensureJaunts(); return jauntPreview.daybook(); },
     async start(id, options) { try { return (await ensureJaunts()).start(id, options); } catch (error) { jauntError(error); return false; } },
@@ -8527,7 +8553,10 @@ async function boot() {
     api.riding?.dispose();
     api.townTransport?.dispose();
     api.workActivity?.dispose();
+    void api.personSettings?.dispose();
+    void Promise.resolve(api.personPortrait?.dispose?.()).catch(() => {});
     api.humans?.dispose();
+    void Promise.resolve(api.person?.dispose?.()).catch(() => {});
     interactKey.dispose();
   });
   // T-2640 (§08 "Look for", §13): Show me stands you outside the building on the line its
@@ -8970,6 +8999,18 @@ async function boot() {
   });
   api.bugKey = mountBugKey({ doc: document, reports: bugs, capture: bugShot, steps: () => blackbox.box,
     shown: hud.settings.bugKey !== false });
+  // T-3939: the keys round the map, in the visitor's order (Settings › Display › Map ring). The ring
+  // makes Sound, Music and the Navigator shortcuts; the keys other modules made keep their jobs.
+  api.ring = mountRing({ doc: document, stored: hud.settings.ring, bugKey: hud.settings.bugKey,
+    act: (id, app) => {
+      if (id === 'sound') flipSoundKey(MUTE_KEYS.all);
+      else if (id === 'music') flipSoundKey(MUTE_KEYS.music);
+      else if (app && navigatorUi?.has?.(app)) {
+        if (navigatorUi.app === app && navigatorUi.level > 0) navigatorUi.close();
+        else void navigatorUi.select(app, { focus: true });
+      }
+    } });
+  paintSoundToggle();
   // Use the usual arrival gate. Scene coverage and collision checks reject stale views;
   // a shared link cannot load another world or manufacture an out-of-bounds stand.
   if (sharedMoment) {
@@ -9228,6 +9269,10 @@ async function boot() {
   const FLORA_SLICE_MS = 4;
   let stepFloraSpread = false;
 
+  // T-3553: whether something carried the visitor this frame (a crossing's boat, a team's seat,
+  // the helm, a saddle): the frame governor then keeps every frame's shadow fresh, because the
+  // horses, the teamster and the wagon beside the eye move with it (frame-governor.js).
+  let visitorCarried = false;
   function tick(floraBudget = FLORA_SLICE_MS, force = false) {
     // Keep visual simulation stable, but do not make a visitor crawl in direct
     // proportion to a slow renderer. At 2 fps the former 0.05 s clamp advanced
@@ -9291,18 +9336,20 @@ async function boot() {
     }
     if (heldStick) Object.assign(intent, heldStick);
     // T-3510: while a crossing runs, the visitor sits in the boat whatever the walk did.
-    crossings.holdVisitor(walker, WALK);
-    teamRide?.hold(walker, WALK);
+    visitorCarried = !!crossings.holdVisitor(walker, WALK);
+    if (teamRide?.hold(walker, WALK)) visitorCarried = true;
     // T-3612: the boat at the visitor's helm makes her way, the vessels sail and ride the water,
     // and the eye goes with the helm.
     api.pilot?.update(visualDt);
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
-    api.pilot?.hold(walker, WALK);
+    if (api.pilot?.hold(walker, WALK)) visitorCarried = true;
     // T-3560: every saddle horse near the visitor; the one ridden carries the eye.
     api.riding?.update(visualDt, camera.position, { paused: animationHold || gateOpen || document.hidden });
-    api.riding?.hold(walker, WALK);
+    if (api.riding?.hold(walker, WALK)) visitorCarried = true;
+    // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
+    world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
     if (xrMode.presenting) xrMode.sync();
     // Before the render, after the walker: the near plane is a function of where
@@ -9593,7 +9640,7 @@ async function boot() {
       else if (!governor.shouldDraw(t)) return;
       applyGovernor();
       tick();
-      governor.frameDrawn(t, cameraMoved() || weakOverlook());
+      governor.frameDrawn(t, cameraMoved() || weakOverlook(), { carried: visitorCarried });
     } catch (err) {
       renderer.setAnimationLoop(null);
       if (bootController.readyAt === null) rejectFirstFrame(err);

@@ -351,6 +351,8 @@ step "Settings lays out Display, Machine, Performance with Auto, Sound, Units an
   node tools/test_settings_app.mjs
 step "The Navigator's MUTE ALL, MUTE MUSIC and MUTE NARRATION keys flip their levels, and lit is the quiet kind on every machine (T-3571)" \
   node tools/test_sound_keys.mjs
+step "The map's ring: the heading pill on the face's rim, every key in a slot hugging the face in the visitor's order, a second orbit when the first is full, Sound on it, a context key hidden or dimmed, words in both languages (T-3939)" \
+  node tools/test_instrument_ring.mjs
 step "Recorded audio: era isolation, terrain water types, silent defaults, bounded memory, stale requests, mute and hidden-tab cleanup (T-3532)" \
   node tools/test_sound.mjs
 step "Hosted audio retains originals and binds published URLs to verified bytes without duplicate media (T-3532)" \
@@ -9429,6 +9431,18 @@ step "Actual Charles MASTER and canonical WEB metadata retain exact glTF default
 
 step "Charles immutable inputs require the exact recipe/tree and trusted promisor before any acquisition (T-1789)" \
   node tools/test_human_charles_coat_inputs.mjs --check
+
+# T-3931–T-3933: costly landmark fitting is an operator action, never a visitor
+# boot task. These checks exercise the producer/HTTP boundary, actual decoding
+# contracts, real head geometry ownership and exact anonymous-instance lifetime.
+step "Six-view preparation preserves originals, rights, crops, smile metadata and atomic fitted output (T-3931)" \
+  python3 tools/test_photo_template.py
+step "Fitted face imports validate hashes, decoded bounds and a bounded device vault across all four years (T-3932)" \
+  node tools/test_photo_template.mjs
+step "Imported head geometry, textures and asynchronous actor leases retire without changing shared sources (T-3932)" \
+  node tools/test_photo_appearance.mjs
+step "Local face previews preserve historical identities and restore exact unnamed instances or period extras (T-3933)" \
+  node tools/test_photo_town_preview.mjs
 
 check_summary
 exit $CHECK_FAILED

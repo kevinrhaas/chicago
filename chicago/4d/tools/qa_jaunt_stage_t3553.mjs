@@ -45,8 +45,8 @@ const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABL
 const viewport = desktop ? { width: 1280, height: 800 } : { width: 390, height: 780 };
 const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: !desktop, hasTouch: !desktop });
 // An 18+ jaunt is listed and started only once the visitor has said so in Settings (T-3553).
-// The owner, 2026-11-30: picking the 18+ reading age is saying so too; QA_ADULTS_SWITCH=1 uses Move's switch instead.
-if (JAUNT.endsWith('-adults')) await context.addInitScript((viaSwitch) => { try { if (viaSwitch) { const k = 'chicago4d.settings'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), adultJaunts: true })); } else localStorage.setItem('chicago4d.reading.ages', JSON.stringify(['18+'])); } catch { /* none */ } }, !!process.env.QA_ADULTS_SWITCH);
+// The owner, 2026-11-30 and 2026-12-01: picking the 18+ reading age is the one way to say so.
+if (JAUNT.endsWith('-adults')) await context.addInitScript(() => { try { localStorage.setItem('chicago4d.reading.ages', JSON.stringify(['18+'])); } catch { /* none */ } });
 const page = await context.newPage(); page.setDefaultTimeout(BOOT_MS);
 const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
 const tag = desktop ? 'desktop' : 'phone', report = { scene: SCENE, jaunt: JAUNT, tag, stops: [] }, fail = [];

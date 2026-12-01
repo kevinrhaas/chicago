@@ -25,6 +25,7 @@ import { t as str } from './strings/index.js';
 import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
+import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 // T-2649: the colouring and the hidden set are kept in the Confidence view's one record,
 // beside its looks, so all three carry to the next page and year together.
 import { readChoices, keepChoices } from './confidence-store.js';
@@ -111,10 +112,6 @@ const DEFAULT_SETTINGS = {
   // it takes the getting-there choice where it can (js/getting-there.js § jauntChoice).
   // Replaces T-2652's hidden `arriveChosen` rule. Anything but a stored `true` reads as off.
   jauntsFollowChoice: false,
-  // The owner, 2026-11-15: Move › Adults-only jaunts (18 or over). The jaunts that stage the
-  // 1812 fighting graphically are listed only once a visitor turns this on. Anything but a
-  // stored `true` reads as off.
-  adultJaunts: false,
   // T-2653: a drag to look on a touch screen turns in steps (Move › Comfort).
   snapTurn: false,
   // T-3563: Settings › Look › Mouse (on a touch screen, Look) sensitivity, a multiple of
@@ -639,6 +636,7 @@ export function createHud({
   }
   // T-3743: the Report a bug key's switch, last in Show › On screen. Built here, not in
   // index.html, for the same 64 KiB door floor as the row above.
+  let ringRows = null;
   function bugKeyRow() {
     const group = $('row-look-tag-hold')?.parentElement;
     if (!group || $('s-bug-key')) return;
@@ -754,6 +752,20 @@ export function createHud({
   wireToggle('s-today-view', 'todayView');
   wireToggle('s-look-tag', 'lookTag');
   wireToggle('s-name-cards', 'nameCards');
+  // T-3939: Display › Map ring, the ring of keys round the map (js/instrument-ring.js): which keys,
+  // in what order, and whether a key that only shows in some places dims there. Under Appearance,
+  // in Display, which the simple card has too (Show waits for Expert mode, T-3897): the owner
+  // wants the ring "fully customizable by the user". Report a bug's switch is its row (it was the
+  // last row of Show › On screen, T-3743) and keeps its own setting.
+  ringRows = ringSettings({ doc, after: $('s-machine'),
+    list: ringList(settings.ring, { bugKey: settings.bugKey }),
+    change: (list, id) => {
+      settings.ring = ringValue(list);
+      const bug = list.find((x) => x.id === 'bug')?.on !== false;
+      if (id === 'bug' && bug !== (settings.bugKey !== false)) { settings.bugKey = bug; onSetting?.('bugKey', bug); }
+      onSetting?.('ring', settings.ring);
+      store(SET_KEY, JSON.stringify(settings));
+    } });
   bugKeyRow();
   wireToggle('s-bug-key', 'bugKey');
   cloudsRow();
@@ -906,16 +918,6 @@ export function createHud({
       store(SET_KEY, JSON.stringify(settings));
     });
   }
-  // The owner, 2026-11-15: the adults-only jaunts, behind the visitor's own word that they are 18 or over.
-  const adultJaunts = $('s-adult-jaunts');
-  if (adultJaunts) {
-    adultJaunts.checked = settings.adultJaunts === true;
-    adultJaunts.addEventListener('change', () => {
-      settings.adultJaunts = adultJaunts.checked;
-      onSetting?.('adultJaunts', settings.adultJaunts);
-      store(SET_KEY, JSON.stringify(settings));
-    });
-  }
   moveSlider?.addEventListener('input', () => {
     const key = PACES[groundPace()].settingKey;
     settings[key] = Number(moveSlider.value);
@@ -1029,7 +1031,6 @@ export function createHud({
     paintMove,
     /** The getting-there choice, for Go to, the Map and Jaunts (T-2652). */
     /** The owner, 2026-11-15: whether the adults-only jaunts are listed (Move › Adults-only jaunts). */
-    get adultJaunts() { return settings.adultJaunts === true; },
     get gettingThere() { return { travelMode: settings.travelMode, pace: groundPace(), follow: settings.jauntsFollowChoice === true }; },
     /** Move's mode: 'fly' while flying, else the ground pace (T-2651). */
     get moveMode() { return flying ? 'fly' : groundPace(); },

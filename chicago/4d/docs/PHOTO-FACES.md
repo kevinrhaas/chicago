@@ -1,5 +1,9 @@
 # Photo faces: a person's own pictures as their face
 
+For a reusable six-view preparation page, portable fitted file, personal-avatar import and
+local unnamed-person preview, see [PHOTO-TEMPLATES.md](PHOTO-TEMPLATES.md). The exact historical
+person/year workflow below remains the route for committed public resident mappings.
+
 ## Review coverage and add six views
 
 Run `python3 tools/photo_people.py` and open `work/photo-people/index.html`. This

@@ -29,8 +29,18 @@ draws a layer is the code that exports it.
 4. **`make_shot.py`** builds a one-frame level sequence on that camera and a Movie
    Render Queue config; `run_slice.py` renders it in `-game` mode to `unreal.png`
    (MRQ waits for shaders and texture streaming; the editor window is never opened).
-5. **`run_slice.py`** runs 2 to 4 against a blueprint-only project (no Xcode build);
-   **`compose_pair.py`** puts the web still and the Unreal frame side by side.
+5. **Figures (T-3909).** The exporter also writes each near figure the web draws as
+   its own skinned GLB (`figures/`, listed in `figures.json` with its world
+   placement). The web layers procedural gait, hands and arms over its clips, so
+   the exporter records every bone of every near figure for four seconds of the
+   live town and adds that as a `recorded` clip beside `idle` and `walk`. Every
+   garment of a figure is rebound at the pose it holds at export, so Unreal's one
+   skeleton per figure has one reference pose (the web binds hair cards and
+   garments in different spaces). **`import_figures.py`** imports them as skeletal
+   meshes and stands a looping SkeletalMeshActor where the web stands each figure.
+6. **`run_slice.py`** runs 2 to 5 against a blueprint-only project (no Xcode build);
+   **`build_slice_app.py`** packages the slice as a walkable Mac app with the native
+   walker; **`compose_pair.py`** puts the web still and the Unreal frame side by side.
 
 Rendering needs Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`,
 about 840 MB; Xcode 27.2 no longer ships it).
@@ -52,7 +62,9 @@ page keeps CPU copies of geometry and full-resolution textures.
 - Shader patches other than the ground's (street wear, plank grain, wind) are
   named in the stamp's `unsupported`, not baked. The ground bake keeps the finer
   of the near tiles and the far base and drops the other where both overlap.
-- Figures, horses and swaying plants are frozen at the pose they held at export.
+- Figures loop their recorded few seconds in place: no root motion, no path
+  following, and the web's cloth and hair dynamics do not travel. Horses and
+  swaying plants are frozen at the pose they held at export.
 - Instances are baked into merged meshes. Unreal's glTF reader has no
   `EXT_mesh_gpu_instancing`, so the next step for trees, flora and crowds is a
   prototype mesh plus an instance list that becomes instanced static meshes.
