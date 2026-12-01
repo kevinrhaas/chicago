@@ -1,3 +1,20 @@
+## T-3934 — Classes are for teachers you approve (1 December 2026)
+
+The owner chose "Teachers you approve" on 2026-12-01, asked who should be allowed to make a class. Rights
+by address take a fifth right, `teacher` (`launch-rights.js` RIGHTS), and the classes rule makes a class
+only for `isTeacher()`: the owner, an approved teacher, or an admin. Guide › For teachers › Your classes
+shows **Ask to teach** in place of Make a class to anyone else: their school (required) and a note,
+written to `teaching/<email>` by their own verified address. Once asked, it says when and offers *Take
+the request back*. The launch page's Admin sheet has **Teachers asking** (oldest first, with name,
+school and note): *Approve* grants `teacher`, kept with any rights they had, and removes the request in
+one commit; *Turn down* removes it. The People form gains a Teacher box, and the console's rights boxes
+list it too. Delete my saved data and the console's erasure remove a request (the erasure once the
+functions are deployed again). No email goes out on approval or to the owner on a request: the Admin
+sheet is where they are seen. Classes made before stay with their teachers.
+`tools/test_launch_rights.mjs` holds the request's fields to its rule and the whole flow on a fake
+Firestore; the Firestore emulator ran it for real (`tools/test_launch_rights_emulator.mjs`, 64 checks;
+`tools/test_classes_emulator.mjs`, 76, now approving its teachers first).
+
 ## T-3780 — Follow the teacher, and classmates in town (1 December 2026)
 
 The owner, 2026-11-30, of the educators' list: "let's close out all the teacher features … do everything

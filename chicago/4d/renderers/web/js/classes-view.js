@@ -22,6 +22,7 @@ import {
   classRoutes, unassignRoute, routeAnswers,
 } from './classes.js';
 import { cloudFeaturesOn } from './student-data.js';
+import { myTeaching, askToTeach, dropTeachAsk, TEACH_LIMITS } from './launch-rights.js';
 
 const tr = (key, vars) => t(`classes.${key}`, vars);
 const when = (iso) => {
@@ -350,10 +351,13 @@ export function mountTeacherClasses(container, ctx = null) {
 
   async function load() {
     say(tr('loading'));
-    const r = await myClasses(net());
+    const [r, teaching] = await Promise.all([myClasses(net()), myTeaching(net())]);
     if (!r.ok) { say(tr('failed')); return; }
     classes = r.classes;
+    // T-3934: only a teacher the owner approved makes a class; anyone else asks first.
+    teach = teaching.ok ? teaching : { teacher: false, asked: null, why: teaching.why };
     say('');
+    paintTeach();
     paint();
   }
   async function loadRoster(cls) {
@@ -399,8 +403,57 @@ export function mountTeacherClasses(container, ctx = null) {
     content.querySelector(`[data-class-id="${r.cls.id}"] summary`)?.focus?.();
   });
 
+  // T-3934 (the owner, 2026-12-01: "Teachers you approve"): Ask to teach, until approved.
+  let teach = { teacher: false, asked: null };
+  const askBox = n('div', 'class-teach'); askBox.id = 'class-teach';
+  function paintTeach() {
+    make.hidden = !teach.teacher;
+    askBox.hidden = !!teach.teacher;
+    askBox.replaceChildren();
+    if (teach.teacher) return;
+    askBox.append(n('h4', null, tr('teach.title')));
+    if (teach.asked) {
+      askBox.append(n('p', 'class-line', tr('teach.asked', { school: teach.asked.school, date: day(teach.asked.at) })), n('p', 'nav-sub', tr('teach.wait')));
+      const back = btn(n, tr('teach.withdraw'), async () => {
+        back.disabled = true;
+        const r = await dropTeachAsk(net());
+        back.disabled = false;
+        if (!r.ok) { say(why(r)); return; }
+        teach = { teacher: false, asked: null }; paintTeach(); say(tr('teach.withdrawn'));
+      });
+      back.id = 'class-teach-withdraw';
+      askBox.append(back);
+      return;
+    }
+    askBox.append(n('p', 'nav-sub', tr('teach.how')));
+    const form = n('form', 'class-make');
+    const schoolLabel = n('label', 'route-field');
+    const school = n('input'); school.type = 'text'; school.maxLength = TEACH_LIMITS.school; school.id = 'class-teach-school'; school.autocomplete = 'organization';
+    schoolLabel.append(n('span', null, tr('teach.school')), school);
+    const noteLabel = n('label', 'route-field');
+    const note = n('textarea'); note.rows = 2; note.maxLength = TEACH_LIMITS.note; note.id = 'class-teach-note';
+    noteLabel.append(n('span', null, tr('teach.note')), note);
+    const ask = n('button', 'setting-button', tr('teach.ask')); ask.type = 'submit'; ask.id = 'class-teach-ask';
+    form.append(schoolLabel, noteLabel, ask);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!school.value.trim()) { say(tr('teach.noSchool')); school.focus(); return; }
+      ask.disabled = true;
+      const r = await askToTeach({ ...net(), school: school.value, note: note.value });
+      ask.disabled = false;
+      if (!r.ok) { say(why(r)); return; }
+      teach = { teacher: false, asked: { school: school.value.trim(), note: note.value.trim(), at: new Date().toISOString() } };
+      paintTeach();
+      say(tr('teach.sent'));
+      askBox.querySelector('#class-teach-withdraw')?.focus?.();
+    });
+    askBox.append(form);
+  }
+  make.hidden = true;
+  askBox.hidden = true;
+
   const list = n('div', 'class-list');
-  content.append(make, list);
+  content.append(askBox, make, list);
   const cards = new Map();
 
   function paintCard(cls) {
@@ -597,7 +650,7 @@ export function mountTeacherClasses(container, ctx = null) {
     const show = content.hidden;
     content.hidden = !show;
     open.setAttribute('aria-expanded', String(show));
-    if (show) { load(); name.focus(); }
+    if (show) { void load().then(() => { (teach.teacher ? name : askBox.querySelector('input, button'))?.focus?.(); }); }
   });
   const off = classSession.subscribe(() => { paintGate(); });
   paintGate();

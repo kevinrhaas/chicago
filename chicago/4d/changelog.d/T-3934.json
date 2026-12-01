@@ -1,0 +1,9 @@
+{
+  "title": "Classes are for approved teachers",
+  "kind": "feature",
+  "items": [
+    "Making a class now needs a teacher the 4D Chicago team approves.",
+    "Anyone else can press Ask to teach, give their school, and wait for approval.",
+    "Admins approve or turn down requests from the launch page's Admin sheet."
+  ]
+}

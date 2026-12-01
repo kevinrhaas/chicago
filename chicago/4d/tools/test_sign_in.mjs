@@ -112,12 +112,13 @@ const lists = [...doc.matchAll(/hasOnly\(\[([^\]]*)\]\)/g)].map(m => m[1].match(
 // T-3778 classes, their members and hand-ins, and join codes (tools/test_classes.mjs holds them).
 // T-3779 classes/<id>/routes/<id>, a route assigned to a class (tools/test_classes.mjs holds its write).
 // T-3780 classes/<id>/live/lead, where the teacher leads the class (tools/test_classes.mjs holds its write).
+// T-3934 teaching/<email>, a request to teach (tools/test_launch_rights.mjs holds its write).
 // T-3797 access/<email> (its fields and the two rights), waitlist/<email> and launch/cloud (tools/test_launch_rights.mjs).
 // T-3850 invites/<id>, an admin's invitation email (tools/test_mail.mjs holds its write).
 // Console phase 4: imports/<id>, an admin's import audit (tools/test_console_archive.mjs holds its write).
 // Console phase 3: register/<id> and costs/<month>, the register and the bills (tools/test_console_costs.mjs holds their writes).
 // Console phase 2: blocks/<email>, erasures/<id>, settings/retention and audit/<id> (tools/test_console_control.mjs holds their writes).
-assert.equal(lists.length, 26, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, the class lead, handins, codes, access (and its rights), waitlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
+assert.equal(lists.length, 27, 'docs/SIGN-IN.md holds the visitors, readers, visits, messages, bugs, people, users, classes, members (and what a member may change), assigned routes, the class lead, handins, codes, access (and its rights), teaching, waitlist, invites, launch, imports, register, costs, blocks, erasures, retention and audit hasOnly lists');
 const visitorRule = lists.find((l) => l.includes('firstSeen'));
 const visitRule = lists.find((l) => l.includes('uid') && !l.includes('kind'));
 assert.deepEqual(lists.find((l) => l.includes('deleted')), ['at', 'deleted', 'v'], 'users/<uid>/<part>/<id> holds v, deleted and when');

@@ -22,6 +22,7 @@ import {
   setLead, readLead,
 } from '../renderers/web/js/classes.js';
 import { deleteMyData } from '../renderers/web/js/student-data.js';
+import { grant } from '../renderers/web/js/launch-rights.js';
 import { syncOnce } from '../renderers/web/js/cloud-save.js';
 import { NOTEBOOK_KEY } from '../renderers/web/js/field-notebook.js';
 
@@ -31,6 +32,8 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const tokenFor = (uid, provider = 'google.com') => `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
   iss: `https://securetoken.google.com/${PROJECT}`, aud: PROJECT, sub: uid, user_id: uid,
   iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600, auth_time: Math.floor(Date.now() / 1000),
+  // T-3934: a verified address on every account, as Google gives one: rights are read by it.
+  ...(provider === 'anonymous' ? {} : { email: uid === 'owner1' ? 'owner@example.com' : `${uid}@example.org`, email_verified: true }),
   firebase: { sign_in_provider: provider, identities: {} },
 })}.`;
 const fetchFn = (url, init) => fetch(String(url).replace('https://firestore.googleapis.com', `http://${HOST}`), init);
@@ -42,6 +45,11 @@ await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/
 
 let passed = 0;
 const ok = (cond, what) => { assert.ok(cond, what); passed++; };
+
+// T-3934: only teachers the owner approved make classes; he approves this one and the stranger.
+ok((await makeClass({ ...as(ann), name: 'x', group: '5', teacherName: 'x' })).ok === false, 'a signed-in student who is not an approved teacher cannot make a class');
+const ownerAcct = who('owner1');
+for (const uid of ['teach1', 'str1']) ok((await grant({ ...as(ownerAcct), email: `${uid}@example.org`, rights: ['teacher'] })).ok, `the owner approves ${uid} as a teacher`);
 
 // A teacher makes a class; the email-only sign-in cannot.
 const made = await makeClass({ ...as(teacher), name: 'Room 12 history', group: '5', teacherName: 'Ms. Ortiz' });

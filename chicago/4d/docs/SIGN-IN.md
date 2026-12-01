@@ -303,6 +303,11 @@ service cloud.firestore {
     function isStaff() {
       return isOwner() || hasRight('admin') || hasRight('support') || hasRight('viewer');
     }
+    // T-3934 (owner, 2026-12-01, "Teachers you approve"): only a teacher the owner or an admin
+    // approved (the `teacher` right), an admin, or the owner makes a class.
+    function isTeacher() {
+      return isOwner() || hasRight('teacher') || hasRight('admin');
+    }
     match /visitors/{uid} {
       allow read, delete: if isOwner() || isSelf(uid);
       allow read: if isStaff();
@@ -398,7 +403,7 @@ service cloud.firestore {
     match /classes/{classId} {
       allow list: if realSignIn() && resource.data.teacher == request.auth.uid;
       allow get: if request.auth != null && (resource.data.teacher == request.auth.uid || inClass(classId));
-      allow create: if realSignIn() && classFields(request.resource.data)
+      allow create: if realSignIn() && isTeacher() && classFields(request.resource.data)
         && request.resource.data.open == true && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.classId == classId;
       allow update: if realSignIn() && resource.data.teacher == request.auth.uid
@@ -492,8 +497,8 @@ service cloud.firestore {
     }
     function accessFields(d, email) {
       return d.keys().hasOnly(['email', 'rights', 'note', 'by', 'at'])
-        && d.email == email && d.rights is list && d.rights.size() <= 4
-        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer'])
+        && d.email == email && d.rights is list && d.rights.size() <= 5
+        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer', 'teacher'])
         && words(d.note, 200) && words(d.by, 254)
         && d.at == request.time;
     }
@@ -525,6 +530,19 @@ service cloud.firestore {
         && request.resource.data.changed is int && request.resource.data.changed >= 0
         && request.resource.data.unchanged is int && request.resource.data.unchanged >= 0
         && request.resource.data.at == request.time;
+    }
+    // T-3934: a request to teach, by one's own verified address (the school and a note for the
+    // owner); admins list it. Approving is an admin's grant of `teacher` above, which removes the
+    // request in the same commit; turning it down deletes it.
+    match /teaching/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'school', 'note', 'at'])
+        && request.resource.data.email == email
+        && words(request.resource.data.name, 80) && words(request.resource.data.school, 120)
+        && request.resource.data.school.size() > 0
+        && words(request.resource.data.note, 400) && request.resource.data.at == request.time;
     }
     // The cloud play waitlist (owner, 2026-11-27): a signed-in player without cloud play adds
     // themself, by their own verified address; only admins list it. Letting someone in is an
@@ -682,6 +700,18 @@ off, the year, and the stop the teacher stood at when they pressed "Bring the cl
 writes it; the class's members read it, every 10 seconds while they have "Go with my
 teacher" on. Closing the class deletes it with the rest. `tools/test_classes.mjs` holds
 `classes.js`'s `leadWrite` to the `hasOnly` list.
+
+**Teachers you approve (T-3934).** The owner chose, 2026-12-01, that only teachers he (or an
+admin) approves make classes. `access/<email>` takes a fifth right, `teacher`, and the classes rule
+creates a class only for `isTeacher()`: the owner, an approved teacher, or an admin. Anyone else
+sees **Ask to teach** in Guide › For teachers › Your classes, which writes `teaching/<email>` (their
+verified address, name, the school they name and a note, at most 120 and 400 letters). The
+launch page's Admin sheet lists them under *Teachers asking*: **Approve** grants `teacher` (kept
+with any rights they had) and deletes the request in one commit; **Turn down** deletes it. A
+class made before this stays its teacher's. No email is sent on approval (the mail function's
+invitation speaks of cloud play and admin), and none to the owner when someone asks: the Admin
+sheet is where requests are seen. `tools/test_launch_rights.mjs` holds the write and the flow;
+`tools/test_launch_rights_emulator.mjs` and `tools/test_classes_emulator.mjs` run the rules.
 
 ## Classmates in town: the Realtime Database (T-3780)
 

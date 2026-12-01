@@ -17,7 +17,8 @@
  *
  * The rules are the gate; this page only shows what they allow.
  */
-import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus } from '../js/launch-rights.js';
+import { RIGHT_WORD, emailOk, emailId, myRights as readRights, cloudState, listPeople, grant, revoke, joinWaitlist as join, listWaitlist, letIn, leaveWaitlist, inviteStatus,
+  listTeachAsks, approveTeacher, dropTeachAsk } from '../js/launch-rights.js';
 
 const projectOf = (config) => config?.firebase?.projectId || '';
 let last = { cloudReady: false, note: '' };
@@ -147,6 +148,13 @@ export function mountAdmin({ account, config, body }) {
   const waitMsg = n('p', 'admin-msg'); waitMsg.setAttribute('role', 'status');
   waits.append(n('p', 'admin-msg', 'People who asked for cloud play, oldest first, with the year they chose and what the system check said about their computer.'), waitList, waitMsg);
 
+  // T-3934 (the owner, 2026-12-01: "Teachers you approve"): who asked to teach.
+  const asks = n('section', 'admin-section');
+  asks.append(n('h3', null, 'Teachers asking'));
+  const askList = n('ul', 'admin-people'); askList.id = 'admin-teach-asks';
+  const askMsg = n('p', 'admin-msg'); askMsg.setAttribute('role', 'status');
+  asks.append(n('p', 'admin-msg', 'People who asked to make classes, oldest first, with their school and note. Approve gives them the teacher right; only teachers, admins and you can make a class.'), askList, askMsg);
+
   const people = n('section', 'admin-section');
   people.append(n('h3', null, 'People'));
   const form = n('form', 'admin-form');
@@ -156,9 +164,9 @@ export function mountAdmin({ account, config, body }) {
   row1.append(email);
   const row2 = n('div', 'admin-row');
   const boxes = {};
-  for (const r of ['cloud', 'admin']) {
+  for (const r of ['cloud', 'teacher', 'admin']) {
     const l = n('label'); const b = n('input'); b.type = 'checkbox'; b.id = `admin-right-${r}`; b.checked = r === 'cloud';
-    boxes[r] = b; l.append(b, document.createTextNode(r === 'cloud' ? 'Cloud play' : 'Admin'));
+    boxes[r] = b; l.append(b, document.createTextNode(r === 'cloud' ? 'Cloud play' : r === 'teacher' ? 'Teacher' : 'Admin'));
     row2.append(l);
   }
   const mailBox = n('input'); mailBox.type = 'checkbox'; mailBox.id = 'admin-invite'; mailBox.checked = true;
@@ -170,12 +178,12 @@ export function mountAdmin({ account, config, body }) {
   form.append(row1, row2, row3, msg);
   const list = n('ul', 'admin-people'); list.id = 'admin-people';
   people.append(n('p', 'admin-msg', 'Add someone by the address they sign in with. Their rights are waiting for them the first time they sign in.'), form, list);
-  root.append(cloud, waits, people);
+  root.append(cloud, waits, asks, people);
   body.append(root);
 
   // Console phase 2: rights this sheet does not show (support, viewer) are kept when a person is edited here.
   let kept = { email: '', rights: [] };
-  const fill = (p) => { kept = { email: p.email, rights: p.rights.filter((r) => !(r in boxes)) }; email.value = p.email; boxes.cloud.checked = p.rights.includes('cloud'); boxes.admin.checked = p.rights.includes('admin'); note.value = p.note; mailBox.checked = false; email.focus(); };
+  const fill = (p) => { kept = { email: p.email, rights: p.rights.filter((r) => !(r in boxes)) }; email.value = p.email; for (const [r, b] of Object.entries(boxes)) b.checked = p.rights.includes(r); note.value = p.note; mailBox.checked = false; email.focus(); };
   async function paint() {
     cloudLine.classList.toggle('warn', !last.cloudReady);
     cloudLine.textContent = last.cloudReady ? '> OPEN · players with cloud play can start a machine'
@@ -208,6 +216,37 @@ export function mountAdmin({ account, config, body }) {
         waitList.append(li);
       }
     });
+    askList.replaceChildren(n('li', 'none', 'Reading…'));
+    void listTeachAsks({ projectId, account }).then((a) => {
+      askList.replaceChildren();
+      if (!a.ok) { askList.append(n('li', 'none', why(a))); return; }
+      if (!a.asks.length) { askList.append(n('li', 'none', 'Nobody is asking.')); return; }
+      for (const p of a.asks) {
+        const li = n('li'); li.dataset.email = p.email;
+        const meta = n('span', 'meta', [p.name, p.school, p.at && `asked ${when(p.at)}`].filter(Boolean).join(' · '));
+        const acts = n('span', 'acts');
+        const yes = n('button', 'quiet', 'Approve'); yes.type = 'button';
+        yes.addEventListener('click', async () => {
+          yes.disabled = true;
+          // (No invitation email: the mail function's words are cloud play's and admin's.)
+          const out = await approveTeacher({ projectId, account, email: p.email, note: (p.school ?? '').slice(0, 200) });
+          askMsg.textContent = out.ok ? `${p.email} can make classes now. They see it the next time they open Your classes.` : why(out);
+          if (out.ok) await paint(); else yes.disabled = false;
+        });
+        const no = n('button', 'quiet danger', 'Turn down'); no.type = 'button';
+        no.addEventListener('click', async () => {
+          if (no.dataset.armed !== '1') { no.dataset.armed = '1'; no.textContent = 'Confirm'; setTimeout(() => { no.dataset.armed = ''; no.textContent = 'Turn down'; }, 4000); return; }
+          const out = await dropTeachAsk({ projectId, account, email: p.email });
+          askMsg.textContent = out.ok ? `${p.email}'s request was turned down.` : why(out);
+          if (out.ok) await paint();
+        });
+        acts.append(yes, no);
+        li.append(n('span', 'who', p.email), meta);
+        if (p.note) li.append(n('span', 'meta', p.note));
+        li.append(acts);
+        askList.append(li);
+      }
+    });
     list.replaceChildren(n('li', 'none', 'Reading…'));
     const r = await listPeople({ projectId, account });
     list.replaceChildren();
@@ -236,11 +275,12 @@ export function mountAdmin({ account, config, body }) {
     if (!emailOk(email.value)) { msg.textContent = 'That is not an email address.'; email.focus(); return; }
     const rights = [...Object.entries(boxes).filter(([, b]) => b.checked).map(([r]) => r), ...(emailId(email.value) === kept.email ? kept.rights : [])];
     save.disabled = true; msg.textContent = 'Saving…';
-    const invite = mailOn && mailBox.checked && rights.length ? { site: siteHere() } : null;
+    // The invitation's words are cloud play's and admin's (the mail function), so a grant of teacher alone sends none.
+    const invite = mailOn && mailBox.checked && (rights.includes('cloud') || rights.includes('admin')) ? { site: siteHere() } : null;
     const out = await grant({ projectId, account, email: email.value, rights, note: note.value, invite });
     save.disabled = false;
     msg.textContent = out.ok ? (rights.length ? `${emailId(email.value)}: ${rightsWords(rights)}.` : `${emailId(email.value)} has no rights now.`) : why(out);
-    if (out.ok) { void followInvite(out, msg, msg.textContent); email.value = ''; note.value = ''; boxes.admin.checked = false; boxes.cloud.checked = true; mailBox.checked = true; await paint(); }
+    if (out.ok) { void followInvite(out, msg, msg.textContent); email.value = ''; note.value = ''; boxes.admin.checked = false; boxes.teacher.checked = false; boxes.cloud.checked = true; mailBox.checked = true; await paint(); }
   });
   admin = { paint };
   void paint();

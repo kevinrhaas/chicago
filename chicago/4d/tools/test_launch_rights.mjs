@@ -18,9 +18,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as rightsMod from '../renderers/web/js/launch-rights.js';
 
-const { RIGHTS, emailId, emailOk, cleanRights, grantWrite, waitlistWrite, myRights, cloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist } = rightsMod;
+const { RIGHTS, emailId, emailOk, cleanRights, grantWrite, waitlistWrite, myRights, cloudState, listPeople, grant, revoke, joinWaitlist, listWaitlist, letIn, leaveWaitlist,
+  teachAskWrite, myTeaching, askToTeach, dropTeachAsk, listTeachAsks, approveTeacher, TEACH_LIMITS } = rightsMod;
 
-assert.deepEqual(RIGHTS, ['cloud', 'admin', 'support', 'viewer'], 'console phase 2 adds support and viewer');
+assert.deepEqual(RIGHTS, ['cloud', 'admin', 'support', 'viewer', 'teacher'], 'console phase 2 adds support and viewer; T-3934 teacher');
 assert.equal(emailId('  Kid.Name@School.ORG '), 'kid.name@school.org');
 assert.ok(emailOk('a@b.co') && !emailOk('a@b') && !emailOk('a/b@c.d') && !emailOk(''));
 assert.deepEqual(cleanRights(['admin', 'x', 'cloud', 'cloud']), ['cloud', 'admin'], 'only known rights, once each, in order');
@@ -41,7 +42,14 @@ assert.deepEqual(w.updateTransforms, [{ fieldPath: 'at', setToServerValue: 'REQU
 const ww = waitlistWrite('r', { email: 'Ann@X.org', name: 'Ann', year: '1904', check: 'Playable at Light detail' });
 assert.deepEqual([...Object.keys(ww.update.fields), 'at'].sort(), listAfter(rules, 'match /waitlist/{email}'), 'a waitlist row sends exactly its rule\'s fields');
 assert.deepEqual(ww.currentDocument, { exists: false }, 'and is made new, never over another');
-assert.ok(/d\.rights\.size\(\) <= 4\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer'\]\)/.test(rules), 'the rules admit cloud, admin, support and viewer only');
+const ta = teachAskWrite('r', { email: 'Ann@X.org', name: 'Ann', school: 'Lincoln Park High', note: 'Grade 9 history' });
+assert.deepEqual([...Object.keys(ta.update.fields), 'at'].sort(), listAfter(doc, 'match /teaching/{email}'), 'a request to teach sends exactly its rule\'s fields');
+assert.deepEqual(ta.currentDocument, { exists: false }, 'and is made new, never over another');
+const teachRule = doc.slice(doc.indexOf('match /teaching/{email}'), doc.indexOf('match /waitlist/{email}'));
+assert.ok(teachRule.includes(`words(request.resource.data.school, ${TEACH_LIMITS.school})`) && teachRule.includes(`words(request.resource.data.note, ${TEACH_LIMITS.note})`), 'the rule takes the sizes the page sends');
+assert.ok(/allow create: if realSignIn\(\) && isTeacher\(\) && classFields/.test(doc), 'only a teacher makes a class (T-3934)');
+assert.ok(/function isTeacher\(\) \{\n\s+return isOwner\(\) \|\| hasRight\('teacher'\) \|\| hasRight\('admin'\);/.test(doc), 'a teacher: the owner, an approved teacher, or an admin');
+assert.ok(/d\.rights\.size\(\) <= 5\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer', 'teacher'\]\)/.test(rules), 'the rules admit cloud, admin, support, viewer and teacher only');
 assert.ok(/allow list: if isAdmin\(\);/.test(rules), 'only an admin lists people');
 assert.ok(/allow get: if \(verified\(\) && myEmail\(\) == email\) \|\| isAdmin\(\);/.test(rules), 'a player reads their own row only');
 assert.equal((rules.match(/isOwner\(\) \|\| /g) || []).length, 3, 'admin is given, changed and taken away by the owner only');
@@ -62,7 +70,7 @@ function fakeFirestore() {
     const u = who(init);
     const path = decodeURIComponent(url.split('/documents')[1] ?? '').replace(/^\//, '');
     if (!init.method) {
-      if (/^(access|waitlist)\//.test(path) && path.split('/')[1] !== u.email && !isAdmin(u)) return res(403);
+      if (/^(access|waitlist|teaching)\//.test(path) && path.split('/')[1] !== u.email && !isAdmin(u)) return res(403);
       const d = docs.get(path);
       return d ? res(200, { name: `x/documents/${path}`, fields: fields(d) }) : res(404);
     }
@@ -75,7 +83,7 @@ function fakeFirestore() {
     }
     for (const wr of body.writes) {
       const name = (wr.update?.name ?? wr.delete).split('/documents/')[1];
-      const own = name === `waitlist/${u.email}` && u.verified && u.provider !== 'anonymous';
+      const own = (name === `waitlist/${u.email}` || name === `teaching/${u.email}`) && u.verified && u.provider !== 'anonymous';
       if (!isAdmin(u) && !own) return res(403);
       if (wr.currentDocument?.exists === false && docs.has(name)) return res(409);
       const before = docs.get(name);
@@ -135,6 +143,32 @@ assert.equal(fs.docs.get('access/eve@school.org').note, 'from the waitlist');
 const fay = acct('fay@school.org');
 await joinWaitlist(as(fay));
 assert.ok((await leaveWaitlist({ ...as(owner), email: 'fay@school.org' })).ok && !fs.docs.has('waitlist/fay@school.org'), 'an admin removes someone from it');
+
+// ---- T-3934: teachers you approve -------------------------------------------------------------
+const gil = acct('gil@school.org');
+gil.name = 'Gil Park';
+assert.deepEqual(await myTeaching(as(gil)), { ok: true, teacher: false, asked: null }, 'a stranger is no teacher and has not asked');
+assert.equal((await askToTeach({ ...as(gil), school: '  ' })).why, 'no school', 'a request names a school');
+assert.ok((await askToTeach({ ...as(gil), school: 'Lincoln Park High', note: 'Grade 9 US history' })).ok, 'they ask to teach');
+assert.ok((await askToTeach({ ...as(gil), school: 'Lincoln Park High' })).already, 'asking twice is once');
+assert.equal((await myTeaching(as(gil))).asked.school, 'Lincoln Park High', 'and the page knows they asked');
+assert.equal((await askToTeach({ ...as(typed), school: 'X' })).why, 'sign in', 'an email-only sign-in cannot ask');
+assert.equal((await listTeachAsks(as(gil))).why, 'refused', 'only admins list the requests');
+const asks = await listTeachAsks(as(owner));
+assert.deepEqual(asks.asks.map((x) => `${x.email}:${x.name}:${x.school}:${x.note}`), ['gil@school.org:Gil Park:Lincoln Park High:Grade 9 US history']);
+assert.equal((await approveTeacher({ ...as(gil), email: 'gil@school.org' })).why, 'refused', 'nobody approves themself');
+assert.ok((await approveTeacher({ ...as(owner), email: 'gil@school.org', note: 'teacher, Lincoln Park High' })).ok, 'the owner approves them');
+assert.deepEqual(await myTeaching(as(gil)), { ok: true, teacher: true, asked: null }, 'and they are a teacher');
+assert.ok(!fs.docs.has('teaching/gil@school.org'), 'the request went in the same commit');
+assert.ok((await joinWaitlist(as(gil))).ok && (await letIn({ ...as(owner), email: 'gil@school.org' })).ok);
+assert.deepEqual((await myRights(as(gil))).rights, ['cloud', 'teacher'], 'cloud play later keeps teacher');
+assert.equal((await myTeaching(as(owner))).teacher, true, 'the owner (an admin) may make classes');
+const hal = acct('hal@school.org');
+await askToTeach({ ...as(hal), school: 'Hyde Park' });
+assert.ok((await dropTeachAsk(as(hal))).ok && (await myTeaching(as(hal))).asked === null, 'a request is taken back');
+await askToTeach({ ...as(hal), school: 'Hyde Park' });
+assert.ok((await dropTeachAsk({ ...as(owner), email: 'hal@school.org' })).ok && !fs.docs.has('teaching/hal@school.org'), 'or turned down by an admin');
+assert.equal((await myTeaching(as(hal))).teacher, false, 'turned down is no teacher');
 
 // ---- the panel module ------------------------------------------------------------------------
 const panel = readFileSync(new URL('../renderers/web/portal/launch-access.js', import.meta.url), 'utf8');

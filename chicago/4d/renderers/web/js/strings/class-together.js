@@ -14,7 +14,7 @@ export default register('together', {
   'lead.done': 'The class is coming to {place}.',
   'lead.stopped': 'Stopped leading the class.',
   'town.k': 'Classmates in town',
-  'town.how': 'Students in this class who turn on Walk with my class see each other in town, by first name, and you by your name. No chat. Closing it removes every place.',
+  'town.how': 'Students who turn on Walk with my class see each other in town. They see classmates by first name, and you by your name. No chat. Closing it removes every place.',
   'town.open': 'Open the town to this class',
   'town.close': 'Close the town',
   'town.isOpen': 'Open in {year}.',
