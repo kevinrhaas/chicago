@@ -25,7 +25,7 @@ const inside = {
   care: [],
 };
 const { doors, census } = placeTown1871(inside, city);
-assert.deepEqual(census, { households: 2, placed: 1, dropped: 1, faces: 1, workplaces: 0, unplaced_work: 0 }, 'one household placed at a building face, one with no walk dropped');
+assert.deepEqual(census, { households: 2, placed: 1, dropped: 1, faces: 1, workplaces: 0, unplaced_work: 0, river: 0, river_unplaced: 0 }, 'one household placed at a building face, one with no walk dropped');
 assert.equal(inside.people.length, 2, 'the household with no walk is not drawn');
 const [s] = doors.structures;
 assert.equal(s.structure, 'hh_a');
@@ -69,7 +69,8 @@ assert.equal(walkIndex([road]).rows.length, 0, 'only walks are indexed');
 // wagons' drivers are those people.
 const doc = JSON.parse(fs.readFileSync(new URL('../data/humans/inside_1871.json', import.meta.url)));
 assert.equal(doc.format, 'chicago4d_inside_only_v2');
-assert(doc.people.length > 3000 && doc.people.length < 4000, `${doc.people.length} people, bounded by the census at the 1835 scale`);
+// T-3553: and the river's hands (some 880 aboard the moored hulls, at their gangways and on the bridges).
+assert(doc.people.length > 3000 && doc.people.length < 4700, `${doc.people.length} people, bounded by the census at the 1835 scale`);
 const homes = new Set(Object.keys(doc.homes));
 for (const p of doc.people) {
   assert(doc.routines[p.routine], `${p.person} has a routine`);
@@ -99,13 +100,23 @@ const whereAt = (p, date, h) => {
   return s && !s.indoors && !s.away ? [s.at.local_e, s.at.local_n] : null;
 };
 const townAt = (date, h) => doc.people.filter((p) => { const q = whereAt(p, date, h); return q && inTown(q); }).length;
-for (const p of doc.people) if (p.work) assert(works[p.work] && inTown(works[p.work].near) && /_town$/.test(p.routine), `${p.person} works at a place down town`);
+for (const p of doc.people) {
+  if (!p.work) continue;
+  // T-3553: a river hand's place is a hull at her quay or a swing bridge, his week the river's.
+  if (p.river_routine) assert(works[p.work] && (works[p.work].vessel || works[p.work].bridge) && /_river$/.test(p.routine) && doc.routines[p.river_routine], `${p.person} works on the river`);
+  else assert(works[p.work] && inTown(works[p.work].near) && /_town$/.test(p.routine), `${p.person} works at a place down town`);
+}
 const weekday = townAt('1871-07-15', 15), sunday = townAt('1871-10-08', 15), after = townAt('1871-10-09', 15);
 assert(weekday > 700, `a July weekday afternoon has the business streets crowded (${weekday} out down town)`);
 assert(after < 250, `the day after the fire nobody goes to business in the ashes (${after} out down town)`);
 for (const [k, variants] of Object.entries(doc.routines)) {
   for (const date of ['1871-10-08', '1871-10-09', '1871-10-12']) {
     const v = variants.find((x) => !x.dates || (date >= x.dates.from && date <= x.dates.to));
+    // T-3553: on the Sunday the river's hands keep their hulls and bridges, all below or in by the evening.
+    if (/_river$/.test(k) && date === '1871-10-08') {
+      assert(v.spans.filter((sp) => sp.to > 19.25).every((sp) => sp.indoors), `${k} on the fire's Sunday is below or in by the evening, before the fire`);
+      continue;
+    }
     assert(!v.spans.some((sp) => sp.where === 'work' || sp.at === 'work'), `${k} on ${date} (the fire and the days after) keeps nobody at a place of business`);
   }
 }

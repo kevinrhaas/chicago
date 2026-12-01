@@ -531,3 +531,85 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   const h = FLEET_KINDS[kind].hull;
   return { key, kind, state, geometry, lines, dims: { ...h, air: r.air, deckY: r.ln.sheer(0.5) } };
 }
+
+/* -------------------------------------------------------------------------- */
+/* where a person stands aboard (T-3553)                                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * T-3553 (Kevin, 2026-12-01, on the 1871 river front: "almost no people along the riverfront,
+ * not on boats or tending boats"): where a person can stand aboard a moored hull of `kind`, in
+ * the template's own frame (x forward, z to starboard, y up from the waterline), from the same
+ * lines and deckhouses the template is built with above, so a hand stands on the planking the
+ * picture draws and not in a deckhouse or a hatch.
+ *
+ *   floor(x, z)  the height of what is underfoot there (the main deck, a deckhouse's roof, a
+ *                canal boat's hatch boards), or null off the hull;
+ *   places       named places aboard: [x, z, face], z measured toward the QUAY side (the caller
+ *                multiplies it by the side the bank is on), face one of 'fore', 'aft', 'in'
+ *                (toward the quay) and 'out' (toward the river);
+ *   door         the way below (a hatch, a freight port, a deckhouse door): { x, z, face };
+ *   gang         where along her the gangway is put out to the quay (x, on the quay side).
+ *
+ * Reconstructed, as the hulls are (L-fleet-1871-3877); where hands stand and work is the people's
+ * liberty (L-river-work-1871-3553).
+ */
+const deckPlans = new Map();
+export function fleetDeckPlan(kind) {
+  if (deckPlans.has(kind)) return deckPlans.get(kind);
+  const k = FLEET_KINDS[kind];
+  if (!k) return null;
+  const { L, B, T, F } = k.hull;
+  let ln, roofs = [], places, door, gang;
+  if (kind === 'propeller') {
+    ln = steamerLines({ L, B, T, F, bow: 0.24, stern: 0.82, tail: 0.42, sheerFore: 1.1, sheerAft: 0.3 });
+    const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
+    const y0 = deckAt(L * 0.1), hw = B * 0.9;
+    // The long deckhouse's roof (the hurricane deck); the aft cabin and the pilot house over it.
+    roofs = [{ x0: ln.x(0.93), x1: ln.x(0.17), hz: hw / 2, y: y0 + 2.6 + 0.11 },
+      { x0: ln.x(0.88), x1: ln.x(0.5), hz: hw * 0.31 + 0.2, y: null },
+      { x0: ln.x(0.21) - 1.75, x1: ln.x(0.21) + 1.75, hz: 2.05, y: null }];
+    places = { deck: [L * 0.4, B * 0.12, 'in'], deck_end: [L * 0.4, -B * 0.12, 'fore'], bow: [L * 0.44, 0, 'fore'],
+      roof: [L * 0.2, B * 0.25, 'in'], roof_end: [L * 0.06, B * 0.25, 'aft'], rail: [L * 0.13, B * 0.43, 'in'] };
+    door = { x: L * 0.12, z: B / 2 - 0.3, face: 'in' };
+    gang = L * 0.12;
+  } else if (kind === 'tug') {
+    ln = steamerLines({ L, B, T, F, bow: 0.3, stern: 0.72, tail: 0.3, sheerFore: 0.85, sheerAft: 0.15 });
+    const hw = B * 0.66, px = ln.x(0.24) - 1.3;
+    roofs = [{ x0: ln.x(0.72), x1: ln.x(0.24), hz: hw / 2 + 0.18, y: null }, { x0: px - 1.4, x1: px + 1.4, hz: hw * 0.52, y: null }];
+    places = { deck: [-L * 0.33, B * 0.15, 'aft'], deck_end: [-L * 0.33, -B * 0.15, 'in'], bow: [L * 0.38, 0, 'fore'],
+      rail: [0, B / 2 - 0.42, 'in'], roof: [-L * 0.38, B * 0.12, 'in'], roof_end: [L * 0.36, -B * 0.1, 'fore'] };
+    door = { x: -L * 0.05, z: hw / 2 + 0.08, face: 'in' };
+    gang = -L * 0.3;
+  } else if (kind === 'canal_boat') {
+    ln = canalLines({ L, B, T, F });
+    const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
+    roofs = [{ x0: ln.x(0.8), x1: ln.x(0.1), hz: B * 0.42, y: deckAt(0) + 0.64 },
+      { x0: ln.x(0.97), x1: ln.x(0.83), hz: B * 0.39 + 0.12, y: null }];
+    places = { deck: [L * 0.25, B * 0.1, 'in'], deck_end: [-L * 0.2, B * 0.1, 'aft'], bow: [L * 0.44, 0, 'fore'],
+      rail: [L * 0.05, B * 0.3, 'in'], roof: [L * 0.1, -B * 0.1, 'out'], roof_end: [-L * 0.1, -B * 0.1, 'aft'] };
+    door = { x: ln.x(0.83) + 0.08, z: 0, face: 'fore' };
+    gang = L * 0.43;
+  } else {
+    ln = schoonerLines({ L, B, T, F });
+    // The cabin trunk aft; the hatches (fore, main, after) at the heights a man does not stand on.
+    roofs = [{ x0: -L * 0.44, x1: -L * 0.27, hz: B * 0.275 + 0.25, y: null },
+      ...[[0.28, 2.6], [0.06, 3.2], [-0.16, 2.6]].map(([fx, len]) => ({ x0: L * fx - len / 2, x1: L * fx + len / 2, hz: 1.15, y: null }))];
+    places = { deck: [L * 0.17, B * 0.22, 'aft'], deck_end: [-L * 0.215, B * 0.22, 'fore'], bow: [L * 0.36, 0.3, 'fore'],
+      rail: [-L * 0.06, B / 2 - 0.6, 'in'], roof: [L * 0.17, -B * 0.2, 'out'], roof_end: [-L * 0.06, -(B / 2 - 0.65), 'out'] };
+    door = { x: L * 0.06, z: 1.12, face: 'in' };
+    gang = -L * 0.06;
+  }
+  const deckAt = (x) => ln.sheer(clamp((L / 2 - x) / L, 0, 1)) - 0.06;
+  const half = (x) => ln.half(clamp((L / 2 - x) / L, 0, 1));
+  // A deckhouse, a hatch or a cabin nobody stands on (`y` null) answers the deck under it: the
+  // way below starts there, and a figure going in at it is gone before it would stand inside.
+  const floor = (x, z) => {
+    if (Math.abs(x) > L / 2 - 0.35 || Math.abs(z) > half(x) - 0.14) return null;
+    for (const r of roofs) if (x >= r.x0 && x <= r.x1 && Math.abs(z) <= r.hz) return r.y ?? deckAt(x);
+    return deckAt(x);
+  };
+  const plan = Object.freeze({ kind, L, B, half, deckAt, floor, places: Object.freeze(places), door: Object.freeze(door), gang });
+  deckPlans.set(kind, plan);
+  return plan;
+}
