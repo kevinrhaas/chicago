@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Druggist",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A boot and shoe store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1823 in County Roscommon, Ireland and came to Chicago about 1846. He works as a druggist, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "He was born about 1823 in County Roscommon, Ireland and came to Chicago about 1846. He works as a druggist, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a boot and shoe store on Lake Street. The family's church is Holy Family."
     ]
    }
   },

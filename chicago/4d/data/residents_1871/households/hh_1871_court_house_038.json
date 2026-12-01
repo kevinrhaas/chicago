@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Milliner",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A dry goods store on Dearborn Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in County Kilkenny, Ireland and came to Chicago about 1847. She works as a milliner, and the household lives near the Court House square. The family's church is Holy Family."
+     "She was born about 1838 in County Kilkenny, Ireland and came to Chicago about 1847. She works as a milliner, and the household lives near the Court House square. On a working day she goes down town to a dry goods store on Dearborn Street. The family's church is Holy Family."
     ]
    }
   }

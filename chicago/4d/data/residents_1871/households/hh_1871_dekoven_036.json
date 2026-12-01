@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Fireman",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house on South Water Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1817 in County Clare, Ireland and came to Chicago about 1850. He works as a fireman, and the household lives on the West Side near DeKoven Street. The family's church is Holy Family."
+     "He was born about 1817 in County Clare, Ireland and came to Chicago about 1850. He works as a fireman, and the household lives on the West Side near DeKoven Street. On a working day he goes down town to a commission house on South Water Street. The family's church is Holy Family."
     ]
    }
   },
@@ -328,7 +333,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Illinois and born in Chicago."
+     "She was born about 1855 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street."
     ]
    }
   },

@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Architect",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A newspaper office on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1832 in Baden and came to Chicago about 1852. He works as a architect, and the household lives in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "He was born about 1832 in Baden and came to Chicago about 1852. He works as a architect, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to a newspaper office on LaSalle Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -190,7 +195,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Baden and came to Chicago about 1852. She keeps house for her husband Johann and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1835 in Baden and came to Chicago about 1852. She keeps house for her husband Johann and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
@@ -328,7 +333,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1855 in Illinois and born in Chicago."
+     "She was born about 1855 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Washington Street and along the street."
     ]
    }
   },

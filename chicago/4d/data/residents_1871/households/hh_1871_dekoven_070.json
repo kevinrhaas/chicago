@@ -190,7 +190,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in County Waterford, Ireland and came to Chicago about 1856. She keeps house for her husband William and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1829 in County Waterford, Ireland and came to Chicago about 1856. She keeps house for her husband William and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to an insurance office on LaSalle Street and along the street. The family's church is Holy Family."
     ]
    }
   },
@@ -260,6 +260,11 @@
      "label": "Work",
      "value": "Apprentice",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A jeweller's on State Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +274,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1854 in County Waterford, Ireland and came to Chicago about 1856. He lives at home and works as an apprentice."
+     "He was born about 1854 in County Waterford, Ireland and came to Chicago about 1856. He lives at home and works as an apprentice. On a working day he goes down town to a jeweller's on State Street."
     ]
    }
   },

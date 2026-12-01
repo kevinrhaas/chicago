@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Tailor",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A fancy goods store on Randolph Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1841 in Prussia and came to Chicago about 1851. He works as a tailor, and the household lives near the Court House square. The family's church is St. Michael's."
+     "He was born about 1841 in Prussia and came to Chicago about 1851. He works as a tailor, and the household lives near the Court House square. On a working day he goes down town to a fancy goods store on Randolph Street. The family's church is St. Michael's."
     ]
    }
   }

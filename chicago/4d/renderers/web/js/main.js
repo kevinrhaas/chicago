@@ -4830,16 +4830,20 @@ async function boot() {
     // T-3812 (the owner, 2026-11-27: "street talk"; 2026-11-28: "I want to overhear their
     // conversations"): two people chatting near the visitor talk it over aloud, placed and faded
     // with distance as the street's other sounds, and anyone greeted answers, in the stock voice
-    // for their kind (street-talk.js).
-    if (daysScene === '1904') {
+    // for their kind (street-talk.js). T-3553 (the owner, 2026-11-30, 1871: "when i walk up to just
+    // a couple people i hear crowd noises not a discussion"): 1871 too, from 1904's recorded words.
+    if (daysScene === '1904' || daysScene === '1871') {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
         api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
           humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
           ear: () => camera.position,
           speech: () => api.sound?.speech ?? null,
-          // Nobody speaks over a jaunt's voice, nor while a story or question card is open.
-          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open,
+          // Nobody speaks over a jaunt's voice, nor while a story or question card is open; and in
+          // 1871 nobody chats on the fire night or in the ruins after it (city-audio.js has the
+          // night's shouting and hush; the recorded words are an ordinary day's).
+          busy: () => !!api.narration?.voice?.() || !!api.tales?.card?.open || !!api.tales?.askCard?.open
+            || (daysScene === '1871' && (Number.isFinite(fireState.engine?.minute) || !!api.postFire?.active)),
           host: (id) => !!api.jauntHosts?.active?.includes?.(id),
           onCaption: ({ actor, text }) => hud.say(`${actor?.person?.name ?? 'Someone'}: “${text}”`, 4200) });
       }).catch(() => { api.streetTalk = null; });

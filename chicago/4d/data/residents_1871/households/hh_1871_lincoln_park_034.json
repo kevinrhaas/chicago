@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Dressmaker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Lake Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1808 in County Kerry, Ireland and came to Chicago about 1867. She works as a dressmaker, and the household lives on the North Side near Lincoln Park. The family's church is Holy Family."
+     "She was born about 1808 in County Kerry, Ireland and came to Chicago about 1867. She works as a dressmaker, and the household lives on the North Side near Lincoln Park. On a working day she goes down town to a hardware store on Lake Street. The family's church is Holy Family."
     ]
    }
   },
@@ -265,6 +270,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Wabash Avenue",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -274,7 +284,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1855 in County Kerry, Ireland and came to Chicago about 1867. He lives at home and works as a newsboy."
+     "He was born about 1855 in County Kerry, Ireland and came to Chicago about 1867. He lives at home and works as a newsboy. On a working day he goes down town to a hat and cap store on Wabash Avenue."
     ]
    }
   }

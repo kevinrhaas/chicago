@@ -1,0 +1,147 @@
+# T-3553 (the owner, 2026-11-30, walking the 1871 city before the fire: "when there is no one
+# around and i walk up to just a couple people i hear crowd noises not a discussion, i know we
+# dont have much credit to add voices at this point but the audio in 1871 is odd"). The 1871
+# city's street talk, made ONLY of words already recorded for 1904 (1904.txt), in the same stock
+# voice, so it costs no new recording: a street clip is keyed by its words and its voice
+# (street-talk.js streetKey), and tools/build_street_talk.mjs refuses any 1871 line whose words
+# and voice are not a 1904 line's. Kept are the greetings and the talk that says nothing an 1871
+# Chicagoan could not have said: no automobile, no Fair, no Iroquois fire, no Prairie Avenue
+# household by name, no bicycle, no ball club. The Union Stock Yards had been open since 1865,
+# so the southwest wind brought them in 1871 too. Two people who have no conversation here for
+# their two voices are not voiced, and are heard as the street's quiet, never as a crowd
+# (city-audio.js). Reconstructed speech, not quotation (L-street-talk-3812).
+#
+# Who speaks in which voice: tools/build_street_talk.mjs VOICES_1871, from the tellers of
+# data/tales/1871.json (a gentleman or tradesman the gent's voice, a lady the lady's, a workman
+# or driver the manservant's, a working woman, needlewoman or servant girl the maid's, and the
+# cook's from forty-five, a lad or girl of sixteen and over the young man's or young lady's).
+# Format as 1904.txt.
+
+## gent
+gent greet@morning | Good morning to you.
+gent greet@afternoon | Good afternoon.
+gent greet@evening | Good evening.
+gent greet | How do you do?
+gent remark@morning | Wheat was up a cent and a half yesterday. Mark my words, it won't last the week.
+gent remark@evening | A long day downtown. I'm glad to be home.
+gent remark | When the wind comes from the southwest, you can smell the stockyards from here.
+gent remark fall | The leaves are down. Have the man rake the walk before someone slips.
+gent remark winter | Bitter cold. Tell the coachman to put the blankets on the horses.
+
+## lady
+lady greet@morning | Good morning.
+lady greet@afternoon | Good afternoon to you.
+lady greet@evening | Good evening.
+lady greet | How do you do?
+lady greet | Oh! You startled me. Good day.
+lady remark | Cook says the butcher sent the wrong cut again. I shall have to speak to him myself.
+lady remark | The new girl is very willing, but she broke the good gravy boat.
+lady remark | Such a lot of carriages today. There must be a reception at one of the houses.
+lady remark fall | We must have the furs brought out of storage.
+
+## young_man
+young_man greet@morning | Morning!
+young_man greet@afternoon | Afternoon. Nice day for it.
+young_man greet@evening | Evening.
+young_man greet | Hello there.
+young_man remark | Father says I'm to learn the business from the bottom. That means the warehouse.
+
+## young_lady
+young_lady greet@morning | Good morning!
+young_lady greet@afternoon | Good afternoon.
+young_lady greet@evening | Good evening.
+young_lady greet | How do you do? I don't believe we've met.
+young_lady remark | Did you hear? She's engaged, and to a man from New York.
+young_lady remark | I've read every book in the house twice. I need a new one.
+
+## manservant
+manservant greet@morning | Morning to you.
+manservant greet@afternoon | Afternoon.
+manservant greet@evening | Evening. Mind the horses.
+manservant greet | Good day.
+manservant greet | Watch your step there. The horses have been along.
+manservant remark | That bay mare threw a shoe on the way back from Michigan Avenue.
+manservant remark | Brushed down two horses, cleaned the harness, and it's not yet ten.
+manservant remark summer | Flies are terrible in the stable this time of year.
+
+## maid
+maid greet@morning | Good morning.
+maid greet@afternoon | Good afternoon.
+maid greet@evening | Good evening.
+maid greet | Oh! Good day to you.
+maid remark o:irish | I sent half my wages home to my mother in County Mayo.
+maid remark | The new carpet beater is here. My arms are aching already.
+maid remark winter | My hands are raw from the washing in this cold.
+
+## cook
+cook greet@morning | Good morning to you.
+cook greet@afternoon | Good afternoon.
+cook greet@evening | Good evening, dear.
+cook remark@morning | The milk's turned. In this weather! I'll have words with the milkman.
+cook remark | The butcher's sent the wrong cut again. I'll go down myself tomorrow.
+cook remark fall | Apples from the country. Pies for a week.
+
+## conversations
+# The 1904 conversations whose every turn an 1871 pair could say, word for word.
+
+### stockyards-wind gent+lady
+A | When the wind comes from the southwest, you can smell the stockyards from here.
+B | Close the windows, then. I'll not have it in the drawing room.
+A | It's the smell of money, my dear. Half the city lives on it.
+B | Then half the city may smell it. I prefer roses.
+
+### engaged-new-york young_lady+lady
+A | Did you hear? She's engaged, and to a man from New York.
+B | From New York! Her mother must be beside herself.
+A | She says they'll live on Fifth Avenue and summer at Newport.
+B | Then we shall never see her again. The East swallows them all.
+A | Mother, you said that about Cousin Ellen, and she writes every week.
+
+### letter-home maid+maid
+A | I sent half my wages home to my mother in County Mayo.
+B | Half! I send a third, and my mother writes I'm not to send so much.
+A | Mine has my four brothers still at home. And the roof wants mending.
+B | You'll be bringing one of them over next.
+A | Michael, in the spring, if I can save the passage.
+
+### threw-shoe maid+manservant
+A | You're covered in mud. What happened?
+B | That bay mare threw a shoe on the way back from Michigan Avenue.
+A | With the mistress in the carriage?
+B | With the mistress, the young ladies and three hatboxes. I walked her home.
+A | No wonder she came in in such a temper.
+
+### iceman-floor cook+manservant
+A | Ice man's here. Mind the floor, he always drips on my clean floor.
+B | I'll carry it in myself, then. Give him the tongs.
+A | You're a good man. Wipe your boots first, though.
+B | My boots are clean. I've only been in the stable.
+A | That's exactly what I mean.
+
+### broken-plates cook+maid
+A | That girl has broken two plates this week. Two!
+B | The new one? She's frightened half to death of the missus.
+A | Frightened or not, those were the good blue plates.
+B | I'll show her how to stack them. I broke a cup myself my first week.
+A | You did, and I never let you forget it.
+
+### dinner-twelve cook+maid@afternoon
+A | Dinner for twelve tonight, and the fish not come yet.
+B | I'll lay the table first and then run and see about it.
+A | And polish the fish knives. The missus will look.
+B | She always looks. She counts the forks, too.
+A | So would you, with silver that dear.
+
+### last-dishes cook+maid@evening
+A | That's the last of the dishes. My feet are finished.
+B | Sit down, then. I'll put the kettle on.
+A | Bless you. Is the missus still in the parlor?
+B | With callers. She'll want tea again at nine, see if she doesn't.
+A | Then we'll have ours first.
+
+### last-tray maid+maid@evening
+A | One more tray up the back stairs and then I'll put my feet up.
+B | You said that an hour ago.
+A | An hour ago it was the coal. Now it's the young ladies' cocoa.
+B | Leave it to me, I'm going up anyway.
+A | You're an angel. I'll do your boots tomorrow.

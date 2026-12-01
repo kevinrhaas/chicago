@@ -863,11 +863,216 @@ WEEKDAY = {
 }
 
 
+# ── down town on a working day ───────────────────────────────────────────────────────────────
+# T-3553 (the owner, 2026-11-30, walking State and Madison on a July afternoon: "there are not
+# many people i would think there would be a much more crowded street on this day"). On a working
+# day the city's business was done in the blocks between the river and Van Buren Street, and the
+# people who did it lived all over the city: until this, everyone in work was `away` from 7 to 6
+# and the business streets held only the few who lived on them. So the clerks, merchants, porters,
+# milliners and errand boys of every neighbourhood now go down town to a place of business on one
+# of its streets (`work`), in and out of its door through the day, and on the walk before it on
+# errands, at noon and at the door; and the ladies and some of the working women go down to the
+# stores in the afternoon. The streets and the kinds of business on them are the 1871 directory's
+# broad picture (stores on State, Lake, Clark and Randolph, offices on LaSalle, Washington and
+# Dearborn, the wholesale and commission houses on Lake, South Water and Franklin); every place is
+# reconstructed (L-town-people-1871). The Sunday (8 October) and the days after the fire, when the
+# business district was ash, are as they were: only the weekday before the fire is changed.
+# (name, a, b) on the 1870 map's centrelines (local E, N), weight, {kind: share}.
+WORK_STREETS = [
+    ("State Street", (844, -950), (840, -20), 8, {"store": .85, "office": .15}),
+    ("Lake Street", (220, -116), (1110, -116), 6, {"wholesale": .55, "store": .45}),
+    ("Clark Street", (586, -950), (581, -15), 4, {"store": .6, "office": .4}),
+    ("Randolph Street", (345, -256), (1110, -256), 3.5, {"store": .65, "office": .35}),
+    ("Washington Street", (225, -394), (1110, -394), 3.5, {"office": .5, "store": .5}),
+    ("Madison Street", (225, -526), (1110, -526), 3.5, {"store": .7, "office": .3}),
+    ("LaSalle Street", (464, -950), (459, -15), 3, {"office": .85, "store": .15}),
+    ("Dearborn Street", (709, -950), (703, -15), 2.5, {"office": .6, "store": .4}),
+    ("South Water Street", (230, 0), (1105, 0), 3, {"wholesale": 1}),
+    ("Wabash Avenue", (975, -945), (967, -20), 2, {"store": .7, "wholesale": .3}),
+    ("Fifth Avenue", (342, -950), (335, -15), 1.5, {"wholesale": .6, "store": .4}),
+    ("Franklin Street", (216, -950), (213, -15), 1, {"wholesale": 1}),
+    ("Monroe Street", (225, -670), (1115, -670), 1, {"office": .5, "store": .5}),
+    ("Adams Street", (225, -810), (1115, -810), 1, {"store": .6, "office": .4}),
+]
+WORK_KIND_WORDS = {"store": ["a dry goods store", "a store", "a shop", "a hat and cap store", "a boot and shoe store",
+                             "a jeweller's", "a drug store", "a hardware store", "a fancy goods store", "a clothing store"],
+                   "office": ["an office", "a bank", "an insurance office", "a law office", "a real estate office",
+                              "a newspaper office", "a printing office"],
+                   "wholesale": ["a wholesale house", "a commission house", "a warehouse", "a wholesale grocer's",
+                                 "a produce house"]}
+FRONT_M = 12   # a place of business's frontage along its street, roughly: who draws the same one works together
+# Who goes down town, by role and trade: the share of them, and the kinds of place they go to.
+OFFICE_TRADES = {"lawyer", "banker", "real estate dealer", "insurance agent", "editor", "architect", "bookkeeper", "printer"}
+WHOLESALE_TRADES = {"wholesale grocer", "commission merchant", "grain dealer", "lumber dealer", "porter", "freight handler",
+                    "coal heaver"}
+STORE_TRADES = {"merchant", "dry goods merchant", "hardware merchant", "clerk", "salesman", "jeweller", "druggist",
+                "watchmaker", "tailor", "upholsterer", "cigar maker", "dressmaker", "milliner", "seamstress", "tailoress",
+                "errand boy", "newsboy", "apprentice", "shoemaker", "harness maker", "policeman"}
+TOWN_SHARE = {"gentleman": .85, "tradesman": .7, "workman": .3, "woman_trade": .6, "lad": .8, "lady": .75, "woman": .25,
+              "girl": .3}
+
+
+def town_kind(p, role):
+    """The kind of place of business this person goes down town to on a working day, or None."""
+    trade = p.get("trade") or ""
+    if role in ("lady", "woman", "girl"):
+        if role == "girl" and p["age"] < 16:
+            return None
+        return "store" if draw(p["id"], "town") < TOWN_SHARE[role] else None
+    if role not in TOWN_SHARE or not trade or p.get("driver_of"):
+        return None
+    share = TOWN_SHARE[role]
+    if role == "tradesman" and trade not in STORE_TRADES | OFFICE_TRADES | WHOLESALE_TRADES:
+        share = .25   # a carpenter, a baker, a blacksmith: most worked in their own neighbourhood
+    if role == "workman" and trade in ("porter", "freight handler", "hod carrier"):
+        share = .8
+    if role == "woman_trade" and trade in ("laundress", "boarding house keeper", "teacher"):
+        share = .1
+    if draw(p["id"], "town") >= share:
+        return None
+    if trade in OFFICE_TRADES:
+        return "office"
+    if trade in WHOLESALE_TRADES:
+        return "wholesale"
+    if role == "gentleman":
+        return weighted(p["id"], "town_kind", {"store": 4, "office": 4, "wholesale": 3})
+    if role == "workman":
+        return weighted(p["id"], "town_kind", {"wholesale": 3, "store": 1})
+    return "store" if trade in STORE_TRADES else weighted(p["id"], "town_kind", {"store": 3, "wholesale": 1})
+
+
+def workplace(p, kind):
+    """A place of business of `kind` on one of the business streets: (id, words, near)."""
+    pid = p["id"]
+    rows = [r for r in WORK_STREETS if kind in r[4]]
+    name, a, b, _, mix = rows[0]
+    x = draw(pid, "work_street") * sum(r[3] * r[4][kind] for r in rows)
+    for r in rows:
+        x -= r[3] * r[4][kind]
+        if x < 0:
+            name, a, b, _, mix = r
+            break
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    slots = max(1, int(length // FRONT_M))
+    # The busy middle of a street draws more than its ends: two draws averaged lean to the middle.
+    slot = min(slots - 1, int((draw(pid, "work_slot") + draw(pid, "work_slot2")) / 2 * slots))
+    side = 1 if draw(pid, "work_side") < .5 else -1
+    t = (slot + .5) / slots
+    ue, un = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+    e = a[0] + (b[0] - a[0]) * t - un * side * 10
+    n = a[1] + (b[1] - a[1]) * t + ue * side * 10
+    slug = name.lower().replace(" ", "_")
+    wid = f"wk_1871_{slug}_{'e' if side > 0 else 'w'}{slot:03d}"
+    words = f"{choose(wid, kind, WORK_KIND_WORDS[kind])} on {name}"
+    return wid, words, [round(e, 1), round(n, 1)]
+
+
+def S_out(a, b, activity, doing, to=None):
+    return S(a, b, at="work", activity=activity, doing=doing, to=to)
+
+
+# The working day of those who go down town: in and out of their place of business, on its walk
+# on errands, at noon and at the door. `away` is the ride or the walk between home and town.
+TOWN_WEEKDAY = {
+    "gentleman": [S(0, 6.5, "home", doing="asleep"), S(6.5, 7.5, "home", doing="breakfast"),
+                  away(7.5, 8, "going down town by the horse cars"), S(8, 9.5, "work", doing="at business"),
+                  S_out(9.5, 10.25, "walk", "about the street on business, to the bank and back", "work_end"),
+                  S(10.25, 12, "work", doing="at business, letters and accounts"),
+                  S_out(12, 13, "walk", "out at noon, to dinner at an eating house and back", "work_end"),
+                  S(13, 14.5, "work", doing="at business"),
+                  S_out(14.5, 15.5, "talk", "at the door, talking trade with a neighbour in business"),
+                  S(15.5, 17, "work", doing="at business"),
+                  S_out(17, 17.75, "walk", "the last errands of the day along the street", "work_end"),
+                  away(17.75, 18.25, "going home by the horse cars"),
+                  S(18.25, 19, at="front", activity="talk", doing="home, a word at the door"),
+                  S(19, 22, "home", doing="supper and the evening"), S(22, 24, "home", doing="asleep")],
+    "tradesman": [S(0, 5.5, "home", doing="asleep"), S(5.5, 6.5, "home", doing="breakfast"),
+                  away(6.5, 7, "walking down town to work"),
+                  S_out(7, 7.75, "work", "opening for the day: sweeping out and setting goods at the door"),
+                  S(7.75, 10, "work", doing="serving customers"),
+                  S_out(10, 11, "walk", "an errand along the street", "work_end"),
+                  S(11, 12, "work", doing="serving customers"),
+                  S_out(12, 13, "walk", "out at noon for dinner", "work_end"),
+                  S(13, 15, "work", doing="at work"),
+                  S_out(15, 16, "talk", "at the door, talking with customers"),
+                  S(16, 17.25, "work", doing="at work"),
+                  S_out(17.25, 18, "work", "taking in the goods and putting up the shutters"),
+                  away(18, 18.5, "walking home"),
+                  S(18.5, 19.5, at="front", activity="talk", doing="the evening at the door"),
+                  S(19.5, 24, "home", doing="supper and asleep")],
+    "workman": [S(0, 5, "home", doing="asleep"), S(5, 5.75, "home", doing="breakfast"),
+                away(5.75, 6.25, "walking down town to work"),
+                S_out(6.25, 8.5, "work", "carrying goods between the wagons and the door"),
+                S(8.5, 10, "work", doing="in the store rooms"),
+                S_out(10, 12, "work", "carrying goods between the wagons and the door"),
+                S_out(12, 12.75, "talk", "dinner from the pail on the walk with the other hands"),
+                S(12.75, 14.5, "work", doing="in the store rooms"),
+                S_out(14.5, 17, "work", "loading the drays at the door"),
+                S(17, 18, "work", doing="in the store rooms"),
+                away(18, 18.5, "walking home"),
+                S(18.5, 20, at="front", activity="talk", doing="a pipe at the door"),
+                S(20, 24, "home", doing="supper and asleep")],
+    "woman_trade": [S(0, 6, "home", doing="asleep"), S(6, 7, "home", doing="breakfast"),
+                    away(7, 7.5, "going down town to work"), S(7.5, 12, "work", doing="at her work in the shop"),
+                    S_out(12, 12.75, "walk", "out at noon along the street", "work_end"),
+                    S(12.75, 15, "work", doing="at her work in the shop"),
+                    S_out(15, 15.5, "walk", "an errand for the shop", "work_end"),
+                    S(15.5, 17.25, "work", doing="at her work in the shop"),
+                    S_out(17.25, 17.75, "walk", "leaving the shop for the day", "work_end"),
+                    away(17.75, 18.25, "going home"),
+                    S(18.25, 24, "home", doing="supper and the evening")],
+    "lad": [S(0, 6, "home", doing="asleep"), S(6, 7, "home", doing="breakfast"), away(7, 7.5, "going down town to work"),
+            S_out(7.5, 9, "walk", "errands up and down the street", "work_end"),
+            S(9, 10.5, "work", doing="at work"),
+            S_out(10.5, 12, "walk", "errands up and down the street", "work_end"),
+            S_out(12, 12.75, "talk", "noon, with the other boys on the walk"),
+            S(12.75, 14, "work", doing="at work"),
+            S_out(14, 16, "walk", "errands up and down the street", "work_end"),
+            S(16, 17.25, "work", doing="at work"),
+            S_out(17.25, 17.5, "walk", "off for the day", "work_end"),
+            away(17.5, 18, "going home"),
+            S(18, 19, at="stroll", activity="walk", to="stroll_end", doing="errands"), S(19, 24, "home", doing="supper and asleep")],
+    "lady": [S(0, 7, "home", doing="asleep"), S(7, 10.5, "home", doing="breakfast and the household"),
+             S(10.5, 12.5, "home", doing="the household and calls"), S(12.5, 13.25, "home", doing="dinner"),
+             away(13.25, 13.75, "going down town to the stores"),
+             S_out(13.75, 14.5, "walk", "shopping along the street, looking in the windows", "work_end"),
+             S(14.5, 15.25, "work", doing="in the stores"),
+             S_out(15.25, 16, "walk", "shopping along the street", "work_end"),
+             S(16, 16.5, "work", doing="in the stores"),
+             S_out(16.5, 17, "talk", "meeting a friend on the walk"),
+             away(17, 17.5, "going home by the horse cars"),
+             S(17.5, 24, "home", doing="tea and the evening")],
+    "woman": [S(0, 5.5, "home", doing="asleep"), S(5.5, 9, "home", doing="breakfast and the house"),
+              S(9, 10.5, at="front", activity="work", doing="scrubbing the step and the washing"),
+              S(10.5, 13.5, "home", doing="the house and the dinner"),
+              away(13.5, 14, "going down town to the stores"),
+              S_out(14, 14.75, "walk", "marketing along the street", "work_end"),
+              S(14.75, 15.25, "work", doing="in the stores"),
+              S_out(15.25, 15.75, "walk", "along the street with her parcels", "work_end"),
+              away(15.75, 16.25, "going home"),
+              S(16.25, 24, "home", doing="supper and the evening")],
+    "girl": [S(0, 6.5, "home", doing="asleep"), S(6.5, 8, "home", doing="breakfast"), away(8, 13.5, "at school or at work"),
+             away(13.5, 14, "going down town on an errand"),
+             S_out(14, 14.75, "walk", "an errand to the stores", "work_end"),
+             S(14.75, 15.25, "work", doing="in the stores"),
+             S_out(15.25, 15.75, "walk", "along the street, looking in the windows", "work_end"),
+             away(15.75, 16.25, "going home"),
+             S(16.25, 24, "home", doing="the house and supper")],
+}
+# After the fire the business district was ash: the days after keep the plain working week.
+AFTER_FIRE = {"from": "1871-10-09", "to": "1871-12-31"}
+
+
 def routines():
     rows = {}
     for k in SUNDAY:
         rows[k] = [{"dates": {"from": "1871-10-08", "to": "1871-10-08"}, "spans": [dict(s) for s in SUNDAY[k]]},
                    {"spans": [dict(s) for s in WEEKDAY.get(k, SUNDAY[k])]}]
+    for k in TOWN_WEEKDAY:
+        rows[f"{k}_town"] = [{"dates": {"from": "1871-10-08", "to": "1871-10-08"}, "spans": [dict(s) for s in SUNDAY[k]]},
+                             {"dates": dict(AFTER_FIRE), "spans": [dict(s) for s in WEEKDAY.get(k, SUNDAY[k])]},
+                             {"spans": [dict(s) for s in TOWN_WEEKDAY[k]]}]
+    for k in rows:
         for v in rows[k]:
             prev = 0
             for s in v["spans"]:
@@ -939,6 +1144,11 @@ def card(hh):
             hist.append(f"{'He' if p['sex'] == 'male' else 'She'} lives at home and works as {'an' if trade[0] in 'aeiou' else 'a'} {trade}.")
         if p.get("driver_of"):
             hist.append(f"On this Sunday {'he' if p['sex'] == 'male' else 'she'} is out with {DRIVER_WORDS.get(p['driver_of'], 'a team')}.")
+        w = p.get("work")
+        if w and trade:
+            hist.append(f"On a working day {'he' if p['sex'] == 'male' else 'she'} goes down town to {w['words']}.")
+        elif w:
+            hist.append(f"On a weekday afternoon {'he' if p['sex'] == 'male' else 'she'} goes down town to the stores, to {w['words']} and along the street.")
         hist.append(f"The family's church is {NAMES[p['community']]['church']}." if rel in ("head", "wife") and NAMES[p['community']].get('church') else "")
         facts = [{"label": "Name", "value": "Reconstructed (no source names them)", "grade": "reconstructed"},
                  {"label": "Age in 1871", "value": age_words(p["age"]), "grade": "reconstructed"},
@@ -946,6 +1156,8 @@ def card(hh):
                  {"label": "Community", "value": COMMUNITY_WORDS[p["community"]], "grade": "reconstructed"}]
         if work:
             facts.append({"label": "Work", "value": work[0].upper() + work[1:], "grade": "reconstructed"})
+        if w and trade:
+            facts.append({"label": "Works at", "value": w["words"][0].upper() + w["words"][1:], "grade": "reconstructed"})
         persons.append({
             "id": p["id"], "name": p["name"], "relationship": rel, "grade": "reconstructed", "sources": SOURCES,
             "sex": p["sex"],
@@ -1003,6 +1215,16 @@ def generate():
     for d in drivers():
         DRIVER_WORDS[d["row"]] = d["words"]
         hhs.append(driver_household(d))
+    # Who goes down town on a working day, and to which place of business (T-3553).
+    workplaces = {}
+    for hh in hhs:
+        for p in hh["persons"]:
+            role = "driver" if p.get("driver_of") else role_of(p, hh)
+            kind = town_kind(p, role) if role in TOWN_WEEKDAY else None
+            if kind:
+                wid, words, near = workplace(p, kind)
+                workplaces.setdefault(wid, {"name": words, "near": near})
+                p["work"] = {"id": wid, "words": workplaces[wid]["name"], "kind": kind}
     inside, care, dresses, looks, cards = [], [], {}, {}, {}
     for hh in hhs:
         cards[hh["id"]] = card(hh)
@@ -1018,6 +1240,9 @@ def generate():
             entry = {"person": pid, "name": p["name"], "home": hh["id"], "near": hh["near"], "asset_id": dress["asset"],
                      "ask_order": {"head": 10, "wife": 12}.get(p["relationship"], 20 if p["age"] >= 18 else 25),
                      "routine": role, "shift": round((int(draw(pid, "shift") * 7) - 3) * .25, 2)}
+            if p.get("work"):
+                entry["routine"] = f"{role}_town"
+                entry["work"] = p["work"]["id"]
             if p["age"] < 12:
                 entry["age_1871"] = p["age"]
             else:
@@ -1045,6 +1270,7 @@ def generate():
             if e["home"] == hh["id"] and keepers:
                 e["caregivers"] = [a["person"] for a in keepers[:3]]
     counts = {"people": len(inside), "in_care": len(care), "households": len(hhs),
+              "down_town": sum(1 for e in inside if e.get("work")), "workplaces": len(workplaces),
               "by_hub": {}, "by_community": {}}
     for hh in hhs:
         counts["by_hub"][hh["hub"]["id"]] = counts["by_hub"].get(hh["hub"]["id"], 0) + len(hh["persons"])
@@ -1057,14 +1283,17 @@ def generate():
                 "household, whose house the runtime finds on the context city's street nearest `near` ([local_e, "
                 "local_n]), and whose `points` (front, front_end, stroll, stroll_end) it lays on that street's walk "
                 "(renderers/web/js/town-1871.js). `drives` names the car or team a driver is out with "
-                "(data/transport/driven/loops.json)."),
+                "(data/transport/driven/loops.json). `work` names the place of business down town (`workplaces`: "
+                "its words and the place on its street, whose door the runtime finds as a home's) that someone goes "
+                "to on a working day before the fire; their routine is then `<role>_town`."),
         "provenance": {"grade": "reconstructed", "ticket": TICKET, "liberty": LIBERTY,
                        "basis": ("Everyone is a reconstructed resident bounded by the 1870 census; the name, household, trade, "
                                  "day, place, body and clothes are ours.")},
         "hubs": {h["id"]: {"where": h["where"], "at": list(h["at"]), "r": h["r"], "quota": h["quota"]} for h in hubs},
         "homes": {hh["id"]: (f"the {hh['surname']} house" if hh["kind"] != "single" else f"{hh['persons'][0]['name']}'s lodging")
                   for hh in hhs},
-        "counts": counts, "routines": routines(), "people": inside, "care": care,
+        "counts": counts, "routines": routines(),
+        "workplaces": {k: workplaces[k] for k in sorted(workplaces)}, "people": inside, "care": care,
     }
     dress_doc = {"format": "chicago4d_human_dress_v1", "scene": SCENE, "ticket": TICKET, "generated_by": "tools/town_people_1871.py",
                  "liberty": WARDROBE, "persons": dresses}
@@ -1078,8 +1307,10 @@ def generate():
 
 def render(rel, data):
     if rel == INSIDE:
-        head = {k: v for k, v in data.items() if k not in ("people", "care")}
+        head = {k: v for k, v in data.items() if k not in ("people", "care", "workplaces")}
         text = json.dumps(head, indent=1, ensure_ascii=False)[:-2]
+        text += ',\n "workplaces": {\n' + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, separators=(',', ':'), ensure_ascii=False)}"
+                                                    for k, v in data["workplaces"].items()) + "\n }"
         for key in ("people", "care"):
             text += f',\n "{key}": [\n' + ",\n".join("  " + json.dumps(x, separators=(",", ":"), ensure_ascii=False) for x in data[key]) + "\n ]"
         return text + "\n}\n"

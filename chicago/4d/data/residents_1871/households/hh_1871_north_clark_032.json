@@ -107,6 +107,11 @@
      "label": "Work",
      "value": "Cigar maker",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on LaSalle Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -116,7 +121,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1836 in Hesse and came to Chicago about 1867. He works as a cigar maker, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "He was born about 1836 in Hesse and came to Chicago about 1867. He works as a cigar maker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he goes down town to a hardware store on LaSalle Street. The family's church is St. Michael's."
     ]
    }
   },
@@ -260,6 +265,11 @@
      "label": "Work",
      "value": "Newsboy",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hat and cap store on Clark Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -269,7 +279,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1856 in Hesse and came to Chicago about 1867. He lives at home and works as a newsboy."
+     "He was born about 1856 in Hesse and came to Chicago about 1867. He lives at home and works as a newsboy. On a working day he goes down town to a hat and cap store on Clark Street."
     ]
    }
   },
