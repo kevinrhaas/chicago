@@ -33376,7 +33376,7 @@ under the same id.
 
 ### L-draft-district-background-3019 — The background behind Prairie Avenue carried north: Indiana Avenue's east frontage, 16th to 18th Street, and the row at 209-217 East Sixteenth Street, stood up as drafts where the 1911 sheet and Robinson 1886 agree
 
-**Covers:** `house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana.draft_1904.form.draft_elevation`, `house_1623_indiana.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`
+**Covers:** `house_1615_indiana.draft_1904.form.draft_elevation`, `house_1615_indiana.draft_1904.form.draft`, `house_1615_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1615_indiana_coach_house.draft_1904.form.draft`, `house_1623_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1623_indiana_coach_house.draft_1904.form.draft`, `house_1637_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1637_indiana_coach_house.draft_1904.form.draft`, `house_1641_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1641_indiana_coach_house.draft_1904.form.draft`, `house_1703_indiana.draft_1904.form.draft_elevation`, `house_1703_indiana.draft_1904.form.draft`, `house_1703_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1703_indiana_coach_house.draft_1904.form.draft`, `house_1713_indiana.draft_1904.form.draft_elevation`, `house_1713_indiana.draft_1904.form.draft`, `house_1713_indiana_coach_house.draft_1904.form.draft_elevation`, `house_1713_indiana_coach_house.draft_1904.form.draft`, `house_209_e16th.draft_1904.form.draft_elevation`, `house_209_e16th.draft_1904.form.draft`
 **Decision:** the last Indiana block face of the district's background north of 18th Street (T-3019,
 piece 2 of T-3010, piece 3 of T-2983), run by the builder under the rules of
 `L-draft-district-background-3008`, whose "What is invented" holds here word for word. The
@@ -33411,6 +33411,7 @@ draws a frame one, with the frame building on its alley that both draw; and the 
 stay open ground. The unlotted Indiana half of 18th-20th and the Illinois Central strip are T-3011's.
 **How to resolve:** T-1946 (the side-street and rail-side background) refines each record in place
 under the same id; T-3068 reads the seven open lots.
+**Retired in part:** 1623, the brick house on the cross plan, by T-3935 (piece 1 of T-3841), which refined it in place on the K01 frontage kit under `L-k01-1623-indiana-3935`, under the same id; its draft attributes are gone (its alley stable is still the draft's, T-3841's).
 **Ticket:** T-3019 (piece 2 of T-3010, the district's background).
 **Review:** `data/components/prairie_1904/edges_census_s20w.json`,
 `data/traces/prairie_1904_footprints_s20w.json`.
@@ -48671,6 +48672,46 @@ a conical hood.
 **Ticket:** T-3930.
 **Review:** `renderers/web/js/tree-model.js`, `tools/test_tree_phenology.mjs`, the published Cunningham shrub views and the original smoke/movement checks recorded with the PR.
 **Recorded:** 2026-11-30.
+### L-k01-1623-indiana-3935 — 1623 Indiana refined from the district draft to a three-storey K01 brick house on its cross plan, under a hip, its two arms, north-west piece and canted front bay on K08, everything but the plan the kits'
+
+**Decision:** the house at 1623 Indiana Avenue (T-3935, piece 1 of T-3841) is no longer a district
+draft. It stands, under the draft's own id (`house_1623_indiana`), as a `k01_frontage` record built
+by `generators/k01_emit.py` on 1626 Prairie's pattern, the programme's three-storey brick hip: K03
+brick on every wall (a pressed red front, common salmon flanks), K06 two-over-two sash under K09
+cornice-hood lintels on the front's two lower storeys, the door at the head of a K07 stoop at the
+front's north end, K10's bracketed timber cornice and a K04/K05 hip in painted tin. The cross's two
+arms stand on K08's flank step (T-3191) and its one-storey north-west piece on K08's lower range
+(T-3241), flat-topped under the main cornice; the canted bay on the front is K08's canted bay,
+carried the three storeys.
+**What is read, not invented.** From sheet 20 of the 1911 Sanborn, through the committed trace
+(s20wfp-indiana_1623-b1, about 0.05 m a pixel) and the T-3019 census (s20w-1623-front): three
+storeys over a basement ('3B'); brick; a dwelling; the main body 25.6 m deep and 9.1 m along the
+front; the north arm u 2.7-18.0 and 2.67 m out; the north-west piece u 18.0-21.1 as far out,
+lettered '1' with the key's small circle for a slate or tin roof; the south arm u 11.5-18.0 and 2.4 m
+out; the front's solid line canting out across v 2.9-6.8 about 0.7 m; a small circle in the main
+body (slate or tin roof). From Robinson's 1886 plate 10: the same brick cross plan on lots 23 and 24,
+so the house stood by 1886 in its 1911 shape. From the 1904 Blue Book: Mr. and Mrs. Murry Nelson at
+1623 (a household only).
+**What is invented.** Every height (a 1.4 m principal floor; 3.9, 3.5 and 3.3 m storeys, the draft
+rules' own), the hip and its 30 degree pitch, the tin, the cornice, every window and its place, the
+door's end of the front and its stoop, the face brick's colours, the chimneys, the gutters and pipes,
+and the open front yard with its flagged walk. The north arm stands 2.5 m out, the flank step's most,
+0.17 m short of the sheet; the canted bay is the kit's 3.7 m by 1.1 m, about 0.4 m further out than
+the sheet's. The arms are flat-topped under the main cornice; a cross plan of the period may have
+carried gables over its arms, which K01 cannot raise off a K08 projection. The arms' sashes stand at even places along each arm's face, none on
+their short returns, and the north-west piece's north face carries a pair of 0.8 m sashes.
+**What is not built.** The small one-storey frame porch the sheet draws on the south arm's face:
+K08 hosts no projection on a projection. The figures printed against the arms' walls (the key's wall
+thicknesses) are not legible enough on this copy to read as a size. The 2½-storey brick stable on
+the alley is still the district draft's (T-3936).
+**How to resolve:** a photograph, plate or description of 1623 Indiana Avenue (Murry Nelson's house
+in 1904), ingested as a source, replaces the kits' choices attribute by attribute; a K01 that can
+raise gables over side projections may re-roof the arms.
+**Covers:** `house_1623_indiana.as_mapped_1904.form.principal_floor_m`, `house_1623_indiana.as_mapped_1904.form.storey_heights_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_front_m`, `house_1623_indiana.as_mapped_1904.form.wall_thickness_side_m`, `house_1623_indiana.as_mapped_1904.form.service_wall_brick`, `house_1623_indiana.as_mapped_1904.form.face_brick`, `house_1623_indiana.as_mapped_1904.form.street_front_trim`, `house_1623_indiana.as_mapped_1904.form.wall_head`, `house_1623_indiana.as_mapped_1904.form.roof_form`, `house_1623_indiana.as_mapped_1904.form.roof_pitch_deg`, `house_1623_indiana.as_mapped_1904.form.eave_overhang_m`, `house_1623_indiana.as_mapped_1904.form.stair_tread_m`, `house_1623_indiana.as_mapped_1904.form.stair_landing_depth_m`, `house_1623_indiana.as_mapped_1904.form.stoop_width_m`, `house_1623_indiana.as_mapped_1904.form.entrance_bay`, `house_1623_indiana.as_mapped_1904.form.front_bays`, `house_1623_indiana.as_mapped_1904.form.side_bays`, `house_1623_indiana.as_mapped_1904.form.north_bays`, `house_1623_indiana.as_mapped_1904.form.rear_bays`, `house_1623_indiana.as_mapped_1904.form.sash_by_storey`, `house_1623_indiana.as_mapped_1904.form.basement_lights`, `house_1623_indiana.as_mapped_1904.form.roof_covering`, `house_1623_indiana.as_mapped_1904.form.window_kit`, `house_1623_indiana.as_mapped_1904.form.chimneys`, `house_1623_indiana.as_mapped_1904.form.rainwater`, `house_1623_indiana.as_mapped_1904.form.entrance_kit`, `house_1623_indiana.as_mapped_1904.form.boundary`, `house_1623_indiana.as_mapped_1904.form.yard`.
+**Ticket:** T-3935 (piece 1 of T-3841).
+**Review:** `docs/RESEARCH/k01-1623-indiana-3935/README.md`.
+**Recorded:** 2026-12-01 (T-3935).
+
 ### L-1871-greene-clark-refinements-3918 — Field & Leiter, the Palmer House and the Second Presbyterian Church re-read from their photographs: what the pictures do not say
 
 **Decision:** the owner, 2026-11-30, choosing from the 1871 pictures he shared: rebuild the Palmer House and Field, Leiter & Co. to their photographs and build the Second Presbyterian Church from its photograph and its 1866 lithograph (T-3918). This entry adds to L-1871-downtown-landmarks-3688, which stands for both stores except where this replaces it.

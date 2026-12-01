@@ -14,9 +14,9 @@
   "tuck_m": 0.04
  },
  "summary": {
-  "walk_ends": 118,
+  "walk_ends": 119,
   "joined": 91,
-  "already_met": 20,
+  "already_met": 21,
   "not_street_ends": 7,
   "widest_gap_m": 1.6
  },

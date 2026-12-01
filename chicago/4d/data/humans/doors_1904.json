@@ -17155,8 +17155,8 @@
   {
    "structure": "indiana_1623:back_door:stoop",
    "placement": {
-    "local_e": 1309.12,
-    "local_n": -3034.39,
+    "local_e": 1309.1,
+    "local_n": -3032.39,
     "rotation_deg": 359.42
    },
    "barrier": {

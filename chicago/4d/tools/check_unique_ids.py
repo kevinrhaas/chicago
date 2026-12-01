@@ -346,6 +346,10 @@ MULTISETS: dict[tuple[str, str], str] = {
         "one head per storey of a K01 front (T-2934); two storeys may take the same head",
     ("data/sidecars/1904/house_1730_prairie.json", "by_storey"):
         "the record's by_storey compiled onto its card: one head per storey (T-2934)",
+    ("data/structures/house_1623_indiana.json", "by_storey"):
+        "one K09 head per storey, principal storey first: the two lower storeys wear the same lintel and hood (T-3935)",
+    ("data/sidecars/1904/house_1623_indiana.json", "by_storey"):
+        "the record's by_storey compiled onto its card: one K09 head per storey (T-3935)",
     ("data/structures/house_1626_prairie.json", "by_storey"):
         "one K09 head per storey of a K01 front (T-2356); two storeys may take the same head",
     ("data/sidecars/1904/house_1626_prairie.json", "by_storey"):
