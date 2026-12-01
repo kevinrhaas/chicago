@@ -168,6 +168,8 @@ export const RING = Object.freeze({ gap_m: 0.95, min_r_m: 0.6, spread_m: 0.7 });
 export const GROUP_M = 6;
 /** One person standing alone, not at a post, works about two spots this far off their place. */
 export const POTTER = Object.freeze({ off_m: [1.4, 3.0], spots: 2 });
+/** T-3553: a job's haul to a named spot further than this (m) is, for the crowd, a walk to and fro. */
+export const HAUL_WALK_M = 4;
 /** What a post is: the span's own words say the person keeps a watch there. */
 export const POST_RE = /\b(sentry|sentinel|sentries|guard|watch|post|picket|lookout)\b/i;
 /** T-3505: a gathering's beat (each knot its own, seconds), how long it lasts, the chance each of
@@ -304,6 +306,12 @@ function dayOfTemplate(variants, entry) {
       const far = end(key === 'work' ? 'work_end' : sp.to_point);
       if (far) out.to_point = far;
       else { delete out.to_point; if (out.activity === 'walk') out.activity = 'work'; }
+    }
+    // T-3553: a job's other places named among the person's points (a stevedore's haul from the
+    // gangway to the pile on the quay); one they lack is left out.
+    if (Array.isArray(sp.spots)) {
+      const spots = sp.spots.map((k) => (typeof k === 'string' ? end(k) : k)).filter(Boolean);
+      if (spots.length) out.spots = spots; else delete out.spots;
     }
     return out;
   }) }));
@@ -2205,8 +2213,13 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         const at = { e: span.at.local_e, n: span.at.local_n, heading_deg: span.at.heading_deg ?? 0 };
         const d = Math.hypot(at.e - v.e, at.n - v.n);
         if (d > within || !allows(entry.person, at)) continue;
-        out.push({ person: entry.person, asset_id: entry.asset_id, at, d, activity: span.activity ?? 'stand',
-          to: span.to_point ? { e: span.to_point.local_e, n: span.to_point.local_n } : null });
+        // T-3553: a haul between named places some way apart (goods over a gangway to the pile,
+        // trucked up the dock to the warehouse door) is drawn afar as the walk to and fro it is.
+        const haul = !span.to_point && span.activity === 'work' && span.spots?.[0];
+        const far = haul && Math.hypot(haul.local_e - at.e, haul.local_n - at.n) > HAUL_WALK_M ? haul : null;
+        const to = span.to_point ?? far;
+        out.push({ person: entry.person, asset_id: entry.asset_id, at, d, activity: far ? 'walk' : (span.activity ?? 'stand'),
+          to: to ? { e: to.local_e, n: to.local_n } : null });
       }
       out.sort((a, b) => a.d - b.d);
       if (out.length > limit) out.length = limit;

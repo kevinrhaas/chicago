@@ -305,7 +305,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
+   "history": "Seven storeys at Wabash Avenue and Washington Street, 'one of the most imposing buildings of the kind in the United States' when finished in the spring of 1870. It burned that September, stood again by 1871, and burned in the Great Fire.",
+   "build_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
   }
  ],
  "land_owner": {

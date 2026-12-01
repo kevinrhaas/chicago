@@ -279,7 +279,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
+   "history": "A three-storey furniture-finishing works, 50 by 70 feet and 'filled with combustible materials'. Steam engines fought for it after ten on the night of 8 October 1871, 'but in the very face of those efforts, the Roelle structure went up in smoke and flame.'",
+   "build_note": "Built T-3831 (2026-11-28): drawn in the 1871 scene on the landmark_1871 archetype, in place of the generic context fill that stood on its lot."
   }
  ]
 }

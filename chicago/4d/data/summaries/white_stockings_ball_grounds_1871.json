@@ -1,0 +1,138 @@
+{
+  "id": "white_stockings_ball_grounds_1871",
+  "scene": "1871",
+  "name": "The White Stockings' ball grounds",
+  "address": "Lake Park, Michigan Avenue at Randolph Street",
+  "status": {
+    "text": "Gone in 1871",
+    "today": "Millennium Park covers the ground",
+    "grade": "attested",
+    "sources": [
+      "sabr_wolf_1871_09_29_last_game_before_fire"
+    ],
+    "note": "The fire of 8 October 1871 burned the grounds, and they were not rebuilt for the club's return."
+  },
+  "built": {
+    "year": 1871,
+    "grade": "attested",
+    "sources": [
+      "chicago_tribune_1871_01_28_base_ball_grounds",
+      "projectballpark_lake_park_1871"
+    ]
+  },
+  "use": "Base ball grounds",
+  "summary": "Chicago's White Stockings played just one season here, in 1871, before crowds of up to 7,000. The Great Fire burned the grounds and the club's uniforms, so the team finished in borrowed clothes. They lost the pennant, and Chicago saw no professional game again until 1874.",
+  "key": [
+    {
+      "label": "Opened",
+      "value": "8 May 1871",
+      "grade": "attested",
+      "sources": [
+        "projectballpark_lake_park_1871"
+      ]
+    },
+    {
+      "label": "Last game",
+      "value": "29 September 1871: Chicago 10, Boston 8",
+      "grade": "attested",
+      "sources": [
+        "sabr_wolf_1871_09_29_last_game_before_fire"
+      ]
+    },
+    {
+      "label": "Width",
+      "value": "355 feet",
+      "grade": "attested",
+      "sources": [
+        "chicago_tribune_1871_01_28_base_ball_grounds"
+      ]
+    }
+  ],
+  "residents": [],
+  "lookFor": [],
+  "notable": [
+    {
+      "text": "Men and women sat in separate sections, and a season ticket cost $15.",
+      "about": "structure",
+      "surprising": true,
+      "grade": "attested",
+      "sources": [
+        "projectballpark_lake_park_1871"
+      ]
+    },
+    {
+      "text": "In the last game, at Brooklyn, each Chicago player wore a different set of borrowed clothes.",
+      "about": "person",
+      "surprising": true,
+      "grade": "attested",
+      "sources": [
+        "sabr_tiemann_1871_10_30_first_pennant_race"
+      ]
+    },
+    {
+      "text": "The ground had been a dump before it was fenced for base ball.",
+      "about": "structure",
+      "grade": "attested",
+      "sources": [
+        "projectballpark_lake_park_1871"
+      ]
+    }
+  ],
+  "style": null,
+  "story": [
+    {
+      "date": "1871-01-28",
+      "text": "The Tribune reports Lake Park between Randolph and Madison granted to the White Stockings.",
+      "era": "1871",
+      "grade": "attested",
+      "sources": [
+        "chicago_tribune_1871_01_28_base_ball_grounds"
+      ]
+    },
+    {
+      "date": "1871-05-08",
+      "text": "The grounds open.",
+      "era": "1871",
+      "grade": "attested",
+      "sources": [
+        "projectballpark_lake_park_1871"
+      ]
+    },
+    {
+      "date": "1871-09-29",
+      "text": "Chicago beats Boston 10 to 8 before at least 7,000, the last game here before the fire.",
+      "era": "1871",
+      "grade": "attested",
+      "sources": [
+        "sabr_wolf_1871_09_29_last_game_before_fire"
+      ]
+    },
+    {
+      "date": "1871-10-09",
+      "text": "The fire burns the grounds, with the club's uniforms and equipment.",
+      "era": "1871",
+      "grade": "attested",
+      "sources": [
+        "sabr_wolf_1871_09_29_last_game_before_fire"
+      ]
+    },
+    {
+      "date": "1871-10-30",
+      "text": "In borrowed clothes at Brooklyn, Chicago loses the pennant to the Athletics, 4 to 1.",
+      "era": "1871",
+      "grade": "attested",
+      "sources": [
+        "sabr_tiemann_1871_10_30_first_pennant_race"
+      ]
+    },
+    {
+      "date": "1874-05-13",
+      "text": "Professional base ball returns to Chicago, at the new 23rd Street Grounds.",
+      "era": "1871",
+      "grade": "attested",
+      "sources": [
+        "sabr_wolf_1871_09_29_last_game_before_fire"
+      ]
+    }
+  ]
+}

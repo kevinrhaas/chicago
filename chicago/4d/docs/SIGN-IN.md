@@ -140,6 +140,38 @@ with some usage numbers.
 The sign-in and the lists fit Firebase's free allowance. The mail function (below) needs the
 Blaze plan, which the project is on since T-3743 (2026-11-24); it runs only when a mail is sent.
 
+## The Mac and PC preview (T-3956)
+
+The owner, 2026-12-01: "add a preview for Mac and pc". The Unreal app (renderers/unreal) is
+handed out to people let in from a waitlist, never from the public site.
+
+- **Ask.** The launch page's **Early access** strip under the years (the public site's home
+  page links to it as `/4d/#early-access`) holds both waitlists in the same words: **Join the
+  cloud waitlist** and **Join the preview waitlist**. A signed-in visitor without the preview
+  presses the second, which writes their own `previewlist/<email>` row (which
+  preview, from this computer's kind, or both; the device in plain words; the site). The
+  `chicagoPreviewAsk` function emails the project's inbox.
+- **Let in.** The console's **Downloads** page lists the preview waitlist; **Let in** grants the
+  `preview` right ("Mac and PC preview", beside their others) and removes the ask in one
+  commit, emails them an invitation, and writes the audit log. People can also be given it by
+  hand on the People page.
+- **Download.** With the right (or as an admin), the strip shows **Download for Mac** and
+  **Download for PC** for each platform with a published build. The page asks the
+  `chicagoDownload` function (`js/sign-in-config.js` `preview.function`), which verifies the ID
+  token, the right and any block, and answers with a V4 signed link to the build's zip in the
+  private bucket `chicago-4d-preview` that works for one hour (at most ten links a person a
+  day), writing one `downloads/<id>` row. The page never holds a file's address.
+- **Builds.** `tools/publish_preview.mjs` zips a packaged app (`ditto` for a Mac .app), takes its
+  SHA-256, uploads it to `gs://chicago-4d-preview/<platform>/<version>/` and lists it as
+  `builds/<platform>-<version>`, run as the owner's own gcloud account; `--withdraw <id>` hides
+  one. Signing a Mac build is T-3957 (the owner's Apple Developer ID); PC builds are T-3958.
+- **One-time setup (owner's gcloud, project chicago-61643):** the bucket, private with uniform
+  access (`gcloud storage buckets create gs://chicago-4d-preview --location=us-central1
+  --uniform-bucket-level-access --public-access-prevention`); the functions' service account
+  may read it (`roles/storage.objectViewer` on the bucket) and sign links as itself
+  (`roles/iam.serviceAccountTokenCreator` on itself); then
+  `firebase deploy --only functions:chicago` and set the `OWNER_EMAIL` parameter when asked.
+
 ## Email (T-3850)
 
 Every email 4D Chicago sends comes from **4D Chicago <noreply@mail.chicago.polecat.live>**,
@@ -303,6 +335,11 @@ service cloud.firestore {
     function isStaff() {
       return isOwner() || hasRight('admin') || hasRight('support') || hasRight('viewer');
     }
+    // T-3934 (owner, 2026-12-01, "Teachers you approve"): only a teacher the owner or an admin
+    // approved (the `teacher` right), an admin, or the owner makes a class.
+    function isTeacher() {
+      return isOwner() || hasRight('teacher') || hasRight('admin');
+    }
     match /visitors/{uid} {
       allow read, delete: if isOwner() || isSelf(uid);
       allow read: if isStaff();
@@ -398,7 +435,7 @@ service cloud.firestore {
     match /classes/{classId} {
       allow list: if realSignIn() && resource.data.teacher == request.auth.uid;
       allow get: if request.auth != null && (resource.data.teacher == request.auth.uid || inClass(classId));
-      allow create: if realSignIn() && classFields(request.resource.data)
+      allow create: if realSignIn() && isTeacher() && classFields(request.resource.data)
         && request.resource.data.open == true && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.classId == classId;
       allow update: if realSignIn() && resource.data.teacher == request.auth.uid
@@ -433,6 +470,17 @@ service cloud.firestore {
           && words(request.resource.data.title, 80) && request.resource.data.year in ['1812', '1835', '1871', '1904']
           && words(request.resource.data.v, 8000) && words(request.resource.data.teacherName, 80)
           && request.resource.data.at == request.time;
+        allow delete: if request.auth != null && teaches(classId);
+      }
+      // T-3780: Lead the class. One document, `lead`: where the teacher is leading the class
+      // (on, the year, the stop as text). The teacher writes it; the class's members read it.
+      match /live/{doc} {
+        allow get: if doc == 'lead' && (teaches(classId) || inClass(classId));
+        allow create, update: if realSignIn() && doc == 'lead' && teaches(classId)
+          && request.resource.data.keys().hasOnly(['on', 'year', 'v', 'at'])
+          && request.resource.data.on is bool
+          && request.resource.data.year in ['', '1812', '1835', '1871', '1904']
+          && words(request.resource.data.v, 400) && request.resource.data.at == request.time;
         allow delete: if request.auth != null && teaches(classId);
       }
       match /handins/{id} {
@@ -481,8 +529,8 @@ service cloud.firestore {
     }
     function accessFields(d, email) {
       return d.keys().hasOnly(['email', 'rights', 'note', 'by', 'at'])
-        && d.email == email && d.rights is list && d.rights.size() <= 4
-        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer'])
+        && d.email == email && d.rights is list && d.rights.size() <= 6
+        && d.rights.hasOnly(['cloud', 'admin', 'support', 'viewer', 'preview', 'teacher'])
         && words(d.note, 200) && words(d.by, 254)
         && d.at == request.time;
     }
@@ -515,6 +563,19 @@ service cloud.firestore {
         && request.resource.data.unchanged is int && request.resource.data.unchanged >= 0
         && request.resource.data.at == request.time;
     }
+    // T-3934: a request to teach, by one's own verified address (the school and a note for the
+    // owner); admins list it. Approving is an admin's grant of `teacher` above, which removes the
+    // request in the same commit; turning it down deletes it.
+    match /teaching/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'school', 'note', 'at'])
+        && request.resource.data.email == email
+        && words(request.resource.data.name, 80) && words(request.resource.data.school, 120)
+        && request.resource.data.school.size() > 0
+        && words(request.resource.data.note, 400) && request.resource.data.at == request.time;
+    }
     // The cloud play waitlist (owner, 2026-11-27): a signed-in player without cloud play adds
     // themself, by their own verified address; only admins list it. Letting someone in is an
     // admin's grant above, and removes their waitlist row in the same commit.
@@ -526,6 +587,32 @@ service cloud.firestore {
         && request.resource.data.email == email
         && words(request.resource.data.name, 80) && words(request.resource.data.year, 4)
         && words(request.resource.data.check, 80) && request.resource.data.at == request.time;
+    }
+    // T-3956 (owner, 2026-12-01): the Mac and PC preview. A signed-in player without the
+    // `preview` right asks for it by their own verified address, saying which build (mac, pc
+    // or both) and the device they asked from; only admins list it. Letting someone in is an
+    // admin's grant of `preview` above, and removes their row in the same commit.
+    match /previewlist/{email} {
+      allow get, delete: if (verified() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if verified() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'platform', 'device', 'site', 'at'])
+        && request.resource.data.email == email
+        && request.resource.data.platform in ['mac', 'pc', 'both']
+        && words(request.resource.data.name, 80) && words(request.resource.data.device, 120)
+        && request.resource.data.site in ['live', 'dev']
+        && request.resource.data.at == request.time;
+    }
+    // The published preview builds, one row each, written by tools/publish_preview.mjs as the
+    // owner's Google account (IAM, which these rules do not bind). People with the preview read
+    // them to see what they can download; staff read them in the console. No page writes one.
+    // The files are in a private bucket, reached only through chicagoDownload's hour-long link.
+    match /builds/{id} {
+      allow get, list: if hasRight('preview') || isStaff();
+    }
+    // One row per download link handed out, written by chicagoDownload. Staff read them.
+    match /downloads/{id} {
+      allow get, list: if isStaff();
     }
     // Console phase 3 (owner, 2026-11-30): the key and tool register and the month's
     // hand-entered bills (js/costs-data.js), admins only. A register row is names, places and
@@ -664,6 +751,57 @@ Settings card's You tab, as one JSON string, readable and writable by that visit
 Until the rule above is pasted into the console the writes are refused and the choice
 stays on the device it was made on (the console says so once); nothing else changes.
 `tools/test_visitor_person.mjs` holds `visitor-person.js`'s write to the `hasOnly` list.
+
+**Lead the class (T-3780)** is one document per class, `classes/<id>/live/lead`: on or
+off, the year, and the stop the teacher stood at when they pressed "Bring the class here"
+(e, n, which way they faced, the place's name) as text of at most 400 letters. The teacher
+writes it; the class's members read it, every 10 seconds while they have "Go with my
+teacher" on. Closing the class deletes it with the rest. `tools/test_classes.mjs` holds
+`classes.js`'s `leadWrite` to the `hasOnly` list.
+
+**Teachers you approve (T-3934).** The owner chose, 2026-12-01, that only teachers he (or an
+admin) approves make classes. `access/<email>` takes a fifth right, `teacher`, and the classes rule
+creates a class only for `isTeacher()`: the owner, an approved teacher, or an admin. Anyone else
+sees **Ask to teach** in Guide › For teachers › Your classes, which writes `teaching/<email>` (their
+verified address, name, the school they name and a note, at most 120 and 400 letters). The
+launch page's Admin sheet lists them under *Teachers asking*: **Approve** grants `teacher` (kept
+with any rights they had) and deletes the request in one commit; **Turn down** deletes it. A
+class made before this stays its teacher's. No email is sent on approval (the mail function's
+invitation speaks of cloud play and admin), and none to the owner when someone asks: the Admin
+sheet is where requests are seen. `tools/test_launch_rights.mjs` holds the write and the flow;
+`tools/test_launch_rights_emulator.mjs` and `tools/test_classes_emulator.mjs` run the rules.
+
+## Classmates in town: the Realtime Database (T-3780)
+
+Seeing classmates in town needs positions every 2 seconds, which Firestore would bill per
+write. It uses Firebase's **Realtime Database** instead, through REST and its event stream
+(no SDK). Until the database exists the page never offers it: the teacher's card says
+"Not switched on yet" and nothing is sent.
+
+To switch it on (the owner, once; done 2026-12-01, the database created in the console and the
+rules published with `firebase deploy --only database`):
+
+1. Firebase console, project chicago-61643, **Build > Realtime Database > Create
+   Database**. Pick **United States (us-central1)** and **Start in locked mode**.
+2. **Rules** tab: paste `chicago/4d/firebase/database.rules.json` (generated from
+   `class-together.js` `DATABASE_RULES`; `tools/test_class_together.mjs` fails when they
+   drift) and **Publish**.
+3. Copy the database's address (`https://chicago-61643-default-rtdb.firebaseio.com`) into
+   `renderers/web/js/sign-in-config.js` as `firebase.databaseURL`.
+
+What the rules allow:
+
+- `rooms/<teacherUid>/<classId>`: the switch and the class list (uid: first name), written
+  only by that teacher, read by them and by the uids the list names.
+- `town/<teacherUid>/<classId>/<year>/<uid>`: one person's place (first name, e, n, facing,
+  server time), written only by that person, only while the room is open and lists them,
+  under the name the room lists; read only by the room. The teacher may clear it all.
+- Nothing else is readable or writable. No chat or messages: a place holds no text but
+  the name the teacher's list gave.
+
+Cost: the free plan allows 100 connections at once and 10 GB a month downloaded. A class
+of 30 for an hour is about 200 MB at worst (`tools/test_class_together.mjs` prints the
+estimate), so a few classes a week fit the free plan.
 
 ## Not done (yet)
 

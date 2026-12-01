@@ -6,6 +6,8 @@ import { formatEstimate } from './travel-estimate.js';
 import { GROUPS, groupIcon, groupOf, groupSlot, icon } from './menu-icons.js';
 import { TIME_NAMES } from './time-of-day.js';
 import { readingChoice, levelOfGrade, gradeOfLevel, levelLabel, LEVEL_IDS, WRITTEN } from './reading-level.js';
+import { t as str } from './strings/index.js';
+import './strings/settings.js';
 
 export const WINDOW_SIZE = 30;
 /** A title as it sorts: without a leading A, An or The, so "A Letter Home" sits under L. */
@@ -274,7 +276,15 @@ export function createJauntMenu({ root, estimate, onStart, onPreview, plateFor =
     for (const pill of pills.children) if (pill.dataset.family !== undefined) pill.setAttribute('aria-pressed', String(pill.dataset.family === family));
     for (const pill of listens.children) if (pill.dataset.listen !== undefined) pill.setAttribute('aria-pressed', String(listen.has(pill.dataset.listen)));
     const ages = choice.get();
-    for (const pill of grades.children) if (pill.dataset.age !== undefined) pill.setAttribute('aria-pressed', String(pill.dataset.age ? ages.includes(pill.dataset.age) : !ages.length));
+    // A class's cap (reading-level.js setCap): the ages above it, and Any, are not offered.
+    const cap = typeof choice.cap === 'function' ? choice.cap() : '';
+    const capWhy = cap ? choice.capWhy?.() ?? '' : '';
+    grades.title = !cap ? '' : capWhy ? str('settings.reading.capped', { name: capWhy, age: levelLabel(cap) }) : str('settings.reading.cappedNoName', { age: levelLabel(cap) });
+    for (const pill of grades.children) {
+      if (pill.dataset.age === undefined) continue;
+      pill.setAttribute('aria-pressed', String(pill.dataset.age ? ages.includes(pill.dataset.age) : !ages.length));
+      pill.hidden = !!cap && (!pill.dataset.age || (typeof choice.allows === 'function' && !choice.allows(pill.dataset.age)));
+    }
     if (focus) {
       const target = list.querySelector('button, h3') || list;
       if (!target.matches('button')) target.tabIndex = -1;

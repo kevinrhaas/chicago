@@ -1498,7 +1498,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3920 (2026-11-30): the unopened Grand Pacific Hotel stands in the 1871 scene on the landmark_1871 archetype."
+   "history": "The Grand Pacific Hotel, designed by W. W. Boyington: six storeys in the modern Italian style with four grand entrances, filling a whole block. By October 1871 it stood at full height under its roof, not yet opened, and on the 9th it burned.",
+   "build_note": "Built T-3920 (2026-11-30): the unopened Grand Pacific Hotel stands in the 1871 scene on the landmark_1871 archetype."
   }
  ]
 }

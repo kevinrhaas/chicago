@@ -21,7 +21,8 @@
     ],
     "note": "DOCUMENTED IN FABRIC, USE, KEEPER AND POSITION, and absent from this dataset until now. Andreas describes a log house kept as a first-class boarding house by Mrs Rufus Brown, 'the first building in the rear of this store' - Peck's store at South Water and LaSalle. The range opens at the start of 1833, which is not a build date: what is documented is that the house was standing and keeping boarders in the town of 1833-34, and nothing follows it past 1835."
   },
-  "change_note": "The building as this dataset can state it on the scene date. Where the sources give a size, a plan or a fabric, the record carries it; where they do not, the note says so attribute by attribute.",
+  "change_note": "",
+  "history": "Mrs Rufus Brown kept this log house as a first-class boarding house, just behind Peck's store. Andreas says the town's boarding houses were always full: three in a bed sometimes, with the floor covered besides.",
   "placement": {
     "local_e": 424.343,
     "local_n": -36.096,

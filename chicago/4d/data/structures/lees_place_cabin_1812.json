@@ -242,7 +242,8 @@
           "note": "Unattested. The plate's stack tops out at y 164-165 px, a little over the ridge; 4.2 m over grade puts its head at y 161.5 through the camera, 0.46 m over the 24 degree ridge, which is the eighteen inches the town's by-law of 1835 asks of every stack and which tools/measure_stack_ordinance.py holds every building to. The drawing's own head (about 3.9 m) would stand 0.16 m over the ridge. The archetype's rule (0.72 m over the ridge, 4.46 m here) is not used because the stack stands at the eave corner, not by the ridge (L-1812-lees-place-2511)."
         }
       },
-      "change_note": "Built T-2509 (2026-10-15), piece 1 of T-2503: the farm cabin at Lee's Place in the 1812 scene, on T-2501's ruled reach and T-2502's apron ground. Rebuilt T-2511 (2026-10-15) to the plate: the river front's three doors and six windows, the stack at the upstream gable's front corner, the plank lean-to behind it, whitewashed logs and a darkened roof."
+      "history": "Charles Lee's farm on the South Branch, later called Hardscrabble. On 6 April 1812 a war party killed Liberty White and a French Canadian here; Lee's son and a discharged soldier escaped across the river and ran to the fort.",
+      "build_note": "Built T-2509 (2026-10-15), piece 1 of T-2503: the farm cabin at Lee's Place in the 1812 scene, on T-2501's ruled reach and T-2502's apron ground. Rebuilt T-2511 (2026-10-15) to the plate: the river front's three doors and six windows, the stack at the upstream gable's front corner, the plank lean-to behind it, whitewashed logs and a darkened roof."
     }
   ],
   "function": {

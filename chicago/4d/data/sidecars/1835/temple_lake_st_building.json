@@ -21,7 +21,8 @@
     ],
     "note": "DOCUMENTED THROUGH ITS TENANT. Andreas's account of the bar has John Dean Caton opening the town's first law office in Dr Temple's building on Lake Street in 1833 and sleeping in the attic of the same building. That is a building, a street, a use and an occupant. NOT THE TEMPLE BUILDING at Franklin and South Water, which is a different structure already in this dataset (temple_building) - the two must not be merged."
   },
-  "change_note": "The building as this dataset can state it on the scene date. Where the sources give a size, a plan or a fabric, the record carries it; where they do not, the note says so attribute by attribute.",
+  "change_note": "",
+  "history": "Dr John Temple's building on Lake Street. John Dean Caton opened the town's first law office here in 1833 and slept in its attic.",
   "placement": {
     "local_e": 295.647,
     "local_n": -136.182,

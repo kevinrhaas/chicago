@@ -349,7 +349,7 @@
           "sources": [
             "blanchard_shober_1867_wolf_point"
           ],
-          "note": "T-2386: an earlier actual-render trial had pale closed planked leaves against the source entry rectangles’ deep/dark appearance. The selected recess now cuts only the stated outward wall skins and places a blind dark backing300mm behind the face with casing/reveals/threshold. This is a bounded exterior depth proxy, not a room, inferred door swing, occupant or interior passage. Whole physicalL and solid-footprint walker collision remain unchanged, and the same explicit +X access descriptor remains external-clearance metadata."
+          "note": "T-2386: an earlier actual-render trial had pale closed planked leaves against the source entry rectangles\u2019 deep/dark appearance. The selected recess now cuts only the stated outward wall skins and places a blind dark backing300mm behind the face with casing/reveals/threshold. This is a bounded exterior depth proxy, not a room, inferred door swing, occupant or interior passage. Whole physicalL and solid-footprint walker collision remain unchanged, and the same explicit +X access descriptor remains external-clearance metadata."
         },
         "compound_log_profile": {
           "value": "rounded_relief",
@@ -360,7 +360,8 @@
           "note": "T-2386: the source course faces read rounded/unevenly shaded with narrow dark recessed joints. The earlier regular pale chink-stripe trial was replaced by the selected rounded_relief profile: bounded curved face relief and inset existing-palette dark backing only on this explicit log-course compound.300mm rhythm,20mm gaps,15mm joint setback,38..48mm seeded relief and six profile panels are reconstructed rendering sections, not source-measured logs, original colour, exact weathering or a photoreal texture. The same chosen profile extends through facing gable triangles; hidden structural fabric remains unproved and partly-frame textual evidence is retained."
         }
       },
-      "change_note": "The tavern as it stood through the 1830s: a log building that had acquired a frame element by the early 1830s, with the painted wolf sign hung outside by about 1833. No documented change of fabric falls inside the phase, so the whole 1828-1836 span is modelled as one state \u2014 which is a limitation of the evidence, not a claim that nothing changed."
+      "change_note": "The tavern as it stood through the 1830s: a log building that had acquired a frame element by the early 1830s, with the painted wolf sign hung outside by about 1833. No documented change of fabric falls inside the phase, so the whole 1828-1836 span is modelled as one state \u2014 which is a limitation of the evidence, not a claim that nothing changed.",
+      "history": "The tavern that gave Wolf Point its name, with a painted wolf on its sign by about 1833. It served as headquarters in the Black Hawk War of 1832."
     }
   ],
   "function": {

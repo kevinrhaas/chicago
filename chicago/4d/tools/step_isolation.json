@@ -5886,6 +5886,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_card_history.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_carriage_c02_door.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5911,6 +5915,10 @@
       "wrote_ignored": []
     },
     "tools/test_claim_value.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_class_together.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7006,6 +7014,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lots_1871_wind.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_mail.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7166,6 +7178,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_appearance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_deployment.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7191,6 +7207,18 @@
       "wrote_ignored": []
     },
     "tools/test_photo_people.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_template.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_template.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_town_preview.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7254,6 +7282,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_preview.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_program_cache_key.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7303,6 +7335,10 @@
       "wrote_ignored": []
     },
     "tools/test_riding.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_river_work_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

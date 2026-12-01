@@ -360,7 +360,8 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
+   "history": "Five-storey marble fronts on State Street, home to the booksellers Keen & Cooke and S. C. Griggs and to the Western News Company, whose name was painted on the row's bare south wall. It burned on 9 October 1871.",
+   "build_note": "Built T-3886 (2026-11-29): from Davis's bird's-eye view of Chicago before the fire (Harper's Weekly, 1871), on the landmark_1871 archetype."
   }
  ],
  "land_owner": {

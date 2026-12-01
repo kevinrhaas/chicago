@@ -84,7 +84,8 @@
       "ground_contact": {
         "state": "approach_not_modelled",
         "note": "By design and not a fault. The pier_crib archetype measures its two ends, which here run across the bank from the heel, where the deck meets the ground, out over the water to the face, so the far half of each end stands over the river. The crib goes down into the bed. Admitted in docs/LIBERTIES.md L-first-fort-water-2508."
-      }
+      },
+      "history": "The fort's wharf on the river. Part of the first Fort Dearborn, which stood from 1803 until it was burned on 16 August 1812, the day after the garrison marched out."
     }
   ],
   "function": {

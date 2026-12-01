@@ -490,12 +490,18 @@ export async function voice(work, index, out, key, { fetcher = fetch, now = () =
 /** After upload: every made clip and the index are served, whole, from the public host. */
 export async function verify(out, base = publicBase(), fetcher = fetch) {
   const made = read(path.join(out, 'made.json')), local = read(path.join(out, INDEX_PATH)), errors = [];
-  for (const file of made) {
-    const r = await fetcher(new URL(file, base), { cache: 'no-store' });
-    const bytes = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
-    if (!bytes) errors.push(`${file}: HTTP ${r.status}`);
-    else if (sha(bytes) !== path.basename(file, '.mp3')) errors.push(`${file}: served bytes differ`);
-  }
+  // T-3553: sixteen fetched at once (one at a time took 9 minutes for 2,027 clips).
+  let at = 0;
+  const lane = async () => {
+    while (at < made.length) {
+      const file = made[at++];
+      const r = await fetcher(new URL(file, base), { cache: 'no-store' });
+      const bytes = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+      if (!bytes) errors.push(`${file}: HTTP ${r.status}`);
+      else if (sha(bytes) !== path.basename(file, '.mp3')) errors.push(`${file}: served bytes differ`);
+    }
+  };
+  await Promise.all(Array.from({ length: 16 }, lane));
   const served = await readIndex(new URL(INDEX_PATH, base).href, fetcher);
   for (const k of Object.keys(local.clips)) if (served.clips[k]?.file !== local.clips[k].file) errors.push(`index: ${k} not served`);
   return errors;

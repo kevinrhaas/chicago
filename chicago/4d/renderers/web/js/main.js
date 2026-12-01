@@ -47,7 +47,8 @@ import { createGestureGate } from './gesture-gate.js';
 import { signInGate, showAccount } from './sign-in.js';
 import { showSavedData } from './student-data.js';
 import { cloudSaveFor, startCloudSave, cloudSaveLine } from './cloud-save.js';
-import { startClasses } from './classes-view.js';
+import { startClasses, classSession } from './classes-view.js';
+import { createTogether } from './class-together-view.js';
 import { fieldNotebook } from './field-notebook.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { syncReading, setLevelsSource, loadSceneLevels, readingTabs, forgetAge } from './reading-level.js';
@@ -4288,6 +4289,8 @@ async function boot() {
       railway.setDetail(level);
       refreshGlessnerOcclusion();
       api.humans?.setTier(level);
+      void api.personSettings?.photoTownTierChanged?.();
+      void api.person?.preparePhotoTemplate?.(level);
       api.crowd?.setTier(level);
       api.nameCards?.setTier(level);
       void parkedTransport.setTier(level);
@@ -4364,6 +4367,8 @@ async function boot() {
     railway.setDetail(level);
     // The figures' LOD ladder follows the tier (T-1788; docs/HUMAN-ASSET-CONTRACT.md § 8).
     api.humans?.setTier(level);
+    void api.personSettings?.photoTownTierChanged?.();
+    void api.person?.preparePhotoTemplate?.(level);
     api.crowd?.setTier(level);
     api.nameCards?.setTier(level);
     void parkedTransport.setTier(level);
@@ -4631,11 +4636,24 @@ async function boot() {
   // the ground as drawn: a deck where there is one, else the heightfield plus the couple of
   // centimetres a yard's laid earth or a worn trail is draped above it (yards.js), which
   // otherwise swallow a shoe whose trousers come down over it.
-  const figureGround = (e, n) => figureGroundHeight(terrain, decks, e, n,
+  // T-3553: aboard a moored 1871 hull (or on her gangway), her deck first (below).
+  const figureGround = (e, n) => api.fleetDecks?.at(e, n) ?? figureGroundHeight(terrain, decks, e, n,
     yards.groundLiftAt?.(e, n) ?? 0, String(YEAR) === '1904' ? streetGrid.pedestrianHeight?.(e, n) ?? null
       // T-3690: the 1871 city's people stand on its plank walks and roadways, not under them.
       // T-3887: and down a tunnel's open approach, on its ramp.
       : String(YEAR) === '1871' ? api.tunnels1871?.figureFloor?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? null : null);
+  // T-3553 (Kevin, 2026-12-01: "almost no people along the riverfront, not on boats or tending
+  // boats"): the 1871 port's moored hulls are ground too, their decks and the gangways put out
+  // from them to the quays (fleet-decks.js), so the river's hands stand and work aboard.
+  api.fleetDecks = null;
+  if (String(YEAR) === '1871' && api.vessels?.fleet?.vessels?.length) {
+    try {
+      const { createFleetDecks } = await import('./fleet-decks.js');
+      api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
+        blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
+    } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
+  }
   api.humans = await mountHumans({
     dataBase: layerBase('humans'), assetBase: bases.assetBase, sceneId: loaded.scene.id ?? YEAR,
     people, terrain, tier: detailLevel, problems: layerProblems('humans'),
@@ -4730,7 +4748,8 @@ async function boot() {
       const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
-      const placed = placeTown1871(inside, api.contextCity);
+      // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
+      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
       doors = placed.doors;
       api.town1871 = placed.census;
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);
@@ -5062,11 +5081,12 @@ async function boot() {
       import('./visitor-person.js'), import('./person-settings.js'), import('./person-portrait.js'), import('./human-looks.js')]);
     personHost(document);   // the You tab's group, with its "loads with the town" line until then
     const person = await loadVisitorPerson({ dataBase: bases.dataBase, assetBase: bases.assetBase, storage: safeStorage(),
-      account: api.signIn?.account ?? null });
+      account: api.signIn?.account ?? null, tier: () => api.humans?.tier ?? detailLevel });
     api.person = person;
     const portrait = createPersonPortrait({ renderer, humans: () => api.humans ?? null, person, lod: 1 });
     api.personPortrait = portrait;   // its stats() for the QA run: builds and renders, and their time
-    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR });
+    api.personSettings = wirePersonSettings({ doc: document, person, year: YEAR, portrait, tints: COMPLEXION_TINT, eyes: EYE_COLOUR,
+      photoTown: { humans: () => api.humans, position: () => walker.state, year: YEAR, storage: safeStorage() } });
     person.onChange(() => { void api.riding?.reseat?.(); });
   })().catch((error) => { problems.push(`person: ${error.message}`); });
 
@@ -5371,6 +5391,8 @@ async function boot() {
       for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
       // T-3863: and the burnt district's people in the days after.
       for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
+      // T-3780: and classmates walking the town with the visitor, by first name.
+      for (const m of api.classmates?.named ?? []) if (m.name) out.push(m);
       return out;
     },
   });
@@ -6203,6 +6225,8 @@ async function boot() {
     const nameCard = api.nameCards?.pickAt(ndc);
     if (nameCard && (!hit || nameCard.depth < hit.distance)) {
       popup.close();
+      const classmate = api.classmates?.nameOf(nameCard.actor);
+      if (classmate) { hud.say(classmate); return nameCard; }
       if (nameCard.staged) {
         meetStaged({ actor: nameCard.actor }, { e: walker.state.e, n: walker.state.n });
         if (nameCard.personId) void openPersonCard(nameCard.personId);
@@ -7517,7 +7541,7 @@ async function boot() {
     // T-3627: a stop's stage and what it plays with load with the outing, not with the town:
     // the cast (jaunt-stage.js), the adults jaunts' weapons and motions (human-fight.js) and
     // wounds (human-blood.js), the burning of the first fort (fort-fire.js) and the bier.
-    import('./jaunt-stage.js'), import('./human-fight.js'), import('./human-blood.js'), import('./fort-fire.js'), import('./stage-props.js'),
+    import('./jaunt-stage.js'), import('./human-fight.js'), import('./human-blood.js'), import('./fort-fire.js'), import('./stage-props.js'), import('./fort-guns.js'),
     // What the list's own modules import, so they arrive in the same round, not one after another.
     import('./jaunt-menu.js'), import('./jaunt-journal.js'), import('./jaunt-understanding-view.js')])
     .then((mods) => { jauntsModule = mods[1]; return mods; })
@@ -7562,7 +7586,7 @@ async function boot() {
   }
   function ensureJaunts() {
     return jauntReady ??= loadJauntModules()
-      .then(([preview, runtime, panel, estimates, context, cards, voices, pace, { createJauntStage }, humanFight, humanBlood, { createFortFire }, { createBier, createGoods, createCord, createMattress, GOODS }]) => {
+      .then(([preview, runtime, panel, estimates, context, cards, voices, pace, { createJauntStage }, humanFight, humanBlood, { createFortFire }, { createBier, createGoods, createCord, createMattress, GOODS }, { createFortGuns }]) => {
       useFightMotions(humanFight); // every hand in town takes the fight motions up
       const resolveJaunt = target => {
         const resolved = destinations.resolve(target);
@@ -7873,6 +7897,9 @@ async function boot() {
               bier: createBier,
               // T-3814: the goods the Great Fire's people carried, wagons' loads and things set down.
               goods: { create: createGoods, cord: createCord, mattress: createMattress, spec: (kind) => GOODS[kind] ?? null },
+              // T-3553: the fort's guns run out of their blockhouse ports (fort-guns.js), as a stop's words say.
+              guns: { show: (specs) => (api.fortGuns ??= createFortGuns({ parent: scene3d, registry: loaded.registry, buildings,
+                groundAt: (e, n) => terrain.surfaceHeight(e, n) })).show(specs) },
               gates: { open: (ids) => {
                 const opened = fortGates.gates.filter((g) => ids.includes(g.id) && g.state === 'closed');
                 for (const g of opened) { g.actions.closed[0].steps[0].run(1); g.state = 'open'; }
@@ -8543,7 +8570,10 @@ async function boot() {
     api.riding?.dispose();
     api.townTransport?.dispose();
     api.workActivity?.dispose();
+    void api.personSettings?.dispose();
+    void Promise.resolve(api.personPortrait?.dispose?.()).catch(() => {});
     api.humans?.dispose();
+    void Promise.resolve(api.person?.dispose?.()).catch(() => {});
     interactKey.dispose();
   });
   // T-2640 (§08 "Look for", §13): Show me stands you outside the building on the line its
@@ -8617,6 +8647,35 @@ async function boot() {
     return showMe.show(target);
   }
   api.fromSpot = fromSpotFor;
+  // T-3780: a class in town together. The teacher leads from where they stand (on the ground,
+  // never in the air) and opens the town to a class; a student goes with them and walks with
+  // classmates, drawn by classmates.js once anyone is there (loaded then, off the boot's path).
+  let classmatesP = null;
+  const classmatesNow = () => (classmatesP ??= (api.humans ? import('./classmates.js').then(({ createClassmates }) => {
+    api.classmates = createClassmates({ humans: api.humans, parent: api.humans.group, year: YEAR,
+      catalog: () => api.person?.catalog ?? null, eye: () => camera.getWorldPosition(new THREE.Vector3()) });
+    return api.classmates;
+  }) : null)?.catch(() => { classmatesP = null; return null; }) ?? null);
+  api.together = createTogether({
+    year: YEAR, config: SIGN_IN,
+    here: () => {
+      if (!api.ready || walker.state.flying) return null;
+      const st = walker.state;
+      return { year: String(YEAR), e: st.e, n: st.n, yaw: walker.bearingDeg,
+        label: eraWhere.at(st.e, st.n, walker.bearingDeg)?.place ?? loaded.scene.title ?? '' };
+    },
+    go: (stop) => goToTarget({ kind: 'intersection', local_e: stop.e, local_n: stop.n, yaw_deg: stop.yaw, label: stop.label || String(YEAR) }),
+    draw: {
+      set: (places) => { if (!places.size && !api.classmates) return; void classmatesNow()?.then((c) => c?.set(places)); },
+      clear: () => api.classmates?.clear(),
+    },
+    say: (text) => hud.say(text),
+  });
+  // A student sent from another year's page by Go to <year> arrives with it on.
+  if (new URLSearchParams(location.search).get('follow') === 'teacher') {
+    const off = classSession.subscribe((st) => { if (st.loaded) { off(); api.together.follow(true); } });
+    if (classSession.state.loaded) { off(); api.together.follow(true); }
+  }
   navigatorUi = createNavigator({
     root: document.getElementById('navigator'),
     scene: loaded.scene,
@@ -8815,6 +8874,8 @@ async function boot() {
         routeCatalog: () => routeCatalogFor(),
         routeGo: (stop) => goRouteStop(stop),
         beginRoute: (route, assigned = null) => beginRoute({ route, assigned }),
+        // T-3780: lead the class, classmates in town (class-together-view.js).
+        together: api.together,
       },
     }),
   });
@@ -9410,6 +9471,8 @@ async function boot() {
     api.jauntStage?.update(frameDt);
     // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
     api.fireScenes?.update(frameDt);
+    // T-3780: classmates in town walk to where their pages say they are.
+    api.classmates?.update(frameDt);
     // T-3863: the burnt district in the days after: its people, ruins and coal heaps.
     api.postFire?.update(frameDt);
     // T-3687: the Great Fire, at the fire time a stop set (nothing at all in free walk).

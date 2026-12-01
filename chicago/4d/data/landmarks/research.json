@@ -7784,7 +7784,8 @@
    "form_grade": "reconstructed",
    "form_note": "A plain board fence of about seven and a half feet on posts, with a foot gate at Randolph Street, a wagon gate at the foot of Lake Street and a gate at Water Street.",
    "note": "Railway grounds in a city were fenced from the lots beside them; the depot grounds' west line is the plan's, the fence and its gates are this project's.",
-   "burned_1871": true
+   "burned_1871": true,
+   "walk_parts": true
   },
   {
    "id": "michigan_row_back_yards_1871",
@@ -9080,7 +9081,8 @@
    "form_grade": "reconstructed",
    "form_note": "Board fences at the lot lines and across the back with a gate in each, a coal and wood shed in about one yard in three and an ash bin in the rest.",
    "note": "The row's rears open onto their own small yards, fenced at the lot lines, with a gate each into the lane between them and the railway's fence; nothing of these yards is recorded.",
-   "burned_1871": true
+   "burned_1871": true,
+   "walk_parts": true
   },
   {
    "id": "ic_yard_coal_stage_1871",
@@ -11856,6 +11858,17 @@
    "jitter": 0.1,
    "layer": 1,
    "what": "a path trodden across a park's grass"
+  },
+  "ball_grass": {
+   "hex": "#5f7040",
+   "jitter": 0.12,
+   "draw": false,
+   "what": "a ball ground's grass: the terrain's own sward, so nothing is laid over it"
+  },
+  "chalk": {
+   "hex": "#e9e5d8",
+   "jitter": 0.03,
+   "what": "a chalk line on a ball field (a line, drawn over the ground in order)"
   }
  },
  "grounds": [
@@ -18751,7 +18764,7 @@
    "liberty": "L-1871-birdseye-edges-3888",
    "polys": [
     {
-     "kind": "turf",
+     "kind": "ball_grass",
      "pts": [
       [
        1136.4,
@@ -18775,26 +18788,55 @@
      "kind": "infield",
      "pts": [
       [
-       1154.7,
-       -295.0
+       1150.58,
+       -295.21
       ],
       [
-       1187.1,
-       -294.2
+       1154.91,
+       -325.34
       ],
       [
-       1188.0,
-       -326.7
+       1157.57,
+       -327.87
       ],
       [
-       1155.5,
-       -327.5
+       1185.79,
+       -327.17
+      ],
+      [
+       1188.33,
+       -324.51
+      ],
+      [
+       1187.63,
+       -296.29
+      ],
+      [
+       1184.97,
+       -293.75
+      ],
+      [
+       1155.83,
+       -290.58
+      ],
+      [
+       1154.1,
+       -291.18
+      ],
+      [
+       1152.59,
+       -292.19
+      ],
+      [
+       1151.39,
+       -293.56
       ]
-     ]
+     ],
+     "feather": 1.6
     }
    ],
    "where": "inside the ball grounds' fence, east of Michigan Avenue between Randolph and Washington Streets",
-   "surface": "grass worn by play, the diamond bare",
+   "surface": "grass worn by play, the diamond bare, chalk lines from home to the foul-ball posts",
    "says": "The field inside the White Stockings' fence: grass, and the infield of bare earth at its north-west end, home plate before the grandstand.",
    "grade": "documented",
    "position_grade": "inferred",
@@ -18812,9 +18854,75 @@
     {
      "id": "andreas_1885_v2",
      "locator": "p. 616: ground at the Lake Park granted to the Chicago Base-Ball Club, 6 March 1871"
+    },
+    {
+     "id": "base_ball_guide_1871",
+     "locator": "Rule I, sections 4-6 and the note to section 5: the bases, the pitcher's lines and plates, the chalk lines from home to the foul-ball posts"
     }
    ],
-   "note": "Ninety feet between the bases (the 1871 rules), home in the north-west by the grandstand; the infield's bare earth and the grass's wear are this project's."
+   "note": "Ninety feet between the bases (the 1871 rules), home in the north-west by the grandstand; the infield's bare earth and the grass's wear are this project's. Round 5 (Kevin 2026-12-01): the grass is the terrain's own sward, the diamond's earth frays into it over 1.6 m, and the chalk lines and pitcher's lines are the 1871 rules'.",
+   "lines": [
+    {
+     "a": [
+      1157.22,
+      -297.44
+     ],
+     "b": [
+      1160.04,
+      -411.41
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    },
+    {
+     "a": [
+      1157.22,
+      -297.44
+     ],
+     "b": [
+      1239.19,
+      -295.41
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    },
+    {
+     "a": [
+      1156.44,
+      -298.26
+     ],
+     "b": [
+      1158.0,
+      -296.62
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    },
+    {
+     "a": [
+      1166.52,
+      -307.56
+     ],
+     "b": [
+      1167.78,
+      -306.23
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    },
+    {
+     "a": [
+      1167.85,
+      -308.82
+     ],
+     "b": [
+      1169.11,
+      -307.49
+     ],
+     "w": 0.075,
+     "kind": "chalk"
+    }
+   ]
   },
   {
    "id": "university_grounds_walks_1871",
@@ -19612,6 +19720,79 @@
     }
    ],
    "note": "Kevin's ask (2026-11-29): the yard should not be a bare grey sheet against the row's backs. Everything here is this project's reconstruction."
+  },
+  {
+   "id": "ball_ground_approaches_1871",
+   "name": "The ways to the ball grounds from Randolph Street",
+   "years": [
+    "1871"
+   ],
+   "kind": "road",
+   "ticket": "T-3888",
+   "liberty": "L-1871-birdseye-edges-3888",
+   "polys": [
+    {
+     "kind": "road",
+     "pts": [
+      [
+       1152.0,
+       -261.0
+      ],
+      [
+       1176.2,
+       -261.0
+      ],
+      [
+       1176.2,
+       -249.0
+      ],
+      [
+       1152.0,
+       -249.0
+      ]
+     ],
+     "feather": 1.5,
+     "seams": [
+      3
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       1146.62,
+       -273.3
+      ],
+      [
+       1237.59,
+       -271.04
+      ],
+      [
+       1237.53,
+       -268.64
+      ],
+      [
+       1146.56,
+       -270.9
+      ]
+     ],
+     "feather": 0.6
+    }
+   ],
+   "where": "Randolph Street's east end, outside the ball grounds' north fence",
+   "surface": "a dirt road and a trodden path",
+   "says": "Randolph Street's roadway carried on past its paving to the railway fence's foot gate, and a path along the ball grounds' north fence to the ladies' gate and the club's gate.",
+   "grade": "reconstructed",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "from Randolph Street's end on the 1870 plan to the gates in the ball grounds' north fence",
+   "sources": [
+    {
+     "id": "chicago_tribune_1871_01_28_base_ball_grounds",
+     "locator": "the ground in the lake shore park between Randolph and Madison streets"
+    }
+   ],
+   "note": "Round 5 (Kevin 2026-12-01): where the street ended at the park there must have been a way on to the gates; its line and surface are this project's."
   }
  ]
 }

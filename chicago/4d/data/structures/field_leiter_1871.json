@@ -1474,7 +1474,7 @@
           "geometry": "simplified"
         }
       },
-      "change_note": "Built T-3688 (2026-11-21): Field, Leiter & Co.'s store stands in the 1871 scene on the landmark_1871 archetype."
+      "build_note": "Built T-3688 (2026-11-21): Field, Leiter & Co.'s store stands in the 1871 scene on the landmark_1871 archetype."
     }
   ],
   "land_owner": {

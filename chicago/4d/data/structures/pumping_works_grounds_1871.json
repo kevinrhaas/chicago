@@ -1192,7 +1192,7 @@
      "geometry": "simplified"
     }
    },
-   "change_note": "Built T-3689 (2026-11-21): the pumping works' grounds, open ground that clears the context city's houses from before the works (the owner, 2026-11-21: remove the house in front of the works if it is unlikely)."
+   "build_note": "Built T-3689 (2026-11-21): the pumping works' grounds, open ground that clears the context city's houses from before the works (the owner, 2026-11-21: remove the house in front of the works if it is unlikely)."
   }
  ]
 }

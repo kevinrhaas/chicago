@@ -11,6 +11,7 @@
 //                    machine-<name> rows) → the project's inbox (errors are not
 //                    mailed; automatic ones at most 3 a person or device a day)
 //   waitlist/{email} a player asked for cloud play   → the project's inbox, reply-to them
+//   previewlist/{email} a player asked for the Mac and PC preview → the same (T-3956, preview.js)
 //   invites/{id}     an admin ticked "Email them"    → that person: a sign-in link (Admin SDK)
 //                    that opens the launch page. Only an admin can write one, and only for an
 //                    address that already has rights (docs/SIGN-IN.md § rules); this checks
@@ -37,7 +38,7 @@ import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { inviteEmail, waitlistEmail, messageEmail, bugEmail, pageUrl, resendBody } from './mail.js';
+import { inviteEmail, waitlistEmail, previewAskEmail, messageEmail, bugEmail, pageUrl, resendBody } from './mail.js';
 
 initializeApp();
 const db = getFirestore();
@@ -136,7 +137,7 @@ export const chicagoInvite = onDocumentCreated({ ...OPTS, document: 'invites/{id
   try {
     if (!EMAIL_RE.test(to)) throw new Error('not an email');
     const access = (await db.collection('access').doc(to).get()).data();
-    const rights = Array.isArray(access?.rights) ? access.rights.filter((r) => r === 'cloud' || r === 'admin') : [];
+    const rights = Array.isArray(access?.rights) ? access.rights.filter((r) => r === 'cloud' || r === 'admin' || r === 'preview') : [];
     if (!rights.length) throw new Error('They have no rights to be invited to.');
     const since = Date.now() - LIMITS.invite.per;
     const recent = (await snap.ref.parent.where('email', '==', to).get()).docs
@@ -169,6 +170,12 @@ export const chicagoForget = onDocumentDeleted({ region: 'us-central1', retry: f
   await batch.commit();
   logger.info('invitations forgotten', { rows: rows.length });
 });
+
+// T-3956: the Mac and PC preview: an hour-long download link for people with the preview, and the
+// inbox's note when someone asks for it (preview.js; preview-plan.js decides).
+import { previewAsk } from './preview.js';
+export { chicagoDownload } from './preview.js';
+export const chicagoPreviewAsk = previewAsk({ OPTS, sendAndMark, previewAskEmail, pageUrl });
 
 // Console phase 2 (Control): a block that disables the account, erasing one person's data
 // everywhere, and the daily retention sweep (control.js; no mail, no secret).

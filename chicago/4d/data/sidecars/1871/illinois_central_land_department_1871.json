@@ -22,7 +22,8 @@
     ],
     "note": "In the 1871 directory; burned in the fire, as the Clark album's photograph of its ruins shows. The range opens at the directory's year, not at its building."
   },
-  "change_note": "Built T-3920 (2026-11-30): the Illinois Central Land Department stands in the 1871 scene on the landmark_1871 archetype, its form reconstructed.",
+  "change_note": "",
+  "history": "The Illinois Central Railroad's land office on Michigan Avenue, where the company sold the lands of its federal grant. The Great Fire left it in ruins, which the C. R. Clark album photographed.",
   "placement": {
     "local_e": 1126.0,
     "local_n": -66.0,
