@@ -7045,3 +7045,8 @@ Owner-requested shared correction for Arthur George Parker's mottled face and di
 ## T-3866 - Living flora coverage and first integration (2026-11-29)
 
 Owner-requested garden, wind and seasonal-vine implementation, continuing merged PR #2443. The coverage inventory, condition boundaries, graphics behavior, evidence requirements and remaining realism gaps are recorded in docs/RESEARCH/flora-living-3866/README.md. Ticket state remains in the separate canonical tickets repository. The bounded K13 indoor-foliage snow defect is included in this batch. Next planting work starts with a period-picture reading for Water Tower shrub beds; orchard blossom/fruit, stable short turf/lawns, old wild heads, baked ivy/rail tufts and broader exposure/weather treatment remain explicit follow-ups.
+
+
+## T-3930 — Natural clipped-shrub branching and current Water Tower evidence (2026-11-30)
+
+The next bounded appearance pass replaces the outer supporting-branch cage with joined, tapering shoots inside clipped foliage, preserves small-plant scale and the standard's clear stem, and retains irregular masked foliage at Full/Balanced/Light. The two actual Cunningham shrubs are the walking-height review targets across seasons; original Native, preflight, published desktop/mobile and applicable movement/upload policies remain the delivery bar. T-3930's PR records the results. The dated addendum in the flora coverage dossier supersedes the older Water Tower shrub-bed follow-up: T-3870 already read Clark's pre-fire photograph and corrected the grounds to bare made ground. No new planting or unsupported removal follows from that picture. T-3895 has since added seasonal city-lot plants through a separate renderer route, which needs its own finer wind/detail review.

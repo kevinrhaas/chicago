@@ -48474,3 +48474,13 @@ a conical hood.
 **How to resolve:** nothing to resolve in the sources; it is a rendering of the accounts' light.
 **Ticket:** T-3869.
 **Recorded:** 2026-11-29.
+
+### L-clipped-shrub-architecture-3930 — Supporting shoots inside clipped foliage, with irregular masked sprays
+
+**Decision:** replace the conspicuous outer branch arches on the two reconstructed globe arborvitae at 1824 Prairie, continuing the owner's flora request and the removal of the opaque green body in T-3866. The same clipped-plant route serves cones, columns and clear-stem standards.
+**What is reconstructed:** the supporting framework's inset (about seven tenths of the crown radius above its foot), stopping a shoot at its first boundary crossing and tapering along its retained length; shrub-scale segment lengths and branch radii; retaining outer foliage clusters near supporting wood; and the number, depth, size, turn and roll of overlapping masked foliage sprays. Near crowns use more small sprays, with extra height bands on tall columns; far keeps its twenty inner-foliage triangles. These are bounded appearance choices, not measurements of a historical plant or evidence of individual pruning.
+**What remains:** existing nursery identities, positions, height and crown bands, the standard's clear stem, reconstructed planting grades, evergreen seasonal treatment, the shared rooted wind and masked color/sun/point-shadow materials. The crown has no opaque green body. No historical tree is moved, removed or newly asserted by this change.
+**How to resolve:** walking-height photographs of comparable clipped plants can refine their branching and foliage density; an actual period planting picture can settle a particular plant's form and extent. Current render review establishes appearance and integration, not archival identity or physical-GPU performance.
+**Ticket:** T-3930.
+**Review:** `renderers/web/js/tree-model.js`, `tools/test_tree_phenology.mjs`, the published Cunningham shrub views and the original smoke/movement checks recorded with the PR.
+**Recorded:** 2026-11-30.
