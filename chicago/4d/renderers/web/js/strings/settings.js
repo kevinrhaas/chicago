@@ -56,4 +56,7 @@ export default register('settings', {
   'cloud.saved': 'Saved to your account at {time}.',
   'cloud.saving': 'Saving to your account…',
   'cloud.device': 'Saved on this device. Your account could not be reached.',
+  // The owner, 2026-12-01: a class holds its students' reading age.
+  'reading.capped': 'Set by your class, {name}: ages up to {age}.',
+  'reading.cappedNoName': 'Set by your class: ages up to {age}.',
 });

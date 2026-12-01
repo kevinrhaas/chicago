@@ -380,7 +380,9 @@ export async function myClass({ projectId, account, fetchFn, touch = true }) {
   const out = { ...mine, name: plain(member.body?.fields).name ?? mine.name, closed: clsData.open === false,
     className: clsData.name || mine.className, teacherName: clsData.teacherName || mine.teacherName,
     // T-3780: whose room the class's town is (class-together.js roomPath).
-    teacher: typeof clsData.teacher === 'string' ? clsData.teacher : '' };
+    teacher: typeof clsData.teacher === 'string' ? clsData.teacher : '',
+    // The class's year group: it holds the student's reading age (reading-level.js levelOfGroup).
+    group: clsData.group || '' };
   if (touch && !out.closed) {
     const last = plain(member.body?.fields).lastIn ?? '';
     if (!last || Date.now() - Date.parse(last) > 30 * 60000) await c.commit([lastInWrite(c.root, mine.classId, account.uid)]);

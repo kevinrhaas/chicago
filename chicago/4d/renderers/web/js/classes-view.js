@@ -23,6 +23,7 @@ import {
 } from './classes.js';
 import { cloudFeaturesOn } from './student-data.js';
 import { myTeaching, askToTeach, dropTeachAsk, TEACH_LIMITS } from './launch-rights.js';
+import { readingChoice, levelOfGroup } from './reading-level.js';
 
 const tr = (key, vars) => t(`classes.${key}`, vars);
 const when = (iso) => {
@@ -87,7 +88,38 @@ const session = {
   routes: [],
 };
 const listeners = new Set();
-const notify = () => { for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } } };
+/**
+ * The owner, 2026-12-01: "the class can get certain content ... based on their age". A
+ * student in an open class reads at no age above the class's year group (reading-level.js
+ * setCap); the cap is kept on this device for the account, so it holds from the first frame
+ * of the next visit and offline, until the class is read again and says otherwise.
+ */
+export const CLASS_CAP_KEY = 'chicago4d.reading.classCap';
+const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+function capReading({ known = true } = {}) {
+  const uid = session.account?.uid ?? '';
+  const choice = readingChoice();
+  if (!known) {
+    // Before (or without) a reading of the class: the last one this account had here.
+    let kept = null;
+    try { kept = JSON.parse(store()?.getItem(CLASS_CAP_KEY) ?? 'null'); } catch { kept = null; }
+    const ok = session.on && uid && kept?.uid === uid;
+    choice.setCap(ok ? kept.level : '', ok ? kept.why : '');
+    return;
+  }
+  const m = session.on ? session.mine : null;
+  const level = m && !m.closed ? levelOfGroup(m.group) : '';
+  choice.setCap(level, level ? m.className ?? '' : '');
+  try {
+    if (level && uid) store()?.setItem(CLASS_CAP_KEY, JSON.stringify({ uid, level, why: m.className ?? '' }));
+    else store()?.removeItem(CLASS_CAP_KEY);
+  } catch { /* a convenience: the next reading of the class sets it again */ }
+}
+const notify = () => {
+  // A failed reading (offline, refused) keeps the cap as it was.
+  if (session.loaded && !session.why) capReading();
+  for (const fn of listeners) { try { fn(session); } catch { /* a view cannot stop another */ } }
+};
 export const classSession = {
   get state() { return session; },
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -130,6 +162,7 @@ export async function handInRouteAnswer(entry, assigned, stopN) {
 export function startClasses({ account, config, projectId, fetchFn, doc = globalThis.document } = {}) {
   Object.assign(session, { account: account ?? null, config, projectId: projectId ?? '', fetchFn, on: classesFor(account, config),
     loaded: false, mine: null, gone: null, handed: new Map(), why: '', routes: [] });
+  capReading({ known: false });
   mountStudentClass(doc);
   return session.on ? refreshMine() : Promise.resolve(session);
 }
@@ -384,8 +417,12 @@ export function mountTeacherClasses(container, ctx = null) {
   for (const g of YEAR_GROUPS) { const o = n('option', null, tr(`group.${g}`)); o.value = g; group.append(o); }
   group.value = '5';
   groupLabel.append(n('span', null, tr('make.group')), group);
+  // T-3943: the year group holds the students' reading age; the teacher is told so here.
+  const groupNote = n('p', 'nav-sub class-make-note', tr('make.groupNote'));
+  groupNote.id = 'class-make-group-note';
+  group.setAttribute('aria-describedby', groupNote.id);
   const makeButton = n('button', 'setting-button', tr('make.button')); makeButton.type = 'submit'; makeButton.id = 'class-make';
-  make.append(nameLabel, groupLabel, makeButton);
+  make.append(nameLabel, groupLabel, groupNote, makeButton);
   make.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!name.value.trim()) { say(tr('make.noName')); name.focus(); return; }

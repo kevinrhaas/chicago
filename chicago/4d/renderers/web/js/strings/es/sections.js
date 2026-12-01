@@ -26,6 +26,7 @@ export default {
   "make.title": "Crear una clase",
   "make.name": "Nombre de la clase",
   "make.group": "Grado",
+  "make.groupNote": "Los estudiantes leen paseos y fichas a la edad de este grado, nunca 18+. Adultos: cualquier edad.",
   "make.button": "Crear la clase",
   "make.noName": "Primero ponle un nombre a la clase.",
   "make.made": "Creaste {name}. Su código para unirse es {code}.",
@@ -949,7 +950,9 @@ export default {
   "whatsnew.line": "Notas de la versión",
   "cloud.saved": "Guardado en tu cuenta a las {time}.",
   "cloud.saving": "Guardando en tu cuenta…",
-  "cloud.device": "Guardado en este dispositivo. No se pudo llegar a tu cuenta."
+  "cloud.device": "Guardado en este dispositivo. No se pudo llegar a tu cuenta.",
+  "reading.capped": "Lo fija tu clase, {name}: edades hasta {age}.",
+  "reading.cappedNoName": "Lo fija tu clase: edades hasta {age}."
  },
  "teachers": {
   "k": "Para docentes",

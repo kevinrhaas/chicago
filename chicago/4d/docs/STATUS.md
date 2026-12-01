@@ -1,3 +1,23 @@
+## T-3943 — A class holds its students' reading age (1 December 2026)
+
+The owner, 2026-12-01: "the class can get certain content ... based on their age", after asking that
+one setting decide the age-level content a person sees. That setting stays Settings › Display ›
+Reading age (`readingChoice`, reading-level.js); a class now caps it. A student in an open class reads
+at no age above the class's year group: grades 3-5 at 8-10, 6-8 at 11-13, 9-10 at 14-15, 11-12 at
+16-17 (`levelOfGroup`); an adult class, or one with no year group, sets no cap. Under a cap, `get`,
+`has` and `top` see only the ages at or below it (the cap itself when the student picked none, since
+none means the words as written, which is 18+), so the Jaunts list shows only those tellings, a card's
+age tabs stop at the cap, and an 18+ telling is never listed, previewed or started (jaunt-preview.js
+`allowed`, which also overrules the Move › 18+ jaunts switch while it lasts). Settings keeps every age
+in the row, dims and disables those above the cap, and says "Set by your class, <name>: ages up to
+<age>." The student's own ages are kept (`own()`) and written to their account as before; the cap is
+never written there, and they come back when the class closes or the student leaves it.
+`myClass` now returns the class's `group`; `classes-view.js` sets the cap whenever the class is read,
+and keeps the last one on the device for the account (`chicago4d.reading.classCap`), so it holds from
+the first frame of the next visit and offline until the class is read again. Checked in the published
+1812 town at 1280×800 and 390×780: a grade 9 student who had picked 16-17 and 18+ sees 14-15 lit,
+16-17 and 18+ dimmed, and none of the year's five 18+ tellings; a reader in no class with the same
+ages sees all five. `tools/test_reading_level.mjs` and `tools/test_classes.mjs` hold it.
 ## T-3934 — Classes are for teachers you approve (1 December 2026)
 
 The owner chose "Teachers you approve" on 2026-12-01, asked who should be allowed to make a class. Rights

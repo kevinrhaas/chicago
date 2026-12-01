@@ -161,6 +161,7 @@ assert.ok((await joinClass({ ...as(ben), code: cls.code, name: 'Ben', now })).ok
 const annIn = await myClass(as(ann));
 assert.equal(annIn.mine.name, 'Ann B.');
 assert.equal(annIn.mine.teacherName, 'Ms. Ortiz');
+assert.equal(annIn.mine.group, '5', 'the class\'s year group, which holds the student\'s reading age');
 const book = createFieldNotebook({ storage: (() => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; })() });
 const added = book.add({ kind: 'note', title: '=HYPERLINK("x")', text: 'Two "blockhouses",\nand a <script>alert(1)</script>', year: '1812', topic: 'reflection' });
 assert.ok(added.ok && added.entry.topic === 'reflection');

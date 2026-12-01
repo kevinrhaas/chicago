@@ -30,6 +30,7 @@ export default register('classes', {
   'make.title': 'Make a class',
   'make.name': 'Class name',
   'make.group': 'Year group',
+  'make.groupNote': 'Students read jaunts and cards at this grade\'s age, never 18+. Adults: any age.',
   'make.button': 'Make the class',
   'make.noName': 'Give the class a name first.',
   'make.made': 'Made {name}. Its join code is {code}.',
