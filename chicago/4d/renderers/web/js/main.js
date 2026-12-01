@@ -4631,11 +4631,24 @@ async function boot() {
   // the ground as drawn: a deck where there is one, else the heightfield plus the couple of
   // centimetres a yard's laid earth or a worn trail is draped above it (yards.js), which
   // otherwise swallow a shoe whose trousers come down over it.
-  const figureGround = (e, n) => figureGroundHeight(terrain, decks, e, n,
+  // T-3553: aboard a moored 1871 hull (or on her gangway), her deck first (below).
+  const figureGround = (e, n) => api.fleetDecks?.at(e, n) ?? figureGroundHeight(terrain, decks, e, n,
     yards.groundLiftAt?.(e, n) ?? 0, String(YEAR) === '1904' ? streetGrid.pedestrianHeight?.(e, n) ?? null
       // T-3690: the 1871 city's people stand on its plank walks and roadways, not under them.
       // T-3887: and down a tunnel's open approach, on its ramp.
       : String(YEAR) === '1871' ? api.tunnels1871?.figureFloor?.(e, n) ?? api.contextCity?.floorHeight?.(e, n) ?? null : null);
+  // T-3553 (Kevin, 2026-12-01: "almost no people along the riverfront, not on boats or tending
+  // boats"): the 1871 port's moored hulls are ground too, their decks and the gangways put out
+  // from them to the quays (fleet-decks.js), so the river's hands stand and work aboard.
+  api.fleetDecks = null;
+  if (String(YEAR) === '1871' && api.vessels?.fleet?.vessels?.length) {
+    try {
+      const { createFleetDecks } = await import('./fleet-decks.js');
+      api.fleetDecks = createFleetDecks({ vessels: api.vessels.fleet.vessels.map((v) => v.rec) }, {
+        isWater: (e, n) => terrain.isWater(e, n), ground: figureGround,
+        blocked: (e, n) => !!api.contextCity?.containsBuilding?.(e, n, 0) });
+    } catch (err) { layerProblems('humans').push(`fleet decks: ${err?.message ?? err}`); }
+  }
   api.humans = await mountHumans({
     dataBase: layerBase('humans'), assetBase: bases.assetBase, sceneId: loaded.scene.id ?? YEAR,
     people, terrain, tier: detailLevel, problems: layerProblems('humans'),
@@ -4730,7 +4743,8 @@ async function boot() {
       const roadHeight = roadHeightOf(api.contextCity?.doc?.walk_surfaces ?? []);
       // T-3869: on the State Street viaduct a team drives its deck, not the street under it.
       api.roadHeight1871 = (e, n) => api.contextCity?.viaductHeight?.(e, n) ?? roadHeight(e, n);
-      const placed = placeTown1871(inside, api.contextCity);
+      // T-3553: and the river's hands their places aboard the hulls and on the swing bridges.
+      const placed = placeTown1871(inside, api.contextCity, { vesselPlaces: (id) => api.fleetDecks?.places(id) ?? null });
       doors = placed.doors;
       api.town1871 = placed.census;
       if (placed.census.dropped) layerProblems('humans').push(`town-1871: ${placed.census.dropped} of ${placed.census.households} households have no walk near their place and are not drawn`);

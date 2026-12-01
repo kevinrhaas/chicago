@@ -881,6 +881,8 @@ step "The 1871 city's people, their households, cards, days, dress and looks are
   python3 tools/town_people_1871.py --check
 step "1871's people stand on the context city's walks at their own doors, most out on the Sunday afternoon, and each wagon is led by its carded driver (T-3690)" \
   node tools/test_town_people_1871.mjs
+step "1871's river hands stand aboard the moored hulls, at their gangways and on the swing bridges, at the port's hours and seasons; the decks and gangways are ground (T-3553)" \
+  node tools/test_river_work_1871.mjs
 step "The 1812 town's people (Kinzie, Lalime, the officers, women, children, Potawatomi and Miami) are what place_town.py writes from their day readings, every indoor span at a building with a door (T-3463..T-3467)" \
   python3 docs/RESEARCH/people-1812-town/place_town.py --check
 step "The cards of the 1812 town's people the 14 August sweep left out (Lalime, Irwin, the Mirandeaus, the camp families, the Miami escort) are what cards.py writes (T-3463..T-3467)" \
