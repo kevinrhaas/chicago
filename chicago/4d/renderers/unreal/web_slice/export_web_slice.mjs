@@ -122,7 +122,7 @@ const structures = await page.evaluate(({ CE, CN, HALF }) => {
 fs.writeFileSync(path.join(OUT, 'structures.json'), JSON.stringify({ frame: 'renderer world, column-major THREE.Matrix4', structures }, null, 1));
 console.log('structures in slice', structures.length);
 
-const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER }) => {
+const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER, DEBUG_LAYER }) => {
   const THREE = await import('three');
   const { GLTFExporter } = await import(EXPORTER);
   const a = window.__chicago4d;
@@ -269,9 +269,31 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
   const ATTRS = ['position', 'normal', 'uv', 'uv1', 'color'];
   /** Bake one draw into world space, keep only triangles whose centroid is in the
    *  slice, and return { geometry, material } chunks (one per material group). */
+  /** Positions packed in per-piece boxes (compact-streams.js packPositionBoxes, the
+   *  plank walks and yard goods): Int16 xyz relative to a box, w naming the box. The
+   *  web decodes them in its vertex shader; an export decodes them here. */
+  const decodedCache = new WeakMap();
+  function positionsOf(g) {
+    const pos = g.attributes.position, pb = g.userData?.positionBoxes;
+    if (!pb || pos.itemSize !== 4) return pos;
+    if (decodedCache.has(g)) return decodedCache.get(g);
+    const n = pos.count, f = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const p = Math.round(pos.getW(i) * 32767) - pb.first - 1;
+      const b = pb.boxes, ok = p >= 0 && p * 4 + 3 < b.length;
+      const h = ok ? b[p * 4 + 3] : 1;
+      f[i * 3] = pos.getX(i) * h + (ok ? b[p * 4] : 0);
+      f[i * 3 + 1] = pos.getY(i) * h + (ok ? b[p * 4 + 1] : 0);
+      f[i * 3 + 2] = pos.getZ(i) * h + (ok ? b[p * 4 + 2] : 0);
+    }
+    const out = new THREE.BufferAttribute(f, 3);
+    decodedCache.set(g, out); notes.boxDecoded = (notes.boxDecoded || 0) + 1;
+    return out;
+  }
+
   function bake(mesh, worldOf, materials, colorOf, range = null) {
     const g = mesh.geometry;
-    const pos = g.attributes.position;
+    const pos = positionsOf(g);
     if (!pos) return [];
     const idx = g.index ? g.index.array : null;
     // A BatchedMesh instance reads one geometry's vertex and index range of the
@@ -302,7 +324,14 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
         const a0 = (idx ? idx[t] : t) - v0, a1 = (idx ? idx[t + 1] : t + 1) - v0, a2 = (idx ? idx[t + 2] : t + 2) - v0;
         if (a0 < 0 || a1 < 0 || a2 < 0 || a0 >= n || a1 >= n || a2 >= n) continue;
         const cx = (P[a0 * 3] + P[a1 * 3] + P[a2 * 3]) / 3, cz = (P[a0 * 3 + 2] + P[a1 * 3 + 2] + P[a2 * 3 + 2]) / 3;
-        if (!inside(cx, cz)) continue;
+        if (!inside(cx, cz)) {
+          // A big triangle (water, the thin ground strip) can reach into the slice with
+          // its centre outside it: keep any triangle whose box overlaps the slice.
+          const tx0 = Math.min(P[a0 * 3], P[a1 * 3], P[a2 * 3]), tx1 = Math.max(P[a0 * 3], P[a1 * 3], P[a2 * 3]);
+          const tz0 = Math.min(P[a0 * 3 + 2], P[a1 * 3 + 2], P[a2 * 3 + 2]), tz1 = Math.max(P[a0 * 3 + 2], P[a1 * 3 + 2], P[a2 * 3 + 2]);
+          if (tx1 - tx0 < 20 && tz1 - tz0 < 20) continue;
+          if (tx1 < x0 || tx0 > x1 || tz1 < z0 || tz0 > z1) continue;
+        }
         for (const q of [a0, a1, a2]) { if (remap[q] < 0) remap[q] = used++; keep.push(remap[q]); }
       }
       if (!keep.length) continue;
@@ -380,7 +409,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
       if (!o.isMesh || !visibleUp(o)) return;
       if (o.isInstancedMesh) {
         const m = new THREE.Matrix4(), w = new THREE.Matrix4(), c = new THREE.Color();
-        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        o.geometry.computeBoundingSphere();
         const r = o.geometry.boundingSphere.radius;
         for (let i = 0; i < o.count; i++) {
           o.getMatrixAt(i, m); w.multiplyMatrices(o.matrixWorld, m);
@@ -393,11 +422,16 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
         return;
       }
       if (!o.geometry?.attributes?.position) return;
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      // Always recompute: a chunk filled after its box was first taken (the 1835 plank
+      // walks) keeps a stale, empty box and would be skipped as out of the slice.
+      o.geometry.computeBoundingBox();
       box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      if (o.geometry.userData?.positionBoxes) box.setFromBufferAttribute(positionsOf(o.geometry)).applyMatrix4(o.matrixWorld);
       if (!o.isSkinnedMesh && !box.intersectsBox(sliceBox)) return;
       if (o.isSkinnedMesh) { o.skeleton?.update(); notes.skinnedBaked++; }
-      add(layer, bake(o, o.matrixWorld, o.material, null), o.name || layer);
+      const baked = bake(o, o.matrixWorld, o.material, null);
+      if ((DEBUG_LAYER === layer || (DEBUG_LAYER === 'ALL' && !baked.length)) && box.intersectsBox(sliceBox)) (notes.debug = notes.debug || []).push({ layer, ...({ name: o.name, verts: o.geometry.attributes.position.count, chunks: baked.length, tris: baked.reduce((s, c) => s + c.geometry.index.count / 3, 0), mats: [].concat(o.material).map((m) => m.type + ':' + (m.visible !== false)).join(','), posType: o.geometry.attributes.position.array?.constructor?.name, itemSize: o.geometry.attributes.position.itemSize, boxes: !!o.geometry.userData?.positionBoxes }) });
+      add(layer, baked, o.name || layer);
     });
   }
 
@@ -460,7 +494,8 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     ctx.putImageData(id, 0, 0);
     const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.userData = { mimeType: 'image/png' };
-    const mat = new THREE.MeshStandardMaterial({ name: `${label}_baked_from_above`, map: tex, roughness: 1, metalness: 0, alphaTest: 0.5 });
+    // Draped layers are wound for the web's own side settings; a bake is seen from above, so both sides.
+    const mat = new THREE.MeshStandardMaterial({ name: `${label}_baked_from_above`, map: tex, roughness: 1, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });
     // Render-target row 0 is the slice's south edge (+z); it becomes the image's top row.
     const x0s = CE - HALF, z1s = -CN + HALF;
     for (const c of chunks) {
@@ -490,6 +525,10 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     // with the 1904 roadway cut out of it) and a coarse base under and beyond them,
     // holed by its shader where the tiles stand. Keep both, each with its own bake,
     // and drop the base wherever a near tile covers it so the two never overlap.
+    // Water rides in the terrain group but is not ground: it keeps its own material.
+    const water = L.chunks.filter((c) => /water/i.test(c.name || ''));
+    for (const c of water) c.material.name = 'water_surface';
+    L.chunks = L.chunks.filter((c) => !water.includes(c));
     const tri = new THREE.Triangle(), byMat = new Map();
     for (const c of L.chunks) {
       const g = c.geometry, p = g.attributes.position, ix = g.index.array, n = ix.length / 3, step = Math.max(1, Math.floor(n / 2000));
@@ -537,7 +576,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     }
     const baseKept = base.filter((c) => c.geometry.index.count > 0);
     if (baseKept.length) await bakeSet('terrain', top, baseKept, new Set(ranked.slice(1).map(([, e]) => e.src)), 2048, 'terrain_base');
-    L.chunks = [...fine, ...baseKept];
+    L.chunks = [...fine, ...baseKept, ...water];
   }
   if (pageRenderer) {
     // Ground-hugging layers whose colour is shader work: the ground, the earth
@@ -585,7 +624,7 @@ const report = await page.evaluate(async ({ CE, CN, HALF, LAYERS, SKIP, EXPORTER
     summary.push({ layer, triangles: L.tris, draws: L.draws, meshes: root.children.length, materials: byMat.size, bytes: bytes.length });
   }
   return { summary, notes: { ...notes, shaderPatched: [...notes.shaderPatched] } };
-}, { CE, CN, HALF, LAYERS, SKIP: [...SKIP], EXPORTER });
+}, { CE, CN, HALF, LAYERS, SKIP: [...SKIP], EXPORTER, DEBUG_LAYER: args['debug-layer'] || null });
 
 for (const [name, parts] of files) fs.writeFileSync(path.join(OUT, name), Buffer.concat(parts));
 const stamp = {
@@ -593,12 +632,13 @@ const stamp = {
   slice: { center_e: CE, center_n: CN, half_m: HALF, frame: 'renderer world: x=east, y=up, z=-north, metres' },
   pose, layers: report.summary,
   ground_detail: report.notes.groundDetail ?? null,
+  debug: report.notes.debug ?? undefined,
   unsupported: {
     shader_patches_not_carried: report.notes.shaderPatched,
     skipped: report.notes.skippedTypes,
     animation: 'figures and instances baked at the pose they held at export',
   },
-  bake_stats: report.notes.bakeStats ?? null, baked: { solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
+  bake_stats: report.notes.bakeStats ?? null, baked: { box_decoded_meshes: report.notes.boxDecoded ?? 0, solidified_materials: report.notes.solidified ?? 0, faded_out_instances: report.notes.fadedOut ?? 0, baked_from_above: report.notes.bakedFromAbove ?? [], terrain_base_triangles_dropped: report.notes.terrainBaseTrianglesDropped ?? 0, page_renderer_found: !!report.notes.pageRenderer, gpu_read_textures: report.notes.gpuRead ?? 0, batched_instances: report.notes.batchedBaked ?? 0, data_textures: report.notes.dataTextures ?? 0, skinned_meshes: report.notes.skinnedBaked, instances: report.notes.instancesBaked, lod_levels_dropped: report.notes.lodLevelsDropped },
   exported_at: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(OUT, 'export.json'), JSON.stringify(stamp, null, 2));

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1339,
+  "count": 1343,
   "names": [
     {
       "id": "agency_striker_log_house",
@@ -85711,6 +85711,126 @@
       ],
       "work_refs": [
         "T-3886"
+      ]
+    },
+    {
+      "id": "L-human-expressions-3902",
+      "title": "Reconstructed coordinated facial expressions",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Nearby portable humans can ease between neutral, smile, laughter, surprise, anger, fear, sadness and indifference. Six bounded action fields coordinate brows, cheeks and mouth with the existing lids, smile and jaw. The current rig supplies blink and jaw targets, not an anatomically scanned expression set. Neutral preserves the existing likeness exactly; natural blinks retain full closure. Ordinary greetings request a restrained smile. Other emotions require an explicit action and do not assert a historical person's mood."
+        },
+        {
+          "label": "Bounds",
+          "text": "Fields are derived from each loaded face and remain within millimetres of its neutral surface. Full admits at most four expressing heads and 32 MiB of additional measured CPU/GPU shape residency; Balanced admits at most two and 16 MiB. Actual byte cost can admit fewer. Light adds no expression shape buffers. Construction uses the existing sliced build queue, prepares the native morph shader before showing it, and releases shapes when hidden, far, transferred, re-levelled or disposed. These are rendering limits, not a physical-GPU frame-rate qualification. Existing facial anatomy, eye shading, teeth and speech remain approximations."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace the reconstructed fields with licensed, identity-preserving captured facial action shapes and a calibrated rig; compare actual app motion and reference imagery across detail levels and on physical devices."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3902"
+      ]
+    },
+    {
+      "id": "L-human-hand-contacts-3903",
+      "title": "Carrying thumbs and seated finger flexion",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A carried handle receives a bounded thumb arc rather than the hanging hand's generic closure. Seated drivers flex each finger around its local hinge, with decreasing joint angles, instead of rotating every finger around a figure-wide axis. These poses are reconstructed for the existing MakeHuman skeleton and retained period garments, not observed poses of any named historical person."
+        },
+        {
+          "label": "Bounds",
+          "text": "Existing meshes, rigs, carrying actions and driver arm/rein motion remain the basis. Proven opaque glove coverage may remove interior skin triangles while retaining the wrist cuff; transparent, open, fingerless or uncertain covers keep their source skin. Geometry regressions measure actual skinned finger, palm and handle intersections. Late livery uses actor-owned index wrappers and restores them on undo; shared source vertices and morph attributes remain borrowed. Coarse source hand anatomy and seated thumb splay remain limitations; no new image assets or draw calls are required."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Use a licensed anatomical hand rig with captured carrying and driving contact references, retaining per-pose skin and garment clearance at every level."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3903"
+      ]
+    },
+    {
+      "id": "L-human-turn-contact-3904",
+      "title": "Planted shoe direction during a walking turn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "A planted walking shoe retains the world direction it had at contact while the torso turns. Its next swing releases that direction and its next contact plants anew. This is reconstructed contact behaviour on the existing route, gait and foot rig, not an attested historical motion."
+        },
+        {
+          "label": "Bounds",
+          "text": "Existing walking speed, stride, ground support, life motion and distance levels remain authoritative. Measured actual skinned shoes verify heading and sole contact through turns and level changes. This removes turning scrub; it does not replace the whole walking animation or simulate every uneven-ground contact."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare against licensed turning-walk capture and measured shoe/ground contacts on the application's actual terrain."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3904"
+      ]
+    },
+    {
+      "id": "L-scalp-undercoat-continuity-3905",
+      "title": "Matching scalp undercoats to existing strands",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-11-30",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The generic short04 scalp cap takes its undercoat pigment from the person's existing strand palette, preserving bounded texture variation and a subdued sheen. Surface-ID inspection found that the apparent interior holes were pale cards over a near-black cap, with no exposed skin in the sampled region. The correction changes the mismatched pigment rather than filling texture masks or enlarging the head."
+        },
+        {
+          "label": "Bounds",
+          "text": "The cap's original texture, alpha mask, fringe, UVs, geometry and skinning are retained. Authored photographic heads, bald cuts and explicit cap tints retain their own treatment. Palette values and the undercoat response are reconstructed rendering choices, not historical hair-colour evidence. The same palette must survive detail changes; no new geometry, texture or draw is needed. Existing strand cards can still be discernible at close range."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace generic scalp caps with licensed, consistently coloured scalp-and-strand assets and compare matched near/far views without losing each person's hairline or identity."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-11-30."
+        }
+      ],
+      "work_refs": [
+        "T-3905"
       ]
     },
     {

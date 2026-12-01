@@ -11,6 +11,7 @@
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { handTriangles, handCrossings } from './human_hand_geometry.mjs';
 const here = new URL('../', import.meta.url);
 const vendor = new URL('renderers/web/vendor/three-0.185.1/', here);
 const three = new URL('three.core.js', vendor).href;
@@ -29,7 +30,9 @@ const { GLTFLoader } = await import(data(loaderSource));
 const { MeshoptDecoder } = await import(new URL('addons/libs/meshopt_decoder.module.js', vendor));
 await MeshoptDecoder.ready;
 globalThis.self ??= globalThis;
-const liverySource = (await fs.readFile(new URL('renderers/web/js/driver-livery.js', here), 'utf8')).replace("from 'three'", `from '${three}'`);
+const handsModule = data((await fs.readFile(new URL('renderers/web/js/human-hands.js', here), 'utf8')).replace("from 'three'", `from '${three}'`));
+const liverySource = (await fs.readFile(new URL('renderers/web/js/driver-livery.js', here), 'utf8')).replace("from 'three'", `from '${three}'`)
+  .replace("from './human-hands.js'", `from '${handsModule}'`);
 const { parseLivery, dressInLivery, loadLivery } = await import(data(liverySource));
 
 function geometryOnly(bytes) {
@@ -83,6 +86,7 @@ for (const row of rows) {
     scene.updateMatrixWorld(true);
     const bonesBefore = []; scene.traverse(o => { if (o.isBone) bonesBefore.push(o); });
     const undo = dressInLivery(body, livery);
+    await undo.prepareHands();
     scene.updateMatrixWorld(true);
     const added = body.meshes.slice(meshes.length);
     assert.equal(added.length, livery.parts.length, `${tag} LOD${lod}: every piece added`);
@@ -151,6 +155,7 @@ for (const row of rows) {
     if (row.driver_livery_colours) {
       const shared = new Map(meshes.map(m => [m, m.material]));
       const own = dressInLivery(body, livery, { colours: row.driver_livery_colours });
+      await own.prepareHands();
       const pieces = body.meshes.slice(meshes.length);
       const linear = rgb => new THREE.Color().setRGB(...rgb, THREE.LinearSRGBColorSpace);
       for (const [name, rgb] of Object.entries(row.driver_livery_colours)) {
@@ -170,6 +175,77 @@ for (const row of rows) {
     }
     console.log(`${tag} LOD${lod}: ${added.length} meshes bound by name, seated skinning within ${(worst * 1000).toFixed(2)} mm of the drape${note}`);
   }
+}
+// T-3903: the actual driving gloves are added after the source's empty glove
+// reading. Retry then, on an actor-owned index wrapper: another clone keeps every
+// source hand, and undo/redo/cancellation never retire shared vertex buffers.
+{
+  const { clone } = await import(utils.SkeletonUtils);
+  const { coverGlovedHandsSteps } = await import(handsModule);
+  const { createDriverLife } = await import(data((await fs.readFile(new URL('renderers/web/js/driver-life.js', here), 'utf8')).replace("from 'three'", `from '${three}'`)));
+  const livery = parseLivery(await fs.readFile(new URL('renderers/web/transport/driven/driver-livery-1904.json', here), 'utf8'));
+  for (const lod of [0, 3]) {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(await fs.readFile(new URL(`assets/humans/web/anonymous_working_driver_1904.lod${lod}.glb`, here))), '');
+    for (const _ of coverGlovedHandsSteps(gltf.scene)) { /* source has no gloves */ }
+    assert.equal(gltf.scene.userData.chicagoHands.closed.length, 0, 'real source-time empty reading');
+    const bodyOf = () => {
+      const scene = clone(gltf.scene), meshes = []; scene.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+      const mixer = new THREE.AnimationMixer(scene); mixer.clipAction(gltf.animations.find(c => c.name === 'sit_drive_look_v2')).play(); mixer.update(0);
+      scene.updateMatrixWorld(true); return { scene, meshes, mixer };
+    };
+    const a = bodyOf(), b = bodyOf(), skin = a.meshes.find(m => m.material?.name === 'skin'), other = b.meshes.find(m => m.material?.name === 'skin');
+    const source = skin.geometry, index = source.index, attributes = { ...source.attributes }, previous = a.scene.userData.chicagoHands;
+    assert.equal(other.geometry, source, 'actual cloned actors share the source geometry');
+    let sourceDisposed = 0; source.addEventListener('dispose', () => sourceDisposed++);
+    const undo = dressInLivery(a, livery), glove = a.meshes.find(m => /glove/.test(m.material?.name ?? ''));
+    const root = new THREE.Group(); root.add(a.scene); root.updateMatrixWorld(true);
+    skin.skeleton.computeBoneTexture();
+    const bodyBoneTexture = skin.skeleton.boneTexture;
+    let bodyBoneDisposals = 0; bodyBoneTexture.addEventListener('dispose', () => bodyBoneDisposals++);
+    glove.skeleton.computeBoneTexture();
+    const liverySkeleton = glove.skeleton, liveryBoneTexture = liverySkeleton.boneTexture;
+    let liveryBoneDisposals = 0; liveryBoneTexture.addEventListener('dispose', () => liveryBoneDisposals++);
+    const life = createDriverLife({ root, scene: a.scene, id: 'late-livery' });
+    life.apply(0, { distance_m: 0, moving: false }); root.updateMatrixWorld(true);
+    const pick = n => /^(hand|(?:thumb|index|middle|ring|pinky)_0[123])_l$/.test(n);
+    assert(handCrossings(handTriangles(skin, pick), handTriangles(glove, pick)) > 0, `LOD${lod}: actual skin/glove breakthrough reproduced before late coverage`);
+    const report = await undo.prepareHands();
+    assert.equal(report.closed.length, 2, `LOD${lod}: late gloves prove closed and retry the empty source result`);
+    const wrapper = skin.geometry;
+    assert.notEqual(wrapper, source, 'only this dressed actor gets an index wrapper');
+    assert(wrapper.userData.chiHandsIndexOwned, 'private index ownership is explicit');
+    for (const [name, attribute] of Object.entries(attributes)) assert.equal(wrapper.attributes[name], attribute, `${name}: vertex data borrowed, not copied`);
+    assert.equal(wrapper.morphAttributes, source.morphAttributes, 'morph data borrowed, not copied');
+    assert.equal(other.geometry, source); assert.equal(source.index, index, 'other actors keep the exact source index');
+    assert.equal(handTriangles(skin, pick).length, 0, 'no covered hand skin can emerge through the actual livery glove');
+    assert(handTriangles(other, pick).length > 0, 'undressed clone still draws its hand');
+    let wrapperDisposed = 0;
+    wrapper.addEventListener('dispose', () => {
+      wrapperDisposed++;
+      assert.equal(Object.keys(wrapper.attributes).length, 0, 'renderer disposal cannot remove borrowed vertex buffers');
+      assert.equal(Object.keys(wrapper.morphAttributes).length, 0, 'renderer disposal cannot remove borrowed morph buffers');
+      assert.notEqual(wrapper.index, index, 'renderer disposes only the private index');
+    });
+    undo(); undo();
+    assert.equal(liveryBoneDisposals, 1, 'livery bone texture retired exactly once across repeated undo');
+    assert.equal(liverySkeleton.boneTexture, null, 'disposed livery drops its bone texture');
+    assert.equal(bodyBoneDisposals, 0, 'livery undo keeps the body bone texture alive');
+    assert.equal(skin.skeleton.boneTexture, bodyBoneTexture, 'the body retains its own native bone texture');
+    assert.equal(wrapperDisposed, 1, 'private index retired exactly once'); assert.equal(sourceDisposed, 0, 'shared source still lives');
+    assert.equal(skin.geometry, source, 'undo restores exact source geometry'); assert.equal(a.scene.userData.chicagoHands, previous, 'undo restores source coverage state');
+    const again = dressInLivery(a, livery);
+    assert.equal((await again.prepareHands()).closed.length, 2, 'reapplying after undo remains safe');
+    again(); assert.equal(skin.geometry, source); assert.equal(source.index, index);
+    const pending = dressInLivery(a, livery);
+    let resume;
+    const ready = pending.prepareHands(() => new Promise(resolve => { resume = resolve; }));
+    assert.equal(typeof resume, 'function', 'preparation yields before the proof completes');
+    pending(); resume(); await ready;
+    assert.equal(skin.geometry, source, 'undo during preparation restores source');
+    assert.equal(a.scene.userData.chicagoHands, previous, 'cancelled preparation cannot overwrite restored state');
+    assert.equal(source.index, index); assert.equal(sourceDisposed, 0);
+  }
+  console.log('actual late livery: LOD0/3 skin breakthrough removed; shared clones, borrowed buffers, undo/redo and cancelled preparation preserved: PASS');
 }
 assert(swung > 0, 'a wardrobe swings spring tails');
 console.log('driver wardrobes: bound by bytes and body, every garment sourced or a liberty, bound by bone name on LOD0 and LOD3, skinned where draped, spring tails lag and settle, dye only what they declare, undo cleanly: PASS');
