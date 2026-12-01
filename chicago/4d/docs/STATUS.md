@@ -1,3 +1,50 @@
+## T-3929 — Ask your own question, answered only from the record (30 November 2026)
+
+The owner, 2026-11-30, of the educators' list: "and ask your own questions too is good". A person's card
+(Inspect's People tab, the People screen) and the Ask card in town, under the five authored questions,
+now carry **Ask your own question**: a text field, Ask, and up to three suggested questions the record
+can answer. `renderers/web/js/own-question.js` makes the answer from the person-card model alone
+(`personModel`, which now also carries the household's entries and its arrival note): the facts the card
+shows, each sentence of the written story, the research notes, the census line as written, the Blue Book
+line, the name basis, and "In the household record: <name>, <relationship>". It picks at most three by
+topic (born, from, work, home, family, staff, death, name, the day, how we know; English and Spanish
+words) and by the words the question shares with a line, and quotes them with their grade and the
+record's sources. Nothing is composed: a question nothing answers gets "The record doesn't say." and the
+topics it can tell. The card's general line about a trade (what any coachman did) is left out, because it
+is not about the person. The question is never sent or stored. A figure no record names (a crowd
+stand-in) gets no box. `tools/test_own_question.mjs` holds the questions a teacher would ask of John J.
+Glessner, Charles Nelson and Nathan Heald, and sweeps about 300 people in 1812, 1835 and 1904 with twelve
+questions each, checking every line against the household file and the written story word for word.
+
+## T-3779, T-3928 — Teachers keep routes, assign them to a class, and share to Google Classroom or Teams (30 November 2026)
+
+The owner, 2026-11-30: "claim and work them here … let's close out all the teacher features". Stage 1
+on Firebase, behind `cloudFeatures`. **Saved routes** (`renderers/web/js/classes.js` § T-3779): a
+signed-in teacher keeps up to 50 routes on their account (`users/<uid>/routes/<id>`, cloud save's
+`{ v, deleted, at }` shape), each the same bounded object the `?route=` link carries, normalized on the
+way in and out; Guide › For teachers › *Your saved routes* opens, renames, duplicates and deletes them.
+**Assign to** a class writes the packed route to `classes/<id>/routes/<id>` (title, year, the packed
+route up to 8,000 characters, the teacher's name, the server's time); only that class's teacher writes
+it, its members read it. A member's Jaunts leads with *From your teacher*: Open for this year's routes, a
+link to the route's own year for the others. Saving an answer to an assigned route keeps it in the
+notebook as before and hands it in at once (`topic: 'route'`, `routeRef: { id, stop }`, the stop numbered
+as in the teacher's route even when this town skipped one), so the teacher's class card lists each
+stop's question with every student's latest answer. Taking a route back leaves the answers under its
+title; closing the class deletes its routes with everything else; Delete my saved data takes a
+teacher's saved routes. Routes are built in 1871 as well now (`ROUTE_YEARS`).
+**Share with your class** (`renderers/web/js/share-class.js`, T-3928, the first step of classroom
+feature 12): Google Classroom's and Microsoft Teams' own public share pages, opened in a new tab with
+the link and its title, and Copy for Canvas or Schoology (title, then link), on a route's share link,
+each saved route, and each lesson guide (its jaunt, as a route that holds the jaunt alone). The app
+sends nothing to either provider.
+Checks: `tools/test_classes.mjs` (every write is its rule's fields; keep, duplicate, rename, assign,
+answer by stop, take back, close), `tools/test_share_class.mjs`, `tools/test_teacher_route.mjs`,
+`tools/test_sign_in.mjs`, `tools/test_cloud_save.mjs`; and the rules themselves in the Firestore
+emulator, `tools/test_classes_emulator.mjs`, 63 checks (a student cannot assign or take back a route,
+someone outside the class cannot read it, an email-only sign-in cannot keep one).
+Owner step: none; the rules publish from `docs/SIGN-IN.md` on merge (chicago-4d-firestore-rules.yml).
+Left over: an add-on with grade sync, Clever/ClassLink sign-in and Canvas LTI wait for a school.
+
 ## T-3895 — The 1871 city's house lots: fences, yards, outbuildings, gardens, rigs and alleys (29 November 2026)
 
 The owner, 2026-11-29: "alleys and front yards and fences and gardens and furniture all over the city is

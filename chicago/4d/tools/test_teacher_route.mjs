@@ -337,9 +337,10 @@ const { mountRoutePanel, mountRouteBuilder } = await import('../renderers/web/js
   fileInput.files = [{ size: ROUTE_LIMITS.file + 1, text: async () => '' }];
   await fileInput.fire('change');
   assert(container.textContent.includes('not a route file'));
-  // 1871 has no route: the builder says why instead of opening.
+  // A year with no town of people (the 1600 landscape) has no route: the builder says why
+  // instead of opening. 1871 has routes since T-3779.
   const c2 = makeDoc().createElement('div');
-  mountRouteBuilder(c2, { scene: { id: '1871' }, actions: { routeCatalog: async () => big } }, { win });
+  mountRouteBuilder(c2, { scene: { id: '1600' }, actions: { routeCatalog: async () => big } }, { win });
   await byText(c2, 'BUTTON', 'Build a route').click();
   assert(c2.textContent.includes('A route is built in the year you are in.'));
 }
@@ -349,6 +350,8 @@ const view = fs.readFileSync(path.join(ROOT, 'renderers/web/js/teacher-route-vie
 const keys = new Set([...view.matchAll(/tr\('([a-zA-Z.]+)'/g)].map((m) => m[1]));
 for (const k of ['up', 'down', 'remove', 'link', 'download', 'openFile', 'try']) keys.add(`build.${k}`);
 for (const k of ['place', 'spot', 'person']) keys.add(`kind.${k}`);
+// T-3779: the saved-routes buttons name their keys through a variable.
+for (const k of ['save', 'saveChanges', 'saveCopy', 'open', 'copy', 'rename', 'delete']) keys.add(`saved.${k}`);
 for (const k of keys) assert(t(`route.${k}`), `route.${k} is in the string table`);
 for (const k of ['route.arrived', 'route.arrivedSkipped', 'route.arrivedSkippedOne', 'route.otherYear', 'route.nothing', 'route.invalid', 'route.long', 'route.unread', 'route.atHouse']) assert(t(k), `${k} is in the string table`);
 const main = fs.readFileSync(path.join(ROOT, 'renderers/web/js/main.js'), 'utf8');
