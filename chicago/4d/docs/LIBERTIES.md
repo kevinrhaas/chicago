@@ -25610,7 +25610,7 @@ darker than its brown sandstone, which a buff brick cannot do) and laid in the f
 
 ### L-draft-prairie-20-22-east-2352 — The east side of Prairie Avenue, 20th to 22nd, stood up as a district draft: every height, roof, opening and feature reconstructed, and 2141 left open
 
-**Covers:** `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft_elevation`, `stone_house_2035_prairie_rear_building.draft_1904.form.draft`.
+**Covers:** `reid_house_2013_prairie_coach_house.draft_1904.form.draft_elevation`, `reid_house_2013_prairie_coach_house.draft_1904.form.draft`.
 **Decision:** the district draft's 20th-22nd block, east side (T-2352, piece 2 of T-2161), run
 by the builder and under the rules of `L-draft-prairie-18-20-west-2329`, whose "What is invented"
 and "What is not" hold here word for word, reading sheet 35's trace (T-2340) and the T-1842
@@ -25697,6 +25697,11 @@ with its one-storey south end as the kit's range against 2109's stable; its draf
 `armour_house_2115_prairie_coach_house` now stands as a K12 coach house under `L-k12-2115-stable-1938`, under the same
 id, on the outline, storeys, brick and window marks the sheet draws, its party wall on the north lot line against
 2109's stable and its open gable to the south; its draft attributes are gone.
+**2035's rear building retired from this liberty by T-1938 (2026-12-01):**
+`stone_house_2035_prairie_rear_building` now stands as a K12 coach house under `L-k12-2035-rear-1938`, under the same
+id, on the outline, storeys, fabric and window marks the sheet draws: the brick block on the alley with its party wall
+against 2033's garage and its open gable to 21st Street, and behind it the range of brick first storey and frame above
+as the kit's wing; its draft attributes are gone.
 **Recorded:** 2026-10-11 (T-2352).
 
 ### L-k01-2115-armour-3712 — 2115 Prairie, the Kelley/Armour house, refined from the district draft onto K01: its plan off the 1911 sheet, its front, roof and stoop off the Armour photograph, its unseen flanks and rear the kits'
@@ -47460,6 +47465,59 @@ the building, entered as a source, gives its openings, roof, use and date their 
 **Covers:** `armour_house_2115_prairie_coach_house.as_standing_1904.form.coach_house`, `armour_house_2115_prairie_coach_house.as_standing_1904.form.stories`, `armour_house_2115_prairie_coach_house.as_standing_1904.form.construction`, `armour_house_2115_prairie_coach_house.function`
 **Ticket:** T-1938.
 **Recorded:** 2026-11-30 (T-1938).
+
+### L-k12-2035-rear-1938 — The rear building behind 2035 Prairie, on the corner of the alley and 21st Street, built from the K12 kit: the brick block on the alley with its party wall against 2033's, and behind it the range of brick first storey and frame above as the kit's wing
+
+**Decision:** the district draft's rear building behind 2035 Prairie Avenue (T-1938) is refined in place, under its own
+id `stone_house_2035_prairie_rear_building`, onto the K12 coach-house kit (L-k12-coach-house-kit-2320): the brick block
+on the alley as the kit's coach house, facing the alley on its east (`alley_side: east`) and built in mirror image
+(`mirror`), as 2115's is (L-k12-2115-stable-1938), so that its party wall stands on the north lot line against 2033's
+garage and its open gable faces 21st Street; and the range behind it as the kit's wing, which T-1938 extends for it: a
+wing as wide as the building (its side walls on the building's end lines, the north one beginning at the party wall's
+return), its walls brick to 3.2 m and painted clapboard above (`upper: frame`), closed toward the house by an end wall
+(`end: wall`), under a flat roof below the block's eave. Every other coach house the kit builds, and its specimen, are
+the same bytes as before.
+**What is read.** From sheet 35 of the 1911 Sanborn, on the committed copy at 0.186 m a pixel, measured between line
+centres by median darkness profiles and carried by the sheet's fitted similarity: the alley line at column 1170.52 (2033's
+record read 1170.73 behind its own building), on which the block's alley wall is drawn; the block's west wall, between
+it and the range, at column 1104.66, so 12.24 m deep; the north wall at row 846.80, the 2033/2035 lot line, where 2033's
+garage stands against it (its record read its south wall 846.79), with the key's fire-wall ticks on the alley line; the
+south wall at row 886.91 on the 21st Street line (886.84 under the range). So 7.46 m along the alley. '2' in the block's
+north-east corner; pink (brick); no lettering. Behind it, on the same two lines, the range: yellow inside a pink border,
+'2' in its south-west corner, lettered 'BRICK 1ST' across it and the house's own rear range, the key's brick first storey
+with frame above; its west line at column 1058.92, where the house's rear range begins (2035's record, T-3661, built
+that range's rear wall at column 1059.42, and the range is taken to that wall: 8.43 m). A window mark (a cross) on the
+block's alley wall, its centre 4.29 m from the north wall; a second on the range's north wall 4.64 m from the house's
+range, where that wall faces 2035's yard (2033's garage, 14.71 m deep, stands against its last 2.4 m); a segmental frame
+bay (yellow) on the range's 21st Street side, 5.1 m along it from the block's west wall and 1.4 m out past the street
+line; a solid dot inside each building's south-east corner; small figures inside the block's south wall line. The
+draft had fitted one rectangle, 19.0 x 7.0 m, two storeys, brick. Inferred for 1904 as every reading of these sheets
+is.
+**The date.** Nothing read dates the building before the 1911 sheet; that it stood by 1904 is the census's carry-back
+(s35-2035-rear, present_as_mapped), which the district draft already made. The sheet letters no use for either part
+and the census reads none, so the record's function stays `outbuilding`.
+**What is invented.** The north end of the block is the kit's party wall, rising past the roof under its coping, since
+2033's garage stands against it on the same line. The south end is the kit's open gable, facing 21st Street. The sheet
+draws no roof form: the block takes the kit's gable with the ridge along the alley at 35 degrees, between the 30 of the
+14.7 m deep stables 2031 and 2033 and the kit's 40; the range a flat roof 5.85 m up, 0.17 m under the block's eave. The
+range's heights (3.2 m of brick, 2.4 m of frame above) and its clapboard and trim colours (K16's). The openings are the
+kit's laid out for this plan: on the block's alley wall, from the north party wall, a carriage bay 3.0 m clear under the
+loft hatch and hoist, the window mark as a stable sash with a loft sash over it, a man door with a loft sash over it;
+on the south gable a stable sash, a door and a stable sash, each with a loft sash; on the range's 21st Street wall two
+sash and a door in the brick storey and a sash over each in the frame storey; on its north wall the mark as a sash in
+each storey. The carriage bay is the kit's: the sheet gives this building no use, and what it carried on the alley is
+not read. No dormer and no ventilator. The kit's storey heights for the block (3.6 m and 2.7 m to the eave) and its
+1.8 m basement, reached by nothing. Flat colours.
+**Left out.** The segmental frame bay on 21st Street (the kit has no bay, and the sheet does not say how high it
+rises), the solid dots (the key's vertical steam boilers, as this project reads them) and the figures, too coarse on
+this copy to read. **What is not.** The outline, its place on the lot, the storeys, the brick and the frame above
+brick, and the window marks' places are the map's.
+**How to resolve:** a photograph of the 21st Street corner of the alley behind the 2000 block, a finer copy of sheet 35,
+or a building permit for the building, entered as a source, gives its openings, roofs, the bay, its use and its date
+their true form.
+**Covers:** `stone_house_2035_prairie_rear_building.as_standing_1904.form.coach_house`, `stone_house_2035_prairie_rear_building.as_standing_1904.form.stories`, `stone_house_2035_prairie_rear_building.as_standing_1904.form.construction`
+**Ticket:** T-1938.
+**Recorded:** 2026-12-01 (T-1938).
 
 ### L-k12-2125-stable-1938 — The frame stable behind 2125 Prairie, built from the K12 kit in its new frame with an open gable at each end, on the outline the 1911 sheet draws
 

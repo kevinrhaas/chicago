@@ -196,7 +196,7 @@ def rule_grade(var, data):
     if v.get("lean_to"):
         feet += ["lean-to front wall", "lean-to east wall", "lean-to west wall"]
     if v.get("wing"):
-        feet += ["wing east wall", "wing west wall"]
+        feet += ["wing east wall", "wing west wall"] + (["wing end wall"] if v["wing"].get("end") else [])
     if v.get("range"):
         feet += ["range alley wall", "range yard wall", "range end wall"]
     if v.get("workyard"):
@@ -457,6 +457,20 @@ def self_test(data) -> int:
         p = piece(built, "range yard wall")
         p.mesh.pos = [(x + 0.005, y, z) for x, y, z in p.mesh.pos]
 
+    # T-1938: 2035's rear building, its range the kit's wing with an end wall and a frame storey
+    def ranged_wing(d):
+        st = json.loads((ROOT / "data" / "structures" / "stone_house_2035_prairie_rear_building.json").read_text())
+        d["variants"][0] = copy.deepcopy(st["phases"][0]["form"]["coach_house"]["value"])
+        return d["variants"][0]
+
+    def g_wing_return_gap(built):   # the wing's north wall pulled 5 mm off the party wall's return
+        for name in ("wing west wall", "wing west wall, frame storey"):
+            p = piece(built, name)
+            p.mesh.pos = [(x, y, z - 0.005) for x, y, z in p.mesh.pos]
+
+    def g_wing_unended(built):      # the wing's end wall's frame storey left out
+        built[0].pieces = [p for p in built[0].pieces if p.name != "wing end wall, frame storey"]
+
     def g_lift(built):      # the stair's stringers stood 50 mm above the ground
         for name in ("stringer wall", "stringer outer"):
             p = piece(built, name)
@@ -486,7 +500,9 @@ def self_test(data) -> int:
              ("2108/2110: the flat roof lifted off its walls", flat, g_flat_float, "rooted"),
              ("2108/2110: an end wall left out", flat, g_flat_open, "shell"),
              ("2021: the tin-clad upper gable left out", tinned, g_tin_open, "shell"),
-             ("2021: the range 5 mm off a free-gabled building", tinned, g_tin_gap, "seated")]
+             ("2021: the range 5 mm off a free-gabled building", tinned, g_tin_gap, "seated"),
+             ("2035: the wing's north wall 5 mm off the party wall's return", ranged_wing, g_wing_return_gap, "seated"),
+             ("2035: the wing's frame storey left open toward the house", ranged_wing, g_wing_unended, "seated")]
     bad = 0
     for label, dmut, gmut, rule in cases:
         d = copy.deepcopy(data)
