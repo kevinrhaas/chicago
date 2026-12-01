@@ -61,6 +61,7 @@ import { TURF_TILE_PX, TURF_TILE_M, turfTilePixels, turfTileMeanGrain, bareCut }
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerKTX2 } from './ktx2.js';
 import { HORIZON_HAZE } from './world.js';
+import { cloudSkyUniforms, WATER_CLOUD_GLSL } from './sky-clouds.js';
 import { loadMeshoptDecoder } from './scene-loader.js';
 import { SEASON_HEAD, seasonShaderUniforms } from './season.js';
 import { passageDepth } from './passage-ground.js';
@@ -2771,12 +2772,16 @@ function waterMaterial() {
     // with it. Published on the material rather than closed over, because the
     // material is what `setHaze` below is handed.
     mat.userData.chiSkyUniform = shader.uniforms.uSky;
+    // T-3921: the sky's clouds, mirrored (sky-clouds.js WATER_CLOUD_GLSL): the same
+    // uniform objects the sky reads, so a new picture or a drift reaches both at once.
+    Object.assign(shader.uniforms, cloudSkyUniforms());
     shader.vertexShader = 'varying vec3 vChiWorld;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>' + WORLD_POS_VERT,
     );
     shader.fragmentShader = `
 varying vec3 vChiWorld;
 uniform vec3 uSky;
+${WATER_CLOUD_GLSL}
 ` + shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */`
   {
     // Fresnel toward the sky, capped well short of 1. A full Fresnel makes the
@@ -2787,6 +2792,20 @@ uniform vec3 uSky;
     float chiF = pow(1.0 - clamp(dot(chiV, vec3(0.0, 1.0, 0.0)), 0.0, 1.0), 4.0);
     float chiRip = sin(vChiWorld.x * 0.42 + vChiWorld.z * 0.31) * 0.5 + 0.5;
     vec3 chiSky = uSky * (0.90 + 0.14 * chiRip);
+    // T-3921: the clouds over the far bank, mirrored along a gently waved surface, so a
+    // cloud breaks up as it does on moving water. The fine ripple map only tilts it near
+    // the eye, and the waves calm with distance: per-pixel tilt far off sparkles into
+    // noise. Their light is the sky's own, at 0.6: the haze it lies on is the sky as shown.
+    float chiDist = length(cameraPosition - vChiWorld);
+    vec2 chiWv = 0.020 * vec2(sin(vChiWorld.x * 0.13 + vChiWorld.z * 0.07), sin(vChiWorld.z * 0.17 - vChiWorld.x * 0.05))
+      + (0.010 * (1.0 - smoothstep(150.0, 600.0, chiDist))) * vec2(sin(vChiWorld.x * 0.41 - vChiWorld.z * 0.23), sin(vChiWorld.z * 0.37 + vChiWorld.x * 0.29));
+    chiWv *= 1.0 - 0.7 * smoothstep(600.0, 2500.0, chiDist);
+    chiWv += (0.10 * (1.0 - smoothstep(20.0, 120.0, chiDist))) * inverseTransformDirection(normal, viewMatrix).xz;
+    vec3 chiNw = normalize(vec3(chiWv.x, 1.0, chiWv.y));
+    vec3 chiRd = reflect(-chiV, chiNw);
+    chiRd.y = max(chiRd.y, 0.004);
+    vec4 chiCl = chiCloudRefl(normalize(chiRd));
+    chiSky = chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6);
     outgoingLight = mix(outgoingLight, chiSky, clamp(chiF, 0.0, 0.70));
   }
 #include <opaque_fragment>

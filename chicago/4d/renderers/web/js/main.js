@@ -9248,6 +9248,8 @@ async function boot() {
     // only rewritten on the frames the view crossed one of the ring's bearings.
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
     // The clouds' sky picture, re-projected to this eye (sky-clouds.js).
+    // T-3921: the 1871 fire lights the clouds' undersides over the burning district.
+    if (fireState.engine) world.clouds?.setFire(fireState.engine.skyFire);
     world.updateClouds(camera, frameDt);
     // After the camera has finished moving and before anything is submitted:
     // what the furniture's reach hides is a function of where the eye ended up
