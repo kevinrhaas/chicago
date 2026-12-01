@@ -5,6 +5,7 @@
  * topbar, right panel, dialogs and theme, as Manager uses them.
  *
  * Sections: Overview, Health, People (visitors merged with rights and the cloud waitlist),
+ * Downloads (T-3956: the Mac and PC preview's builds, waitlist and downloads; console-downloads.js),
  * Inbox (contact messages and bug reports), Cloud play (the starter's ledger, machines,
  * budget), Export, Settings; the later phases' sections say what they will do.
  *
@@ -22,6 +23,7 @@ import { h, btn, card, stat, bars, columns, unreadable, table, rightChips, statu
 import control from './console-control.js';
 import costs from './console-costs.js';
 import archive from './console-archive.js';
+import downloads from './console-downloads.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { configured, signedInUser } from './sign-in.js';
 import { listVisitors, listVisits, listMessages, listBugs, getBug } from './visitor-store.js';
@@ -78,7 +80,7 @@ const SECTIONS = [
 // subs: { key }, load?(ctx), demo?(ctx), personExtras?(ctx, p), attention?(ctx), tiles?(ctx)
 // (Overview stat tiles after phase 1's) }. A section
 // goes in the rail after the key it names.
-const PHASES = [control, costs, archive];
+const PHASES = [control, costs, archive, downloads];
 for (const ph of PHASES) for (const sec of ph.sections || []) {
   const at = SECTIONS.findIndex(x => x.key === sec.after);
   SECTIONS.splice(at < 0 ? SECTIONS.length - 2 : at + 1, 0, { key: sec.key, label: sec.label, icon: sec.icon });

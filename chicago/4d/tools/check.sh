@@ -5233,6 +5233,12 @@ step "cloud play starter: tokens, rights, the machine, hours cap, budget stop (T
 step "console cost and keys: starter admin calls, settings, key register, bills (console phase 3)" \
   node tools/test_console_costs.mjs
 
+# The Mac and PC preview (T-3956): a player asks for it, an admin lets them in from the console's
+# Downloads page, and the download function hands someone with the right an hour-long link to a
+# build in the private bucket; the rules, erasing, the pages and the emails agree.
+step "Mac and PC preview: the ask, Let in, builds, the download function's decisions (T-3956)" \
+  node tools/test_preview.mjs
+
 # Cloud play looks by dragging (?look=drag): a streamed browser cannot pass the pointer lock to
 # the player's own, so the left button held turns the view and a plain click stays a click.
 step "cloud play drag look: ?look=drag turns by dragging, asks for no lock (T-3794)" \

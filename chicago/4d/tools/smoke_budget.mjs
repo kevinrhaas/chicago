@@ -191,6 +191,9 @@ const COVERAGE = [
   ['renderers/web/js/console-audit.js', NONE, 'the admin console\'s audit log: test_console_control.mjs'],
   ['renderers/web/js/control-store.js', NONE, 'the admin console\'s blocks, erasures and audit rows: test_console_control.mjs'],
   ['renderers/web/js/visitors.js', NONE, 'the admin console\'s data helpers: test_console.mjs'],
+  // T-3956: the Mac and PC preview's Downloads page and data (the console and the launch page only).
+  ['renderers/web/js/console-downloads.js', NONE, 'the admin console\'s Downloads page: test_preview.mjs'],
+  ['renderers/web/js/preview-data.js', NONE, 'the Mac and PC preview\'s data (launch page and console): test_preview.mjs'],
   ['renderers/web/css/console.css', NONE, 'the admin console page: test_console.mjs'],
   ['renderers/web/vendor/MANIFEST', NONE, 'the vendored-code register: prose, never fetched'],
   ['renderers/web/vendor/MANIFEST.sha256', NONE, 'the vendored files\' hashes for sha256sum -c, never fetched'],

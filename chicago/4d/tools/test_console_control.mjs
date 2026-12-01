@@ -65,8 +65,8 @@ const sent = (w) => [...Object.keys(w.update.fields), ...(w.updateTransforms || 
   ok(store.auditWrite(R, { by: 'o', action: 'grant' }).currentDocument.exists === false, 'a new row, never over another');
 
   // Roles.
-  ok(JSON.stringify(RIGHTS) === '["cloud","admin","support","viewer"]' && RIGHT_WORD.support === 'support' && RIGHT_WORD.viewer === 'viewer', 'support and viewer beside cloud play and admin');
-  ok(/d\.rights\.size\(\) <= 4\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer'\]\)/.test(doc), 'the rules take the four rights');
+  ok(JSON.stringify(RIGHTS) === '["cloud","admin","support","viewer","preview"]' && RIGHT_WORD.support === 'support' && RIGHT_WORD.viewer === 'viewer', 'support and viewer beside cloud play and admin');
+  ok(/d\.rights\.size\(\) <= 5\n\s+&& d\.rights\.hasOnly\(\['cloud', 'admin', 'support', 'viewer', 'preview'\]\)/.test(doc), 'the rules take the five rights');
   const staff = block('function isStaff()');
   ok(/isOwner\(\) \|\| hasRight\('admin'\) \|\| hasRight\('support'\) \|\| hasRight\('viewer'\)/.test(staff), 'staff: the owner, admins, support and viewers');
   ok(doc.indexOf('function hasRight(r)') < doc.indexOf('match /visitors/{uid}') && /email_verified == true/.test(block('function hasRight(r)')), 'a role is read from a verified address, defined before the reads that use it');
