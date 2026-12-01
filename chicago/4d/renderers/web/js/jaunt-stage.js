@@ -45,7 +45,9 @@
  * (`act`: strike, stab, aim, fire, lower; `struck` when hit), turned to whoever `face` names;
  * the fallen go down (kneel2, then lie or `fallen`, face down). The weapons, the motions and the
  * smoke are human-fight.js's, handed in as `fight` (none: nothing is held, as in the gate's
- * harness). The compiler refuses `arm` and `act` in any jaunt not for adults.
+ * harness). The compiler refuses `arm` and `act` in any jaunt not for adults. Each shot is heard
+ * too, where it is fired (`hear`: battle-audio.js, `prepare()` when a gun is put in a hand and
+ * `shot(at, eye)` as it goes off; none: silent, as in the gate's harness).
  *
  * And what the blows do: a `wound` beat (body, head, neck, shoulder, scalp) on the one hit, at
  * the moment it lands, throws the blood, stains the body there and, once they are down, pools
@@ -237,8 +239,10 @@ export function stageLength(stop, { walkSpeed = 1.3 } = {}) {
  * scene not drawn in town (a gathering's inside-only resident), or null; `tier()` the people
  * tier now; `eye()` the eye (a world Vector3) each figure is updated from.
  */
+const GUNS = new Set(['musket', 'rifle', 'pistol']);
+
 export function createJauntStage({ humans, parent = null, resolve = () => null, tier = () => 'full', eye = () => null, teams = null, fight = null, blood = null, fire = null, view = () => null,
-  doors = () => null, gates = null, boats = null, bier = null, horses = null, goods = null, burning = null } = {}) {
+  doors = () => null, gates = null, boats = null, bier = null, horses = null, goods = null, burning = null, hear = null } = {}) {
   let stopKey = null, stop = null, cast = [], clock = 0, playing = false;
   // T-3553: let go as its people go (drain): nobody shown again, the stage gone once all are in or out of sight.
   let draining = null;
@@ -337,6 +341,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     m.arm = kind && kind !== 'none' ? kind : 'none';
     if (m.weapon) { m.weapon.removeFromParent(); m.weapon = null; }
     if (m.arm !== 'none' && fight?.weaponGroup) {
+      // The owner, 2026-11-30: a gun put in a hand readies the shot's sound (battle-audio.js),
+      // so the first shot of a stop is heard as well as seen.
+      if (GUNS.has(m.arm)) hear?.prepare?.();
       m.weapon = fight.weaponGroup(m.arm);
       if (m.weapon) { m.weapon.visible = false; parent?.add?.(m.weapon); }
     }
@@ -367,7 +374,10 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       }
     }
     const shots = actions.takeShot?.() ?? 0;
-    if (shots && m.weapon && fx) { const z = fight.muzzleOf(m.weapon); if (z) for (let i = 0; i < shots; i++) fx.shoot(z.at, z.dir); }
+    if (shots && m.weapon && fx) {
+      const z = fight.muzzleOf(m.weapon);
+      if (z) { for (let i = 0; i < shots; i++) fx.shoot(z.at, z.dir); hear?.shot?.(z.at, eye?.()); }
+    }
   }
 
   let tipAt = null; // (this module imports nothing: vectors are the figures' own kind, cloned)

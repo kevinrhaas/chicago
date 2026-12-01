@@ -7477,6 +7477,18 @@ async function boot() {
   // built. In the town it waits until Home shows again, so nothing is added while the visitor
   // walks. A tap that comes first loads the same files, as before.
   let jauntModules = null, jauntsModule = null, jauntActions = null;
+  // The owner, 2026-11-30: the 18+ tellings' gunshots (battle-audio.js), loaded once a staged hand takes up a gun.
+  let battleAudio = null, battleAudioLoad = null;
+  const battleHear = {
+    prepare() {
+      battleAudioLoad ??= import('./battle-audio.js').then(({ createBattleAudio }) => (battleAudio = createBattleAudio({ sound: () => api.sound ?? null })))
+        .catch((err) => { console.warn('[4D Chicago] battle audio', err); });
+      void battleAudioLoad.then(() => battleAudio?.prepare());
+    },
+    shot(at, eye) { if (battleAudio) return battleAudio.shot(at, eye); battleHear.prepare(); return false; },
+    get state() { return battleAudio?.state ?? null; },
+  };
+  api.battleAudio = battleHear;
   const loadJauntModules = () => (jauntModules ??= Promise.all([import('./jaunt-preview.js'), import('./jaunts.js'), import('./jaunt-panel.js'), import('./travel-estimate.js'), import('./jaunt-context.js'), import('./jaunt-cards.js'), import('./narration.js'), import('./jaunt-pace.js'),
     // T-3627: a stop's stage and what it plays with load with the outing, not with the town:
     // the cast (jaunt-stage.js), the adults jaunts' weapons and motions (human-fight.js) and
@@ -7801,6 +7813,8 @@ async function boot() {
               ...stageTown(),
               // The adults jaunts (2026-11-15): weapons in the hand, and the guns' flash and smoke.
               fight: humanFight, blood: humanBlood,
+              // ... and each shot heard (2026-11-30, battle-audio.js, loaded at the first gun).
+              hear: battleHear,
               // The burning of the fort (2026-11-16): its buildings' fire, smoke and fall, and the
               // fort's gates thrown open while it burns (they are given back shut).
               fire: { create: () => createFortFire({ parent: scene3d, buildings: () => buildings,

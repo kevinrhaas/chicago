@@ -479,14 +479,16 @@
       "excerpt_start_s": 0,
       "excerpt_duration_s": 3.6,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
-      "status": "audition-and-placement-pending",
-      "runtime_enabled": false,
+      "status": "reconstructed-battle-proxy",
+      "runtime_enabled": true,
       "candidate_eras": [
         "1812",
         "1835",
         "1904"
       ],
-      "approved_eras": [],
+      "approved_eras": [
+        "1812"
+      ],
       "seasons_proposed": [
         "spring",
         "summer",
@@ -494,8 +496,21 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Real musket recorded in France in 2009, with mountain reverberation. Verify weapon and distance for 1812/1835; not the default 1904 army rifle. Requires individual-shot editing.",
-      "fauna_references": []
+      "placement_note": "Real musket recorded in France in 2009, one shot with mountain reverberation, stereo folded to mono. The 18+ 1812 tellings: every staged musket, rifle and pistol shot, a little off pitch each time (battle-audio.js). Not the 1904 army rifle.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "battle-shot",
+        "scene": "1812",
+        "gain": 0.55,
+        "half_m": 40,
+        "max_distance_m": 900,
+        "lowpass_hz": [
+          14000,
+          1500
+        ],
+        "lowpass_far_m": 500,
+        "note": "Heard from the muzzle it leaves, only in an 18+ telling's staged fighting (L-1812-adult-jaunts); the recording is not of these guns."
+      }
     },
     {
       "id": "frog-call",
